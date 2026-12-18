@@ -11,7 +11,7 @@ Created: 2026-12-17
 - Claimed: 2026-12-18
 - Scope: account/invitation lifecycle; existing roles and zero-budget constraint remain in force
 - Round 1 received: Viewer self-profile accepted; login reopened for email-free elderly-friendly alternatives; invitation acceptance deferred until login is clear
-- Next action: present login alternatives, ask about LINE/device use, then resume invitation flow after user chooses; do not resolve until the remaining decision tree is closed
+- Next action: discuss personal invite link + per-user credential + remembered session without LINE/email; compare to public user dropdown, then confirm chosen flow before session/recovery details; do not resolve until the remaining decision tree is closed
 
 ### Round 1 — คำถามเดิมและผลตอบรับ
 
@@ -45,3 +45,9 @@ Created: 2026-12-17
 - Q2: “เห็นด้วย — แก้ข้อมูลพื้นฐานและรูปของตัวเองได้” ยืนยันข้อยกเว้น Viewer self-profile; ไม่มีสิทธิ์แก้ relationships/คนอื่นจากข้อนี้
 - Q3: “รอให้ข้อ 1 ชัดเจนก่อนเรื่อง login” จึงพักการตัดสิน flow คำเชิญไว้ ไม่ถือว่าอนุมัติ invite แบบ email หรือ auto-join
 - คำว่าไม่มีข้อมูลลับในคำตอบนี้ยังไม่ถือเป็นการยกเลิก private visibility/ขอบเขต Family/roles ที่ยืนยันไว้ ต้องคงกฎเดิมและถามหากจะเปลี่ยน
+
+### 2026-12-18 — ผู้ใช้ต้องการทางเลือกไม่ผูก LINE/บัญชีภายนอก
+
+ผู้ใช้เสนอส่งลิงก์รายคนให้ A, A กดแล้วกรอกรหัสและให้ระบบจำ session อีกแนวคิดคือหน้า login มี dropdown เลือก User แล้วกรอกรหัส ผู้ใช้ถามว่าปลอดภัยหรือไม่และยังไม่ได้เลือก flow สุดท้าย; ดู [การเทียบทางเลือก/ข้อเสนอปัจจุบัน](../login-options.md)
+
+ยังไม่ถือว่าอนุมัติ public user list, PIN สั้น, รหัสเริ่มต้น/ถาวร, อายุ session หรือ credential storage; ยังไม่เลือก library และไม่เปลี่ยน baseline passwordless/นโยบายไม่เก็บรหัสจริงโดยเงียบ ๆ

@@ -152,7 +152,7 @@ Tree ใช้ React Flow/ELK, Board ใช้ react-konva/konva และ Zusta
 
 Research ที่ resolved: [stack](../.scratch/product-docs/issues/01-core-stack.md), [auth/email](../.scratch/product-docs/issues/02-auth-email.md), [realtime](../.scratch/product-docs/issues/03-realtime.md) ไม่เท่ากับการเลือก realtime/email provider หรือการ install/build ผ่าน ไม่คัดตัวเลขเวอร์ชัน/ราคาเป็นข้อกำหนดถาวร
 
-Login ยังไม่เลือก: ผู้ใช้ขอประสบการณ์ที่เหมาะกับผู้สูงอายุและไม่บังคับ email; ดู [ทางเลือกและข้อจำกัด](../.scratch/product-docs/login-options.md) ก่อนยึด auth/email research เป็น default คำเชิญ Q3 รอ login ชัดก่อน ยังไม่อนุมัติ email OTP หรือ email-based join flow
+Login ยังไม่เลือก: ผู้ใช้ขอประสบการณ์ที่เหมาะกับผู้สูงอายุและไม่ผูก email/LINE หรือบัญชีภายนอก กำลังพิจารณาลิงก์รายคน + รหัสส่วนตัว + จำ session และถามเรื่อง public dropdown; ดู [ทางเลือกและข้อจำกัด](../.scratch/product-docs/login-options.md) ก่อนยึด auth/email research เป็น default คำเชิญ Q3 รอ login ชัดก่อน ยังไม่อนุมัติ OTP/email join, public user list หรือ PIN/password flow
 
 Research เพิ่มที่ตรวจรับแล้ว: [media](../.scratch/product-docs/research/04-r2-media.md), [LINE/งานตามเวลา](../.scratch/product-docs/research/05-line-cron.md), [operations](../.scratch/product-docs/research/06-ops-backup.md) — R2 ยังไม่ยืนยัน hard zero-bill cap, LINE OA ไทยมีเพดานฟรี 300 ข้อความ/เดือน, Neon Free restore ไม่แทน backup 30 วัน และต้องแยก legacy Cron จาก Schedules beta ไม่เลือก provider/เปลี่ยนข้อกำหนดแทนผู้ใช้จากผลนี้ ดู OQ-11/OQ-12 และ tickets ที่รับผิดชอบก่อน freeze
 
