@@ -8,14 +8,15 @@ function treeCardHtml(m) {
   const T = state.tree;
   const active = T.selectedId === m.id;
   const pip = TH_NUMS[m.generation] || String(m.generation);
-  const years = m.birth ? (m.birth.year + (m.death ? '–' + m.death.year : '')) : '—';
-  const aria = m.nickname + ' ' + m.name + ' ' + lifeYears(m) + ' แตะเพื่อเปิดหนังสือชีวิต';
+  const died = m.lifeStatus === 'deceased' || !!m.deathYear;
+  const years = m.birthYear ? (m.birthYear + (died && m.deathYear ? '–' + m.deathYear : '')) : '—';
+  const aria = m.nickname + (m.alias ? ' ' + m.alias : '') + ' ' + lifeYears(m) + ' แตะเพื่อเปิดหนังสือชีวิต';
   return '<button type="button" class="tcard' + (active ? ' is-active' : '') + '" data-action="open-member" data-id="' + m.id + '"' +
     ' style="left:' + m.x + 'px;top:' + m.y + 'px" aria-label="' + esc(aria) + '" aria-pressed="' + active + '">' +
     '<span class="tcard__portrait"><img src="' + portraitOf(m) + '" alt="" draggable="false" loading="lazy">' +
     '<span class="tcard__pip" aria-hidden="true">' + pip + '</span></span>' +
     '<span class="tcard__body"><span class="tcard__nick">' + esc(m.nickname) + '</span>' +
-    '<span class="tcard__years">' + (m.death ? '<span class="mem" aria-hidden="true">✦</span>' : '') + years + '</span></span></button>';
+    '<span class="tcard__years">' + (died ? '<span class="mem" aria-hidden="true">✦</span>' : '') + years + '</span></span></button>';
 }
 
 function treeLegendHtml() {
@@ -41,10 +42,10 @@ function treeListHtml() {
     if (!ms.length) return;
     html += '<div class="gen-block"><div class="gen-block__title">รุ่นที่ ' + gen + ' · ' + TH_NUMS[gen] + '</div>' +
       ms.map((m) => {
-        const search = (m.name + ' ' + m.nickname + ' ' + (m.occupation || '')).toLowerCase();
+        const search = (m.alias + ' ' + m.nickname + ' ' + (m.occupation || '')).toLowerCase();
         return '<button type="button" class="member-row" data-action="open-member" data-id="' + m.id + '" data-search="' + esc(search) + '">' +
           '<img src="' + portraitOf(m) + '" alt=""><span class="member-row__info"><strong>' + esc(m.nickname) + '</strong>' +
-          '<span>' + esc(m.name) + '</span><em>' + esc(lifeYears(m)) + (m.occupation ? ' · ' + esc(m.occupation) : '') + '</em></span>' +
+          '<span>' + esc(m.alias || '— ไม่มีฉายา —') + '</span><em>' + esc(lifeYears(m)) + (m.occupation ? ' · ' + esc(m.occupation) : '') + '</em></span>' +
           '<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>';
       }).join('') + '</div>';
   });
@@ -53,12 +54,14 @@ function treeListHtml() {
 }
 
 function renderTree() {
+  if (!isFamilyMember()) { renderNotFound('ผังตระกูลและหนังสือชีวิตเห็นได้เฉพาะสมาชิกของตระกูลนี้'); return; }
   const T = state.tree;
+  const canLayout = canEditFamilyStructure();
   let html = '<section class="screen screen--canvas screen--tree">' +
     '<header class="tree-top"><div class="tree-top__title"><h1>ผัง' + esc(PROTO.FAMILY.name) + '</h1>' +
-    '<p>' + DATA.members.length + ' สมาชิก · 4 รุ่น' + (T.editLayout && canEdit() ? ' · โหมดจัดตำแหน่ง' : '') + '</p></div>' +
-    viewerPill() +
-    (!T.listView && canEdit() ? '<button type="button" class="chip-btn ' + (T.editLayout ? 'is-on' : '') + '" data-action="tree-edit-toggle" aria-pressed="' + T.editLayout + '">' +
+    '<p>' + DATA.members.length + ' สมาชิก · 4 รุ่น' + (T.editLayout && canLayout ? ' · โหมดจัดตำแหน่ง' : '') + '</p></div>' +
+    (canLayout ? '' : '<span class="pill pill--role"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>อ่านอย่างเดียว</span>') +
+    (!T.listView && canLayout ? '<button type="button" class="chip-btn ' + (T.editLayout ? 'is-on' : '') + '" data-action="tree-edit-toggle" aria-pressed="' + T.editLayout + '">' +
       '<svg class="icon" aria-hidden="true"><use href="#i-' + (T.editLayout ? 'check' : 'edit') + '"/></svg>' + (T.editLayout ? 'เสร็จสิ้น' : 'จัดตำแหน่ง') + '</button>' : '') +
     '</header>' +
     '<div class="tree-tools">' +
@@ -71,7 +74,7 @@ function renderTree() {
         '<button type="button" data-action="tree-set-view" data-view="list" class="' + (T.listView ? 'is-on' : '') + '" aria-pressed="' + T.listView + '"><svg class="icon" aria-hidden="true"><use href="#i-member"/></svg>รายชื่อ</button>' +
       '</div>' +
     '</div>';
-  if (!T.listView && T.editLayout && canEdit()) {
+  if (!T.listView && T.editLayout && canEditFamilyStructure()) {
     html += '<div class="tree-editbar"><p>ลากการ์ดเพื่อย้ายตำแหน่งได้อย่างอิสระ ระบบบันทึกตำแหน่งแยกจากความสัมพันธ์ให้อัตโนมัติ</p>' +
       '<button type="button" class="btn btn--ghost btn--sm" data-action="tree-reset-layout"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>รีเซ็ตตำแหน่งผัง</button></div>';
   }
@@ -123,11 +126,11 @@ function renderTreeResults() {
   if (!box) return;
   const q = T.query.trim().toLowerCase();
   if (!q || !T.resultsOpen) { box.hidden = true; box.innerHTML = ''; return; }
-  const matches = DATA.members.filter((m) => (m.name + ' ' + m.nickname + ' ' + (m.occupation || '')).toLowerCase().includes(q));
+  const matches = DATA.members.filter((m) => (m.alias + ' ' + m.nickname + ' ' + (m.occupation || '')).toLowerCase().includes(q));
   box.hidden = false;
   box.innerHTML = '<div class="search-results__hint">' + (matches.length ? 'แตะเพื่อโฟกัสการ์ดในผัง' : 'ไม่พบสมาชิกที่ค้นหา') + '</div>' +
     matches.slice(0, 8).map((m) => '<button type="button" class="search-result" data-action="tree-focus" data-id="' + m.id + '">' +
-      '<img src="' + portraitOf(m) + '" alt=""><span><strong>' + esc(m.nickname) + '</strong><small>' + esc(m.name) + ' · รุ่นที่ ' + m.generation + '</small></span></button>').join('');
+      '<img src="' + portraitOf(m) + '" alt=""><span><strong>' + esc(m.nickname) + '</strong><small>' + esc(m.alias || '—') + ' · รุ่นที่ ' + m.generation + '</small></span></button>').join('');
 }
 function applyTreeListFilter() {
   const q = state.tree.query.trim().toLowerCase();
@@ -323,7 +326,7 @@ function bindTreePointer(vp) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     T.dragMoved = false;
     const card = e.target.closest('.tcard');
-    if (T.editLayout && canEdit() && card) {
+    if (T.editLayout && canEditFamilyStructure() && card) {
       const m = findMember(card.dataset.id);
       if (!m) return;
       e.preventDefault();
@@ -456,7 +459,7 @@ function handleTreeAction(action, el) {
     return true;
   }
   if (action === 'tree-edit-toggle') {
-    if (!canEdit()) { showToast('ผู้ชมไม่สามารถจัดตำแหน่งผังได้'); return true; }
+    if (!canEditFamilyStructure()) { showToast('บัญชีนี้ไม่มีสิทธิ์จัดตำแหน่งผัง — ต้องเป็น Family Owner หรือ Family Editor'); return true; }
     T.editLayout = !T.editLayout;
     T.resultsOpen = false;
     renderTree();
@@ -464,7 +467,7 @@ function handleTreeAction(action, el) {
     return true;
   }
   if (action === 'tree-reset-layout') {
-    if (!canEdit()) return true;
+    if (!canEditFamilyStructure()) return true;
     openConfirm({
       title: 'รีเซ็ตตำแหน่งผัง?', message: 'คืนตำแหน่งการ์ดทั้งหมดเป็นค่าเริ่มต้น ข้อมูลความสัมพันธ์และประวัติยังเหมือนเดิม',
       confirmLabel: 'รีเซ็ตตำแหน่ง', danger: false,

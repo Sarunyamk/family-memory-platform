@@ -26,7 +26,7 @@ function storyCardHtml(s) {
     ? '<div class="tag-row">' + s.tags.map((t) => '<span class="pill">#' + esc(t) + '</span>').join('') + '</div>'
     : '';
   const badge = draft
-    ? '<span class="pill pill--draft">ร่าง · ซ่อนจากผู้ชม</span>'
+    ? '<span class="pill pill--draft">ร่าง · เฉพาะผู้แก้ไข</span>'
     : '<span class="pill pill--published">เผยแพร่</span>';
   return '<a class="story-card" href="#/stories/' + esc(s.id) + '">' +
     '<div class="film-cover">' +
@@ -39,39 +39,54 @@ function storyCardHtml(s) {
       '<p>' + esc(s.synopsis) + '</p>' +
       tags +
       '<div class="story-card__meta">' +
+        audiencePill(s, 'pill--xs') +
         (avatars ? '<span class="avatar-stack">' + avatars + more + '</span>' : '') +
         (s.eventDate ? '<span>เหตุการณ์ ' + esc(fmtThaiDate(s.eventDate, { short: true })) + '</span>' : '') +
       '</div>' +
+      '<p class="story-card__audience">' + esc(audienceDetail(s)) + '</p>' +
     '</div></a>';
 }
 
 function renderStories() {
-  const all = DATA.stories.slice().sort((a, b) => dateKey(b.eventDate) - dateKey(a.eventDate));
-  const stories = canEdit() ? all : all.filter((s) => s.status === 'published');
+  const acc = currentAccount();
+  if (!isFamilyMember(acc)) {
+    $('#app').innerHTML = '<section class="screen screen--scroll"><div class="wrap">' +
+      '<div class="page-head"><div><div class="page-head__kicker">Living Stories</div><h1>เรื่องเล่ามีชีวิต</h1></div></div>' +
+      '<div class="card restricted-card"><div class="restricted-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></div>' +
+      '<div><h2>เนื้อหาเรื่องเล่าถูกซ่อนตามขอบเขตสิทธิ์</h2><p>Platform Super Admin ที่ไม่ได้เป็นสมาชิกของ ' + esc(PROTO.FAMILY.name) +
+      ' เห็นได้เฉพาะ metadata/สิทธิ์ ไม่เห็นเรื่องเล่า ข้อความ หรือภาพฉาก · จำนวนเรื่องเล่าในระบบ ' + DATA.stories.length + ' รายการ</p>' +
+      '<a class="btn btn--primary" href="#/more">ไปที่ข้อมูลตระกูลและสิทธิ์</a></div></div></div></section>';
+    return;
+  }
+  const stories = visibleStories();
+  const editable = canCreateContent(acc);
   let html = '<section class="screen screen--scroll"><div class="wrap">' +
     '<div class="page-head"><div><div class="page-head__kicker">Living Stories</div><h1>เรื่องเล่ามีชีวิต</h1>' +
-    '<p>เรื่องเล่าแบบฟิล์ม 35 มม. ที่ร้อยภาพ ข้อความ และเสียงบรรยายไว้ด้วยกัน — แตะเพื่อเปิดชมเหมือนฉายฟิล์มม้วนเก่า</p></div>' +
-    (canEdit()
+    '<p>เรื่องเล่าแบบฟิล์ม 35 มม. ที่ร้อยภาพ ข้อความ และเสียงบรรยายไว้ด้วยกัน — แตะเพื่อเปิดชมเหมือนฉายฟิล์มม้วนเก่า · คุณเห็นเฉพาะเรื่องเล่าที่ผู้ชมกำหนดให้คุณเข้าถึง</p></div>' +
+    (editable
       ? '<button type="button" class="btn btn--primary" data-action="create-story"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>สร้างเรื่องเล่า</button>'
-      : viewerPill()) +
+      : '<span class="pill pill--role"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>อ่านอย่างเดียว</span>') +
     '</div>';
   if (!stories.length) {
-    html += '<div class="empty"><div class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-film"/></svg></div><p>ยังไม่มีเรื่องเล่าที่เผยแพร่ให้ชม</p></div>';
+    html += '<div class="empty"><div class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-film"/></svg></div><p>ยังไม่มีเรื่องเล่าที่คุณเข้าถึงได้</p></div>';
   } else {
     html += '<div class="stories-grid">' + stories.map(storyCardHtml).join('') + '</div>';
   }
-  html += '<p class="sheet-note" style="margin-top:16px">' + (canEdit()
-    ? 'ฉบับร่างจะถูกซ่อนจากผู้ชมจนกว่าจะกดเผยแพร่ · ภาพในต้นแบบเป็นภาพวาดจำลองและไม่มีไฟล์เสียงจริง ระบบจึงไม่เล่นเสียงอัตโนมัติ'
-    : 'คุณอยู่ในสิทธิ์ผู้ชม: เห็นเฉพาะเรื่องเล่าที่เผยแพร่แล้ว และชมได้อย่างเดียวโดยไม่มีการแก้ไข') +
+  html += '<p class="sheet-note" style="margin-top:16px">' + (editable
+    ? 'ฉบับร่างเห็นได้เฉพาะผู้ที่แก้ไขได้และจะยังไม่ปรากฏต่อผู้ชมจนกว่าจะกดเผยแพร่ · เรื่องเล่าเฉพาะกลุ่ม/เฉพาะผู้ที่เลือกจะแสดงตามผู้ชมเท่านั้น · ภาพในต้นแบบเป็นภาพวาดจำลองและไม่มีไฟล์เสียงจริง ระบบจึงไม่เล่นเสียงอัตโนมัติ'
+    : 'คุณดูเรื่องเล่าได้อย่างเดียว: เห็นเฉพาะเรื่องเล่าที่เผยแพร่แล้วและผู้ชมอนุญาตให้คุณเข้าถึง · ฉบับร่างและเรื่องเล่าเฉพาะกลุ่ม/เฉพาะผู้ที่เลือกที่ไม่ถึงคุณจะไม่ปรากฏ') +
     '</p></div></section>';
   $('#app').innerHTML = html;
 }
 
 function createStory() {
-  if (!canEdit()) { showToast('ผู้ชมไม่สามารถสร้างเรื่องเล่าได้'); return; }
-  const me = PROTO.currentUser.memberId;
+  const acc = currentAccount();
+  if (!canCreateContent(acc)) { showToast('บัญชีนี้ไม่มีสิทธิ์สร้างเรื่องเล่า — ต้องเป็น Editor หรือ Group Owner/Editor'); return; }
+  const me = acc.memberId;
+  const aud = defaultAudienceForNew();
   const s = {
-    id: uid('s'), title: 'เรื่องเล่าใหม่ของครอบครัว', status: 'draft', visibility: 'family',
+    id: uid('s'), title: 'เรื่องเล่าใหม่ของครอบครัว', status: 'draft', ownerId: me,
+    visibility: aud.visibility, groupIds: aud.groupIds, allowedMemberIds: aud.allowedMemberIds,
     synopsis: 'ร่างเรื่องเล่าใหม่ — จัดลำดับฉากในสตูดิโอ ตั้งชื่อ แล้วค่อยกดเผยแพร่ให้ครอบครัวชม',
     eventDate: { year: PROTO.TODAY.year, month: PROTO.TODAY.month, day: PROTO.TODAY.day },
     tags: ['ร่างใหม่'], cover: { palette: 'morning', motif: 'house' }, memberIds: [me],
@@ -81,19 +96,20 @@ function createStory() {
     ]
   };
   DATA.stories.push(s);
+  addAudit('story.create', s.id, 'สร้างเรื่องเล่า “' + s.title + '” (ร่าง) ผู้ชม: ' + audienceLabel(s) + (s.visibility === 'groups' ? ' (' + s.groupIds.map(groupName).join(', ') + ')' : ''));
   persist();
   state.story.forceStudio = true;
   location.hash = '#/stories/' + s.id;
-  showToast('สร้างเรื่องเล่าใหม่ (ร่าง) แล้ว — จัดลำดับฉากในสตูดิโอได้เลย');
+  showToast('สร้างเรื่องเล่าใหม่ (ร่าง) แล้ว — ผู้ชม: ' + audienceLabel(s));
 }
 
 /* ---------- entering a story ---------- */
 function enterStory(id) {
   stopStoryPlayback();
   const s = DATA.stories.find((x) => x.id === id);
-  if (!s || (s.status !== 'published' && !canEdit())) {
+  if (!s || !canViewStory(s)) {
     state.story.id = null;
-    renderNotFound('ไม่พบเรื่องเล่านี้ อาจถูกลบไปแล้ว หรือยังไม่ถูกเผยแพร่ให้คุณเข้าชม');
+    renderNotFound('ไม่พบเรื่องเล่านี้ อาจถูกลบไปแล้ว ยังไม่ถูกเผยแพร่ หรือคุณไม่มีสิทธิ์เข้าถึง');
     return;
   }
   const prev = state.story;
@@ -102,7 +118,7 @@ function enterStory(id) {
   const volume = prev && typeof prev.volume === 'number' ? prev.volume : 0.7;
   state.story = {
     id: id, scene: 0, elapsed: 0, playing: false, muted: muted, volume: volume,
-    studio: forceStudio && canEdit(), raf: 0, lastTs: 0, forceStudio: false
+    studio: forceStudio && canEditStory(s), raf: 0, lastTs: 0, forceStudio: false
   };
   renderStoryScreen();
 }
@@ -112,7 +128,7 @@ function renderStoryScreen() {
   const s = currentStory();
   if (!s) { renderNotFound('ไม่พบเรื่องเล่านี้'); return; }
   const st = state.story;
-  const editing = canEdit();
+  const editing = canEditStory(s);
   if (!editing) st.studio = false;
   const draft = s.status !== 'published';
   const total = storyTotalMs(s);
@@ -122,18 +138,23 @@ function renderStoryScreen() {
       '<div class="story-top__title"><h1>' + esc(s.title) + '</h1>' +
         '<div class="story-top__meta">' +
           (draft ? '<span class="pill pill--draft">ร่าง</span>' : '<span class="pill pill--published">เผยแพร่</span>') +
+          audiencePill(s) +
           '<span>' + s.scenes.length + ' ฉาก · ' + fmtTime(total) + ' นาที</span>' +
           (s.eventDate ? '<span>' + esc(fmtThaiDate(s.eventDate, { short: true })) + '</span>' : '') +
-          viewerPill() +
+          (!editing ? '<span class="pill pill--role"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>อ่านอย่างเดียว</span>' : '') +
         '</div>' +
+        (!editing ? '<p class="story-top__aud">ผู้ชม: ' + esc(audienceDetail(s)) + '</p>' : '') +
       '</div>' +
+      '<div class="story-top__actions">' +
       (editing
-        ? '<button type="button" class="btn btn--sm ' + (st.studio ? 'btn--primary' : 'btn--outline') + '" data-action="story-studio-toggle">' + (st.studio ? 'ดูตัวอย่าง' : 'สตูดิโอ') + '</button>'
+        ? '<button type="button" class="btn btn--sm btn--outline" data-action="story-audience" aria-label="ตั้งค่าผู้ชมเรื่องเล่า"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>ผู้ชม</button>' +
+          '<button type="button" class="btn btn--sm ' + (st.studio ? 'btn--primary' : 'btn--outline') + '" data-action="story-studio-toggle">' + (st.studio ? 'ดูตัวอย่าง' : 'สตูดิโอ') + '</button>'
         : '') +
+      '</div>' +
     '</div>';
 
   if (draft && editing) {
-    html += '<div class="draft-banner" role="status"><span><strong>ฉบับร่าง</strong> — ผู้ชมจะยังไม่เห็นเรื่องนี้จนกว่าจะกดเผยแพร่</span>' +
+    html += '<div class="draft-banner" role="status"><span><strong>ฉบับร่าง</strong> — ร่างเห็นได้เฉพาะผู้ที่แก้ไขได้ และผู้ชมจะยังไม่เห็นเรื่องนี้จนกว่าจะกดเผยแพร่</span>' +
       '<button type="button" class="btn btn--gold btn--sm" data-action="story-publish">เผยแพร่เรื่องเล่า</button></div>';
   }
   if (st.studio && editing) html += renderStoryStudio(s);
@@ -174,8 +195,8 @@ function renderStoryPlayer(s) {
           '<img src="' + scenic(sc.media.palette, sc.media.motif) + '" alt="">' +
           '<span>' + (i + 1) + '. ' + esc(sc.label) + '</span></button></li>').join('') +
     '</ol>' +
-    (canEdit()
-      ? '<p class="sheet-note" style="padding:0 16px">อยากจัดลำดับฉาก เปลี่ยนชื่อ หรือเผยแพร่? กด “สตูดิโอ” ที่มุมขวาบน</p>'
+    (canEditStory(s)
+      ? '<p class="sheet-note" style="padding:0 16px">อยากจัดลำดับฉาก เปลี่ยนชื่อ ตั้งค่าผู้ชม หรือเผยแพร่? กด “สตูดิโอ” หรือ “ผู้ชม” ที่มุมขวาบน</p>'
       : '');
 }
 
@@ -357,7 +378,10 @@ function storySeek(index) {
 /* ---------- studio ---------- */
 function renderStoryStudio(s) {
   let html = '<div class="studio">' +
-    '<p class="studio-note"><strong>โหมดสตูดิโอ:</strong> สลับลำดับฉากด้วยปุ่มลูกศร แล้วกด “ดูตัวอย่าง” เพื่อชมแบบฟิล์ม — เรื่องที่เป็นร่างจะยังไม่ปรากฏให้ผู้ชมจนกว่าจะเผยแพร่</p>';
+    '<p class="studio-note"><strong>โหมดสตูดิโอ:</strong> สลับลำดับฉากด้วยปุ่มลูกศร แล้วกด “ดูตัวอย่าง” เพื่อชมแบบฟิล์ม — เรื่องที่เป็นร่างจะยังไม่ปรากฏให้ผู้ชมจนกว่าจะเผยแพร่</p>' +
+    '<div class="studio-audience card"><div><strong>ผู้ชม: ' + esc(audienceLabel(s)) + '</strong><small>' + esc(audienceDetail(s)) +
+      ' · เปลี่ยนได้ว่าให้ทั้งตระกูล เฉพาะกลุ่ม หรือเฉพาะผู้ที่เลือก</small></div>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-action="story-audience"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>ตั้งค่าผู้ชม</button></div>';
   html += s.scenes.map((sc, i) => {
     const first = i === 0, last = i === s.scenes.length - 1;
     const secs = Math.round((sc.durationMs || 0) / 100) / 10;
@@ -393,6 +417,7 @@ function renderStoryStudio(s) {
 function openStoryRename(storyId) {
   const s = DATA.stories.find((x) => x.id === storyId);
   if (!s) return;
+  if (!canEditStory(s)) { showToast('บัญชีนี้แก้ไขเรื่องเล่านี้ไม่ได้'); return; }
   openSheet({
     title: 'เปลี่ยนชื่อเรื่องเล่า',
     body: '<label class="sheet-label" for="storyTitleInput">ชื่อเรื่องเล่า</label>' +
@@ -407,7 +432,9 @@ function openStoryRename(storyId) {
         if (!val) { inp.focus(); showToast('กรุณาพิมพ์ชื่อเรื่องเล่าก่อนบันทึก'); return; }
         const target = DATA.stories.find((x) => x.id === storyId);
         if (!target) { closeSheet(); return; }
+        const oldTitle = target.title;
         target.title = val;
+        addAudit('story.rename', target.id, 'เปลี่ยนชื่อเรื่องเล่า “' + oldTitle + '” เป็น “' + val + '”');
         persist();
         closeSheet();
         if (state.route.name === 'story' && state.story.id === storyId) renderStoryScreen();
@@ -424,16 +451,22 @@ function openStoryRename(storyId) {
 function openStoryPublish(storyId) {
   const s = DATA.stories.find((x) => x.id === storyId);
   if (!s) return;
+  if (!canEditStory(s)) { showToast('บัญชีนี้เผยแพร่เรื่องเล่านี้ไม่ได้'); return; }
   if (s.status === 'published') { showToast('เรื่องเล่านี้เผยแพร่แล้ว'); return; }
+  const vis = s.visibility || 'family';
+  const who = vis === 'groups' ? 'สมาชิกในกลุ่ม ' + groupIdsOf(s).map(groupName).join(' + ') + ' ที่มีสิทธิ์เข้าชม'
+    : vis === 'private' ? 'เฉพาะเจ้าของและผู้ที่เลือกไว้ (allowlist) เท่านั้น — ไม่ปรากฏใน search, On This Day หรือการแจ้งเตือน'
+    : 'สมาชิกทุกคนในตระกูลที่มีสิทธิ์เข้าชม รวมถึงผู้ชม (Viewer)';
   openConfirm({
     title: 'เผยแพร่เรื่องเล่านี้?',
-    message: 'เรื่อง “' + s.title + '” จะปรากฏให้สมาชิกในครอบครัวที่มีสิทธิ์เข้าชม รวมถึงผู้ชม (Viewer) เปิดดูได้ทันที',
+    message: 'เรื่อง “' + s.title + '” (ผู้ชม: ' + audienceLabel(s) + ') จะปรากฏให้' + who + 'เปิดดูได้ทันที — ฉบับร่างจะกลายเป็นเผยแพร่',
     confirmLabel: 'เผยแพร่เรื่องเล่า',
     danger: false,
     onConfirm: () => {
       const target = DATA.stories.find((x) => x.id === storyId);
       if (!target) return;
       target.status = 'published';
+      addAudit('story.publish', target.id, 'เผยแพร่เรื่องเล่า “' + target.title + '” ผู้ชม: ' + audienceLabel(target));
       persist();
       if (state.route.name === 'story' && state.story.id === storyId) {
         stopStoryPlayback();
@@ -455,13 +488,18 @@ function handleStoryAction(action, el) {
 
   if (action === 'story-studio-toggle') {
     if (!s) return true;
-    if (!canEdit()) { showToast('ผู้ชมไม่สามารถเข้าสตูดิโอได้'); return true; }
+    if (!canEditStory(s)) { showToast('บัญชีนี้แก้ไขเรื่องเล่านี้ไม่ได้ — ดูได้อย่างเดียว'); return true; }
     stopStoryPlayback();
     st.studio = !st.studio;
     renderStoryScreen();
     return true;
   }
   if (!s) return true;
+  if (action === 'story-audience') {
+    if (!canEditStory(s)) { showToast('บัญชีนี้เปลี่ยนผู้ชมเรื่องเล่านี้ไม่ได้'); return true; }
+    openAudienceSheet('story', s.id);
+    return true;
+  }
 
   if (action === 'story-play') {
     if (st.playing) { stopStoryPlayback(); updateStoryProgressDom(); }
@@ -486,7 +524,7 @@ function handleStoryAction(action, el) {
     return true;
   }
   if (action === 'story-scene-up' || action === 'story-scene-down') {
-    if (!canEdit()) { showToast('ผู้ชมไม่สามารถจัดลำดับฉากได้'); return true; }
+    if (!canEditStory(s)) { showToast('บัญชีนี้จัดลำดับฉากไม่ได้'); return true; }
     const i = parseInt(el.dataset.index, 10);
     const j = action === 'story-scene-up' ? i - 1 : i + 1;
     if (!(i >= 0 && i < s.scenes.length) || j < 0 || j >= s.scenes.length) return true;
@@ -500,12 +538,12 @@ function handleStoryAction(action, el) {
     return true;
   }
   if (action === 'story-rename') {
-    if (!canEdit()) { closeSheet(); return true; }
+    if (!canEditStory(s)) { closeSheet(); return true; }
     openStoryRename(s.id);
     return true;
   }
   if (action === 'story-publish') {
-    if (!canEdit()) { closeSheet(); return true; }
+    if (!canEditStory(s)) { closeSheet(); return true; }
     openStoryPublish(s.id);
     return true;
   }

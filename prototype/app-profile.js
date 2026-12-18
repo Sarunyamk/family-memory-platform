@@ -40,7 +40,7 @@ function openMember(id) {
 
 function renderProfile(id, opts) {
   const m = findMember(id);
-  if (!m) { renderNotFound('ไม่พบสมาชิกคนนี้ในครอบครัว หรือคุณไม่มีสิทธิ์เข้าถึง'); return; }
+  if (!m || !isFamilyMember()) { renderNotFound('ไม่พบสมาชิกคนนี้ในครอบครัว หรือคุณไม่มีสิทธิ์เข้าถึง'); return; }
   const P = state.profile;
   const last = P.trail[P.trail.length - 1];
   if (opts && opts.keep) {
@@ -69,7 +69,7 @@ function renderProfile(id, opts) {
   const html = '<section class="screen screen--scroll book-screen">' +
     '<header class="book-top">' +
       '<button type="button" class="icon-btn icon-btn--plain" data-action="profile-back" aria-label="' + esc(backLabel) + '"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>' +
-      '<nav class="crumbs" aria-label="เส้นทางย้อนกลับ">' + crumbs + '</nav>' + viewerPill() +
+      '<nav class="crumbs" aria-label="เส้นทางย้อนกลับ">' + crumbs + '</nav>' +
     '</header>' +
     '<div class="book" data-page="' + page + '">' +
       '<div class="book__spread">' +
@@ -94,7 +94,8 @@ function renderProfile(id, opts) {
 }
 
 function bookCoverHtml(m, activeChapter) {
-  const years = m.birth ? (m.death ? 'พ.ศ. ' + m.birth.year + ' – ' + m.death.year : 'เกิด พ.ศ. ' + m.birth.year) : 'ยังไม่มีข้อมูลปีเกิด';
+  const died = m.lifeStatus === 'deceased' || !!m.deathYear;
+  const years = m.birthYear ? (died && m.deathYear ? 'พ.ศ. ' + m.birthYear + ' – ' + m.deathYear : 'เกิด พ.ศ. ' + m.birthYear) : 'ยังไม่มีข้อมูลปีเกิด';
   const toc = [
     { page: 1, title: 'บทที่ 1 · แนะนำตัว', meta: 'ชื่อ ชีวิต งาน และคำพูด' },
     { page: 2, title: 'บทที่ 2 · ครอบครัว', meta: 'พ่อแม่ คู่สมรส บุตร พี่น้อง' },
@@ -105,10 +106,10 @@ function bookCoverHtml(m, activeChapter) {
       '<div class="book-cover__kicker">หนังสือชีวิต · OUR ROOTS</div>' +
       '<div class="book-cover__portrait"><img src="' + portraitOf(m) + '" alt="ภาพบุคคลตัวอย่างของ ' + esc(m.nickname) + '"></div>' +
       '<h1 class="book-cover__name">' + esc(m.nickname) + '</h1>' +
-      '<p class="book-cover__fullname">' + esc(m.name) + '</p>' +
+      '<p class="book-cover__fullname">' + esc(m.alias || '— ไม่มีฉายา —') + '</p>' +
       '<p class="book-cover__years">' + years + '</p>' +
       (m.occupation ? '<p class="book-cover__job">' + esc(m.occupation) + '</p>' : '') +
-      (m.death ? '<span class="memorial-tag">อนุสรณ์ · รุ่นที่ ' + m.generation + '</span>' : '<span class="memorial-tag">รุ่นที่ ' + m.generation + ' แห่งตระกูล</span>') +
+      (died ? '<span class="memorial-tag">อนุสรณ์ · รุ่นที่ ' + m.generation + '</span>' : '<span class="memorial-tag">รุ่นที่ ' + m.generation + ' แห่งตระกูล</span>') +
     '</div>' +
     '<nav class="toc" aria-label="สารบัญ"><h2 class="toc__title">สารบัญ</h2>' +
       toc.map((t) => '<button type="button" class="toc-item' + (activeChapter === t.page ? ' is-active' : '') + '" data-action="goto-page" data-page="' + t.page + '"' + (activeChapter === t.page ? ' aria-current="true"' : '') + '>' +
@@ -119,24 +120,13 @@ function bookCoverHtml(m, activeChapter) {
 function chapterHead(m, chapterNo, chapterName) {
   return '<div class="chapter-head"><img src="' + portraitOf(m) + '" alt="">' +
     '<div><div class="chapter-head__kicker">บทที่ ' + chapterNo + ' · ' + chapterName + '</div>' +
-    '<h2>' + esc(m.nickname) + '</h2><small>' + esc(m.name) + ' · ' + esc(lifeYears(m)) + '</small></div></div>';
+    '<h2>' + esc(m.nickname) + '</h2><small>' + esc(m.alias || '— ไม่มีฉายา —') + ' · ' + esc(lifeYears(m)) + '</small></div></div>';
 }
 
 function fieldRow(label, valueHtml, note) {
   return '<div class="field"><dt>' + label + '</dt><dd>' + (valueHtml || '<span class="muted">— ยังไม่มีข้อมูล —</span>') +
     (note ? '<span class="field-note">' + note + '</span>' : '') + '</dd></div>';
 }
-function dateFieldInfo(d, kind) {
-  if (!d) return null;
-  const hasFull = !!(d.month && d.day);
-  if (hasFull) {
-    if (isViewer()) return { html: 'พ.ศ. ' + d.year, note: 'คุณเป็นผู้ชม: แสดงเฉพาะปีเกิด (ข้อมูลวัน-เดือน-ปีถูกจำกัดตามสิทธิ์)' };
-    return { html: fmtThaiDate(d), note: 'ระบุวัน-เดือน-ปีครบถ้วน (พ.ศ.)' };
-  }
-  if (d.month) return { html: fmtThaiDate(d), note: 'ไม่ทราบวัน — ระบบไม่เดาวันที่จากเดือนหรือปี' };
-  return { html: 'พ.ศ. ' + d.year, note: 'ระบุเฉพาะปี — ระบบไม่เดาวันที่จากปี' };
-}
-
 function renderChapter(m, chapter) {
   if (chapter === 2) return chapterFamily(m);
   if (chapter === 3) return chapterMemories(m);
@@ -144,16 +134,24 @@ function renderChapter(m, chapter) {
 }
 
 function chapterIntro(m) {
-  const birth = dateFieldInfo(m.birth, 'birth');
-  const death = m.death ? dateFieldInfo(m.death, 'death') : null;
+  const died = m.lifeStatus === 'deceased' || !!m.deathYear;
   const bioParas = (m.bio || '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  const age = memberAgeText(m);
+  let ageNote = '';
+  if (m.birthYear) {
+    if (died) ageNote = m.deathYear ? 'คำนวณถึงปีเสียชีวิต (พ.ศ. ' + m.deathYear + ') − ปีเกิด' : 'ไม่ทราบปีเสียชีวิต — ไม่คำนวณอายุ';
+    else ageNote = 'คำนวณจากปีปัจจุบัน (พ.ศ. ' + PROTO.TODAY.year + ') − ปีเกิด';
+  } else {
+    ageNote = 'ไม่คำนวณอายุหากไม่มีปีเกิด';
+  }
   let html = chapterHead(m, 1, 'แนะนำตัว') +
-    (isViewer() ? '<div class="priv-note"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg><span>คุณกำลังดูในสิทธิ์ <strong>ผู้ชม</strong> ข้อมูลอ่อนไหว เช่น วันเกิดเต็มหรือวันเสียชีวิตเต็ม จะแสดงเฉพาะปี พ.ศ.</span></div>' : '') +
     '<dl class="field-list">' +
-    fieldRow('ชื่อ-นามสกุล', esc(m.name)) +
-    fieldRow('ชื่อเล่น', esc(m.nickname)) +
-    fieldRow('วันเกิด', birth ? esc(birth.html) : '', birth ? birth.note : '') +
-    (death ? fieldRow('วันเสียชีวิต', esc(death.html), death.note) : '') +
+    fieldRow('ชื่อเล่น', esc(m.nickname), 'ชื่อหลักที่ต้องกรอก — ไม่เก็บชื่อจริงหรือนามสกุล') +
+    fieldRow('ฉายา', m.alias ? esc(m.alias) : '', 'ไม่บังคับ — ข้อความช่องเดียว ใส่หลายชื่อคั่นด้วยจุลภาคได้') +
+    fieldRow('ปีเกิด (พ.ศ.)', m.birthYear ? 'พ.ศ. ' + m.birthYear : '', 'ระบุเฉพาะปี พ.ศ. — ไม่เก็บวัน/เดือนเกิดของ Member') +
+    (died || m.deathYear ? fieldRow('ปีเสียชีวิต (พ.ศ.)', m.deathYear ? 'พ.ศ. ' + m.deathYear : '', 'ระบุเฉพาะปี พ.ศ. — ไม่เก็บวัน/เดือนเสียชีวิตของ Member') : '') +
+    fieldRow('สถานะชีวิต', esc(lifeStatusLabel(m.lifeStatus)), 'living / deceased / unknown — ค่าเริ่มต้น unknown') +
+    fieldRow('อายุตามปี', age ? age + ' ปี' : '', ageNote) +
     fieldRow('อาชีพ', m.occupation ? esc(m.occupation) : '') +
     fieldRow('งานอดิเรก', (m.hobbies && m.hobbies.length) ? '<span class="tag-list">' + m.hobbies.map((h) => '<span class="tag">' + esc(h) + '</span>').join('') + '</span>' : '') +
     fieldRow('คำพูดติดปาก', m.quote ? '<span class="quote-block">“' + esc(m.quote) + '”</span>' : '') +
@@ -167,8 +165,10 @@ function chapterIntro(m) {
 }
 
 function miniPersonBtn(p) {
+  const died = p.lifeStatus === 'deceased' || !!p.deathYear;
+  const yrs = p.birthYear ? (p.birthYear + (died && p.deathYear ? ' – ' + p.deathYear : '')) : 'ไม่ทราบปีเกิด';
   return '<button type="button" class="mini-person" data-action="open-member" data-id="' + p.id + '" aria-label="เปิดหนังสือชีวิตของ ' + esc(p.nickname) + '">' +
-    '<img src="' + portraitOf(p) + '" alt=""><span><strong>' + esc(p.nickname) + '</strong><small>' + esc(p.name) + '</small><em>' + esc(p.birth ? (p.birth.year + (p.death ? ' – ' + p.death.year : '')) : 'ไม่ทราบปีเกิด') + '</em></span></button>';
+    '<img src="' + portraitOf(p) + '" alt=""><span><strong>' + esc(p.nickname) + '</strong><small>' + esc(p.alias || '—') + '</small><em>' + esc(yrs) + '</em></span></button>';
 }
 function kinGroup(title, list, emptyText) {
   return '<div class="kin-group"><h3>' + title + ' <span class="kin-count">' + list.length + '</span></h3>' +
@@ -188,15 +188,16 @@ function chapterFamily(m) {
 function memberMentions(id) {
   const items = [];
   DATA.memories.forEach((mm) => {
-    if ((mm.memberIds || []).includes(id)) items.push({ kind: 'memory', id: mm.id, title: mm.title, date: mm.eventDate, desc: mm.description, img: scenic(mm.media.palette, mm.media.motif), href: null, badge: 'ความทรงจำ' });
+    if (!canViewContent(mm)) return;
+    if ((mm.memberIds || []).includes(id)) items.push({ kind: 'memory', id: mm.id, title: mm.title, date: mm.eventDate, desc: mm.description, img: scenic(mm.media.palette, mm.media.motif), href: null, badge: 'ความทรงจำ · ' + audienceLabel(mm) });
   });
-  DATA.boards.filter((b) => !b.deletedAt).forEach((b) => {
-    if ((b.memberIds || []).includes(id)) items.push({ kind: 'board', id: b.id, title: b.title, date: b.updatedAt, desc: b.description, img: scenic(b.cover.palette, b.cover.motif), href: '#/boards/' + b.id, badge: 'บอร์ด' });
+  DATA.boards.filter((b) => !b.deletedAt && canViewContent(b)).forEach((b) => {
+    if ((b.memberIds || []).includes(id)) items.push({ kind: 'board', id: b.id, title: b.title, date: b.updatedAt, desc: b.description, img: scenic(b.cover.palette, b.cover.motif), href: '#/boards/' + b.id, badge: 'บอร์ด · ' + audienceLabel(b) });
   });
   DATA.stories.forEach((s) => {
+    if (!canViewStory(s)) return;
     if (!(s.memberIds || []).includes(id)) return;
-    if (s.status !== 'published' && !canEdit()) return;
-    items.push({ kind: 'story', id: s.id, title: s.title, date: s.eventDate, desc: s.synopsis, img: scenic(s.cover.palette, s.cover.motif), href: '#/stories/' + s.id, badge: s.status === 'draft' ? 'เรื่องเล่า · ร่าง' : 'เรื่องเล่า' });
+    items.push({ kind: 'story', id: s.id, title: s.title, date: s.eventDate, desc: s.synopsis, img: scenic(s.cover.palette, s.cover.motif), href: '#/stories/' + s.id, badge: (s.status === 'draft' ? 'เรื่องเล่า · ร่าง' : 'เรื่องเล่า') + ' · ' + audienceLabel(s) });
   });
   items.sort((a, b) => dateKey(b.date) - dateKey(a.date));
   return items;
@@ -204,7 +205,7 @@ function memberMentions(id) {
 function chapterMemories(m) {
   const items = memberMentions(m.id);
   let html = chapterHead(m, 3, 'ความทรงจำ') +
-    '<p class="chapter-lede">ภาพ บอร์ด และเรื่องเล่าที่ติดแท็กบุคคลนี้ — เรียงจากวันที่เหตุการณ์ล่าสุด</p>';
+    '<p class="chapter-lede">ภาพ บอร์ด และเรื่องเล่าที่ติดแท็กบุคคลนี้ — เฉพาะรายการที่คุณเข้าถึงได้ เรียงจากวันที่เหตุการณ์ล่าสุด</p>';
   if (!items.length) {
     html += '<div class="empty"><div class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg></div><p>ยังไม่มีความทรงจำที่ติดแท็กกับ ' + esc(m.nickname) + '</p></div>';
   } else {
@@ -217,7 +218,7 @@ function chapterMemories(m) {
         : '<article class="mem-item">' + img + '<div class="mem-body">' + inner + '</div></article>';
     }).join('');
   }
-  html += '<p class="sheet-note" style="margin-top:14px">รายการเหล่านี้ดึงจากแท็กของภาพ บอร์ด และเรื่องเล่าโดยตรง ไม่มีการอัปโหลดหรือคัดลอกไฟล์ซ้ำ</p>';
+  html += '<p class="sheet-note" style="margin-top:14px">รายการเหล่านี้ดึงจากแท็กของภาพ บอร์ด และเรื่องเล่าโดยตรง ไม่มีการอัปโหลดหรือคัดลอกไฟล์ซ้ำ · เนื้อหาเฉพาะกลุ่ม/เฉพาะผู้ที่เลือกจะแสดงเฉพาะผู้ที่มีสิทธิ์เห็นเท่านั้น (หนังสือชีวิตและผังตระกูลเองเห็นได้โดยสมาชิกทุกคนรวมถึง Viewer)</p>';
   return html;
 }
 

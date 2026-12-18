@@ -3,38 +3,55 @@
 
 /* ---------- Boards list ---------- */
 function renderBoards() {
-  const boards = DATA.boards.filter((b) => !b.deletedAt).slice().sort((a, b) => dateKey(b.updatedAt) - dateKey(a.updatedAt));
+  const acc = currentAccount();
+  if (!isFamilyMember(acc)) {
+    $('#app').innerHTML = '<section class="screen screen--scroll"><div class="wrap">' +
+      '<div class="page-head"><div><div class="page-head__kicker">Memory Boards</div><h1>บอร์ดความทรงจำ</h1></div></div>' +
+      '<div class="card restricted-card"><div class="restricted-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></div>' +
+      '<div><h2>เนื้อหาบอร์ดถูกซ่อนตามขอบเขตสิทธิ์</h2><p>Platform Super Admin ที่ไม่ได้เป็นสมาชิกของ ' + esc(PROTO.FAMILY.name) +
+      ' เห็นได้เฉพาะ metadata/สิทธิ์ ไม่เห็นเนื้อหาบอร์ด·ภาพ·โน้ต · จำนวนบอร์ดในระบบ ' + DATA.boards.filter((b) => !b.deletedAt).length + ' รายการ</p>' +
+      '<a class="btn btn--primary" href="#/more">ไปที่ข้อมูลตระกูลและสิทธิ์</a></div></div></div></section>';
+    return;
+  }
+  const boards = visibleBoards();
+  const editable = canCreateContent(acc);
   let html = '<section class="screen screen--scroll"><div class="wrap">' +
     '<div class="page-head"><div><div class="page-head__kicker">Memory Boards</div><h1>บอร์ดความทรงจำ</h1>' +
-    '<p>พื้นที่คอลลาจสำหรับภาพถ่าย โน้ต และการ์ดสมาชิก — ใช้ภาพเดิมซ้ำได้หลายบอร์ดโดยไม่คัดลอกไฟล์</p></div>' +
-    (canEdit() ? '<button type="button" class="btn btn--primary" data-action="create-board"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>สร้างบอร์ดใหม่</button>' : viewerPill()) +
+    '<p>พื้นที่คอลลาจสำหรับภาพถ่าย โน้ต และการ์ดสมาชิก — ใช้ภาพเดิมซ้ำได้หลายบอร์ดโดยไม่คัดลอกไฟล์ · คุณเห็นเฉพาะบอร์ดที่ผู้ชมกำหนดให้คุณเข้าถึง</p></div>' +
+    (editable ? '<button type="button" class="btn btn--primary" data-action="create-board"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>สร้างบอร์ดใหม่</button>'
+      : '<span class="pill pill--role"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>อ่านอย่างเดียว</span>') +
     '</div>';
   if (!boards.length) {
-    html += '<div class="empty"><div class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-board"/></svg></div><p>ยังไม่มีบอร์ดความทรงจำ</p></div>';
+    html += '<div class="empty"><div class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-board"/></svg></div><p>ยังไม่มีบอร์ดที่คุณเข้าถึงได้</p></div>';
   } else {
     html += '<div class="boards-grid">' + boards.map((b) => {
       const owner = findMember(b.ownerId);
-      const vis = b.visibility === 'private' ? '<span class="pill pill--private">ส่วนตัว</span>' : '<span class="pill pill--forest">ครอบครัว</span>';
-      const mine = b.ownerId === PROTO.currentUser.memberId ? '<span class="pill">ของฉัน</span>' : '';
-      return '<a class="board-card" href="#/boards/' + b.id + '">' +
-        '<div class="board-card__cover"><img src="' + scenic(b.cover.palette, b.cover.motif) + '" alt=""><div class="board-card__tags">' + vis + mine + '</div></div>' +
+      const mine = b.ownerId === acc.memberId ? '<span class="pill">ของฉัน</span>' : '';
+      const canEditThis = canEditBoard(b, acc);
+      return '<a class="board-card" href="#/boards/' + b.id + '" data-board="' + b.id + '">' +
+        '<div class="board-card__cover"><img src="' + scenic(b.cover.palette, b.cover.motif) + '" alt=""><div class="board-card__tags">' +
+        audiencePill(b) + mine + (canEditThis ? '' : '<span class="pill pill--role">ดูอย่างเดียว</span>') + '</div></div>' +
         '<div class="board-card__body"><h3>' + esc(b.title) + '</h3><p>' + esc(b.description) + '</p>' +
         '<div class="meta-row"><span>โดย ' + esc(owner ? owner.nickname : '—') + '</span><span class="dot">' + b.objects.length + ' วัตถุ</span><span class="dot">อัปเดต ' + fmtThaiDate(b.updatedAt, { short: true }) + '</span></div>' +
+        '<p class="board-card__audience">' + esc(audienceDetail(b)) + '</p>' +
         '</div></a>';
     }).join('') + '</div>';
   }
-  html += '<p class="sheet-note" style="margin-top:16px">' + (canEdit()
-    ? 'บอร์ดถูกบันทึกอัตโนมัติหลังหยุดแก้ไข · ตำแหน่งจัดเก็บเป็น world coordinate และใช้ Media ID เดิมร่วมกันได้หลายบอร์ด'
-    : 'คุณอยู่ในสิทธิ์ผู้ชม: เปิดดูบอร์ดและแตะการ์ดสมาชิกได้ แต่ไม่สามารถแก้ไขได้') + '</p></div></section>';
+  html += '<p class="sheet-note" style="margin-top:16px">' + (editable
+    ? 'บอร์ดถูกบันทึกอัตโนมัติหลังหยุดแก้ไข · ตำแหน่งจัดเก็บเป็น world coordinate และใช้ Media ID เดิมร่วมกันได้หลายบอร์ด · การเปลี่ยนผู้ชมบันทึกใน Audit Log'
+    : 'คุณดูบอร์ดได้อย่างเดียว: เปิดดูและแตะการ์ดสมาชิกได้ แต่สร้างหรือแก้ไขไม่ได้ — เนื้อหาเฉพาะกลุ่ม/เฉพาะผู้ที่เลือกจะไม่ปรากฏหากคุณไม่ใช่ผู้ชม') + '</p></div></section>';
   $('#app').innerHTML = html;
 }
 
 function createBoard() {
-  if (!canEdit()) { showToast('ผู้ชมไม่สามารถสร้างบอร์ดได้'); return; }
-  const me = PROTO.currentUser.memberId;
+  const acc = currentAccount();
+  if (!canCreateContent(acc)) { showToast('บัญชีนี้ไม่มีสิทธิ์สร้างบอร์ด — ต้องเป็น Editor หรือ Group Owner/Editor'); return; }
+  const me = acc.memberId;
+  const aud = defaultAudienceForNew();
   const b = {
-    id: uid('b'), title: 'บอร์ดความทรงจำใหม่', visibility: 'family', ownerId: me,
-    description: 'บอร์ดใหม่ — แตะเมนู ⋯ เพื่อเปลี่ยนชื่อหรือการแชร์', version: 1,
+    id: uid('b'), title: 'บอร์ดความทรงจำใหม่', visibility: aud.visibility, groupIds: aud.groupIds, allowedMemberIds: aud.allowedMemberIds, ownerId: me,
+    description: 'บอร์ดใหม่ — แตะเมนู ⋯ เพื่อเปลี่ยนชื่อหรือผู้ชม',
+    version: 1,
     updatedAt: { year: PROTO.TODAY.year, month: PROTO.TODAY.month, day: PROTO.TODAY.day },
     cover: { palette: 'morning', motif: 'garden' }, memberIds: [me],
     objects: [
@@ -43,10 +60,11 @@ function createBoard() {
     ]
   };
   DATA.boards.push(b);
+  addAudit('board.create', b.id, 'สร้างบอร์ด “' + b.title + '” ผู้ชม: ' + audienceLabel(b) + (b.visibility === 'groups' ? ' (' + b.groupIds.map(groupName).join(', ') + ')' : ''));
   persist();
   state.board.openInEdit = true;
   location.hash = '#/boards/' + b.id;
-  showToast('สร้างบอร์ดใหม่แล้ว — แตะไอคอน ⋯ เพื่อเปลี่ยนชื่อ');
+  showToast('สร้างบอร์ดใหม่แล้ว (ผู้ชม: ' + audienceLabel(b) + ') — แตะ ⋯ เพื่อเปลี่ยนชื่อหรือผู้ชม');
 }
 
 /* ---------- Board session ---------- */
@@ -54,14 +72,14 @@ function enterpriseDates() { return { year: PROTO.TODAY.year, month: PROTO.TODAY
 
 function enterBoard(id) {
   const b = DATA.boards.find((x) => x.id === id && !x.deletedAt);
-  if (!b) { renderNotFound('ไม่พบบอร์ดนี้ หรือบอร์ดถูกลบไปแล้ว'); return; }
+  if (!b || !canViewContent(b)) { renderNotFound('ไม่พบบอร์ดนี้ บอร์ดถูกลบไปแล้ว หรือคุณไม่มีสิทธิ์เข้าถึง'); return; }
   const B = state.board;
   B.id = id; B.selectedId = null; B.dirty = false; B.saveError = false; B.savedAt = null;
   B.undo = []; B.redo = []; B.pointers = new Map(); B.drag = null; B.pan = null; B.pinch = null;
   B.needFit = true;
-  B.mode = (B.openInEdit && canEdit()) ? 'edit' : 'view';
+  B.mode = (B.openInEdit && canEditBoard(b)) ? 'edit' : 'view';
   B.openInEdit = false;
-  if (!canEdit()) B.mode = 'view';
+  if (!canEditBoard(b)) B.mode = 'view';
   B.view = { scale: 1, tx: 0, ty: 0 };
   renderBoardScreen();
 }
@@ -135,7 +153,7 @@ function objectHtml(o, B) {
   } else if (o.type === 'member') {
     const m = findMember(o.memberId);
     if (m) {
-      inner = '<div class="obj-member"><img src="' + portraitOf(m) + '" alt="" draggable="false"><strong>' + esc(m.nickname) + '</strong><span>' + esc(m.name) + '</span><em>การ์ดสมาชิก</em></div>' +
+      inner = '<div class="obj-member"><img src="' + portraitOf(m) + '" alt="" draggable="false"><strong>' + esc(m.nickname) + '</strong><span>' + esc(m.alias || '— ไม่มีฉายา —') + '</span><em>การ์ดสมาชิก</em></div>' +
         (B.mode === 'view' ? '<a class="obj-link" href="#/members/' + m.id + '" aria-label="เปิดหนังสือชีวิตของ ' + esc(m.nickname) + '"></a>' : '');
     } else {
       inner = '<div class="obj-sticky" style="--note:#e7dcc7"><p>ไม่พบสมาชิก</p></div>';
@@ -205,11 +223,12 @@ function renderBoardToolbar() {
   const b = currentBoard();
   const B = state.board;
   if (!host || !b) return;
+  const editable = canEditBoard(b);
   let html = '';
   if (B.mode === 'view') {
-    if (canEdit()) html += '<button type="button" class="tool-btn tool-btn--primary" data-action="board-mode-edit"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>แก้ไขบอร์ด</button>';
+    if (editable) html += '<button type="button" class="tool-btn tool-btn--primary" data-action="board-mode-edit"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>แก้ไขบอร์ด</button>';
     html += '<span class="toolbar-note"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-board"/></svg>' + b.objects.length + ' วัตถุ · ' +
-      (canEdit() ? 'โหมดดู — แตะปุ่มเพื่อแก้ไข' : 'ผู้ชมดูได้อย่างเดียว') + '</span>';
+      (editable ? 'โหมดดู — แตะปุ่มเพื่อแก้ไข' : 'ดูได้อย่างเดียว (อ่านอย่างเดียว)') + '</span>';
   } else {
     html += '<button type="button" class="tool-btn" data-action="board-undo"' + (B.undo.length ? '' : ' disabled') + '><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>เลิกทำ</button>' +
       '<button type="button" class="tool-btn" data-action="board-redo"' + (B.redo.length ? '' : ' disabled') + '><svg class="icon" aria-hidden="true"><use href="#i-redo"/></svg>ทำซ้ำ</button>' +
@@ -231,8 +250,9 @@ function updateBoardPills() {
   if (mode) { mode.textContent = B.mode === 'edit' ? 'โหมดแก้ไข' : 'โหมดดู'; mode.className = 'mode-pill' + (B.mode === 'edit' ? ' mode-pill--edit' : ''); }
   const vis = $('#boardVisPill');
   if (vis) {
-    if (b.visibility === 'private') { vis.textContent = 'ส่วนตัว'; vis.className = 'mode-pill mode-pill--private'; }
-    else { vis.textContent = 'แชร์ในครอบครัว'; vis.className = 'mode-pill'; }
+    const v = b.visibility || 'family';
+    vis.textContent = audienceLabel(b) + (v === 'groups' ? ' · ' + groupIdsOf(b).map(groupName).join(', ') : '');
+    vis.className = 'mode-pill' + (v === 'private' ? ' mode-pill--private' : v === 'groups' ? ' mode-pill--group' : '');
   }
   const off = $('#boardOfflinePill');
   if (off) off.hidden = !state.settings.simulateOffline;
@@ -289,7 +309,7 @@ function boardMutate(fn, opts) {
   const B = state.board;
   const b = currentBoard();
   if (!b) return;
-  if (!canEdit()) { showToast('ผู้ชมไม่สามารถแก้ไขบอร์ดได้'); return; }
+  if (!canEditBoard(b)) { showToast('บัญชีนี้แก้ไขบอร์ดนี้ไม่ได้'); return; }
   const snap = clone(b.objects);
   fn(b);
   /* keepUndo: ใช้ต่อจากการเพิ่มวัตถุในชุดเดียวกัน (เช่น เพิ่มโน้ตแล้วพิมพ์ข้อความต่อ) เพื่อให้ Undo ครั้งเดียวย้อนทั้งการเพิ่ม */
@@ -387,7 +407,7 @@ function bindBoardStage() {
       const b = currentBoard();
       const o = b && b.objects.find((x) => x.id === id);
       if (!o) return;
-      if (!canEdit()) { showToast('ผู้ชมไม่สามารถแก้ไขบอร์ดได้'); return; }
+      if (!canEditBoard(b)) { showToast('บัญชีนี้แก้ไขบอร์ดนี้ไม่ได้'); return; }
       const wasSelected = B.selectedId === id;
       B.selectedId = id;
       if (!wasSelected) renderBoardObjects();
@@ -525,7 +545,7 @@ function addBoardObject(def) {
   const b = currentBoard();
   const stage = $('#boardStage');
   if (!b || !stage) return null;
-  if (!canEdit()) { showToast('ผู้ชมไม่สามารถเพิ่มวัตถุได้'); return null; }
+  if (!canEditBoard(b)) { showToast('บัญชีนี้เพิ่มวัตถุในบอร์ดนี้ไม่ได้'); return null; }
   const vw = stage.clientWidth, vh = stage.clientHeight;
   const v = B.view;
   const wx = (vw / 2 - v.tx) / v.scale, wy = (vh / 2 - v.ty) / v.scale;
@@ -542,6 +562,7 @@ function smallRot() { return Math.round((Math.random() * 6 - 3) * 10) / 10; }
 
 function openBoardTextEditor(objId, opts) {
   const b = currentBoard();
+  if (!b || !canEditBoard(b)) { showToast('บัญชีนี้แก้ไขบอร์ดนี้ไม่ได้'); return; }
   const o = b && b.objects.find((x) => x.id === objId);
   if (!o) return;
   if (o.locked) { showToast('วัตถุถูกล็อก — ปลดล็อกก่อนแก้ข้อความ'); return; }
@@ -567,12 +588,15 @@ function openBoardTextEditor(objId, opts) {
 function openBoardMenu() {
   const b = currentBoard();
   if (!b) return;
-  const editable = canEdit();
+  const editable = canEditBoard(b);
+  const ov = findMember(b.ownerId);
   openSheet({
     title: 'ตัวเลือกบอร์ด',
-    body: '<div class="menu-list">' +
+    body: '<p class="sheet-note" style="margin-top:0">ผู้ชมปัจจุบัน: <strong>' + esc(audienceLabel(b)) + '</strong> · ' + esc(audienceDetail(b)) +
+      ' · เจ้าของ ' + esc(ov ? ov.nickname : '—') + (editable ? '' : ' · คุณดูได้อย่างเดียว') + '</p>' +
+      '<div class="menu-list">' +
+      (editable ? '<button type="button" class="menu-item" data-action="board-open-audience"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>ตั้งค่าผู้ชม (ทั้งตระกูล / เฉพาะกลุ่ม / เฉพาะผู้ที่เลือก)</button>' : '') +
       (editable ? '<button type="button" class="menu-item" data-action="board-rename"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>เปลี่ยนชื่อบอร์ด</button>' : '') +
-      (editable ? '<button type="button" class="menu-item" data-action="board-toggle-vis"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>' + (b.visibility === 'private' ? 'เปลี่ยนเป็นแชร์ในครอบครัว' : 'เปลี่ยนเป็นบอร์ดส่วนตัว') + '</button>' : '') +
       '<button type="button" class="menu-item" data-action="board-info"><svg class="icon" aria-hidden="true"><use href="#i-board"/></svg>ข้อมูลบอร์ด (v' + b.version + ' · ' + b.objects.length + ' วัตถุ)</button>' +
       (editable ? '<button type="button" class="menu-item menu-item--danger" data-action="board-delete-board"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>ลบบอร์ด (กู้คืนได้)</button>' : '') +
       '</div>'
@@ -588,7 +612,7 @@ function handleBoardAction(action, el) {
   if (!b) return true;
 
   if (action === 'board-mode-edit') {
-    if (!canEdit()) { showToast('ผู้ชมไม่สามารถแก้ไขบอร์ดได้'); return true; }
+    if (!canEditBoard(b)) { showToast('บัญชีนี้แก้ไขบอร์ดนี้ไม่ได้ — ดูได้อย่างเดียว'); return true; }
     B.mode = 'edit'; B.selectedId = null; renderBoardObjects(); return true;
   }
   if (action === 'board-mode-view') { B.mode = 'view'; B.selectedId = null; renderBoardObjects(); return true; }
@@ -600,7 +624,7 @@ function handleBoardAction(action, el) {
   if (action === 'board-redo') { boardRedo(); return true; }
 
   if (action === 'board-add-photo') {
-    if (!canEdit()) return true;
+    if (!canEditBoard(b)) return true;
     openPicker('เลือกรูปจากคลังสื่อ (ตัวอย่าง)', PROTO.mediaLibrary.map((m) =>
       '<button type="button" class="pick-item" data-pick="' + m.id + '"><img src="' + scenic(m.palette, m.motif) + '" alt=""><span>' + esc(m.label) + '</span></button>').join(''),
       (id) => {
@@ -610,20 +634,20 @@ function handleBoardAction(action, el) {
     return true;
   }
   if (action === 'board-add-sticky') {
-    if (!canEdit()) return true;
+    if (!canEditBoard(b)) return true;
     const obj = addBoardObject({ type: 'sticky', w: 180, h: 150, rotation: smallRot(), payload: { color: '#f4dd7c', text: 'เขียนความทรงจำตรงนี้…' } });
     if (obj) openBoardTextEditor(obj.id, { keepUndo: true });
     return true;
   }
   if (action === 'board-add-member') {
-    if (!canEdit()) return true;
+    if (!canEditBoard(b)) return true;
     openPicker('เลือกการ์ดสมาชิก', DATA.members.map((m) =>
       '<button type="button" class="pick-item" data-pick="' + m.id + '"><img src="' + portraitOf(m) + '" alt=""><span>' + esc(m.nickname) + '</span></button>').join(''),
       (id) => { addBoardObject({ type: 'member', w: 150, h: 196, rotation: smallRot(), memberId: id, payload: {} }); });
     return true;
   }
   if (action === 'board-add-shape') {
-    if (!canEdit()) return true;
+    if (!canEditBoard(b)) return true;
     const items = [
       { v: 'circle', color: '#d9b98c', label: 'วงกลม', style: 'border-radius:50%;background:#d9b98c' },
       { v: 'rect', color: '#c7d3bb', label: 'สี่เหลี่ยม', style: 'border-radius:12px;background:#c7d3bb' },
@@ -640,7 +664,7 @@ function handleBoardAction(action, el) {
     return true;
   }
   if (action === 'board-add-line') {
-    if (!canEdit()) return true;
+    if (!canEditBoard(b)) return true;
     addBoardObject({ type: 'line', w: 200, h: 16, rotation: smallRot(), payload: { color: '#80443c' } });
     return true;
   }
@@ -649,7 +673,7 @@ function handleBoardAction(action, el) {
   if (action === 'board-edit-text') { if (B.selectedId) openBoardTextEditor(B.selectedId); return true; }
 
   if (action === 'board-rotate-left' || action === 'board-rotate-right' || action === 'board-scale-down' || action === 'board-scale-up') {
-    if (!canEdit()) return true;
+    if (!canEditBoard(b)) return true;
     boardMutate((bb) => {
       const o = bb.objects.find((x) => x.id === B.selectedId);
       if (!o || o.locked) return;
@@ -661,7 +685,7 @@ function handleBoardAction(action, el) {
     return true;
   }
   if (action === 'board-back' || action === 'board-forward') {
-    if (!canEdit()) return true;
+    if (!canEditBoard(b)) return true;
     const o = b.objects.find((x) => x.id === B.selectedId);
     if (!o) return true;
     if (o.locked) { showToast('วัตถุถูกล็อก — ปลดล็อกก่อนจัดลำดับ layer'); return true; }
@@ -680,7 +704,7 @@ function handleBoardAction(action, el) {
     return true;
   }
   if (action === 'board-lock') {
-    if (!canEdit()) return true;
+    if (!canEditBoard(b)) return true;
     const targetId = B.selectedId;
     boardMutate((bb) => { const o = bb.objects.find((x) => x.id === targetId); if (o) o.locked = !o.locked; });
     const after = currentBoard().objects.find((x) => x.id === targetId);
@@ -688,7 +712,7 @@ function handleBoardAction(action, el) {
     return true;
   }
   if (action === 'board-delete') {
-    if (!canEdit()) return true;
+    if (!canEditBoard(b)) return true;
     const o = b.objects.find((x) => x.id === B.selectedId);
     if (!o) return true;
     if (o.locked) { showToast('วัตถุถูกล็อก — ปลดล็อกก่อนลบ'); return true; }
@@ -713,7 +737,7 @@ function handleBoardAction(action, el) {
   }
   if (action === 'board-menu') { openBoardMenu(); return true; }
   if (action === 'board-rename') {
-    if (!canEdit()) { closeSheet(); return true; }
+    if (!canEditBoard(b)) { closeSheet(); return true; }
     openSheet({
       title: 'เปลี่ยนชื่อบอร์ด',
       body: '<label class="sheet-label" for="boardTitleInput">ชื่อบอร์ด</label>' +
@@ -733,11 +757,10 @@ function handleBoardAction(action, el) {
     });
     return true;
   }
-  if (action === 'board-toggle-vis') {
-    if (!canEdit()) { closeSheet(); return true; }
-    b.visibility = b.visibility === 'private' ? 'family' : 'private';
-    persist(); updateBoardPills(); closeSheet();
-    showToast(b.visibility === 'private' ? 'ตั้งเป็นบอร์ดส่วนตัวแล้ว (เห็นเฉพาะเจ้าของ)' : 'แชร์บอร์ดให้สมาชิกในครอบครัวแล้ว');
+  if (action === 'board-open-audience' || action === 'board-toggle-vis') {
+    if (!canEditBoard(b)) { closeSheet(); return true; }
+    closeSheet();
+    openAudienceSheet('board', b.id);
     return true;
   }
   if (action === 'board-info') {
@@ -746,18 +769,22 @@ function handleBoardAction(action, el) {
     return true;
   }
   if (action === 'board-delete-board') {
-    if (!canEdit()) { closeSheet(); return true; }
+    if (!canEditBoard(b)) { closeSheet(); return true; }
     const bb = b;
     openConfirm({
       title: 'ลบบอร์ดนี้?', message: 'บอร์ด “' + bb.title + '” จะถูกซ่อนจากรายการ (soft delete) และกู้คืนได้ทันทีจากข้อความแจ้งเตือน ไฟล์สื่อต้นฉบับไม่ถูกลบ',
       confirmLabel: 'ลบบอร์ด', danger: true,
       onConfirm: () => {
-        bb.deletedAt = true; persist();
+        bb.deletedAt = true;
+        addAudit('board.delete', bb.id, 'ลบบอร์ด “' + bb.title + '” (soft delete · กู้คืนได้)');
+        persist();
         location.hash = '#/boards';
         showToast('ลบบอร์ด “' + bb.title + '” แล้ว', {
           actionLabel: 'เลิกทำ',
           onAction: () => {
-            delete bb.deletedAt; persist();
+            delete bb.deletedAt;
+            addAudit('board.restore', bb.id, 'กู้คืนบอร์ด “' + bb.title + '”');
+            persist();
             if (state.route.name === 'boards') renderBoards();
             showToast('กู้คืนบอร์ดแล้ว');
           }
