@@ -8,7 +8,6 @@
 
 | ID | คำถามและหลักฐานที่ยังไม่ตรง/ไม่ครบ | ที่รับคำตอบ | ผู้ตัดสินใจ / ช่วงที่ต้องปิด |
 | --- | --- | --- | --- |
-| OQ-01 | ADR-0007 ให้ User ดู/แก้โปรไฟล์ตัวเอง แต่ ADR-0004/0006 กำหนด Viewer อ่านอย่างเดียว: account profile ต่างจาก Member Profile อย่างไร Viewer แก้ field ใดได้ | [บัญชี/คำเชิญ](../.scratch/product-docs/issues/11-auth-invite-multifamily.md) และ clarify ADR-0006/0007 | ผู้ใช้ / ก่อนเขียน profile authorization |
 | OQ-02 | Roles additive แต่ Capability ให้/ถอดรายคน: deny จาก scope หนึ่งชนะ grant อีก scope หรือไม่; Editor เห็น private ผ่าน allowlist ได้แล้วมีสิทธิ์แก้หรือดูอย่างเดียว | [API/authorization contract](../.scratch/product-docs/issues/19-api-contract.md), ประกอบ [วัตถุบอร์ด](../.scratch/product-docs/issues/13-board-object-model.md) | ผู้ใช้ / ก่อน freeze authorization; ยกคุยก่อนปิดวัตถุบอร์ด |
 | OQ-03 | Default visibility `family` แต่ Group Editor สร้างเนื้อหาได้เฉพาะกลุ่ม: UI ค่าเริ่มต้น/ตัวเลือกที่ไม่มีสิทธิ์เป็นอย่างไร; prototype ปรับตามสิทธิ์อยู่แล้วแต่ยังไม่ใช่ decision ใหม่ | [วัตถุบอร์ด](../.scratch/product-docs/issues/13-board-object-model.md), [Story](../.scratch/product-docs/issues/15-living-stories-model.md) และ API | ผู้ใช้ / ก่อนสร้างเนื้อหา |
 | OQ-04 | Member Profile/ผังเห็นทั้ง Family แต่ Media มี visibility: portrait/card image ใช้ภาพ private ได้ไหม; Board/Story ที่เห็นกว้างกว่า Media จะแสดง/ปฏิเสธอย่างไร; consent withdrawal ต้องซ่อน reference ไหนบ้าง | [R2/media research](../.scratch/product-docs/issues/04-r2-media.md) สำหรับข้อเท็จจริง, [วัตถุบอร์ด](../.scratch/product-docs/issues/13-board-object-model.md)/[Story](../.scratch/product-docs/issues/15-living-stories-model.md)/API สำหรับคำตอบผลิตภัณฑ์ | ผู้ใช้ + agent เสนอตารางสิทธิ์ / ก่อน schema Media และ reuse |
@@ -20,6 +19,11 @@
 | OQ-10 | Generation override/คู่สมรสกับกราฟที่เปลี่ยนต้องแสดงความขัดกันอย่างไร และ shared/personal layout ใช้กฎใด | [ผังต้นไม้](../.scratch/product-docs/issues/12-tree-layout-scale.md) | ผู้ใช้ / ก่อน Tree layout persistence |
 | OQ-11 | งบ 0 บาทยืนยันแล้ว แต่ R2 มี allowance/ส่วนเกินและยังไม่พบ hard cap ที่รับรองบิลศูนย์; ต้องหาทาง storage/quotas ที่ผ่านเงื่อนไข และตรวจความพร้อมจริงโดยไม่เปิด paid subscription | [ผลวิจัย media](../.scratch/product-docs/research/04-r2-media.md), [Memory/Media](../.scratch/product-docs/issues/23-memory-media-life-book.md) และ [ops](../.scratch/product-docs/issues/20-ops-go-live.md) | Agent เตรียมข้อเท็จจริง/ทางเลือก ผู้ใช้ยืนยันผลต่อการใช้งาน / ก่อนเลือกบริการ |
 | OQ-12 | ADR-0007 กำหนด backup 30 วันพร้อม weekly×4 ซึ่งไม่ให้ช่วงอายุสำเนาเท่ากันตลอดเวลา ต้องตกลง rotation ตามอายุ/จำนวนจุดกู้ พร้อมพื้นที่และ operator โดยไม่ลด retention เอง | [ผลวิจัย ops](../.scratch/product-docs/research/06-ops-backup.md), [operations](../.scratch/product-docs/issues/20-ops-go-live.md) | ผู้ใช้ยืนยันนโยบาย + agent ร่างวิธีกู้ / ก่อน backup implementation |
+| OQ-13 | Login ที่ไม่บังคับ email สำหรับผู้สูงอายุ: LINE, การลงทะเบียนเครื่องรายคน หรือทางอื่น; ต้องแยก User identifier จากชื่อเล่น และตรวจข้อจำกัด email field ของ auth baseline โดยไม่เลือก library แทนผู้ใช้ | [ทางเลือก login](../.scratch/product-docs/login-options.md), [บัญชี/คำเชิญ](../.scratch/product-docs/issues/11-auth-invite-multifamily.md) | ผู้ใช้ยืนยันพฤติกรรม + agent ตรวจ feasibility / ก่อนคุยคำเชิญและเลือก auth integration |
+
+### ประเด็นที่ยืนยันแล้ว
+
+OQ-01 ปิดขอบเขต self-profile แล้ว: ผู้ใช้ยืนยันให้ Viewer แก้ข้อมูลพื้นฐานและรูป Member Profile ที่ผูกกับบัญชีตัวเองได้ ไม่แก้ relationships/คนอื่น ตาม [ADR-0008](adr/0008-viewer-self-member-profile-edit.md) รายละเอียด field validation/capability precedence ยังคงอยู่ใน API contract ไม่ถือว่า account lifecycle ticket ทั้งหมดปิดแล้ว
 
 ## 2. งานที่ยังเปิดใน tracker
 

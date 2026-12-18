@@ -10,14 +10,14 @@ Created: 2026-12-17
 - Owner: main agent (HITL grilling + domain-modeling)
 - Claimed: 2026-12-18
 - Scope: account/invitation lifecycle; existing roles and zero-budget constraint remain in force
-- Round 1 pending: email OTP vs magic link, Viewer self-profile scope, invitation acceptance before Family access
-- Next action: ask user frontier questions and record confirmed answers under Comments; do not resolve until the remaining decision tree is closed
+- Round 1 received: Viewer self-profile accepted; login reopened for email-free elderly-friendly alternatives; invitation acceptance deferred until login is clear
+- Next action: present login alternatives, ask about LINE/device use, then resume invitation flow after user chooses; do not resolve until the remaining decision tree is closed
 
-### Round 1 — ส่งคำถามแล้ว รอคำตอบ (ยังไม่ใช่ decisions)
+### Round 1 — คำถามเดิมและผลตอบรับ
 
-1. เสนอ email OTP อย่างเดียวก่อน ไม่มีรหัสผ่าน; ทางเลือก magic link อย่างเดียวหรือมีทั้งคู่ ยังไม่เลือก library/provider
-2. เสนอ Viewer แก้ basic Member Profile และรูปของตัวเองได้ ยกเว้น relationships/คนอื่น; ทางเลือก Viewer อ่านอย่างเดียวและให้ Owner/Editor แก้ ข้อนี้ต้อง clarify ข้อยกเว้น ADR-0004/0006 เทียบกับ ADR-0007
-3. เสนอผู้ถูกเชิญต้อง login ด้วยอีเมลที่เชิญและกดยอมรับก่อนเห็น Family; ทางเลือกเข้าร่วมอัตโนมัติหลัง login
+1. Email OTP ยังไม่ยืนยัน: ผู้ใช้ต้องการข้อเสนอสำหรับผู้สูงอายุที่ไม่ใช้อีเมล/เก็บเพียงชื่อเล่นและฉายา ให้ประเมินทางเลือกไม่บังคับอีเมล ยังไม่เลือก library/provider
+2. ผู้ใช้เห็นด้วยให้ Viewer แก้ basic Member Profile และรูปของตัวเองได้ ยกเว้น relationships/คนอื่น บันทึก [ADR-0008](../../../docs/adr/0008-viewer-self-member-profile-edit.md) แล้ว
+3. ผู้ใช้ขอรอข้อ 1 ชัดเจนก่อน จึงยังไม่ยืนยันวิธีเชิญ/กดยอมรับ/การผูกกับอีเมล
 
 หลังได้คำตอบ ต้องคุยต่อเรื่อง bootstrap Admin/User แรก, session/logout/change email, invitation expiry/resend/revoke/Member linking, Family switching/creation permission, leave/suspend/last-owner และ fields หลังปิดบัญชี จึงยังห้าม resolve ticket จากคำตอบรอบแรกอย่างเดียว
 
@@ -36,3 +36,12 @@ Created: 2026-12-17
 ## Answer
 
 <!-- เติมเมื่อ resolved -->
+
+## Comments
+
+### 2026-12-18 — คำตอบผู้ใช้รอบแรก
+
+- Q1: ใช้ในครอบครัว ผู้ใช้ส่วนใหญ่สูงอายุ ไม่ได้เก็บอีเมลหรือชื่อจริง ใช้ชื่อเล่น/ฉายา ผู้ใช้ขอข้อเสนอ login ที่เหมาะกว่า ยังไม่อนุมัติ OTP/magic link หรือ provider ใหม่ และยังไม่ได้ยืนยันว่าจะห้าม identifier ที่ไม่ใช่ชื่อเล่นทั้งหมด
+- Q2: “เห็นด้วย — แก้ข้อมูลพื้นฐานและรูปของตัวเองได้” ยืนยันข้อยกเว้น Viewer self-profile; ไม่มีสิทธิ์แก้ relationships/คนอื่นจากข้อนี้
+- Q3: “รอให้ข้อ 1 ชัดเจนก่อนเรื่อง login” จึงพักการตัดสิน flow คำเชิญไว้ ไม่ถือว่าอนุมัติ invite แบบ email หรือ auto-join
+- คำว่าไม่มีข้อมูลลับในคำตอบนี้ยังไม่ถือเป็นการยกเลิก private visibility/ขอบเขต Family/roles ที่ยืนยันไว้ ต้องคงกฎเดิมและถามหากจะเปลี่ยน

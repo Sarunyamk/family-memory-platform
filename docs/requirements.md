@@ -55,6 +55,8 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 
 อ้างอิง [ADR-0004](adr/0004-role-hierarchy-and-scoping.md), [ADR-0005](adr/0005-family-groups-audience-and-family-creation.md), [ADR-0006](adr/0006-authorization-permission-matrix-and-audit.md)
 
+ข้อยกเว้น Viewer self-profile ที่ผู้ใช้ยืนยันภายหลังอยู่ใน [ADR-0008](adr/0008-viewer-self-member-profile-edit.md)
+
 - Family Group อยู่ภายใน Family เดียว กลุ่มแบนไม่ซ้อน มีชื่อบังคับ/คำอธิบาย optional ไม่มีปก; สมาชิกเลือก manual มีทางลัดเพิ่มทั้งสาขาครั้งเดียว ไม่ sync ตามกราฟอัตโนมัติ Member อยู่หลายกลุ่มได้ กลุ่มเป็นชุดสมาชิก/ตัวกรอง ไม่ใช่ workspace แยก
 - Family แรกสร้างได้เองโดย User ที่มีบัญชีแล้ว ผู้สร้างเป็น Family Owner; Family เพิ่มเติมต้องมี `canCreateFamily` จาก Family Owner หรือ Platform Super Admin แต่ละ Family เป็นอิสระ การ bootstrap บัญชีและ flow สร้าง Family ยังเปิดอยู่
 - Roles เป็น additive และ scoped: `platform_super_admin`, `family_owner`, `group_owner`, `family_editor`, `group_editor`, `family_viewer`, `group_viewer`; Member ที่ไม่มี role เป็น Viewer โดยปริยายสำหรับการเข้าถึงของ User ที่ผูกไว้
@@ -66,7 +68,7 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 | Group Owner | หนึ่งคนต่อกลุ่ม ต้องเป็น Member ที่ผูก User; จัดการสมาชิก/สิทธิ์/เนื้อหาภายในกลุ่ม เพิ่มเฉพาะคนที่อยู่ใน Family แล้ว |
 | Family Editor | เพิ่ม Member/relationship/เนื้อหาทั้งตระกูล, publish Story/Legacy; แก้โปรไฟล์/Life Book ตัวเองและ Member ที่ตนเพิ่ม; ไม่จัดการ role |
 | Group Editor | เพิ่ม/แก้/ลบ/publish เนื้อหาในกลุ่มที่เป็นสมาชิก; โปรไฟล์/Life Book ตามขอบเขตที่ยืนยันใน ADR; ไม่จัดการ role |
-| Family/Group Viewer | อ่านอย่างเดียวตามผู้ชมและ scope; ข้อยกเว้น self-profile ต้อง clarify ก่อน implement |
+| Family/Group Viewer | อ่านอย่างเดียวตามผู้ชมและ scope ยกเว้นแก้ข้อมูลพื้นฐาน/รูป Member Profile ของตัวเองได้ ไม่แก้ relationships/คนอื่น ตาม ADR-0008 |
 
 - Owner เพิ่ม User เดิมเข้า Family/กลุ่มตาม scope และส่งคำขอให้ Super Admin เชิญ User ใหม่ได้; ไม่สร้าง User ใหม่เอง
 - Capability ให้/ถอดราย User ได้ไม่เกินระดับและ scope ของผู้ให้ พร้อม audit; precedence เมื่อหลาย roles ซ้อนและรายละเอียด self-edit/private-edit ยังเปิด ห้ามเติมกฎเอง
@@ -95,7 +97,7 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 | PP-01–PP-02 | เปิด Life Book จากการ์ด/tag/Board/Story และ deep link ตรวจสิทธิ์; ปก/สารบัญ/บท มือถือทีละหน้า desktop สองหน้า; ก่อน/ถัดไป/เลือกบท swipe optional |
 | PP-03 | ชื่อเล่น/ฉายา ปีเกิด/เสียชีวิต พ.ศ. สถานะชีวิต อาชีพ งานอดิเรก คำพูด ความชอบ/ไม่ชอบ ประวัติย่อและภาพ; ไม่เก็บชื่อจริงหรือวันเกิดเต็ม |
 | PP-04–PP-05 | ครอบครัว derive จากกราฟและเปิดญาติต่อพร้อมทางกลับ; ความทรงจำรวบรวม media/Board/Story ที่ tag และผู้ชมเห็นได้ ไม่สร้างไฟล์ซ้ำ เรียงตามวันที่เมื่อมี |
-| PP-06–PP-07 | แก้ตาม role/capability/ownership, มีโปรไฟล์ได้แม้ไม่มี User/เสียชีวิต; อายุตามปีและ placeholder; self-edit กับ Viewer ยังเปิด ไม่มีการซ่อนวันเกิดเต็มเพราะไม่มีข้อมูลนั้น |
+| PP-06–PP-07 | แก้ตาม role/capability/ownership; Viewer แก้ข้อมูลพื้นฐาน/รูป Member Profile ที่ผูกกับ User ตัวเองได้ ไม่แก้ relationships/คนอื่น (ADR-0008); มีโปรไฟล์ได้แม้ไม่มี User/เสียชีวิต; อายุตามปีและ placeholder ไม่มีการซ่อนวันเกิดเต็มเพราะไม่มีข้อมูลนั้น |
 | MB-01–MB-04 | หลายบอร์ด ชื่อ/ปก/คำอธิบาย/เจ้าของ/วันที่/visibility; canvas ภาพ/ข้อความ/sticky/member/เส้น/รูปทรง, transforms/layers/lock; view/edit mode, mobile toolbar/Fit/undo; world coordinates และ reference IDs; schema/ชนิดย่อยรอวัตถุบอร์ด |
 | MB-05 | Autosave พร้อม saving/saved/error และป้องกัน overwrite เงียบ; 800ms เป็นค่าข้อเสนอเดิม ไม่ใช่ final persistence protocol; concurrency/version รอ realtime/API |
 | MB-06 | Online multiplayer Owner/Editor แก้พร้อมกัน, merge ระดับ object, per-user undo/redo, presence/cursor/selection; Viewer ดูสด read-only; ไม่รองรับ offline editing; ยกเลิก single-editor lease |
@@ -133,7 +135,7 @@ Modern Heritage เป็นทิศทางปัจจุบัน ใช้
 | SEC-03, ADR-0007 | Consent attestation ก่อนอัปโหลดข้อมูลบุคคลอื่นรวมผู้เยาว์/ผู้เสียชีวิต; บันทึกใคร/เวลา/เนื้อหา ถอนแล้วซ่อนชั่วคราวเพื่อตรวจ; ป้าย AI ที่ผู้ใช้ระบุแก้/รายงานได้ ไม่มี auto-detection; strip GPS จาก derived, original private; ไม่ log secrets/PII/signed URLs |
 | MEDIA-02 | Proposed image/audio/video 15/30/100MB ยังไม่ final; direct upload ไม่ผ่าน Next request body; validate codec/duration และ cleanup จากผล research |
 | ADR-0006 | Audit การเปลี่ยนสิทธิ์/สมาชิก/กลุ่ม/allowlist/publish/unpublish/delete/export/Capsule/break-glass/invite; ไม่ log ทุกการอ่าน; Family Owner เห็นเฉพาะ Family ตน Super Admin ทั้งแพลตฟอร์ม |
-| ADR-0007 | User ขอ export/ลบ/ซ่อน/แก้ข้อมูลตัวเอง; Member ไม่มี User ผ่าน Owner/Editor หรือช่องทางติดต่อ; ฟอร์มในแอป+อีเมล เป้าตอบ 7 วันทำการ ขัดแย้งให้ Super Admin ตัดสิน; self-profile scope รอ clarify |
+| ADR-0007 | User ขอ export/ลบ/ซ่อน/แก้ข้อมูลตัวเอง; Member ไม่มี User ผ่าน Owner/Editor หรือช่องทางติดต่อ; ฟอร์มในแอป+อีเมล เป้าตอบ 7 วันทำการ ขัดแย้งให้ Super Admin ตัดสิน; self-profile scope ตาม ADR-0008 |
 | ADR-0007 | ออกจาก Family/ปิดบัญชีไม่ลบเนื้อหาครอบครัวอัตโนมัติ; ทำให้ผู้สร้างเป็นอดีตสมาชิก/ไม่ระบุตัวตน; Member ในผังยังอยู่เว้นแต่ขอ deletion; fields ที่ลบ/คงไว้รอ account lifecycle |
 | BR-03, ADR-0007 | Soft delete ซ่อนทันที restore ภายใน 30 วันโดย Family Owner/Super Admin; purge DB/R2 ทุก derived/search/notifications เก็บ audit tombstone; shared media รอไม่มี reference; sealed Capsule ไม่ purge ก่อนวันเปิดและ Family ถูกลบต้องเก็บแยกจนเปิดหรือผู้ส่งถอน |
 | OPS-01, ADR-0007 | Export ZIP = JSON + media manifest + originals กรองสิทธิ์; User export ตัวเอง Owner/Super Admin export Family; ไม่รวม private ผู้อื่น; signed link 7 วัน หนึ่ง active export/User พร้อม audit; delivery/revocation/ข้อยกเว้น Capsule รอ API/ops/Capsule |
@@ -149,6 +151,8 @@ Retention ตาม ADR-0007: soft-deleted 30 วัน, audit 1 ปี, LINE de
 Tree ใช้ React Flow/ELK, Board ใช้ react-konva/konva และ Zustand สำหรับ editor state, Life Book responsive pagination, Story HTML5 audio/video, validation Zod/RHF และ TanStack Query ตาม baseline; ให้ technical validation ยืนยันความเข้ากันได้ก่อน pin dependencies
 
 Research ที่ resolved: [stack](../.scratch/product-docs/issues/01-core-stack.md), [auth/email](../.scratch/product-docs/issues/02-auth-email.md), [realtime](../.scratch/product-docs/issues/03-realtime.md) ไม่เท่ากับการเลือก realtime/email provider หรือการ install/build ผ่าน ไม่คัดตัวเลขเวอร์ชัน/ราคาเป็นข้อกำหนดถาวร
+
+Login ยังไม่เลือก: ผู้ใช้ขอประสบการณ์ที่เหมาะกับผู้สูงอายุและไม่บังคับ email; ดู [ทางเลือกและข้อจำกัด](../.scratch/product-docs/login-options.md) ก่อนยึด auth/email research เป็น default คำเชิญ Q3 รอ login ชัดก่อน ยังไม่อนุมัติ email OTP หรือ email-based join flow
 
 Research เพิ่มที่ตรวจรับแล้ว: [media](../.scratch/product-docs/research/04-r2-media.md), [LINE/งานตามเวลา](../.scratch/product-docs/research/05-line-cron.md), [operations](../.scratch/product-docs/research/06-ops-backup.md) — R2 ยังไม่ยืนยัน hard zero-bill cap, LINE OA ไทยมีเพดานฟรี 300 ข้อความ/เดือน, Neon Free restore ไม่แทน backup 30 วัน และต้องแยก legacy Cron จาก Schedules beta ไม่เลือก provider/เปลี่ยนข้อกำหนดแทนผู้ใช้จากผลนี้ ดู OQ-11/OQ-12 และ tickets ที่รับผิดชอบก่อน freeze
 

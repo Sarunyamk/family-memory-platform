@@ -5,6 +5,8 @@
 เป็น static HTML/CSS/JS ล้วน **ไม่มี build step ไม่มี dependency และไม่มี backend**
 ข้อมูลทั้งหมดเป็นข้อมูลสมมติ (ตระกูลบุญรักษา 16 คน 4 รุ่น) ภาพทุกภาพเป็น SVG วาดสดในเบราว์เซอร์
 
+ข้อกำหนดที่ยืนยันหลัง prototype: Viewer แก้ข้อมูลพื้นฐาน/รูป Member Profile ของตัวเองได้ตาม [ADR-0008](../docs/adr/0008-viewer-self-member-profile-edit.md) แต่ prototype ยังไม่มีฟอร์มแก้โปรไฟล์ จึงยังไม่จำลองข้อยกเว้นนี้; ตาราง read-only ด้านล่างอธิบายพฤติกรรม mock ไม่ใช่ข้อกำหนดล่าสุดในส่วน self-profile
+
 ## วิธีเปิด
 
 เปิดไฟล์ `prototype/index.html` ด้วยเบราว์เซอร์ได้โดยตรง (double-click) — รองรับ `file://` เพราะใช้ classic `<script>` ไม่ใช่ ES module

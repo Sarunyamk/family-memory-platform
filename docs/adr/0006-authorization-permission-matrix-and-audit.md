@@ -6,6 +6,8 @@
 
 ## Decision
 
+ข้อยกเว้นที่ยืนยันภายหลัง: คำว่า “Viewer อ่านอย่างเดียว” ใน matrix ด้านล่างไม่ห้ามแก้ข้อมูลพื้นฐาน/รูป Member Profile ของตัวเอง ตาม [ADR-0008](0008-viewer-self-member-profile-edit.md); สิทธิ์อื่นของ Viewer ยังเป็น read-only
+
 - **Permission Matrix ระดับ Family:** Platform Super Admin และ Family Owner จัดการตั้งค่า/ลบ/โอน Family, แต่งตั้ง/ถอด Family Owner/Editor/Viewer, สร้าง/ลบ Family Group + assign Group Owner, ดู audit log; Family Editor เพิ่ม Member/relationship/เนื้อหา public, Publish Story/Legacy, แก้โปรไฟล์/Storybook ตัวเองและ Member ที่ตัวเองเพิ่ม; Viewer อ่านอย่างเดียว
 - **Permission Matrix ระดับ Family Group:** Group Owner จัดการสมาชิก/สิทธิ์/เนื้อหาในกลุ่ม; Group Editor สร้าง/แก้/ลบ/Publish เนื้อหาในกลุ่ม; Group Viewer อ่านอย่างเดียว; Family Owner ที่ไม่เป็นสมาชิกเห็น metadata/จัดการสิทธิ์ได้ แต่ไม่เห็นเนื้อหา
 - **Capability override:** Family Owner/Super Admin ปรับ capability รายคนได้ แต่ให้เกินระดับ/ขอบเขตของตัวเองไม่ได้ (Family Owner ให้สิทธิ์ระดับ Platform ไม่ได้; Group Owner ให้สิทธิ์ระดับ Family ไม่ได้); role เป็น preset; ทุกการเปลี่ยนมี audit

@@ -107,3 +107,9 @@ Tracker: local markdown (`.scratch/product-docs/`)
 ข้อกำหนดปัจจุบัน: รองรับอย่างน้อย 10 concurrent editors ในบอร์ดเดียว; ไม่มี billing/subscription/paywall สำหรับผู้ใช้ และเลือก library ที่ใช้ฟีเจอร์จำเป็นได้โดยไม่ซื้อ license/paid add-on ยึดงบบริการตั้งต้น 0 บาทและประเมินแนวทางบนบริการฟรี/free tiers หากข้อจำกัดทำให้ต้องเสียเงิน ห้ามเลือก paid plan/อัปเกรดโดยอัตโนมัติ ต้องนำข้อจำกัดและทางเลือกกลับมาคุยก่อน ไม่ตัด requirement 10 editors เอง
 
 ยังต้องตรวจข้อเท็จจริงจาก research ว่าบริการฟรีรองรับ 10 editors พร้อม viewers, ปริมาณการใช้งาน/สื่อ/backup และฟีเจอร์ที่จำเป็นได้จริงหรือไม่; การยืนยันงบไม่ใช่หลักฐานว่า free tier พอ และยังไม่ได้เลือก provider/library ส่วนจำนวน Family/User รวมยังไม่ยืนยัน
+
+### 2026-12-18 — บัญชีรอบ 1: self-profile ยืนยันแล้ว, login ยังเปิด
+
+ผู้ใช้ยืนยัน Viewer แก้ข้อมูลพื้นฐาน/รูปตัวเองได้ ไม่แก้ relationships/คนอื่น บันทึก [ADR-0008](../../docs/adr/0008-viewer-self-member-profile-edit.md) และ Glossary แล้ว; เป็นข้อยกเว้นจาก Viewer read-only เดิม ไม่ใช่การ resolve [ชีวิตบัญชี/คำเชิญ](issues/11-auth-invite-multifamily.md) ทั้ง ticket
+
+ผู้ใช้ขอข้อเสนอ login สำหรับผู้สูงอายุในครอบครัวที่ไม่ใช้อีเมล/ชื่อจริง และขอพักการยอมรับคำเชิญจน login ชัดเจน [ทางเลือก login](login-options.md) แยกข้อเท็จจริง/ข้อเสนอ LINE, ลงทะเบียนเครื่องและ PIN; ยังไม่ได้เลือก login/provider/library และไม่ถือว่าถ้อยคำ “ไม่มีข้อมูลลับ” เป็นการยกเลิกกฎ Family/roles/private ที่ตกลงแล้ว

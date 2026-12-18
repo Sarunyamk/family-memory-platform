@@ -89,11 +89,11 @@ _Avoid_: group editor, admin
 _Avoid_: family editor
 
 **Family Viewer (ผู้ชมระดับ Family)**:
-**Member** ที่อ่านเนื้อหา public ของ **Family** ใหญ่ได้อย่างเดียว; แก้ไขไม่ได้
+**Member** ที่อ่านเนื้อหา public ของ **Family** ใหญ่ โดยแก้ได้เฉพาะข้อมูลพื้นฐานและรูปใน **Member Profile** ของตัวเอง ไม่แก้ความสัมพันธ์หรือเนื้อหาของผู้อื่น
 _Avoid_: guest, public user
 
 **Group Viewer (ผู้ชมระดับกลุ่ม)**:
-**Member** ที่อ่านเนื้อหา public ของ **Family Group** ที่ตนเป็นสมาชิกได้อย่างเดียว; แก้ไขไม่ได้
+**Member** ที่อ่านเนื้อหา public ของ **Family Group** ที่ตนเป็นสมาชิก โดยแก้ได้เฉพาะข้อมูลพื้นฐานและรูปใน **Member Profile** ของตัวเอง ไม่แก้ความสัมพันธ์หรือเนื้อหาของผู้อื่น
 _Avoid_: family viewer
 
 ### ความสัมพันธ์และเครือญาติ

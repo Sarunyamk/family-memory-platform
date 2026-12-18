@@ -117,7 +117,7 @@
 ## จุดที่ต้อง reconcile ก่อน freeze schema
 
 1. จัดเอกสารแล้ว: requirements ปัจจุบันมีตารางแทนที่ Supabase Auth/DB, 3 roles, Owner เชิญ User ใหม่, ชื่อจริง/วันเกิดเต็ม, board lease และเป้า 100 คน โดยเก็บ SRS baseline ไว้ การลงมือให้เริ่มอ่าน requirements แทนการใช้ SRS เดี่ยว ๆ
-2. ADR-0007 ให้ User ทุกคนแก้โปรไฟล์ตัวเอง แต่ role rules ระบุ Viewer อ่านอย่างเดียว ต้องแยก User account profile กับ Member Profile และนิยาม self-edit exception ให้แน่ชัด
+2. ยืนยันขอบเขตแล้วตาม ADR-0008: Viewer แก้ข้อมูลพื้นฐานและรูป Member Profile ตัวเองได้ ไม่แก้ relationships/คนอื่น; login/account identity/session และ capability precedence ยังต้องคุยต่อใน tickets ที่เกี่ยวข้อง
 3. Role additive กับ capability ที่ถอดรายคน ต้องกำหนด precedence เมื่อสิทธิ์จากหลาย role ซ้อนกัน รวมสิทธิ์แก้ private ที่ได้รับเพียง allowlist สำหรับการดู
 4. URL สื่ออายุไม่เกิน 5 นาที กับ export link 7 วันเป็นคนละกรณี ต้องออกแบบการตรวจสิทธิ์/เพิกถอนของ download endpoint และระบุว่า URL ที่ออกไปแล้วมีผลค้างนานเท่าใด
 5. Capsule ที่เก็บต่อหลัง Family ถูกลบต้องมีกฎยืนยันผู้รับ/สิทธิ์เปิดที่ไม่พึ่ง Family membership ที่ถูกลบไปแล้ว และข้อยกเว้น retention/export ชัดเจน
