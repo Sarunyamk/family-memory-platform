@@ -230,7 +230,7 @@ AC-LS: สร้าง 3 scenes พร้อมภาพและเสียง
 | Layer          | Decision                                                                                 |
 | -------------- | ---------------------------------------------------------------------------------------- |
 | Application    | Next.js App Router + TypeScript strict; full-stack, Node runtime; ไม่แยก BE              |
-| UI             | React, Tailwind CSS, shadcn/ui เฉพาะ primitive, Motion                                   |
+| UI             | React, Tailwind CSS, shadcn/ui (base-ui) เฉพาะ primitive, Motion                         |
 | Tree / layout  | @xyflow/react + elkjs                                                                    |
 | Book           | Custom responsive pagination + Motion; page-flip optional                                |
 | Boards         | react-konva + konva, Zustand เฉพาะ editor state                                          |
