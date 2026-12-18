@@ -40,6 +40,7 @@ Tracker: local markdown (`.scratch/product-docs/`)
 - **นอกขอบเขต:** billing/Subscription/paywall และข้อมูลการเงิน/เลขบัตรประชาชน/รหัสผ่านจริง; public guest link และ public social network; native mobile app; AI สร้างภาพ/การ์ตูนอัตโนมัติ (ใช้ API AI สร้างภาพไม่อยู่ใน MVP); video rendering/export; offline-first editing/offline sync; ภาษาอังกฤษเต็มรูปแบบใน UI รุ่นแรก; การเชื่อมกับ Recipe Book เดิม
 - **Source of truth:** เริ่มจาก `docs/requirements.md` ที่รวม baseline + ข้อตัดสินใจยืนยันแล้ว และตารางสิ่งที่แทนที่ SRS; ADR/คำตอบใน ticket เป็นหลักฐานรายละเอียด; `Our_Roots_SRS.md` คงเป็น baseline ที่ไม่เขียนทับ หากข้อตกลงยังขัดกันใช้ `docs/open-questions.md` ไม่ให้ agent เลือกคำตอบเอง; เอกสารยังไม่ freeze schema/API
 - **Login ปัจจุบัน:** บัญชีรายคนแบบ invite + activation code + passphrase + จำเครื่อง ตาม [ADR-0009](../../docs/adr/0009-local-invite-login-and-device-sessions.md)/[authentication](../../docs/authentication.md); ไม่มี email/LINE/social/public user dropdown ผู้ใช้เป็น Super Admin คนเดียวก่อน มี offline recovery codes; ไม่ใช้ข้อเสนอ OTP/email เดิมเป็น default และยังไม่เลือก library
+- **Inactive/สิทธิ์สร้างเพิ่ม:** [ADR-0010](../../docs/adr/0010-account-deactivation-preserves-family-data.md) ระงับ User โดยคงข้อมูล/เครดิตทุกอย่างและตัด session; [ADR-0011](../../docs/adr/0011-single-use-additional-family-creation-grants.md) หนึ่ง grant สร้างเพิ่มหนึ่ง Family ผู้ที่เข้าร่วม Family แล้วต้องขอแม้ยังไม่เคยสร้างเอง ไม่รีเซ็ตสิทธิ์แรกเมื่อออก/ลบ Family
 
 ### ข้อตกลงการทำงาน (wayfinder + local markdown)
 - Tracker คือ local markdown: map = `.scratch/product-docs/map.md`; ticket = `.scratch/product-docs/issues/NN-<slug>.md`; `Type:` = `research`/`grilling`/`prototype`/`task`; `Status:` = `open`/`claimed`/`resolved`; `Blocked by:` = เลข ticket ที่ต้อง resolved ก่อน
@@ -126,3 +127,9 @@ Tracker: local markdown (`.scratch/product-docs/`)
 ผู้ใช้มอบหมายให้ agent เลือกวิธีที่ใช้ง่ายและปลอดภัยในขอบเขต login จึงเลือก [local invite/passphrase/session](../../docs/authentication.md) ตาม ADR-0009 แทน email OTP/LINE และ public dropdown: invitation+activation code อายุ 24 ชม./ใช้ครั้งเดียว, passphrase ส่วนตัว, จำเครื่องสูงสุด 30 วัน, ยอมรับก่อนเข้า Family, reset/revoke ได้ ไม่เลือก library หรือเริ่ม code
 
 ผู้ใช้ยืนยันเป็น Super Admin คนเดียวก่อน จึงมี private bootstrap และ recovery codes แสดงครั้งเดียวให้เก็บนอกระบบ ไม่เพิ่ม backup admin เอง; ส่วน account lifecycle/หลาย Family/วิธีกู้ผ่าน infrastructure ยังต้องปิดใน tickets ที่เกี่ยวข้อง
+
+### 2026-12-18 — Inactive และสิทธิ์สร้าง Family เพิ่ม
+
+ผู้ใช้ยืนยันปิดบัญชี/Inactive คือเข้าใช้ไม่ได้แต่ทุกอย่างอยู่เหมือนเดิม จึงไม่ลบ User/credentials/Member/Profile/เนื้อหาหรือเปลี่ยนเครดิตผู้สร้างอัตโนมัติ ตาม ADR-0010; privacy deletion/ออก Family เป็นอีก action
+
+ผู้ใช้ยืนยัน “อนุญาตหนึ่งครั้ง สร้างเพิ่มได้หนึ่ง Family” และ A ที่เข้าตระกูลแล้วแต่ยังไม่เคยสร้างเอง “ต้องขออนุญาตสร้างเพิ่มหนึ่ง Family” ตาม ADR-0011; การสร้างล้มเหลวไม่กิน grant และ retry ไม่สร้างเกินหนึ่ง Family จากสิทธิ์เดียว ยังไม่ถือว่าคำตอบส่วนนี้ปิด ticket บัญชีทั้งหมด

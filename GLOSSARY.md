@@ -31,7 +31,7 @@ _Avoid_: secret, hidden
 _Avoid_: whitelist, guest list
 
 **Family Creation Permission (สิทธิ์สร้าง Family ใหม่)**:
-สิทธิ์ที่ **Family Owner** หรือ **Platform Super Admin** ให้ **User** เพื่อสร้าง **Family** เพิ่มเติม; **Family** แรกไม่ต้องใช้สิทธิ์นี้
+สิทธิ์ที่ **Family Owner** หรือ **Platform Super Admin** ให้ **User** เพื่อสร้าง **Family** เพิ่มเติม โดยการอนุญาตหนึ่งครั้งสร้างเพิ่มได้หนึ่ง **Family**; **Family** แรกไม่ต้องใช้สิทธิ์นี้
 _Avoid_: family quota, invite
 
 **Permission Matrix (ตารางสิทธิ์)**:
@@ -57,6 +57,10 @@ _Avoid_: account, login, person
 **Member (สมาชิกในผัง)**:
 บุคคลหนึ่งรายการในผังของ **Family** หนึ่ง ไม่จำเป็นต้องมีบัญชี **User** (เช่น ผู้เสียชีวิตหรือญาติที่ไม่ได้ใช้แอป)
 _Avoid_: person, contact, user
+
+**Account Deactivation (การระงับบัญชี)**:
+การทำให้ **User** เข้าใช้ระบบไม่ได้ โดยคง **Member**, โปรไฟล์ ความสัมพันธ์และเนื้อหาครอบครัวเดิมไว้ ไม่ใช่การออกจาก **Family** หรือการลบข้อมูล
+_Avoid_: ลบบัญชี, Soft Delete (เมื่อหมายถึงระงับการเข้าใช้), unactive
 
 **Member Profile (โปรไฟล์สมาชิก)**:
 ข้อมูลของ **Member** ประกอบด้วยชื่อเล่น ฉายา ปีเกิด/ปีเสียชีวิต สถานะชีวิต งานอดิเรก คำพูดติดปาก อาชีพ ความชอบ/ไม่ชอบ ประวัติย่อ และภาพ

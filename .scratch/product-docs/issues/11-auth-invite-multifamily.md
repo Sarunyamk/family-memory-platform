@@ -11,7 +11,7 @@ Created: 2026-12-17
 - Claimed: 2026-12-18
 - Scope: account/invitation lifecycle; existing roles and zero-budget constraint remain in force
 - Confirmed: Viewer self-profile exception; user delegated easy/secure login choice; local invite+activation/passphrase/session selected; user is sole Super Admin initially
-- Next action: close remaining account/Family lifecycle (creation permission semantics, switching/leave/suspend/fields after account closure), then resolve the whole ticket only when complete; operational recovery runbook goes to ops
+- Next action: Inactive retention, single-use Family grants and first-Family eligibility confirmed; close remaining leave/ownership edge cases and grant lifecycle before resolving; operational recovery runbook goes to ops
 
 ### Round 1 — คำถามเดิมและผลตอบรับ
 
@@ -61,6 +61,22 @@ Created: 2026-12-17
 - ผู้ใช้ตอบ “ฉันเป็นผู้ดูแลคนเดียวก่อน” จึงกำหนด initial Super Admin เป็นผู้ใช้เพียงคนเดียว พร้อม private bootstrap/offline recovery codes; ไม่เพิ่มญาติเป็นผู้ดูแลสำรองเอง
 - ยังเปิดเรื่อง account lifecycle/สิทธิ์สร้าง Family เพิ่ม/ข้อมูลที่คงอยู่เมื่อออกหรือปิดบัญชี และวิธีกู้ infrastructure ใน ops; ticket ยัง claimed ไม่ resolve จาก login อย่างเดียว
 
-### คำถามถัดไปที่ส่งแล้ว — รอคำตอบ
+### คำถามเรื่องปิดบัญชี — ได้คำตอบแล้ว
 
 เมื่อปิดบัญชี User จะคงชื่อเล่น รูปและประวัติใน Member ต่อโดยลบเฉพาะข้อมูลเข้าใช้ (และขอซ่อน/ลบแยกได้) หรือซ่อนข้อมูลโปรไฟล์ด้วย ต้อง clarify ข้อความ ADR-0007 เรื่องลบข้อมูลส่วนตัวกับการคง Member; ยังไม่ถือว่าเป็น decision จากคำแนะนำ agent
+
+คำตอบผู้ใช้: “ปิดบัญชี หรือ โดย unactive ก็แค่เข้าใช้งานlogin ไม่ได้ แต่ ทุกอย่าง ยังอยู่เหมือนเดิม” — ดังนั้นเลือก Inactive ไม่ลบข้อมูลเข้าใช้/User/Member/Profile/เนื้อหาหรือเปลี่ยนเครดิตผู้สร้างอัตโนมัติ บันทึก [ADR-0010](../../../docs/adr/0010-account-deactivation-preserves-family-data.md) แล้ว; ไม่ใช่ตัวเลือกเดิมที่ลบ credentials
+
+### 2026-12-18 — การอนุญาตสร้าง Family เพิ่ม
+
+ผู้ใช้ตอบ “อนุญาตหนึ่งครั้ง สร้างเพิ่มได้หนึ่ง Family” บันทึก [ADR-0011](../../../docs/adr/0011-single-use-additional-family-creation-grants.md) แล้ว คงอำนาจผู้ให้เดิม การใช้ grant ต้องผูกกับการสร้างสำเร็จครั้งเดียว ไม่ใช้ boolean สร้างต่อเนื่อง
+
+ยังต้อง clarify กรณี User ถูกเชิญเข้า Family อื่นก่อนสร้าง Family ของตัวเองว่าเข้าข่าย “Family แรกสร้างเองได้” หรือไม่ รวมอายุ grant/ownership edge cases และข้อมูลเมื่อออกจาก Family (คนละ action กับ Inactive) จึงยังไม่ resolve ticket ทั้งหมด
+
+คำตอบเพิ่มเติมผู้ใช้: “ต้องขออนุญาตสร้างเพิ่มหนึ่ง Family” สำหรับ A ที่เข้าตระกูลคนอื่นแล้วแต่ยังไม่เคยสร้างเอง บันทึก eligibility ใน ADR-0011 แล้ว ไม่ให้สิทธิ์สร้างฟรีใหม่จากการเปลี่ยนผู้สร้าง/ออกจาก Family
+
+### รอบถัดไปที่ส่งแล้ว — รอคำตอบจริง
+
+1. ออกจาก Family: เสนอคง Member/Profile/เครดิต/เนื้อหา ตัดสิทธิ์เฉพาะ Family นั้น ไม่กระทบ Family อื่น; ต้อง clarify ADR-0007 ในกรณี leave แยกจาก Inactive ที่ยืนยันแล้ว
+2. Grant หนึ่ง Family ที่ยังไม่ใช้: เสนอค้างจนใช้หรือถูกถอน ไม่หมดอายุเอง; ทางเลือกหมดอายุ 30 วัน
+3. เสนอห้ามระงับ/ถอด Super Admin คนสุดท้ายจาก UI เพื่อกันขาดผู้ดูแล; recovery codes ใช้สำหรับลืมรหัส ยังไม่ถือว่าอนุมัติ guardrail นี้จนได้รับคำตอบ

@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - เสร็จล่าสุด: รวม requirements ปัจจุบัน แยก open questions และ sync map (commit `43831a5`); เพิ่ม roadmap, ระบบส่งต่องาน และจุดตรวจให้ถามแนวทางโค้ดก่อน implementation ในชุดเอกสารส่งต่อรอบนี้ ตรวจ commit ของชุดนี้จาก Git จริง
-- Active: [บัญชี/คำเชิญ](../.scratch/product-docs/issues/11-auth-invite-multifamily.md) (main agent, เลือก local login และผู้ใช้เป็น Super Admin คนเดียวแล้ว เหลือ account/Family lifecycle); research สื่อ/LINE/ops เสร็จและตรวจรับแล้ว รวมมี 23 tickets: resolved 11, claimed 1, open 11; ตรวจ ticket จริงสำหรับผลล่าสุด
+- Active: [บัญชี/คำเชิญ](../.scratch/product-docs/issues/11-auth-invite-multifamily.md) (main agent, ยืนยัน Inactive และ single-use Family grants/eligibility แล้ว เหลือ leave/ownership/grant lifecycle); research สื่อ/LINE/ops เสร็จและตรวจรับแล้ว รวมมี 23 tickets: resolved 11, claimed 1, open 11; ตรวจ ticket จริงสำหรับผลล่าสุด
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -18,9 +18,11 @@
 
 1. อ่าน [workflow](agents/workflow.md) แล้วตรวจ git/tickets ล่าสุด
 2. คำตอบ pilot/งบที่ได้รับบันทึกใน `## Comments` ของ [map](../.scratch/product-docs/map.md) แล้ว ส่วนที่ยังไม่ตอบคงไว้ด้านล่าง ไม่ถามซ้ำว่าต้องเผื่อ 10 editors/งบเท่าไร
-3. บัญชี/คำเชิญ: login เลือกแล้วตาม [authentication](authentication.md)/ADR-0009 (inviteรายคน+code/passphrase/session30วัน), Viewer self-profile ตาม ADR-0008; ผู้ใช้เป็น Super Admin คนเดียว มี offline recovery codes ถัดไปปิด canCreateFamily/multi-Family และ fields ที่คงไว้เมื่อออก/ปิดบัญชี ห้ามกลับไปถามเลือก OTP/LINE/ผู้ดูแลซ้ำ
+3. บัญชี/คำเชิญ: login/ผู้ดูแล/self-profile ยืนยันแล้ว; [ADR-0010](adr/0010-account-deactivation-preserves-family-data.md) Inactive ไม่ลบอะไร, [ADR-0011](adr/0011-single-use-additional-family-creation-grants.md) หนึ่ง grant สร้างเพิ่มหนึ่ง Family และ User ที่เคยเข้าร่วมแล้วต้องขอ ถัดไปปิด leave/ownership edge cases และอายุ grant ไม่ถามคำตอบเหล่านี้ซ้ำและไม่รวมปิดบัญชีกับการออก Family
 4. Research R2/media, LINE/cron และ ops resolved แล้ว อ่านรายงานที่ map อ้างก่อนใช้ข้อเท็จจริง ไม่ทำวิจัยซ้ำโดยไม่มีเหตุใหม่; หากเริ่ม ticket อื่นให้ตรวจ frontier สดและหลีกเลี่ยงการเปิด non-research decision หลายเรื่องพร้อมกัน
 5. เมื่อบัญชี/คำเชิญปิดแล้ว ดู [แผนก่อน coding](../.scratch/product-docs/pre-code-plan.md) และ dependencies ล่าสุดเพื่อเลือกเรื่องถัดไป; [Memory/Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) มี ticket แล้ว รอผล media research และการคุยกับผู้ใช้
+
+ส่งรอบถัดไปแล้วรอคำตอบ: (1) ออกจาก Family คงโปรไฟล์/เนื้อหาหรือไม่ (2) grant ที่ไม่ใช้หมดอายุเองไหม (3) ป้องกันระงับ/ถอด Super Admin คนสุดท้ายหรือไม่ ตัวเลือกแนะนำยังไม่ใช่คำตอบผู้ใช้
 
 สองเส้นทางข้างต้นคือการคุยกับผู้ใช้และการวิจัยข้อเท็จจริง ไม่ใช่การสั่งเริ่มทั้งสองงานจากไฟล์นี้ทันที ยึดคำสั่งผู้ใช้และ scope ของ session ที่กำลังทำ
 
@@ -58,11 +60,11 @@
 
 ## บันทึกส่งต่อรอบล่าสุด
 
-- ทำแล้ว: เลือกและบันทึก local login/invite/session/recovery ใน authentication + ADR-0009 ตามอำนาจที่ผู้ใช้มอบหมาย; ผู้ใช้ยืนยันเป็น Super Admin คนเดียวก่อน และกำหนด recovery codes เก็บนอกเว็บ
+- ทำแล้ว: บันทึก Inactive คงข้อมูลทั้งหมดใน ADR-0010/Glossary/authentication/requirements; บันทึก single-use creation grant และผู้ที่เคยเข้าร่วมต้องขอใน ADR-0011 พร้อม sync ข้อกำหนดเก่า
 - หลักฐาน: [requirements](requirements.md), [open questions](open-questions.md), [roadmap](roadmap.md), [workflow](agents/workflow.md) และ resolved tickets ที่ map อ้างไว้
 - ยังไม่ทำ: ปิด account/Family lifecycle และ operational recovery runbook, เลือก library/รับรองงบศูนย์, สร้างบัญชี/แสดง recovery codes จริง, restore drill, scaffold/install หรือ feature implementation
 - ประเด็นใหม่จาก research: R2 ไม่มี hard bill cap ที่ยืนยันได้; LINE ฟรีอาจไม่พอส่งทุกวัน; Neon Free restore ไม่แทน backup 30 วัน; weekly×4 ต้อง clarify กับ 30 วัน — ดู open questions
-- การตรวจรอบนี้: 13 เอกสารที่เปลี่ยน/เพิ่มและ 183 local links ผ่าน, dependencies 23 tickets ไม่มีวงจร, 58 requirement IDs ยังครบ; ทบทวน auth/recovery กับ reviewer แล้วและคง account lifecycle ticket เป็น claimed ไม่ signup/setup หรือรัน application tests
+- การตรวจรอบนี้: 11 เอกสารที่เปลี่ยน/เพิ่มและ 140 local links ผ่าน; ADR-0010/0011 เชื่อมข้อตกลงล่าสุด, account ticket ยังคง claimed และแยกคำถามค้างจากคำตอบที่ยืนยัน ไม่ signup/setup หรือรัน application tests
 - Git: ก่อนสรุปสถานะ commit ให้ใช้ `git status --short` / `git log -1` จริง; ไฟล์นี้ไม่ถือเป็นหลักฐานว่า working tree สะอาดหรือ commit ล่าสุดคือค่าใด
 
 หลังทำงานแต่ละรอบ ให้อัปเดตบล็อกนี้และ checklist ที่เกี่ยวข้องตาม [ขั้นตอนส่งต่อ](agents/workflow.md) เพื่อให้ agent ถัดไปเห็นงานล่าสุดและการกระทำถัดไปที่ชัดเจน
