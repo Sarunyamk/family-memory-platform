@@ -1,0 +1,168 @@
+# Our Roots — ข้อกำหนดปัจจุบัน
+
+ปรับปรุง: 2026-12-18
+
+เอกสารนี้รวม [SRS baseline](../Our_Roots_SRS.md), [ADRs](adr/) และคำตอบที่ยืนยันแล้วใน [Wayfinder Map](../.scratch/product-docs/map.md) เป็นจุดอ้างอิงปัจจุบันสำหรับวางแผนและพัฒนา เก็บ SRS เดิมไว้เพื่อ trace ที่มา; FR/AC IDs เดิมยังใช้ต่อ แต่ให้อ่านความหมายปัจจุบันจากเอกสารนี้
+
+สถานะ: **รวมเอกสารแล้ว แต่ยังไม่พร้อม freeze schema/API** เรื่องที่ยังไม่ตัดสินใจอยู่ใน [open questions](open-questions.md) การรวมเอกสารไม่ถือเป็นการปิด tickets หรือยืนยันข้อเสนอทางเทคนิคที่ยังเปิด
+
+## 1. ขอบเขตและลำดับส่งมอบ
+
+Our Roots เก็บความสัมพันธ์และความทรงจำครอบครัวไทยผ่าน Family Tree, Life Book, Memory Boards และ Living Stories ผู้ใช้หลักอายุ 30–70 ปี ใช้มือถือเป็นหลัก
+
+| ระดับ | ขอบเขต |
+| --- | --- |
+| Foundation | บัญชี, Family/กลุ่ม/สิทธิ์, media, privacy, backup และ operations |
+| Must / MVP | Family Tree + Portrait Cards, Member Profile / Life Book, Memory Boards แบบ online multiplayer, Living Stories |
+| Should / หลัง MVP | Family Legacy, On This Day + LINE opt-in, Time Capsule; export ภาพผังเป็น Should |
+
+Destination การวางแผนครอบคลุมทั้ง Must และ Should ที่ระดับ implement-ready เท่ากัน; ลำดับส่งมอบยังเป็น Must → Should และ Should ไม่บล็อกการปล่อย MVP เมื่อถึงขั้น implementation
+
+นอกขอบเขต: billing/subscription/paywall, public internet/guest links/public social network, Family Pok Deng/สำรับเกมเต็มรูปแบบ, native mobile app, AI generation/API, video rendering/export, offline-first editing/sync, UI อังกฤษเต็มรูปแบบในรุ่นแรก และการเชื่อม Recipe Book เดิม ใช้ข้อมูลสมมติใน seed/test
+
+ไม่เก็บข้อมูลการเงิน เลขบัตรประชาชน รหัสผ่าน หรือข้อมูลสุขภาพโดยเจตนา; ข้อมูลครอบครัว/สื่อ/ข้อความยังต้องได้รับการปกป้องตาม privacy และสิทธิ์ที่กำหนด
+
+Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป็นทางเลือกสถาปัตยกรรมที่ยังไม่ตัดสินใจ ไม่ใช้ข้อความนอกขอบเขต multiplayer/CRDT เดิมใน SRS เป็นเหตุให้ตัดความสามารถแก้ร่วมกันออก
+
+## 2. Family, Member และข้อมูลเวลา
+
+อ้างอิง [ADR-0001](adr/0001-family-scoped-member-identity.md), [ADR-0002](adr/0002-member-profile-and-generation-year-be.md), [ADR-0003](adr/0003-relationship-graph-derived-kinship.md)
+
+- Member เป็นของ Family เดียว; User หนึ่งคนผูก Member ได้หนึ่งรายการต่อ Family ผ่าน `userId` แบบไม่บังคับ และอยู่หลาย Family ได้ ไม่มี global Person หรือการ sync โปรไฟล์อัตโนมัติข้าม Family
+- Member ที่ไม่มี User อยู่ในผัง/กลุ่มได้ แต่ login/แก้ไข/รับแจ้งเตือนไม่ได้; ผู้เสียชีวิตมี Member Profile ได้
+- ชื่อหลักคือ `nickname` บังคับ; `alias` ไม่บังคับ เป็นข้อความช่องเดียวคั่นหลายฉายาด้วยจุลภาค ไม่เก็บชื่อจริง/นามสกุล
+- `birthYear`/`deathYear` เป็นจำนวนเต็มปี พ.ศ. หรือ `null` ไม่เก็บวัน/เดือนเกิดหรือเสียชีวิต และไม่แปลงค่าที่เก็บเป็น ค.ศ.
+- `lifeStatus`: `living`, `deceased`, `unknown` (default) แยกจากปีเสียชีวิต อายุคำนวณตามปี; ผู้เสียชีวิตใช้ปีเสียชีวิตเมื่อมี ไม่มีปีเกิดไม่แสดงอายุ
+- `generation`: root = 1; ลูก = generation สูงสุดของพ่อแม่ + 1; Editor override ได้ คู่สมรสที่ยังไม่มีพ่อแม่ใช้รุ่นของคู่ เมื่อ parent เปลี่ยนคำนวณลูกหลานใหม่ยกเว้นค่าที่ override
+- ภาพ `portrait` และ `cardImage` ไม่บังคับ แยกต้นฉบับ/ภาพการ์ด; fallback `cardImage` → `portrait` → placeholder
+- Event Date ของ Memory/Story/Legacy มี precision ปี, เดือน+ปี, วัน+เดือน+ปี ไม่เดาวันที่จากปี และแยกจากปีเกิด/เสียชีวิตของ Member; timestamps ระบบใช้ UTC ตาม baseline
+- เก็บ relationship จริงสองชนิด: directed parent-child (`biological`/`adoptive`/`step`/`foster`/`unknown`, optional `roleLabel`) และ unordered partner (`married`/`partnered`/`former`, optional ปีเริ่ม/จบ พ.ศ.) หนึ่งคู่มี partner edge เดียว
+- ปฏิเสธ self-link, duplicate edge, cross-Family และ parent cycle; biological parent เกินสองคนและ partner ที่เป็นญาติทางเลือดให้เตือน/confirm ไม่ block; ไม่สร้าง step-parent edge อัตโนมัติ
+- Derive พ่อแม่ คู่สมรส ลูก พี่น้อง ปู่ย่าตายาย หลานจากกราฟ นับ distinct Member ทุก subtype พร้อม breakdown; ยังไม่ derive ป้ายลุง/ป้า/น้า/อา/ลูกพี่ลูกน้อง
+- ลบ Member ซ่อน edges เพื่อ restore; ลบ relationship ไม่ลบ Member หรือเนื้อหา
+
+## 3. Family Group, roles และผู้ชม
+
+อ้างอิง [ADR-0004](adr/0004-role-hierarchy-and-scoping.md), [ADR-0005](adr/0005-family-groups-audience-and-family-creation.md), [ADR-0006](adr/0006-authorization-permission-matrix-and-audit.md)
+
+- Family Group อยู่ภายใน Family เดียว กลุ่มแบนไม่ซ้อน มีชื่อบังคับ/คำอธิบาย optional ไม่มีปก; สมาชิกเลือก manual มีทางลัดเพิ่มทั้งสาขาครั้งเดียว ไม่ sync ตามกราฟอัตโนมัติ Member อยู่หลายกลุ่มได้ กลุ่มเป็นชุดสมาชิก/ตัวกรอง ไม่ใช่ workspace แยก
+- Family แรกสร้างได้เองโดย User ที่มีบัญชีแล้ว ผู้สร้างเป็น Family Owner; Family เพิ่มเติมต้องมี `canCreateFamily` จาก Family Owner หรือ Platform Super Admin แต่ละ Family เป็นอิสระ การ bootstrap บัญชีและ flow สร้าง Family ยังเปิดอยู่
+- Roles เป็น additive และ scoped: `platform_super_admin`, `family_owner`, `group_owner`, `family_editor`, `group_editor`, `family_viewer`, `group_viewer`; Member ที่ไม่มี role เป็น Viewer โดยปริยายสำหรับการเข้าถึงของ User ที่ผูกไว้
+
+| Role | ขอบเขตที่ยืนยันแล้ว |
+| --- | --- |
+| Platform Super Admin | จัดการ User/Family/สิทธิ์; สร้าง/เชิญ User ใหม่ได้ผู้เดียว; แก้เนื้อหาเฉพาะ Family ที่ตนเป็น Member/Owner; Family อื่นเห็น metadata/สิทธิ์ และงานบริหารแทน Owner ต้องมี audit |
+| Family Owner | มีหลายคนได้; จัดการ Family/สมาชิก/สิทธิ์/กลุ่ม/assign Group Owner; แก้เนื้อหาทั้งตระกูลและกลุ่มที่เป็นสมาชิก; กลุ่มอื่นจัดการสิทธิ์/metadata ได้แต่ไม่เห็นเนื้อหา |
+| Group Owner | หนึ่งคนต่อกลุ่ม ต้องเป็น Member ที่ผูก User; จัดการสมาชิก/สิทธิ์/เนื้อหาภายในกลุ่ม เพิ่มเฉพาะคนที่อยู่ใน Family แล้ว |
+| Family Editor | เพิ่ม Member/relationship/เนื้อหาทั้งตระกูล, publish Story/Legacy; แก้โปรไฟล์/Life Book ตัวเองและ Member ที่ตนเพิ่ม; ไม่จัดการ role |
+| Group Editor | เพิ่ม/แก้/ลบ/publish เนื้อหาในกลุ่มที่เป็นสมาชิก; โปรไฟล์/Life Book ตามขอบเขตที่ยืนยันใน ADR; ไม่จัดการ role |
+| Family/Group Viewer | อ่านอย่างเดียวตามผู้ชมและ scope; ข้อยกเว้น self-profile ต้อง clarify ก่อน implement |
+
+- Owner เพิ่ม User เดิมเข้า Family/กลุ่มตาม scope และส่งคำขอให้ Super Admin เชิญ User ใหม่ได้; ไม่สร้าง User ใหม่เอง
+- Capability ให้/ถอดราย User ได้ไม่เกินระดับและ scope ของผู้ให้ พร้อม audit; precedence เมื่อหลาย roles ซ้อนและรายละเอียด self-edit/private-edit ยังเปิด ห้ามเติมกฎเอง
+- Visibility ของ Board/Memory/Story/Legacy/Capsule/Media: `family` (“ทั้งตระกูล”), `groups` (“เฉพาะกลุ่ม”, เลือกได้หลายกลุ่ม), `private` (“เฉพาะผู้ที่เลือก”) default `family`; กลุ่มคิดแบบ union
+- Private ดูได้เฉพาะเจ้าของและ allowlist; allowlist เลือก Member ใน Family เดียวที่ผูก User แล้ว Owner/Admin ไม่มีสิทธิ์ดู private อัตโนมัติ Break-glass เฉพาะกรณีความปลอดภัย/กฎหมาย ต้อง audit และแจ้งเจ้าของ; ขั้นตอนยังต้องออกแบบ
+- Member Profile/ผังเห็นได้ทั้ง Family ไม่มี field-level hiding ใน v1; อีเมล/ข้อมูลบัญชี User เห็นเฉพาะเจ้าของและ Super Admin
+- Search, On This Day และ notification กรองตามผู้ชมต้นทาง; private ไม่ปรากฏแก่ผู้อื่นที่ไม่มีสิทธิ์ Capsule ยังมีเวลา/ผู้รับเป็นเงื่อนไขเพิ่ม ห้ามใช้ visibility เปิด body ก่อนเวลา
+- ลบกลุ่มที่มีเนื้อหาอ้างอิงไม่ได้ ต้องแสดงรายการ; ลบกลุ่มไม่ลบ Member/เนื้อหา ถอดสมาชิกแล้วสิทธิ์จากกลุ่มนั้นหายทันที
+- มี Family Owner เหลืออย่างน้อยหนึ่งคนเสมอ คนสุดท้ายออกไม่ได้ก่อนโอน; Family Owner ปัจจุบันและ Super Admin แต่งตั้ง/โอน Family Owner ได้ Group Owner โอนให้สมาชิกกลุ่มได้ Family Owner/Super Admin assign แทนได้
+
+## 4. UX และ functional requirements
+
+ทุกแถวสืบต่อ ID เดิมจาก SRS; รายละเอียดที่ระบุว่ารอ ticket ยังไม่ถือเป็น final interaction/schema
+
+| IDs | ข้อกำหนดปัจจุบัน |
+| --- | --- |
+| UX-01–UX-02 | Thai-first เตรียม i18n; mobile-first อายุ 30–70; body ≥16px แนะนำ 17–18px, target 48×48px, WCAG 2.2 AA, text zoom 200% |
+| UX-03–UX-04 | ทุก gesture มีปุ่มทดแทน; bottom nav หน้าหลัก/ตระกูล/บอร์ด/เรื่องเล่า/เพิ่มเติม พร้อมชื่อไทยและไอคอน |
+| UX-05–UX-06 | loading/empty/error/offline/retry/save status, confirm delete, undo ตามบริบท; reduced motion, ไม่ autoplay เสียง, alt text/caption/transcript |
+| FT-01 | Portrait Cards แนว realistic heritage ใช้ชื่อเล่น/ฉายา/ปี พ.ศ. ไม่บังคับอันดับไพ่ |
+| FT-02, FT-05 | Infinite canvas pan/pinch/+−/Fit/center, overview/detail, ค้นแล้ว focus รวมคนไม่เชื่อมผัง; เปิด Life Book และกลับมา viewport เดิม |
+| FT-03, FT-06 | เส้น parent-child/partner ต่างประเภท; เพิ่ม/แก้ผ่าน form และ preview ไม่ใช้ลากเส้นเป็นทางเดียว; invariants ตามส่วน 2 |
+| FT-04 | Auto layout ตามรุ่นด้วย ELK, แยก layout จากกราฟ, ผู้มีสิทธิ์ปรับ/reset ได้; shared/personal และ concurrency รอ ticket ผังต้นไม้ |
+| FT-07 | original portrait/card image แยก; อัปโหลดภาพจากภายนอกพร้อม consent/AI label; ไม่มี AI API |
+| FT-08 | List view, ขยายกิ่ง, legend; export ภาพผังเป็น Should รายละเอียดรอ ticket ผังต้นไม้ |
+| PP-01–PP-02 | เปิด Life Book จากการ์ด/tag/Board/Story และ deep link ตรวจสิทธิ์; ปก/สารบัญ/บท มือถือทีละหน้า desktop สองหน้า; ก่อน/ถัดไป/เลือกบท swipe optional |
+| PP-03 | ชื่อเล่น/ฉายา ปีเกิด/เสียชีวิต พ.ศ. สถานะชีวิต อาชีพ งานอดิเรก คำพูด ความชอบ/ไม่ชอบ ประวัติย่อและภาพ; ไม่เก็บชื่อจริงหรือวันเกิดเต็ม |
+| PP-04–PP-05 | ครอบครัว derive จากกราฟและเปิดญาติต่อพร้อมทางกลับ; ความทรงจำรวบรวม media/Board/Story ที่ tag และผู้ชมเห็นได้ ไม่สร้างไฟล์ซ้ำ เรียงตามวันที่เมื่อมี |
+| PP-06–PP-07 | แก้ตาม role/capability/ownership, มีโปรไฟล์ได้แม้ไม่มี User/เสียชีวิต; อายุตามปีและ placeholder; self-edit กับ Viewer ยังเปิด ไม่มีการซ่อนวันเกิดเต็มเพราะไม่มีข้อมูลนั้น |
+| MB-01–MB-04 | หลายบอร์ด ชื่อ/ปก/คำอธิบาย/เจ้าของ/วันที่/visibility; canvas ภาพ/ข้อความ/sticky/member/เส้น/รูปทรง, transforms/layers/lock; view/edit mode, mobile toolbar/Fit/undo; world coordinates และ reference IDs; schema/ชนิดย่อยรอวัตถุบอร์ด |
+| MB-05 | Autosave พร้อม saving/saved/error และป้องกัน overwrite เงียบ; 800ms เป็นค่าข้อเสนอเดิม ไม่ใช่ final persistence protocol; concurrency/version รอ realtime/API |
+| MB-06 | Online multiplayer Owner/Editor แก้พร้อมกัน, merge ระดับ object, per-user undo/redo, presence/cursor/selection; Viewer ดูสด read-only; ไม่รองรับ offline editing; ยกเลิก single-editor lease |
+| MB-07–MB-08 | Reuse Media ID; ลบ object ไม่ลบ original; tag Member/link Story; soft delete, undo/revisions และ plain/จำกัด markup ที่ปลอดภัย ไม่รับ HTML/script; กฎ conflict/undo รอ realtime |
+| LS-01–LS-02 | Story ชื่อ/ปก/เรื่องย่อ/Event Date/tags/Members; draft/published/archived; scenes ภาพหรือวิดีโอ ข้อความ เสียง ระยะเวลา transition; เพิ่ม/ลบ/เรียงด้วยปุ่มและ drag |
+| LS-03–LS-04 | Film 35mm warm tone, play/pause/ย้อน/ข้าม/seek/mute/volume; ไม่ autoplay เสียง; fade/pan/zoom; เสียงเกินฉากให้ขยายหรือ trim แบบไม่ทำลายต้นฉบับ |
+| LS-05–LS-07 | Preview/publish ตามสิทธิ์; Viewer เฉพาะ published; link Profile/Board; JPEG/PNG/WebP และ audio/MP4 ที่เข้ากันได้ ตรวจ metadata/codec; เล่นทีละฉาก preload ถัดไป, แก้ caption/transcript และ fallback ภาพ/ข้อความ; รายละเอียดรอ media/Story |
+| FL-01–FL-02 | Legacy สูตรอาหาร/กิจกรรม/กติกา/ประเพณี/คำสอน ชื่อ/รายละเอียด/ผู้ถ่ายทอด/Members/media; draft/published, search/filter/link Profile; structured recipe optional รายละเอียดรอ Legacy |
+| OD-01–OD-03 | ใช้วัน/เดือน Event Date ไม่ใช่ upload หรือปีเกิด/เสียชีวิต Member; รายการมีเพียงปีข้าม; timezone Family default Asia/Bangkok; LINE opt-in/linking/signature/idempotency/delivery/retry และกรองผู้ชม; เวลาส่ง/29 ก.พ. รอ On This Day |
+| TC-01–TC-03 | ข้อความ/รูป/เสียง/วิดีโอ เลือกผู้รับ/เวลา draft→sealed→unlocked; ก่อนเวลาห้าม body/media ผ่าน API/URL แม้รู้ ID; เปิดตามเวลา server ไม่ขึ้นกับ cron; openedAt ต่อผู้รับ; Admin ไม่เปิดก่อนเวลา; seal/ถอน/ผู้รับและ retention exceptions รอ Capsule |
+
+Modern Heritage เป็นทิศทางปัจจุบัน ใช้ [prototype](../prototype/README.md) เป็นแนวทาง UI; สี/ฟอนต์/animation tokens ใน SRS เป็นข้อเสนอออกแบบ ไม่ยกระดับทุกค่าเป็นข้อกำหนดที่ยืนยันแล้ว รูปอ้างอิงอยู่ที่ [image1](../asset/image1.png) และ [image2](../asset/image2.png)
+
+### Acceptance ที่ต้องรักษาและขยาย
+
+| AC เดิม | เกณฑ์ปัจจุบันและงานที่ยังค้าง |
+| --- | --- |
+| AC-FT | มือถือ 360px ค้น/เปิดคน, pinch และปุ่ม zoom, reload layout, ปฏิเสธ cycle/Viewer write, placeholder; 100 คนเดิมเป็นชุดตรวจพื้นฐาน ต้องขยายเป้า 300/1,000 คน 10 รุ่นตาม map วิธีวัดรอผังต้นไม้/QA |
+| AC-PP | เปิดจากผัง/เปิดญาติต่อ/คืน viewport, ไม่มี horizontal overflow, tag ใหม่ปรากฏไม่ทำสำเนา และ reduced motion |
+| AC-MB | สองบอร์ด reuse รูปเดิม, transforms persist หลัง reload, ลบจุดหนึ่งไม่กระทบอีกจุด, network retry และไม่สูญข้อมูลจาก conflict; เพิ่ม 2 Editors + Viewer, per-user undo/reconnect/revoke; 409 ของ API ต้องกำหนดใน contract ไม่ใช้แทน semantics realtime ทั้งหมด |
+| AC-LS | สาม scenes ภาพ/เสียง เรียง/บันทึก/เล่นบน Android/iOS, pause/resume, เสียงหลัง gesture, Viewer ไม่เห็น draft และผู้ไม่มีสิทธิ์เปิดไม่ได้ |
+| AC-FL | สร้างพร้อมรูป/Members ค้นหาและเปิดจาก Profile ได้ |
+| AC-OD | วันที่ตรง, opt-out ไม่รับ, job ซ้ำไม่ส่งซ้ำ; policy 29 ก.พ. ต้องตกลงก่อน implement |
+| AC-TC | ก่อนเวลาปฏิเสธ body/media, หลังเวลาผู้รับเปิดได้แม้ cron ไม่รัน, non-recipient เปิดไม่ได้ |
+
+## 5. Security, privacy, media และ operations
+
+| IDs / แหล่ง | ข้อกำหนดปัจจุบัน |
+| --- | --- |
+| BR-01–BR-02, SEC-01 | กราฟตามส่วน 2; User ≠ Member; ทุก query/mutation ตรวจ session + Family membership + scoped role/capability + visibility/ownership ฝั่ง server ป้องกัน cross-Family references/IDOR; client ไม่กำหนด actor/role |
+| BR-03–BR-05 | Soft delete/retention/reference checks, last Owner protection; Member ปี พ.ศ. และ Event Date precision แยก; concurrency ตรวจตามชนิด entity และ transactions ของ relationship/scene order รายละเอียดรอ API/realtime |
+| SEC-01, ADR-0006 | 401 ยังไม่ login; 403 ไม่มีสิทธิ์ action บน resource ที่เห็นได้; 404 missing/cross-Family/hidden; invite token hash/expiry/one-time, secure cookies, CSRF/origin และ rate limits |
+| SEC-02, MEDIA-01 | R2 private, direct signed upload; ตรวจ quota ก่อน upload และ validate MIME/size/magic bytes ก่อน ready, ปฏิเสธ SVG/HTML/executable; original + thumbnail 400px + preview 1200px, reuse storage keys ไม่ใช้ public URLs; lazy/progressive/culling; pipeline รอ research |
+| SEC-02, ADR-0006 | Access URL ของ original/preview/thumbnail ออกหลังตรวจสิทธิ์ อายุ ≤5 นาที; realtime ตรวจ room/session/membership/visibility/role และตัดสิทธิ์เมื่อเปลี่ยน; วิธี revoke URL ที่ออกแล้วรอ API/media |
+| SEC-03, ADR-0007 | Consent attestation ก่อนอัปโหลดข้อมูลบุคคลอื่นรวมผู้เยาว์/ผู้เสียชีวิต; บันทึกใคร/เวลา/เนื้อหา ถอนแล้วซ่อนชั่วคราวเพื่อตรวจ; ป้าย AI ที่ผู้ใช้ระบุแก้/รายงานได้ ไม่มี auto-detection; strip GPS จาก derived, original private; ไม่ log secrets/PII/signed URLs |
+| MEDIA-02 | Proposed image/audio/video 15/30/100MB ยังไม่ final; direct upload ไม่ผ่าน Next request body; validate codec/duration และ cleanup จากผล research |
+| ADR-0006 | Audit การเปลี่ยนสิทธิ์/สมาชิก/กลุ่ม/allowlist/publish/unpublish/delete/export/Capsule/break-glass/invite; ไม่ log ทุกการอ่าน; Family Owner เห็นเฉพาะ Family ตน Super Admin ทั้งแพลตฟอร์ม |
+| ADR-0007 | User ขอ export/ลบ/ซ่อน/แก้ข้อมูลตัวเอง; Member ไม่มี User ผ่าน Owner/Editor หรือช่องทางติดต่อ; ฟอร์มในแอป+อีเมล เป้าตอบ 7 วันทำการ ขัดแย้งให้ Super Admin ตัดสิน; self-profile scope รอ clarify |
+| ADR-0007 | ออกจาก Family/ปิดบัญชีไม่ลบเนื้อหาครอบครัวอัตโนมัติ; ทำให้ผู้สร้างเป็นอดีตสมาชิก/ไม่ระบุตัวตน; Member ในผังยังอยู่เว้นแต่ขอ deletion; fields ที่ลบ/คงไว้รอ account lifecycle |
+| BR-03, ADR-0007 | Soft delete ซ่อนทันที restore ภายใน 30 วันโดย Family Owner/Super Admin; purge DB/R2 ทุก derived/search/notifications เก็บ audit tombstone; shared media รอไม่มี reference; sealed Capsule ไม่ purge ก่อนวันเปิดและ Family ถูกลบต้องเก็บแยกจนเปิดหรือผู้ส่งถอน |
+| OPS-01, ADR-0007 | Export ZIP = JSON + media manifest + originals กรองสิทธิ์; User export ตัวเอง Owner/Super Admin export Family; ไม่รวม private ผู้อื่น; signed link 7 วัน หนึ่ง active export/User พร้อม audit; delivery/revocation/ข้อยกเว้น Capsule รอ API/ops/Capsule |
+| OPS-01–OPS-02 | Backup DB+originals แยก provider รายสัปดาห์ เป้า RPO 7 วัน/RTO 24 ชม. ตาม ADR-0007; restore drill, dev/staging/prod แยก, migration review/rollback, requestId/error monitoring/quota alerts; วิธีทำและความเป็นไปได้รอ research/ops |
+| ADR-0007 | Incident register โดย Super Admin; แจ้ง Family Owner/ผู้ได้รับผลกระทบภายใน 72 ชม.หลังทราบเหตุหรือเร็วที่สุด, revoke access/rotate secrets; privacy/consent review ก่อนเปิดจริงตามข้อตกลงเดิม |
+
+Retention ตาม ADR-0007: soft-deleted 30 วัน, audit 1 ปี, LINE delivery 90 วัน, invitation 30 วันหลังหมดอายุ/ใช้แล้ว, failed upload 24 ชม., export 7 วัน, backup 30 วัน (weekly ×4), unverified account 7 วัน; ไม่ลบความทรงจำจากเหตุบัญชีไม่ active อัตโนมัติ
+
+## 6. ทิศทางเทคนิคและเกณฑ์คุณภาพ
+
+ทิศทางจาก map: Next.js App Router + TypeScript strict full-stack, Vercel Node runtime, React/Tailwind/shadcn (Base UI)/Motion, Prisma + Neon, Better Auth บน DB เดียว, R2 private; local Postgres Docker ผ่าน DATABASE_URL สำหรับ dev/test, Neon free เป็นเป้าตั้งต้น staging/prod แต่แผนแยก environment ต้องตกลงใน ops
+
+Tree ใช้ React Flow/ELK, Board ใช้ react-konva/konva และ Zustand สำหรับ editor state, Life Book responsive pagination, Story HTML5 audio/video, validation Zod/RHF และ TanStack Query ตาม baseline; ให้ technical validation ยืนยันความเข้ากันได้ก่อน pin dependencies
+
+Research ที่ resolved: [stack](../.scratch/product-docs/issues/01-core-stack.md), [auth/email](../.scratch/product-docs/issues/02-auth-email.md), [realtime](../.scratch/product-docs/issues/03-realtime.md) ไม่เท่ากับการเลือก realtime/email provider หรือการ install/build ผ่าน ไม่คัดตัวเลขเวอร์ชัน/ราคาเป็นข้อกำหนดถาวร
+
+Logical schema, route table, environment variables และ folder structure ใน SRS เป็นข้อเสนอเดิม ต้องร่างใหม่จาก decisions ปัจจุบันก่อนใช้: ไม่ใช้ Supabase env/Auth/RLS assumptions, `birthDate`/`deathDate`/ชื่อจริง หรือ Board lease fields/routes เป็น default ปัจจุบัน
+
+Request flow: Browser → Next handler → authentication/authorization → validation → service → repository/Prisma → Neon; upload ตรง R2 หลังอนุญาต ไม่มี secrets ใน client
+
+- NFR-01: ขนาด Family เป้า 300 รองรับราว 1,000 คน ออกแบบ/ทดสอบถึง 10 รุ่น ไม่ hard-code cap รุ่น; 200 Board objects/20 scenes, LCP ≤3s p75 simulated mobile 4G, API metadata p95 ≤800ms และ interaction ≥30fps ยังเป็นเป้าตรวจสอบ วิธีวัด/เกณฑ์ผ่านรอ QA
+- NFR-02: 360–1440px, Safari iOS/Chrome Android ตาม device matrix ที่ต้องตกลง; แจ้งเครือข่ายล้มเหลวและไม่ทำ draft สูญเงียบ ห้ามตีความเป็นการอนุญาต offline Board editing
+- P0: prototype ที่มีใช้ทบทวน UI ได้ แต่ยังขาด flow จริงหลายส่วน; P1 Foundation → P2 Tree/Profile → P3 multiplayer Boards → P4 Stories/MVP → P5 Legacy/On This Day/Capsule เป็นลำดับส่งมอบเดิม รายละเอียดงานต้องแตกหลังปิดคำถาม
+- Definition of Done สืบจาก SRS: FR/AC ผ่าน, responsive/accessibility/security/persistence/error handling ตรวจจริง, documentation updated, tests ทำซ้ำได้, review และหลักฐานตาม milestone; prototype test report ไม่แทน production tests
+
+## 7. ข้อความ baseline ที่ถูกแทนที่หรือยังไม่ควรนำไป implement
+
+| ที่มาใน SRS | ใช้ข้อกำหนดปัจจุบันนี้ | หลักฐาน |
+| --- | --- | --- |
+| Scope ไม่ทำ multiplayer/CRDT, MB-06 single-editor lease, Board lease fields และ `/lease` | ต้อง online multiplayer; ยังไม่เลือก CRDT/provider/protocol | map Notes + realtime ticket + ส่วน 4 |
+| Roles สามแบบและ Owner เชิญ User ใหม่ | 7 scoped roles; Super Admin เท่านั้นสร้าง/เชิญ User ใหม่ | ADR-0004/0006 |
+| หลาย Family แต่ UI MVP เดียว; ทุกคนต้องถูกเชิญเข้า Family | รองรับหลาย Family; สร้าง Family แรกเองได้เมื่อมี User; Family เพิ่มเติมต้องมีสิทธิ์; flow login/switch/invite ยังเปิด | ADR-0001/0005 + บัญชี/คำเชิญ |
+| PP-03 ชื่อจริง/วันเกิดเต็ม; PP-07/BR-04 date-only ของ Member; schema `name`/`birthDate`/`deathDate` | nickname/alias, ปี พ.ศ. nullable, lifeStatus และอายุตามปี; Event Date precision แยก | ADR-0002 |
+| กลุ่มและผู้ชมที่ยังไม่ครบใน schema | Family Groups แบน, 3 visibility, union, allowlist และ scope/ownership | ADR-0004/0005/0006 |
+| Supabase Postgres/Auth, SSR/RLS request flow และ Supabase env | Neon/Prisma + Better Auth เป็นทิศทางปัจจุบัน; environment contract ต้องร่างใหม่ | map Notes + auth/email research |
+| AC-FT/NFR-01 ผัง 100 คน | ชุดพื้นฐานยังใช้ได้ แต่ต้องเพิ่ม 300/1,000 คน 10 รุ่น; benchmark ยังเปิด | map Notes + ผังต้นไม้/QA |
+| Privacy/retention/export ที่ยังเป็นคำถามท้าย SRS | ใช้ข้อกำหนดที่ยืนยันใน ADR-0007 และระบุข้อขัดแย้งที่เหลือใน open questions | ADR-0007 |
+| `Proposed` limits/timing/schema/API/tool versions | คงเป็นข้อเสนอจนผ่าน ticket ที่รับผิดชอบ ห้ามถือว่าถูกยืนยันเพียงเพราะมีในเอกสาร | open questions + research/technical validation |
+
+## 8. ทางไปต่อ
+
+ใช้ [คำถามที่ยังเปิด](open-questions.md) เลือกเรื่องที่จะคุย, [แผนก่อน coding](../.scratch/product-docs/pre-code-plan.md) สำหรับลำดับ และ [map](../.scratch/product-docs/map.md) สำหรับข้อตกลง/สถานะ งาน architecture/data model/API/UX/test/operations และ FR/AC → task → test แบบละเอียดต้องจัดทำต่อเมื่อ decisions ที่เกี่ยวข้องปิดแล้ว

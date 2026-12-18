@@ -14,6 +14,7 @@ Tracker: local markdown (`.scratch/product-docs/`)
 ## Notes
 
 ### แหล่งอ้างอิงและรูปแบบเอกสาร
+- จุดเริ่มต้นปัจจุบัน: [ดัชนีเอกสาร](../../docs/README.md) → [requirements](../../docs/requirements.md); [open questions](../../docs/open-questions.md) แยกเรื่องที่ยังไม่ตัดสินใจและชี้กลับไป ticket ที่รับคำตอบ; ดู [แผนก่อน coding](pre-code-plan.md) สำหรับลำดับการคุย
 - Baseline: `Our_Roots_SRS.md` (ไม่เขียนทับ) และ `prototype/` (mock UI ที่ทดสอบแล้วสำหรับ Must-have); เพิ่มข้อกำหนดใหม่จากบทสนทนาและ ticket ที่ปิดแล้ว — หากผู้ใช้ยืนยันต่างจาก SRS (เช่น ชื่อเล่นแทนชื่อจริง/นามสกุล, ปีเกิด-เสียชีวิตเก็บเฉพาะปี พ.ศ., กลุ่มย่อยใน Family, realtime multiplayer) ให้ยึดคำยืนยันล่าสุดและบันทึกเป็น ADR เมื่อ ticket ปิด
 - เอกสาร final จะอยู่ใต้ `docs/` (requirements, architecture, data model, API contract, UX/UI, security/privacy, realtime, media, operations, test plan, delivery/traceability) + `GLOSSARY.md` + `docs/adr/` ตาม `docs/agents/domain.md`
 - ภาษาไทยเป็นหลัก; ศัพท์เทคนิค ชื่อ field/API/code identifier และชื่อ entity เป็นภาษาอังกฤษ
@@ -37,7 +38,7 @@ Tracker: local markdown (`.scratch/product-docs/`)
 - **ความเป็นส่วนตัว:** ข้อกำหนด PDPA/consent/retention/export/delete อยู่ในขอบเขตเอกสารผลิตภัณฑ์ (ไม่ใช่คำแนะนำทางกฎหมาย; ต้องให้ผู้เชี่ยวชาญตรวจก่อนเปิดใช้จริง) — ticket 10
 - **UX/Design:** Modern Heritage ตาม SRS/prototype; เนื้อหา ≥16px, touch target 48×48px, WCAG 2.2 AA, reduced motion, ไม่ autoplay เสียง, 360–1440px, bottom navigation 5 เมนู
 - **นอกขอบเขต:** billing/Subscription/paywall และข้อมูลการเงิน/เลขบัตรประชาชน/รหัสผ่าน; public guest link และ public social network; native mobile app; AI สร้างภาพ/การ์ตูนอัตโนมัติ (ใช้ API AI สร้างภาพไม่อยู่ใน MVP); video rendering/export; offline-first editing/offline sync; ภาษาอังกฤษเต็มรูปแบบใน UI รุ่นแรก; การเชื่อมกับ Recipe Book เดิม
-- **Source of truth:** `Our_Roots_SRS.md` ยังเก็บเป็น baseline/requirement source; เอกสาร final อยู่ใต้ `docs/` และอ้างอิง SRS ได้ ไม่ทำข้อมูลต้นทางหาย
+- **Source of truth:** เริ่มจาก `docs/requirements.md` ที่รวม baseline + ข้อตัดสินใจยืนยันแล้ว และตารางสิ่งที่แทนที่ SRS; ADR/คำตอบใน ticket เป็นหลักฐานรายละเอียด; `Our_Roots_SRS.md` คงเป็น baseline ที่ไม่เขียนทับ หากข้อตกลงยังขัดกันใช้ `docs/open-questions.md` ไม่ให้ agent เลือกคำตอบเอง; เอกสารยังไม่ freeze schema/API
 
 ### ข้อตกลงการทำงาน (wayfinder + local markdown)
 - Tracker คือ local markdown: map = `.scratch/product-docs/map.md`; ticket = `.scratch/product-docs/issues/NN-<slug>.md`; `Type:` = `research`/`grilling`/`prototype`/`task`; `Status:` = `open`/`claimed`/`resolved`; `Blocked by:` = เลข ticket ที่ต้อง resolved ก่อน
@@ -51,6 +52,9 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 <!-- เพิ่มหนึ่งบรรทัดต่อ ticket ที่ปิดแล้ว: - [ชื่อ ticket](issues/NN-slug.md): gist -->
 
+- [ตรวจสอบ stack หลัก เวอร์ชัน และ free-tier baseline](issues/01-core-stack.md): research baseline ของ runtime/UI/data/QA พร้อม peer/license/quota caveats; รายละเอียดและ sources อยู่ใน [รายงาน stack](research/01-core-stack.md) ยังไม่ใช่หลักฐาน install/build ผ่าน
+- [ตรวจสอบ Auth และช่องทางส่งอีเมล](issues/02-auth-email.md): research Better Auth/Prisma/Neon และ email providers พร้อมข้อจำกัด invite/rate limiting; รายละเอียดใน [รายงาน auth/email](research/02-auth-email.md) วิธี login/provider ต้องตัดสินต่อในชีวิตบัญชี
+- [ตรวจสอบผู้ให้บริการ realtime multiplayer สำหรับบอร์ด](issues/03-realtime.md): เปรียบเทียบ managed realtime/self-host และข้อจำกัด merge/undo/offline/persistence; รายละเอียดใน [รายงาน realtime](research/03-realtime.md) ยังไม่เลือก provider หรือ semantics สุดท้าย
 - [โมเดล Family, Member profile และปี พ.ศ.](issues/07-family-member-model.md): Member ผูกกับ Family เดียว (User เดียวผูกข้าม Family ได้แบบแยก record); ใช้ชื่อเล่น+ฉายา ไม่มีชื่อจริง/นามสกุล; เก็บปีเกิด-เสียชีวิตเป็นปี พ.ศ. เท่านั้น; lifeStatus 3 ค่า; generation คำนวณจากพ่อแม่และ Editor override ได้; event date เก็บได้ 3 ระดับความละเอียด
 - [ความหมายของความสัมพันธ์และเครือญาติ](issues/08-relationship-kinship.md): เก็บจริงแค่ `parent` (subtype biological/adoptive/step/foster/unknown + roleLabel) และ `partner` (married/partnered/former + ปี พ.ศ.); พี่น้อง/ปู่ย่าตายาย/หลาน derive จากกราฟอัตโนมัติ; biological เกิน 2 เตือนไม่ block; ญาติทางเลือดเป็น partner ได้พร้อมเตือน; soft delete/restore; v1 derive 6 กลุ่มหลัก
 - [กลุ่มครอบครัว/สาขา และผู้ชมเนื้อหา](issues/22-family-groups-audience.md): กลุ่มย่อยแบนมี Group Owner; 7 scoped role แบบ additive; ผู้ชม 3 ระดับ `family`/`groups`/`private` (default `family`); หลายกลุ่มเห็นแบบ union; `private` เห็นเฉพาะเจ้าของ + allowlist; ลบกลุ่มที่ถูกเนื้อหาอ้างอิงไม่ได้; Family แรกสร้างเองได้ Family เพิ่มเติมต้องได้สิทธิ์ `canCreateFamily`
@@ -64,6 +68,12 @@ Tracker: local markdown (`.scratch/product-docs/`)
 - การแตกเอกสาร final รายหัวข้อและตาราง traceability (FR/AC → เอกสาร → test → milestone) — รอให้ข้อตัดสินใจหลักปิดก่อนจึงกำหนด granularity ที่เหมาะสมได้
 - รายละเอียด UX และ acceptance ของ Should-have ทั้งสามโมดูล — จะชัดขึ้นเมื่อ ticket 16–18 resolved; อาจ graduate เป็น ticket เจาะจงถ้ายังมีคำถามเปิด
 - แผนรองรับกรณีผังขนาด 1,000 คน 10 รุ่นบนมือถือรุ่นล่าง — ขึ้นกับผล ticket 12 และ 21
+
+## Documentation reconciliation
+
+2026-12-18: รวมข้อกำหนดปัจจุบันและตาราง supersession ใน [requirements](../../docs/requirements.md), แยกข้อขัดแย้ง/ช่องว่างใน [open questions](../../docs/open-questions.md) และเพิ่ม research pointers ข้างต้น สถานะ tickets ยังเดิม: resolved 8, open 14; ไม่ได้ resolve decision ใหม่หรือยืนยัน research ซ้ำ
+
+คำถามที่ระบุได้แล้ว เช่น self-profile ของ Viewer, capability precedence และ media visibility อยู่ใน open questions พร้อม ticket ที่ต้องรับคำตอบ; ช่องว่าง Memory/Media/Life Book ต้องแตก decision ticket ก่อนเริ่มรอบนั้น ไม่ถือว่ารวมเอกสารแล้ว destination สำเร็จ
 
 ## Out of scope
 

@@ -1,7 +1,7 @@
 # Our Roots — HTML Prototype (P0 Must-have Mock UI)
 
 ต้นแบบหน้าจอสำหรับรีวิวทิศทางดีไซน์และตรวจสอบโครงสร้าง **role / สิทธิ์ / ผู้ชม** ของ **Our Roots — Family Memory Book**
-ตาม `Our_Roots_SRS.md` และการตัดสินใจล่าสุดใน ADR-0004 ถึง ADR-0007
+อ้างอิง [ข้อกำหนดปัจจุบัน](../docs/requirements.md) ที่รวม SRS baseline และข้อตัดสินใจล่าสุดใน ADR; ดู [คำถามที่ยังเปิด](../docs/open-questions.md) ก่อนนำพฤติกรรม mock ไป implement เป็นกฎผลิตภัณฑ์
 เป็น static HTML/CSS/JS ล้วน **ไม่มี build step ไม่มี dependency และไม่มี backend**
 ข้อมูลทั้งหมดเป็นข้อมูลสมมติ (ตระกูลบุญรักษา 16 คน 4 รุ่น) ภาพทุกภาพเป็น SVG วาดสดในเบราว์เซอร์
 
@@ -136,7 +136,10 @@ prototype/
 
 ## เอกสารที่เกี่ยวข้อง
 
-- `../Our_Roots_SRS.md` — SRS ต้นทาง (ขอบเขต, requirement, acceptance criteria)
+- [ดัชนีเอกสาร](../docs/README.md) — หน้าที่และลำดับอ่านเอกสาร
+- [ข้อกำหนดปัจจุบัน](../docs/requirements.md) — รวม FR/AC ปัจจุบันและสิ่งที่แทนข้อความเก่า
+- [คำถามที่ยังเปิด](../docs/open-questions.md) — ข้อขัดแย้ง/รายละเอียดที่ยังต้องคุย ไม่ให้ใช้ mock ตัดสินแทน
+- `../Our_Roots_SRS.md` — SRS baseline ต้นทาง เก็บไว้ trace ที่มา ไม่ใช่ข้อกำหนดล่าสุดเมื่ออ่านเดี่ยว ๆ
 - `../GLOSSARY.md` — คำศัพท์กลาง (Family, Member, User, Family Group, role, audience, private ฯลฯ)
 - `../docs/adr/0004-role-hierarchy-and-scoping.md` — role ทั้ง 7 แบบและขอบเขต
 - `../docs/adr/0005-family-groups-audience-and-family-creation.md` — Family Group, ผู้ชม 3 ระดับ, การสร้าง Family
