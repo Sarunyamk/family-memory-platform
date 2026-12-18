@@ -1,7 +1,7 @@
 # 11 — ชีวิตบัญชี การเชิญ และหลายครอบครัวต่อผู้ใช้
 
 Type: grilling
-Status: claimed
+Status: resolved
 Blocked by: 02, 07, 22
 Created: 2026-12-17
 
@@ -11,7 +11,8 @@ Created: 2026-12-17
 - Claimed: 2026-12-18
 - Scope: account/invitation lifecycle; existing roles and zero-budget constraint remain in force
 - Confirmed: Viewer self-profile exception; user delegated easy/secure login choice; local invite+activation/passphrase/session selected; user is sole Super Admin initially
-- Next action: Inactive retention, single-use Family grants and first-Family eligibility confirmed; close remaining leave/ownership edge cases and grant lifecycle before resolving; operational recovery runbook goes to ops
+- Completed: 2026-12-18 — all user policy answers recorded, original-scope coverage reviewed against account-lifecycle/authentication/ADRs; no material coverage gaps found
+- Next action: use resolution docs for API/ops handoff; select next unblocked ticket from live frontier. No implementation/library selection authorized before Phase 0 exit discussion
 
 ### Round 1 — คำถามเดิมและผลตอบรับ
 
@@ -37,7 +38,17 @@ Created: 2026-12-17
 
 ## Answer
 
-<!-- เติมเมื่อ resolved -->
+ปิดงานตัดสินใจบัญชี/คำเชิญแล้ว 2026-12-18 โดยอาศัยคำตอบจริงของผู้ใช้และอำนาจเลือกค่า login ที่มอบหมายไว้ เอกสารหลัก: [วงจรบัญชี/Family](../../../docs/account-lifecycle.md), [authentication](../../../docs/authentication.md) และ [requirements](../../../docs/requirements.md)
+
+- Login ไม่ผูก email/LINE/social: inviteรายคน+activation code, passphraseส่วนตัวและจำเครื่อง พร้อม revoke/recovery; ผู้ใช้เป็น Super Admin คนเดียวก่อนและมี offline recovery codes ตาม ADR-0009
+- Viewer แก้ basic Member Profile/รูปตัวเองได้ ไม่แก้ relationships/คนอื่นตาม ADR-0008
+- Inactive ทำให้ login/ใช้ session ไม่ได้ แต่คง User/Member/Profile/รูป/ประวัติ/เครดิต/เนื้อหาทั้งหมดตาม ADR-0010
+- Family เพิ่มหนึ่ง grant ต่อหนึ่ง Family ที่สร้างสำเร็จ; grant ไม่หมดอายุเองก่อนใช้/ถูกถอน และผู้เคยเข้าร่วมต้องขอแม้ไม่เคยสร้างเองตาม ADR-0011
+- ห้ามระงับ/ถอด/ลด role ที่ทำให้ Active Super Admin เหลือศูนย์ตาม ADR-0012
+- Family ใหญ่เป็นขอบเขตหลัก ไม่มี self-leave; ผู้ดูแลถอดสิทธิ์เฉพาะ Family ได้โดยข้อมูลคงอยู่ User อาจไม่อยู่กลุ่มย่อยเลย หรืออยู่หลายกลุ่ม; ออกกลุ่มไม่เสียสิทธิ์ Family ใหญ่/กลุ่มอื่นตาม ADR-0013
+- ครอบคลุม User ใหม่/เดิม, invitation expiry/reissue/accept/revoke, Member binding, Family switching, ownership guards, dev/staging และ acceptance ใน account-lifecycle; ไม่ใช้ historical email/passwordless questions แทน decision ล่าสุด
+
+ตรวจรับ: main agent รวมเอกสารและรับ read-only review ว่า scope เดิมครอบคลุม ไม่มี material privilege expansion; ตรวจ links/metadata/dependencies และ sync map/STATUS ก่อน commit ไม่อ้างว่ารัน auth/E2E/runtime tests แล้ว งาน proof ของ no-email integration, API contracts, override precedence, infrastructure recovery/restore และรายละเอียดแต่ละโมดูลยังอยู่ใน tickets/API/ops/รอบเลือก library ไม่ปิดแทนจาก resolution นี้
 
 ## Comments
 
@@ -75,8 +86,16 @@ Created: 2026-12-17
 
 คำตอบเพิ่มเติมผู้ใช้: “ต้องขออนุญาตสร้างเพิ่มหนึ่ง Family” สำหรับ A ที่เข้าตระกูลคนอื่นแล้วแต่ยังไม่เคยสร้างเอง บันทึก eligibility ใน ADR-0011 แล้ว ไม่ให้สิทธิ์สร้างฟรีใหม่จากการเปลี่ยนผู้สร้าง/ออกจาก Family
 
-### รอบถัดไปที่ส่งแล้ว — รอคำตอบจริง
+### รอบถัดไป — ประวัติคำถาม (คำตอบยืนยันอยู่หัวข้อถัดไป)
 
 1. ออกจาก Family: เสนอคง Member/Profile/เครดิต/เนื้อหา ตัดสิทธิ์เฉพาะ Family นั้น ไม่กระทบ Family อื่น; ต้อง clarify ADR-0007 ในกรณี leave แยกจาก Inactive ที่ยืนยันแล้ว
 2. Grant หนึ่ง Family ที่ยังไม่ใช้: เสนอค้างจนใช้หรือถูกถอน ไม่หมดอายุเอง; ทางเลือกหมดอายุ 30 วัน
 3. เสนอห้ามระงับ/ถอด Super Admin คนสุดท้ายจาก UI เพื่อกันขาดผู้ดูแล; recovery codes ใช้สำหรับลืมรหัส ยังไม่ถือว่าอนุมัติ guardrail นี้จนได้รับคำตอบ
+
+### 2026-12-18 — คำตอบรอบขอบเขต Family/กลุ่ม และ guardrails
+
+- ผู้ใช้ชี้แจงว่าที่เรียก “ออกจาก family A แต่ยังอยู่ family ใหญ่” หมายถึงออก Family Group ย่อย: เสียสิทธิ์จากกลุ่มนั้น แต่ยังใช้สิทธิ์ทั้งตระกูลตามเดิม; ไม่ใช่การออก Family อิสระทั้งตระกูล
+- Grant ยังไม่ใช้: “เห็นด้วย — รอใช้ได้จนกว่าจะถูกถอน” จึงไม่มี automatic expiry ตาม ADR-0011
+- Super Admin คนสุดท้าย: “เห็นด้วย — ป้องกัน Super Admin คนสุดท้าย” ตาม ADR-0012; ไม่ตั้ง backup admin ที่ผู้ใช้ยังไม่อนุญาต
+- เมื่อถามเรื่องออก Family ใหญ่ ผู้ใช้เสนอให้ User ต้องอยู่ในตระกูลใหญ่ ไม่จำเป็นต้องอยู่กลุ่มย่อย จากนั้นยืนยัน “ยืนยัน — ใช้แนวทางนี้” ต่อข้อความที่ระบุไม่มี self-leave Family, Owner/SuperAdmin ถอดสิทธิ์ได้โดยข้อมูลคงอยู่ และหยุดใช้บัญชีใช้ Inactive ตาม ADR-0013
+- รายละเอียดและ acceptance ครบใน [account lifecycle](../../../docs/account-lifecycle.md) และ [authentication](../../../docs/authentication.md); ตรวจ scope ก่อน resolve ไม่ใช้ประวัติคำถามเก่าที่ superseded เปิดถามซ้ำ

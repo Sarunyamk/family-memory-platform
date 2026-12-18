@@ -4,7 +4,7 @@
 
 สถานะราย session, active ticket, checklist และจุดเริ่มต่ออยู่ที่ [STATUS](STATUS.md); กฎเริ่ม/จบงานอยู่ที่ [workflow](agents/workflow.md) ไฟล์นี้เป็นขอบเขตและเกณฑ์ผ่านของ phases เมื่อมีการเปลี่ยน phase ให้ sync ทั้งสองไฟล์
 
-**ตอนนี้อยู่ Phase 0 — Grill & Documentation**: จัดแหล่งอ้างอิงเอกสารแล้ว กำลังคุยบัญชี/คำเชิญ; research สื่อ/LINE/ops เสร็จ แต่ยังมีคำถามผลิตภัณฑ์/เทคนิคก่อนเริ่มระบบจริง จำนวนและงาน active ล่าสุดดู STATUS; ยังไม่มีงาน implementation ระบบจริงที่เสร็จตาม phase gates ด้านล่าง
+**ตอนนี้อยู่ Phase 0 — Grill & Documentation**: จัดแหล่งอ้างอิงแล้ว บัญชี/คำเชิญและ research สื่อ/LINE/ops ปิดแล้ว กำลังเตรียมเรื่องผังต้นไม้และโมดูลที่เหลือ จำนวนและงาน active ล่าสุดดู STATUS; ยังไม่มีงาน implementation ระบบจริงที่เสร็จตาม phase gates ด้านล่าง
 
 แผนนี้แสดงภาพรวมตลอดโครงการ รายละเอียดก่อน coding ดู [pre-code plan](../.scratch/product-docs/pre-code-plan.md), ข้อกำหนดดู [requirements](requirements.md) และเรื่องรอตัดสินใจดู [open questions](open-questions.md) Phases หลัง Phase 0 เป็นลำดับงานเสนอสำหรับแตก implementation tickets ต่อ ไม่ใช่การยืนยันว่าเริ่มทำแล้วหรือกำหนดวันส่งมอบแล้ว
 
@@ -26,7 +26,7 @@
 | ขั้น | งาน | สถานะ / หลักฐาน |
 | --- | --- | --- |
 | 0.1 — Reconcile docs | รวมแหล่งอ้างอิงปัจจุบัน แยก baseline และข้อขัดแย้ง | เสร็จรอบแรก: requirements/open questions/docs index/map อยู่ใน commit `43831a5`; จะอัปเดตต่อเมื่อมี decisions ใหม่ |
-| 0.2 — Close decisions | คุยบัญชี/คำเชิญ, Memory/Media/Life Book, ผัง, บอร์ด/realtime, Stories/Should และ API/ops/QA | **กำลังทำ**: research R2/LINE/ops resolved; บัญชี/คำเชิญ claimed เลือก local login/self-profile/ผู้ดูแลคนเดียวแล้ว เหลือ account/Family lifecycle; อื่น ๆ รอตาม dependencies |
+| 0.2 — Close decisions | คุยบัญชี/คำเชิญ, Memory/Media/Life Book, ผัง, บอร์ด/realtime, Stories/Should และ API/ops/QA | **กำลังทำ**: research R2/LINE/ops และบัญชี/คำเชิญ resolved แล้ว; เตรียม frontier ถัดไปคือผังต้นไม้ อื่น ๆ รอตาม dependencies |
 | 0.3 — Implementation handoff | รวม architecture/data model/API/UX/test/ops docs และ FR/AC → task → test → milestone | ยังไม่ครบ ต้องใช้คำตอบจาก 0.2; แตก tasks เป็นไฟล์แยกตาม tracker |
 
 ลำดับเสนอใน 0.2 คือคุยบัญชี/คำเชิญก่อน เพราะ dependencies พร้อม; research ที่เหลือทำตามโหมดของ tickets ขณะคุยต้องแยกสิ่งที่ผู้ใช้ตัดสินใจออกจากข้อเท็จจริงที่ agent หาเอง และไม่เปิดถามข้อที่ตกลงแล้วซ้ำโดยไม่มีเหตุใหม่

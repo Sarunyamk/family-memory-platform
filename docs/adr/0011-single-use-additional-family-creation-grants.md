@@ -6,9 +6,10 @@
 - ใช้สิทธิ์เมื่อสร้าง Family สำเร็จเท่านั้น; ความล้มเหลว/retry/idempotent replay ไม่กินสิทธิ์เพิ่ม การสร้างพร้อมกันสอง request ใช้ grant เดียวสำเร็จได้ไม่เกินหนึ่ง Family
 - การลบ/ปิด Family หรือออกจาก Family ไม่คืน grant ที่ใช้ไปแล้วอัตโนมัติ เพราะการอนุญาตนั้นถูกใช้สร้างสำเร็จแล้ว; ขออนุญาตใหม่ตาม workflow เดิม
 - Grant ที่ยังไม่ถูกใช้ถอนได้และการให้/ถอน/ใช้ต้อง audit; `canCreateFamily` เดิมเป็นชื่อความสามารถที่ต้องคำนวณจากสิทธิ์ที่ยังใช้ได้ ไม่ใช้ boolean ถาวรเป็นหลักฐานให้สร้างไม่จำกัด
+- ผู้ใช้ยืนยันภายหลังว่า grant ที่ยังไม่ใช้ไม่มีวันหมดอายุเอง คงไว้จนกว่าจะใช้หรือถูกถอน ไม่ใช้ expiry ของ invitation 24 ชั่วโมงกับ creation grant
 - Family แรกที่สร้างได้เองเป็นสิทธิ์เริ่มต้นของ User ใหม่ที่ยังไม่เคยสร้างหรือเข้าร่วม Family ที่ยอมรับแล้ว ผู้ใช้ยืนยันกรณี A ถูกเชิญเข้าตระกูลแล้วจะสร้าง Family ของตัวเองว่าต้องขออนุญาตเพิ่มหนึ่ง Family ไม่ให้ free creation อีกครั้งเพียงเพราะยังไม่เคยเป็นผู้สร้าง
 - คำเชิญที่ยังไม่ยอมรับไม่ใช่ membership ที่เข้าร่วมแล้ว; การออก/ถูกถอด/Family ถูกลบไม่รีเซ็ตประวัติเพื่อกลับมาใช้สิทธิ์แรกเริ่ม และการ reactivate User ไม่เพิ่ม grant ใหม่
 
-รายละเอียดอายุ grant, การแสดงรายการและ API/transaction contract จะสรุปร่วม ticket บัญชี/API ก่อน implementation ยังไม่เลือก library/schema code จาก ADR นี้
+การแสดงรายการและ API/transaction contract จะสรุปร่วม API ก่อน implementation ยังไม่เลือก library/schema code จาก ADR นี้
 
 อ้างอิง: [ADR-0005](0005-family-groups-audience-and-family-creation.md), [ชีวิตบัญชี/คำเชิญ](../../.scratch/product-docs/issues/11-auth-invite-multifamily.md)

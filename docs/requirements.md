@@ -58,6 +58,7 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 ข้อยกเว้น Viewer self-profile ที่ผู้ใช้ยืนยันภายหลังอยู่ใน [ADR-0008](adr/0008-viewer-self-member-profile-edit.md)
 
 - Family Group อยู่ภายใน Family เดียว กลุ่มแบนไม่ซ้อน มีชื่อบังคับ/คำอธิบาย optional ไม่มีปก; สมาชิกเลือก manual มีทางลัดเพิ่มทั้งสาขาครั้งเดียว ไม่ sync ตามกราฟอัตโนมัติ Member อยู่หลายกลุ่มได้ กลุ่มเป็นชุดสมาชิก/ตัวกรอง ไม่ใช่ workspace แยก
+- User มีศูนย์หรือหลาย Family Groups ได้ แต่การใช้เนื้อหาตระกูลต้องมี Family membership; ไม่มี self-leave Family ใหญ่ ผู้ดูแลถอดสิทธิ์เฉพาะ Family ได้โดยข้อมูล/เครดิตคงเดิม ออกกลุ่มย่อยไม่เปลี่ยนสิทธิ์ตระกูล/กลุ่มอื่น ดู [ADR-0013](adr/0013-family-membership-and-group-exit.md) และ [account lifecycle](account-lifecycle.md)
 - User ใหม่ที่ยังไม่เคยสร้าง/เข้าร่วม Family สร้าง Family แรกเองได้และเป็น Family Owner; ถ้าเข้าร่วม Family คนอื่นแล้ว การสร้างของตัวเองต้องได้รับอนุญาตเช่นกัน Family Owner หรือ Platform Super Admin ให้สิทธิ์หนึ่งครั้งสร้างเพิ่มหนึ่ง Family ใช้เมื่อสร้างสำเร็จและไม่คืน/รีเซ็ตจากการออกหรือลบ Family ตาม [ADR-0011](adr/0011-single-use-additional-family-creation-grants.md) แต่ละ Family เป็นอิสระ ผู้ใช้เป็น Super Admin คนเดียวก่อน มี private bootstrap/recovery ตาม ADR-0009
 - Roles เป็น additive และ scoped: `platform_super_admin`, `family_owner`, `group_owner`, `family_editor`, `group_editor`, `family_viewer`, `group_viewer`; Member ที่ไม่มี role เป็น Viewer โดยปริยายสำหรับการเข้าถึงของ User ที่ผูกไว้
 
@@ -78,6 +79,7 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 - Search, On This Day และ notification กรองตามผู้ชมต้นทาง; private ไม่ปรากฏแก่ผู้อื่นที่ไม่มีสิทธิ์ Capsule ยังมีเวลา/ผู้รับเป็นเงื่อนไขเพิ่ม ห้ามใช้ visibility เปิด body ก่อนเวลา
 - ลบกลุ่มที่มีเนื้อหาอ้างอิงไม่ได้ ต้องแสดงรายการ; ลบกลุ่มไม่ลบ Member/เนื้อหา ถอดสมาชิกแล้วสิทธิ์จากกลุ่มนั้นหายทันที
 - มี Family Owner เหลืออย่างน้อยหนึ่งคนเสมอ คนสุดท้ายออกไม่ได้ก่อนโอน; Family Owner ปัจจุบันและ Super Admin แต่งตั้ง/โอน Family Owner ได้ Group Owner โอนให้สมาชิกกลุ่มได้ Family Owner/Super Admin assign แทนได้
+- ห้ามระงับ/ถอด/ลด role ที่ทำให้ขาด Active Super Admin แม้เป็นการระงับตัวเองตาม [ADR-0012](adr/0012-last-active-super-admin-protection.md); grant สร้าง Family ที่ไม่ใช้คงอยู่จนใช้/ถูกถอนตาม ADR-0011 ไม่มี expiry อัตโนมัติ
 
 ## 4. UX และ functional requirements
 
@@ -136,7 +138,7 @@ Modern Heritage เป็นทิศทางปัจจุบัน ใช้
 | MEDIA-02 | Proposed image/audio/video 15/30/100MB ยังไม่ final; direct upload ไม่ผ่าน Next request body; validate codec/duration และ cleanup จากผล research |
 | ADR-0006 | Audit การเปลี่ยนสิทธิ์/สมาชิก/กลุ่ม/allowlist/publish/unpublish/delete/export/Capsule/break-glass/invite; ไม่ log ทุกการอ่าน; Family Owner เห็นเฉพาะ Family ตน Super Admin ทั้งแพลตฟอร์ม |
 | ADR-0007 | User ขอ export/ลบ/ซ่อน/แก้ข้อมูลตัวเอง; Member ไม่มี User ผ่าน Owner/Editor หรือช่องทางติดต่อ; ฟอร์มในแอป+อีเมล เป้าตอบ 7 วันทำการ ขัดแย้งให้ Super Admin ตัดสิน; self-profile scope ตาม ADR-0008 |
-| ADR-0007/0010 | ปิดบัญชีในความหมาย Inactive คือระงับ User ไม่ลบข้อมูลใดหรือเปลี่ยนเครดิตผู้สร้าง; คง Member/Profile/รูป/ประวัติ/เนื้อหาและ roles เดิม ตัด session และไม่ให้ login; ออกจาก Family/ขอลบข้อมูลเป็นอีก action รายละเอียด fields ของกรณีออก Family ยังรอ account lifecycle |
+| ADR-0007/0010/0013 | Inactive ระงับ User และตัด session โดยข้อมูล/เครดิตคงเดิม; ไม่มี self-leave Family ใหญ่ ผู้ดูแลถอด membership ได้โดยข้อมูล/เครดิตยังอยู่; ออกกลุ่มไม่ออกตระกูล ขอซ่อน/ลบข้อมูลเป็น action แยก |
 | BR-03, ADR-0007 | Soft delete ซ่อนทันที restore ภายใน 30 วันโดย Family Owner/Super Admin; purge DB/R2 ทุก derived/search/notifications เก็บ audit tombstone; shared media รอไม่มี reference; sealed Capsule ไม่ purge ก่อนวันเปิดและ Family ถูกลบต้องเก็บแยกจนเปิดหรือผู้ส่งถอน |
 | OPS-01, ADR-0007 | Export ZIP = JSON + media manifest + originals กรองสิทธิ์; User export ตัวเอง Owner/Super Admin export Family; ไม่รวม private ผู้อื่น; signed link 7 วัน หนึ่ง active export/User พร้อม audit; delivery/revocation/ข้อยกเว้น Capsule รอ API/ops/Capsule |
 | OPS-01–OPS-02 | Backup DB+originals แยก provider รายสัปดาห์ เป้า RPO 7 วัน/RTO 24 ชม. ตาม ADR-0007; restore drill, dev/staging/prod แยก, migration review/rollback, requestId/error monitoring/quota alerts; วิธีทำและความเป็นไปได้รอ research/ops |
@@ -180,6 +182,7 @@ Request flow: Browser → Next handler → authentication/authorization → vali
 | Passwordless/email invite assumptions และคำว่าไม่เก็บรหัสผ่านที่กำกวม | Local account/invite/passphrase/session; ไม่เก็บรหัสจริง มีเฉพาะ hash ใน auth; ไม่บังคับ email/social ไม่ใช้รหัสร่วม | ADR-0009 + authentication spec |
 | ปิดบัญชีแล้วลบโปรไฟล์/เปลี่ยนชื่อผู้สร้างใน ADR-0007 เดิม | Inactive ระงับเข้าใช้เท่านั้น ข้อมูลครอบครัว/ผู้สร้างคงเดิม; ไม่ใช่ Soft Delete/Purge/ออก Family | ADR-0010 |
 | `canCreateFamily` ที่อาจตีความเป็น toggle สร้างได้ต่อเนื่อง หรือ free creation ของผู้เคยถูกเชิญ | หนึ่ง grant สร้างเพิ่มหนึ่ง Family; User ที่เคยเข้าร่วม Family แล้วต้องขอแม้ไม่เคยสร้างเอง | ADR-0011 |
+| สมาชิกออกจาก Family เองได้ใน ADR-0006 เดิม | ไม่มี self-leave ตระกูลใหญ่ ผู้ดูแลถอดสิทธิ์ได้โดยข้อมูลคงอยู่; ออก Family Group ยังแยกได้ | ADR-0013 |
 | `Proposed` limits/timing/schema/API/tool versions | คงเป็นข้อเสนอจนผ่าน ticket ที่รับผิดชอบ ห้ามถือว่าถูกยืนยันเพียงเพราะมีในเอกสาร | open questions + research/technical validation |
 
 ## 8. ทางไปต่อ

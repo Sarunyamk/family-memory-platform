@@ -31,7 +31,7 @@ _Avoid_: secret, hidden
 _Avoid_: whitelist, guest list
 
 **Family Creation Permission (สิทธิ์สร้าง Family ใหม่)**:
-สิทธิ์ที่ **Family Owner** หรือ **Platform Super Admin** ให้ **User** เพื่อสร้าง **Family** เพิ่มเติม โดยการอนุญาตหนึ่งครั้งสร้างเพิ่มได้หนึ่ง **Family**; **Family** แรกไม่ต้องใช้สิทธิ์นี้
+สิทธิ์ที่ **Family Owner** หรือ **Platform Super Admin** ให้ **User** เพื่อสร้าง **Family** เพิ่มเติม โดยการอนุญาตหนึ่งครั้งสร้างเพิ่มได้หนึ่ง **Family** และไม่หมดอายุเองก่อนใช้หรือถูกถอน; **Family** แรกไม่ต้องใช้สิทธิ์นี้
 _Avoid_: family quota, invite
 
 **Permission Matrix (ตารางสิทธิ์)**:

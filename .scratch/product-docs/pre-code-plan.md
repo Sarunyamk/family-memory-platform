@@ -5,7 +5,7 @@
 
 ภาพรวมทั้งโครงการและ phase ปัจจุบันอยู่ใน [Phases / Roadmap](../../docs/roadmap.md); รอบการคุยทั้งหมดในแผนนี้อยู่ภายใน Phase 0
 
-อัปเดตหลังจัดเอกสาร 2026-12-18: มี [requirements ปัจจุบัน](../../docs/requirements.md), [คำถามที่ยังเปิด](../../docs/open-questions.md) และ [ดัชนีเอกสาร](../../docs/README.md) แล้ว; SRS baseline คงเดิม ขั้นจัดแหล่งอ้างอิงและ sync research pointers เสร็จ ส่วนรอบตัดสินใจด้านล่างยังไม่เริ่ม/ไม่ถือว่าปิด
+อัปเดตปัจจุบัน 2026-12-18: มี [requirements ปัจจุบัน](../../docs/requirements.md), [คำถามที่ยังเปิด](../../docs/open-questions.md) และ [ดัชนีเอกสาร](../../docs/README.md) แล้ว; SRS baseline คงเดิม การจัดเอกสาร/research สื่อ/LINE/ops และรอบบัญชี/คำเชิญเสร็จแล้ว ส่วนรอบโมดูลที่เหลือยังไม่ปิด ดูสถานะล่าสุดจาก STATUS/tickets
 
 ## ฐานที่ใช้
 
@@ -136,6 +136,6 @@
 
 ## ขั้นต่อไปที่เสนอ
 
-เริ่มการคุยที่ชีวิตบัญชี/คำเชิญ เพราะ dependencies ปิดครบและกำหนดทางเข้าของทุกโมดูล; ทำ research ที่เหลือแยกตามโหมดของ tickets จากนั้นคุยสื่อ/ความทรงจำและผัง/บอร์ดตามลำดับข้างต้น
+ชีวิตบัญชี/คำเชิญและ research สื่อ/LINE/ops ปิดแล้ว เลือก frontier สดตาม tracker (เลขแรกคือผังต้นไม้) สำหรับรอบถัดไป; Memory/Media/Life Book พร้อมคุยหลัง media research และต้องปิดก่อน API จะใช้ลำดับเชิงหัวข้อด้านบนหรือเลือกงานที่ผู้ใช้ระบุก็ได้ แต่ไม่เปิดหลาย non-research decision พร้อมกัน
 
 แต่ละรอบคุยใช้ grilling + domain-modeling; งาน review/ออกแบบ UI ใช้ ui-ux-pro-max และเทียบ prototype เมื่อคุยจบจึงบันทึก ADR/Glossary และ resolve ทีละ decision ticket ตาม Wayfinder

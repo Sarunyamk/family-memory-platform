@@ -41,6 +41,7 @@ Tracker: local markdown (`.scratch/product-docs/`)
 - **Source of truth:** เริ่มจาก `docs/requirements.md` ที่รวม baseline + ข้อตัดสินใจยืนยันแล้ว และตารางสิ่งที่แทนที่ SRS; ADR/คำตอบใน ticket เป็นหลักฐานรายละเอียด; `Our_Roots_SRS.md` คงเป็น baseline ที่ไม่เขียนทับ หากข้อตกลงยังขัดกันใช้ `docs/open-questions.md` ไม่ให้ agent เลือกคำตอบเอง; เอกสารยังไม่ freeze schema/API
 - **Login ปัจจุบัน:** บัญชีรายคนแบบ invite + activation code + passphrase + จำเครื่อง ตาม [ADR-0009](../../docs/adr/0009-local-invite-login-and-device-sessions.md)/[authentication](../../docs/authentication.md); ไม่มี email/LINE/social/public user dropdown ผู้ใช้เป็น Super Admin คนเดียวก่อน มี offline recovery codes; ไม่ใช้ข้อเสนอ OTP/email เดิมเป็น default และยังไม่เลือก library
 - **Inactive/สิทธิ์สร้างเพิ่ม:** [ADR-0010](../../docs/adr/0010-account-deactivation-preserves-family-data.md) ระงับ User โดยคงข้อมูล/เครดิตทุกอย่างและตัด session; [ADR-0011](../../docs/adr/0011-single-use-additional-family-creation-grants.md) หนึ่ง grant สร้างเพิ่มหนึ่ง Family ผู้ที่เข้าร่วม Family แล้วต้องขอแม้ยังไม่เคยสร้างเอง ไม่รีเซ็ตสิทธิ์แรกเมื่อออก/ลบ Family
+- **Family/กลุ่ม/ผู้ดูแล:** [ADR-0013](../../docs/adr/0013-family-membership-and-group-exit.md) ไม่มี self-leave ตระกูลใหญ่ แต่ผู้ดูแลถอดสิทธิ์ได้โดยข้อมูลคงเดิม User มีศูนย์หรือหลายกลุ่มย่อยและออกกลุ่มไม่ออกตระกูล; [ADR-0012](../../docs/adr/0012-last-active-super-admin-protection.md) ป้องกัน Active Super Admin คนสุดท้าย; grant ไม่หมดอายุเองจนใช้/ถูกถอน ดู [account lifecycle](../../docs/account-lifecycle.md)
 
 ### ข้อตกลงการทำงาน (wayfinder + local markdown)
 - Tracker คือ local markdown: map = `.scratch/product-docs/map.md`; ticket = `.scratch/product-docs/issues/NN-<slug>.md`; `Type:` = `research`/`grilling`/`prototype`/`task`; `Status:` = `open`/`claimed`/`resolved`; `Blocked by:` = เลข ticket ที่ต้อง resolved ก่อน
@@ -65,6 +66,7 @@ Tracker: local markdown (`.scratch/product-docs/`)
 - [กลุ่มครอบครัว/สาขา และผู้ชมเนื้อหา](issues/22-family-groups-audience.md): กลุ่มย่อยแบนมี Group Owner; 7 scoped role แบบ additive; ผู้ชม 3 ระดับ `family`/`groups`/`private` (default `family`); หลายกลุ่มเห็นแบบ union; `private` เห็นเฉพาะเจ้าของ + allowlist; ลบกลุ่มที่ถูกเนื้อหาอ้างอิงไม่ได้; Family แรกสร้างเองได้ Family เพิ่มเติมต้องได้สิทธิ์ `canCreateFamily`
 - [บทบาท การมองเห็น และการเข้าถึงข้อมูลอ่อนไหว](issues/09-roles-visibility.md): Permission Matrix ระดับ Family/Group + capability override; Super Admin เท่านั้นสร้าง/เชิญ User; private allowlist เฉพาะ Member ที่มี User; Member Profile เห็นทุกคนใน Family (อีเมลเฉพาะเจ้าของ+Super Admin); 401/403/404 + signed URL ≤5 นาที; realtime ตรวจสิทธิ์ทุกครั้ง; audit log เฉพาะเหตุการณ์สำคัญ; export/delete/ownership มีกฎ last-owner
 - [ความยินยอม ความเป็นส่วนตัว การเก็บรักษา export และการลบ](issues/10-privacy-retention-export.md): consent attestation + ป้าย AI + ลบ GPS จาก preview; soft delete 30 วัน → purge; sealed Capsule ไม่ถูก purge ก่อนวันเปิด; retention ตามประเภทข้อมูล; export ZIP signed link 7 วันกรองตาม visibility; incident แจ้งภายใน 72 ชม.
+- [ชีวิตบัญชี การเชิญ และหลายครอบครัวต่อผู้ใช้](issues/11-auth-invite-multifamily.md): local invite/passphrase/session, Viewer self-profile, Inactive คงข้อมูล, single-use creation grant ไม่หมดอายุเอง, ป้องกันผู้ดูแลคนสุดท้าย และ no self-leave Family/optional groups; รายละเอียด [account lifecycle](../../docs/account-lifecycle.md)/[authentication](../../docs/authentication.md), ADR-0008–0013
 
 ## Not yet specified
 
@@ -133,3 +135,7 @@ Tracker: local markdown (`.scratch/product-docs/`)
 ผู้ใช้ยืนยันปิดบัญชี/Inactive คือเข้าใช้ไม่ได้แต่ทุกอย่างอยู่เหมือนเดิม จึงไม่ลบ User/credentials/Member/Profile/เนื้อหาหรือเปลี่ยนเครดิตผู้สร้างอัตโนมัติ ตาม ADR-0010; privacy deletion/ออก Family เป็นอีก action
 
 ผู้ใช้ยืนยัน “อนุญาตหนึ่งครั้ง สร้างเพิ่มได้หนึ่ง Family” และ A ที่เข้าตระกูลแล้วแต่ยังไม่เคยสร้างเอง “ต้องขออนุญาตสร้างเพิ่มหนึ่ง Family” ตาม ADR-0011; การสร้างล้มเหลวไม่กิน grant และ retry ไม่สร้างเกินหนึ่ง Family จากสิทธิ์เดียว ยังไม่ถือว่าคำตอบส่วนนี้ปิด ticket บัญชีทั้งหมด
+
+### 2026-12-18 — ยืนยัน Family หลัก/กลุ่ม optional และปิดงานบัญชี
+
+ผู้ใช้ยืนยัน grant รอใช้ได้จนถูกถอนและป้องกัน Super Admin คนสุดท้าย จากนั้นแยกกรณีออกกลุ่มย่อยจากตระกูลใหญ่ และยืนยันไม่มี self-leave ตระกูลใหญ่แต่ผู้ดูแลถอดสิทธิ์ได้โดยข้อมูลคงเดิม User จะไม่มีหรือมีหลายกลุ่มก็ได้ ถ้าหยุดทั้งบัญชีใช้ Inactive ตาม ADR-0012/0013; ผลตรวจรับและ resolution อยู่ใน ticket ชีวิตบัญชี/คำเชิญ
