@@ -1,9 +1,17 @@
 # 04 — ตรวจสอบ Cloudflare R2 และ media pipeline
 
 Type: research
-Status: open
+Status: resolved
 Blocked by: none
 Created: 2026-12-17
+
+## Progress
+
+- Owner: research_media (subagent, coordinated by main agent)
+- Claimed: 2026-12-18
+- Scope: official-source research under zero-budget/free-library requirement; no provider selection or implementation
+- Completed: 2026-12-18 — official docs/pricing checked; report covers all research questions and explicitly records unknown account/runtime facts
+- Next action: main agent integrates report; media decisions and zero-budget provider fit remain open, no implementation/provider selection
 
 ## Question
 
@@ -21,4 +29,11 @@ Created: 2026-12-17
 
 ## Answer
 
-<!-- เติมเมื่อ resolved -->
+ผลวิจัยและ sources ที่ตรวจวันที่ 2026-12-18: [รายงาน R2/media](../research/04-r2-media.md)
+
+- Private R2/presigned upload และ derived ทำได้; CORS, checksum support, lifecycle delay, ไม่มี S3 versioning และ proposed 15/30/100 MB ต้องแยกจาก runtime feasibility
+- R2 ฟรี 10 GB-month + 1M A + 10M B ต่อเดือนและ egress ฟรี แต่ไม่พบ hard cap รับประกันบิลศูนย์; Workers spend limit ไม่ครอบคลุม R2 ข้อกำหนดบัตร/checkout ของบัญชีจริงยังไม่ยืนยัน (product page กล่าว no card แต่ docs ให้ checkout subscription) ไม่อนุมัติ provider ด้วยเหตุว่ามี free tier
+- Sharp/Node หรือ Images Free binding เป็นทางเลือกภาพ; Workers Free ไม่เหมาะ native processing/transcode เดิม; Vercel body 4.5 MB จึงต้อง direct upload รูปใหญ่และ fetch ฝั่ง processor
+- MP4 ไม่รับประกัน H.264/AAC หรือเล่นได้; ffprobe/FFmpeg ต้องตรวจ codec/duration และ exact build/license/CPU; Stream storage มีค่าใช้จ่าย; Mux มี no-card Free จริงแต่เก็บเพียง 10 assets จึงยังไม่พอรับรองคลังครอบครัว ไม่เลือก library/provider
+- บันทึก pipeline quarantine → validate → immutable original/derived → ready, cleanup 24 ชม., reference-aware purge, manual captions และ quota accounting รวม backup/export; พบ ADR-0006 TTL ≤5 นาทีขัด ADR-0007 export link 7 วันให้ decision owner ยืนยัน semantics
+- Resolved หมายถึงงานวิจัยครบพร้อม unknowns ที่ระบุ ไม่ใช่ zero-budget feasibility ผ่านหรือ Phase 0 gate ผ่าน; ยังไม่มี benchmark/signup/scaffold/code และยังต้องคุย library/coding conventions กับผู้ใช้หลังเอกสารพร้อม

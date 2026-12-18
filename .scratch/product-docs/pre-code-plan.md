@@ -11,16 +11,16 @@
 
 - [Wayfinder Map](map.md): destination ครอบคลุม Must และ Should ที่ระดับ implement-ready เท่ากัน; ส่งมอบ Must ก่อน Should
 - [SRS](../../Our_Roots_SRS.md): baseline requirement และ FR/AC
-- [Glossary](../../GLOSSARY.md), [ADRs](../../docs/adr/), tickets ทั้ง 22 รายการ และ [prototype README](../../prototype/README.md)
+- [Glossary](../../GLOSSARY.md), [ADRs](../../docs/adr/), tickets ใน tracker (เดิม 22 รายการ เพิ่ม Memory/Media/Life Book แล้ว) และ [prototype README](../../prototype/README.md)
 - ผล research ของ stack, auth/email และ realtime ที่ผูกจาก tickets: ถือเป็นข้อมูลเดิมสำหรับวางแผน รอบนี้ไม่ได้ตรวจเว็บหรือรับรองเวอร์ชัน ราคา โควตา และ API ซ้ำ
 
 ## สถานะจริง
 
-- Tickets resolved 8 รายการ: stack, auth/email, realtime research, Family/Member, relationships, roles/authorization, privacy และ Family Groups
-- Tickets open 14 รายการ: research 3 และ grilling 11
+- ก่อนรอบ research นี้มี resolved 8 รายการ: stack, auth/email, realtime research, Family/Member, relationships, roles/authorization, privacy และ Family Groups; ดูผลล่าสุดจาก [STATUS](../../docs/STATUS.md) และ metadata ของ tickets
+- งานที่เหลือประกอบด้วย research และ grilling รวม Memory/Media/Life Book ที่เพิ่มแล้ว; จำนวน open/claimed เปลี่ยนตามรอบงาน อย่าใช้ตัวเลข snapshot เดิมเลือก frontier
 - Frontier ตาม dependency ปัจจุบัน: R2/media research, LINE/cron research, ops research, บัญชี/คำเชิญ, ผังต้นไม้, วัตถุบอร์ด, Family Legacy และ Time Capsule
 - Prototype เป็นหลักฐานแนวทาง UI; ยังไม่มี backend/auth/upload/playback/realtime จริง การทดสอบที่ README รายงานเป็นของ prototype ไม่ใช่หลักฐานผ่านของระบบ production
-- Map เพิ่ม context pointers ของ research ที่ resolved แล้วทั้ง 3 รายการแล้ว; สถานะยัง resolved 8/open 14
+- Map มี context pointers ของ research เดิมแล้ว; agent หลักจะเพิ่มผล research ใหม่หลังตรวจรับแต่ละรายงาน
 
 ## เรื่องที่ตกลงแล้ว ไม่ต้องเริ่มถามใหม่
 
@@ -37,7 +37,7 @@
 
 ### รอบ 1 — ปิดข้อจำกัดบริการและงบประมาณ
 
-งาน agent: ทำ [R2 และ media pipeline](issues/04-r2-media.md), [LINE และ cron](issues/05-line-cron.md), [backup/observability](issues/06-ops-backup.md) ตามโหมด research ของ tickets; ตรวจ official sources และบันทึกหลักฐานแยกไฟล์
+งาน agent เสร็จแล้ว: [R2 และ media pipeline](issues/04-r2-media.md), [LINE และ cron](issues/05-line-cron.md), [backup/observability](issues/06-ops-backup.md) ตรวจ official sources และบันทึกหลักฐานแยกไฟล์แล้ว ข้อเท็จจริงพร้อมใช้คุยต่อแต่ยังไม่รับรอง free-tier fit หรือเลือกบริการ
 
 คำตอบผู้ใช้ล่าสุด: เว็บครอบครัวใช้ฟรี/ไม่ใช้ library เสียเงิน ยึดงบบริการตั้งต้น 0 บาท; pilot ประมาณ 10 คนพร้อมกัน ส่วนใหญ่ดู แต่ต้องเผื่อทั้ง 10 คนแก้บอร์ดเดียวกันได้ ยังต้องคุยจำนวน Family/User รวม, viewers เพิ่ม, ปริมาณ/ขนาดไฟล์ และผู้รับผิดชอบระบบ Research ต้องตรวจว่า free tier ทำ requirement ได้จริง หากติดข้อจำกัดให้นำกลับมาคุยก่อน ไม่เลือก paid plan หรือลด scope เอง
 
@@ -58,7 +58,7 @@
 
 ### รอบ 3 — สื่อ ความทรงจำ และ Life Book
 
-อาศัยผล R2/media และ privacy; เป็นช่องว่างที่ควรแตกเป็น decision ticket เพิ่มก่อนทำงานจริง เพราะ tickets เดิมยังไม่ครอบคลุมเต็ม
+ใช้ [ความทรงจำ คลังสื่อ และการประกอบ Life Book](issues/23-memory-media-life-book.md) ที่แตกเพิ่มจากช่องว่างเดิม อาศัยผล R2/media และ privacy; ยังไม่เริ่มคุยหรือ resolve
 
 - Memory เป็นรายการที่สร้างเองได้ หรือเกิดจาก Media/Board/Story; สร้าง/แก้/ค้นหา/ลบจากหน้าใด มี field และสถานะอะไร
 - Life Book เป็นมุมมองรวมข้อมูลอัตโนมัติเพียงใด และมีข้อความ/บท/ลำดับที่ผู้ใช้จัดเองได้หรือไม่

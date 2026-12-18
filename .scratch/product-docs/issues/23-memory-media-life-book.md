@@ -1,0 +1,30 @@
+# 23 — ความทรงจำ คลังสื่อ และการประกอบ Life Book
+
+Type: grilling
+Status: open
+Blocked by: 04, 07, 09, 10
+Created: 2026-12-18
+
+## Question
+
+ปิดช่องว่าง OQ-04/OQ-05 ใน open questions ให้ Memory/Media/Life Book มี domain model และ flow ที่นำไปออกแบบ schema/API ได้ (HITL; ใช้ผล research media เป็นข้อเท็จจริง ไม่เลือก library ในรอบนี้)
+
+- Memory เป็นรายการที่ผู้ใช้สร้างเองได้หรือเกิดจาก Media/Board/Story; field บังคับ/optional, Event Date precision, tags, linked Members, สถานะและ lifecycle คืออะไร
+- คลังสื่ออยู่ขอบเขต Family/เจ้าของอย่างไร ใคร upload/reuse/แก้ caption/alt/transcript/AI label/วันที่/tag/ถอด tag ได้; ไฟล์ซ้ำต้องเตือนหรือ deduplicate และ deduplicate ขอบเขตใด
+- Life Book เป็นมุมมองรวม Profile/กราฟ/Memory/Board/Story อัตโนมัติ หรือมีบทและลำดับที่แก้เองได้; เรียงรายการไม่ทราบวันที่อย่างไร; ต้นทางแก้แล้วสะท้อนอย่างไร
+- ตกลงตารางสิทธิ์ Media เมื่อถูกอ้างอิงจากเนื้อหาที่ผู้ชมกว้าง/แคบกว่า: block, placeholder หรือขอเปลี่ยนผู้ชมอย่างชัดเจน ห้ามขยายสิทธิ์เอง; portrait/card image ต้องสอดคล้องกับ Member Profile ที่เห็นทั้ง Family
+- แยกการแก้ไฟล์ต้นฉบับ/เปลี่ยนรูปโปรไฟล์/แก้ caption ออกจากการย้ายหรือจัดวางรูปบน Board; หากสองคนแก้ source เดียวกันพร้อมกันจะป้องกันทับงาน/แสดง conflict อย่างไร
+- เมื่อซ่อน/ถอน consent/soft delete/restore/purge ให้ references และ tag ในแต่ละโมดูลแสดงอย่างไร; shared media ไม่ถูก purge ขณะยังมี reference ตาม ADR-0007; export ไม่เปิดข้อมูลที่ไม่มีสิทธิ์
+- Upload flow gallery/camera → consent → upload/processing → ready/error/retry; ขนาด/ชนิด/จำนวนไฟล์และ quota ที่ยอมรับภายใต้งบ 0 บาท จากผล research ไม่เลือกข้อจำกัดเอง
+- หน้าจอและ acceptance ที่ขาดจาก prototype รวม Member editing, เพิ่มความทรงจำ, คลังสื่อ, tag/ถอด tag, รายงาน/ขอซ่อน และ fallback เมื่อไม่มีรูป
+- ผลลัพธ์: entity/relations/invariants + visibility/reference matrix + UX flows + ตัวอย่าง edge cases + FR/AC mapping; อัปเดต Glossary/ADR เฉพาะเมื่อเกิดศัพท์/ข้อตัดสินใจที่ยืนยัน
+
+## Answer
+
+<!-- เติมเมื่อ resolved -->
+
+## Comments
+
+### 2026-12-18 — ที่มา
+
+แตกจากช่องว่างที่ระบุใน [แผนก่อน coding](../pre-code-plan.md) และ [open questions](../../../docs/open-questions.md) เพื่อไม่ให้ API/schema handoff ผ่านโดย Memory/Media/Life Book ยังไม่มีกฎครบ; ยังไม่ได้ claim หรือคุยตัดสินใจแทนผู้ใช้

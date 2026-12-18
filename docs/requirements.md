@@ -150,6 +150,8 @@ Tree ใช้ React Flow/ELK, Board ใช้ react-konva/konva และ Zusta
 
 Research ที่ resolved: [stack](../.scratch/product-docs/issues/01-core-stack.md), [auth/email](../.scratch/product-docs/issues/02-auth-email.md), [realtime](../.scratch/product-docs/issues/03-realtime.md) ไม่เท่ากับการเลือก realtime/email provider หรือการ install/build ผ่าน ไม่คัดตัวเลขเวอร์ชัน/ราคาเป็นข้อกำหนดถาวร
 
+Research เพิ่มที่ตรวจรับแล้ว: [media](../.scratch/product-docs/research/04-r2-media.md), [LINE/งานตามเวลา](../.scratch/product-docs/research/05-line-cron.md), [operations](../.scratch/product-docs/research/06-ops-backup.md) — R2 ยังไม่ยืนยัน hard zero-bill cap, LINE OA ไทยมีเพดานฟรี 300 ข้อความ/เดือน, Neon Free restore ไม่แทน backup 30 วัน และต้องแยก legacy Cron จาก Schedules beta ไม่เลือก provider/เปลี่ยนข้อกำหนดแทนผู้ใช้จากผลนี้ ดู OQ-11/OQ-12 และ tickets ที่รับผิดชอบก่อน freeze
+
 Logical schema, route table, environment variables และ folder structure ใน SRS เป็นข้อเสนอเดิม ต้องร่างใหม่จาก decisions ปัจจุบันก่อนใช้: ไม่ใช้ Supabase env/Auth/RLS assumptions, `birthDate`/`deathDate`/ชื่อจริง หรือ Board lease fields/routes เป็น default ปัจจุบัน
 
 Request flow: Browser → Next handler → authentication/authorization → validation → service → repository/Prisma → Neon; upload ตรง R2 หลังอนุญาต ไม่มี secrets ใน client

@@ -6,9 +6,9 @@
 
 ## ตอนนี้อยู่ตรงไหน
 
-- **Phase 0 — Grill & Documentation / ขั้น 0.2 — เตรียมปิดคำถาม**
+- **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - เสร็จล่าสุด: รวม requirements ปัจจุบัน แยก open questions และ sync map (commit `43831a5`); เพิ่ม roadmap, ระบบส่งต่องาน และจุดตรวจให้ถามแนวทางโค้ดก่อน implementation ในชุดเอกสารส่งต่อรอบนี้ ตรวจ commit ของชุดนี้จาก Git จริง
-- ยังไม่มี decision ticket ที่ claim อยู่ ณ snapshot นี้: resolved 8, open 14
+- Active: [บัญชี/คำเชิญ](../.scratch/product-docs/issues/11-auth-invite-multifamily.md) (main agent, รอคำตอบผู้ใช้รอบ 1); research สื่อ/LINE/ops เสร็จและตรวจรับแล้ว รวมมี 23 tickets: resolved 11, claimed 1, open 11; ตรวจ ticket จริงสำหรับผลล่าสุด
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -17,10 +17,10 @@
 ## ทำต่อจากตรงไหน
 
 1. อ่าน [workflow](agents/workflow.md) แล้วตรวจ git/tickets ล่าสุด
-2. ถ้าผู้ใช้ตอบเรื่อง pilot/งบด้านล่าง ให้บันทึกคำตอบพร้อมที่มาใน `## Comments` ของ [map](../.scratch/product-docs/map.md) และอัปเดตสถานะคำถาม อย่าถือว่ามีคำตอบจนกว่าผู้ใช้ตอบจริง
-3. สำหรับการคุยต่อที่เสนอไว้: [ชีวิตบัญชี การเชิญ และหลายครอบครัว](../.scratch/product-docs/issues/11-auth-invite-multifamily.md) พร้อมเริ่ม (dependencies resolved แล้ว) ให้ claim ก่อนเริ่ม grilling และใช้ `grilling` + `domain-modeling`; เริ่มจากวิธี login/เข้าใช้งานครั้งแรก แล้วค่อยเดินคำถามที่พึ่งคำตอบนั้น
-4. หากผู้ใช้สั่งเดิน frontier โดยไม่เลือกเรื่อง ให้เรียงตาม tracker: [ตรวจสอบ R2 และ media pipeline](../.scratch/product-docs/issues/04-r2-media.md) เป็นรายการแรก ยังไม่ได้เริ่ม; ทำตามโหมด research ของ ticket และใช้ subagent ตามข้อตกลง map ไม่ให้ agent หลัก resolve research แทน
-5. เมื่อบัญชี/คำเชิญปิดแล้ว ดู [แผนก่อน coding](../.scratch/product-docs/pre-code-plan.md) และ dependencies ล่าสุดเพื่อเลือกเรื่องถัดไป; Memory/Media/Life Book ยังต้องแตก decision ticket ก่อนเริ่มรอบนั้น
+2. คำตอบ pilot/งบที่ได้รับบันทึกใน `## Comments` ของ [map](../.scratch/product-docs/map.md) แล้ว ส่วนที่ยังไม่ตอบคงไว้ด้านล่าง ไม่ถามซ้ำว่าต้องเผื่อ 10 editors/งบเท่าไร
+3. งาน HITL ที่ claim แล้วคือบัญชี/คำเชิญ ส่งรอบ 1 ผ่านแบบคำถามแล้ว: email OTP อย่างเดียวหรือ magic link; Viewer แก้ Member Profile ตัวเองได้ไหม; ต้องกดยอมรับคำเชิญก่อนเห็น Family หรือไม่ รอคำตอบจริงแล้วบันทึกใน ticket ก่อนเดินรอบถัดไป ใช้ `grilling` + `domain-modeling`
+4. Research R2/media, LINE/cron และ ops resolved แล้ว อ่านรายงานที่ map อ้างก่อนใช้ข้อเท็จจริง ไม่ทำวิจัยซ้ำโดยไม่มีเหตุใหม่; หากเริ่ม ticket อื่นให้ตรวจ frontier สดและหลีกเลี่ยงการเปิด non-research decision หลายเรื่องพร้อมกัน
+5. เมื่อบัญชี/คำเชิญปิดแล้ว ดู [แผนก่อน coding](../.scratch/product-docs/pre-code-plan.md) และ dependencies ล่าสุดเพื่อเลือกเรื่องถัดไป; [Memory/Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) มี ticket แล้ว รอผล media research และการคุยกับผู้ใช้
 
 สองเส้นทางข้างต้นคือการคุยกับผู้ใช้และการวิจัยข้อเท็จจริง ไม่ใช่การสั่งเริ่มทั้งสองงานจากไฟล์นี้ทันที ยึดคำสั่งผู้ใช้และ scope ของ session ที่กำลังทำ
 
@@ -41,9 +41,10 @@
 - [x] แยกคำถามเปิดและลิงก์ไปผู้รับคำตอบ
 - [x] มี roadmap, สารบัญ, workflow และ snapshot ส่งต่องาน
 - [ ] ได้คำตอบ pilot/งบและข้อจำกัดบริการที่เกี่ยวข้อง
-- [ ] Research R2/media, LINE/cron และ backup/observability ครบ
+- [x] Research R2/media, LINE/cron และ backup/observability ครบ พร้อมแหล่งทางการ/unknowns; ยังไม่ใช่การเลือก provider หรือผ่าน free-tier feasibility
 - [ ] ปิดบัญชี/คำเชิญและข้อขัดแย้ง self-profile/account lifecycle
-- [ ] แตกและปิด Memory/Media/Life Book รวมกฎ reuse/visibility/consent
+- [x] แตก ticket Memory/Media/Life Book และผูก dependency ไป API contract
+- [ ] ปิด Memory/Media/Life Book รวมกฎ reuse/visibility/consent กับผู้ใช้
 - [ ] ปิดผังต้นไม้และพฤติกรรมขนาดใหญ่
 - [ ] ปิดวัตถุบอร์ด/realtime/conflict/undo และเลือก provider
 - [ ] ปิด Story, Legacy, On This Day/LINE และ Capsule
@@ -57,10 +58,11 @@
 
 ## บันทึกส่งต่อรอบล่าสุด
 
-- ทำแล้ว: บันทึกคำยืนยันทั้ง 10 คนแก้บอร์ดเดียวกันได้, เว็บครอบครัวใช้ฟรี/ไม่ใช้ library เสียเงิน และงบบริการตั้งต้น 0 บาทใน map/requirements; research ต้องพิสูจน์ free-tier fit โดยยังไม่เลือก provider/library
+- ทำแล้ว: commit คำตอบ pilot/งบใน `0d00ba8`; รับผลวิจัยสื่อ/LINE/ops และ sync map; เพิ่ม Memory/Media/Life Book เป็น ticket/dependency; claim บัญชี/คำเชิญและส่งคำถามรอบแรกแล้ว
 - หลักฐาน: [requirements](requirements.md), [open questions](open-questions.md), [roadmap](roadmap.md), [workflow](agents/workflow.md) และ resolved tickets ที่ map อ้างไว้
-- ยังไม่ทำ: research เพิ่ม, grilling บัญชี/คำเชิญ, scaffold/install หรือ feature implementation
-- การตรวจรอบนี้: ลิงก์เอกสาร/รูปแบบ diff และความตรงกันของ snapshot กับ ticket metadata; ไม่มีการรัน application tests จากการเพิ่มเอกสาร
+- ยังไม่ทำ: ยืนยันคำตอบบัญชีรอบ 1/ปิด decision tree, เลือกบริการ/รับรองงบศูนย์, restore drill, scaffold/install หรือ feature implementation
+- ประเด็นใหม่จาก research: R2 ไม่มี hard bill cap ที่ยืนยันได้; LINE ฟรีอาจไม่พอส่งทุกวัน; Neon Free restore ไม่แทน backup 30 วัน; weekly×4 ต้อง clarify กับ 30 วัน — ดู open questions
+- การตรวจรอบนี้: 16 เอกสารที่เปลี่ยน/เพิ่ม, 144 local links, 23 tickets/dependencies ไม่มีวงจร, resolved pointers ครบ, 58 requirement IDs และ 7 acceptance IDs ยังครบ; ตรวจทานรายงานและเปิดแหล่งทางการสำคัญซ้ำ ไม่มีการรัน application tests/signup/deploy จากการเพิ่มเอกสาร
 - Git: ก่อนสรุปสถานะ commit ให้ใช้ `git status --short` / `git log -1` จริง; ไฟล์นี้ไม่ถือเป็นหลักฐานว่า working tree สะอาดหรือ commit ล่าสุดคือค่าใด
 
 หลังทำงานแต่ละรอบ ให้อัปเดตบล็อกนี้และ checklist ที่เกี่ยวข้องตาม [ขั้นตอนส่งต่อ](agents/workflow.md) เพื่อให้ agent ถัดไปเห็นงานล่าสุดและการกระทำถัดไปที่ชัดเจน

@@ -55,6 +55,9 @@ Tracker: local markdown (`.scratch/product-docs/`)
 - [ตรวจสอบ stack หลัก เวอร์ชัน และ free-tier baseline](issues/01-core-stack.md): research baseline ของ runtime/UI/data/QA พร้อม peer/license/quota caveats; รายละเอียดและ sources อยู่ใน [รายงาน stack](research/01-core-stack.md) ยังไม่ใช่หลักฐาน install/build ผ่าน
 - [ตรวจสอบ Auth และช่องทางส่งอีเมล](issues/02-auth-email.md): research Better Auth/Prisma/Neon และ email providers พร้อมข้อจำกัด invite/rate limiting; รายละเอียดใน [รายงาน auth/email](research/02-auth-email.md) วิธี login/provider ต้องตัดสินต่อในชีวิตบัญชี
 - [ตรวจสอบผู้ให้บริการ realtime multiplayer สำหรับบอร์ด](issues/03-realtime.md): เปรียบเทียบ managed realtime/self-host และข้อจำกัด merge/undo/offline/persistence; รายละเอียดใน [รายงาน realtime](research/03-realtime.md) ยังไม่เลือก provider หรือ semantics สุดท้าย
+- [ตรวจสอบ Cloudflare R2 และ media pipeline](issues/04-r2-media.md): [รายงานสื่อ](research/04-r2-media.md) ครอบคลุม private upload/validation/derived/codecs/cleanup; R2 allowance ไม่ใช่ hard bill cap ที่ยืนยันได้ และ runtime/video limits ยังต้องพิสูจน์ ไม่เลือก provider
+- [ตรวจสอบ LINE Messaging API และ Vercel Cron](issues/05-line-cron.md): [รายงาน LINE/งานตามเวลา](research/05-line-cron.md) แยก LINE OA ไทย 300 ข้อความ/เดือน, retry/privacy และ legacy Cron จาก Schedules beta; ความถี่/quota fallback ยังต้องคุยผู้ใช้
+- [ตรวจสอบ backup/restore, observability และ ops บน free tier](issues/06-ops-backup.md): [รายงาน operations](research/06-ops-backup.md) แยก provider restore จาก off-provider backups; RPO/RTO รอ operator/capacity/drill และ 30 วันกับ weekly×4 ต้อง clarify
 - [โมเดล Family, Member profile และปี พ.ศ.](issues/07-family-member-model.md): Member ผูกกับ Family เดียว (User เดียวผูกข้าม Family ได้แบบแยก record); ใช้ชื่อเล่น+ฉายา ไม่มีชื่อจริง/นามสกุล; เก็บปีเกิด-เสียชีวิตเป็นปี พ.ศ. เท่านั้น; lifeStatus 3 ค่า; generation คำนวณจากพ่อแม่และ Editor override ได้; event date เก็บได้ 3 ระดับความละเอียด
 - [ความหมายของความสัมพันธ์และเครือญาติ](issues/08-relationship-kinship.md): เก็บจริงแค่ `parent` (subtype biological/adoptive/step/foster/unknown + roleLabel) และ `partner` (married/partnered/former + ปี พ.ศ.); พี่น้อง/ปู่ย่าตายาย/หลาน derive จากกราฟอัตโนมัติ; biological เกิน 2 เตือนไม่ block; ญาติทางเลือดเป็น partner ได้พร้อมเตือน; soft delete/restore; v1 derive 6 กลุ่มหลัก
 - [กลุ่มครอบครัว/สาขา และผู้ชมเนื้อหา](issues/22-family-groups-audience.md): กลุ่มย่อยแบนมี Group Owner; 7 scoped role แบบ additive; ผู้ชม 3 ระดับ `family`/`groups`/`private` (default `family`); หลายกลุ่มเห็นแบบ union; `private` เห็นเฉพาะเจ้าของ + allowlist; ลบกลุ่มที่ถูกเนื้อหาอ้างอิงไม่ได้; Family แรกสร้างเองได้ Family เพิ่มเติมต้องได้สิทธิ์ `canCreateFamily`
@@ -73,7 +76,7 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 2026-12-18: รวมข้อกำหนดปัจจุบันและตาราง supersession ใน [requirements](../../docs/requirements.md), แยกข้อขัดแย้ง/ช่องว่างใน [open questions](../../docs/open-questions.md) และเพิ่ม research pointers ข้างต้น สถานะ tickets ยังเดิม: resolved 8, open 14; ไม่ได้ resolve decision ใหม่หรือยืนยัน research ซ้ำ
 
-คำถามที่ระบุได้แล้ว เช่น self-profile ของ Viewer, capability precedence และ media visibility อยู่ใน open questions พร้อม ticket ที่ต้องรับคำตอบ; ช่องว่าง Memory/Media/Life Book ต้องแตก decision ticket ก่อนเริ่มรอบนั้น ไม่ถือว่ารวมเอกสารแล้ว destination สำเร็จ
+คำถามที่ระบุได้แล้ว เช่น self-profile ของ Viewer, capability precedence และ media visibility อยู่ใน open questions พร้อม ticket ที่ต้องรับคำตอบ; ช่องว่าง Memory/Media/Life Book แตกเป็น [ความทรงจำ คลังสื่อ และการประกอบ Life Book](issues/23-memory-media-life-book.md) แล้ว และเป็น dependency ของ API contract; ยังไม่ resolve ไม่ถือว่ารวมเอกสารแล้ว destination สำเร็จ
 
 ## Out of scope
 
