@@ -30,7 +30,7 @@
 | คุยกับผู้ใช้ | [Story](../.scratch/product-docs/issues/15-living-stories-model.md), [Legacy](../.scratch/product-docs/issues/16-family-legacy.md), [On This Day/LINE](../.scratch/product-docs/issues/17-on-this-day-line.md), [Capsule](../.scratch/product-docs/issues/18-time-capsule.md) | โมเดล/สถานะ/UX/acceptance ครบทุกโมดูล |
 | Agent ร่างให้ผู้ใช้พิจารณา | [API](../.scratch/product-docs/issues/19-api-contract.md), [operations/go-live](../.scratch/product-docs/issues/20-ops-go-live.md), [QA/delivery](../.scratch/product-docs/issues/21-testing-accessibility-performance.md) | Contract, env/backup/restore/runbooks, เกณฑ์ทดสอบและ Definition of Done |
 
-งบรวม/เดือน, ขนาด pilot, ผู้ใช้/ผู้แก้พร้อมกัน, ปริมาณไฟล์ และเจ้าของ operations ต้องคุยก่อนเลือกบริการถาวร ผล research ที่ resolved ของ stack/auth/realtime เป็น input ไม่ใช่หลักฐานอนุมัติ provider หรือยืนยัน install/build ผ่าน
+คำตอบผู้ใช้ล่าสุด: งบบริการตั้งต้น 0 บาท, เว็บครอบครัวใช้ฟรี/ไม่ใช้ library เสียเงิน, pilot ประมาณ 10 คนพร้อมกันและต้องรองรับทั้ง 10 คนแก้บอร์ดเดียวกัน ดู [requirements](requirements.md) และ Comments ของ map จำนวน Family/User รวม, viewers เพิ่ม, ปริมาณไฟล์ และเจ้าของ operations ยังต้องคุยก่อนเลือกบริการถาวร; research ต้องตรวจว่า free tier ทำ requirement ได้จริง ผล research ที่ resolved เป็น input ไม่ใช่หลักฐานอนุมัติ provider หรือยืนยัน install/build ผ่าน
 
 ## 3. เอกสารและหลักฐานที่ยังต้องผลิต
 
