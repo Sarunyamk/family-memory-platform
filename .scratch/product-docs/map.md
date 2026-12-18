@@ -1,0 +1,69 @@
+# Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
+
+Type: map
+Status: open
+Tracker: local markdown (`.scratch/product-docs/`)
+เริ่ม: 2026-12-17
+
+## Destination
+
+ชุดเอกสาร canonical ครบทั้งผลิตภัณฑ์ Our Roots ที่ทำให้ coding agent สร้าง family memory platform จริงได้ทันที — ครอบคลุมทุกโมดูล (Must-have และ Should-have) ที่ระดับ implement-ready เท่ากัน พร้อม Foundation (auth, family/roles, media, data, API/security), realtime collaboration, privacy/consent และ production readiness (observability, backup/restore, export, deployment, go-live)
+
+"เสร็จ" = ไม่มีคำถามที่ยังเปิดอยู่หรือรอการตัดสินใจก่อนลงมือเขียนโค้ด; ทุก FR/AC ใน SRS และข้อกำหนดใหม่ถูก trace ถึงเอกสาร, ADR/Glossary, แผนทดสอบ และ milestone/task breakdown; ป้าย Must/Should ใช้เป็นลำดับส่งมอบเท่านั้น ไม่ใช่การตัดออกจากเอกสาร
+
+## Notes
+
+### แหล่งอ้างอิงและรูปแบบเอกสาร
+- Baseline: `Our_Roots_SRS.md` (ไม่เขียนทับ) และ `prototype/` (mock UI ที่ทดสอบแล้วสำหรับ Must-have); เพิ่มข้อกำหนดใหม่จากบทสนทนาและ ticket ที่ปิดแล้ว — หากผู้ใช้ยืนยันต่างจาก SRS (เช่น ชื่อเล่นแทนชื่อจริง/นามสกุล, ปีเกิด-เสียชีวิตเก็บเฉพาะปี พ.ศ., กลุ่มย่อยใน Family, realtime multiplayer) ให้ยึดคำยืนยันล่าสุดและบันทึกเป็น ADR เมื่อ ticket ปิด
+- เอกสาร final จะอยู่ใต้ `docs/` (requirements, architecture, data model, API contract, UX/UI, security/privacy, realtime, media, operations, test plan, delivery/traceability) + `GLOSSARY.md` + `docs/adr/` ตาม `docs/agents/domain.md`
+- ภาษาไทยเป็นหลัก; ศัพท์เทคนิค ชื่อ field/API/code identifier และชื่อ entity เป็นภาษาอังกฤษ
+- เอกสาร final ต้องไม่มี `Proposed`/TBD ลอย ๆ — ทุกอย่างต้องเป็น decision หรือ assumption ที่ระบุเจ้าของ/วิธีตรวจชัดเจน
+- UI ภาษาไทย-first และเตรียมโครงสร้าง i18n แต่ไม่ทำภาษาอังกฤษเต็มรูปแบบในรุ่นแรก
+
+### ข้อตัดสินใจระดับผลิตภัณฑ์ที่ยืนยันแล้ว
+- **ขอบเขต:** ผลิตภัณฑ์ Our Roots สำหรับครอบครัวจริง เอกสารต้องครอบคลุมทั้ง Must-have (Family Tree, Personal Profile / Life Book, Memory Boards, Living Stories) และ Should-have (Family Legacy, On This Day + LINE, Time Capsule) ที่ระดับ implement-ready เท่ากัน; ลำดับส่งมอบคือ Must → Should
+- **ครอบครัวและกลุ่มย่อย:** หนึ่ง `Family` = พื้นที่ตระกูล/ครอบครัว (เช่น ตระกูลยายที่มี 5–8 สายอยู่ในผังเดียว) ภายในมี **กลุ่มย่อย/สาขา (family group)** เช่น `A2` = ตัวผู้ใช้และลูกหลาน; สมาชิกหนึ่งคนอยู่ได้หลายกลุ่มพร้อมกัน; กลุ่มย่อยใช้กำหนดผู้ชมกิจกรรม/ความทรงจำและเนื้อหาอื่น ๆ; รายละเอียดการสร้างกลุ่ม/บทบาท/การซ้อนกลุ่มอยู่ใน ticket 22 — **Member ผูกกับ Family เดียว; ผู้ใช้หนึ่งคนอยู่ได้หลาย Family และมี Member record แยกต่อ Family โดยผูก `userId` เดียวกันได้; การสร้าง Family ใหม่ทำได้ง่ายและไม่จำกัดจำนวน**; `Member` ไม่จำเป็นต้องมีบัญชี `User`
+- **คำว่า Public:** ผู้ใช้ยืนยัน (2026-12-18) ว่า “Public ทุกคน” = **สมาชิกทุกคนในตระกูลใหญ่** ไม่ใช่บุคคลภายนอก/อินเทอร์เน็ต; เนื้อหาตั้งค่าได้ว่าจะให้ทั้งตระกูลหรือเฉพาะกลุ่มย่อยที่กำหนด; การเปิดให้บุคคลภายนอก/อินเทอร์เน็ตยังอยู่นอกขอบเขต
+- **ขนาดและรุ่น:** เป้าหมายประมาณ 300 สมาชิกต่อ Family, รองรับถึง ~1,000 คนโดยไม่พัง; โมเดลไม่จำกัดจำนวนรุ่น และออกแบบ/ทดสอบถึง 10 รุ่น
+- **ข้อมูลสมาชิก (ปรับ 2026-12-18):** ใช้ **ชื่อเล่น** เป็นชื่อหลัก (บังคับ) + **ฉายา** ช่องข้อความเดียว (ไม่บังคับ; ใส่หลายชื่อคั่นด้วยจุลภาคได้ เช่น “เจ้าตัวป่วน, ซาลาเปา”) — **ไม่เก็บชื่อจริงหรือนามสกุลเลย**; **ปีเกิดและปีเสียชีวิตเก็บเป็นปี พ.ศ. อย่างเดียวหรือ `null` เท่านั้น** (ไม่เก็บวัน/เดือนเกิดหรือวัน/เดือนเสียชีวิตเด็ดขาด); อายุคำนวณตามปี = ปีปัจจุบัน (พ.ศ.) − ปีเกิด (เช่น เกิด 2537 ปี 2569 = 32 ปี) และไม่แสดงอายุหากไม่มีปีเกิด; งานอดิเรก คำพูดติดปาก อาชีพ ความชอบ/ไม่ชอบ ประวัติย่อ; **`generation` คำนวณอัตโนมัติจากพ่อแม่: root = 1, ลูก = ค่าสูงสุดของพ่อแม่ + 1; Editor แก้ได้; คู่สมรสใช้รุ่นเดียวกับคู่ถ้ายังไม่มีพ่อแม่ในผัง; เพิ่มพ่อแม่เหนือ root แล้วเลื่อนรุ่นลูกหลานอัตโนมัติ**; ความสัมพันธ์ (ลูกของใคร หลานของใคร พี่น้องใคร จำนวนลูก/หลาน) คำนวณจากกราฟ; **วันที่ของความทรงจำ/เหตุการณ์เก็บได้ 3 ระดับ: ปีอย่างเดียว / เดือน+ปี / วัน+เดือน+ปี** (ส่วนปีเกิด-เสียชีวิตของ Member เก็บเฉพาะปี)
+- **Realtime บอร์ด (แทน MB-06 lease เดิม):** online multiplayer — Owner/Editor แก้บอร์ดพร้อมกันได้, merge ข้อขัดแย้งอัตโนมัติระดับ object, undo/redo แยกตามผู้ใช้, มี presence และ cursor/selection, Viewer ดูการเปลี่ยนแปลงสดแบบอ่านอย่างเดียว; ไม่รองรับ offline editing (แจ้งเตือนเมื่อออฟไลน์)
+- **ทิศทาง stack (ค่าตั้งต้น, รายละเอียดยืนยันผ่าน ticket 01–06):** Next.js App Router + TypeScript full-stack บน Vercel; Neon Postgres free สำหรับ staging/production และ Postgres local (Docker) ผ่าน `DATABASE_URL` สำหรับ dev/test; Prisma เป็น ORM ตั้งต้น; Better Auth บนฐานข้อมูลเดียวกัน; Cloudflare R2 private bucket; realtime ใช้ managed service ที่เลือกหลัง research; R2 + Supabase ไม่ใช่ทั้งคู่ — Supabase Auth ไม่ได้เลือก
+- **โฮสติ้ง/บริการ:** Vercel (Next.js + Cron สำหรับ Should-have), Cloudflare R2 (private + presigned URL), LINE Messaging API (opt-in); ไม่มี billing/subscription
+- **ข้อมูลอ่อนไหว:** ไม่เก็บข้อมูลการเงิน เลขบัตรประชาชน รหัสผ่าน หรือข้อมูลสุขภาพโดยเจตนา; ข้อมูลที่ต้องปกป้องคือข้อมูลครอบครัว ภาพ เสียง วิดีโอ ข้อความ ความทรงจำ และแคปซูล; **ไม่มีวันเกิด/วันเสียชีวิตแบบเต็มวันในระบบ** เพราะเก็บเฉพาะปี พ.ศ. (null ได้) — ความอ่อนไหวด้านอื่นเป็นเรื่อง visibility/สิทธิ์ใน ticket 09
+- **สถานะชีวิตและอายุ:** `lifeStatus` = living / deceased / unknown (default unknown), แยกจากปีเสียชีวิต; อายุ = ปีปัจจุบัน (พ.ศ.) − ปีเกิด (ผู้เสียชีวิตใช้ปีเสียชีวิตถ้ามี); ไม่มีปีเกิด = ไม่คำนวณอายุ; วันเกิด/วันเสียชีวิตของ Member ไม่มีวัน/เดือน
+- **ความเป็นส่วนตัว:** ข้อกำหนด PDPA/consent/retention/export/delete อยู่ในขอบเขตเอกสารผลิตภัณฑ์ (ไม่ใช่คำแนะนำทางกฎหมาย; ต้องให้ผู้เชี่ยวชาญตรวจก่อนเปิดใช้จริง) — ticket 10
+- **UX/Design:** Modern Heritage ตาม SRS/prototype; เนื้อหา ≥16px, touch target 48×48px, WCAG 2.2 AA, reduced motion, ไม่ autoplay เสียง, 360–1440px, bottom navigation 5 เมนู
+- **นอกขอบเขต:** billing/Subscription/paywall และข้อมูลการเงิน/เลขบัตรประชาชน/รหัสผ่าน; public guest link และ public social network; native mobile app; AI สร้างภาพ/การ์ตูนอัตโนมัติ (ใช้ API AI สร้างภาพไม่อยู่ใน MVP); video rendering/export; offline-first editing/offline sync; ภาษาอังกฤษเต็มรูปแบบใน UI รุ่นแรก; การเชื่อมกับ Recipe Book เดิม
+- **Source of truth:** `Our_Roots_SRS.md` ยังเก็บเป็น baseline/requirement source; เอกสาร final อยู่ใต้ `docs/` และอ้างอิง SRS ได้ ไม่ทำข้อมูลต้นทางหาย
+
+### ข้อตกลงการทำงาน (wayfinder + local markdown)
+- Tracker คือ local markdown: map = `.scratch/product-docs/map.md`; ticket = `.scratch/product-docs/issues/NN-<slug>.md`; `Type:` = `research`/`grilling`/`prototype`/`task`; `Status:` = `open`/`claimed`/`resolved`; `Blocked by:` = เลข ticket ที่ต้อง resolved ก่อน
+- หนึ่ง session ทำงานที่ไม่ใช่ research ได้ไม่เกินหนึ่ง ticket; **research tickets** ให้ subagent ทำ параллельноและปิดเองได้; **HITL tickets** ต้องคุยกับผู้ใช้จริง ห้าม agent ตอบแทนฝั่งผู้ใช้
+- Research findings เก็บใน `.scratch/product-docs/research/NN-<slug>.md` แล้วผูกจาก `## Answer` ของ ticket; repo นี้ยังไม่ใช่ git จึงใช้ไฟล์เป็นตัวแทน branch และไม่ push/PR
+- เมื่อ ticket resolved: เพิ่ม `## Answer` (gist + pointer), ตั้ง `Status: resolved`, แล้วเพิ่ม gist + link ใต้ `## Decisions so far` ของ map; ถ้า ticket ใดอยู่นอก destination ให้ปิดพร้อมย้ายไป `## Out of scope`
+- ก่อน resolve ticket ประเภท grilling ให้เรียก skill `grilling` + `domain-modeling` (หรือ `@grill-with-docs` เมื่อผู้ใช้เรียกเอง); บันทึกคำศัพท์ใหม่ใน `GLOSSARY.md` และ decision ใน `docs/adr/NNNN-*.md` เมื่อตัดสินแล้ว
+- Research เป็น snapshot ณ วันที่ตรวจ (2026-12-17/18) — ราคา/โควตา/เวอร์ชันต้องตรวจซ้ำตอน implement; เอกสาร final ต้องระบุวันที่ตรวจและ caveat
+
+## Decisions so far
+
+<!-- เพิ่มหนึ่งบรรทัดต่อ ticket ที่ปิดแล้ว: - [ชื่อ ticket](issues/NN-slug.md): gist -->
+
+- [โมเดล Family, Member profile และปี พ.ศ.](issues/07-family-member-model.md): Member ผูกกับ Family เดียว (User เดียวผูกข้าม Family ได้แบบแยก record); ใช้ชื่อเล่น+ฉายา ไม่มีชื่อจริง/นามสกุล; เก็บปีเกิด-เสียชีวิตเป็นปี พ.ศ. เท่านั้น; lifeStatus 3 ค่า; generation คำนวณจากพ่อแม่และ Editor override ได้; event date เก็บได้ 3 ระดับความละเอียด
+
+## Not yet specified
+
+<!-- fog: สิ่งที่อยู่ในขอบเขตแต่ยังระบุเป็น ticket ที่คมชัดไม่ได้ จนกว่า frontier จะถึง -->
+
+- การแตกเอกสาร final รายหัวข้อและตาราง traceability (FR/AC → เอกสาร → test → milestone) — รอให้ข้อตัดสินใจหลักปิดก่อนจึงกำหนด granularity ที่เหมาะสมได้
+- รายละเอียด UX และ acceptance ของ Should-have ทั้งสามโมดูล — จะชัดขึ้นเมื่อ ticket 16–18 resolved; อาจ graduate เป็น ticket เจาะจงถ้ายังมีคำถามเปิด
+- แผนรองรับกรณีผังขนาด 1,000 คน 10 รุ่นบนมือถือรุ่นล่าง — ขึ้นกับผล ticket 12 และ 21
+
+## Out of scope
+
+- Billing/subscription/paywall/payment และการเก็บข้อมูลการเงิน เลขบัตรประชาชน หรือรหัสผ่าน
+- Public access สำหรับบุคคลภายนอก/อินเทอร์เน็ต (public guest link, public social network และการเข้าถึงโดยไม่ได้รับเชิญ) — “Public” ภายในผลิตภัณฑ์หมายถึงสมาชิกทุกคนในตระกูลเท่านั้น
+- Native mobile app (iOS/Android)
+- AI สร้างภาพ/การ์ตูนอัตโนมัติ และ video rendering/export
+- Offline-first editing / offline sync (realtime online multiplayer อยู่ในขอบเขต)
+- ภาษาอังกฤษเต็มรูปแบบใน UI รุ่นแรก (เตรียมโครงสร้าง i18n ได้)
+- การเชื่อมต่อหรือนำ Recipe Book เดิมมาเป็น dependency

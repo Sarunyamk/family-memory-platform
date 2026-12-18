@@ -1,0 +1,23 @@
+# 21 — เกณฑ์ทดสอบ accessibility ประสิทธิภาพ และการส่งมอบ
+
+Type: grilling
+Status: open
+Blocked by: 01, 04, 12, 14, 15, 19
+Created: 2026-12-17
+
+## Question
+
+กำหนดกลยุทธ์การทดสอบและเกณฑ์ผ่านก่อนส่งมอบ (HITL — ใช้ agent เสนอ draft ให้ผู้ใช้ยืนยัน):
+
+- ชั้นการทดสอบ: unit (graph/date/validators/scene duration), integration (API, auth, cross-family IDOR, media permission, conflict, capsule unlock), E2E (Playwright: invite → login → member → tree → book → board → story → viewer); DB/seed/fixture strategy (local Postgres/Neon branch, seed ครอบครัวสมมติ ≥3–4 รุ่น, 300/1000-member dataset สำหรับ perf)
+- realtime multi-client tests: 2 Editors + Viewer, presence, conflict, undo, reconnect, offline blocking, permission revocation; เครื่องมือ/วิธีทดสอบ
+- browser/device matrix: Chrome Android, Safari iOS, Chrome/Safari/Firefox desktop?; viewport 360/390/768/1440; touch targets, no horizontal overflow, text zoom 200%
+- accessibility gates (WCAG 2.2 AA): keyboard only, focus visible/restore, modal focus trap, screen reader, reduced motion, contrast, captions/transcript, alt text, ปุ่มทดแทน gesture, canvas keyboard alternatives; automated (axe) + manual checklist
+- performance เป้าหมาย: Family Tree 300/1000 members 10 generations, Board 200 objects, Story 20 scenes; หน้าแรก LCP ≤3s p75 บนมือถือ 4G จำลอง, API metadata p95 ≤800ms ไม่รวม upload, interaction ≥30fps โดยประมาณ; วิธีวัด/เครื่องมือ/สภาพแวดล้อม และเกณฑ์ผ่าน/ทางถอย
+- CI/CD gates: lint, typecheck, unit/integration/E2E ที่เกี่ยวข้อง, build, migration check, a11y/perf smoke; test evidence ที่ต้องแนบ; ความถี่/scope ต่อ PR vs release
+- milestone gates P1–P5 และ Definition of Done: mapping FR/AC → test → หลักฐาน; สิ่งที่ต้องมีก่อนปิด milestone และก่อน MVP/Should-have release
+- ข้อจำกัดของ free tier/CI นาทีและวิธีเลี่ยงค่าใช้จ่าย; ADR/แผนทดสอบ final
+
+## Answer
+
+<!-- เติมเมื่อ resolved -->

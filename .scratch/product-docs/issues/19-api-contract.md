@@ -1,0 +1,23 @@
+# 19 — สัญญา API, error, idempotency และ rate limits
+
+Type: grilling
+Status: open
+Blocked by: 09, 11, 12, 13, 14, 15, 16, 17, 18
+Created: 2026-12-17
+
+## Question
+
+รวมข้อตัดสินใจทั้งหมดเป็น API contract เดียวที่ implement ได้ (HITL — ใช้ agent เสนอ draft conventions ให้ผู้ใช้ยืนยัน):
+
+- โครงสร้าง route ภายใต้ `/api/families/{familyId}/...` และ route auth/media/realtime/cron/webhook/export: ครอบคลุมทุกโมดูลและทุก operation; naming, nested vs flat, bulk operations, query params/filter/sort/pagination (cursor), field selection ถ้าจำเป็น
+- JSON envelope สำเร็จ/ผิดพลาด, error code taxonomy, `fieldErrors`, `requestId`; mapping 400/401/403/404/409/413/429/5xx และหลัก 403 vs 404 สำหรับ resource ที่ไม่มีสิทธิ์
+- versioning/concurrency: `version`/`expectedVersion` ต่อ entity/board, ETag/If-Match ถ้าใช้, การจัดการ conflict; คำสั่ง realtime ใช้ REST หรือ channel ใด, การออก token/room auth
+- idempotency: `Idempotency-Key` สำหรับ mutation ใด (สร้าง entity, media finalize, capsule open, invites, webhook/cron), TTL/การเก็บผล, retry semantics; batch object updates
+- validation: Zod เป็น source of truth ร่วม client/server, shared schemas/types, การ validate response; การ reject HTML/script และ unsafe payload
+- auth/session/CSRF/origin/rate limits: นโยบายต่อ endpoint (auth OTP, invite, upload, access URL, realtime token, export, unlock capsule), ค่า limit, response header, 429 retry-after
+- webhook/cron security: signature, secret header, replay protection, idempotency; signed URL TTL/scope
+- สรุปเป็น route table/OpenAPI-compatible contract หรือ typed schema mapping และ test matrix; ADR สำหรับ conventions ที่ยืนยง
+
+## Answer
+
+<!-- เติมเมื่อ resolved -->
