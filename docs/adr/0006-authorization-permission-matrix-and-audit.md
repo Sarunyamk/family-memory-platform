@@ -1,0 +1,34 @@
+# Authorization: Permission Matrix, sensitive access, API semantics และ audit
+
+## Context
+
+หลังปิด **ADR-0004** (role 7 scope แบบ additive) และ **ADR-0005** (visibility 3 ระดับ + private) ยังต้องกำหนดว่าแต่ละ role ทำ action ใดได้บ้าง ใครสร้าง/เชิญ User ได้ ใครเห็นข้อมูลอ่อนไหว ระบบตอบ 401/403/404 อย่างไร realtime room ตรวจสิทธิ์เมื่อไร และ audit log เก็บอะไร
+
+## Decision
+
+- **Permission Matrix ระดับ Family:** Platform Super Admin และ Family Owner จัดการตั้งค่า/ลบ/โอน Family, แต่งตั้ง/ถอด Family Owner/Editor/Viewer, สร้าง/ลบ Family Group + assign Group Owner, ดู audit log; Family Editor เพิ่ม Member/relationship/เนื้อหา public, Publish Story/Legacy, แก้โปรไฟล์/Storybook ตัวเองและ Member ที่ตัวเองเพิ่ม; Viewer อ่านอย่างเดียว
+- **Permission Matrix ระดับ Family Group:** Group Owner จัดการสมาชิก/สิทธิ์/เนื้อหาในกลุ่ม; Group Editor สร้าง/แก้/ลบ/Publish เนื้อหาในกลุ่ม; Group Viewer อ่านอย่างเดียว; Family Owner ที่ไม่เป็นสมาชิกเห็น metadata/จัดการสิทธิ์ได้ แต่ไม่เห็นเนื้อหา
+- **Capability override:** Family Owner/Super Admin ปรับ capability รายคนได้ แต่ให้เกินระดับ/ขอบเขตของตัวเองไม่ได้ (Family Owner ให้สิทธิ์ระดับ Platform ไม่ได้; Group Owner ให้สิทธิ์ระดับ Family ไม่ได้); role เป็น preset; ทุกการเปลี่ยนมี audit
+- **การสร้าง/เชิญ User:** **Platform Super Admin เท่านั้น** ที่สร้างหรือเชิญ User ใหม่; Family Owner/Group Owner เพิ่มได้เฉพาะ User ที่มีอยู่แล้วเข้า Family/กลุ่ม และส่งคำขอให้ Super Admin เชิญได้ — ข้อนี้ override SRS เดิมที่ให้ Owner เชิญสมาชิกเอง
+- **Private allowlist:** เลือกได้เฉพาะ **Member ที่ผูก User แล้ว** เป็นรายบุคคล และต้องอยู่ใน Family เดียวกัน; Member ที่ไม่มี User login ไม่ได้จึงเพิ่มใน allowlist ไม่ได้; ถ้าต้องการให้ทั้งกลุ่มใช้ `groups` ไม่ใช่ `private`
+- **ข้อมูลอ่อนไหวของ Member:** สมาชิกทุกคนใน Family (รวม Viewer) เห็น **Member Profile** (ชื่อเล่น ฉายา ปีเกิด/ปีเสียชีวิตเป็นปี พ.ศ. สถานะชีวิต งานอดิเรก คำพูดติดปาก อาชีพ ประวัติย่อ ภาพ) และผัง; **อีเมล/ข้อมูลบัญชี User** เห็นเฉพาะเจ้าของบัญชีและ Platform Super Admin; ไม่มีข้อมูลการเงิน/เลขบัตรประชาชน/สุขภาพ; ไม่มี field-level hiding ใน v1 (การขอซ่อนภาพ/แก้ข้อมูลเป็น consent ใน ticket 10)
+- **API semantics:** 401 = ยังไม่ login; 403 = login แล้วแต่ role ไม่มีสิทธิ์ทำ action บน resource ที่มองเห็นได้ (Family เดียวกัน); **404** = ไม่มี resource, อยู่ต่าง Family, หรือถูกซ่อนด้วย visibility (private/กลุ่มที่ไม่ได้เป็นสมาชิก) เพื่อไม่ให้เดาการมีอยู่ของข้อมูล; signed URL ออกหลังตรวจ session + visibility เท่านั้น อายุ ≤ 5 นาที; ต้นฉบับ/preview/thumbnail ใช้เงื่อนไขเดียวกัน; ห้าม public URL
+- **Realtime room:** การเข้า room/WS ตรวจ session + Family membership + Board visibility + role ทุกครั้ง; Viewer เข้าได้แบบ read-only; Editor เข้าได้เมื่อแก้ได้; private board เฉพาะเจ้าของ/allowlist; role/visibility เปลี่ยนหรือถูกถอดจากกลุ่ม → ตัดสิทธิ์ทันที; presence/cursor เห็นเฉพาะสมาชิกใน room; ไม่มี anonymous
+- **Audit log:** บันทึกการเปลี่ยน role/permission, เพิ่ม/ถอดสมาชิก, สร้าง/ลบกลุ่ม, เปลี่ยน allowlist, publish/unpublish/delete เนื้อหา, export/delete Family, เปิด Capsule, break-glass เข้า private, invite/accept/revoke; **ไม่ log การอ่านเนื้อหาปกติทุกครั้ง** ใน v1; ดู audit ได้เฉพาะ Platform Super Admin (ทั้งหมด) และ Family Owner (เฉพาะ Family ตัวเอง); ระยะเก็บเป็น ticket 10
+- **Export/Delete/โอน ownership:** Export Family = Family Owner + Platform Super Admin โดยไฟล์ต้องกรองตาม visibility ของผู้ขอ (private ของคนอื่นไม่ถูกรวม); Delete Family = Family Owner + Platform Super Admin แบบ soft delete ก่อน purge ตาม ticket 10; โอน/แต่งตั้ง Family Owner = Family Owner คนปัจจุบัน + Super Admin และต้องมี Family Owner เหลืออย่างน้อย 1 คนเสมอ; สมาชิกออกจาก Family เองได้ แต่ Family Owner คนสุดท้ายออกไม่ได้จนกว่าจะโอน; Group Owner โอนให้สมาชิกในกลุ่มได้ และ Family Owner/Super Admin assign แทนได้
+
+## Considered Options
+
+- **Fixed role ไม่มี capability override** — ปฏิเสธเพราะ Owner ต้องปรับสิทธิ์รายคนได้ตามความจำเป็นของครอบครัว
+- **ให้ Family Owner เชิญ User ใหม่เองตาม SRS เดิม** — ปฏิเสธตามคำยืนยันล่าสุด; การสร้างบัญชีรวมอยู่ที่ Platform Super Admin
+- **ตอบ 403 สำหรับเนื้อหาที่ถูกซ่อน** — ปฏิเสธเพราะเปิดเผยการมีอยู่ของ private/กลุ่มอื่น; ใช้ 404 แทน
+- **Log การอ่านเนื้อหาทุกครั้ง** — ปฏิเสธเพราะเพิ่มข้อมูลส่วนตัวและค่าใช้จ่ายโดยไม่จำเป็น; เก็บเฉพาะเหตุการณ์สำคัญ
+- **ให้ Family Owner export เนื้อหา private ของคนอื่นได้** — ปฏิเสธเพราะขัดกับกฎ private ที่เห็นเฉพาะเจ้าของ + allowlist
+
+## Consequences
+
+- ทุก API route, server action และ realtime room ต้องเรียก central authorization ที่ตรวจ Family membership + role/capability + visibility + ownership
+- ต้องมี integration tests สำหรับ cross-family IDOR, 401/403/404, private/group denial, signed URL expiry, realtime revoke, capability override และ last-owner protection
+- UI ต้องซ่อน/ปิด action ตามสิทธิ์ แต่ server ยังเป็นผู้ตัดสินสุดท้าย; ห้าม client กำหนด actor/role เอง
+- Audit log ต้องมีโครงสร้างข้อมูลรองรับ scope Family/Group และ retention ตาม ticket 10
+- รายละเอียด invite/ownership flow อยู่ใน ticket 11; consent/retention/export format อยู่ใน ticket 10; module-specific rules อยู่ใน ticket 13–18

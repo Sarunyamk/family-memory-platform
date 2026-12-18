@@ -34,6 +34,22 @@ _Avoid_: whitelist, guest list
 สิทธิ์ที่ **Family Owner** หรือ **Platform Super Admin** ให้ **User** เพื่อสร้าง **Family** เพิ่มเติม; **Family** แรกไม่ต้องใช้สิทธิ์นี้
 _Avoid_: family quota, invite
 
+**Permission Matrix (ตารางสิทธิ์)**:
+ตารางที่กำหนดว่าแต่ละ **Role** ทำ action ใดได้ในระดับ **Family** และ **Family Group**
+_Avoid_: access table, ACL
+
+**Capability (ความสามารถ)**:
+สิทธิ์รายการหนึ่งที่ให้หรือถอดเป็นราย **User** ภายในขอบเขต **Family** หรือ **Family Group**; ให้เกินระดับหรือขอบเขตของผู้ให้ไม่ได้
+_Avoid_: permission flag, override role
+
+**Audit Log (บันทึกการตรวจสอบ)**:
+บันทึกเหตุการณ์ด้านความปลอดภัยและการจัดการ เช่น เปลี่ยน role/สิทธิ์ ลบ/export เปิด Capsule หรือ break-glass พร้อมผู้กระทำ เวลา และรายละเอียดที่เกี่ยวข้อง
+_Avoid_: activity feed, history
+
+**Break-glass (การเข้าถึงฉุกเฉิน)**:
+การเข้าถึงเนื้อหา **Private** ของผู้อื่นในกรณีจำเป็นด้านความปลอดภัยหรือกฎหมาย โดยต้องมี **Audit Log** และแจ้งเจ้าของ
+_Avoid_: admin bypass, backdoor
+
 **User (บัญชีผู้ใช้)**:
 บัญชีที่ใช้เข้าสู่ระบบและถูกเชิญเข้า **Family** หนึ่ง **User** ผูกกับ **Member** ได้หนึ่งรายการต่อ **Family**
 _Avoid_: account, login, person
