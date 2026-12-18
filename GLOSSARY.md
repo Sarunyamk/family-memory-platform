@@ -30,6 +30,36 @@ _Avoid_: person, contact, user
 ข้อมูลของ **Member** ประกอบด้วยชื่อเล่น ฉายา ปีเกิด/ปีเสียชีวิต สถานะชีวิต งานอดิเรก คำพูดติดปาก อาชีพ ความชอบ/ไม่ชอบ ประวัติย่อ และภาพ
 _Avoid_: full name, ชื่อจริง
 
+### ความสัมพันธ์และเครือญาติ
+
+**Parent-Child Relationship (ความสัมพันธ์พ่อแม่–ลูก)**:
+ความสัมพันธ์แบบมีทิศทางจาก **Parent** ไปยัง **Child** โดยมี subtype เป็น `biological`, `adoptive`, `step`, `foster` หรือ `unknown` และมี `roleLabel` แบบไม่บังคับสำหรับคำเรียก เช่น พ่อ แม่ ป๊า ม้า
+_Avoid_: sibling edge, father/mother-only edge, guardian link
+
+**Partner Relationship (ความสัมพันธ์คู่สมรส/คู่ชีวิต)**:
+ความสัมพันธ์แบบไม่มีทิศทางระหว่าง **Member** สองคน โดยมีสถานะ `married`, `partnered` หรือ `former` และมีปีเริ่ม/สิ้นสุด (พ.ศ.) แบบไม่บังคับ หนึ่งคู่มีได้หนึ่งความสัมพันธ์
+_Avoid_: marriage record, spouse account, couple
+
+**Parent (พ่อแม่)**:
+**Member** ที่มี **Parent-Child Relationship** ชี้ไปยัง **Member** อื่น
+_Avoid_: father/mother (เมื่อไม่ทราบหรือไม่ระบุเพศ), guardian
+
+**Child (ลูก)**:
+**Member** ที่มี **Parent-Child Relationship** มาจาก **Member** อื่น
+_Avoid_: son/daughter (เมื่อไม่ทราบหรือไม่ระบุเพศ)
+
+**Sibling (พี่น้อง)**:
+**Member** สองคนที่ร่วม **Parent** อย่างน้อยหนึ่งคน; ร่วมสองคนคือพี่น้องร่วมพ่อแม่เดียวกัน ร่วมหนึ่งคนคือพี่น้องต่างพ่อ/ต่างแม่ — คำนวณจากกราฟอัตโนมัติ ไม่มีข้อมูลความสัมพันธ์พี่น้องแยก
+_Avoid_: sibling edge, brother/sister
+
+**Grandparent (ปู่ย่าตายาย)**:
+**Parent** ของ **Parent** ของ **Member**
+_Avoid_: ancestor (ทั่วไป), grandparent edge
+
+**Grandchild (หลาน)**:
+**Child** ของ **Child** ของ **Member**
+_Avoid_: descendant (ทั่วไป), grandchild edge
+
 ### โปรไฟล์และเวลา
 
 **Nickname (ชื่อเล่น)**:

@@ -49,6 +49,7 @@ Tracker: local markdown (`.scratch/product-docs/`)
 <!-- เพิ่มหนึ่งบรรทัดต่อ ticket ที่ปิดแล้ว: - [ชื่อ ticket](issues/NN-slug.md): gist -->
 
 - [โมเดล Family, Member profile และปี พ.ศ.](issues/07-family-member-model.md): Member ผูกกับ Family เดียว (User เดียวผูกข้าม Family ได้แบบแยก record); ใช้ชื่อเล่น+ฉายา ไม่มีชื่อจริง/นามสกุล; เก็บปีเกิด-เสียชีวิตเป็นปี พ.ศ. เท่านั้น; lifeStatus 3 ค่า; generation คำนวณจากพ่อแม่และ Editor override ได้; event date เก็บได้ 3 ระดับความละเอียด
+- [ความหมายของความสัมพันธ์และเครือญาติ](issues/08-relationship-kinship.md): เก็บจริงแค่ `parent` (subtype biological/adoptive/step/foster/unknown + roleLabel) และ `partner` (married/partnered/former + ปี พ.ศ.); พี่น้อง/ปู่ย่าตายาย/หลาน derive จากกราฟอัตโนมัติ; biological เกิน 2 เตือนไม่ block; ญาติทางเลือดเป็น partner ได้พร้อมเตือน; soft delete/restore; v1 derive 6 กลุ่มหลัก
 
 ## Not yet specified
 

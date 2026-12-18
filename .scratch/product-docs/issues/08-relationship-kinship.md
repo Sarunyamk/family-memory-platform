@@ -1,7 +1,7 @@
 # 08 — ความหมายของความสัมพันธ์และเครือญาติ (kinship graph)
 
 Type: grilling
-Status: open
+Status: resolved
 Blocked by: 07
 Created: 2026-12-17
 
@@ -20,4 +20,16 @@ Created: 2026-12-17
 
 ## Answer
 
-<!-- เติมเมื่อ resolved -->
+ปิด ticket 08 แล้ว (2026-12-18) — **ยืนยันว่าใช่: คนที่มี parent ร่วมกันจะเป็นพี่น้องกันโดยอัตโนมัติ** เพราะระบบคำนวณจาก `parent` edge แบบเรียลไทม์ ไม่มีข้อมูล “พี่น้อง” แยกให้ต้องดูแล; ถ้าเพิ่ม/ลบ parent edge ป้ายพี่น้องและจำนวนพี่น้องจะอัปเดตเอง (ถ้ายังร่วม parent อีกคนอยู่ก็ยังเป็นพี่น้องกันต่อ)
+
+ข้อสรุปหลัก:
+
+- **เก็บจริง 2 ชนิด:** `Parent-Child Relationship` (มีทิศทาง parent → child; subtype `biological | adoptive | step | foster | unknown`; `roleLabel` ไม่บังคับ เช่น พ่อ/แม่/ป๊า/ม้า; ไม่บังคับเพศ) และ `Partner Relationship` (ไม่มีทิศทาง; หนึ่งคู่มีหนึ่ง edge; status `married | partnered | former`; `startYear`/`endYear` เป็นปี พ.ศ. หรือ `null`; มีคู่หลายคน/อดีตคู่หลายคนได้)
+- **Step-parent:** ต้องเพิ่มเป็น parent edge subtype `step` เอง; การเพิ่มคู่สมรสใหม่ของพ่อแม่ไม่สร้าง step-parent edge อัตโนมัติ
+- **Derive จากกราฟ:** พี่น้อง (ร่วม parent ≥ 1; ร่วม 2 = ร่วมพ่อแม่เดียวกัน, ร่วม 1 = ต่างพ่อ/ต่างแม่), ปู่ย่าตายาย (parent of parent), หลาน (child of child); นับรวมทุก subtype แบบ distinct Member และแสดง breakdown ตาม subtype
+- **Invariants:** block self-link, duplicate edge, cross-family reference และ parent cycle; ไม่มี hard cap จำนวน parent edge; ถ้า biological เกิน 2 คนให้เตือน + confirm แต่ไม่ block; partner ระหว่างญาติทางเลือดทำได้พร้อมเตือน/confirm
+- **ลบ/กู้คืน:** Relationship และ Member ใช้ soft delete + restore; ลบ Member ซ่อน edge ที่เกี่ยวข้องแต่ไม่ลบถาวร; ลบ parent edge แล้วคำนวณ generation ลูกหลานใหม่ยกเว้นคนที่ override; ลบ edge ไม่ลบ Member/สื่อ/เนื้อหา
+- **ขอบเขตคำเรียก v1:** derive เฉพาะ พ่อแม่ / คู่สมรส / ลูก / พี่น้อง / ปู่ย่าตายาย / หลาน; ลุง/ป้า/น้า/อา/ลูกพี่ลูกน้องยังไม่ทำป้ายอัตโนมัติ (แสดงเป็นญาติผ่านเส้นทาง/กลุ่ม)
+- **UX ที่ตกลงไว้:** เพิ่มจากคน (การ์ดในผัง / หน้าครอบครัวใน Life Book / หน้าจัดการสมาชิก), เลือกสมาชิกเดิมหรือสร้างใหม่, preview, error ภาษาไทย, เพิ่มพี่น้องเป็นทางลัดด้วย parent ร่วม, เพิ่มลูกเมื่อมีคู่สมรสหลายคนต้องเลือก parent set, ไม่มี drag-only
+
+อ้างอิง: `GLOSSARY.md`, `docs/adr/0003-relationship-graph-derived-kinship.md`
