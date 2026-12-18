@@ -33,12 +33,13 @@ Tracker: local markdown (`.scratch/product-docs/`)
 - **Realtime บอร์ด (แทน MB-06 lease เดิม):** online multiplayer — Owner/Editor แก้บอร์ดพร้อมกันได้, merge ข้อขัดแย้งอัตโนมัติระดับ object, undo/redo แยกตามผู้ใช้, มี presence และ cursor/selection, Viewer ดูการเปลี่ยนแปลงสดแบบอ่านอย่างเดียว; ไม่รองรับ offline editing (แจ้งเตือนเมื่อออฟไลน์)
 - **ทิศทาง stack (ค่าตั้งต้น, รายละเอียดยืนยันผ่าน ticket 01–06):** Next.js App Router + TypeScript full-stack บน Vercel; Neon Postgres free สำหรับ staging/production และ Postgres local (Docker) ผ่าน `DATABASE_URL` สำหรับ dev/test; Prisma เป็น ORM ตั้งต้น; Better Auth บนฐานข้อมูลเดียวกัน; Cloudflare R2 private bucket; realtime ใช้ managed service ที่เลือกหลัง research; R2 + Supabase ไม่ใช่ทั้งคู่ — Supabase Auth ไม่ได้เลือก
 - **โฮสติ้ง/บริการ:** Vercel (Next.js + Cron สำหรับ Should-have), Cloudflare R2 (private + presigned URL), LINE Messaging API (opt-in); ไม่มี billing/subscription
-- **ข้อมูลอ่อนไหว:** ไม่เก็บข้อมูลการเงิน เลขบัตรประชาชน รหัสผ่าน หรือข้อมูลสุขภาพโดยเจตนา; ข้อมูลที่ต้องปกป้องคือข้อมูลครอบครัว ภาพ เสียง วิดีโอ ข้อความ ความทรงจำ และแคปซูล; **ไม่มีวันเกิด/วันเสียชีวิตแบบเต็มวันในระบบ** เพราะเก็บเฉพาะปี พ.ศ. (null ได้) — ความอ่อนไหวด้านอื่นเป็นเรื่อง visibility/สิทธิ์ใน ticket 09
+- **ข้อมูลอ่อนไหว:** ไม่เก็บข้อมูลการเงิน เลขบัตรประชาชน รหัสผ่านจริงแบบอ่านกลับได้ หรือข้อมูลสุขภาพโดยเจตนา; auth เก็บเฉพาะ credential hash แยกจาก Member Profile ตาม ADR-0009 ข้อมูลที่ต้องปกป้องคือข้อมูลครอบครัว ภาพ เสียง วิดีโอ ข้อความ ความทรงจำ และแคปซูล; **ไม่มีวันเกิด/วันเสียชีวิตแบบเต็มวันในระบบ** เพราะเก็บเฉพาะปี พ.ศ. (null ได้) — ความอ่อนไหวด้านอื่นเป็นเรื่อง visibility/สิทธิ์ใน ticket 09
 - **สถานะชีวิตและอายุ:** `lifeStatus` = living / deceased / unknown (default unknown), แยกจากปีเสียชีวิต; อายุ = ปีปัจจุบัน (พ.ศ.) − ปีเกิด (ผู้เสียชีวิตใช้ปีเสียชีวิตถ้ามี); ไม่มีปีเกิด = ไม่คำนวณอายุ; วันเกิด/วันเสียชีวิตของ Member ไม่มีวัน/เดือน
 - **ความเป็นส่วนตัว:** ข้อกำหนด PDPA/consent/retention/export/delete อยู่ในขอบเขตเอกสารผลิตภัณฑ์ (ไม่ใช่คำแนะนำทางกฎหมาย; ต้องให้ผู้เชี่ยวชาญตรวจก่อนเปิดใช้จริง) — ticket 10
 - **UX/Design:** Modern Heritage ตาม SRS/prototype; เนื้อหา ≥16px, touch target 48×48px, WCAG 2.2 AA, reduced motion, ไม่ autoplay เสียง, 360–1440px, bottom navigation 5 เมนู
-- **นอกขอบเขต:** billing/Subscription/paywall และข้อมูลการเงิน/เลขบัตรประชาชน/รหัสผ่าน; public guest link และ public social network; native mobile app; AI สร้างภาพ/การ์ตูนอัตโนมัติ (ใช้ API AI สร้างภาพไม่อยู่ใน MVP); video rendering/export; offline-first editing/offline sync; ภาษาอังกฤษเต็มรูปแบบใน UI รุ่นแรก; การเชื่อมกับ Recipe Book เดิม
+- **นอกขอบเขต:** billing/Subscription/paywall และข้อมูลการเงิน/เลขบัตรประชาชน/รหัสผ่านจริง; public guest link และ public social network; native mobile app; AI สร้างภาพ/การ์ตูนอัตโนมัติ (ใช้ API AI สร้างภาพไม่อยู่ใน MVP); video rendering/export; offline-first editing/offline sync; ภาษาอังกฤษเต็มรูปแบบใน UI รุ่นแรก; การเชื่อมกับ Recipe Book เดิม
 - **Source of truth:** เริ่มจาก `docs/requirements.md` ที่รวม baseline + ข้อตัดสินใจยืนยันแล้ว และตารางสิ่งที่แทนที่ SRS; ADR/คำตอบใน ticket เป็นหลักฐานรายละเอียด; `Our_Roots_SRS.md` คงเป็น baseline ที่ไม่เขียนทับ หากข้อตกลงยังขัดกันใช้ `docs/open-questions.md` ไม่ให้ agent เลือกคำตอบเอง; เอกสารยังไม่ freeze schema/API
+- **Login ปัจจุบัน:** บัญชีรายคนแบบ invite + activation code + passphrase + จำเครื่อง ตาม [ADR-0009](../../docs/adr/0009-local-invite-login-and-device-sessions.md)/[authentication](../../docs/authentication.md); ไม่มี email/LINE/social/public user dropdown ผู้ใช้เป็น Super Admin คนเดียวก่อน มี offline recovery codes; ไม่ใช้ข้อเสนอ OTP/email เดิมเป็น default และยังไม่เลือก library
 
 ### ข้อตกลงการทำงาน (wayfinder + local markdown)
 - Tracker คือ local markdown: map = `.scratch/product-docs/map.md`; ticket = `.scratch/product-docs/issues/NN-<slug>.md`; `Type:` = `research`/`grilling`/`prototype`/`task`; `Status:` = `open`/`claimed`/`resolved`; `Blocked by:` = เลข ticket ที่ต้อง resolved ก่อน
@@ -80,7 +81,7 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ## Out of scope
 
-- Billing/subscription/paywall/payment และการเก็บข้อมูลการเงิน เลขบัตรประชาชน หรือรหัสผ่าน
+- Billing/subscription/paywall/payment และการเก็บข้อมูลการเงิน เลขบัตรประชาชน หรือรหัสผ่านจริงแบบอ่านกลับได้ (auth hash อยู่ในขอบเขตตาม ADR-0009)
 - Public access สำหรับบุคคลภายนอก/อินเทอร์เน็ต (public guest link, public social network และการเข้าถึงโดยไม่ได้รับเชิญ) — “Public” ภายในผลิตภัณฑ์หมายถึงสมาชิกทุกคนในตระกูลเท่านั้น
 - Native mobile app (iOS/Android)
 - AI สร้างภาพ/การ์ตูนอัตโนมัติ และ video rendering/export
@@ -119,3 +120,9 @@ Tracker: local markdown (`.scratch/product-docs/`)
 ผู้ใช้ต้องการหลีกเลี่ยง LINE/การผูกข้อมูลส่วนตัวกับบริการภายนอก และเสนอให้สร้างลิงก์ส่งให้ A, A กด/กรอกรหัสแล้วจำ session หรือมี dropdown User บนหน้า login โดยถามความปลอดภัย ยังไม่ได้เลือก flow, ชนิด/ความยาวรหัส, อายุ session หรือการยืนยันผู้รับครั้งแรก
 
 ข้อเสนอ/แหล่งประกอบอยู่ใน [ทางเลือก login ล่าสุด](login-options.md): เชิญเฉพาะคนและแยก login ปกติ, ไม่แสดงรายชื่อทุกคนบนหน้า public เป็นค่าเริ่มต้น, ใช้ session มีอายุ/เพิกถอนได้ และ recovery โดยผู้ดูแล; ยังไม่ยืนยันข้อเสนอแทนผู้ใช้
+
+### 2026-12-18 — เลือก local login และผู้ดูแลคนเดียว
+
+ผู้ใช้มอบหมายให้ agent เลือกวิธีที่ใช้ง่ายและปลอดภัยในขอบเขต login จึงเลือก [local invite/passphrase/session](../../docs/authentication.md) ตาม ADR-0009 แทน email OTP/LINE และ public dropdown: invitation+activation code อายุ 24 ชม./ใช้ครั้งเดียว, passphrase ส่วนตัว, จำเครื่องสูงสุด 30 วัน, ยอมรับก่อนเข้า Family, reset/revoke ได้ ไม่เลือก library หรือเริ่ม code
+
+ผู้ใช้ยืนยันเป็น Super Admin คนเดียวก่อน จึงมี private bootstrap และ recovery codes แสดงครั้งเดียวให้เก็บนอกระบบ ไม่เพิ่ม backup admin เอง; ส่วน account lifecycle/หลาย Family/วิธีกู้ผ่าน infrastructure ยังต้องปิดใน tickets ที่เกี่ยวข้อง

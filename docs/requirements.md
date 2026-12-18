@@ -20,7 +20,7 @@ Destination การวางแผนครอบคลุมทั้ง Must
 
 นอกขอบเขต: billing/subscription/paywall, public internet/guest links/public social network, Family Pok Deng/สำรับเกมเต็มรูปแบบ, native mobile app, AI generation/API, video rendering/export, offline-first editing/sync, UI อังกฤษเต็มรูปแบบในรุ่นแรก และการเชื่อม Recipe Book เดิม ใช้ข้อมูลสมมติใน seed/test
 
-ไม่เก็บข้อมูลการเงิน เลขบัตรประชาชน รหัสผ่าน หรือข้อมูลสุขภาพโดยเจตนา; ข้อมูลครอบครัว/สื่อ/ข้อความยังต้องได้รับการปกป้องตาม privacy และสิทธิ์ที่กำหนด
+ไม่เก็บข้อมูลการเงิน เลขบัตรประชาชน รหัสผ่านจริงแบบอ่านกลับได้ หรือข้อมูลสุขภาพโดยเจตนา; เก็บเพียง hash ของ credential ในระบบ auth ตาม ADR-0009 แยกจาก Member Profile ข้อมูลครอบครัว/สื่อ/ข้อความยังต้องได้รับการปกป้องตาม privacy และสิทธิ์ที่กำหนด
 
 Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป็นทางเลือกสถาปัตยกรรมที่ยังไม่ตัดสินใจ ไม่ใช้ข้อความนอกขอบเขต multiplayer/CRDT เดิมใน SRS เป็นเหตุให้ตัดความสามารถแก้ร่วมกันออก
 
@@ -58,7 +58,7 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 ข้อยกเว้น Viewer self-profile ที่ผู้ใช้ยืนยันภายหลังอยู่ใน [ADR-0008](adr/0008-viewer-self-member-profile-edit.md)
 
 - Family Group อยู่ภายใน Family เดียว กลุ่มแบนไม่ซ้อน มีชื่อบังคับ/คำอธิบาย optional ไม่มีปก; สมาชิกเลือก manual มีทางลัดเพิ่มทั้งสาขาครั้งเดียว ไม่ sync ตามกราฟอัตโนมัติ Member อยู่หลายกลุ่มได้ กลุ่มเป็นชุดสมาชิก/ตัวกรอง ไม่ใช่ workspace แยก
-- Family แรกสร้างได้เองโดย User ที่มีบัญชีแล้ว ผู้สร้างเป็น Family Owner; Family เพิ่มเติมต้องมี `canCreateFamily` จาก Family Owner หรือ Platform Super Admin แต่ละ Family เป็นอิสระ การ bootstrap บัญชีและ flow สร้าง Family ยังเปิดอยู่
+- Family แรกสร้างได้เองโดย User ที่มีบัญชีแล้ว ผู้สร้างเป็น Family Owner; Family เพิ่มเติมต้องมี `canCreateFamily` จาก Family Owner หรือ Platform Super Admin แต่ละ Family เป็นอิสระ ผู้ใช้เป็น Super Admin คนเดียวก่อนและมี private bootstrap/recovery codes ตาม ADR-0009; รายละเอียดสิทธิ์สร้าง Family เพิ่มและ account lifecycle ยังเปิดอยู่
 - Roles เป็น additive และ scoped: `platform_super_admin`, `family_owner`, `group_owner`, `family_editor`, `group_editor`, `family_viewer`, `group_viewer`; Member ที่ไม่มี role เป็น Viewer โดยปริยายสำหรับการเข้าถึงของ User ที่ผูกไว้
 
 | Role | ขอบเขตที่ยืนยันแล้ว |
@@ -152,7 +152,7 @@ Tree ใช้ React Flow/ELK, Board ใช้ react-konva/konva และ Zusta
 
 Research ที่ resolved: [stack](../.scratch/product-docs/issues/01-core-stack.md), [auth/email](../.scratch/product-docs/issues/02-auth-email.md), [realtime](../.scratch/product-docs/issues/03-realtime.md) ไม่เท่ากับการเลือก realtime/email provider หรือการ install/build ผ่าน ไม่คัดตัวเลขเวอร์ชัน/ราคาเป็นข้อกำหนดถาวร
 
-Login ยังไม่เลือก: ผู้ใช้ขอประสบการณ์ที่เหมาะกับผู้สูงอายุและไม่ผูก email/LINE หรือบัญชีภายนอก กำลังพิจารณาลิงก์รายคน + รหัสส่วนตัว + จำ session และถามเรื่อง public dropdown; ดู [ทางเลือกและข้อจำกัด](../.scratch/product-docs/login-options.md) ก่อนยึด auth/email research เป็น default คำเชิญ Q3 รอ login ชัดก่อน ยังไม่อนุมัติ OTP/email join, public user list หรือ PIN/password flow
+Login เลือกแล้วตาม [ADR-0009](adr/0009-local-invite-login-and-device-sessions.md) และ [authentication spec](authentication.md): ผู้ดูแลสร้างบัญชีรายคน, invite+activation code อายุ 24 ชั่วโมง, ตั้ง passphrase ส่วนตัว, กดยอมรับก่อนเห็น Family และเลือกจำเครื่องได้สูงสุด 30 วัน ไม่ใช้ email/LINE/social หรือ public user dropdown ผู้ใช้มอบหมายให้เลือกค่าเริ่มต้นที่เหมาะสมแล้วและยืนยันตนเป็น Super Admin คนเดียว มี recovery codes นอกเว็บ ยังไม่เลือก library และยังต้องปิด account lifecycle ที่เหลือ ดู [ประวัติทางเลือก](../.scratch/product-docs/login-options.md) เพื่อเข้าใจเหตุผล ไม่ใช้ auth/email research เดิมแทน decision นี้
 
 Research เพิ่มที่ตรวจรับแล้ว: [media](../.scratch/product-docs/research/04-r2-media.md), [LINE/งานตามเวลา](../.scratch/product-docs/research/05-line-cron.md), [operations](../.scratch/product-docs/research/06-ops-backup.md) — R2 ยังไม่ยืนยัน hard zero-bill cap, LINE OA ไทยมีเพดานฟรี 300 ข้อความ/เดือน, Neon Free restore ไม่แทน backup 30 วัน และต้องแยก legacy Cron จาก Schedules beta ไม่เลือก provider/เปลี่ยนข้อกำหนดแทนผู้ใช้จากผลนี้ ดู OQ-11/OQ-12 และ tickets ที่รับผิดชอบก่อน freeze
 
@@ -177,6 +177,7 @@ Request flow: Browser → Next handler → authentication/authorization → vali
 | Supabase Postgres/Auth, SSR/RLS request flow และ Supabase env | Neon/Prisma + Better Auth เป็นทิศทางปัจจุบัน; environment contract ต้องร่างใหม่ | map Notes + auth/email research |
 | AC-FT/NFR-01 ผัง 100 คน | ชุดพื้นฐานยังใช้ได้ แต่ต้องเพิ่ม 300/1,000 คน 10 รุ่น; benchmark ยังเปิด | map Notes + ผังต้นไม้/QA |
 | Privacy/retention/export ที่ยังเป็นคำถามท้าย SRS | ใช้ข้อกำหนดที่ยืนยันใน ADR-0007 และระบุข้อขัดแย้งที่เหลือใน open questions | ADR-0007 |
+| Passwordless/email invite assumptions และคำว่าไม่เก็บรหัสผ่านที่กำกวม | Local account/invite/passphrase/session; ไม่เก็บรหัสจริง มีเฉพาะ hash ใน auth; ไม่บังคับ email/social ไม่ใช้รหัสร่วม | ADR-0009 + authentication spec |
 | `Proposed` limits/timing/schema/API/tool versions | คงเป็นข้อเสนอจนผ่าน ticket ที่รับผิดชอบ ห้ามถือว่าถูกยืนยันเพียงเพราะมีในเอกสาร | open questions + research/technical validation |
 
 ## 8. ทางไปต่อ

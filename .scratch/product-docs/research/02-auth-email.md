@@ -1,5 +1,7 @@
 # 02 — Auth และช่องทางส่งอีเมล (Research)
 
+> Decision update 2026-12-18: ผู้ใช้เลือกไม่ผูกอีเมล/LINE/social แล้ว ให้ใช้ [authentication spec](../../../docs/authentication.md)/[ADR-0009](../../../docs/adr/0009-local-invite-login-and-device-sessions.md) เป็นปัจจุบัน ข้อเสนอ OTP/magic link/email provider ด้านล่างเก็บเป็น research history ไม่ใช่ default ที่อนุมัติ; ความเข้ากันได้ของ baseline auth แบบ no-email ต้องตรวจภายหลัง และยังไม่เลือก library
+
 - **วันที่ตรวจสอบ:** 2026-12-18 (snapshot ณ วันนี้)
 - **Ticket:** [02-auth-email.md](../issues/02-auth-email.md) (Type: research, AFK)
 - **สถานะ:** research resolved — ใช้เป็นฐานตัดสินใจใน ticket 11 (HITL) และประกอบ ticket 01 (stack เวอร์ชัน)
