@@ -1,0 +1,61 @@
+# Our Roots — Phases และสถานะการทำงาน
+
+อัปเดต: 2026-12-18
+
+สถานะราย session, active ticket, checklist และจุดเริ่มต่ออยู่ที่ [STATUS](STATUS.md); กฎเริ่ม/จบงานอยู่ที่ [workflow](agents/workflow.md) ไฟล์นี้เป็นขอบเขตและเกณฑ์ผ่านของ phases เมื่อมีการเปลี่ยน phase ให้ sync ทั้งสองไฟล์
+
+**ตอนนี้อยู่ Phase 0 — Grill & Documentation**: จัดแหล่งอ้างอิงเอกสารแล้ว แต่ยังมีคำถามผลิตภัณฑ์/เทคนิคที่ต้องปิดก่อนเริ่มระบบจริง มี decision tickets resolved 8/open 14; ยังไม่มีงาน implementation ระบบจริงที่เสร็จตาม phase gates ด้านล่าง
+
+แผนนี้แสดงภาพรวมตลอดโครงการ รายละเอียดก่อน coding ดู [pre-code plan](../.scratch/product-docs/pre-code-plan.md), ข้อกำหนดดู [requirements](requirements.md) และเรื่องรอตัดสินใจดู [open questions](open-questions.md) Phases หลัง Phase 0 เป็นลำดับงานเสนอสำหรับแตก implementation tickets ต่อ ไม่ใช่การยืนยันว่าเริ่มทำแล้วหรือกำหนดวันส่งมอบแล้ว
+
+## ภาพรวม
+
+| Phase | ทำอะไร | ผ่านเมื่อ | สถานะ |
+| --- | --- | --- | --- |
+| 0 — Grill & Documentation | คุยพฤติกรรม/สิทธิ์/lifecycle, วิจัยบริการ, ทบทวน prototype, สรุป requirements/ADR/schema/API/UX/test/ops และแตก implementation tasks | คำถามที่เปลี่ยนโครงสร้างหรือพฤติกรรมปิดครบทั้ง Must/Should ตาม destination; มีสเปกและ acceptance ที่ลงมือได้ | **อยู่ช่วงนี้** |
+| 1 — Project Setup | ตั้ง Next.js/TypeScript, ตรวจและ pin dependencies, lockfile, UI primitives/tokens, env placeholders, local Postgres, lint/typecheck/test/build และ CI พื้นฐาน | clean checkout ติดตั้ง/รัน local/ตรวจ CI ได้ตาม README; ไม่มี secrets จริงใน repo | ยังไม่เริ่ม |
+| 2 — Foundation | Prisma schema/migrations/seed, Better Auth, User/Member linking, Family/Groups/roles/capabilities, invitations, R2/media pipeline, audit/privacy และโครงสร้าง jobs/backup | เข้าระบบและเริ่ม Family ได้จริง; upload/read ผ่านสิทธิ์; cross-Family/private denial และ foundation integration tests ผ่าน | ยังไม่เริ่ม |
+| 3 — Family Tree & Life Book | กราฟความสัมพันธ์, layout/ค้นหา/list view, Member Profile, Life Book, Memory/media references และ UI จัดการที่เกี่ยวข้อง | FT/PP acceptance ผ่านพร้อมขนาดผัง/อุปกรณ์ตามเกณฑ์ Phase 0; reload และกลับหน้ารักษาข้อมูล/viewport | ยังไม่เริ่ม |
+| 4 — Memory Boards & Realtime | Board objects/editor, persistence, multiplayer, merge/conflict, per-user undo/redo, presence และ reconnect/revoke | MB acceptance และหลาย client ผ่าน; ไม่มี overwrite/data loss เงียบ, Viewer read-only และบล็อก offline editing | ยังไม่เริ่ม |
+| 5 — Living Stories | Story/Scene editor, media playback, caption/transcript, preview/publish และ links | LS acceptance บน Android/iOS ตาม device matrix ผ่าน; draft/visibility และเสียงหลัง gesture ทำงานจริง | ยังไม่เริ่ม |
+| 6 — MVP Release Readiness | รวม end-to-end, security/a11y/performance checks, staging, migration/rollback, restore drill, monitoring, คู่มือและ review | Must/Foundation ครบ; มีหลักฐานผ่าน release gates และผู้ดูแลพร้อมก่อนเปิดจริง | ยังไม่เริ่ม |
+| 7 — Should Features | ส่งมอบ Legacy → On This Day/LINE → Time Capsule ตามสเปกที่ตกลงใน Phase 0 | AC-FL/OD/TC และ release checks ของแต่ละชุดผ่าน | ยังไม่เริ่ม |
+
+## ตำแหน่งปัจจุบันภายใน Phase 0
+
+| ขั้น | งาน | สถานะ / หลักฐาน |
+| --- | --- | --- |
+| 0.1 — Reconcile docs | รวมแหล่งอ้างอิงปัจจุบัน แยก baseline และข้อขัดแย้ง | เสร็จรอบแรก: requirements/open questions/docs index/map อยู่ใน commit `43831a5`; จะอัปเดตต่อเมื่อมี decisions ใหม่ |
+| 0.2 — Close decisions | คุยบัญชี/คำเชิญ, Memory/Media/Life Book, ผัง, บอร์ด/realtime, Stories/Should และ API/ops/QA; วิจัย R2, LINE และ backup ที่ยังเปิด | **ขั้นถัดไปที่กำลังเตรียม**: tickets ยัง open ไม่ได้ claim หรือ resolve เพิ่มจากการเขียน roadmap |
+| 0.3 — Implementation handoff | รวม architecture/data model/API/UX/test/ops docs และ FR/AC → task → test → milestone | ยังไม่ครบ ต้องใช้คำตอบจาก 0.2; แตก tasks เป็นไฟล์แยกตาม tracker |
+
+ลำดับเสนอใน 0.2 คือคุยบัญชี/คำเชิญก่อน เพราะ dependencies พร้อม; research ที่เหลือทำตามโหมดของ tickets ขณะคุยต้องแยกสิ่งที่ผู้ใช้ตัดสินใจออกจากข้อเท็จจริงที่ agent หาเอง และไม่เปิดถามข้อที่ตกลงแล้วซ้ำโดยไม่มีเหตุใหม่
+
+## ความสัมพันธ์กับ P0–P5 เดิม
+
+SRS ใช้ P0–P5 เป็น delivery milestones ส่วนไฟล์นี้ใช้ Phase เพื่อแยกช่วงวางแผน/setup/release ให้เห็นง่าย ไม่เปลี่ยน FR/AC หรือขอบเขตเดิม
+
+| Milestone เดิม | ตรงกับแผนนี้ |
+| --- | --- |
+| P0 — Mock UI | มี prototype แล้ว เป็น input ใน Phase 0; ยังไม่ใช่หลักฐานผ่าน implementation จริงหรือ review ครบทุก flow |
+| P1 — Foundation | Phase 1 + Phase 2 |
+| P2 — Tree/Profile | Phase 3 |
+| P3 — Boards | Phase 4 |
+| P4 — Stories/MVP | Phase 5 + Phase 6 |
+| P5 — Should | Phase 7 |
+
+## วิธีอัปเดตสถานะ
+
+- ใช้ ticket เป็นแหล่งสถานะงานย่อย ไม่คำนวณเปอร์เซ็นต์ความเสร็จจากจำนวน decision tickets เพราะขนาดงานไม่เท่ากันและยังเกิดคำถามใหม่ได้
+- ปิด phase เมื่อมีผลลัพธ์และหลักฐานตาม gate; การมีไฟล์สเปกหรือ mock ไม่เท่ากับ feature ทำงานจริง
+- หากทดสอบพบว่าต้องเปลี่ยนกฎที่ตกลงแล้ว ให้ย้อนบันทึก decision/ADR/requirements ที่เกี่ยวข้องก่อนทำต่อ
+- ก่อนย้าย Phase 0 → Phase 1 ให้ทบทวน [เกณฑ์พร้อมเริ่ม coding](../.scratch/product-docs/pre-code-plan.md) และระบุคำถามที่ปิดแล้วกับงาน release ที่เลื่อนไปทำได้โดยไม่เปลี่ยนโครงสร้าง
+- คำสั่งผู้ใช้ 2026-12-18: เมื่อเอกสารพร้อม ต้องกลับมาถามเรื่อง library และแนวทางเขียนโค้ดอีกครั้ง บันทึกข้อสรุปที่ผู้ใช้ยืนยันก่อนเริ่ม Phase 1 รวมถึง setup/scaffold; ยังไม่ต้องเลือก conventions ในช่วงจัดเอกสารนี้
+- บันทึกสิ่งที่ทำ/หลักฐาน/งานถัดไปเมื่อเปลี่ยน phase; อย่าตั้งสถานะกำลังทำให้ research หรือ implementation ที่ยังไม่ได้เริ่ม
+
+## เรื่องที่อยากคุยก่อนเลือกบริการและลงรายละเอียดต่อ
+
+1. ช่วงเปิดทดลองจะเริ่มกี่ Family, กี่ User ที่เข้าแอปจริง และประมาณกี่คนเปิด/แก้บอร์ดเดียวกันพร้อมกัน (จำนวน User อาจน้อยกว่าจำนวน Member ในผังมาก)
+2. งบโฮสติ้ง/สื่อ/อีเมล/realtime/backup รวมต่อเดือนที่ยอมรับได้เป็นเท่าไร และช่วงทดลองต้องใช้ฟรีทั้งหมดหรือยอมจ่ายบางส่วนได้
+
+สองข้อนี้ยังไม่ได้รับคำตอบ ไม่ใช่ข้อกำหนดที่ยืนยันแล้ว; รายละเอียด login/invite และสิทธิ์คุยต่อใน ticket บัญชี/คำเชิญ

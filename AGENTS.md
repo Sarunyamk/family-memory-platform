@@ -1,8 +1,16 @@
 ## Agent skills
 
+### Start and handoff
+
+Read `docs/STATUS.md` first for the current phase and next action, then follow `docs/agents/workflow.md`. Verify live Git/ticket state before working. Before handing off, update the active ticket and `docs/STATUS.md`; update roadmap phase state only when its gate is met. Keep detailed answers in tickets/ADRs and link them from status rather than duplicating them.
+
 ### Current requirements
 
 Start with `docs/README.md` and `docs/requirements.md`. Track unresolved decisions in `docs/open-questions.md` and their linked tickets. `Our_Roots_SRS.md` is a preserved baseline, not the current specification on its own. Follow the supersession table in current requirements; do not turn research recommendations or prototype behavior into product decisions.
+
+### Before implementation
+
+The user explicitly requires a separate discussion of library choices and coding conventions after the documentation is ready and before coding starts, including project scaffolding/setup. Do not ask for these choices during the current documentation work. At the Phase 0 exit, ask the user, record their confirmed guidance in the project docs, and only then proceed with implementation. Existing stack directions and research are inputs, not a substitute for this discussion. See `docs/STATUS.md` and `docs/agents/workflow.md`.
 
 ### Issue tracker
 

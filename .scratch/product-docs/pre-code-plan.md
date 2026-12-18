@@ -3,6 +3,8 @@
 วันที่ตรวจ: 2026-12-18
 สถานะ: แผนเสนอจากการทบทวนเอกสาร ยังไม่ใช่ข้อตัดสินใจผลิตภัณฑ์ใหม่
 
+ภาพรวมทั้งโครงการและ phase ปัจจุบันอยู่ใน [Phases / Roadmap](../../docs/roadmap.md); รอบการคุยทั้งหมดในแผนนี้อยู่ภายใน Phase 0
+
 อัปเดตหลังจัดเอกสาร 2026-12-18: มี [requirements ปัจจุบัน](../../docs/requirements.md), [คำถามที่ยังเปิด](../../docs/open-questions.md) และ [ดัชนีเอกสาร](../../docs/README.md) แล้ว; SRS baseline คงเดิม ขั้นจัดแหล่งอ้างอิงและ sync research pointers เสร็จ ส่วนรอบตัดสินใจด้านล่างยังไม่เริ่ม/ไม่ถือว่าปิด
 
 ## ฐานที่ใช้
@@ -123,6 +125,7 @@
 
 ## เกณฑ์พร้อมเริ่ม coding
 
+- คำสั่งผู้ใช้ 2026-12-18: หลังเอกสารพร้อม ต้องกลับมาถามเรื่อง library และแนวทางเขียนโค้ดอีกครั้ง และบันทึกข้อสรุปที่ยืนยันก่อนเริ่ม code รวมถึง setup/scaffold; ไม่ถามหรือเลือก conventions แทนผู้ใช้ในช่วงจัดเอกสารนี้
 - คำถามที่เปลี่ยน schema, authorization, lifecycle หรือ provider ถูกปิด พร้อมหลักฐานและ ADR ที่เกี่ยวข้อง
 - มีตาราง entity/relations/invariants รวม Memory, Media, Group, scoped Role/Capability, Invitation และ Capsule
 - มี UX flows สำหรับ happy path, loading/empty/error, retry/conflict, ไม่มีสิทธิ์ และการลบ/คืนข้อมูล

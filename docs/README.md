@@ -1,12 +1,15 @@
 # เอกสาร Our Roots
 
-เริ่มอ่านที่ [ข้อกำหนดปัจจุบัน](requirements.md) สำหรับงานวางแผนและพัฒนาต่อ แล้วดู [คำถามที่ยังเปิด](open-questions.md) ก่อนเลือกงานที่กระทบ schema, authorization หรือ lifecycle
+Agent ใหม่เริ่มที่ [STATUS — ทำต่อจากตรงไหน](STATUS.md) → [กฎการทำงานและส่งต่อ](agents/workflow.md) → [ข้อกำหนดปัจจุบัน](requirements.md) และ [คำถามที่ยังเปิด](open-questions.md) แล้วเปิดเฉพาะ ticket/ADR ที่เกี่ยวข้อง ก่อนลงมือให้ตรวจสถานะ Git/tickets จริงเสมอ
 
 ## แหล่งอ้างอิง
 
 | เอกสาร | หน้าที่ |
 | --- | --- |
+| [STATUS](STATUS.md) | Snapshot ล่าสุด: phase/ขั้น, งานเสร็จ, คำถามค้าง, next action และ checklist ความพร้อม |
+| [Agent workflow](agents/workflow.md) | ลำดับอ่าน, วิธี claim/ทำ/resolve งาน, skills ตามงาน และ checklist ก่อนส่งต่อ |
 | [Requirements](requirements.md) | รวม requirement ปัจจุบันและตารางแทนที่ข้อความเก่า; ยังไม่ใช่ schema/API ที่ freeze แล้ว |
+| [Phases / Roadmap](roadmap.md) | ขอบเขตและเกณฑ์ผ่าน Phase 0–7; สถานะล่าสุดดู STATUS |
 | [Open questions](open-questions.md) | ดัชนีประเด็นที่ยังต้องคุย/วิจัย พร้อมเจ้าของการตัดสินใจและ ticket ที่ต้องรับคำตอบ |
 | [Glossary](../GLOSSARY.md) | คำศัพท์โดเมนกลาง |
 | [ADRs](adr/) | ข้อตัดสินใจและเหตุผลที่ตกลงแล้ว; ใช้ร่วมกับ requirements |
