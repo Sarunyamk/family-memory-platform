@@ -41,7 +41,7 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 - Member เป็นของ Family เดียว; User หนึ่งคนผูก Member ได้หนึ่งรายการต่อ Family ผ่าน `userId` แบบไม่บังคับ และอยู่หลาย Family ได้ ไม่มี global Person หรือการ sync โปรไฟล์อัตโนมัติข้าม Family
 - Member ที่ไม่มี User อยู่ในผัง/กลุ่มได้ แต่ login/แก้ไข/รับแจ้งเตือนไม่ได้; ผู้เสียชีวิตมี Member Profile ได้
 - ชื่อหลักคือ `nickname` บังคับ; `alias` ไม่บังคับ เป็นข้อความช่องเดียวคั่นหลายฉายาด้วยจุลภาค ไม่เก็บชื่อจริง/นามสกุล
-- `birthYear`/`deathYear` เป็นจำนวนเต็มปี พ.ศ. หรือ `null` ไม่เก็บวัน/เดือนเกิดหรือเสียชีวิต และไม่แปลงค่าที่เก็บเป็น ค.ศ.
+- ชื่อเล่นและ `birthYear` บังคับกรอก; ปีเกิดเป็นจำนวนเต็มปี พ.ศ. ตาม [ADR-0015](adr/0015-required-member-birth-year.md) ซึ่งแทนกฎปีเกิดเว้นได้ใน ADR-0002. กรณีไม่ทราบปีเกิดจริง/ข้อยกเว้นยังรอคำตอบ ไม่เติมปีเดาหรือ default เอง. `deathYear` ยังเป็นปี พ.ศ. หรือ `null`; ไม่เก็บวัน/เดือนเกิดหรือเสียชีวิต และไม่แปลงค่าที่เก็บเป็น ค.ศ.
 - `lifeStatus`: `living`, `deceased`, `unknown` (default) แยกจากปีเสียชีวิต อายุคำนวณตามปี; ผู้เสียชีวิตใช้ปีเสียชีวิตเมื่อมี ไม่มีปีเกิดไม่แสดงอายุ
 - `generation`: root = 1; ลูก = generation สูงสุดของพ่อแม่ + 1; Editor override ได้ คู่สมรสที่ยังไม่มีพ่อแม่ใช้รุ่นของคู่ เมื่อ parent เปลี่ยนคำนวณลูกหลานใหม่ยกเว้นค่าที่ override
 - ภาพ `portrait` และ `cardImage` ไม่บังคับ แยกต้นฉบับ/ภาพการ์ด; fallback `cardImage` → `portrait` → placeholder
@@ -92,7 +92,7 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 | UX-05–UX-06 | loading/empty/error/offline/retry/save status, confirm delete, undo ตามบริบท; reduced motion, ไม่ autoplay เสียง, alt text/caption/transcript |
 | FT-01 | Portrait Cards แนว realistic heritage ใช้ชื่อเล่น/ฉายา/ปี พ.ศ. ไม่บังคับอันดับไพ่ |
 | FT-02, FT-05 | Infinite canvas pan/pinch/+−/Fit/center, overview/detail, ค้นแล้ว focus รวมคนไม่เชื่อมผัง; เปิด Life Book และกลับมา viewport เดิม; ครั้งแรกเริ่ม root ครั้งต่อไปจำ zoom/pan/กิ่งที่พับแยกแต่ละผังในเครื่องนั้น มีปุ่มกลับจุดเริ่มต้น ไม่ sync มุมมองข้ามเครื่องในรุ่นแรก ตาม ADR-0014 |
-| FT-03, FT-06 | เส้น parent-child/partner ต่างประเภท; เพิ่ม/แก้ผ่าน form และ preview ไม่ใช้ลากเส้นเป็นทางเดียว; invariants ตามส่วน 2 |
+| FT-03, FT-06 | เส้น parent-child/partner ต่างประเภท; เพิ่ม/แก้ผ่าน form และ preview; พี่น้องเรียงซ้ายไปขวาจากพี่ไปน้อง ผู้มีสิทธิ์แก้ความสัมพันธ์ปรับลำดับผ่านรายการได้โดยไม่ลากการ์ด; คู่แต่ละคนแสดงการ์ดแยกพร้อมสถานะ เช่น คู่สมรส/อดีตคู่ และโยงลูกตามพ่อแม่ที่บันทึกจริง ตาม ADR-0014; invariants ตามส่วน 2 |
 | FT-04 | ระบบจัดตำแหน่งจากกราฟความสัมพันธ์ตามรุ่นอัตโนมัติ ไม่ให้ลากการ์ดจัดตำแหน่งเองในรุ่นแรก; ผู้มีสิทธิ์เพิ่ม/แก้ความสัมพันธ์ใช้ฟอร์มพร้อม preview แล้วระบบสร้างเส้น/จัดผังเท่าที่จำเป็น คงคนที่เลือกไว้ในหน้าจอ ไม่กระโดดกลับ root ไม่รับรองพิกัดอื่นคงเดิมทั้งหมด; ตำแหน่งผังร่วมต่อ Family ส่วน zoom/pan/พับกิ่งแยกตามผู้ใช้ ตาม [ADR-0014](adr/0014-shared-tree-layout-and-personal-view.md); concurrency ยังรอ ticket ผังต้นไม้; ELK เป็นทิศทางเดิม ต้องคุย library ก่อน implementation |
 | FT-07 | original portrait/card image แยก; อัปโหลดภาพจากภายนอกพร้อม consent/AI label; ไม่มี AI API |
 | FT-08 | List view, ขยายกิ่ง, legend; เปิดที่ Tree Root ของบริบทผัง: คู่ตา–ยายสำหรับผังใหญ่ หรือ A2 ของสาขา A2 ตาม ADR-0014; root แยกจากผู้สร้าง/เจ้าของ ไม่จำกัดเป็นคนเดียวหรือ 8 สาขา; Branch View แสดงลูกหลานและคู่ตามกราฟแม้ไม่อยู่ Family Group ไม่เพิ่มสมาชิกกลุ่ม/สิทธิ์เนื้อหาอัตโนมัติ; ครั้งแรกเห็น root พร้อมคู่และลูกชั้นถัดไป รุ่นลึกพับพร้อมจำนวนคนที่ซ่อน ขยายทีละชั้นได้; วิธีตั้งค่า root/พับกราฟหลายสาย/ไล่เส้นคู่ยังรอ ticket ผังต้นไม้; export ภาพผังเป็น Should |
@@ -175,7 +175,8 @@ Request flow: Browser → Next handler → authentication/authorization → vali
 | Scope ไม่ทำ multiplayer/CRDT, MB-06 single-editor lease, Board lease fields และ `/lease` | ต้อง online multiplayer; ยังไม่เลือก CRDT/provider/protocol | map Notes + realtime ticket + ส่วน 4 |
 | Roles สามแบบและ Owner เชิญ User ใหม่ | 7 scoped roles; Super Admin เท่านั้นสร้าง/เชิญ User ใหม่ | ADR-0004/0006 |
 | หลาย Family แต่ UI MVP เดียว; ทุกคนต้องถูกเชิญเข้า Family | รองรับหลาย Family; สร้าง Family แรกเองได้เมื่อมี User; Family เพิ่มเติมต้องมีสิทธิ์; flow login/switch/invite ยังเปิด | ADR-0001/0005 + บัญชี/คำเชิญ |
-| PP-03 ชื่อจริง/วันเกิดเต็ม; PP-07/BR-04 date-only ของ Member; schema `name`/`birthDate`/`deathDate` | nickname/alias, ปี พ.ศ. nullable, lifeStatus และอายุตามปี; Event Date precision แยก | ADR-0002 |
+| PP-03 ชื่อจริง/วันเกิดเต็ม; PP-07/BR-04 date-only ของ Member; schema `name`/`birthDate`/`deathDate` | ชื่อเล่นและปีเกิด พ.ศ. บังคับกรอก; alias/ปีเสียชีวิตเว้นได้, lifeStatus และอายุตามปี; ข้อยกเว้นไม่ทราบปีเกิดยังเปิด; Event Date precision แยก | ADR-0002 + ADR-0015 |
+| ADR-0002 เดิมให้ birthYear เป็น null ได้โดยไม่บังคับกรอก | ปีเกิดบังคับตามคำยืนยันล่าสุด ไม่ใช้ข้อความเก่ากำหนดให้ช่องนี้ optional; กรณีไม่ทราบปีจริงรอคำตอบ | ADR-0015 + ticket 12 |
 | กลุ่มและผู้ชมที่ยังไม่ครบใน schema | Family Groups แบน, 3 visibility, union, allowlist และ scope/ownership | ADR-0004/0005/0006 |
 | Supabase Postgres/Auth, SSR/RLS request flow และ Supabase env | Neon/Prisma + Better Auth เป็นทิศทางปัจจุบัน; environment contract ต้องร่างใหม่ | map Notes + auth/email research |
 | AC-FT/NFR-01 ผัง 100 คน | ชุดพื้นฐานยังใช้ได้ แต่ต้องเพิ่ม 300/1,000 คน 10 รุ่น; benchmark ยังเปิด | map Notes + ผังต้นไม้/QA |
