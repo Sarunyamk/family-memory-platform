@@ -100,7 +100,7 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 | IDs | ข้อกำหนดปัจจุบัน |
 | --- | --- |
 | UX-01–UX-02 | Thai-first เตรียม i18n; mobile-first อายุ 30–70; body ≥16px แนะนำ 17–18px, target 48×48px, WCAG 2.2 AA, text zoom 200% |
-| UX-03–UX-04 | ทุก gesture มีปุ่มทดแทน; bottom nav หน้าหลัก/ตระกูล/บอร์ด/เรื่องเล่า/เพิ่มเติม พร้อมชื่อไทยและไอคอน |
+| UX-03–UX-04 | มีวิธีใช้งานทดแทน gesture ตามข้อจำกัดการเข้าถึง; บอร์ดมือถือเน้นลากวัตถุ/ลากมุม มีจุดจับหรือปุ่มหมุน ไม่บังคับแถบปุ่มทิศทาง/ขยายย่อซ้ำกับการลากเป็นเครื่องมือหลัก ตาม [boards](boards.md); วิธีทดแทน keyboard/screen reader ส่ง QA โดยไม่อ้างว่าผ่านแล้ว. โมดูลอื่นยังใช้กฎปุ่มทดแทนเดิม; bottom nav หน้าหลัก/ตระกูล/บอร์ด/เรื่องเล่า/เพิ่มเติม พร้อมชื่อไทยและไอคอน |
 | UX-05–UX-06 | loading/empty/error/offline/retry/save status, confirm delete, undo ตามบริบท; reduced motion, ไม่ autoplay เสียง, alt text/caption/transcript |
 | FT-01 | Portrait Cards แนว realistic heritage ใช้ชื่อเล่น/ฉายา/ปี พ.ศ. ไม่บังคับอันดับไพ่ |
 | FT-02, FT-05 | Infinite canvas pan/pinch/+−/Fit/center, overview/detail, ค้นแล้ว focus รวมคนไม่เชื่อมผัง; เลือกผลค้นหาคนในกิ่งพับแล้วขยายเฉพาะทางจำเป็น; คนนอกสาขา/ไม่เชื่อม root เปิดมุมมองชั่วคราวที่คนนั้นและกลับผังเดิมพร้อมมุมมองเดิมได้ ไม่เปลี่ยน root; เปิด Life Book แล้วคืน viewport; ครั้งแรกเริ่ม root ครั้งต่อไปจำ zoom/pan/กิ่งพับแยกแต่ละผังในเครื่องนั้น มีปุ่มกลับจุดเริ่มต้น ไม่ sync มุมมองข้ามเครื่องในรุ่นแรก ตาม ADR-0014 |

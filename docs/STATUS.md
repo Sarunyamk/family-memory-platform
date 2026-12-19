@@ -76,7 +76,7 @@
 - ทดลอง: [เปิดบอร์ด](http://127.0.0.1:5501/prototype/index.html#/boards) เมื่อ local preview server ยังทำงาน; ไฟล์เปิดตรงได้ด้วย. ไม่ reset ข้อมูล localStorage ของผู้ใช้.
 - ตรวจแล้ว: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; presence จำลอง ไม่มี backend/realtime ข้ามเครื่อง ไม่อ้างว่า mobile device/multi-client/production acceptance ผ่าน.
 - ล่าสุด: ผู้ใช้รับรีวิว prototype แล้ว ให้เดินเอกสารต่อ; ตอนสร้างต้องเลือกประเภทบอร์ดได้ ค่าเริ่มต้น “ความทรงจำดีดี” ตัวอย่าง “วันดีดี”/“ไปเที่ยว”; ดีไซน์แต่ละแบบคุยตอนพัฒนา ดู [boards/checklist](boards.md). รอบนี้แก้เอกสารเท่านั้น ไม่เพิ่ม UI ประเภทใน prototype.
-- Active/ถัดไป: ticket 13 ยัง claimed. Reaction ยืนยันครบขอบเขตรูป/ข้อความ/โน้ต/แท็กรวมของตน ยกเว้นสติ๊กเกอร์; คลังอ่านได้/ลบกู้ตามเป้าหมาย และรุ่นแรกไม่มีเส้น/เสียง/วิดีโอ/การ์ด Story ดู [boards](boards.md) พร้อมร่างข้อมูลวัตถุ/จุดเปิด. รอ Q1 รูปแบบข้อความ, Q2 ล็อกวัตถุ, Q3 layers/การเลือกหลายชิ้น ตาม Progress ของ ticket; จากนั้น references/UX/limits. ยัง Phase 0.2 ตรวจเอกสารเท่านั้น.
+- Active/ถัดไป: ticket 13 ยัง claimed. ยืนยันข้อความสี/ขนาดฟอนต์ไม่จัดแนว, ล็อกวัตถุ, layers ทีละชิ้น และมือถือเน้นลาก/ลากมุม ไม่ใช้แถบทิศทาง/ขยายย่อหลัก ดู [boards](boards.md). รอ Q1 ย่อขยายคงสัดส่วน/กรอบข้อความ และ Q2 crop รูปแบบไม่แก้ต้นฉบับ ตาม Progress ของ ticket; จากนั้น reference fallbacks/UX/limits. ยัง Phase 0.2 รอบนี้ตรวจเฉพาะเอกสาร Prototype ยังไม่ได้ปรับตาม UX ใหม่นี้.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 
