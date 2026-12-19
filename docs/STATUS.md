@@ -1,6 +1,6 @@
 # สถานะปัจจุบัน / เริ่มทำงานต่อที่นี่
 
-อัปเดต: 2026-12-18
+อัปเดต: 2026-12-19
 
 ไฟล์นี้เป็น snapshot ส่งต่องาน ให้ตรวจ `git status` และสถานะ ticket จริงก่อนลงมือเสมอ; [roadmap](roadmap.md) กำหนดขอบเขต phases ส่วน ticket เป็นแหล่งสถานะงานย่อย
 
@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - เสร็จล่าสุด: รวม requirements ปัจจุบัน แยก open questions และ sync map (commit `43831a5`); เพิ่ม roadmap, ระบบส่งต่องาน และจุดตรวจให้ถามแนวทางโค้ดก่อน implementation ในชุดเอกสารส่งต่อรอบนี้ ตรวจ commit ของชุดนี้จาก Git จริง
-- งานเสร็จล่าสุด: [บัญชี/คำเชิญ](../.scratch/product-docs/issues/11-auth-invite-multifamily.md) resolved หลังตรวจรับ account-lifecycle/authentication/ADR-0008–0013; ไม่มี active/claimed ticket ณ snapshot นี้ รวม 23 tickets: resolved 12, open 11; ตรวจ ticket จริงสำหรับผลล่าสุด
+- งานเสร็จล่าสุด: [บัญชี/คำเชิญ](../.scratch/product-docs/issues/11-auth-invite-multifamily.md) resolved หลังตรวจรับ account-lifecycle/authentication/ADR-0008–0013; active: [ticket 12 ผังต้นไม้](../.scratch/product-docs/issues/12-tree-layout-scale.md), owner Codex; รวม 23 tickets: resolved 12, claimed 1, open 10
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -16,11 +16,23 @@
 
 ## ทำต่อจากตรงไหน
 
+### งานเตรียมเอกสารที่มอบหมายให้ OpenCode (2026-12-19)
+
+- ผู้ใช้ขอใช้ OpenCode ฟรีทำงานที่ทำได้ต่อเนื่องและแจ้งเมื่อพบ usage limit จริง; ไม่เปลี่ยนขอบเขต Phase 0 หรืออนุมัติ implementation/library แทน
+- Model: `opencode/deepseek-v4.1-flash-free`; session: `ses_d7358f458ffe1VJqD8cfrLI9uP`
+- Worktree: `C:/Users/Mink/Desktop/works/family-memory-book-opencode-phase0`, branch `docs/opencode-phase0-prep` จาก commit `3c98358`; main ยังอยู่ repo เดิม
+- คำสั่งงาน: [delegation brief](../.scratch/product-docs/opencode-delegation.md); output เฉพาะ `.scratch/product-docs/opencode-prep/` ใน worktree นั้น เป็น proposals/คำถาม/ผลตรวจ ไม่ใช่ decisions ที่ยืนยัน
+- สถานะล่าสุด: ผู้ใช้สั่งหยุดและเลิกใช้ OpenCode; หยุด CLI และเรียก `session.interrupt` ได้ผล `interrupted: true` แล้ว ไม่มีงาน OpenCode ที่อนุญาตให้เดินต่อ และยังไม่พบ model quota error
+- รอบแรกมี 6 drafts + REVIEW/HANDOFF (8 ไฟล์) ใน worktree แยก; รอบแก้ตาม [coordinator review notes](../.scratch/product-docs/opencode-review-notes.md) ถูกหยุดระหว่างทำ จึงยังไม่ตรวจรับ/import/commit drafts เหล่านั้น และไม่ใช้ข้อค้นพบ provider เป็นผลยืนยันของโครงการ
+- OpenCode ห้าม commit/push/เปลี่ยน requirements/resolve HITL tickets; main ตรวจ/import/commit ภายหลัง ไม่ใช้ scope นี้ตอบคำถามแทนผู้ใช้หรือเผาโควตาด้วยงานที่ไม่มีประโยชน์
+
+### ลำดับงานหลัก
+
 1. อ่าน [workflow](agents/workflow.md) แล้วตรวจ git/tickets ล่าสุด
 2. คำตอบ pilot/งบที่ได้รับบันทึกใน `## Comments` ของ [map](../.scratch/product-docs/map.md) แล้ว ส่วนที่ยังไม่ตอบคงไว้ด้านล่าง ไม่ถามซ้ำว่าต้องเผื่อ 10 editors/งบเท่าไร
 3. งานบัญชีปิดแล้ว อ่าน [account lifecycle](account-lifecycle.md)/[authentication](authentication.md) แทนเปิดถามซ้ำ: no self-leave Family, optional groups, Inactive คงข้อมูล, grant ครั้งเดียวไม่หมดอายุเอง และป้องกันผู้ดูแลคนสุดท้าย
 4. Research R2/media, LINE/cron และ ops resolved แล้ว อ่านรายงานที่ map อ้างก่อนใช้ข้อเท็จจริง ไม่ทำวิจัยซ้ำโดยไม่มีเหตุใหม่; หากเริ่ม ticket อื่นให้ตรวจ frontier สดและหลีกเลี่ยงการเปิด non-research decision หลายเรื่องพร้อมกัน
-5. ถ้าผู้ใช้สั่งทำต่อตามลำดับ ให้ claim [ผังต้นไม้ ขนาดใหญ่ และการนำทาง](../.scratch/product-docs/issues/12-tree-layout-scale.md) ซึ่งเป็น frontier เลขแรก ถ้าผู้ใช้ระบุ [Memory/Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) ก็พร้อมคุยแล้ว อย่าเริ่มโดยไม่ claim หรือย้ายไป code ขณะ Phase 0 ยังไม่ผ่าน
+5. Codex claim [ผังต้นไม้ ขนาดใหญ่ และการนำทาง](../.scratch/product-docs/issues/12-tree-layout-scale.md) แล้ว: รอคำตอบรอบแรกเรื่องผังร่วม/มุมมองส่วนตัว และภาพรวม 8 สาขาเมื่อเปิดครั้งแรก ดู Progress ของ ticket; ยังไม่ย้ายไป code ขณะ Phase 0 ไม่ผ่าน
 
 ได้รับคำตอบครบ: ไม่เปิด self-leave Family ใหญ่แต่ผู้ดูแลถอดสิทธิ์ได้โดยข้อมูลคงอยู่; ออกกลุ่มย่อยไม่กระทบตระกูลใหญ่; grant รอใช้จนถูกถอน; ป้องกัน Active Super Admin คนสุดท้าย ดู account-lifecycle/ADR-0012/0013 ไม่ถามคำตอบเหล่านี้ซ้ำ
 

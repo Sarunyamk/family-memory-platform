@@ -1,7 +1,7 @@
 # 12 — การจัดผังต้นไม้ ขนาดใหญ่ และการนำทาง
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 01, 07, 08
 Created: 2026-12-17
 
@@ -20,3 +20,10 @@ Created: 2026-12-17
 ## Answer
 
 <!-- เติมเมื่อ resolved -->
+
+## Progress
+
+- 2026-12-19 — Codex รับช่วงคุย ticket 12 หลังผู้ใช้เลิกใช้ OpenCode; owner: Codex, Phase 0.2. OpenCode session ถูก interrupt สำเร็จ ไม่ใช้ draft ที่ยังตรวจไม่ผ่านเป็นข้อกำหนด.
+- รอบแรกที่รอคำตอบ: (1) ตำแหน่งการ์ดใช้ร่วมทั้ง Family โดย zoom/pan/การพับกิ่งเป็นมุมมองส่วนตัวหรือไม่ (เสนอใช่); (2) เปิดครั้งแรกให้เห็นภาพรวมตายายและลูกทั้ง 8 สาขา โดยพับรายละเอียดรุ่นลึกไว้ก่อนหรือไม่ (เสนอใช่; สมาชิกที่ยังเชื่อมไม่ถึงจุดเริ่มต้องเข้าถึงได้ผ่านรายการ/ค้นหา).
+- หลังคำตอบ: บันทึกคำตอบและขยาย frontier เรื่องการจัดผัง/พับกิ่ง/การคืนมุมมอง/แก้ตำแหน่งชนกันตาม dependencies. สิทธิ์เดิมยังยึด requirements/permission matrix ไม่เปิดถามใหม่; server/client layout เป็นงาน feasibility ภายหลัง ไม่ขอ library/coding conventions ตอนนี้.
+- ยังไม่ resolve; ไม่รัน implementation/build/benchmark. ขอบเขต export FT-08 เป็น Should ในแผนเอกสารอยู่แล้ว ไม่ถาม inclusion ซ้ำจากข้อความ Question เดิม.
