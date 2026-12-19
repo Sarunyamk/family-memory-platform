@@ -53,6 +53,8 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 
 - Tree Root ที่ตั้งไว้ไม่เปลี่ยนอัตโนมัติเมื่อเพิ่มบรรพบุรุษเหนือขึ้นไป; generation ยังคำนวณตามกราฟ. ก่อนลบ Member ที่เป็น root ให้แสดงผังทั้งหมดที่อ้างอิง และต้องเปลี่ยน root ของแต่ละผังโดยผู้มีสิทธิ์ก่อนลบ รวม root คู่และคนที่เป็น root หลายผัง ตาม [ADR-0014](adr/0014-shared-tree-layout-and-personal-view.md); ไม่เลือก root ทดแทนอัตโนมัติ ไม่เพิ่มสิทธิ์ลบ/ตั้ง root และไม่กระทบการระงับบัญชี.
 
+- หาก generation override ขัดกับกราฟ ให้เตือนพร้อมค่ารุ่นที่ระบบคำนวณ ผู้มีสิทธิ์เลือกคง override หรือกลับใช้ค่าคำนวณได้ ไม่แก้ override ทับเอง; graph invariants/การคำนวณลูกหลานที่ไม่ได้ override ยังใช้กฎเดิม ตาม ADR-0014.
+
 ## 3. Family Group, roles และผู้ชม
 
 อ้างอิง [ADR-0004](adr/0004-role-hierarchy-and-scoping.md), [ADR-0005](adr/0005-family-groups-audience-and-family-creation.md), [ADR-0006](adr/0006-authorization-permission-matrix-and-audit.md)
@@ -93,7 +95,7 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 | UX-03–UX-04 | ทุก gesture มีปุ่มทดแทน; bottom nav หน้าหลัก/ตระกูล/บอร์ด/เรื่องเล่า/เพิ่มเติม พร้อมชื่อไทยและไอคอน |
 | UX-05–UX-06 | loading/empty/error/offline/retry/save status, confirm delete, undo ตามบริบท; reduced motion, ไม่ autoplay เสียง, alt text/caption/transcript |
 | FT-01 | Portrait Cards แนว realistic heritage ใช้ชื่อเล่น/ฉายา/ปี พ.ศ. ไม่บังคับอันดับไพ่ |
-| FT-02, FT-05 | Infinite canvas pan/pinch/+−/Fit/center, overview/detail, ค้นแล้ว focus รวมคนไม่เชื่อมผัง; เลือกผลค้นหาคนในกิ่งพับแล้วขยายเฉพาะทางที่จำเป็น ไม่ขยายทุกกิ่ง; เปิด Life Book และกลับมา viewport เดิม; ครั้งแรกเริ่ม root ครั้งต่อไปจำ zoom/pan/กิ่งที่พับแยกแต่ละผังในเครื่องนั้น มีปุ่มกลับจุดเริ่มต้น ไม่ sync มุมมองข้ามเครื่องในรุ่นแรก ตาม ADR-0014 |
+| FT-02, FT-05 | Infinite canvas pan/pinch/+−/Fit/center, overview/detail, ค้นแล้ว focus รวมคนไม่เชื่อมผัง; เลือกผลค้นหาคนในกิ่งพับแล้วขยายเฉพาะทางจำเป็น; คนนอกสาขา/ไม่เชื่อม root เปิดมุมมองชั่วคราวที่คนนั้นและกลับผังเดิมพร้อมมุมมองเดิมได้ ไม่เปลี่ยน root; เปิด Life Book แล้วคืน viewport; ครั้งแรกเริ่ม root ครั้งต่อไปจำ zoom/pan/กิ่งพับแยกแต่ละผังในเครื่องนั้น มีปุ่มกลับจุดเริ่มต้น ไม่ sync มุมมองข้ามเครื่องในรุ่นแรก ตาม ADR-0014 |
 | FT-03, FT-06 | แยกประเภทเส้น parent-child/partner ด้วยรูปแบบเส้นและป้ายพร้อมคำอธิบาย ไม่ใช้สีอย่างเดียว; คนที่เชื่อมหลายสายใช้การ์ดเดียวต่อผัง เชื่อมเส้นที่เกี่ยวข้องเข้าการ์ดเดียวกัน; เพิ่ม/แก้ผ่าน form และ preview; พี่น้องเรียงซ้ายไปขวาจากพี่ไปน้อง ปรับลำดับผ่านรายการโดยผู้มีสิทธิ์แก้ความสัมพันธ์; คู่แต่ละคนมีการ์ดพร้อมสถานะและโยงลูกตาม edge จริง ตาม ADR-0014; invariants ตามส่วน 2 |
 | FT-04 | ระบบจัดตำแหน่งจากกราฟความสัมพันธ์ตามรุ่นอัตโนมัติ ไม่ให้ลากการ์ดจัดตำแหน่งเองในรุ่นแรก; ผู้มีสิทธิ์เพิ่ม/แก้ความสัมพันธ์ใช้ฟอร์มพร้อม preview แล้วระบบสร้างเส้น/จัดผังเท่าที่จำเป็น คงคนที่เลือกไว้ในหน้าจอ ไม่กระโดดกลับ root ไม่รับรองพิกัดอื่นคงเดิมทั้งหมด; ตำแหน่งผังร่วมต่อ Family ส่วน zoom/pan/พับกิ่งแยกตามผู้ใช้ ตาม [ADR-0014](adr/0014-shared-tree-layout-and-personal-view.md); concurrency ยังรอ ticket ผังต้นไม้; ELK เป็นทิศทางเดิม ต้องคุย library ก่อน implementation |
 | FT-07 | original portrait/card image แยก; อัปโหลดภาพจากภายนอกพร้อม consent/AI label; ไม่มี AI API |
