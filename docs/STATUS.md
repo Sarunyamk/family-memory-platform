@@ -32,7 +32,7 @@
 2. คำตอบ pilot/งบที่ได้รับบันทึกใน `## Comments` ของ [map](../.scratch/product-docs/map.md) แล้ว ส่วนที่ยังไม่ตอบคงไว้ด้านล่าง ไม่ถามซ้ำว่าต้องเผื่อ 10 editors/งบเท่าไร
 3. งานบัญชีปิดแล้ว อ่าน [account lifecycle](account-lifecycle.md)/[authentication](authentication.md) แทนเปิดถามซ้ำ: no self-leave Family, optional groups, Inactive คงข้อมูล, grant ครั้งเดียวไม่หมดอายุเอง และป้องกันผู้ดูแลคนสุดท้าย
 4. Research R2/media, LINE/cron และ ops resolved แล้ว อ่านรายงานที่ map อ้างก่อนใช้ข้อเท็จจริง ไม่ทำวิจัยซ้ำโดยไม่มีเหตุใหม่; หากเริ่ม ticket อื่นให้ตรวจ frontier สดและหลีกเลี่ยงการเปิด non-research decision หลายเรื่องพร้อมกัน
-5. Codex claim [ผังต้นไม้ ขนาดใหญ่ และการนำทาง](../.scratch/product-docs/issues/12-tree-layout-scale.md) แล้ว: ยืนยันผังร่วม/มุมมองส่วนตัว, root ตามบริบท และ Branch View ตามสายสัมพันธ์แยกจากสมาชิกกลุ่ม ตาม [ADR-0014](adr/0014-shared-tree-layout-and-personal-view.md). รอรอบคำถามโหมดจัดผัง/เพิ่มคนแล้วจัดใหม่/จำมุมมอง ตาม Progress ของ ticket; ยังไม่ย้ายไป code ขณะ Phase 0 ไม่ผ่าน
+5. Codex claim [ผังต้นไม้ ขนาดใหญ่ และการนำทาง](../.scratch/product-docs/issues/12-tree-layout-scale.md) แล้ว: ยืนยันผังร่วม, root ตามบริบท, Branch View แยกสมาชิกกลุ่ม และจำมุมมองแยกผังในเครื่อง ตาม [ADR-0014](adr/0014-shared-tree-layout-and-personal-view.md). รอยืนยันข้อเสนอ auto-only แทนลากการ์ด; Q2 การจัดใหม่เมื่อเพิ่มคนยังไม่ตอบ ดู Progress ของ ticket; ยังไม่ย้ายไป code ขณะ Phase 0 ไม่ผ่าน
 
 ได้รับคำตอบครบ: ไม่เปิด self-leave Family ใหญ่แต่ผู้ดูแลถอดสิทธิ์ได้โดยข้อมูลคงอยู่; ออกกลุ่มย่อยไม่กระทบตระกูลใหญ่; grant รอใช้จนถูกถอน; ป้องกัน Active Super Admin คนสุดท้าย ดู account-lifecycle/ADR-0012/0013 ไม่ถามคำตอบเหล่านี้ซ้ำ
 
@@ -72,9 +72,9 @@
 
 ## บันทึกส่งต่อรอบล่าสุด
 
-- ทำแล้วรอบนี้: บันทึกคำยืนยัน Branch View แสดงลูกหลานและคู่ตามกราฟแม้ไม่อยู่กลุ่ม โดยไม่เพิ่มสมาชิกกลุ่ม/สิทธิ์เนื้อหา ใน Glossary/ticket 12/ADR-0014/requirements; ticket 12 ยัง claimed โดย Codex ไม่ resolve
+- ทำแล้วรอบนี้: บันทึก Q3 จำมุมมองแยกผังในเครื่อง พร้อมปุ่มกลับ root ใน ticket 12/ADR-0014/requirements; ตรวจสิทธิ์แก้ความสัมพันธ์จาก ticket 09 เพื่อตอบผู้ใช้; ticket 12 ยัง claimed โดย Codex ไม่ resolve
 - หลักฐาน: [requirements](requirements.md), [open questions](open-questions.md), [roadmap](roadmap.md), [workflow](agents/workflow.md) และ resolved tickets ที่ map อ้างไว้
-- รอคำตอบ: โหมดจัดผัง, เพิ่มคนแล้วจัดตำแหน่งใหม่ และการจำมุมมองแต่ละผัง ตาม Progress ของ ticket 12. ยังไม่ปิด decisions ของผัง/Memory/Boards/Stories/Should, operational recovery runbook, เลือก library/รับรองงบศูนย์, สร้างบัญชี/แสดง recovery codes จริง, restore drill, scaffold/install หรือ feature implementation
+- รอคำตอบ: ยืนยันให้ระบบจัดผังจากความสัมพันธ์โดยไม่มี manual drag ในรุ่นแรก; การจัดใหม่เมื่อเพิ่มคนยังไม่ยืนยัน ตาม Progress ของ ticket 12. ยังไม่ปิด decisions ของผัง/Memory/Boards/Stories/Should, operational recovery runbook, เลือก library/รับรองงบศูนย์, สร้างบัญชี/แสดง recovery codes จริง, restore drill, scaffold/install หรือ feature implementation
 - ประเด็นใหม่จาก research: R2 ไม่มี hard bill cap ที่ยืนยันได้; LINE ฟรีอาจไม่พอส่งทุกวัน; Neon Free restore ไม่แทน backup 30 วัน; weekly×4 ต้อง clarify กับ 30 วัน — ดู open questions
 - การตรวจรอบนี้: ตรวจ diff/ลิงก์ของไฟล์ที่แก้และสถานะ ticket; ไม่ signup/setup หรือรัน application tests. ผลตรวจรอบบัญชีเดิมอยู่ใน commit ก่อนหน้า ไม่ถือเป็นผลตรวจของรอบนี้
 - Git: ก่อนสรุปสถานะ commit ให้ใช้ `git status --short` / `git log -1` จริง; ไฟล์นี้ไม่ถือเป็นหลักฐานว่า working tree สะอาดหรือ commit ล่าสุดคือค่าใด

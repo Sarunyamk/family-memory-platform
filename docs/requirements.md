@@ -91,7 +91,7 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 | UX-03–UX-04 | ทุก gesture มีปุ่มทดแทน; bottom nav หน้าหลัก/ตระกูล/บอร์ด/เรื่องเล่า/เพิ่มเติม พร้อมชื่อไทยและไอคอน |
 | UX-05–UX-06 | loading/empty/error/offline/retry/save status, confirm delete, undo ตามบริบท; reduced motion, ไม่ autoplay เสียง, alt text/caption/transcript |
 | FT-01 | Portrait Cards แนว realistic heritage ใช้ชื่อเล่น/ฉายา/ปี พ.ศ. ไม่บังคับอันดับไพ่ |
-| FT-02, FT-05 | Infinite canvas pan/pinch/+−/Fit/center, overview/detail, ค้นแล้ว focus รวมคนไม่เชื่อมผัง; เปิด Life Book และกลับมา viewport เดิม |
+| FT-02, FT-05 | Infinite canvas pan/pinch/+−/Fit/center, overview/detail, ค้นแล้ว focus รวมคนไม่เชื่อมผัง; เปิด Life Book และกลับมา viewport เดิม; ครั้งแรกเริ่ม root ครั้งต่อไปจำ zoom/pan/กิ่งที่พับแยกแต่ละผังในเครื่องนั้น มีปุ่มกลับจุดเริ่มต้น ไม่ sync มุมมองข้ามเครื่องในรุ่นแรก ตาม ADR-0014 |
 | FT-03, FT-06 | เส้น parent-child/partner ต่างประเภท; เพิ่ม/แก้ผ่าน form และ preview ไม่ใช้ลากเส้นเป็นทางเดียว; invariants ตามส่วน 2 |
 | FT-04 | Auto layout ตามรุ่นด้วย ELK, แยก layout จากกราฟ, ผู้มีสิทธิ์ปรับ/reset ได้; ตำแหน่งการ์ดร่วมต่อ Family ส่วน zoom/pan/พับกิ่งแยกตามผู้ใช้ ตาม [ADR-0014](adr/0014-shared-tree-layout-and-personal-view.md); concurrency/reset ยังรอ ticket ผังต้นไม้ |
 | FT-07 | original portrait/card image แยก; อัปโหลดภาพจากภายนอกพร้อม consent/AI label; ไม่มี AI API |
