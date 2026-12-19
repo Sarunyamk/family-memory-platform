@@ -97,6 +97,10 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ## Comments
 
+### 2026-12-19 — เริ่ม realtime ticket 14
+
+หลังปิด 13 ที่ 2ba4eb9 ตรวจ frontier/dependencies 03/09/13 resolved แล้ว Codex claim 14. [ร่าง collaboration](../../docs/board-collaboration.md) แยกข้อยืนยันจากข้อเสนอ conflict/undo รอบแรก; ยังไม่มีคำตอบให้แก้ทีละคนต่อชิ้นหรือเลือก protocol/provider และไม่เริ่ม implementation. ขอบเขตรูป profile/คลังและ media matrix ส่ง 23/19 ตาม Comments ล่าสุด ไม่ทำเหมือนทุก Media ถูกประกาศทั้ง Family แล้ว.
+
 ### 2026-12-19 — ความคืบหน้าบอร์ด (ticket 13 ยัง claimed)
 
 ข้อกำหนดบอร์ดล่าสุดดู [boards](../../docs/boards.md) / ADR-0017/0018 และแผน [MBT-01–29](../../docs/board-acceptance.md). บอร์ดเฉพาะ Family ทุกสมาชิกรวม Viewer สร้าง/ร่วมเพิ่มได้, Family Owner จัดการทุกบอร์ด/ทุกวัตถุได้ คงเครดิตเดิม; ข้อนี้แทนข้อความ Board private/group และ Viewer read-only ในบันทึกเดิมเฉพาะโมดูลบอร์ด. สรุปเครื่องมือ/ธีม/mobile/crop/reaction/lifecycle จากคำตอบผู้ใช้แล้ว; ไม่ใช่ผล runtime หรือการ resolve realtime/media/API และไม่เริ่ม Phase 1.

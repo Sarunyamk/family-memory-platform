@@ -13,6 +13,7 @@ Agent ใหม่เริ่มที่ [STATUS — ทำต่อจาก�
 | [ผังต้นไม้ / แผนตรวจรับ](tree-layout.md) | รวมกฎผังที่ยืนยันแล้ว flows, review navigation/a11y และแผน TR-01–18 ที่ยังไม่รัน พร้อมงานส่งต่อ API/realtime/QA/media |
 | [บอร์ดความทรงจำ](boards.md) | ธีม/เครื่องมือ/mobile/crop/reaction/lifecycle/ข้อมูลวัตถุ สิทธิ์ตาม ADR-0017/0018 และ flows/งานส่งต่อ |
 | [แผนตรวจรับบอร์ด](board-acceptance.md) | MBT-01–29 เชื่อมกฎบอร์ด/สิทธิ์/mobile/reaction กับงาน realtime/media/API/QA; ทุกกรณียังไม่ได้รันกับระบบจริง |
+| [การแก้บอร์ดร่วมกัน](board-collaboration.md) | ร่าง ticket 14: ข้อกำหนดที่ยืนยันแล้ว คำถาม conflict/undo/network/presence และข้อเสนอที่ยังรอคำตอบ |
 | [Authentication](authentication.md) | วิธีเข้าใช้ที่เลือกแล้ว: invite รายคน/รหัสส่วนตัว/จำเครื่อง โดยไม่ผูก email/LINE พร้อม recovery ของผู้ดูแลคนเดียว |
 | [Account lifecycle](account-lifecycle.md) | วงจรบัญชี/คำเชิญ/หลาย Family/กลุ่ม, creation grants, Inactive และป้องกันขาดผู้ดูแล |
 | [Phases / Roadmap](roadmap.md) | ขอบเขตและเกณฑ์ผ่าน Phase 0–7; สถานะล่าสุดดู STATUS |

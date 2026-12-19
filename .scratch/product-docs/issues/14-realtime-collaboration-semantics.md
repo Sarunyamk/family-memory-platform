@@ -1,7 +1,7 @@
 # 14 — ความหมายของ realtime collaboration, conflict, undo และ presence
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 03, 09, 13
 Created: 2026-12-17
 
@@ -20,6 +20,14 @@ Created: 2026-12-17
 ## Answer
 
 <!-- เติมเมื่อ resolved -->
+
+## Progress
+
+- Owner: Codex; 2026-12-19. รับช่วงหลัง ticket 13 resolved ที่ 2ba4eb9; ตรวจ dependencies 03/09/13 resolved และ frontier สดแล้ว. ยัง Phase 0.2 ไม่เลือก library/provider หรือเริ่ม implementation.
+- หลักฐานตั้งต้น: boards/ADR-0017/0018/MBT-01–29; เป้าหมาย 10 editors พร้อมกันในแผ่นเดียว รวม Viewer ที่สร้าง/เพิ่มได้, Family Owner แก้ทุกวัตถุได้, ไม่มี offline editing. ล็อกวัตถุถาวรโดยผู้ใช้แยกจากสถานะคนกำลังแก้.
+- รอบแรกเสนอ Q1 ระหว่างลงมือแก้วัตถุ (ย้าย/ย่อขยาย/หมุน/ข้อความ/crop) ให้แก้ได้ทีละคนต่อชิ้น แสดงชื่อผู้กำลังแก้ คนอื่นยังดู/react/แก้ชิ้นอื่นได้; การแตะเลือกเฉย ๆ ไม่ยึดชิ้นนั้น. Q2 undo เฉพาะคำสั่งตน หากคนอื่นแก้ชิ้นนั้นต่อแล้วไม่ย้อนทับและแจ้งเหตุผล (reaction แยกจากการแก้ตัววัตถุ). ทั้งสองยังเป็นข้อเสนอ รอผู้ใช้ยืนยัน ไม่ใช่ single-editor lease ทั้งบอร์ด.
+- ข้อที่ตามมาหลังคำตอบ: การปล่อยสิทธิ์แก้ชิ้นเมื่อ save/cancel/หลุด/พักแอป, manual lock/delete/archive/revoke ชนกับการแก้, pending commands/reconnect/save status, undo/redo หลัง reload, presence/privacy และ quotas/free-tier fit. ไม่เดา timeout หรือเลือก protocol จาก UX mock.
+- ผลงานรอบนี้: เตรียม [collaboration decision document](../../../docs/board-collaboration.md) แยกข้อยืนยัน/ข้อเสนอ/งานที่ยังเปิด; ยังไม่ resolve, ไม่ใช้ผล tests prototype เป็นหลักฐาน realtime.
 
 ## Comments
 

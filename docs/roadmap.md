@@ -26,7 +26,7 @@
 | ขั้น | งาน | สถานะ / หลักฐาน |
 | --- | --- | --- |
 | 0.1 — Reconcile docs | รวมแหล่งอ้างอิงปัจจุบัน แยก baseline และข้อขัดแย้ง | เสร็จรอบแรก: requirements/open questions/docs index/map อยู่ใน commit `43831a5`; จะอัปเดตต่อเมื่อมี decisions ใหม่ |
-| 0.2 — Close decisions | คุยบัญชี/คำเชิญ, Memory/Media/Life Book, ผัง, บอร์ด/realtime, Stories/Should และ API/ops/QA | **กำลังทำ**: research R2/LINE/ops, บัญชี, ผัง 12 และโมเดล/UX บอร์ด 13 resolved เฉพาะเอกสาร; ถัดไป 14 realtime; media/API/QA ยังเปิด และยังไม่ผ่าน Phase 0 gate |
+| 0.2 — Close decisions | คุยบัญชี/คำเชิญ, Memory/Media/Life Book, ผัง, บอร์ด/realtime, Stories/Should และ API/ops/QA | **กำลังทำ**: research R2/LINE/ops, บัญชี, ผัง 12 และโมเดล/UX บอร์ด 13 resolved เฉพาะเอกสาร; active 14 realtime; media/API/QA ยังเปิด และยังไม่ผ่าน Phase 0 gate |
 | 0.3 — Implementation handoff | รวม architecture/data model/API/UX/test/ops docs และ FR/AC → task → test → milestone | ยังไม่ครบ ต้องใช้คำตอบจาก 0.2; แตก tasks เป็นไฟล์แยกตาม tracker |
 
 ลำดับเสนอใน 0.2 คือคุยบัญชี/คำเชิญก่อน เพราะ dependencies พร้อม; research ที่เหลือทำตามโหมดของ tickets ขณะคุยต้องแยกสิ่งที่ผู้ใช้ตัดสินใจออกจากข้อเท็จจริงที่ agent หาเอง และไม่เปิดถามข้อที่ตกลงแล้วซ้ำโดยไม่มีเหตุใหม่
