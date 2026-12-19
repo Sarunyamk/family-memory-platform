@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- เสร็จล่าสุด: [ticket 12 ผังต้นไม้](../.scratch/product-docs/issues/12-tree-layout-scale.md) resolved พร้อม [สเปก/แผนตรวจรับ](tree-layout.md); active: [ticket 13 วัตถุบอร์ด](../.scratch/product-docs/issues/13-board-object-model.md), owner Codex. รวม 23 tickets: resolved 13, claimed 1, open 9
+- เสร็จล่าสุด: [ticket 13 บอร์ด](../.scratch/product-docs/issues/13-board-object-model.md) resolved เฉพาะโมเดลวัตถุ/UX พร้อม [สเปก](boards.md)/[แผน MBT-01–29](board-acceptance.md); frontier ถัดไป 14 realtime. รวม 23 tickets: resolved 14, claimed 0, open 9
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -32,7 +32,7 @@
 2. คำตอบ pilot/งบที่ได้รับบันทึกใน `## Comments` ของ [map](../.scratch/product-docs/map.md) แล้ว ส่วนที่ยังไม่ตอบคงไว้ด้านล่าง ไม่ถามซ้ำว่าต้องเผื่อ 10 editors/งบเท่าไร
 3. งานบัญชีปิดแล้ว อ่าน [account lifecycle](account-lifecycle.md)/[authentication](authentication.md) แทนเปิดถามซ้ำ: no self-leave Family, optional groups, Inactive คงข้อมูล, grant ครั้งเดียวไม่หมดอายุเอง และป้องกันผู้ดูแลคนสุดท้าย
 4. Research R2/media, LINE/cron และ ops resolved แล้ว อ่านรายงานที่ map อ้างก่อนใช้ข้อเท็จจริง ไม่ทำวิจัยซ้ำโดยไม่มีเหตุใหม่; หากเริ่ม ticket อื่นให้ตรวจ frontier สดและหลีกเลี่ยงการเปิด non-research decision หลายเรื่องพร้อมกัน
-5. ทำต่อ [ticket 13 วัตถุบอร์ด](../.scratch/product-docs/issues/13-board-object-model.md): ผู้ใช้ยืนยัน Family canvas/เจ้าของวัตถุ/ทุกคนสร้างบอร์ดแล้วตาม [ADR-0017](adr/0017-family-board-space-and-object-ownership.md) และรับรีวิว prototype แล้ว. ถัดไปปิดประเภทบอร์ด/ชนิดวัตถุ/fields/reference/lifecycle ตาม [boards](boards.md); ไม่ถามสิทธิ์สร้างซ้ำ และยังไม่เริ่มระบบจริง.
+5. Ticket 13 resolved แล้ว อ่าน [boards](boards.md)/ADR-0017/0018 ไม่ถาม ownership/ธีม/เครื่องมือ/mobile/reaction/crop/แท็กซ้ำ. ถัดไปตรวจ frontier และ claim [14 realtime](../.scratch/product-docs/issues/14-realtime-collaboration-semantics.md); privacy ของ media ต้นทาง/consent matrix ยังส่ง 23/19 ไม่เริ่มระบบจริงหรือเลือก library.
 
 ได้รับคำตอบครบ: ไม่เปิด self-leave Family ใหญ่แต่ผู้ดูแลถอดสิทธิ์ได้โดยข้อมูลคงอยู่; ออกกลุ่มย่อยไม่กระทบตระกูลใหญ่; grant รอใช้จนถูกถอน; ป้องกัน Active Super Admin คนสุดท้าย ดู account-lifecycle/ADR-0012/0013 ไม่ถามคำตอบเหล่านี้ซ้ำ
 
@@ -75,9 +75,9 @@
 - ทำแล้ว: ปรับ [HTML prototype](../prototype/README.md) บอร์ดเป็นพื้นที่เลื่อน/ซูมและแผ่นบอร์ด มีขอบวัตถุ/เครื่องมือ/สิทธิ์ผู้สร้างกับผู้เพิ่ม ตาม [ADR-0017](adr/0017-family-board-space-and-object-ownership.md); ทุกสมาชิกรวม Viewer สร้างบอร์ดได้ ผู้สร้างและ Family Owner จัดแผ่นได้.
 - ทดลอง: [เปิดบอร์ด](http://127.0.0.1:5501/prototype/index.html#/boards) เมื่อ local preview server ยังทำงาน; ไฟล์เปิดตรงได้ด้วย. ไม่ reset ข้อมูล localStorage ของผู้ใช้.
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
-- ตรวจเอกสารรอบล่าสุด: links/diff และ MBT IDs ครบ 29 กรณี; ticket states ยัง resolved 13 / claimed 1 / open 9. แผน [MBT](board-acceptance.md) ยังไม่รันกับระบบจริง ไม่ได้เพิ่ม tests/build รอบนี้.
+- ตรวจเอกสารรอบล่าสุด: links/diff และ MBT IDs ครบ 29 กรณี; ticket 13 resolved เฉพาะขอบเขตโมเดล/UX. แผน [MBT](board-acceptance.md) ยังไม่รันระบบจริง ไม่ได้เพิ่ม tests/build รอบนี้.
 - ล่าสุด: ผู้ใช้รับรีวิว prototype แล้ว ให้เดินเอกสารต่อ; ตอนสร้างต้องเลือกประเภทบอร์ดได้ ค่าเริ่มต้น “ความทรงจำดีดี” ตัวอย่าง “วันดีดี”/“ไปเที่ยว”; ดีไซน์แต่ละแบบคุยตอนพัฒนา ดู [boards/checklist](boards.md). รอบนี้แก้เอกสารเท่านั้น ไม่เพิ่ม UI ประเภทใน prototype.
-- Active/ถัดไป: ticket 13 ยัง claimed. รวมสัดส่วน/crop/flows/ข้อมูลวัตถุ/งานส่งต่อใน [boards](boards.md) และแผน [MBT-01–29](board-acceptance.md) ที่ยังไม่รันระบบจริง. รอ Q1 แท็กอิงโปรไฟล์ปัจจุบัน/เปิด Life Book และ Q2 ใช้ Media ทั้ง Family เท่านั้นในบอร์ด ตาม Progress ของ ticket; จากนั้นตรวจ scope/สรุป 13 ก่อน realtime. รอบนี้ตรวจเอกสาร ไม่เลือก library/setup/แก้ prototype.
+- Active/ถัดไป: ticket 13 resolved พร้อมกฎแท็กอิงโปรไฟล์ปัจจุบัน/เปิด Life Book/placeholder. ตรวจ frontier แล้วเริ่ม 14 realtime; รูปโปรไฟล์เห็นทั้ง Family ต่างจากรูปในคลังสื่อ: คำตอบ Q2 มีคำถามเรื่องขอบเขต จึงส่ง 23/19 รับการยืนยัน media matrix ก่อน freeze ไม่อ้างว่ารูปทุกชนิดเป็น Family-wide. รอบนี้เป็นเอกสาร ไม่เลือก library/setup/แก้ prototype.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

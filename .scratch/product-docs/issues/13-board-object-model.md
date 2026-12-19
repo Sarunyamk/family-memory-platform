@@ -1,7 +1,7 @@
 # 13 — โมเดลวัตถุบอร์ดและการแก้ไขบอร์ด
 
 Type: grilling
-Status: claimed
+Status: resolved
 Blocked by: 07, 09
 Created: 2026-12-17
 
@@ -19,9 +19,17 @@ Created: 2026-12-17
 
 ## Answer
 
-<!-- เติมเมื่อ resolved -->
+Resolved 2026-12-19 — ปิดโมเดลวัตถุ/UX บอร์ดตามคำตอบผู้ใช้ รวม crop/สัดส่วน/แท็กสมาชิก; ไม่ใช่การ freeze API/Media หรือผ่าน Phase 0 gate.
+
+- [สเปกบอร์ด](../../../docs/boards.md) และ ADR-0017/0018 รวม Family canvas/ธีม/วัตถุห้าชนิด/ownership/Family Owner ทุกบอร์ด/mobile gestures/ข้อความ/lock/layer/crop/reaction/คลัง/ลบกู้ และ fields เชิงโดเมน.
+- [MBT-01–29](../../../docs/board-acceptance.md) เป็นแผนตรวจรับที่ยังไม่รันระบบจริง; 15 tests mock เป็นผลก่อนข้อกำหนดล่าสุด ไม่ใช้แทน acceptance นี้.
+- ส่ง 14 รับ conflict/undo/reconnect/presence, 19 รับ schema/routes/version/validation/authorization, 21 รับ device/a11y/perf/ค่าขอบเขตสำหรับตรวจ, 23 รับ media/consent/reference matrix/upload/alt/quota/restore. งานปลายทางยัง open ไม่เลือก protocol/library/provider จากการปิด ticket นี้.
+- ผู้ใช้ตอบ Q1 yes เรื่องแท็กอิงโปรไฟล์/เปิด Life Book/placeholder. Q2 yes มีคำถามว่าหมายถึงรูปโปรไฟล์หรือไม่; บันทึกแยกขอบเขตไว้ใน boards และส่งยืนยัน matrix รูปที่แปะบอร์ดใน 23/19 ไม่อ้างว่า private/groups Media ทุกโมดูลตัดสินใจครบแล้ว.
+- รายละเอียดดีไซน์ธีม/ชุดสี/ฟอนต์/asset และวิธีใช้งานทดแทน gesture เป็นงาน UX/QA ที่ระบุผู้รับช่วง; ค่าตัวเลข min/max/limits/protocol ยังไม่ freeze ไม่เดาค่าใน mock เป็น requirement. ก่อน implementation ยังต้องมีรอบคุย library/coding ตามคำสั่งผู้ใช้.
 
 ## Progress
+
+สถานะล่าสุด resolved; Answer/boards/ADRs ล่าสุดเป็นหลัก. Progress รอคำตอบด้านล่างเป็นประวัติขณะคุย ไม่ใช่คำถามที่ต้องถามซ้ำ. ขั้นถัดไปตรวจ frontier แล้ว claim 14 เมื่อ dependencies resolved; ไม่เริ่ม implementation.
 
 - Owner: Codex; 2026-12-19. Ticket ยัง claimed: คำตอบ UX/ownership บอร์ดส่วนแรกยืนยันแล้ว แต่ schema/ชนิดวัตถุ/lifecycle ยังไม่ครบ ไม่ resolve แทนผู้ใช้.
 - ผู้ใช้สั่งแก้ **HTML prototype ปัจจุบัน** เพื่อทบทวนบอร์ดตามภาพ draw.io/FigJam; เป็นข้อยกเว้นงาน mock ใน Phase 0 ไม่อนุมัติ setup/implementation ระบบจริงหรือข้ามรอบคุย library/coding.
@@ -41,6 +49,10 @@ Created: 2026-12-17
 - Actual realtime/conflict/undo/network/provider ส่ง ticket 14, authorization contract ส่ง 19, media reuse/consent ส่ง 23; ไม่ claim เพิ่ม ไม่เลือก library/provider. รอบ coding ยังต้องถามหลังเอกสารพร้อมตามคำสั่งเดิม.
 
 ## Comments
+
+### 2026-12-19 — ยืนยันแท็กและแยกรูปโปรไฟล์/สื่อ
+
+ผู้ใช้ตอบ “Q1 yes ,Q2 yes รูปหมายถึง profile หรอ รูป profile เห็นทุกคนอยู่แล้ว ทำเอกสารต่อได้เลย” และสั่ง continue. Q1 ยืนยันแท็กชื่อเล่น/รูปปัจจุบัน เปิด Life Book และ placeholder เมื่อ Member ถูกลบ. อธิบายกลับแล้วว่า Q2 หมายถึงรูปที่แปะบอร์ด ไม่ใช่รูปโปรไฟล์; ไม่ใช้ yes ข้อนี้ freeze media matrix โดยไม่ชี้แจงขอบเขต. ส่งต่อ ticket 23/19 พร้อมแยก requirement รูปโปรไฟล์เห็นทั้ง Family ออกจากสิทธิ์ original/คลังสื่อ.
 
 ### 2026-12-19 — ยืนยันสัดส่วนและครอป
 
