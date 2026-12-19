@@ -16,6 +16,8 @@
 
 เป้าหมาย collaboration: เห็นว่าใครอยู่บอร์ด/บริเวณไหน เลือกหรือกำลังแก้ส่วนใด โดยใช้ชื่อเล่น/ฉายาตามกฎเดิม; ยังคง requirement 10 editors พร้อมกันในบอร์ดเดียว + viewers, งบศูนย์และไม่มี offline editing. Room topology/presence/merge/undo/persistence/quotas ต้องออกแบบใน ticket 14 ไม่เลือกว่าเป็น provider/library ใดจากรูปลักษณ์ UI.
 
+คำตอบเพิ่มเติมเรื่อง lifecycle: ผู้สร้าง/ผู้ดูแลแทนหรือ Family Owner เก็บเข้าคลังและเปิดกลับได้ โดยคลังอ่านได้แต่เพิ่ม/แก้/จัดแผ่นไม่ได้. Super Admin มอบผู้ดูแลแทนใน Family เมื่อผู้สร้าง Inactive/เสียชีวิต/เข้า Family ไม่ได้ พร้อม audit และเครดิตเดิม ไม่โอนอัตโนมัติ. รายละเอียดปัจจุบันและข้อที่ยังเปิดดู [boards](../boards.md); ข้อความด้านล่างที่ว่า archive/โอนยังรอยืนยันเป็นประวัติก่อนคำตอบนี้.
+
 ผู้ใช้สั่งให้แก้ **HTML prototype ที่มีอยู่** เพื่อทดลอง UX นี้ ไม่ใช่เริ่ม Phase 1 หรืออนุมัติ library/coding conventions. Prototype ใช้ mock/localStorage และผู้ร่วมงานจำลองที่ติดป้าย; ไม่ใช่ realtime/backend หรือการยืนยัน zero-budget feasibility. วัตถุเก่าที่ไม่บันทึกผู้เพิ่มให้ prototype จำกัดการแก้ไว้กับผู้สร้างบอร์ด ไม่เดาว่าเป็นของสมาชิกคนอื่น.
 
 ยังต้องปิดใน ticket 13/14/19/23: รายการ object/field สุดท้าย, การเปลี่ยนเจ้าของ/ลบหรือ archive ทั้งบอร์ด, หลายภาพใช้สื่อเดียวกัน/consent, capacity และ realtime conflicts. ปุ่มเปลี่ยนชื่อ/ลบบอร์ดที่ prototype จำกัดผู้สร้าง เป็นพฤติกรรม mock สำหรับ review ไม่ใช่การยืนยันอำนาจ Family Owner ลบบอร์ดทุกคน. เวลารันทดสอบดู [prototype](../../prototype/README.md) และ [ข้อจำกัดการตรวจ](../../prototype/tests/README.md).
