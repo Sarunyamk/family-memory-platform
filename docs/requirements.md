@@ -93,7 +93,7 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 | FT-01 | Portrait Cards แนว realistic heritage ใช้ชื่อเล่น/ฉายา/ปี พ.ศ. ไม่บังคับอันดับไพ่ |
 | FT-02, FT-05 | Infinite canvas pan/pinch/+−/Fit/center, overview/detail, ค้นแล้ว focus รวมคนไม่เชื่อมผัง; เปิด Life Book และกลับมา viewport เดิม; ครั้งแรกเริ่ม root ครั้งต่อไปจำ zoom/pan/กิ่งที่พับแยกแต่ละผังในเครื่องนั้น มีปุ่มกลับจุดเริ่มต้น ไม่ sync มุมมองข้ามเครื่องในรุ่นแรก ตาม ADR-0014 |
 | FT-03, FT-06 | เส้น parent-child/partner ต่างประเภท; เพิ่ม/แก้ผ่าน form และ preview ไม่ใช้ลากเส้นเป็นทางเดียว; invariants ตามส่วน 2 |
-| FT-04 | Auto layout ตามรุ่นด้วย ELK, แยก layout จากกราฟ, ผู้มีสิทธิ์ปรับ/reset ได้; ตำแหน่งการ์ดร่วมต่อ Family ส่วน zoom/pan/พับกิ่งแยกตามผู้ใช้ ตาม [ADR-0014](adr/0014-shared-tree-layout-and-personal-view.md); concurrency/reset ยังรอ ticket ผังต้นไม้ |
+| FT-04 | ระบบจัดตำแหน่งจากกราฟความสัมพันธ์ตามรุ่นอัตโนมัติ ไม่ให้ลากการ์ดจัดตำแหน่งเองในรุ่นแรก; ผู้มีสิทธิ์เพิ่ม/แก้ความสัมพันธ์ใช้ฟอร์มพร้อม preview แล้วระบบสร้างเส้น/จัดผัง; ตำแหน่งผังร่วมต่อ Family ส่วน zoom/pan/พับกิ่งแยกตามผู้ใช้ ตาม [ADR-0014](adr/0014-shared-tree-layout-and-personal-view.md); ผลต่อบริเวณอื่น/การจัดใหม่/concurrency ยังรอ ticket ผังต้นไม้; ELK เป็นทิศทางเดิม ต้องคุย library ก่อน implementation |
 | FT-07 | original portrait/card image แยก; อัปโหลดภาพจากภายนอกพร้อม consent/AI label; ไม่มี AI API |
 | FT-08 | List view, ขยายกิ่ง, legend; เปิดที่ Tree Root ของบริบทผัง: คู่ตา–ยายสำหรับผังใหญ่ หรือ A2 ของสาขา A2 ตาม ADR-0014; root แยกจากผู้สร้าง/เจ้าของ ไม่จำกัดเป็นคนเดียวหรือ 8 สาขา; Branch View แสดงลูกหลานและคู่ตามกราฟแม้ไม่อยู่ Family Group ไม่เพิ่มสมาชิกกลุ่ม/สิทธิ์เนื้อหาอัตโนมัติ; วิธีตั้งค่า root/พับ/ไล่เส้นคู่ยังรอ ticket ผังต้นไม้; export ภาพผังเป็น Should |
 | PP-01–PP-02 | เปิด Life Book จากการ์ด/tag/Board/Story และ deep link ตรวจสิทธิ์; ปก/สารบัญ/บท มือถือทีละหน้า desktop สองหน้า; ก่อน/ถัดไป/เลือกบท swipe optional |
@@ -171,6 +171,7 @@ Request flow: Browser → Next handler → authentication/authorization → vali
 
 | ที่มาใน SRS | ใช้ข้อกำหนดปัจจุบันนี้ | หลักฐาน |
 | --- | --- | --- |
+| FT-04 และข้อเสนอให้ผู้ใช้ลากปรับ/reset ตำแหน่งผังเอง | รุ่นแรกจัดตำแหน่งอัตโนมัติจากความสัมพันธ์ ไม่ให้ลากการ์ดผังต้นไม้; รายละเอียดการจัดใหม่ยังเปิด ไม่กระทบการลากวัตถุใน Memory Board | ADR-0014 + ticket 12, ผู้ใช้ยืนยัน 2026-12-19 |
 | Scope ไม่ทำ multiplayer/CRDT, MB-06 single-editor lease, Board lease fields และ `/lease` | ต้อง online multiplayer; ยังไม่เลือก CRDT/provider/protocol | map Notes + realtime ticket + ส่วน 4 |
 | Roles สามแบบและ Owner เชิญ User ใหม่ | 7 scoped roles; Super Admin เท่านั้นสร้าง/เชิญ User ใหม่ | ADR-0004/0006 |
 | หลาย Family แต่ UI MVP เดียว; ทุกคนต้องถูกเชิญเข้า Family | รองรับหลาย Family; สร้าง Family แรกเองได้เมื่อมี User; Family เพิ่มเติมต้องมีสิทธิ์; flow login/switch/invite ยังเปิด | ADR-0001/0005 + บัญชี/คำเชิญ |
