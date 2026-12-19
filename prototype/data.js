@@ -190,12 +190,12 @@
       objects: [
         { id: 'o1', type: 'photo', x: 60, y: 50, w: 240, h: 180, rotation: -3, zIndex: 1, locked: false, payload: { mediaId: 'md1', palette: 'dusk', motif: 'house', caption: 'บ้านไม้หลังเก่า ปี 2535' } },
         { id: 'o2', type: 'sticky', x: 600, y: 46, w: 180, h: 150, rotation: 4, zIndex: 2, locked: false, payload: { color: '#f4dd7c', text: 'คุณย่าสอนทำขนมชั้น\nตอนพิมอายุ 12 ปี' } },
-        { id: 'o3', type: 'photo', x: 340, y: 74, w: 210, h: 160, rotation: 2, zIndex: 3, locked: false, payload: { mediaId: 'md2', palette: 'green', motif: 'garden', caption: 'สวนหลังบ้านของคุณย่า' } },
+        { id: 'o3', createdBy: 'm9', type: 'photo', x: 340, y: 74, w: 210, h: 160, rotation: 2, zIndex: 3, locked: false, payload: { mediaId: 'md2', palette: 'green', motif: 'garden', caption: 'สวนหลังบ้านของคุณย่า' } },
         { id: 'o4', type: 'member', x: 70, y: 300, w: 150, h: 196, rotation: -2, zIndex: 4, locked: false, payload: { caption: 'เจ้าของวันเกิด' }, memberId: 'm2' },
-        { id: 'o5', type: 'sticky', x: 300, y: 330, w: 190, h: 140, rotation: -2, zIndex: 5, locked: false, payload: { color: '#f2c3b3', text: 'อย่าลืมถามสูตรน้ำตาลมะพร้าว\nจากป้าศรี!' } },
+        { id: 'o5', createdBy: 'm5', type: 'sticky', x: 300, y: 330, w: 190, h: 140, rotation: -2, zIndex: 5, locked: false, payload: { color: '#f2c3b3', text: 'อย่าลืมถามสูตรน้ำตาลมะพร้าว\nจากป้าศรี!' } },
         { id: 'o6', type: 'shape', x: 610, y: 240, w: 150, h: 32, rotation: -8, zIndex: 6, locked: false, payload: { shape: 'tape', color: '#c9a45c' } },
         { id: 'o7', type: 'photo', x: 590, y: 320, w: 220, h: 155, rotation: -2, zIndex: 7, locked: false, payload: { mediaId: 'md3', palette: 'kitchen', motif: 'kitchen', caption: 'ครัววันตรุษจีน' } },
-        { id: 'o8', type: 'text', x: 70, y: 540, w: 340, h: 54, rotation: 0, zIndex: 8, locked: false, payload: { text: '12 สิงหาคม 2562 · ลูกหลานครบสามรุ่น' } },
+        { id: 'o8', createdBy: 'm6', type: 'text', x: 70, y: 540, w: 340, h: 54, rotation: 0, zIndex: 8, locked: false, payload: { text: '12 สิงหาคม 2562 · ลูกหลานครบสามรุ่น' } },
         { id: 'o9', type: 'shape', x: 800, y: 70, w: 110, h: 110, rotation: 0, zIndex: 2, locked: true, payload: { shape: 'circle', color: '#e6c88e' } }
       ]
     },
@@ -220,7 +220,7 @@
       memberIds: ['m5', 'm6', 'm9', 'm10', 'm11', 'm14', 'm15'],
       objects: [
         { id: 't1', type: 'photo', x: 60, y: 60, w: 235, h: 180, rotation: -2, zIndex: 1, locked: false, payload: { mediaId: 'md6', palette: 'morning', motif: 'temple', caption: 'เช้าวันแรกที่เชียงใหม่' } },
-        { id: 't2', type: 'sticky', x: 340, y: 60, w: 180, h: 150, rotation: 3, zIndex: 2, locked: false, payload: { color: '#f4dd7c', text: 'น้องน้ำถ่ายรูปแรก\nด้วยกล้องของคุณพ่อ' } },
+        { id: 't2', createdBy: 'm11', type: 'sticky', x: 340, y: 60, w: 180, h: 150, rotation: 3, zIndex: 2, locked: false, payload: { color: '#f4dd7c', text: 'น้องน้ำถ่ายรูปแรก\nด้วยกล้องของคุณพ่อ' } },
         { id: 't3', type: 'photo', x: 570, y: 70, w: 220, h: 170, rotation: -1, zIndex: 3, locked: false, payload: { mediaId: 'md7', palette: 'dusk', motif: 'river', caption: 'ล่องเรือแม่น้ำปิง' } },
         { id: 't4', type: 'member', x: 80, y: 320, w: 150, h: 196, rotation: 2, zIndex: 4, locked: false, memberId: 'm15', payload: {} },
         { id: 't5', type: 'photo', x: 300, y: 320, w: 230, h: 170, rotation: 1, zIndex: 5, locked: false, payload: { mediaId: 'md8', palette: 'mist', motif: 'garden', caption: 'สวนดอกไม้บนดอย' } }

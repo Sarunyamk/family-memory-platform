@@ -32,7 +32,7 @@
 2. คำตอบ pilot/งบที่ได้รับบันทึกใน `## Comments` ของ [map](../.scratch/product-docs/map.md) แล้ว ส่วนที่ยังไม่ตอบคงไว้ด้านล่าง ไม่ถามซ้ำว่าต้องเผื่อ 10 editors/งบเท่าไร
 3. งานบัญชีปิดแล้ว อ่าน [account lifecycle](account-lifecycle.md)/[authentication](authentication.md) แทนเปิดถามซ้ำ: no self-leave Family, optional groups, Inactive คงข้อมูล, grant ครั้งเดียวไม่หมดอายุเอง และป้องกันผู้ดูแลคนสุดท้าย
 4. Research R2/media, LINE/cron และ ops resolved แล้ว อ่านรายงานที่ map อ้างก่อนใช้ข้อเท็จจริง ไม่ทำวิจัยซ้ำโดยไม่มีเหตุใหม่; หากเริ่ม ticket อื่นให้ตรวจ frontier สดและหลีกเลี่ยงการเปิด non-research decision หลายเรื่องพร้อมกัน
-5. Codex claim [ticket 13 วัตถุบอร์ด](../.scratch/product-docs/issues/13-board-object-model.md) แล้วตามคำสั่งผู้ใช้ให้ทำต่อ: รอรอบแรกเรื่อง private view/edit, explicit deny และ Group Editor default visibility (OQ-02/03) ตาม Progress ของ ticket. หลังตอบจึงไล่ชนิด object/UX/lifecycle ไม่เริ่มหลาย non-research tickets พร้อมกันหรือย้ายไป code
+5. ทำต่อ [ticket 13 วัตถุบอร์ด](../.scratch/product-docs/issues/13-board-object-model.md): ผู้ใช้ยืนยัน Family canvas/เจ้าของวัตถุ/ทุกคนสร้างบอร์ดแล้วตาม [ADR-0017](adr/0017-family-board-space-and-object-ownership.md). HTML prototype ปรับเพื่อรีวิว UX ตามคำสั่งผู้ใช้; ถัดไปรับรีวิวและปิดชนิดวัตถุ/fields/reference/lifecycle ไม่ถามสิทธิ์สร้างซ้ำ และยังไม่เริ่มระบบจริง.
 
 ได้รับคำตอบครบ: ไม่เปิด self-leave Family ใหญ่แต่ผู้ดูแลถอดสิทธิ์ได้โดยข้อมูลคงอยู่; ออกกลุ่มย่อยไม่กระทบตระกูลใหญ่; grant รอใช้จนถูกถอน; ป้องกัน Active Super Admin คนสุดท้าย ดู account-lifecycle/ADR-0012/0013 ไม่ถามคำตอบเหล่านี้ซ้ำ
 
@@ -72,11 +72,11 @@
 
 ## บันทึกส่งต่อรอบล่าสุด
 
-- ทำแล้วรอบนี้: ตรวจ frontier/dependencies/Git และ claim ticket 13 พร้อมร่างคำถามสิทธิ์รอบแรกตาม OQ-02/03; ยังไม่มีคำตอบใหม่หรือเปลี่ยนกฎผลิตภัณฑ์
-- หลักฐาน: [requirements](requirements.md), [open questions](open-questions.md), [roadmap](roadmap.md), [workflow](agents/workflow.md) และ resolved tickets ที่ map อ้างไว้
-- รอคำตอบ: ticket 13 รอบแรก private allowlist ดู/แก้, explicit deny และค่าเริ่มต้นผู้ชมของ Group Editor. Runtime/benchmark/API/media ยังมีเจ้าของงานต่อ; ไม่ signup/setup/เลือก library/เขียน feature ก่อน pre-implementation discussion
-- ประเด็นใหม่จาก research: R2 ไม่มี hard bill cap ที่ยืนยันได้; LINE ฟรีอาจไม่พอส่งทุกวัน; Neon Free restore ไม่แทน backup 30 วัน; weekly×4 ต้อง clarify กับ 30 วัน — ดู open questions
-- การตรวจรอบนี้: diff ผ่าน; 2 เอกสาร/21 local links ไม่พบลิงก์หาย; ticket 13 claimed และ dependencies 07/09 resolved. รวม resolved 13/claimed 1/open 9. ไม่ signup/setup หรือรัน application tests/build/benchmark; ผลปิด ticket 12 อยู่ commit 81eb2ef
-- Git: ก่อนสรุปสถานะ commit ให้ใช้ `git status --short` / `git log -1` จริง; ไฟล์นี้ไม่ถือเป็นหลักฐานว่า working tree สะอาดหรือ commit ล่าสุดคือค่าใด
+- ทำแล้ว: ปรับ [HTML prototype](../prototype/README.md) บอร์ดเป็นพื้นที่เลื่อน/ซูมและแผ่นบอร์ด มีขอบวัตถุ/เครื่องมือ/สิทธิ์ผู้สร้างกับผู้เพิ่ม ตาม [ADR-0017](adr/0017-family-board-space-and-object-ownership.md); ทุกสมาชิกรวม Viewer สร้างบอร์ดได้ ผู้สร้างและ Family Owner จัดแผ่นได้.
+- ทดลอง: [เปิดบอร์ด](http://127.0.0.1:5501/prototype/index.html#/boards) เมื่อ local preview server ยังทำงาน; ไฟล์เปิดตรงได้ด้วย. ไม่ reset ข้อมูล localStorage ของผู้ใช้.
+- ตรวจแล้ว: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; presence จำลอง ไม่มี backend/realtime ข้ามเครื่อง ไม่อ้างว่า mobile device/multi-client/production acceptance ผ่าน.
+- Active/ถัดไป: ticket 13 ยัง claimed. รับรีวิวหน้าบอร์ด แล้วคุยชนิดวัตถุ/fields/layers/reference และ lifecycle ทั้งแผ่น; การเปลี่ยนชื่อ/ลบที่จำกัดผู้สร้างใน mock ยังไม่ใช่ policy ยืนยัน.
+- Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
+- Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 
 หลังทำงานแต่ละรอบ ให้อัปเดตบล็อกนี้และ checklist ที่เกี่ยวข้องตาม [ขั้นตอนส่งต่อ](agents/workflow.md) เพื่อให้ agent ถัดไปเห็นงานล่าสุดและการกระทำถัดไปที่ชัดเจน

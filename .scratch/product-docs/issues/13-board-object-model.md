@@ -23,11 +23,13 @@ Created: 2026-12-17
 
 ## Progress
 
-- 2026-12-19 — Owner: Codex. ผู้ใช้สั่ง “ok continue” หลังปิด ticket 12; dependencies 07/09 resolved และ Git main สะอาดที่ 81eb2ef ก่อนเริ่ม. เริ่มเฉพาะ ticket 13 ไม่ claim realtime/API หรือเริ่ม implementation.
-- รอบแรกปิดพื้นฐานสิทธิ์ก่อนชนิดวัตถุ: OQ-02 private allowlist ให้ดูเทียบสิทธิ์แก้ และ explicit deny เทียบ role grants; OQ-03 ค่าเริ่มต้นผู้ชมเมื่อ Group Editor สร้างบอร์ดจากกลุ่ม. ทุกข้อยังเป็นข้อเสนอ ไม่มีคำตอบแทนผู้ใช้.
-- คำถามรอคำตอบ: (1) private allowlist ให้ดูอย่างเดียว แม้เป็น Editor ต้องมีสิทธิ์แก้ตาม scope และเจ้าของบอร์ดอนุญาตแก้เพิ่ม (เสนอใช่; Viewer ไม่ได้สิทธิ์แก้บอร์ดจาก allowlist); (2) explicit deny action ใน scope ที่ตรงกับบอร์ดชนะ grant จาก role อื่น เช่น ห้าม A แก้ในกลุ่ม X แม้มี Family Editor, ไม่ถือว่าการเป็น Group Viewer คือ deny และไม่ถอนสิทธิ์ดูจากการห้ามแก้ (เสนอใช่); (3) Group Editor สร้างจากกลุ่มให้ default ผู้ชมเป็นกลุ่มนั้น ตัวเลือกทั้ง Family ใช้ได้เฉพาะผู้มีสิทธิ์สร้างเนื้อหาระดับ Family, ไม่ขยายสิทธิ์จากการเปลี่ยนผู้ชม (เสนอใช่).
-- ต่อจากคำตอบจึง sync authorization/visibility decisions แล้วไล่ชนิด object/transform/layers/reference/lifecycle และ UX. 10 simultaneous editors/งบศูนย์/online multiplayer และกฎโปรไฟล์ ADR-0016 เป็นข้อกำหนดที่ยืนยันแล้ว ไม่ถามซ้ำหรือเอากฎ profile-conflict ไปแทน board merge/undo.
-- ไม่เลือก library/provider, ไม่ใช้ OpenCode draft เป็นข้อกำหนด และไม่รัน build/benchmark/application tests ในงานเตรียมคำถามนี้.
+- Owner: Codex; 2026-12-19. Ticket ยัง claimed: คำตอบ UX/ownership บอร์ดส่วนแรกยืนยันแล้ว แต่ schema/ชนิดวัตถุ/lifecycle ยังไม่ครบ ไม่ resolve แทนผู้ใช้.
+- ผู้ใช้สั่งแก้ **HTML prototype ปัจจุบัน** เพื่อทบทวนบอร์ดตามภาพ draw.io/FigJam; เป็นข้อยกเว้นงาน mock ใน Phase 0 ไม่อนุมัติ setup/implementation ระบบจริงหรือข้ามรอบคุย library/coding.
+- ยืนยันแล้ว: พื้นที่รวมบอร์ดเลื่อน/ซูมได้ แผ่นบอร์ดมีขอบ มุมกว้างเห็นชื่อก่อน วัตถุต้องอยู่ภายใน; ทั้ง Family เห็นทุกบอร์ด ไม่มีบอร์ดกลุ่ม/private; สมาชิกทุกคนรวม Viewer สร้างบอร์ดและเพิ่มวัตถุได้.
+- สิทธิ์: ผู้สร้างบอร์ดจัดการทุกวัตถุ ผู้ร่วมเพิ่มแก้/ย้าย/ย่อขยาย/หมุน/ล็อก/ลบเฉพาะของตน; ผู้สร้างบอร์ดและ Family Owner จัดตำแหน่ง/ขนาดแผ่นได้ ไม่ให้ Owner แก้วัตถุคนอื่นอัตโนมัติ. ดู [ADR-0017](../../../docs/adr/0017-family-board-space-and-object-ownership.md).
+- Prototype ปรับ canvas/เครื่องมือ/สิทธิ์/ขอบวัตถุ/การบันทึก localStorage และ undo แยกผู้ใช้แล้ว; presence มีป้ายจำลอง ไม่ใช่ realtime. [ผลตรวจและวิธีลอง](../../../prototype/tests/README.md): 15 Node tests ผ่าน, syntax ผ่าน, Chrome visual smoke. ไม่อ้างว่า production/multi-client/device acceptance ผ่าน.
+- ถัดไป: รับรีวิว prototype และคุยชนิดวัตถุ/fields/styles/layers/reference, lifecycle แผ่น (เปลี่ยนชื่อ/ลบทั้งแผ่น/archive/duplicate/โอนเจ้าของ), UX และ quota. เปลี่ยนชื่อ/ลบใน mock จำกัดผู้สร้างชั่วคราว ไม่ใช้เป็นคำตอบ policy.
+- Actual realtime/conflict/undo/network/provider ส่ง ticket 14, authorization contract ส่ง 19, media reuse/consent ส่ง 23; ไม่ claim เพิ่ม ไม่เลือก library/provider. รอบ coding ยังต้องถามหลังเอกสารพร้อมตามคำสั่งเดิม.
 
 ## Comments
 
@@ -40,3 +42,10 @@ Created: 2026-12-17
 ยังต้องคุยชนิดเครื่องมือและ interaction ที่ต้องการจริง ไม่ถือว่าเลือกทุก feature ของ FigJam หรือสรุปกฎ lock/conflict/undo แล้ว การแก้ข้อมูล Member Profile/เปลี่ยนรูปต้องแยกกฎจากการย้ายวัตถุบนบอร์ด; realtime semantics อยู่ใน ticket ที่เกี่ยวข้อง สถานะ ticket นี้ยัง open ไม่ได้เริ่ม claim/resolve
 
 คำตอบผู้ใช้เพิ่มเติม 2026-12-18: ต้องรองรับทั้ง 10 คนแก้บอร์ดเดียวกันพร้อมกันได้ เว็บให้ครอบครัวใช้ฟรีและไม่ใช้ library เสียเงิน; ยึดงบบริการตั้งต้น 0 บาท ตรวจ free-tier fit ก่อนเลือกสถาปัตยกรรม ดูรายละเอียดใน Comments ล่าสุดของ [map](../map.md) ยังไม่ resolve กฎ conflict/undo หรือเลือก provider
+
+
+### 2026-12-19 — คำตอบและการเปลี่ยนขอบเขตบอร์ด
+
+ผู้ใช้ตอบ Q1/Q2/Q3 yes เรื่อง private allowlist/explicit deny/group-default ในรอบแรก ต่อมาอธิบายใหม่ชัดเจนว่า “บอร์ดจะมีเฉพาะบอร์ดของตระกุลใหญ่เท่านั้น ที่ทุกคนในตระกุลใหญ่ใช้งานได้” และขอแก้ prototype HTML เดิม. กรณี private/group Board จึงถูกแทนด้วย ADR-0017 ไม่ใช้คำตอบเก่าสร้างบอร์ดขัดกับขอบเขตล่าสุด. หลัก explicit deny เหนือ grant ยืนยัน แต่ scope/representation/contract ยังส่งต่อ ticket 19; private ของโมดูลอื่นไม่ถือว่าปิดแล้ว.
+
+คำตอบล่าสุด: “ใช่ เฉพาะวัตถุของตัวเอง ผู้สร้างบอร์ดจัดการได้ทั้งหมด”; ตำแหน่ง/ขนาดแผ่นให้ “ผู้สร้างบอร์ดนั้น และ family owner”; สิทธิ์สร้างบอร์ดคือ “สมาชิกทุกคนสร้างบอร์ดใหม่ได้”. การแก้ภาพ/ข้อความในบอร์ดไม่เปลี่ยนเจ้าของ Profile/Media หรือสิทธิ์โมดูลอื่น.

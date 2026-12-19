@@ -178,7 +178,28 @@ function canEditContent(item, acc) {
   }
   return false;
 }
-function canEditBoard(b, acc) { return canEditContent(b, acc); }
+/* Board-only prototype rules: shared Family space; contribution is independent of profile/Story roles. */
+function canViewBoard(b, acc) {
+  acc = acc || currentAccount();
+  return !!(b && !b.deletedAt && isFamilyMember(acc) && acc.status !== 'inactive');
+}
+function canEditBoard(b, acc) { return canViewBoard(b, acc); }
+function canCreateBoard(acc) {
+  acc = acc || currentAccount();
+  return isFamilyMember(acc) && acc.status !== 'inactive';
+}
+function canManageBoard(b, acc) {
+  acc = acc || currentAccount();
+  return canViewBoard(b, acc) && b.ownerId === acc.memberId;
+}
+function canArrangeBoard(b, acc) {
+  acc = acc || currentAccount();
+  return canViewBoard(b, acc) && (b.ownerId === acc.memberId || hasRole('family_owner', acc));
+}
+function canEditBoardObject(b, object, acc) {
+  acc = acc || currentAccount();
+  return !!(object && canViewBoard(b, acc) && (b.ownerId === acc.memberId || (object.createdBy || b.ownerId) === acc.memberId));
+}
 function canEditStory(s, acc) {
   acc = acc || currentAccount();
   if (!s) return false;
@@ -193,7 +214,7 @@ function canViewStory(s, acc) {
   return canEditContent(s, acc); /* ฉบับร่างเห็นได้เฉพาะผู้ที่แก้ไขได้ */
 }
 function visibleBoards() {
-  return DATA.boards.filter((b) => !b.deletedAt && canViewContent(b)).slice().sort((a, b) => dateKey(b.updatedAt) - dateKey(a.updatedAt));
+  return DATA.boards.filter((b) => canViewBoard(b)).slice().sort((a, b) => dateKey(b.updatedAt) - dateKey(a.updatedAt));
 }
 function visibleStories() {
   return DATA.stories.filter((s) => canViewStory(s)).slice().sort((a, b) => dateKey(b.eventDate) - dateKey(a.eventDate));
@@ -304,6 +325,7 @@ function loadData() {
     if (saved.treeView && typeof saved.treeView.scale === 'number') { state.tree.view = saved.treeView; state.tree.initialized = true; }
   }
   if (!accountById(state.settings.accountId)) state.settings.accountId = PROTO.currentAccountId;
+  if (typeof initializeBoardSpace === 'function') initializeBoardSpace();
   applySettingsToDom();
 }
 function persist() {
@@ -315,7 +337,8 @@ function persist() {
       inviteRequests: DATA.inviteRequests, auditLog: DATA.auditLog, memberPos,
       settings: state.settings, treeView: state.tree.initialized ? state.tree.view : null
     }));
-  } catch (e) { /* localStorage อาจไม่พร้อมใช้งาน — ต้นแบบทำงานต่อในหน่วยความจำ */ }
+    return true;
+  } catch (e) { return false; /* ต้นแบบยังทำงานในหน่วยความจำ แต่ต้องไม่อ้างว่าบันทึกข้าม reload แล้ว */ }
 }
 function addAudit(action, target, detail) {
   const acc = currentAccount();

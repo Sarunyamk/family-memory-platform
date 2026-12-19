@@ -234,6 +234,7 @@ function renderMore() {
 
 /* ---------- audience setting sheet ( boards / stories ) ---------- */
 function openAudienceSheet(kind, id) {
+  if (kind === 'board') { showToast('บอร์ดในต้นแบบใหม่นี้เห็นได้ทั้งตระกูล ไม่มีบอร์ดส่วนตัวหรือเฉพาะกลุ่ม'); return; }
   const isBoard = kind === 'board';
   const item = isBoard ? DATA.boards.find((b) => b.id === id) : DATA.stories.find((s) => s.id === id);
   if (!item) return;
@@ -336,9 +337,8 @@ function openAudienceSheet(kind, id) {
 function refreshAfterAudienceChange(kind, item) {
   if (kind === 'board') {
     if (state.route.name === 'board' && state.board.id === item.id) {
-      if (!canViewContent(item)) { handleRoute(); return; }
-      if (!canEditBoard(item) && state.board.mode === 'edit') { state.board.mode = 'view'; state.board.selectedId = null; }
-      renderBoardScreen();
+      if (!canViewBoard(item)) { handleRoute(); return; }
+      renderBoardSpace(item.id);
     } else if (state.route.name === 'boards') renderBoards();
   } else {
     if (state.route.name === 'story' && state.story.id === item.id) {

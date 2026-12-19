@@ -1,5 +1,7 @@
 # Authorization: Permission Matrix, sensitive access, API semantics และ audit
 
+> ขอบเขต Board ถูกแทนเฉพาะส่วนด้วย [ADR-0017](0017-family-board-space-and-object-ownership.md): บอร์ดทั้ง Family เท่านั้น ทุกสมาชิกสร้าง/เพิ่มได้; ผู้สร้างบอร์ดแก้ทุกวัตถุ ผู้ร่วมเพิ่มแก้เฉพาะของตน ผู้สร้างและ Family Owner จัดแผ่นได้. กฎโมดูลอื่นยังคงเดิม.
+
 ## Context
 
 หลังปิด **ADR-0004** (role 7 scope แบบ additive) และ **ADR-0005** (visibility 3 ระดับ + private) ยังต้องกำหนดว่าแต่ละ role ทำ action ใดได้บ้าง ใครสร้าง/เชิญ User ได้ ใครเห็นข้อมูลอ่อนไหว ระบบตอบ 401/403/404 อย่างไร realtime room ตรวจสิทธิ์เมื่อไร และ audit log เก็บอะไร

@@ -1,6 +1,6 @@
 # Our Roots — ข้อกำหนดปัจจุบัน
 
-ปรับปรุง: 2026-12-18
+ปรับปรุง: 2026-12-19
 
 เอกสารนี้รวม [SRS baseline](../Our_Roots_SRS.md), [ADRs](adr/) และคำตอบที่ยืนยันแล้วใน [Wayfinder Map](../.scratch/product-docs/map.md) เป็นจุดอ้างอิงปัจจุบันสำหรับวางแผนและพัฒนา เก็บ SRS เดิมไว้เพื่อ trace ที่มา; FR/AC IDs เดิมยังใช้ต่อ แต่ให้อ่านความหมายปัจจุบันจากเอกสารนี้
 
@@ -61,6 +61,8 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 
 ข้อยกเว้น Viewer self-profile ที่ผู้ใช้ยืนยันภายหลังอยู่ใน [ADR-0008](adr/0008-viewer-self-member-profile-edit.md)
 
+บอร์ดมีข้อยกเว้นแยกตาม [ADR-0017](adr/0017-family-board-space-and-object-ownership.md): สมาชิก Family ที่ยังเข้าใช้ได้ทุกคนรวม Viewer สร้างบอร์ด/เพิ่มวัตถุและแก้วัตถุตนได้; ผู้สร้างบอร์ดจัดการวัตถุทุกชิ้นในบอร์ดตน. Family Owner จัดแผ่นบอร์ดได้ แต่ role Owner/Editor ไม่ให้แก้วัตถุผู้อื่นอัตโนมัติ. ตาราง role ด้านล่างต้องอ่านร่วมกับข้อจำกัดนี้ ไม่ขยายสิทธิ์ไปโมดูลอื่น.
+
 - Family Group อยู่ภายใน Family เดียว กลุ่มแบนไม่ซ้อน มีชื่อบังคับ/คำอธิบาย optional ไม่มีปก; สมาชิกเลือก manual มีทางลัดเพิ่มทั้งสาขาครั้งเดียว ไม่ sync ตามกราฟอัตโนมัติ Member อยู่หลายกลุ่มได้ กลุ่มเป็นชุดสมาชิก/ตัวกรอง ไม่ใช่ workspace แยก
 - User มีศูนย์หรือหลาย Family Groups ได้ แต่การใช้เนื้อหาตระกูลต้องมี Family membership; ไม่มี self-leave Family ใหญ่ ผู้ดูแลถอดสิทธิ์เฉพาะ Family ได้โดยข้อมูล/เครดิตคงเดิม ออกกลุ่มย่อยไม่เปลี่ยนสิทธิ์ตระกูล/กลุ่มอื่น ดู [ADR-0013](adr/0013-family-membership-and-group-exit.md) และ [account lifecycle](account-lifecycle.md)
 - User ใหม่ที่ยังไม่เคยสร้าง/เข้าร่วม Family สร้าง Family แรกเองได้และเป็น Family Owner; ถ้าเข้าร่วม Family คนอื่นแล้ว การสร้างของตัวเองต้องได้รับอนุญาตเช่นกัน Family Owner หรือ Platform Super Admin ให้สิทธิ์หนึ่งครั้งสร้างเพิ่มหนึ่ง Family ใช้เมื่อสร้างสำเร็จและไม่คืน/รีเซ็ตจากการออกหรือลบ Family ตาม [ADR-0011](adr/0011-single-use-additional-family-creation-grants.md) แต่ละ Family เป็นอิสระ ผู้ใช้เป็น Super Admin คนเดียวก่อน มี private bootstrap/recovery ตาม ADR-0009
@@ -77,7 +79,7 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 
 - Owner เพิ่ม User เดิมเข้า Family/กลุ่มตาม scope และส่งคำขอให้ Super Admin เชิญ User ใหม่ได้; ไม่สร้าง User ใหม่เอง
 - Capability ให้/ถอดราย User ได้ไม่เกินระดับและ scope ของผู้ให้ พร้อม audit; precedence เมื่อหลาย roles ซ้อนและรายละเอียด self-edit/private-edit ยังเปิด ห้ามเติมกฎเอง
-- Visibility ของ Board/Memory/Story/Legacy/Capsule/Media: `family` (“ทั้งตระกูล”), `groups` (“เฉพาะกลุ่ม”, เลือกได้หลายกลุ่ม), `private` (“เฉพาะผู้ที่เลือก”) default `family`; กลุ่มคิดแบบ union
+- Visibility ของ Memory/Story/Legacy/Capsule/Media: `family` (“ทั้งตระกูล”), `groups` (“เฉพาะกลุ่ม”, เลือกได้หลายกลุ่ม), `private` (“เฉพาะผู้ที่เลือก”) default `family`; กลุ่มคิดแบบ union
 - Private ดูได้เฉพาะเจ้าของและ allowlist; allowlist เลือก Member ใน Family เดียวที่ผูก User แล้ว Owner/Admin ไม่มีสิทธิ์ดู private อัตโนมัติ Break-glass เฉพาะกรณีความปลอดภัย/กฎหมาย ต้อง audit และแจ้งเจ้าของ; ขั้นตอนยังต้องออกแบบ
 - Member Profile/ผังเห็นได้ทั้ง Family ไม่มี field-level hiding ใน v1; อีเมล/ข้อมูลบัญชี User เห็นเฉพาะเจ้าของและ Super Admin
 - Search, On This Day และ notification กรองตามผู้ชมต้นทาง; private ไม่ปรากฏแก่ผู้อื่นที่ไม่มีสิทธิ์ Capsule ยังมีเวลา/ผู้รับเป็นเงื่อนไขเพิ่ม ห้ามใช้ visibility เปิด body ก่อนเวลา
@@ -110,9 +112,9 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 | PP-03 | ชื่อเล่น/ฉายา ปีเกิด/เสียชีวิต พ.ศ. สถานะชีวิต อาชีพ งานอดิเรก คำพูด ความชอบ/ไม่ชอบ ประวัติย่อและภาพ; ไม่เก็บชื่อจริงหรือวันเกิดเต็ม |
 | PP-04–PP-05 | ครอบครัว derive จากกราฟและเปิดญาติต่อพร้อมทางกลับ; ความทรงจำรวบรวม media/Board/Story ที่ tag และผู้ชมเห็นได้ ไม่สร้างไฟล์ซ้ำ เรียงตามวันที่เมื่อมี |
 | PP-06–PP-07 | ข้อมูลพื้นฐาน/รูปโปรไฟล์แก้โดยเจ้าของ/ผู้ดูแลแทนก่อนมีบัญชี/ผู้ช่วยเฉพาะโปรไฟล์ตาม ADR-0016; เจ้าของ/ผู้ดูแลแทนให้ถอนสิทธิ์ Super Admin ช่วยจัดการพร้อม audit; ผูกเจ้าของแล้วพักผู้ช่วยเดิมจนยืนยันใหม่, Super Admin ย้ายผู้ดูแลแทนก่อนมีบัญชีได้พร้อม audit; ผู้ช่วยรวม Viewer ใน Family เดียวกันได้ ไม่มอบต่อ/แก้ relationships; มีโปรไฟล์ได้แม้ไม่มี User/เสียชีวิต; อายุตามปีและ placeholder ไม่มีวันเกิดเต็มในระบบ |
-| MB-01–MB-04 | หลายบอร์ด ชื่อ/ปก/คำอธิบาย/เจ้าของ/วันที่/visibility; canvas ภาพ/ข้อความ/sticky/member/เส้น/รูปทรง, transforms/layers/lock; view/edit mode, mobile toolbar/Fit/undo; world coordinates และ reference IDs; schema/ชนิดย่อยรอวัตถุบอร์ด |
+| MB-01–MB-04 | พื้นที่รวมบอร์ดของ Family แบบเลื่อน/ซูม มีแผ่นบอร์ดหลายแผ่น มุมกว้างเห็นแผ่น/ชื่อก่อน คลิกหรือซูมเข้าไปแก้ภายใน; วัตถุต้องอยู่ในขอบแผ่นเสมอ; ทั้ง Family เห็นทุกบอร์ด ไม่มีบอร์ดกลุ่ม/private; ภาพ/ข้อความ/sticky/member/เส้น/รูปทรงเป็นรายการพิจารณา ชนิดย่อย/schema/layers/reference/lifecycle ยังรอ ticket 13; world coordinates แยกตำแหน่งแผ่น/วัตถุ/มุมมองส่วนตัว ตาม ADR-0017 |
 | MB-05 | Autosave พร้อม saving/saved/error และป้องกัน overwrite เงียบ; 800ms เป็นค่าข้อเสนอเดิม ไม่ใช่ final persistence protocol; concurrency/version รอ realtime/API |
-| MB-06 | Online multiplayer Owner/Editor แก้พร้อมกัน, merge ระดับ object, per-user undo/redo, presence/cursor/selection; Viewer ดูสด read-only; ไม่รองรับ offline editing; ยกเลิก single-editor lease |
+| MB-06 | สมาชิก Family ที่ยังเข้าใช้ได้ทุกคน รวม Viewer สร้างบอร์ด/เพิ่มวัตถุได้; ผู้สร้างบอร์ดจัดการทุกวัตถุในบอร์ดตน ผู้ร่วมเพิ่มแก้/ย้าย/ย่อขยาย/หมุน/ล็อก/ลบเฉพาะวัตถุตน; ผู้สร้างบอร์ดและ Family Owner จัดตำแหน่ง/ขนาดแผ่นบอร์ด ไม่ให้ Family Owner แก้วัตถุคนอื่นโดยอัตโนมัติ; online multiplayer ≥10 editors/board, merge ระดับ object, per-user undo/redo, presence/cursor/selection; ไม่รองรับ offline editing/lease; semantics/provider รอ ticket 14 ตาม ADR-0017 |
 | MB-07–MB-08 | Reuse Media ID; ลบ object ไม่ลบ original; tag Member/link Story; soft delete, undo/revisions และ plain/จำกัด markup ที่ปลอดภัย ไม่รับ HTML/script; กฎ conflict/undo รอ realtime |
 | LS-01–LS-02 | Story ชื่อ/ปก/เรื่องย่อ/Event Date/tags/Members; draft/published/archived; scenes ภาพหรือวิดีโอ ข้อความ เสียง ระยะเวลา transition; เพิ่ม/ลบ/เรียงด้วยปุ่มและ drag |
 | LS-03–LS-04 | Film 35mm warm tone, play/pause/ย้อน/ข้าม/seek/mute/volume; ไม่ autoplay เสียง; fade/pan/zoom; เสียงเกินฉากให้ขยายหรือ trim แบบไม่ทำลายต้นฉบับ |
@@ -129,7 +131,7 @@ Modern Heritage เป็นทิศทางปัจจุบัน ใช้
 | --- | --- |
 | AC-FT | มือถือ 360px ค้น/เปิดคน, pinch และปุ่ม zoom, reload layout, ปฏิเสธ cycle/Viewer write, placeholder; 100 คนเดิมเป็นชุดตรวจพื้นฐาน ต้องขยายเป้า 300/1,000 คน 10 รุ่นตาม map มีแผน TR-01–18 ใน [tree-layout](tree-layout.md); methodology/device matrix/หลักฐาน runtime รอ QA ticket 21 |
 | AC-PP | เปิดจากผัง/เปิดญาติต่อ/คืน viewport, ไม่มี horizontal overflow, tag ใหม่ปรากฏไม่ทำสำเนา และ reduced motion |
-| AC-MB | สองบอร์ด reuse รูปเดิม, transforms persist หลัง reload, ลบจุดหนึ่งไม่กระทบอีกจุด, network retry และไม่สูญข้อมูลจาก conflict; เพิ่ม 2 Editors + Viewer, per-user undo/reconnect/revoke; 409 ของ API ต้องกำหนดใน contract ไม่ใช้แทน semantics realtime ทั้งหมด |
+| AC-MB | ตรวจสิทธิ์สร้างบอร์ดของ Viewer, เจ้าของวัตถุเทียบเจ้าของบอร์ด, Family Owner จัดแผ่นโดยไม่แก้ของคนอื่น, ขอบวัตถุหลังหมุน/resize; สองบอร์ด reuse รูปเดิม, transforms persist หลัง reload, ลบจุดหนึ่งไม่กระทบอีกจุด, network retry และไม่สูญข้อมูลจาก conflict; เพิ่ม 2 Editors + Viewer, per-user undo/reconnect/revoke; 409 ของ API ต้องกำหนดใน contract ไม่ใช้แทน semantics realtime ทั้งหมด |
 | AC-LS | สาม scenes ภาพ/เสียง เรียง/บันทึก/เล่นบน Android/iOS, pause/resume, เสียงหลัง gesture, Viewer ไม่เห็น draft และผู้ไม่มีสิทธิ์เปิดไม่ได้ |
 | AC-FL | สร้างพร้อมรูป/Members ค้นหาและเปิดจาก Profile ได้ |
 | AC-OD | วันที่ตรง, opt-out ไม่รับ, job ซ้ำไม่ส่งซ้ำ; policy 29 ก.พ. ต้องตกลงก่อน implement |
@@ -181,6 +183,7 @@ Request flow: Browser → Next handler → authentication/authorization → vali
 
 | ที่มาใน SRS | ใช้ข้อกำหนดปัจจุบันนี้ | หลักฐาน |
 | --- | --- | --- |
+| Board visibility แบบกลุ่ม/private, Viewer ดูบอร์ดอย่างเดียว และ role Owner/Editor แก้วัตถุทั่วไป | บอร์ดทั้ง Family เท่านั้น ทุกคนสร้าง/เพิ่มได้; แก้เฉพาะวัตถุตนหรือทุกชิ้นในบอร์ดที่ตนสร้าง; ผู้สร้างและ Family Owner จัดแผ่นได้ ไม่เปลี่ยนสิทธิ์โมดูลอื่น | ADR-0017 + ticket 13, ผู้ใช้ยืนยัน 2026-12-19 |
 | ADR-0004/0006 สิทธิ์แก้โปรไฟล์จาก role/ผู้สร้าง และ ADR-0008 ห้ามแก้ผู้อื่นทุกกรณี | เจ้าของคือคนในโปรไฟล์เมื่อผูก User ก่อนนั้นผู้สร้างดูแลแทน; ทั้งสองให้/ถอนผู้ช่วยได้ Super Admin ช่วยจัดการพร้อม audit; ผู้ช่วยรวม Viewer ใน Family เดียวกันได้และมอบต่อไม่ได้ ไม่เปลี่ยนสิทธิ์ความสัมพันธ์/บัญชี | ADR-0016 + ticket 12 |
 | FT-04 และข้อเสนอให้ผู้ใช้ลากปรับ/reset ตำแหน่งผังเอง | รุ่นแรกจัดตำแหน่งอัตโนมัติจากความสัมพันธ์ ไม่ให้ลากการ์ดผังต้นไม้; จัดเท่าที่จำเป็นและคงคนที่เลือกในจอ, UX conflict ตาม ADR-0014; version/transaction ส่งต่อ API ไม่กระทบการลากวัตถุใน Memory Board | ADR-0014 + ticket 12, ผู้ใช้ยืนยัน 2026-12-19 |
 | Scope ไม่ทำ multiplayer/CRDT, MB-06 single-editor lease, Board lease fields และ `/lease` | ต้อง online multiplayer; ยังไม่เลือก CRDT/provider/protocol | map Notes + realtime ticket + ส่วน 4 |

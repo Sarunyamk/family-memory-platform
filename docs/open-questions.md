@@ -21,6 +21,8 @@
 
 ### ประเด็นที่ยืนยันแล้ว
 
+บอร์ด: [ADR-0017](adr/0017-family-board-space-and-object-ownership.md) ยืนยันพื้นที่รวมของ Family ไม่มีบอร์ด private/group; ทุกสมาชิกรวม Viewer สร้างบอร์ด/เพิ่มและแก้วัตถุตนได้ ผู้สร้างบอร์ดแก้ทุกชิ้น; ผู้สร้างและ Family Owner จัดตำแหน่ง/ขนาดแผ่นได้. ไม่ถามสิทธิ์เหล่านี้ซ้ำ. OQ-02/03 ส่วน private/group-default จึงไม่ใช้กับ Board; โมดูลอื่นและ contract ยังต้องปิด. ผู้ใช้ยืนยันหลัก explicit deny เหนือ grant แต่ scope/representation ส่งต่อ API ไม่ถือว่าทำเสร็จใน mock.
+
 OQ-10 ปิดพฤติกรรมผังแล้วใน [ticket 12](../.scratch/product-docs/issues/12-tree-layout-scale.md): [สเปก/แผนตรวจรับ](tree-layout.md) และ ADR-0014–0016 รวม UX conflict ของความสัมพันธ์ที่ผู้ใช้ยืนยันล่าสุด. version/transaction/media references และหลักฐาน benchmark ส่งต่อ tickets 14/19/21/23 ไม่ใช่คำถามผังที่ต้องถามซ้ำหรือผลทดสอบผ่าน.
 
 OQ-01 ปิดขอบเขต self-profile แล้วตาม [ADR-0008](adr/0008-viewer-self-member-profile-edit.md) และกฎเจ้าของ/ผู้ช่วยเฉพาะโปรไฟล์ตาม [ADR-0016](adr/0016-profile-ownership-and-delegated-editing.md); ไม่ให้สิทธิ์แก้ relationships จาก self-profile/helper. วงจรบัญชีปิดแยกใน ticket 11; capability precedence ยังคง OQ-02/API contract.

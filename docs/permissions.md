@@ -18,6 +18,19 @@
 
 อ้างอิง [ADR-0004](adr/0004-role-hierarchy-and-scoping.md), [ADR-0005](adr/0005-family-groups-audience-and-family-creation.md), [ADR-0006](adr/0006-authorization-permission-matrix-and-audit.md), [account lifecycle](account-lifecycle.md). คำว่าเนื้อหาที่แก้ได้ต้องตรวจ visibility/ownership/capability ด้วย ไม่อนุมานจาก role อย่างเดียว.
 
+## สิทธิ์บอร์ด: ข้อยกเว้นของทุก role
+
+บอร์ดมีเฉพาะของ Family ใหญ่ ทุกคนใน Family ที่บัญชี active และยังมีสิทธิ์เข้า Family เห็นทุกบอร์ด รวม Viewer; ไม่มีบอร์ดเฉพาะกลุ่ม/private. ตาราง role ด้านบนต้องอ่านร่วมกับกฎนี้ตาม [ADR-0017](adr/0017-family-board-space-and-object-ownership.md).
+
+| Action | สมาชิกทุกคนรวม Viewer | ผู้สร้างบอร์ด | Family Owner ที่ไม่ได้สร้างบอร์ด |
+| --- | --- | --- | --- |
+| สร้างบอร์ด/เพิ่มวัตถุ | ได้ | ได้ | ได้ |
+| แก้/ย้าย/ย่อขยาย/หมุน/ล็อก/ลบวัตถุ | เฉพาะชิ้นที่ตนเพิ่ม | ทุกชิ้นในบอร์ดที่ตนสร้าง | เฉพาะชิ้นที่ตนเพิ่ม |
+| จัดตำแหน่ง/ขนาดแผ่นบอร์ดบนพื้นที่รวม | เฉพาะบอร์ดที่ตนสร้าง | ได้ | ทุกแผ่นใน Family |
+| เปลี่ยนชื่อ/ลบทั้งบอร์ด/โอนเจ้าของ | ยังต้องยืนยัน lifecycle | ยังต้องยืนยัน lifecycle | ยังต้องยืนยัน lifecycle |
+
+ผู้สร้างวัตถุแยกจากผู้สร้างบอร์ดและเจ้าของ Media/Profile. การแก้โดยผู้สร้างบอร์ดไม่เปลี่ยนเครดิตผู้เพิ่ม. ไม่เพิ่มสิทธิ์ graph/โปรไฟล์/Story/บัญชีจากข้อยกเว้นบอร์ด และไม่ให้ Super Admin ที่ไม่ใช่สมาชิกเข้าเนื้อหา Family อัตโนมัติ.
+
 ## 2. สิทธิ์รายโปรไฟล์ ไม่ใช่ role ใหม่
 
 | สถานะ | ใคร | ทำอะไรได้ |
@@ -47,10 +60,10 @@
 | ผัง/จุดเริ่มต้น | Family Owner ตั้ง root ผังใหญ่ Group Owner ตั้ง root สาขาตน; ระบบจัดตำแหน่งอัตโนมัติ ทุกคนซูม/เลื่อน/พับกิ่งเป็นมุมมองส่วนตัว; เปลี่ยน root ไม่เปลี่ยนสมาชิก/สิทธิ์ |
 | ลบคนที่เป็น root | ตรวจทุกผังที่อ้างอิงและให้ผู้มีสิทธิ์เปลี่ยน root ก่อนลบ; ไม่ให้ผู้ลบมีอำนาจเปลี่ยน root ข้าม scope อัตโนมัติ |
 | PDF ผัง (Should) | สมาชิก Family รวม Viewer ส่งออกผังที่มีสิทธิ์ดู เลือกทั้งผัง/สาขา/ระดับรุ่น มี preview; ผังใหญ่แบ่งหน้าและมีภาพรวม/เลขหน้าข้ามหน้า |
-| Memory Board | Owner/Editor ที่มีสิทธิ์แก้บอร์ดทำ online multiplayer; Viewer ดูสด; ตรวจ session/Family/visibility/role และตัดสิทธิ์เมื่อถูกถอน ไม่รองรับ anonymous/offline editing |
+| Memory Board | สมาชิก Family รวม Viewer สร้าง/เพิ่มได้; ผู้สร้างบอร์ดแก้ทุกวัตถุ ผู้ร่วมเพิ่มแก้เฉพาะของตน; ผู้สร้างและ Family Owner จัดแผ่นได้; online multiplayer ตรวจ session/Family/เจ้าของบอร์ด/ผู้เพิ่มวัตถุ และตัดสิทธิ์เมื่อถูกถอน ไม่รองรับ anonymous/offline editing ตาม ADR-0017 |
 | Memory/Media/Life Book | ดู/เพิ่ม/ใช้ซ้ำ/แก้/ลบ/tag/อัปโหลดและเข้าถึงรูปต้องตรวจสิทธิ์ต้นทาง; การเป็นผู้ช่วยรูปโปรไฟล์ไม่ให้สิทธิ์แก้ Memory หรือดูสื่อต้นฉบับอื่น; lifecycle/reuse/consent รายละเอียดรอ ticket 23 |
 | Story/Legacy | สร้าง/แก้/publish ตาม role และ scope ที่แก้ได้; Story draft ไม่ให้ Viewer เห็น; รายละเอียดสถานะ/การลบ/การเผยแพร่รอแต่ละโมดูล |
-| Visibility/Private | ทั้ง Family, กลุ่มที่เลือกแบบ union, หรือเจ้าของ/allowlist; Owner/Admin ไม่เห็น private อัตโนมัติ; ขั้นตอน break-glass กรณีฉุกเฉินต้องมี audit/แจ้งเจ้าของและยังต้องออกแบบ |
+| Visibility/Private | โมดูลอื่นนอกจาก Board: ทั้ง Family, กลุ่มที่เลือกแบบ union, หรือเจ้าของ/allowlist; Owner/Admin ไม่เห็น private อัตโนมัติ; ขั้นตอน break-glass กรณีฉุกเฉินต้องมี audit/แจ้งเจ้าของและยังต้องออกแบบ |
 | On This Day/แจ้งเตือน | แสดง/ส่งเฉพาะเนื้อหาที่ผู้รับมีสิทธิ์ดู; LINE เป็น opt-in ของ feature แจ้งเตือน ไม่ใช่วิธี login; รายละเอียดรอ ticket 17 |
 | Capsule | ก่อนเวลาห้ามเปิด body/media แม้ Admin; ต้องตรวจผู้รับและเวลาเพิ่มจาก visibility; การ seal/ถอน/เปิดและข้อยกเว้น retention รอ ticket 18 |
 | Export ข้อมูล ZIP | User export ข้อมูลตัวเองได้; Family Owner/Super Admin export Family ตามสิทธิ์ดู ไม่รวม private ผู้อื่น; ไม่ใช่สิทธิ์เดียวกับ PDF ผัง |
@@ -62,7 +75,7 @@
 ## 4. สิ่งที่ยังไม่ตกลง
 
 - Lifecycle ผู้ช่วย/ผู้ดูแลแทน และ UX ข้อมูลโปรไฟล์/ความสัมพันธ์แก้ซ้อนยืนยันแล้ว; version/transaction ต้องทำใน API/realtime contracts ตาม [ticket 12](../.scratch/product-docs/issues/12-tree-layout-scale.md) และงานที่เกี่ยวข้อง.
-- precedence ของ grant/deny เมื่อมีหลาย scope และ Editor ที่เห็น private ผ่าน allowlist จะมีสิทธิ์แก้หรือเพียงดู ยังเปิดตาม OQ-02; อย่าถือว่าการมี role สูงชนะทุกเงื่อนไข.
+- ผู้ใช้ยืนยันหลัก explicit deny เหนือ role grant; scope/representation และ contract ยังต้องกำหนดตาม OQ-02/ticket 19. Board ไม่มี private/group ตาม ADR-0017; กฎ private allowlist ของโมดูลอื่นยังต้องปิด ไม่ถือว่าการมี role สูงชนะทุกเงื่อนไข.
 - โปรไฟล์/ความสัมพันธ์แก้ข้อมูลเดียวกันซ้อนกันต้องแจ้งข้อมูลล่าสุดและคงสิ่งที่กรอกไว้ทบทวนก่อนบันทึกใหม่ ไม่ทับเงียบ; ไม่เพิ่มสิทธิ์ graph จากผู้ช่วยโปรไฟล์ และไม่ใช้แทน merge/undo ของบอร์ด.
 - รายละเอียดสิทธิ์ย่อยของ Memory/Media/Life Book, Story, Legacy, Capsule และ operations จะปิดตาม tickets ของแต่ละโมดูล; เอกสารนี้ไม่อ้างว่าผ่าน Phase 0 หรือมีระบบสิทธิ์ที่ implement/ทดสอบแล้ว.
 
