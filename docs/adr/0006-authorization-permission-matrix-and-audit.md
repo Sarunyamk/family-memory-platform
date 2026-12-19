@@ -6,6 +6,8 @@
 
 ## Decision
 
+สิทธิ์ตั้งจุดเริ่มต้นผังที่ยืนยันเพิ่มใน ticket 12: Family Owner ตั้ง/เปลี่ยน root ผังใหญ่ และ Group Owner ตั้ง/เปลี่ยน root ผังสาขาของกลุ่มตนได้ ตาม [ADR-0014](0014-shared-tree-layout-and-personal-view.md). สิทธิ์นี้ไม่ให้แก้ความสัมพันธ์หรือเปลี่ยนสิทธิ์เนื้อหาโดยอัตโนมัติ.
+
 ข้อยกเว้นที่ยืนยันภายหลัง: คำว่า “Viewer อ่านอย่างเดียว” ใน matrix ด้านล่างไม่ห้ามแก้ข้อมูลพื้นฐาน/รูป Member Profile ของตัวเอง ตาม [ADR-0008](0008-viewer-self-member-profile-edit.md); สิทธิ์อื่นของ Viewer ยังเป็น read-only
 
 กฎภายหลังเพิ่มเติม: [ADR-0012](0012-last-active-super-admin-protection.md) ห้ามทำให้ขาด Active Super Admin และ [ADR-0013](0013-family-membership-and-group-exit.md) แทนข้อความออกจาก Family เองด้านล่างด้วย no self-leave; ผู้ดูแลยังถอดสิทธิ์ได้โดยข้อมูลคงเดิม
