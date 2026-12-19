@@ -5,6 +5,8 @@
 เป็น static HTML/CSS/JS ล้วน **ไม่มี build step ไม่มี dependency และไม่มี backend**
 ข้อมูลทั้งหมดเป็นข้อมูลสมมติ (ตระกูลบุญรักษา 16 คน 4 รุ่น) ภาพทุกภาพเป็น SVG วาดสดในเบราว์เซอร์
 
+ข้อกำหนดผัง/สิทธิ์ใหม่: [ADR-0014](../docs/adr/0014-shared-tree-layout-and-personal-view.md) ให้ระบบจัดตำแหน่งผังอัตโนมัติ ไม่เปิดลากการ์ดเอง และ [ADR-0016](../docs/adr/0016-profile-ownership-and-delegated-editing.md) กำหนดเจ้าของ/ผู้ดูแลแทน/ผู้ช่วยรายโปรไฟล์. Prototype ยังไม่ได้ปรับตามกฎเหล่านี้; พฤติกรรมลาก/reset และ role table เก่าด้านล่างเป็น mock ไม่ใช่ acceptance ของกฎล่าสุด. แผนตรวจรับจริงดู [tree-layout](../docs/tree-layout.md).
+
 ข้อกำหนดที่ยืนยันหลัง prototype: Viewer แก้ข้อมูลพื้นฐาน/รูป Member Profile ของตัวเองได้ตาม [ADR-0008](../docs/adr/0008-viewer-self-member-profile-edit.md) แต่ prototype ยังไม่มีฟอร์มแก้โปรไฟล์ จึงยังไม่จำลองข้อยกเว้นนี้; ตาราง read-only ด้านล่างอธิบายพฤติกรรม mock ไม่ใช่ข้อกำหนดล่าสุดในส่วน self-profile
 
 ## วิธีเปิด
