@@ -1,5 +1,7 @@
 # ตรวจ HTML prototype: พื้นที่รวมบอร์ด
 
+> ผล 15 tests ด้านล่างตรวจ mock ก่อน [ADR-0018](../../docs/adr/0018-family-owner-manages-all-boards.md) ซึ่งอนุญาต Family Owner แก้ทุกบอร์ด/ทุกวัตถุ. Assertion เดิมที่ Owner จัดได้เฉพาะแผ่นเป็นพฤติกรรมเก่าของ prototype ไม่ใช่ acceptance ของข้อกำหนดล่าสุด. รอบอัปเดตเอกสารนี้ยังไม่ได้แก้หรือรัน tests ใหม่
+
 ใช้ Node ที่มีอยู่ ไม่ติดตั้ง dependency:
 
 ```powershell

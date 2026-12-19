@@ -76,7 +76,7 @@
 - ทดลอง: [เปิดบอร์ด](http://127.0.0.1:5501/prototype/index.html#/boards) เมื่อ local preview server ยังทำงาน; ไฟล์เปิดตรงได้ด้วย. ไม่ reset ข้อมูล localStorage ของผู้ใช้.
 - ตรวจแล้ว: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; presence จำลอง ไม่มี backend/realtime ข้ามเครื่อง ไม่อ้างว่า mobile device/multi-client/production acceptance ผ่าน.
 - ล่าสุด: ผู้ใช้รับรีวิว prototype แล้ว ให้เดินเอกสารต่อ; ตอนสร้างต้องเลือกประเภทบอร์ดได้ ค่าเริ่มต้น “ความทรงจำดีดี” ตัวอย่าง “วันดีดี”/“ไปเที่ยว”; ดีไซน์แต่ละแบบคุยตอนพัฒนา ดู [boards/checklist](boards.md). รอบนี้แก้เอกสารเท่านั้น ไม่เพิ่ม UI ประเภทใน prototype.
-- Active/ถัดไป: ticket 13 ยัง claimed. ยืนยันคลังอ่านอย่างเดียว/เปิดกลับและ Super Admin มอบผู้ดูแลแทนแล้ว ดู [boards](boards.md). รอ Q1 สิทธิ์เมื่อผู้สร้างกลับมา active และ Q2 ขอบเขตทำสำเนาทั้งบอร์ด ตาม Progress ของ ticket; จากนั้น fields/layers/reference/เสียง/วิดีโอ/Story. รอบนี้แก้และตรวจเฉพาะเอกสาร ไม่มี application tests ใหม่.
+- Active/ถัดไป: ticket 13 ยัง claimed. ผู้ใช้ยืนยัน Family Owner จัดการทุกบอร์ด/ทุกวัตถุใน Family ได้ คงเครดิตเดิม ตาม [ADR-0018](adr/0018-family-owner-manages-all-boards.md)/[boards](boards.md). ไม่ต้องมอบผู้ดูแลแทนเป็นขั้นตอนปกติ ไม่ถามคืนสิทธิ์ผู้สร้างซ้ำ. รอ Q1 ทำสำเนาทั้งบอร์ด และ Q2 เสียง/วิดีโอ/การ์ด Story ในรุ่นแรก ตาม Progress ของ ticket; จากนั้น fields/layers/reference. รอบนี้ตรวจเอกสารเท่านั้น Prototype/tests ยังเป็นกฎ Owner รุ่นก่อน.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 
