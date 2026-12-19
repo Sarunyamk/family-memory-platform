@@ -20,3 +20,7 @@ Created: 2026-12-17
 ## Answer
 
 <!-- เติมเมื่อ resolved -->
+
+## Comments
+
+- 2026-12-19 — รับ input จาก ticket 12: [tree-layout](../../../docs/tree-layout.md) / ADR-0014/0016 กำหนด UX ของโปรไฟล์และความสัมพันธ์แก้ซ้อนให้แจ้งข้อมูลล่าสุด/คงฟอร์ม ไม่ทับเงียบ; root/layout เป็นกราฟร่วมและ view state ส่วนตัว. รับช่วงการสะท้อน graph/สิทธิ์/revoke/reconnect ที่เกี่ยวข้อง ไม่ใช้ UX นี้เปลี่ยน automatic board-object merge/per-user undo และยังไม่เลือก provider/protocol.

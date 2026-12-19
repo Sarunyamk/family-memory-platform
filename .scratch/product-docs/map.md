@@ -67,6 +67,7 @@ Tracker: local markdown (`.scratch/product-docs/`)
 - [บทบาท การมองเห็น และการเข้าถึงข้อมูลอ่อนไหว](issues/09-roles-visibility.md): Permission Matrix ระดับ Family/Group + capability override; Super Admin เท่านั้นสร้าง/เชิญ User; private allowlist เฉพาะ Member ที่มี User; Member Profile เห็นทุกคนใน Family (อีเมลเฉพาะเจ้าของ+Super Admin); 401/403/404 + signed URL ≤5 นาที; realtime ตรวจสิทธิ์ทุกครั้ง; audit log เฉพาะเหตุการณ์สำคัญ; export/delete/ownership มีกฎ last-owner
 - [ความยินยอม ความเป็นส่วนตัว การเก็บรักษา export และการลบ](issues/10-privacy-retention-export.md): consent attestation + ป้าย AI + ลบ GPS จาก preview; soft delete 30 วัน → purge; sealed Capsule ไม่ถูก purge ก่อนวันเปิด; retention ตามประเภทข้อมูล; export ZIP signed link 7 วันกรองตาม visibility; incident แจ้งภายใน 72 ชม.
 - [ชีวิตบัญชี การเชิญ และหลายครอบครัวต่อผู้ใช้](issues/11-auth-invite-multifamily.md): local invite/passphrase/session, Viewer self-profile, Inactive คงข้อมูล, single-use creation grant ไม่หมดอายุเอง, ป้องกันผู้ดูแลคนสุดท้าย และ no self-leave Family/optional groups; รายละเอียด [account lifecycle](../../docs/account-lifecycle.md)/[authentication](../../docs/authentication.md), ADR-0008–0013
+- [ผังต้นไม้ ขนาดใหญ่ และการนำทาง](issues/12-tree-layout-scale.md): root ตามบริบท/ผังร่วม auto-only/การพับกราฟหลายสาย/search/list/fallback/PDF พร้อมสิทธิ์โปรไฟล์ owner/custodian/helper และ conflict UX ยืนยันแล้ว; [สรุปและแผนตรวจรับ](../../docs/tree-layout.md), ADR-0014–0016; ส่งต่อ API/realtime/QA/media โดย runtime/benchmark/library ยังไม่ผ่านหรือเลือกจากการปิดเอกสาร
 
 ## Not yet specified
 
@@ -74,7 +75,7 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 - การแตกเอกสาร final รายหัวข้อและตาราง traceability (FR/AC → เอกสาร → test → milestone) — รอให้ข้อตัดสินใจหลักปิดก่อนจึงกำหนด granularity ที่เหมาะสมได้
 - รายละเอียด UX และ acceptance ของ Should-have ทั้งสามโมดูล — จะชัดขึ้นเมื่อ ticket 16–18 resolved; อาจ graduate เป็น ticket เจาะจงถ้ายังมีคำถามเปิด
-- แผนรองรับกรณีผังขนาด 1,000 คน 10 รุ่นบนมือถือรุ่นล่าง — ขึ้นกับผล ticket 12 และ 21
+- การพิสูจน์ผัง 1,000 คน 10 รุ่นบนมือถือรุ่นล่าง — พฤติกรรม/fallback และแผนตรวจรับปิดใน ticket 12 แล้ว ดู [tree-layout](../../docs/tree-layout.md); methodology/device/runtime evidence อยู่ ticket 21 ยังไม่ทดสอบจริง
 
 ## Documentation reconciliation
 

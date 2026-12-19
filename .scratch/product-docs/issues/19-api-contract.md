@@ -21,3 +21,7 @@ Created: 2026-12-17
 ## Answer
 
 <!-- เติมเมื่อ resolved -->
+
+## Comments
+
+- 2026-12-19 — รับ input จาก ticket 12: [tree-layout](../../../docs/tree-layout.md) และ ADR-0014–0016 กำหนด root scope/lifecycle, profile ownership/custodian/helper/reapproval, conflict UX และปีเกิดบังคับหรือ explicit unknown. ต้องกำหนด atomic version/transaction/idempotency, root replacement/deletion races, sibling order persistence, User binding+helper suspension และ recheck permissions/graph invariants; ยังไม่ freeze schema/ETag/validation library จากเอกสารนี้.

@@ -1,7 +1,7 @@
 # 12 — การจัดผังต้นไม้ ขนาดใหญ่ และการนำทาง
 
 Type: grilling
-Status: claimed
+Status: resolved
 Blocked by: 01, 07, 08
 Created: 2026-12-17
 
@@ -19,9 +19,16 @@ Created: 2026-12-17
 
 ## Answer
 
-<!-- เติมเมื่อ resolved -->
+Resolved 2026-12-19 — ผู้ใช้ยืนยันพฤติกรรมครบตามขอบเขตเอกสาร รวมคำตอบสุดท้าย UX ความสัมพันธ์แก้ซ้อน; ตรวจสรุปและส่งต่อเจ้าของงานแล้ว.
+
+- [สเปกผัง/แผน TR-01–18](../../../docs/tree-layout.md) รวม root/Branch View/auto-only/fold/search/list/fallback/PDF และ navigation/a11y review; หลักฐาน decisions ใน ADR-0014–0016 กับ Comments ด้านล่าง.
+- [requirements](../../../docs/requirements.md) และ [permissions](../../../docs/permissions.md) อัปเดต supersession ของ manual drag/ปีเกิด optional/สิทธิ์โปรไฟล์แบบเดิมแล้ว.
+- Handoff input บันทึกใน Comments ของ tickets 14/19/21/23 สำหรับ realtime/API/QA/media โดยไม่ claim หรือ resolve tickets เหล่านั้น.
+- ปิดเฉพาะพฤติกรรมและเอกสารส่งต่อ; version/transaction/วิธีคำนวณ server-client/library/API/เกณฑ์ QA ยังต้องตรวจรับในงานปลายทาง. ไม่รัน implementation/build/benchmark และไม่รับรอง free-tier feasibility หรือ Phase 0 exit.
 
 ## Progress
+
+สถานะล่าสุด: resolved; ข้อความรอบก่อนที่ระบุรอคำตอบ/ยังไม่ resolve ด้านล่างเป็นประวัติระหว่างทำงาน ให้ใช้ Answer และ metadata เป็นหลัก.
 
 - 2026-12-19 — Codex รับช่วงคุย ticket 12 หลังผู้ใช้เลิกใช้ OpenCode; owner: Codex, Phase 0.2. OpenCode session ถูก interrupt สำเร็จ ไม่ใช้ draft ที่ยังตรวจไม่ผ่านเป็นข้อกำหนด.
 - รอบแรกได้รับคำตอบแล้ว: ตำแหน่งการ์ดใช้ร่วมทั้ง Family; zoom/pan/การพับกิ่งเป็นมุมมองส่วนตัว ตาม ADR-0014. จุดเริ่มต้นเมื่อเปิดผังคือ root ของ Family นั้น ตามคำแก้ไขล่าสุดของผู้ใช้ ไม่ hardcode ตายายหรือ 8 สาขา.
@@ -45,7 +52,7 @@ Created: 2026-12-17
 - ผู้ใช้ยืนยัน Q1/Q2 ล่าสุดแล้ว: โปรไฟล์ที่เจ้าของ/ผู้ช่วยแก้ข้อมูลเดียวกันซ้อนกัน ให้ผู้บันทึกทีหลังเห็นข้อมูลล่าสุดและคงสิ่งที่กรอกไว้ทบทวนก่อนบันทึกใหม่ ไม่ทับเงียบ; Branch View ไม่ไล่ต่อถึงพ่อแม่/พี่น้องของคู่โดยอัตโนมัติ แต่เปิดบุคคลเหล่านั้นแยกได้. API version/transaction/การแก้ความสัมพันธ์พร้อมกันส่งต่อ contract แยก ไม่ขยายคำตอบเป็น board merge/undo หรือ cross-Family graph.
 - ผู้ใช้ยืนยัน Q1/Q2 แล้ว: fallback เมื่อเครื่องแสดงผังไม่ลื่นให้แจ้ง/แนะนำสาขาหรือรายชื่อค้นหาและไม่ตัดข้อมูลเงียบ; รายชื่อค้นชื่อเล่น/ฉายา กรองรุ่น/สถานะชีวิต เปิด Life Book/ผังของบุคคลได้. ไม่รับรอง unlimited/free-tier capacity.
 - จัดทำ [สรุปสเปกและแผนตรวจรับผัง](../../../docs/tree-layout.md): กฎ/flows ที่ยืนยัน, review navigation/a11y และ TR-01–18 พร้อม performance methodology draft/งานส่งต่อ API/realtime/QA/media. ตรวจ UX ด้วย skill เฉพาะเรื่องและ W3C sources; ไม่รัน build/benchmark/application tests หรือแก้ prototype code.
-- ยังรอคำตอบผลิตภัณฑ์หนึ่งจุดสำหรับ UX conflict ของความสัมพันธ์: หาก Family Editors แก้ความสัมพันธ์เดียวกันพร้อมกัน ให้ใช้การแจ้งข้อมูลล่าสุด/คงฟอร์มให้ทบทวนก่อนบันทึกใหม่เช่นเดียวกับโปรไฟล์หรือไม่? เสนอใช่; ไม่เปลี่ยน graph validation, transaction หรือ board merge/undo แทน. version/transaction/root-delete race และผล benchmark เป็นงาน contract/QA หลัง gate ไม่ถาม library/coding conventions ใน Phase 0.
+- ผู้ใช้ยืนยัน UX conflict ของความสัมพันธ์ด้วย “yes” แล้ว: ใช้การแจ้งข้อมูลล่าสุด/คงฟอร์มให้ทบทวนก่อนบันทึกใหม่เช่นเดียวกับโปรไฟล์ ไม่ทับเงียบ. สิทธิ์ graph/invariants เดิมยังต้องตรวจ และไม่เปลี่ยน board merge/undo. version/transaction/root-delete races และผล benchmark ส่งต่อ API/realtime/QA ตามขอบเขต.
 - ผู้ใช้ขอสรุป roles/feature/action ที่เกี่ยวกับสิทธิ์ จึงจัดทำ [ภาพรวมสิทธิ์](../../../docs/permissions.md) ก่อนถามรอบถัดไป. เชื่อม OQ-02/ticket 19 ไม่เปิดอีก non-research ticket พร้อมกัน.
 
 ### Checklist ตรวจความครบก่อน resolve
@@ -55,13 +62,15 @@ Created: 2026-12-17
 - [x] ยืนยัน PDF Should/ขอบเขต/preview/สิทธิ์/หลายหน้าและ lifecycle root
 - [x] ยืนยันโปรไฟล์/ปีเกิด/เจ้าของ/ผู้ช่วย/lifecycle และ conflict UX ของโปรไฟล์
 - [x] มีร่าง review navigation/a11y และแผนตรวจรับพร้อม sources/ข้อจำกัดจริง
-- [ ] ผู้ใช้ยืนยัน UX เมื่อแก้ความสัมพันธ์พร้อมกัน
-- [ ] Review สรุปครบและส่งต่อเจ้าของ contract/QA/media ตามขอบเขต ก่อน resolve; ไม่มี runtime evidence ใน Phase 0 นี้
+- [x] ผู้ใช้ยืนยัน UX เมื่อแก้ความสัมพันธ์พร้อมกัน
+- [x] Review สรุปครบและส่งต่อ input ไป Comments ของ tickets 14/19/21/23 แล้ว; ไม่มี runtime evidence ใน Phase 0 นี้
 - สิทธิ์เพิ่ม/แก้ Relationship เดิมจาก ticket 09: Family Owner, Family Editor และ Super Admin เมื่อเป็นสมาชิก Family; Viewer ไม่ได้, Group Owner/Editor ไม่ได้สิทธิ์ระดับ Family จาก role กลุ่มเพียงอย่างเดียว; capability overrides ยังยึดข้อกำหนดเดิม. รุ่นแรกไม่มี manual layout จึงไม่เพิ่มสิทธิ์ลากตำแหน่งแยก.
 - หลัง root ชัดเจนจึงคุยขอบเขตที่แสดงรอบ root, พับ/ขยายกิ่ง, กลับมามุมมองเดิม, จัดวางใหม่และแก้ตำแหน่งชนกัน. สิทธิ์เดิมยึด requirements/permission matrix; server/client layout เป็นงาน feasibility ภายหลัง ไม่ขอ library/coding conventions ตอนนี้.
 - ยังไม่ resolve; ไม่รัน implementation/build/benchmark. ขอบเขต export FT-08 เป็น Should ในแผนเอกสารอยู่แล้ว ไม่ถาม inclusion ซ้ำจากข้อความ Question เดิม.
 
 ## Comments
+
+- 2026-12-19 — ผู้ใช้ตอบ “yes” ยืนยันประเด็นสุดท้าย: Family Editors แก้ความสัมพันธ์เดียวกันพร้อมกันให้แจ้งข้อมูลล่าสุด คงสิ่งที่กรอกไว้ทบทวนก่อนบันทึกใหม่ และไม่ทับเงียบ. Agent ตรวจสรุป/แผนและส่งต่อ contracts/QA ก่อนปิดขอบเขตเอกสาร ไม่อ้างว่าระบบจริงผ่านการทดสอบ.
 
 - 2026-12-19 — ผู้ใช้ตอบ “Q1 yes ,Q2 yes” ยืนยัน fallback ผังใหญ่และรายละเอียดรายชื่อ/filters/navigation. Agent รวม tree-layout เพื่อทบทวน โดยทดสอบจริงยังไม่รัน; ไม่เปลี่ยน scope/phase หรืออนุมัติ library/setup จากคำตอบนี้.
 

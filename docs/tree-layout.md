@@ -1,6 +1,6 @@
 # ผังต้นไม้ — สรุปพฤติกรรมและแผนตรวจรับ
 
-อัปเดต 2026-12-19. สถานะ: **เอกสารเพื่อทบทวน ticket 12 ยังไม่ใช่ผลทดสอบ implementation และยังไม่ freeze API/library**. กฎผลิตภัณฑ์ที่ผู้ใช้ยืนยันอยู่ใน [requirements](requirements.md), [ADR-0014](adr/0014-shared-tree-layout-and-personal-view.md), [ปีเกิด ADR-0015](adr/0015-required-member-birth-year.md) และ [โปรไฟล์ ADR-0016](adr/0016-profile-ownership-and-delegated-editing.md). ตารางแผนตรวจรับด้านล่างเป็นงานที่จะรันภายหลัง ไม่ใช่รายการที่ผ่านแล้ว.
+อัปเดต 2026-12-19. สถานะ: **สรุปพฤติกรรมที่ผู้ใช้ยืนยันและแผนส่งต่อจาก ticket 12 ไม่ใช่ผลทดสอบ implementation และยังไม่ freeze API/library**. กฎผลิตภัณฑ์อยู่ใน [requirements](requirements.md), [ADR-0014](adr/0014-shared-tree-layout-and-personal-view.md), [ปีเกิด ADR-0015](adr/0015-required-member-birth-year.md) และ [โปรไฟล์ ADR-0016](adr/0016-profile-ownership-and-delegated-editing.md). ตารางตรวจรับเป็นงานที่จะรันภายหลัง ไม่ใช่รายการที่ผ่านแล้ว.
 
 ## 1. โมเดลและขอบเขตที่ตกลงแล้ว
 
@@ -37,7 +37,7 @@
 
 ข้อมูลพื้นฐาน/รูปแก้โดยเจ้าของ ผู้ดูแลแทนก่อนผูกบัญชี หรือผู้ช่วยเฉพาะโปรไฟล์. ผูกบัญชีเจ้าของแล้วพักผู้ช่วยเดิมจนเจ้าของหรือ Super Admin ยืนยันใหม่; Super Admin ย้ายผู้ดูแลแทนก่อนมีบัญชีได้พร้อม audit. User Inactive ไม่ย้ายเจ้าของ/ลบข้อมูลเอง.
 
-โปรไฟล์แก้ข้อมูลเดียวกันซ้อนกันต้องแจ้งข้อมูลล่าสุดและคงฟอร์มให้ทบทวนก่อนบันทึกใหม่ ไม่ทับเงียบ; ก่อนบันทึกซ้ำตรวจสิทธิ์ล่าสุด. **ความสัมพันธ์แก้พร้อมกัน/การเปลี่ยน root พร้อมลบ และ protocol/version/transaction ส่งต่อ ticket 19; UX conflict ของความสัมพันธ์ยังรอยืนยันแยกจากกรณีเจ้าของ/ผู้ช่วยโปรไฟล์**. ไม่ใช้ข้อเสนอนี้เปลี่ยน merge/undo ของ Memory Board.
+โปรไฟล์หรือความสัมพันธ์เดียวกันแก้ซ้อนกันต้องแจ้งข้อมูลล่าสุดและคงฟอร์มให้ทบทวนก่อนบันทึกใหม่ ไม่ทับเงียบ; ก่อนบันทึกซ้ำตรวจสิทธิ์ล่าสุด และความสัมพันธ์ต้องผ่าน graph invariants. ผู้ใช้ยืนยัน UX ของความสัมพันธ์แล้วตาม ADR-0014; ไม่เพิ่มสิทธิ์แก้ graph ให้ผู้ช่วยโปรไฟล์. version/transaction/merge คนละฟิลด์/การเปลี่ยน root พร้อมลบ ส่งต่อ ticket 19 ตาม UX นี้ ไม่ใช้แทน automatic object merge/per-user undo ของ Memory Board.
 
 ## 4. แผน navigation/accessibility review
 
@@ -70,7 +70,7 @@
 | TR-09 | self/duplicate/cross-Family/cycle, biological >2 parents และคู่ที่เป็นญาติทางเลือด | ปฏิเสธสิ่งต้องห้าม; warning/confirm ที่อนุญาตตาม ADR ไม่เปลี่ยนเป็น hard block | FT-06, ADR-0003, SEC-01 |
 | TR-10 | Viewer, Group Owner อย่างเดียว, Family Editor, Profile Helper | คนไม่มีสิทธิ์แก้ graph ไม่บันทึกได้แม้เรียกตรง; ตั้ง root ถูก scope | FT-06, AC-FT, ADR-0006/0014/0016 |
 | TR-11 | Creator caretaker → ผูกเจ้าของ → ยืนยันผู้ช่วย; ย้าย caretaker ก่อนมีบัญชี | เจ้าของ/สิทธิ์พัก/การมอบใหม่/audit ถูกต้อง เครดิต/ข้อมูลเดิมคงอยู่ | PP-06/07, ADR-0016 |
-| TR-12 | Owner/helper แก้ฟิลด์เดียวกันสองอุปกรณ์ แล้วถูกถอนสิทธิ์ก่อน retry | แจ้งข้อมูลล่าสุด คงฟอร์ม ไม่ทับเงียบ และไม่เขียนหลังถูกถอนสิทธิ์ | PP-06/07, ADR-0016, SEC-01 |
+| TR-12 | Owner/helper แก้โปรไฟล์เดียวกัน และ Family Editors แก้ความสัมพันธ์เดียวกันสองอุปกรณ์; ถอนสิทธิ์ก่อน retry | แจ้งข้อมูลล่าสุด คงฟอร์ม ไม่ทับเงียบ ตรวจ graph invariants และไม่เขียนหลังถูกถอนสิทธิ์ | FT-06, PP-06/07, ADR-0014/0016, SEC-01 |
 | TR-13 | ปีเกิดจริง/เลือกไม่ทราบ/ไม่ตอบ/ปีเสียชีวิต nullable | ไม่ตอบไม่ผ่าน; ไม่ทราบไม่เดาปี/อายุ ไม่เพิ่มวันเดือนหรือชื่อจริง | PP-03/07, ADR-0015 |
 | TR-14 | Deep link เมื่อยังไม่ login/ต่าง Family/ไม่พบ Member | ผ่าน auth และ scope, ไม่เปิดเผย resource ข้าม Family, flow กู้คืนเข้าใจได้ | SEC-01, ADR-0006/0009 |
 | TR-15 | Keyboard/single-pointer/48px/text zoom/reduced motion/screen reader | ทำงานหลักผ่าน list/control ได้; อ่าน/โฟกัสถูกต้อง ไม่มี app UI บัง focus จนหมด | UX-01–06, FT-02/05/08 |
@@ -86,14 +86,14 @@
 - ตรวจบน viewport 360px และชุดอุปกรณ์ Android/iOS/desktop ที่ QA ยืนยัน; ระบุข้อมูล/commit/เครื่อง/การตั้งค่าและผลดิบทุกครั้ง. ห้ามใช้ผล prototype หรือแค่ FPS desktop แทนมือถือจริง.
 - เลข node ที่ render/load, culling/virtualization, ที่คำนวณ layout server/client และ cache เป็นการตัดสินใจทางเทคนิคที่ต้องพิสูจน์ภายหลังการคุย library/coding conventions ตาม pre-implementation gate; ไม่เลือก library จาก skill หรือ research แทนผู้ใช้.
 
-## 6. จุดส่งต่อก่อนปิด ticket 12
+## 6. งานส่งต่อจาก ticket 12
 
 | เจ้าของงานต่อ | สิ่งที่ต้องรับช่วง | สถานะ |
 | --- | --- | --- |
-| Ticket 12 / ผู้ใช้ | ยืนยัน UX ของการแก้ความสัมพันธ์พร้อมกันว่าจะใช้การเตือน/คงฟอร์มให้ทบทวนแบบโปรไฟล์หรือไม่ | ยังรอคำตอบ |
+| Ticket 12 / ผู้ใช้ | UX ความสัมพันธ์แก้ซ้อนใช้แจ้งข้อมูลล่าสุด/คงฟอร์มเช่นเดียวกับโปรไฟล์ | ผู้ใช้ยืนยัน yes แล้ว ดู Comments ของ ticket 12 |
 | Ticket 19 / API | บังคับ ownership/helpers/root scope, version/transaction/idempotency; root replacement/deletion races, sibling order persistence และ binding User transitions | มี behavioral inputs; contract ยังไม่ freeze |
 | Ticket 14 / realtime | ความเปลี่ยนแปลง graph/permission ที่ต้องสะท้อนถึงคนดู, revoke/reconnect; แยกจาก board-object merge/undo | ยังเปิดตาม dependencies |
 | Ticket 21 / QA | รับแผน TR-01–18, device matrix/methodology/evidence และ thresholds ที่ไม่ถูกวัดใน Phase 0 | ยังไม่รันทดสอบ |
 | Ticket 23 / media | Portrait/card source references, consent/reuse และ visibility ของรูปที่ใช้ใน PDF | รับกฎสิทธิ์ผัง ไม่ freeze media lifecycle แทน |
 
-ไม่มีคำตอบ server/client layout, schema/ETag หรือ library ที่ตัดสินใจแฝงในแผนนี้. ตรวจความครบถ้วนกับ [ticket 12](../.scratch/product-docs/issues/12-tree-layout-scale.md) แล้วบันทึกการยืนยันและ handoff ก่อน resolve; ไม่เปลี่ยน Phase 0 gate หรืออ้างว่าผ่านการทดสอบจากการมีเอกสาร.
+ไม่มีคำตอบ server/client layout, schema/ETag หรือ library ที่ตัดสินใจแฝงในแผนนี้. การปิด [ticket 12](../.scratch/product-docs/issues/12-tree-layout-scale.md) เป็นการปิดขอบเขตพฤติกรรม/เอกสารพร้อมส่งต่อเท่านั้น ไม่ใช่การผ่าน QA/benchmark/Phase 0 gate; contracts, feasibility และหลักฐาน runtime ยังต้องทำตาม tickets ปลายทางและ pre-implementation discussion.

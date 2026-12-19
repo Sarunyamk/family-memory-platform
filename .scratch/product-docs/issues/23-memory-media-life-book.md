@@ -25,6 +25,8 @@ Created: 2026-12-18
 
 ## Comments
 
+- 2026-12-19 — รับ input จาก ticket 12: [tree-layout](../../../docs/tree-layout.md) / ADR-0014–0016 ยืนยันสิทธิ์โปรไฟล์กับ portrait/card references และ PDF ผังสำหรับสมาชิก Family รวม Viewer. รับช่วง consent/reuse/visibility/reference lifecycle ของรูปที่ใช้ ไม่ขยายสิทธิ์ PDF เป็น ZIP/สื่อต้นฉบับหรือ private ของโมดูลอื่น และไม่เปลี่ยนสิทธิ์บท Life Book จากการเป็นผู้ช่วยโปรไฟล์.
+
 ### 2026-12-18 — ที่มา
 
 แตกจากช่องว่างที่ระบุใน [แผนก่อน coding](../pre-code-plan.md) และ [open questions](../../../docs/open-questions.md) เพื่อไม่ให้ API/schema handoff ผ่านโดย Memory/Media/Life Book ยังไม่มีกฎครบ; ยังไม่ได้ claim หรือคุยตัดสินใจแทนผู้ใช้

@@ -21,3 +21,7 @@ Created: 2026-12-17
 ## Answer
 
 <!-- เติมเมื่อ resolved -->
+
+## Comments
+
+- 2026-12-19 — รับ [tree-layout แผน TR-01–18](../../../docs/tree-layout.md) จาก ticket 12 พร้อมเป้า 100/300/1,000 คน/10 รุ่น, multi-path/fallback/list/PDF/permission/conflict และ a11y. ทุกแถวยังไม่รัน; รับช่วง device/network/sample methodology, FR/AC mapping และหลักฐานก่อน release ไม่ใช้ prototype test report หรือการปิด ticket เอกสารเป็นผล benchmark ผ่าน.

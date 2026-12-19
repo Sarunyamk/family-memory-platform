@@ -5,7 +5,7 @@
 
 ภาพรวมทั้งโครงการและ phase ปัจจุบันอยู่ใน [Phases / Roadmap](../../docs/roadmap.md); รอบการคุยทั้งหมดในแผนนี้อยู่ภายใน Phase 0
 
-อัปเดตปัจจุบัน 2026-12-18: มี [requirements ปัจจุบัน](../../docs/requirements.md), [คำถามที่ยังเปิด](../../docs/open-questions.md) และ [ดัชนีเอกสาร](../../docs/README.md) แล้ว; SRS baseline คงเดิม การจัดเอกสาร/research สื่อ/LINE/ops และรอบบัญชี/คำเชิญเสร็จแล้ว ส่วนรอบโมดูลที่เหลือยังไม่ปิด ดูสถานะล่าสุดจาก STATUS/tickets
+อัปเดตปัจจุบัน 2026-12-19: มี [requirements](../../docs/requirements.md)/[open questions](../../docs/open-questions.md)/[ดัชนี](../../docs/README.md) และ [สเปกผัง/แผนตรวจรับ](../../docs/tree-layout.md) แล้ว. บัญชี ticket 11 และผัง ticket 12 resolved ในขอบเขตเอกสาร; frontier ถัดไปตามเลขคือ ticket 13 บอร์ด. ตรวจ metadata สดจาก tracker และ STATUS เสมอ; ยังอยู่ Phase 0.2 ไม่อนุมัติ implementation/library หรือถือว่าระบบผ่าน QA.
 
 ## ฐานที่ใช้
 
