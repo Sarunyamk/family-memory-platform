@@ -21,6 +21,8 @@
 
 ### ประเด็นที่ยืนยันแล้ว
 
+ความคืบหน้า ticket 13: [boards](boards.md) รวมเครื่องมือห้าชนิด/ธีม/mobile/สีและฟอนต์/ล็อก/crop/reaction/คลัง/ลบกู้; Family Owner จัดการทุกบอร์ด/ทุกวัตถุตาม ADR-0018 โดยเครดิตคงเดิม. มีแผน [MBT-01–29](board-acceptance.md) แต่ยังไม่รันระบบจริง. สิทธิ์ต้นทาง Media/consent และ fallback ยังเป็น OQ-04/ticket 23/19; ไม่ใช้กฎ Family-wide Board ขยายสิทธิ์ไฟล์เอง. คำถามปัจจุบันและ next action อยู่ Progress ของ ticket ไม่ใช้รายการเก่าถามซ้ำ.
+
 บอร์ด: [ADR-0017](adr/0017-family-board-space-and-object-ownership.md) ยืนยันพื้นที่รวมของ Family ไม่มีบอร์ด private/group; ทุกสมาชิกรวม Viewer สร้างบอร์ด/เพิ่มและแก้วัตถุตนได้ ผู้สร้างบอร์ดแก้ทุกชิ้น; ผู้สร้างและ Family Owner จัดตำแหน่ง/ขนาดแผ่นได้. ไม่ถามสิทธิ์เหล่านี้ซ้ำ. OQ-02/03 ส่วน private/group-default จึงไม่ใช้กับ Board; โมดูลอื่นและ contract ยังต้องปิด. ผู้ใช้ยืนยันหลัก explicit deny เหนือ grant แต่ scope/representation ส่งต่อ API ไม่ถือว่าทำเสร็จใน mock.
 
 OQ-10 ปิดพฤติกรรมผังแล้วใน [ticket 12](../.scratch/product-docs/issues/12-tree-layout-scale.md): [สเปก/แผนตรวจรับ](tree-layout.md) และ ADR-0014–0016 รวม UX conflict ของความสัมพันธ์ที่ผู้ใช้ยืนยันล่าสุด. version/transaction/media references และหลักฐาน benchmark ส่งต่อ tickets 14/19/21/23 ไม่ใช่คำถามผังที่ต้องถามซ้ำหรือผลทดสอบผ่าน.

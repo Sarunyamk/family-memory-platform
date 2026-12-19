@@ -25,6 +25,8 @@ Created: 2026-12-18
 
 ## Comments
 
+- 2026-12-19 — รับ input ความคืบหน้า ticket 13: [boards](../../../docs/boards.md)/[MBT-14/23/28](../../../docs/board-acceptance.md) ยืนยัน crop เฉพาะการวาง เก็บ original และไม่กระทบ reuse ที่อื่น; Board เห็นทั้ง Family. ต้องปิดต้นทาง Media ที่ private/groups เทียบ Board, consent/references/restore/tag fallback และ upload/gallery/camera/quotas โดยไม่ขยายสิทธิ์เอง. แท็กเปิด Life Book ตามสิทธิ์ PP-01; ค่าแสดงปัจจุบัน/เมื่อถูกลบเป็นคำถามท้าย ticket 13 ยังไม่ใช่คำตอบแทนโมดูลนี้. ไม่ claim/resolve หรือเลือกบริการจากงานส่งต่อนี้.
+
 - 2026-12-19 — รับ input จาก ticket 12: [tree-layout](../../../docs/tree-layout.md) / ADR-0014–0016 ยืนยันสิทธิ์โปรไฟล์กับ portrait/card references และ PDF ผังสำหรับสมาชิก Family รวม Viewer. รับช่วง consent/reuse/visibility/reference lifecycle ของรูปที่ใช้ ไม่ขยายสิทธิ์ PDF เป็น ZIP/สื่อต้นฉบับหรือ private ของโมดูลอื่น และไม่เปลี่ยนสิทธิ์บท Life Book จากการเป็นผู้ช่วยโปรไฟล์.
 
 ### 2026-12-18 — ที่มา
