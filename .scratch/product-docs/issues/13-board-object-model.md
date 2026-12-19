@@ -1,7 +1,7 @@
 # 13 — โมเดลวัตถุบอร์ดและการแก้ไขบอร์ด
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 07, 09
 Created: 2026-12-17
 
@@ -21,7 +21,17 @@ Created: 2026-12-17
 
 <!-- เติมเมื่อ resolved -->
 
+## Progress
+
+- 2026-12-19 — Owner: Codex. ผู้ใช้สั่ง “ok continue” หลังปิด ticket 12; dependencies 07/09 resolved และ Git main สะอาดที่ 81eb2ef ก่อนเริ่ม. เริ่มเฉพาะ ticket 13 ไม่ claim realtime/API หรือเริ่ม implementation.
+- รอบแรกปิดพื้นฐานสิทธิ์ก่อนชนิดวัตถุ: OQ-02 private allowlist ให้ดูเทียบสิทธิ์แก้ และ explicit deny เทียบ role grants; OQ-03 ค่าเริ่มต้นผู้ชมเมื่อ Group Editor สร้างบอร์ดจากกลุ่ม. ทุกข้อยังเป็นข้อเสนอ ไม่มีคำตอบแทนผู้ใช้.
+- คำถามรอคำตอบ: (1) private allowlist ให้ดูอย่างเดียว แม้เป็น Editor ต้องมีสิทธิ์แก้ตาม scope และเจ้าของบอร์ดอนุญาตแก้เพิ่ม (เสนอใช่; Viewer ไม่ได้สิทธิ์แก้บอร์ดจาก allowlist); (2) explicit deny action ใน scope ที่ตรงกับบอร์ดชนะ grant จาก role อื่น เช่น ห้าม A แก้ในกลุ่ม X แม้มี Family Editor, ไม่ถือว่าการเป็น Group Viewer คือ deny และไม่ถอนสิทธิ์ดูจากการห้ามแก้ (เสนอใช่); (3) Group Editor สร้างจากกลุ่มให้ default ผู้ชมเป็นกลุ่มนั้น ตัวเลือกทั้ง Family ใช้ได้เฉพาะผู้มีสิทธิ์สร้างเนื้อหาระดับ Family, ไม่ขยายสิทธิ์จากการเปลี่ยนผู้ชม (เสนอใช่).
+- ต่อจากคำตอบจึง sync authorization/visibility decisions แล้วไล่ชนิด object/transform/layers/reference/lifecycle และ UX. 10 simultaneous editors/งบศูนย์/online multiplayer และกฎโปรไฟล์ ADR-0016 เป็นข้อกำหนดที่ยืนยันแล้ว ไม่ถามซ้ำหรือเอากฎ profile-conflict ไปแทน board merge/undo.
+- ไม่เลือก library/provider, ไม่ใช้ OpenCode draft เป็นข้อกำหนด และไม่รัน build/benchmark/application tests ในงานเตรียมคำถามนี้.
+
 ## Comments
+
+บันทึกด้านล่างเป็นประวัติก่อน claim; สถานะปัจจุบันยึด metadata/Progress ด้านบน.
 
 ### 2026-12-18 — ข้อมูลผู้ใช้ก่อนเริ่มคุยรายละเอียด
 

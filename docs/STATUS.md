@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- เสร็จล่าสุด: [ticket 12 ผังต้นไม้](../.scratch/product-docs/issues/12-tree-layout-scale.md) resolved หลังยืนยัน UX ความสัมพันธ์แก้ซ้อนและ review/handoff [สเปก/แผนตรวจรับ](tree-layout.md); ไม่มี active/claimed ticket ตอนนี้ รวม 23 tickets: resolved 13, open 10
+- เสร็จล่าสุด: [ticket 12 ผังต้นไม้](../.scratch/product-docs/issues/12-tree-layout-scale.md) resolved พร้อม [สเปก/แผนตรวจรับ](tree-layout.md); active: [ticket 13 วัตถุบอร์ด](../.scratch/product-docs/issues/13-board-object-model.md), owner Codex. รวม 23 tickets: resolved 13, claimed 1, open 9
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -32,7 +32,7 @@
 2. คำตอบ pilot/งบที่ได้รับบันทึกใน `## Comments` ของ [map](../.scratch/product-docs/map.md) แล้ว ส่วนที่ยังไม่ตอบคงไว้ด้านล่าง ไม่ถามซ้ำว่าต้องเผื่อ 10 editors/งบเท่าไร
 3. งานบัญชีปิดแล้ว อ่าน [account lifecycle](account-lifecycle.md)/[authentication](authentication.md) แทนเปิดถามซ้ำ: no self-leave Family, optional groups, Inactive คงข้อมูล, grant ครั้งเดียวไม่หมดอายุเอง และป้องกันผู้ดูแลคนสุดท้าย
 4. Research R2/media, LINE/cron และ ops resolved แล้ว อ่านรายงานที่ map อ้างก่อนใช้ข้อเท็จจริง ไม่ทำวิจัยซ้ำโดยไม่มีเหตุใหม่; หากเริ่ม ticket อื่นให้ตรวจ frontier สดและหลีกเลี่ยงการเปิด non-research decision หลายเรื่องพร้อมกัน
-5. [Ticket 12 ผังต้นไม้](../.scratch/product-docs/issues/12-tree-layout-scale.md) resolved แล้วพร้อม [สรุป/แผน TR-01–18](tree-layout.md) และ handoff input ใน tickets 14/19/21/23. เมื่อเริ่มรอบถัดไปตามลำดับให้ claim [ticket 13 วัตถุบอร์ด](../.scratch/product-docs/issues/13-board-object-model.md); ถ้าผู้ใช้เลือก Memory/Media/Life Book ให้ตรวจ ticket 23 แทน. ยังไม่มี active ticket ไม่เริ่มหลาย non-research tickets พร้อมกันหรือย้ายไป code
+5. Codex claim [ticket 13 วัตถุบอร์ด](../.scratch/product-docs/issues/13-board-object-model.md) แล้วตามคำสั่งผู้ใช้ให้ทำต่อ: รอรอบแรกเรื่อง private view/edit, explicit deny และ Group Editor default visibility (OQ-02/03) ตาม Progress ของ ticket. หลังตอบจึงไล่ชนิด object/UX/lifecycle ไม่เริ่มหลาย non-research tickets พร้อมกันหรือย้ายไป code
 
 ได้รับคำตอบครบ: ไม่เปิด self-leave Family ใหญ่แต่ผู้ดูแลถอดสิทธิ์ได้โดยข้อมูลคงอยู่; ออกกลุ่มย่อยไม่กระทบตระกูลใหญ่; grant รอใช้จนถูกถอน; ป้องกัน Active Super Admin คนสุดท้าย ดู account-lifecycle/ADR-0012/0013 ไม่ถามคำตอบเหล่านี้ซ้ำ
 
@@ -72,11 +72,11 @@
 
 ## บันทึกส่งต่อรอบล่าสุด
 
-- ทำแล้วรอบนี้: ยืนยัน UX ความสัมพันธ์แก้ซ้อน, review สรุปผัง/แผนตรวจรับ, บันทึก input ใน tickets 14/19/21/23 และ resolve ticket 12; sync map/requirements/open questions/roadmap โดย Phase 0.2 ยังดำเนินต่อ
+- ทำแล้วรอบนี้: ตรวจ frontier/dependencies/Git และ claim ticket 13 พร้อมร่างคำถามสิทธิ์รอบแรกตาม OQ-02/03; ยังไม่มีคำตอบใหม่หรือเปลี่ยนกฎผลิตภัณฑ์
 - หลักฐาน: [requirements](requirements.md), [open questions](open-questions.md), [roadmap](roadmap.md), [workflow](agents/workflow.md) และ resolved tickets ที่ map อ้างไว้
-- ขั้นถัดไป: ticket 13 โมเดลวัตถุบอร์ดตาม frontier; OQ-02 เรื่อง deny/private-edit ยังต้องคุยก่อนกำหนดสิทธิ์บอร์ด. Runtime/benchmark/API/media ยังมีเจ้าของงานต่อและไม่ถือว่าผ่านจากเอกสาร; ไม่ signup/setup/เลือก library/เขียน feature ก่อน pre-implementation discussion
+- รอคำตอบ: ticket 13 รอบแรก private allowlist ดู/แก้, explicit deny และค่าเริ่มต้นผู้ชมของ Group Editor. Runtime/benchmark/API/media ยังมีเจ้าของงานต่อ; ไม่ signup/setup/เลือก library/เขียน feature ก่อน pre-implementation discussion
 - ประเด็นใหม่จาก research: R2 ไม่มี hard bill cap ที่ยืนยันได้; LINE ฟรีอาจไม่พอส่งทุกวัน; Neon Free restore ไม่แทน backup 30 วัน; weekly×4 ต้อง clarify กับ 30 วัน — ดู open questions
-- การตรวจรอบนี้: diff ผ่าน; 14 เอกสาร/227 local links จริง (ไม่นับตัวอย่างใน comment) ไม่พบลิงก์หาย; dependencies และ 13 resolved pointers ตรง tracker; baseline 58 FR/7 AC ยังอยู่, TR-01–18 ไม่ซ้ำ. Ticket 13 open และ dependencies พร้อม ไม่มี active ticket. ไม่ signup/setup หรือรัน application tests/build/benchmark; ปิดเอกสารไม่ใช่ผลทดสอบผ่าน
+- การตรวจรอบนี้: diff ผ่าน; 2 เอกสาร/21 local links ไม่พบลิงก์หาย; ticket 13 claimed และ dependencies 07/09 resolved. รวม resolved 13/claimed 1/open 9. ไม่ signup/setup หรือรัน application tests/build/benchmark; ผลปิด ticket 12 อยู่ commit 81eb2ef
 - Git: ก่อนสรุปสถานะ commit ให้ใช้ `git status --short` / `git log -1` จริง; ไฟล์นี้ไม่ถือเป็นหลักฐานว่า working tree สะอาดหรือ commit ล่าสุดคือค่าใด
 
 หลังทำงานแต่ละรอบ ให้อัปเดตบล็อกนี้และ checklist ที่เกี่ยวข้องตาม [ขั้นตอนส่งต่อ](agents/workflow.md) เพื่อให้ agent ถัดไปเห็นงานล่าสุดและการกระทำถัดไปที่ชัดเจน
