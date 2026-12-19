@@ -97,6 +97,10 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ## Comments
 
+### 2026-12-20 — Busy-object และ presence ยืนยันแล้ว
+
+Ticket 14 ยัง claimed: ยืนยันให้ lock/layer/delete รายชิ้นรอจนว่างแม้เป็น Owner และ presence ใช้ชื่อเล่น/รูปโปรไฟล์/บอร์ด/ชิ้น/ตำแหน่งปัจจุบัน ไม่แสดงข้อความร่างหรือเก็บ cursor history ถาวร. ดู [collaboration](../../docs/board-collaboration.md)/ADR-0019 และแผน MBT-25/26. ถัดไป undo coverage/skip/redo และ draft/pending command/expiry/contract; ไม่เลือก provider/library จากข้อยืนยันนี้.
+
 ### 2026-12-20 — Board action ระหว่างแก้และ undo lifetime
 
 Ticket 14 ยัง claimed: ยืนยัน delete/archive ระหว่างมีคนแก้ต้องเตือนและหยุดแก้/บันทึกที่ขัดสถานะ ไม่ส่งร่างกลับเอง; history Undo/Redo ของตนแยกแต่ละแผ่นในรอบหน้า Boards ไม่อยู่ข้าม refresh/ออกหน้า แต่งานบันทึกอยู่. ดู [collaboration](../../docs/board-collaboration.md)/ADR-0019. Next: ชิ้น busy กับ manual lock/layer/delete และ presence/ความเป็นส่วนตัว; ไม่กำหนด protocol/timeout จากคำตอบนี้.

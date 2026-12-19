@@ -28,10 +28,15 @@ Created: 2026-12-17
 - 2026-12-20 — ผู้ใช้ยืนยันรอบแรกแล้ว: active edit ทีละคนต่อชิ้น ไม่ยึดจากแค่แตะเลือก คนอื่นดู/react/แก้ชิ้นอื่นได้; undo ไม่ทับชิ้นที่คนอื่นแก้ต่อและแจ้งเหตุผล. ใช้ [ADR-0019](../../../docs/adr/0019-board-object-edit-reservation-and-safe-undo.md); ยังไม่เลือก protocol/timeout.
 - ยืนยันรอบสองแล้ว: save สำเร็จ/cancel ปล่อยอัตโนมัติ หลุด/ปิดแอปไม่กันค้าง; offline หยุดแก้ คงข้อความร่างชั่วคราว กลับมาโหลดล่าสุดและทบทวนก่อนส่ง. บันทึก state/ข้อยกเว้นใน collaboration/ADR-0019/MBT-27.
 - ยืนยันรอบสามแล้ว: board delete/archive ระหว่างคนแก้ต้องเตือนก่อนยืนยัน แล้วหยุดการแก้/บันทึกที่ขัดสถานะ ไม่ส่งร่างกลับอัตโนมัติ; Undo/Redo ประวัติตนแยกตามบอร์ดในรอบหน้า Boards กลับภาพรวม/สลับแผ่นยังอยู่ refresh/ออกหน้าเริ่มใหม่ งานบันทึกไม่หาย.
-- รอรอบถัดไป: Q1 manual lock/layer/delete วัตถุที่คนอื่นกำลังแก้ต้องรอว่าง แม้เป็นผู้สร้างบอร์ด/Family Owner ไม่แทรกชิ้นเดียวกัน; Q2 presence แสดงชื่อเล่น/รูปโปรไฟล์ บอร์ด/ชิ้นที่ดูหรือแก้และตำแหน่งปัจจุบัน แต่ไม่แสดงข้อความยังไม่บันทึกและไม่เก็บประวัติเคอร์เซอร์ถาวร. ทั้งสองยังเป็นข้อเสนอ; undo coverage/skip/redo, pending command/draft lifetime/revoke, presence disconnect และรายละเอียด timeout/contract ยังต้องปิดต่อ.
+- ยืนยันรอบสี่แล้ว: busy-object lock/layer/delete ต้องรอว่าง แม้เป็นผู้สร้างบอร์ด/Family Owner; presence ชื่อเล่น/รูปโปรไฟล์/บอร์ด/selection/active edit/ตำแหน่งปัจจุบัน ไม่เผยข้อความร่าง ไม่เก็บประวัติเคอร์เซอร์ถาวร. เพิ่มกรณีตรวจรับใน collaboration/MBT-25/26.
+- รอรอบถัดไป: Q1 Undo/Redo เฉพาะคำสั่งตนด้านวัตถุ (เพิ่ม/ลบ/เนื้อหา/สี/ฟอนต์/transform/crop/lock/layer) รวมจัดแผ่นตามสิทธิ์ ไม่ย้อน reaction/สร้างหรือลบทั้งบอร์ด/คลัง/metadata/ธีม; Q2 conflict undo แจ้งและข้ามรายการที่ทำไม่ได้โดยไม่ย้อนอย่างอื่นในการกดครั้งนั้น กดอีกครั้งจึงย้อนก่อนหน้าได้ และคำสั่งใหม่ในขอบเขต Undo ล้าง Redo ของแผ่นนั้น. ทั้งสองยังเป็นข้อเสนอ; draft lifetime/revoke/pending command/presence expiry/technical contract ยังต้องปิดต่อ.
 - ผลงานรอบนี้: เตรียม [collaboration decision document](../../../docs/board-collaboration.md) แยกข้อยืนยัน/ข้อเสนอ/งานที่ยังเปิด; ยังไม่ resolve, ไม่ใช้ผล tests prototype เป็นหลักฐาน realtime.
 
 ## Comments
+
+### 2026-12-20 — ยืนยัน busy-object operations และ presence
+
+ผู้ใช้ตอบ “Q1 yes,Q2 yes”: วัตถุที่คนอื่นกำลังแก้ต้องรอว่างก่อนล็อก/เปลี่ยนชั้น/ลบ แม้เป็นผู้สร้างหรือ Family Owner ไม่แทรก; presence แสดงชื่อเล่น/รูปโปรไฟล์ บอร์ด/ชิ้นที่ดูหรือแก้และตำแหน่งปัจจุบัน ไม่เผยข้อความที่ยังไม่บันทึกหรือเก็บประวัติเคอร์เซอร์ถาวร. ไม่ถือว่าปิด undo coverage/skip/redo, draft retention, pending command หรือ timeout/protocol ครบแล้ว.
 
 ### 2026-12-20 — ยืนยัน board action ระหว่างแก้และอายุ undo
 
