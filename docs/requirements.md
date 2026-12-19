@@ -51,6 +51,8 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 - Derive พ่อแม่ คู่สมรส ลูก พี่น้อง ปู่ย่าตายาย หลานจากกราฟ นับ distinct Member ทุก subtype พร้อม breakdown; ยังไม่ derive ป้ายลุง/ป้า/น้า/อา/ลูกพี่ลูกน้อง
 - ลบ Member ซ่อน edges เพื่อ restore; ลบ relationship ไม่ลบ Member หรือเนื้อหา
 
+- Tree Root ที่ตั้งไว้ไม่เปลี่ยนอัตโนมัติเมื่อเพิ่มบรรพบุรุษเหนือขึ้นไป; generation ยังคำนวณตามกราฟ. ก่อนลบ Member ที่เป็น root ให้แสดงผังทั้งหมดที่อ้างอิง และต้องเปลี่ยน root ของแต่ละผังโดยผู้มีสิทธิ์ก่อนลบ รวม root คู่และคนที่เป็น root หลายผัง ตาม [ADR-0014](adr/0014-shared-tree-layout-and-personal-view.md); ไม่เลือก root ทดแทนอัตโนมัติ ไม่เพิ่มสิทธิ์ลบ/ตั้ง root และไม่กระทบการระงับบัญชี.
+
 ## 3. Family Group, roles และผู้ชม
 
 อ้างอิง [ADR-0004](adr/0004-role-hierarchy-and-scoping.md), [ADR-0005](adr/0005-family-groups-audience-and-family-creation.md), [ADR-0006](adr/0006-authorization-permission-matrix-and-audit.md)
