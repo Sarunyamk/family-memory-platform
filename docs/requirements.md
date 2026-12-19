@@ -71,9 +71,9 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 | Platform Super Admin | จัดการ User/Family/สิทธิ์; สร้าง/เชิญ User ใหม่ได้ผู้เดียว; แก้เนื้อหาเฉพาะ Family ที่ตนเป็น Member/Owner; Family อื่นเห็น metadata/สิทธิ์ และงานบริหารแทน Owner ต้องมี audit |
 | Family Owner | มีหลายคนได้; จัดการ Family/สมาชิก/สิทธิ์/กลุ่ม/assign Group Owner และตั้ง/เปลี่ยน root ผังใหญ่; แก้เนื้อหาทั้งตระกูลและกลุ่มที่เป็นสมาชิก; กลุ่มอื่นจัดการสิทธิ์/metadata ได้แต่ไม่เห็นเนื้อหา |
 | Group Owner | หนึ่งคนต่อกลุ่ม ต้องเป็น Member ที่ผูก User; จัดการสมาชิก/สิทธิ์/เนื้อหาภายในกลุ่ม เพิ่มเฉพาะคนที่อยู่ใน Family แล้ว; ตั้ง/เปลี่ยน root ผังสาขาตนจาก Member ใน Family เดียวกันได้ โดยไม่ให้สิทธิ์แก้ความสัมพันธ์เพิ่ม ตาม ADR-0014 |
-| Family Editor | เพิ่ม Member/relationship/เนื้อหาทั้งตระกูล, publish Story/Legacy; แก้โปรไฟล์/Life Book ตัวเองและ Member ที่ตนเพิ่ม; ไม่จัดการ role |
+| Family Editor | เพิ่ม Member/relationship/เนื้อหาทั้งตระกูล, publish Story/Legacy; ข้อมูลพื้นฐาน/รูปโปรไฟล์ใช้กฎเจ้าของ/ผู้ช่วยตาม ADR-0016 ไม่ได้สิทธิ์จากการเคยสร้างเพียงอย่างเดียวหลังผูกเจ้าของ; เนื้อหา Life Book ตัวเองและ Member ที่ตนเพิ่มใช้ scope เดิม ไม่ข้ามกฎโปรไฟล์; ไม่จัดการ role |
 | Group Editor | เพิ่ม/แก้/ลบ/publish เนื้อหาในกลุ่มที่เป็นสมาชิก; โปรไฟล์/Life Book ตามขอบเขตที่ยืนยันใน ADR; ไม่จัดการ role |
-| Family/Group Viewer | อ่านตามผู้ชมและ scope; ส่งออก PDF ภาพผังที่มีสิทธิ์ดูได้ตาม ADR-0014 ไม่เพิ่มสิทธิ์ export ZIP; แก้ข้อมูลพื้นฐาน/รูป Member Profile ของตัวเองได้ ไม่แก้ relationships/คนอื่น ตาม ADR-0008 |
+| Family/Group Viewer | อ่านตามผู้ชมและ scope; ส่งออก PDF ภาพผังที่มีสิทธิ์ดูได้ตาม ADR-0014 ไม่เพิ่มสิทธิ์ export ZIP; แก้ข้อมูลพื้นฐาน/รูปโปรไฟล์ตัวเองตาม ADR-0008; ผู้ช่วยโปรไฟล์เฉพาะรายใช้กฎ ADR-0016 ที่ขั้นตอนมอบสิทธิ์ยังไม่ freeze ไม่ให้สิทธิ์แก้คนอื่นทั่วไปหรือ relationships |
 
 - Owner เพิ่ม User เดิมเข้า Family/กลุ่มตาม scope และส่งคำขอให้ Super Admin เชิญ User ใหม่ได้; ไม่สร้าง User ใหม่เอง
 - Capability ให้/ถอดราย User ได้ไม่เกินระดับและ scope ของผู้ให้ พร้อม audit; precedence เมื่อหลาย roles ซ้อนและรายละเอียด self-edit/private-edit ยังเปิด ห้ามเติมกฎเอง
@@ -84,6 +84,8 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 - ลบกลุ่มที่มีเนื้อหาอ้างอิงไม่ได้ ต้องแสดงรายการ; ลบกลุ่มไม่ลบ Member/เนื้อหา ถอดสมาชิกแล้วสิทธิ์จากกลุ่มนั้นหายทันที
 - มี Family Owner เหลืออย่างน้อยหนึ่งคนเสมอ คนสุดท้ายออกไม่ได้ก่อนโอน; Family Owner ปัจจุบันและ Super Admin แต่งตั้ง/โอน Family Owner ได้ Group Owner โอนให้สมาชิกกลุ่มได้ Family Owner/Super Admin assign แทนได้
 - ห้ามระงับ/ถอด/ลด role ที่ทำให้ขาด Active Super Admin แม้เป็นการระงับตัวเองตาม [ADR-0012](adr/0012-last-active-super-admin-protection.md); grant สร้าง Family ที่ไม่ใช้คงอยู่จนใช้/ถูกถอนตาม ADR-0011 ไม่มี expiry อัตโนมัติ
+
+กฎข้อมูลพื้นฐาน/รูป Member Profile ใช้ [ADR-0016](adr/0016-profile-ownership-and-delegated-editing.md) เป็นข้อจำกัดของทุก role: เมื่อ A สร้างให้ B ที่ยังไม่มีบัญชี A ดูแลแทน; เมื่อผูกบัญชี B แล้ว B เป็นเจ้าของ และแก้โดยเจ้าของหรือผู้ช่วยเฉพาะโปรไฟล์ ไม่ใช้ Family Owner/Editor ให้สิทธิ์แก้ทุกโปรไฟล์อัตโนมัติ. ผู้ให้/ถอนสิทธิ์ผู้ช่วยและการช่วยเหลือโดยผู้ดูแลยังรอคำตอบ. ไม่เปลี่ยนสิทธิ์ความสัมพันธ์หรือการสร้าง/เชิญ User โดย Super Admin.
 
 ## 4. UX และ functional requirements
 
@@ -103,7 +105,7 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 | PP-01–PP-02 | เปิด Life Book จากการ์ด/tag/Board/Story และ deep link ตรวจสิทธิ์; ปก/สารบัญ/บท มือถือทีละหน้า desktop สองหน้า; ก่อน/ถัดไป/เลือกบท swipe optional |
 | PP-03 | ชื่อเล่น/ฉายา ปีเกิด/เสียชีวิต พ.ศ. สถานะชีวิต อาชีพ งานอดิเรก คำพูด ความชอบ/ไม่ชอบ ประวัติย่อและภาพ; ไม่เก็บชื่อจริงหรือวันเกิดเต็ม |
 | PP-04–PP-05 | ครอบครัว derive จากกราฟและเปิดญาติต่อพร้อมทางกลับ; ความทรงจำรวบรวม media/Board/Story ที่ tag และผู้ชมเห็นได้ ไม่สร้างไฟล์ซ้ำ เรียงตามวันที่เมื่อมี |
-| PP-06–PP-07 | แก้ตาม role/capability/ownership; Viewer แก้ข้อมูลพื้นฐาน/รูป Member Profile ที่ผูกกับ User ตัวเองได้ ไม่แก้ relationships/คนอื่น (ADR-0008); มีโปรไฟล์ได้แม้ไม่มี User/เสียชีวิต; อายุตามปีและ placeholder ไม่มีการซ่อนวันเกิดเต็มเพราะไม่มีข้อมูลนั้น |
+| PP-06–PP-07 | ข้อมูลพื้นฐาน/รูปโปรไฟล์แก้โดยเจ้าของที่ผูก User/ผู้สร้างดูแลแทนก่อนมีบัญชี/ผู้ช่วยเฉพาะโปรไฟล์ ตาม ADR-0016; ผู้ให้/ถอนสิทธิ์ผู้ช่วยยังรอคำตอบ; Viewer self-profile ยังคงตาม ADR-0008 ไม่ให้แก้ relationships; มีโปรไฟล์ได้แม้ไม่มี User/เสียชีวิต; อายุตามปีและ placeholder ไม่มีวันเกิดเต็มในระบบ |
 | MB-01–MB-04 | หลายบอร์ด ชื่อ/ปก/คำอธิบาย/เจ้าของ/วันที่/visibility; canvas ภาพ/ข้อความ/sticky/member/เส้น/รูปทรง, transforms/layers/lock; view/edit mode, mobile toolbar/Fit/undo; world coordinates และ reference IDs; schema/ชนิดย่อยรอวัตถุบอร์ด |
 | MB-05 | Autosave พร้อม saving/saved/error และป้องกัน overwrite เงียบ; 800ms เป็นค่าข้อเสนอเดิม ไม่ใช่ final persistence protocol; concurrency/version รอ realtime/API |
 | MB-06 | Online multiplayer Owner/Editor แก้พร้อมกัน, merge ระดับ object, per-user undo/redo, presence/cursor/selection; Viewer ดูสด read-only; ไม่รองรับ offline editing; ยกเลิก single-editor lease |
@@ -175,6 +177,7 @@ Request flow: Browser → Next handler → authentication/authorization → vali
 
 | ที่มาใน SRS | ใช้ข้อกำหนดปัจจุบันนี้ | หลักฐาน |
 | --- | --- | --- |
+| ADR-0004/0006 สิทธิ์แก้โปรไฟล์จาก role/ผู้สร้าง และ ADR-0008 ห้ามแก้ผู้อื่นทุกกรณี | เจ้าของคือคนในโปรไฟล์เมื่อผูก User ก่อนนั้นผู้สร้างดูแลแทน; มีผู้ช่วยเฉพาะโปรไฟล์ได้ ขั้นตอนให้/ถอนสิทธิ์รอยืนยัน ไม่เปลี่ยนสิทธิ์ความสัมพันธ์/บัญชี | ADR-0016 + ticket 12 |
 | FT-04 และข้อเสนอให้ผู้ใช้ลากปรับ/reset ตำแหน่งผังเอง | รุ่นแรกจัดตำแหน่งอัตโนมัติจากความสัมพันธ์ ไม่ให้ลากการ์ดผังต้นไม้; รายละเอียดการจัดใหม่ยังเปิด ไม่กระทบการลากวัตถุใน Memory Board | ADR-0014 + ticket 12, ผู้ใช้ยืนยัน 2026-12-19 |
 | Scope ไม่ทำ multiplayer/CRDT, MB-06 single-editor lease, Board lease fields และ `/lease` | ต้อง online multiplayer; ยังไม่เลือก CRDT/provider/protocol | map Notes + realtime ticket + ส่วน 4 |
 | Roles สามแบบและ Owner เชิญ User ใหม่ | 7 scoped roles; Super Admin เท่านั้นสร้าง/เชิญ User ใหม่ | ADR-0004/0006 |
