@@ -61,9 +61,9 @@
 
 ## 4. สิ่งที่ยังไม่ตกลง
 
-- Lifecycle ผู้ช่วย/ผู้ดูแลแทนยืนยันแล้วตาม ADR-0016; การแก้ข้อมูลพร้อมกันยังรอคำตอบใน [ticket 12](../.scratch/product-docs/issues/12-tree-layout-scale.md).
+- Lifecycle ผู้ช่วย/ผู้ดูแลแทนและ conflict UX ของโปรไฟล์ยืนยันแล้วตาม ADR-0016; API/transaction/การแก้ความสัมพันธ์พร้อมกันต้องกำหนดใน contracts ตาม [ticket 12](../.scratch/product-docs/issues/12-tree-layout-scale.md) และงาน API/realtime ที่เกี่ยวข้อง.
 - precedence ของ grant/deny เมื่อมีหลาย scope และ Editor ที่เห็น private ผ่าน allowlist จะมีสิทธิ์แก้หรือเพียงดู ยังเปิดตาม OQ-02; อย่าถือว่าการมี role สูงชนะทุกเงื่อนไข.
-- การแก้ข้อมูลพร้อมกันยังเกิดได้แม้จำกัดเจ้าของ/ผู้ช่วย; conflict UX ของโปรไฟล์/ความสัมพันธ์ยังไม่ยืนยัน ไม่ใช้แทน merge/undo ของบอร์ด.
+- โปรไฟล์แก้ข้อมูลเดียวกันซ้อนกันให้แจ้งข้อมูลล่าสุดและคงสิ่งที่กรอกไว้ทบทวนก่อนบันทึกใหม่ ไม่ทับเงียบ; ไม่ใช้คำตอบนี้แทน merge/undo ของบอร์ด.
 - รายละเอียดสิทธิ์ย่อยของ Memory/Media/Life Book, Story, Legacy, Capsule และ operations จะปิดตาม tickets ของแต่ละโมดูล; เอกสารนี้ไม่อ้างว่าผ่าน Phase 0 หรือมีระบบสิทธิ์ที่ implement/ทดสอบแล้ว.
 
 ตามต่อจาก [STATUS](STATUS.md) และ [open questions](open-questions.md).
