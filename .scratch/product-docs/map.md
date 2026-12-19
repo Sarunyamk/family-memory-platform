@@ -97,6 +97,10 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ## Comments
 
+### 2026-12-20 — ยืนยันการปล่อยวัตถุและร่างข้อความ
+
+Ticket 14 ยัง claimed: ผู้ใช้ยืนยัน save/cancel ปล่อยอัตโนมัติ หลุด/ปิดแอปไม่ค้าง; offline หยุดแก้แต่คงข้อความร่างชั่วคราว กลับมาโหลดล่าสุดและทบทวนก่อนส่ง. ดู [collaboration](../../docs/board-collaboration.md)/ADR-0019. ยังไม่เลือก timeout/อายุและที่เก็บร่าง หรือรับรอง pending command/retry/history/presence ว่าปิดครบแล้ว.
+
 ### 2026-12-20 — Realtime รอบแรกยืนยันแล้ว (14 ยัง claimed)
 
 ผู้ใช้ยืนยันแก้วัตถุทีละคนเฉพาะระหว่างลงมือ ไม่ยึดจากแค่เลือก และ undo ไม่ย้อนทับชิ้นที่คนอื่นแก้ต่อพร้อมแจ้งเหตุผล. ดู [ADR-0019](../../docs/adr/0019-board-object-edit-reservation-and-safe-undo.md)/[collaboration](../../docs/board-collaboration.md). ยังรอ release/reconnect/history/presence/contract; ไม่ใช้คำตอบนี้เลือก timeout/protocol/provider หรือ resolve 14.

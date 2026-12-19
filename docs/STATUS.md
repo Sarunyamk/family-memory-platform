@@ -77,7 +77,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff และ MBT IDs ครบ 29 กรณี; ticket 13 resolved เฉพาะขอบเขตโมเดล/UX. แผน [MBT](board-acceptance.md) ยังไม่รันระบบจริง ไม่ได้เพิ่ม tests/build รอบนี้.
 - ล่าสุด: ผู้ใช้รับรีวิว prototype แล้ว ให้เดินเอกสารต่อ; ตอนสร้างต้องเลือกประเภทบอร์ดได้ ค่าเริ่มต้น “ความทรงจำดีดี” ตัวอย่าง “วันดีดี”/“ไปเที่ยว”; ดีไซน์แต่ละแบบคุยตอนพัฒนา ดู [boards/checklist](boards.md). รอบนี้แก้เอกสารเท่านั้น ไม่เพิ่ม UI ประเภทใน prototype.
-- Active/ถัดไป: ticket 14 claimed. ยืนยัน active edit ทีละคนต่อวัตถุและ undo ไม่ย้อนทับงานคนอื่นตาม [ADR-0019](adr/0019-board-object-edit-reservation-and-safe-undo.md)/[collaboration](board-collaboration.md). รอ Q1 การปล่อยหลัง save/cancel/หลุด/ปิดแอป และ Q2 เก็บข้อความร่าง/ทบทวนเมื่อ reconnect ตาม Progress ของ ticket; ต่อไป revoke/archive/redo/history/presence. ยังไม่เลือก protocol/library หรือเริ่ม code.
+- Active/ถัดไป: ticket 14 claimed. ยืนยันปล่อยวัตถุอัตโนมัติหลัง save/cancel และไม่ค้างเมื่อหลุด; offline หยุดแก้/คงข้อความร่าง/โหลดล่าสุดก่อนทบทวนส่ง ตาม [collaboration](board-collaboration.md)/ADR-0019. รอ Q1 ลบทั้งบอร์ด/คลังระหว่างมีคนแก้ และ Q2 ประวัติ Undo/Redo หลัง refresh/ออกบอร์ด ตาม Progress ของ ticket; ต่อไป busy-object operations/pending command/draft lifetime/presence. ยังไม่เลือก library/timeout หรือเริ่ม code.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 
