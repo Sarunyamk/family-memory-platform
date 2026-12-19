@@ -1,6 +1,6 @@
 # สถานะปัจจุบัน / เริ่มทำงานต่อที่นี่
 
-อัปเดต: 2026-12-19
+อัปเดต: 2026-12-20
 
 ไฟล์นี้เป็น snapshot ส่งต่องาน ให้ตรวจ `git status` และสถานะ ticket จริงก่อนลงมือเสมอ; [roadmap](roadmap.md) กำหนดขอบเขต phases ส่วน ticket เป็นแหล่งสถานะงานย่อย
 
@@ -77,7 +77,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff และ MBT IDs ครบ 29 กรณี; ticket 13 resolved เฉพาะขอบเขตโมเดล/UX. แผน [MBT](board-acceptance.md) ยังไม่รันระบบจริง ไม่ได้เพิ่ม tests/build รอบนี้.
 - ล่าสุด: ผู้ใช้รับรีวิว prototype แล้ว ให้เดินเอกสารต่อ; ตอนสร้างต้องเลือกประเภทบอร์ดได้ ค่าเริ่มต้น “ความทรงจำดีดี” ตัวอย่าง “วันดีดี”/“ไปเที่ยว”; ดีไซน์แต่ละแบบคุยตอนพัฒนา ดู [boards/checklist](boards.md). รอบนี้แก้เอกสารเท่านั้น ไม่เพิ่ม UI ประเภทใน prototype.
-- Active/ถัดไป: ticket 14 claimed, [ร่าง collaboration](board-collaboration.md). รอ Q1 แก้วัตถุทีละคนเฉพาะระหว่างลงมือแก้ ไม่ยึดจากแตะเลือก (ชิ้นอื่นแก้พร้อมกันได้); Q2 undo ไม่ทับชิ้นที่คนอื่นแก้ต่อ ตาม Progress ของ ticket. ต่อไป release/reconnect/revoke/presence/undo lifecycle. รูปโปรไฟล์เห็นทั้ง Family ต่างจากรูปคลังสื่อ: 23/19 รับช่วงยืนยัน matrix ก่อน freeze. รอบนี้เอกสารเท่านั้น.
+- Active/ถัดไป: ticket 14 claimed. ยืนยัน active edit ทีละคนต่อวัตถุและ undo ไม่ย้อนทับงานคนอื่นตาม [ADR-0019](adr/0019-board-object-edit-reservation-and-safe-undo.md)/[collaboration](board-collaboration.md). รอ Q1 การปล่อยหลัง save/cancel/หลุด/ปิดแอป และ Q2 เก็บข้อความร่าง/ทบทวนเมื่อ reconnect ตาม Progress ของ ticket; ต่อไป revoke/archive/redo/history/presence. ยังไม่เลือก protocol/library หรือเริ่ม code.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

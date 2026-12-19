@@ -38,7 +38,7 @@
 | ID | เหตุการณ์และเงื่อนไข | ผู้รับช่วง |
 | --- | --- | --- |
 | MBT-25 | 10 editors ในแผ่นเดียว รวม Viewer ที่เป็นผู้เพิ่ม/ผู้สร้างได้ และ viewers เพิ่ม; presence/cursor/selection สะท้อนผู้ใช้งานจริงและไม่ค้างหลังออก | 14/21; ต้องตกลง room/presence/จำนวน viewers เพิ่ม |
-| MBT-26 | สมาชิกกับ Family Owner แก้ชิ้นเดียวกัน, lock/crop/text/ลบ/คลังชนกัน, undo ไม่ทับคำสั่งคนอื่น; reaction เปลี่ยนพร้อมกันหรือ retry แล้วไม่นับซ้ำ | 14/19/21; ต้องปิด semantics ก่อนระบุผลเชิง version |
+| MBT-26 | สมาชิกกับ Family Owner เริ่มแก้ชิ้นเดียวกันต้องแก้ทีละคน แสดงชื่อ ไม่กันชิ้นอื่นหรือกันจากแค่เลือก; undo หลังอีกคนแก้ต่อห้ามย้อนทับและแจ้งเหตุผล. Lock/crop/text/ลบ/คลังชนกันและ reaction พร้อมกัน/retry ต้องไม่ทำข้อมูลซ้ำหรือข้ามสิทธิ์ | ส่วน active-edit/undo ยืนยันใน ADR-0019; 14/19/21 ยังต้องปิด release/revoke/ordering/history ก่อนระบุผลเชิง version และรันจริง |
 | MBT-27 | saving/saved/error ตรงความจริง ไม่บันทึกสำเร็จหลอก; offline ห้ามแก้; reconnect/สิทธิ์ถูกถอนระหว่างคำสั่งไม่ส่งสิ่งที่ไม่มีสิทธิ์ซ้ำ | 14/19/21; protocol และ pending command ยังเปิด |
 | MBT-28 | แท็กแสดงชื่อเล่น/รูปปัจจุบัน เปิด Life Book ตามสิทธิ์; Member ถูกลบใช้ placeholder. ส่วน Media ผู้ชมแคบกว่า Family/ถอน consent/ซ่อน/กู้ต้องไม่ขยายสิทธิ์หรือเปิดข้อมูลจาก reference | ส่วนแท็กยืนยันแล้ว; 23/19 ยังต้องปิด media matrix/consent/restore contract ก่อนรันทั้งกรณี |
 | MBT-29 | เป้าเดิม 200 objects/board บนมือถือ: zoom/drag/crop/reaction กับ asset จริง; keyboard/screen reader/contrast/target size โดยไม่ต้องแสดงแถบทิศทางถาวร | 21; ยังไม่เลือก device/วิธีวัดหรือกำหนด 200 เป็น hard cap |

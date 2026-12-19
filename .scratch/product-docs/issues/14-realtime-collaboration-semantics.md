@@ -25,11 +25,15 @@ Created: 2026-12-17
 
 - Owner: Codex; 2026-12-19. รับช่วงหลัง ticket 13 resolved ที่ 2ba4eb9; ตรวจ dependencies 03/09/13 resolved และ frontier สดแล้ว. ยัง Phase 0.2 ไม่เลือก library/provider หรือเริ่ม implementation.
 - หลักฐานตั้งต้น: boards/ADR-0017/0018/MBT-01–29; เป้าหมาย 10 editors พร้อมกันในแผ่นเดียว รวม Viewer ที่สร้าง/เพิ่มได้, Family Owner แก้ทุกวัตถุได้, ไม่มี offline editing. ล็อกวัตถุถาวรโดยผู้ใช้แยกจากสถานะคนกำลังแก้.
-- รอบแรกเสนอ Q1 ระหว่างลงมือแก้วัตถุ (ย้าย/ย่อขยาย/หมุน/ข้อความ/crop) ให้แก้ได้ทีละคนต่อชิ้น แสดงชื่อผู้กำลังแก้ คนอื่นยังดู/react/แก้ชิ้นอื่นได้; การแตะเลือกเฉย ๆ ไม่ยึดชิ้นนั้น. Q2 undo เฉพาะคำสั่งตน หากคนอื่นแก้ชิ้นนั้นต่อแล้วไม่ย้อนทับและแจ้งเหตุผล (reaction แยกจากการแก้ตัววัตถุ). ทั้งสองยังเป็นข้อเสนอ รอผู้ใช้ยืนยัน ไม่ใช่ single-editor lease ทั้งบอร์ด.
-- ข้อที่ตามมาหลังคำตอบ: การปล่อยสิทธิ์แก้ชิ้นเมื่อ save/cancel/หลุด/พักแอป, manual lock/delete/archive/revoke ชนกับการแก้, pending commands/reconnect/save status, undo/redo หลัง reload, presence/privacy และ quotas/free-tier fit. ไม่เดา timeout หรือเลือก protocol จาก UX mock.
+- 2026-12-20 — ผู้ใช้ยืนยันรอบแรกแล้ว: active edit ทีละคนต่อชิ้น ไม่ยึดจากแค่แตะเลือก คนอื่นดู/react/แก้ชิ้นอื่นได้; undo ไม่ทับชิ้นที่คนอื่นแก้ต่อและแจ้งเหตุผล. ใช้ [ADR-0019](../../../docs/adr/0019-board-object-edit-reservation-and-safe-undo.md); ยังไม่เลือก protocol/timeout.
+- รอรอบถัดไป: Q1 บันทึกสำเร็จ/ยกเลิกปล่อยชิ้นอัตโนมัติ หลุด/ปิดแอปปล่อยเมื่อระบบยืนยันว่าการแก้สิ้นสุด ไม่ทิ้งค้าง; Q2 offline หยุดแก้แต่คงข้อความที่ยังไม่บันทึกชั่วคราว กลับมาโหลดข้อมูลล่าสุดแล้วให้ทบทวนก่อนส่ง ไม่ส่งทับอัตโนมัติ. ทั้งสองยังเป็นข้อเสนอ; เวลา/วิธีหมดอายุ, คำสั่งค้าง, draft หลัง revoke/logout, manual lock/delete/archive ชนกัน และ undo/redo lifecycle ยังต้องปิดหลังคำตอบ.
 - ผลงานรอบนี้: เตรียม [collaboration decision document](../../../docs/board-collaboration.md) แยกข้อยืนยัน/ข้อเสนอ/งานที่ยังเปิด; ยังไม่ resolve, ไม่ใช้ผล tests prototype เป็นหลักฐาน realtime.
 
 ## Comments
+
+### 2026-12-20 — ยืนยันรอบแรก
+
+ผู้ใช้ตอบ “Q1 yes,Q2 yes ทำเอกสารต่อได้เลย”: ระหว่างลงมือแก้ชิ้นนั้นแก้ได้ทีละคนและแสดงผู้กำลังแก้ คนอื่นดู/react/แก้ชิ้นอื่นได้ การแตะเลือกเฉย ๆ ไม่ยึด; undo ไม่ย้อนทับชิ้นที่คนอื่นแก้ต่อและแจ้งเหตุผล. บันทึกใน ADR-0019/collaboration; ยังไม่ตอบเรื่อง timeout/release/reconnect/redo/history/protocol และไม่เริ่ม code.
 
 - 2026-12-19 — รับ input ความคืบหน้า ticket 13 (ยัง claimed ไม่ใช่เริ่ม ticket 14): [boards](../../../docs/boards.md)/ADR-0018 และ [MBT-25–27](../../../docs/board-acceptance.md). ต้องปิด semantics เมื่อผู้เพิ่มกับ Family Owner แก้ชิ้นเดียวกัน, lock/crop/layer/text/delete/archive แข่งกัน, undo รายคน และ reaction ซ้ำ/ถอน/สลับ/retry โดยยังหนึ่งสถานะต่อคน. ≥10 editors/board รวม Viewer ที่มีสิทธิ์ร่วมเพิ่ม; presence จาก overview/บอร์ดต่าง ๆ ต้องออกแบบจริง ไม่ใช้ cursor จำลองเป็นหลักฐาน. ยังไม่เลือก protocol/provider หรือแก้ Status/Blocked by.
 

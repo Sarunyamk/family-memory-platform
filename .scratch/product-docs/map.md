@@ -97,6 +97,10 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ## Comments
 
+### 2026-12-20 — Realtime รอบแรกยืนยันแล้ว (14 ยัง claimed)
+
+ผู้ใช้ยืนยันแก้วัตถุทีละคนเฉพาะระหว่างลงมือ ไม่ยึดจากแค่เลือก และ undo ไม่ย้อนทับชิ้นที่คนอื่นแก้ต่อพร้อมแจ้งเหตุผล. ดู [ADR-0019](../../docs/adr/0019-board-object-edit-reservation-and-safe-undo.md)/[collaboration](../../docs/board-collaboration.md). ยังรอ release/reconnect/history/presence/contract; ไม่ใช้คำตอบนี้เลือก timeout/protocol/provider หรือ resolve 14.
+
 ### 2026-12-19 — เริ่ม realtime ticket 14
 
 หลังปิด 13 ที่ 2ba4eb9 ตรวจ frontier/dependencies 03/09/13 resolved แล้ว Codex claim 14. [ร่าง collaboration](../../docs/board-collaboration.md) แยกข้อยืนยันจากข้อเสนอ conflict/undo รอบแรก; ยังไม่มีคำตอบให้แก้ทีละคนต่อชิ้นหรือเลือก protocol/provider และไม่เริ่ม implementation. ขอบเขตรูป profile/คลังและ media matrix ส่ง 23/19 ตาม Comments ล่าสุด ไม่ทำเหมือนทุก Media ถูกประกาศทั้ง Family แล้ว.
