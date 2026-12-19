@@ -76,7 +76,7 @@
 - ทดลอง: [เปิดบอร์ด](http://127.0.0.1:5501/prototype/index.html#/boards) เมื่อ local preview server ยังทำงาน; ไฟล์เปิดตรงได้ด้วย. ไม่ reset ข้อมูล localStorage ของผู้ใช้.
 - ตรวจแล้ว: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; presence จำลอง ไม่มี backend/realtime ข้ามเครื่อง ไม่อ้างว่า mobile device/multi-client/production acceptance ผ่าน.
 - ล่าสุด: ผู้ใช้รับรีวิว prototype แล้ว ให้เดินเอกสารต่อ; ตอนสร้างต้องเลือกประเภทบอร์ดได้ ค่าเริ่มต้น “ความทรงจำดีดี” ตัวอย่าง “วันดีดี”/“ไปเที่ยว”; ดีไซน์แต่ละแบบคุยตอนพัฒนา ดู [boards/checklist](boards.md). รอบนี้แก้เอกสารเท่านั้น ไม่เพิ่ม UI ประเภทใน prototype.
-- Active/ถัดไป: ticket 13 ยัง claimed. รอ Q1 รายการประเภทเริ่มต้น/เปลี่ยนภายหลัง และ Q2 ชุดวัตถุเริ่มต้น ตาม Progress ของ ticket; จากนั้นปิด fields/layers/reference และ lifecycle ทั้งแผ่น. การเปลี่ยนชื่อ/ลบที่จำกัดผู้สร้างใน mock ยังไม่ใช่ policy ยืนยัน.
+- Active/ถัดไป: ticket 13 ยัง claimed. ประเภทสามแบบ/เปลี่ยนเฉพาะธีมและชุดวัตถุพื้นฐานยืนยันแล้ว ดู [boards](boards.md). รอ Q1 สิทธิ์เปลี่ยนชื่อ/คำอธิบาย/ธีม และ Q2 สิทธิ์ลบทั้งแผ่น/กู้คืน ตาม Progress ของ ticket; จากนั้นปิด lifecycle และ fields/layers/reference. รอบนี้แก้เฉพาะเอกสาร ไม่รัน application tests ซ้ำ.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 
