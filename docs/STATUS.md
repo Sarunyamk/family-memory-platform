@@ -32,7 +32,7 @@
 2. คำตอบ pilot/งบที่ได้รับบันทึกใน `## Comments` ของ [map](../.scratch/product-docs/map.md) แล้ว ส่วนที่ยังไม่ตอบคงไว้ด้านล่าง ไม่ถามซ้ำว่าต้องเผื่อ 10 editors/งบเท่าไร
 3. งานบัญชีปิดแล้ว อ่าน [account lifecycle](account-lifecycle.md)/[authentication](authentication.md) แทนเปิดถามซ้ำ: no self-leave Family, optional groups, Inactive คงข้อมูล, grant ครั้งเดียวไม่หมดอายุเอง และป้องกันผู้ดูแลคนสุดท้าย
 4. Research R2/media, LINE/cron และ ops resolved แล้ว อ่านรายงานที่ map อ้างก่อนใช้ข้อเท็จจริง ไม่ทำวิจัยซ้ำโดยไม่มีเหตุใหม่; หากเริ่ม ticket อื่นให้ตรวจ frontier สดและหลีกเลี่ยงการเปิด non-research decision หลายเรื่องพร้อมกัน
-5. ทำต่อ [ticket 13 วัตถุบอร์ด](../.scratch/product-docs/issues/13-board-object-model.md): ผู้ใช้ยืนยัน Family canvas/เจ้าของวัตถุ/ทุกคนสร้างบอร์ดแล้วตาม [ADR-0017](adr/0017-family-board-space-and-object-ownership.md). HTML prototype ปรับเพื่อรีวิว UX ตามคำสั่งผู้ใช้; ถัดไปรับรีวิวและปิดชนิดวัตถุ/fields/reference/lifecycle ไม่ถามสิทธิ์สร้างซ้ำ และยังไม่เริ่มระบบจริง.
+5. ทำต่อ [ticket 13 วัตถุบอร์ด](../.scratch/product-docs/issues/13-board-object-model.md): ผู้ใช้ยืนยัน Family canvas/เจ้าของวัตถุ/ทุกคนสร้างบอร์ดแล้วตาม [ADR-0017](adr/0017-family-board-space-and-object-ownership.md) และรับรีวิว prototype แล้ว. ถัดไปปิดประเภทบอร์ด/ชนิดวัตถุ/fields/reference/lifecycle ตาม [boards](boards.md); ไม่ถามสิทธิ์สร้างซ้ำ และยังไม่เริ่มระบบจริง.
 
 ได้รับคำตอบครบ: ไม่เปิด self-leave Family ใหญ่แต่ผู้ดูแลถอดสิทธิ์ได้โดยข้อมูลคงอยู่; ออกกลุ่มย่อยไม่กระทบตระกูลใหญ่; grant รอใช้จนถูกถอน; ป้องกัน Active Super Admin คนสุดท้าย ดู account-lifecycle/ADR-0012/0013 ไม่ถามคำตอบเหล่านี้ซ้ำ
 
@@ -75,7 +75,8 @@
 - ทำแล้ว: ปรับ [HTML prototype](../prototype/README.md) บอร์ดเป็นพื้นที่เลื่อน/ซูมและแผ่นบอร์ด มีขอบวัตถุ/เครื่องมือ/สิทธิ์ผู้สร้างกับผู้เพิ่ม ตาม [ADR-0017](adr/0017-family-board-space-and-object-ownership.md); ทุกสมาชิกรวม Viewer สร้างบอร์ดได้ ผู้สร้างและ Family Owner จัดแผ่นได้.
 - ทดลอง: [เปิดบอร์ด](http://127.0.0.1:5501/prototype/index.html#/boards) เมื่อ local preview server ยังทำงาน; ไฟล์เปิดตรงได้ด้วย. ไม่ reset ข้อมูล localStorage ของผู้ใช้.
 - ตรวจแล้ว: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; presence จำลอง ไม่มี backend/realtime ข้ามเครื่อง ไม่อ้างว่า mobile device/multi-client/production acceptance ผ่าน.
-- Active/ถัดไป: ticket 13 ยัง claimed. รับรีวิวหน้าบอร์ด แล้วคุยชนิดวัตถุ/fields/layers/reference และ lifecycle ทั้งแผ่น; การเปลี่ยนชื่อ/ลบที่จำกัดผู้สร้างใน mock ยังไม่ใช่ policy ยืนยัน.
+- ล่าสุด: ผู้ใช้รับรีวิว prototype แล้ว ให้เดินเอกสารต่อ; ตอนสร้างต้องเลือกประเภทบอร์ดได้ ค่าเริ่มต้น “ความทรงจำดีดี” ตัวอย่าง “วันดีดี”/“ไปเที่ยว”; ดีไซน์แต่ละแบบคุยตอนพัฒนา ดู [boards/checklist](boards.md). รอบนี้แก้เอกสารเท่านั้น ไม่เพิ่ม UI ประเภทใน prototype.
+- Active/ถัดไป: ticket 13 ยัง claimed. รอ Q1 รายการประเภทเริ่มต้น/เปลี่ยนภายหลัง และ Q2 ชุดวัตถุเริ่มต้น ตาม Progress ของ ticket; จากนั้นปิด fields/layers/reference และ lifecycle ทั้งแผ่น. การเปลี่ยนชื่อ/ลบที่จำกัดผู้สร้างใน mock ยังไม่ใช่ policy ยืนยัน.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 
