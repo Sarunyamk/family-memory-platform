@@ -97,6 +97,10 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ## Comments
 
+### 2026-12-20 — Board action ระหว่างแก้และ undo lifetime
+
+Ticket 14 ยัง claimed: ยืนยัน delete/archive ระหว่างมีคนแก้ต้องเตือนและหยุดแก้/บันทึกที่ขัดสถานะ ไม่ส่งร่างกลับเอง; history Undo/Redo ของตนแยกแต่ละแผ่นในรอบหน้า Boards ไม่อยู่ข้าม refresh/ออกหน้า แต่งานบันทึกอยู่. ดู [collaboration](../../docs/board-collaboration.md)/ADR-0019. Next: ชิ้น busy กับ manual lock/layer/delete และ presence/ความเป็นส่วนตัว; ไม่กำหนด protocol/timeout จากคำตอบนี้.
+
 ### 2026-12-20 — ยืนยันการปล่อยวัตถุและร่างข้อความ
 
 Ticket 14 ยัง claimed: ผู้ใช้ยืนยัน save/cancel ปล่อยอัตโนมัติ หลุด/ปิดแอปไม่ค้าง; offline หยุดแก้แต่คงข้อความร่างชั่วคราว กลับมาโหลดล่าสุดและทบทวนก่อนส่ง. ดู [collaboration](../../docs/board-collaboration.md)/ADR-0019. ยังไม่เลือก timeout/อายุและที่เก็บร่าง หรือรับรอง pending command/retry/history/presence ว่าปิดครบแล้ว.
