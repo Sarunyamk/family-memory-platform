@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-20 — Input 15 ยืนยัน publish readiness: ชื่อ/อย่างน้อยหนึ่งฉาก/ทุกสื่อพร้อมและมีสิทธิ์ตามกฎต้นทาง ก่อนเปลี่ยน published edition. ร่างเก็บงานไม่เสร็จได้แต่ไม่ข้ามสิทธิ์/consent; publish ที่ไม่ผ่านต้องคงร่าง/ฉบับเดิม. Runtime failure หยุดฉาก retry/skip ไม่ข้ามเงียบ fallback เฉพาะข้อมูลที่ดูได้. รับ atomic validation/การแก้ซ้อน/publish rollback/error mapping ร่วม 23/21; ticket 15 ยัง claimed และไม่ freeze route/schema/library จาก input นี้.
+
 - 2026-12-20 — Input ticket 15 ยัง claimed: [ADR-0021](../../../docs/adr/0021-story-published-edition-and-working-draft.md)/[stories](../../../docs/stories.md) ยืนยันแก้ Story published ผ่าน working draft ผู้ชมยังเห็นฉบับเดิมจนผู้มีสิทธิ์ publish ใหม่. รับออกแบบ draft/published references และ validation สื่อ/consent/สิทธิ์ปัจจุบันเมื่อเผยแพร่ ไม่ให้การคงฉบับเดิมเลื่อนการถอนสิทธิ์หรือ consent. ยังไม่ freeze จำนวนสื่อต่อฉาก/schema/autosave/concurrency หรือสิทธิ์ preview/publish และไม่ resolve API.
 
 - 2026-12-20 — Ticket 14 resolved เฉพาะ semantics/logical architecture: [collaboration](../../../docs/board-collaboration.md), ADR-0019/0020 และ [logical contract](../../../docs/board-realtime-contract-draft.md). รับ version/atomic ordering/reservation ที่กัน client เก่า/คำสั่งผลไม่ทราบ/idempotency/snapshot-catch-up/draft cleanup/revoke/expiry/error mapping และหนึ่ง gesture หรือจบแก้เป็นหนึ่ง Undo (ไม่เท่าหนึ่ง network message). ผู้ออก API ต้องกำหนดค่าพารามิเตอร์และ expected result เชิงคำสั่งร่วม QA ก่อน implementation; ไม่เลือก provider/library จากการ resolved 14 และไม่ใช้ Neon/route/schema baseline เป็นของยืนยันแล้ว.
