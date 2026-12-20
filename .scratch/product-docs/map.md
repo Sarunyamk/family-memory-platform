@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด 2026-12-20: ticket 15 claimed ยืนยันชื่อความทรงจำ (Memories), ผู้สร้าง/Family Owner ที่ดูได้จัดการ, หน้าดูหลักอัลบั้ม; Family/กลุ่มย่อยและ Like ตามคำตอบ. ผู้ใช้ขอหลายธีม/อัลบั้มหรือภาพเป็นฉาก รอแยกหมวด-ธีม-รูปแบบ/default/เปลี่ยน. ดู stories/Progress ของ 15. Ticket 16 พัก open; รวม resolved 15, claimed 1, open 7. คำตอบ resolved เก่าเป็นประวัติส่วนที่ทบทวน ไม่ใช่ Phase exit.
+> ล่าสุด 2026-12-20: ticket 15 claimed ยืนยันหมวดแนะนำธีมแต่เลือกอิสระ และผู้สร้าง/Family Owner ที่แก้ได้เปลี่ยนอัลบั้ม default/ภาพเป็นฉากโดยคงสื่อ/ลำดับ/ผู้ชม/Like. MM-01–07 Planned. รอ audience/Like แล้วหมวด/ธีมเริ่มต้น/trace ตาม Progress. Ticket 16 พัก open; resolved 15, claimed 1, open 7. Phase 0.2 ยังไม่ผ่าน gate.
 
 Type: map
 Status: open

@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [ticket 15](../.scratch/product-docs/issues/15-living-stories-model.md) claimed, owner Codex. ยืนยันชื่อความทรงจำ/สิทธิ์ผู้สร้าง+Family Owner/หน้าดูอัลบั้มแล้ว ต้องการหลายธีม. รอแยกหมวด-ธีม-รูปแบบและdefault/การเปลี่ยน. [16 Legacy](../.scratch/product-docs/issues/16-family-legacy.md) พัก open. รวม 23 tickets: resolved 15, claimed 1, open 7. MM-01–04 และ ST เดิมยังไม่ใช่ผล runtime.
+- Active: [ticket 15 Memories](../.scratch/product-docs/issues/15-living-stories-model.md) claimed, owner Codex. ยืนยันหมวดแนะนำธีมแต่เลือกอิสระ; อัลบั้ม default/เปลี่ยนภาพเป็นฉากได้โดยคงข้อมูล/Like. รอ audience/Like ตามคำถามล่าสุด. [16 Legacy](../.scratch/product-docs/issues/16-family-legacy.md) พัก open. รวม resolved 15, claimed 1, open 7 (23 tickets). MM-01–07 ยัง Planned.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -78,7 +78,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker และ Story IDs ครบ 20 กรณี; [ST](stories.md)/[MBT](board-acceptance.md) ยังเป็นแผน ไม่ได้รัน Story/device/a11y หรือเพิ่ม build/tests ระบบจริงรอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/UX/semantics/logical architecture แล้ว มี [boards](boards.md)/[collaboration](board-collaboration.md)/[stories](stories.md)/ADRs และแผนตรวจรับ; API/media/limits/provider-fit/QA ยังรับช่วง. ผู้ใช้ให้ทำเอกสารต่อ ไม่เพิ่ม UI หรือเริ่ม implementation รอบนี้.
-- Active/ถัดไป: ticket 15 claimed. รอยืนยัน Q1 หมวดเนื้อหาแยกจากธีมตกแต่ง เลือกธีมข้ามหมวดได้; Q2 ผู้สร้าง/Family Owner ที่แก้ได้เลือกรูปแบบนำเสนอ “อัลบั้ม” (default) หรือ “ภาพเป็นฉาก” และเปลี่ยนภายหลังด้วยสื่อ/ลำดับ/สิทธิ์/Like เดิม. ผู้ใช้ต้องการหลายธีมและกล่าวถึงสองรูปแบบแล้ว แต่ความเป็นอิสระ/default/การเปลี่ยนและพฤติกรรม Player ยังเป็นข้อเสนอ. ต่อไปปิด audience/private เดิม, Like ระดับรายการหรือสื่อ/การยกเลิก, category list และ lifecycle/reference/API/QA. Ticket 16 พัก open คำถาม recipe/ผู้ถ่ายทอดยังค้าง. ยัง Phase 0.2 ไม่เริ่ม code.
+- Active/ถัดไป: ticket 15 claimed. รอยืนยัน Q1 ผู้ชมเมื่อเผยแพร่มีสองแบบ Family ทั้งตระกูล หรือกลุ่มย่อยหนึ่งกลุ่มที่ผู้สร้างมีสิทธิ์ โดยยังเก็บร่างส่วนตัวได้ แต่ไม่มีตัวเลือกเผยแพร่แบบ private/รายชื่อเฉพาะในรุ่นนี้; Q2 ถูกใจระดับความทรงจำทั้งรายการ หนึ่งครั้งต่อ User รวมผู้สร้าง กดซ้ำเพื่อยกเลิก แสดงจำนวนและรายชื่อชื่อเล่นเฉพาะผู้มีสิทธิ์ดู ไม่แยกรูป/คลิปและไม่มีไม่ถูกใจ. ทั้งสองเป็นข้อเสนอ. ต่อไปหมวด/ธีมเริ่มต้น การเปลี่ยนผู้ชม/Like เมื่อถอนสิทธิ์ และ trace สถานะ/Player/API/Media/QA. Ticket 16 พัก open recipe/ผู้ถ่ายทอดยังค้าง. ยัง Phase 0.2 ไม่เริ่ม implementation.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 
