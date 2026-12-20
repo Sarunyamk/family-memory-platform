@@ -99,6 +99,10 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ## Comments
 
+### 2026-12-20 — Story archive และ unpublish
+
+Ticket 15 ยัง claimed: archive แยกรายการปกติแต่ผู้มีสิทธิ์ดู published ในคลังได้/read-only จนเปิดกลับ; unpublish ซ่อนจากผู้ชมคงข้อมูล/ร่างและ original. ดู [stories](../../docs/stories.md)/ตารางสถานะ/ST-01–12 (ยังไม่รัน). Next: restore-as-draft และ no-duplicate รุ่นแรกเป็นข้อเสนอ ไม่ใช้ archive เท่ากับ unpublish หรือเพิ่มสิทธิ์จาก role ของ Board.
+
 ### 2026-12-20 — Story publish readiness/failure
 
 Ticket 15 ยัง claimed: ยืนยัน publish มีชื่อ/อย่างน้อยหนึ่งฉาก/สื่อพร้อมตามสิทธิ์ ร่างเก็บงานไม่เสร็จได้; สื่อดูไม่ได้หยุดฉากพร้อม retry/skip ไม่ข้ามเงียบ fallback ตามสิทธิ์. ดู [stories](../../docs/stories.md)/ST-01–10 ที่ยังไม่รันจริง. Next: archive/unpublish ก่อน lifecycle/tags/player/concurrency/Media/API/QA; ไม่ขยายสิทธิ์จาก Board.

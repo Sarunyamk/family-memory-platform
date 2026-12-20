@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-20 — Input 15 ยืนยัน Story archive อ่าน published edition จากคลังตามสิทธิ์แต่เนื้อหา read-only จนเปิดกลับ; unpublish ซ่อนจากผู้ชมโดยเก็บข้อมูล/ร่าง. API state/transition ต้องแยกการจัดเก็บ การเปิดเผยแพร่ และ draft/published edition ไม่ทำให้ archive เปิด draft หรือใช้ลิงก์เก่าข้าม unpublish. Restore-after-delete/duplicate ยังเป็นข้อเสนอ 15 ไม่ freeze จาก input นี้; ส่วน private blind restore ยัง OQ-09/ops ตามเดิม.
+
 - 2026-12-20 — Input 15 ยืนยัน publish readiness: ชื่อ/อย่างน้อยหนึ่งฉาก/ทุกสื่อพร้อมและมีสิทธิ์ตามกฎต้นทาง ก่อนเปลี่ยน published edition. ร่างเก็บงานไม่เสร็จได้แต่ไม่ข้ามสิทธิ์/consent; publish ที่ไม่ผ่านต้องคงร่าง/ฉบับเดิม. Runtime failure หยุดฉาก retry/skip ไม่ข้ามเงียบ fallback เฉพาะข้อมูลที่ดูได้. รับ atomic validation/การแก้ซ้อน/publish rollback/error mapping ร่วม 23/21; ticket 15 ยัง claimed และไม่ freeze route/schema/library จาก input นี้.
 
 - 2026-12-20 — Input ticket 15 ยัง claimed: [ADR-0021](../../../docs/adr/0021-story-published-edition-and-working-draft.md)/[stories](../../../docs/stories.md) ยืนยันแก้ Story published ผ่าน working draft ผู้ชมยังเห็นฉบับเดิมจนผู้มีสิทธิ์ publish ใหม่. รับออกแบบ draft/published references และ validation สื่อ/consent/สิทธิ์ปัจจุบันเมื่อเผยแพร่ ไม่ให้การคงฉบับเดิมเลื่อนการถอนสิทธิ์หรือ consent. ยังไม่ freeze จำนวนสื่อต่อฉาก/schema/autosave/concurrency หรือสิทธิ์ preview/publish และไม่ resolve API.

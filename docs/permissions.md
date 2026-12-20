@@ -79,7 +79,7 @@ Family Owner ดูแลทุกบอร์ดต่อได้เมื่�
 | PDF ผัง (Should) | สมาชิก Family รวม Viewer ส่งออกผังที่มีสิทธิ์ดู เลือกทั้งผัง/สาขา/ระดับรุ่น มี preview; ผังใหญ่แบ่งหน้าและมีภาพรวม/เลขหน้าข้ามหน้า |
 | Memory Board | สมาชิก Family รวม Viewer สร้าง/เพิ่มได้; ผู้สร้างบอร์ดและ Family Owner แก้ทุกวัตถุได้ตามขอบเขตบอร์ด/Family ตน ผู้ร่วมเพิ่มคนอื่นแก้เฉพาะของตน; ตรวจ session/Family/role/สถานะบอร์ด/ownership และตัดสิทธิ์เมื่อถูกถอน ไม่รองรับ anonymous/offline editing ตาม ADR-0017/0018 |
 | Memory/Media/Life Book | ดู/เพิ่ม/ใช้ซ้ำ/แก้/ลบ/tag/อัปโหลดและเข้าถึงรูปต้องตรวจสิทธิ์ต้นทาง; การเป็นผู้ช่วยรูปโปรไฟล์ไม่ให้สิทธิ์แก้ Memory หรือดูสื่อต้นฉบับอื่น; lifecycle/reuse/consent รายละเอียดรอ ticket 23 |
-| Story/Legacy | สร้าง/แก้/publish ตาม role และ scope ที่แก้ได้; Story draft ไม่ให้ Viewer เห็น; รายละเอียดสถานะ/การลบ/การเผยแพร่รอแต่ละโมดูล |
+| Story/Legacy | สร้าง/แก้/publish ตาม role และ scope ที่แก้ได้; Story draft ไม่ให้ Viewer เห็น Archive ยังดู published จากคลังตามสิทธิ์แต่ห้ามแก้เนื้อหาจนเปิดกลับ; unpublish โดยผู้มีสิทธิ์เผยแพร่ซ่อนจากผู้ชม คงร่าง/ข้อมูลไม่ลบ original. Story restore/duplicate และ Legacy lifecycle ยังรอแต่ละ ticket ไม่ใช้กฎ Board แทน |
 | Visibility/Private | โมดูลอื่นนอกจาก Board: ทั้ง Family, กลุ่มที่เลือกแบบ union, หรือเจ้าของ/allowlist; Owner/Admin ไม่เห็น private อัตโนมัติ; ขั้นตอน break-glass กรณีฉุกเฉินต้องมี audit/แจ้งเจ้าของและยังต้องออกแบบ |
 | On This Day/แจ้งเตือน | แสดง/ส่งเฉพาะเนื้อหาที่ผู้รับมีสิทธิ์ดู; LINE เป็น opt-in ของ feature แจ้งเตือน ไม่ใช่วิธี login; รายละเอียดรอ ticket 17 |
 | Capsule | ก่อนเวลาห้ามเปิด body/media แม้ Admin; ต้องตรวจผู้รับและเวลาเพิ่มจาก visibility; การ seal/ถอน/เปิดและข้อยกเว้น retention รอ ticket 18 |
