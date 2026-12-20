@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [18 Capsule](../.scratch/product-docs/issues/18-time-capsule.md) claimed, owner Codex. ยืนยัน Family timezone/เวลา server, เจ้าของแก้ผู้รับ-วันก่อนกำหนด/ล็อกหลังถึงกำหนด และเว็บแจ้งเตือนค้างแยกต่อผู้รับจนเปิด ตาม ADR-0027. รอรูปแบบ popup/นิยามเปิด. CAP-01–15 Planned; resolved 17/claimed 1/open 5, Phase 0.2.
+- Active: [18 Capsule](../.scratch/product-docs/issues/18-time-capsule.md) claimed, owner Codex. ยืนยัน popup ปิดชั่วคราวได้/รายการยังค้าง เปิดแล้วเมื่อหน้า Capsule โหลดเนื้อหาสำเร็จ ไม่ใช่คลิกแจ้งเตือน/ดูคลิปครบ ใช้สถานะต่อผู้รับข้ามอุปกรณ์ ตาม ADR-0027. รอยกเลิกก่อนกำหนด/เจ้าของ Inactive. CAP-01–18 Planned; resolved 17/claimed 1/open 5, Phase 0.2.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -78,7 +78,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker/MM-01–18 และ ST mapping ครบ 20 กรณี; MM/ST/MBT ยังเป็นแผน ไม่ได้รันระบบจริง/device/a11y หรือเพิ่ม build/tests รอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: 18 Capsule claimed. รอ Q1 แจ้งเตือนค้างเป็นรายการในกระดิ่ง/การ์ดบนเว็บ ปิดหน้าต่าง popup ชั่วคราวได้แต่รายการยังค้างจนเปิด Capsule ไม่บังคับ popup บังการใช้งาน; Q2 นับว่าเปิดแล้วเมื่อเข้าหน้า Capsule และโหลดเนื้อหาสำเร็จ ไม่ใช่แค่กดแจ้งเตือน ไม่ต้องดูคลิปครบ ล้างสถานะค้างเฉพาะผู้รับนั้นและใช้สถานะเดียวกันทุกอุปกรณ์. ทั้งสองยังเป็นข้อเสนอ รูปแบบ popup/นิยามเปิดยังไม่ยืนยัน; ต่อไป cancel/delete/Inactive/retention/timezone เปลี่ยน/API/Media/QA. main features ก่อน OD/TC, LINE ทีหลัง; ยังไม่เลือก library/setup/code.
+- Active/ถัดไป: 18 Capsule claimed. รอ Q1 ก่อนถึงกำหนดเจ้าของยกเลิกการส่ง Capsule ที่ปิดกล่องแล้วได้ กลับเป็นร่างและหยุดแจ้งเตือนผู้รับ ต้องกำหนดเวลาอนาคต/ตรวจผู้รับ/ปิดกล่องใหม่ก่อนส่งอีกครั้ง; Q2 ถ้าเจ้าของ Inactive หรือถูกถอด Family หลังปิดกล่อง Capsule ยังคงส่งตามกำหนดให้ผู้รับที่ยังมีสิทธิ์ โดยไม่โอนเจ้าของหรือให้ผู้ดูแลอ่านก่อนเวลา. ทั้งสองเป็นข้อเสนอ; ต่อไปลบ/restore/ผู้รับหมดสิทธิ์ทั้งหมด/timezone เปลี่ยน/retention/Media/API/QA. main features ก่อน OD/TC, LINE ทีหลัง; ยังไม่เลือก library/setup/code.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

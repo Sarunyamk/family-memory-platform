@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-21 — Capsule 18 ยืนยัน popup ปิดชั่วคราวได้แต่รายการแจ้งเตือนค้างจนผู้รับเข้าหน้า Capsule และโหลดเนื้อหาสำเร็จ ไม่ใช่แค่คลิก/ไม่ต้องดูวิดีโอครบ. สถานะต่อ recipient ใช้ทุกอุปกรณ์ ไม่ล้างของคนอื่นจากการเปิด/เจ้าของ preview. โหลด/authorization ล้มเหลวไม่ mark opened. รับ acknowledgement/retry/idempotency/per-recipient/cross-device consistency และ partial-load/error mapping ก่อน freeze fields; ไม่เพิ่ม read-receipt dashboard/mark-unread/LINE เอง. CAP-01–18 Planned ยังไม่รันจริง; ข้อความรอ popup/นิยาม opened รอบเก่าตอบแล้วใน ADR-0027.
+
 - 2026-12-21 — Capsule 18 ยืนยัน timezone Family เริ่ม Asia/Bangkok/เวลา server เป็นเกณฑ์ เปิดให้ผู้รับของ sealed Capsule เมื่อถึงกำหนดไม่ขึ้นกับแจ้งเตือน. เจ้าของแก้ผู้รับ-วันก่อนกำหนดได้แม้ sealed ต้องเหลือ User Family เดียว ≥1/วันอนาคต ห้ามย้อนหลังหรือเปิดทันที; ครบกำหนดล็อกผู้รับและวันทุก role ไม่ใช้เลื่อนเวลาเพื่อกลับมาแก้ body. เว็บแจ้งเตือนค้างต่อ recipient จนคนนั้นเปิด ไม่ล้างเมื่อคนอื่นเปิด/เจ้าของ preview. Popup/dismiss/นิยามเปิด/cross-device acknowledgement ยังรอ 18 ห้าม freeze openedAt จากข้อเสนอ. รับ time-write/revoke/notify races และ action matrix ตาม ADR-0027/CAP-01–15 Planned ไม่ใช่ runtime evidence; LINE ทีหลัง.
 
 - 2026-12-21 — Capsule 18 ยืนยันทุก active Family member รวม Viewer สร้างได้ เจ้าของอ่าน/แก้ข้อความและสื่อก่อนกำหนดแม้ sealed ถึงกำหนดเนื้อหาอ่านอย่างเดียว; แทน baseline sealed ห้ามเจ้าของแก้ทุกอย่างตาม ADR-0027 ฉบับล่าสุด. ต้องตรวจเวลา/authorization ที่ server ขณะรับคำสั่งเขียน ไม่ใช้ปุ่มหน้าเว็บหรือหน้าที่เปิดค้างเป็นเกณฑ์; source Media/consent ยังใช้สิทธิ์เดิม. CAP-01–11 Planned ยังไม่รันจริง; รอวันเวลา/timezone/เปลี่ยนผู้รับ-วัน/ลบก่อน freeze contract ไม่ตีความให้ร่างเผยแพร่เองเพียงเวลาผ่าน.
