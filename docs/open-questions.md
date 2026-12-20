@@ -1,6 +1,6 @@
 # คำถามที่ยังเปิดก่อน implementation
 
-> **Capsule รอบปัจจุบัน:** FO ดู/แก้เฉพาะวันเปิดก่อนกำหนดเป็นอนาคต/แจ้งเจ้าของ ไม่อ่าน body จาก role; SA เห็นภาพรวม/metadata แต่ไม่อ่าน Capsule คนอื่นก่อนเวลา ตาม ADR-0027/0028. คำถามเหล่านี้ตอบแล้ว ยังรอ creation/เจ้าของแก้หลัง seal หรือเปิดแล้ว และ lifecycle ใน [time-capsule](time-capsule.md).
+> **Capsule รอบปัจจุบัน:** ยืนยันทุก active Family member รวม Viewer สร้างได้ เจ้าของอ่าน/แก้เนื้อหาก่อนกำหนดแม้ sealed ถึงกำหนดอ่านอย่างเดียว; ผู้ดูแลตาม ADR-0027/0028. รอวันเวลา/timezone/เจ้าของเปลี่ยนผู้รับ-วัน/ยกเลิก/ลบ/Inactive/retention ใน [time-capsule](time-capsule.md).
 
 > **คำชี้แจงล่าสุด 2026-12-21:** OD บนเว็บ/Time Capsule พัฒนาหลัง main features; เฉพาะ LINE ทีหลัง. ยังวางแผนเอกสารได้ ไม่พักคำถาม OD ทั้งโมดูลตามการตีความเดิม ดู ADR-0026. Active: 18 Capsule.
 
