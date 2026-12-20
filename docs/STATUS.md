@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [18 Capsule](../.scratch/product-docs/issues/18-time-capsule.md) claimed, owner Codex. ยืนยันเนื้อหา/ผู้รับและเจ้าของแก้เนื้อหาเท่านั้น; Family Owner ดู/แก้วันเปิด ตาม ADR-0027. รอสิทธิ์อ่านของ Family Owner และข้อจำกัดวัน (ไม่สมมติอ่านก่อนเวลาได้). CAP-01–04 Planned. รวม resolved 17, claimed 1, open 5; Phase 0.2 คงเดิม.
+- Active: [18 Capsule](../.scratch/product-docs/issues/18-time-capsule.md) claimed, owner Codex. ยืนยัน FO ดู/แก้วันเปิดอนาคตก่อนกำหนด/แจ้งเจ้าของ แต่ไม่อ่านเนื้อหาจาก role; SA เห็นภาพรวม/metadata ไม่เปิด Capsule คนอื่นก่อนเวลา แม้ถือ FO ด้วย ตาม ADR-0027/0028. รอใครสร้างได้และเจ้าของแก้หลัง seal/เปิดได้แค่ไหน. CAP-01–08 Planned. รวม resolved 17, claimed 1, open 5; Phase 0.2.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -78,7 +78,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker/MM-01–18 และ ST mapping ครบ 20 กรณี; MM/ST/MBT ยังเป็นแผน ไม่ได้รันระบบจริง/device/a11y หรือเพิ่ม build/tests รอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: 18 Capsule claimed. รอยืนยัน Q1 Family Owner ที่ไม่ได้เป็นเจ้าของดู/แก้เฉพาะวันเปิด ไม่ได้อ่านเนื้อหาจาก role; อ่านในฐานะผู้รับได้เมื่อถึงกำหนด; Q2 การเปลี่ยนวันโดย Family Owner ก่อนถึงกำหนดยังต้องเป็นวันในอนาคต ห้ามย้อนหลังหรือสั่งเปิดทันที และแจ้งเจ้าของบนเว็บ. ทั้งสองเป็นข้อเสนอ; จังหวะหลัง seal/เวลาเดิมผ่านแล้ว/เจ้าของแก้เนื้อหา-ผู้รับ/สถานะ/retention ยังต้องคุยต่อ. ลำดับพัฒนา main features ก่อน OD/TC และ LINE ทีหลัง; ยัง Phase 0.2 ไม่เลือก library/setup/code.
+- Active/ถัดไป: 18 Capsule claimed. รอ Q1 ทุก active Family member รวม Viewer สร้าง Capsule ของตนได้; Q2 เจ้าของอ่าน/แก้ข้อความและสื่อของตนได้ก่อนวันเปิดแม้ปิดผนึกแล้ว แต่เมื่อถึงวันเปิดให้เนื้อหาอ่านอย่างเดียวเพื่อคงฉบับที่ผู้รับได้รับ. ทั้งสองเป็นข้อเสนอ ไม่เปลี่ยนกฎ seal จาก baseline เอง; ต่อไปการแก้ผู้รับ/วันของเจ้าของ, เวลา/timezone, cancel/delete/Inactive/retention/แจ้งเตือนเว็บ/API/Media/QA. ลำดับพัฒนา main features ก่อน OD/TC และ LINE ทีหลัง; ยังไม่เลือก library/setup/code.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

@@ -1,5 +1,7 @@
 # ภาพรวม roles และ actions ที่เกี่ยวกับสิทธิ์
 
+> ผู้ใช้เลือกให้ Super Admin เห็นภาพรวมบริหารระบบ แต่ไม่อ่านเนื้อหา Capsule ของคนอื่นก่อนเวลา แม้เป็น Family Owner ด้วย ตาม [ADR-0028](adr/0028-admin-overview-and-capsule-content-boundary.md). ไม่เพิ่มสิทธิ์อ่านเนื้อหาส่วนตัว/ข้ามกลุ่มอัตโนมัติ.
+
 > **ข้อกำหนดปัจจุบัน 2026-12-20:** [ticket 15 Memories](../.scratch/product-docs/issues/15-living-stories-model.md) ปิดรอบโมเดล/พฤติกรรมแล้ว: 5 หมวด/3 ธีม/อัลบั้ม-ภาพเป็นฉาก, ผู้ชม Family/หนึ่งกลุ่ม, Like และ lifecycle ตาม [ADR-0024](adr/0024-memories-audience-and-likes.md). แผน MM-01–18 และ ST mapping อยู่ใน [สเปก](stories.md) ยังไม่รันจริง; API/Media/ops/QA ยังต้องปิดรายละเอียด ไม่ใช่ Phase 0 exit.
 
 อัปเดต 2026-12-19 หลังยืนยันผู้ให้/ถอนสิทธิ์ผู้ช่วยโปรไฟล์. เอกสารนี้เป็นตารางอ่านประกอบ ไม่เพิ่มนโยบายใหม่: ใช้ [requirements](requirements.md), [ADR-0006](adr/0006-authorization-permission-matrix-and-audit.md) และ ADR ที่ระบุด้านล่างเป็นหลัก. ประเด็นที่ยังไม่ยืนยันแยกไว้ท้ายไฟล์; ticket 09 เก็บ matrix รุ่นก่อนกฎโปรไฟล์/PDF ล่าสุด ต้องอ่าน supersession ด้วย.
@@ -95,7 +97,7 @@ Family Legacy ถูกตัดออกตามคำสั่งผู้ใ
 | Legacy | **ตัดออกจากผลิตภัณฑ์** ตาม ADR-0025 ไม่มี action/สิทธิ์ที่ต้อง implement |
 | Visibility/Private | โมดูลอื่นนอกจาก Board: ทั้ง Family, กลุ่มที่เลือกแบบ union, หรือเจ้าของ/allowlist; Owner/Admin ไม่เห็น private อัตโนมัติ; ขั้นตอน break-glass กรณีฉุกเฉินต้องมี audit/แจ้งเจ้าของและยังต้องออกแบบ |
 | On This Day บนเว็บ | หลัง main features; ดึง Memories ตามผู้ชมต้นทาง Family/กลุ่มย่อย ไม่เพิ่มสิทธิ์จากรายการย้อนหลัง. Ticket 17 open ต้องปิดวัน/UX/QA ก่อนพัฒนาฟีเจอร์นี้; LINE ทีหลังตาม ADR-0026 ไม่ขวางเว็บ |
-| Capsule | เจ้าของแคปซูลเท่านั้นแก้เนื้อหาภายใน; Family Owner ดู/แก้วันเปิดได้ ไม่แก้เนื้อหาคนอื่นจาก role ตาม ADR-0027. สิทธิ์อ่าน/ขอบเขตวัน/สถานะ seal ยังถามใน 18 ไม่อนุมานว่าอ่านก่อนเวลาหรือเปลี่ยนผู้รับได้จากสิทธิ์ดู/แก้วัน |
+| Capsule | เจ้าของเท่านั้นแก้เนื้อหา; Family Owner ดู/แก้วันเปิดก่อนกำหนดให้ยังเป็นอนาคต ห้ามย้อนหลัง/เปิดทันที แจ้งเจ้าของบนเว็บ. Family Owner/Super Admin ไม่อ่านเนื้อหาของคนอื่นก่อนเวลา และหลังเวลาต้องเป็นผู้รับที่มีสิทธิ์; SA เห็นภาพรวม/metadata ตาม ADR-0027/0028. เจ้าของแก้ในสถานะใด/หลังเปิด/ลบยังรอ 18 |
 | Export ข้อมูล ZIP | User export ข้อมูลตัวเองได้; Family Owner/Super Admin export Family ตามสิทธิ์ดู ไม่รวม private ผู้อื่น; ไม่ใช่สิทธิ์เดียวกับ PDF ผัง |
 | ลบ/restore/consent | แยกการลบข้อมูลจาก Inactive/ออกกลุ่ม; soft delete/restore/purge และถอน consent ตามนโยบาย; แต่ละ action ยังต้องตรวจ scope/ownership/reference และกฎ root |
 | Audit/บริหารสิทธิ์ | บันทึกเปลี่ยน role/capability/สมาชิก/กลุ่ม/allowlist/ผู้ช่วย/publish/delete/export และเหตุการณ์สำคัญ; Super Admin ดูทั้งหมด Family Owner ดูเฉพาะ Family ตน |

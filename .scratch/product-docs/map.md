@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด 2026-12-21: active 18 Capsule claimed ยืนยันข้อความ/หลายรูป/หลายคลิป ไม่มีเสียงแยก ผู้รับ User Family เดียวรวมตัวเอง; เจ้าของแก้เนื้อหา Family Owner ดู/แก้วันเปิดไม่แก้เนื้อหา ตาม ADR-0027. รอสิทธิ์อ่าน/ข้อจำกัดวัน; CAP-01–04 Planned. main features ก่อน OD/TC, LINE ทีหลัง; resolved 17, claimed 1, open 5.
+> ล่าสุด 2026-12-21: active 18 Capsule claimed ยืนยัน FO ดู/แก้วันเปิดอนาคตก่อนกำหนด/แจ้งเจ้าของ ไม่อ่านเนื้อหาจาก role; SA เห็นภาพรวม/metadata ไม่เปิด Capsule คนอื่นก่อนเวลาแม้เป็น FO ด้วย ตาม ADR-0027/0028. รอ creation/เจ้าของแก้หลัง seal/เปิด. CAP-01–08 Planned; resolved 17, claimed 1, open 5. ลำดับพัฒนา main features ก่อน OD/TC, LINE ทีหลัง.
 
 Type: map
 Status: open

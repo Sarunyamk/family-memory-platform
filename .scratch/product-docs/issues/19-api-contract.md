@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-21 — Capsule/สิทธิ์ผู้ดูแลล่าสุด ADR-0027/0028: FO ที่ไม่ใช่เจ้าของดู/แก้วันเปิดก่อนกำหนดเป็นอนาคต ห้ามย้อนหลัง/เปิดทันที แจ้งเจ้าของบนเว็บ; ไม่มี role grant อ่าน body ก่อนเวลา หรือแก้ payload/ผู้รับ. SA ดูภาพรวมบัญชี/Family/กลุ่ม/สิทธิ์/พื้นที่/audit และ metadata Capsule ของคนอื่น (เจ้าของ/ผู้รับ/วัน/สถานะ) ไม่เปิด body ก่อนเวลา หลังเวลาต้องเป็นผู้รับที่มีสิทธิ์. การรวม SA+FO ไม่ bypass guards หรืออ่านข้ามกลุ่มในโมดูลอื่น. ต้องแยก metadata/body/preview/URL/export responses และตรวจ authorization/time/revision จริง; ยังรอ creation/owner editing/lifecycle ก่อน freeze contract. CAP-01–08 Planned ไม่ใช่ runtime tests.
+
 - 2026-12-21 — Capsule 18 ยืนยันเนื้อหาข้อความ/หลายรูป/หลายคลิป ไม่มีเสียงแยก ผู้รับ User ใน Family เดียวหนึ่ง/หลายคนรวมตัวเอง ไม่มี outside invite/auto group recipients/Member ไม่มี User. ADR-0027 แยกเจ้าของ Capsule แก้เนื้อหา กับ Family Owner ดู/แก้วันเปิด ไม่ให้ role แก้ payload ภายในหรือเปลี่ยนผู้รับจากสิทธิ์วันเพียงอย่างเดียว. ยังรอสิทธิ์อ่าน/ช่วงวันและสถานะที่เปลี่ยนได้; ไม่ freeze field permissions หรืออนุมานอ่านก่อนเวลาเอง. CAP-01–04 Planned ไม่ใช่ runtime tests.
 
 - 2026-12-21 — ผู้ใช้ชี้แจง OD บนเว็บยังทำหลัง main features เช่นเดียวกับ Capsule; LINE ทีหลัง. คืน dependency 17 สำหรับสเปกเว็บตาม ADR-0026 ล่าสุด ไม่ยกเว้นคำถาม OD ทั้งหมดจากเอกสาร. แยกส่งมอบ core ก่อนโมดูลภายหลัง และไม่รอ LINE เพื่อเปิดเว็บ; ประวัติถอน dependency รอบก่อนถูกแทน.
