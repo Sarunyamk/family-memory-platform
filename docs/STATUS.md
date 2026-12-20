@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- เสร็จล่าสุด: [ticket 15 Stories](../.scratch/product-docs/issues/15-living-stories-model.md) resolved เฉพาะโมเดล/พฤติกรรม พร้อม [stories](stories.md)/ADR-0021/0022/ST-01–20 ที่ยังไม่รันจริง; active: [ticket 16 คลังความรู้ครอบครัว](../.scratch/product-docs/issues/16-family-legacy.md), owner Codex. รวม 23 tickets: resolved 16, claimed 1, open 6
+- Active: [ticket 15](../.scratch/product-docs/issues/15-living-stories-model.md) reopened/claimed, owner Codex ปรับเรื่องเล่ารูป/วิดีโอ ผู้ชม Family/กลุ่มย่อยและ Like; ชื่อ/Owner/อัลบั้มรอยืนยัน. [ticket 16 Legacy](../.scratch/product-docs/issues/16-family-legacy.md) พัก open คงคำตอบ 5514394; รวม 23 tickets: resolved 15, claimed 1, open 7. ST เดิมไม่ใช่ผลตรวจรับ scope ใหม่.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -78,7 +78,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker และ Story IDs ครบ 20 กรณี; [ST](stories.md)/[MBT](board-acceptance.md) ยังเป็นแผน ไม่ได้รัน Story/device/a11y หรือเพิ่ม build/tests ระบบจริงรอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/UX/semantics/logical architecture แล้ว มี [boards](boards.md)/[collaboration](board-collaboration.md)/[stories](stories.md)/ADRs และแผนตรวจรับ; API/media/limits/provider-fit/QA ยังรับช่วง. ผู้ใช้ให้ทำเอกสารต่อ ไม่เพิ่ม UI หรือเริ่ม implementation รอบนี้.
-- Active/ถัดไป: ticket 16 claimed. ยืนยันหมวดคลังความรู้และสิทธิ์ทุก active member รวม Viewer สร้าง ผู้สร้าง/Family Owner ที่ดูได้จัดการ ตาม [legacy](legacy.md)/ADR-0023. LG-01–04 ยังไม่รันจริง; รอ Q1 recipe ส่วนผสม/ขั้นตอนแบบไม่บังคับ และ Q2 ผู้ถ่ายทอดเลือก Member ได้ไม่บังคับ/ไม่เพิ่มสิทธิ์ ตาม Progress ของ ticket. ต่อไป metadata/lifecycle/search/สื่อ/Life Book/QA; ยัง Phase 0.2 ไม่เลือก library หรือเริ่ม code.
+- Active/ถัดไป: ticket 15 claimed. รอยืนยัน Q1 ใช้ชื่อ “ความทรงจำ (Memories)” โดยกิจกรรมเป็นหมวด; Q2 Family Owner ที่มีสิทธิ์ดูช่วยแก้/จัดการได้เหมือนบอร์ดหรือผู้สร้างเท่านั้น; Q3 หน้าดูหลักเป็นอัลบั้มรูป/วิดีโอ ปัดดูและแตะเล่นคลิปแทนฉากเล่นตามเวลา. ชื่อ/หมวด/อัลบั้มยังเป็นข้อเสนอ. Visibility private เดิม, สถานะ/ขอบเขต Like/การยกเลิก, Player และ ST เดิมต้องทบทวนตามคำตอบ ไม่ตัดส่วนที่ยังไม่ได้แก้โดยปริยาย. Ticket 16 open พักคำถาม recipe/ผู้ถ่ายทอด ไม่ได้ยกเลิก Legacy. ยัง Phase 0.2 ไม่เริ่ม code.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

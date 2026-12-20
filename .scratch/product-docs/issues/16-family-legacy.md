@@ -1,7 +1,7 @@
 # 16 — โดเมนและ UX ของ Family Legacy
 
 Type: grilling
-Status: claimed
+Status: open
 Blocked by: 07, 09
 Created: 2026-12-17
 
@@ -22,6 +22,8 @@ Created: 2026-12-17
 <!-- เติมเมื่อ resolved -->
 
 ## Progress
+
+- พัก 2026-12-20 ตามผู้ใช้กลับไปทบทวนเรื่องเล่าใน ticket 15 (claimed). เก็บคำตอบหมวด/สิทธิ์ Legacy จาก 5514394; Q1 recipe/Q2 ผู้ถ่ายทอดยังไม่ได้ตอบ ไม่ตีความคำตอบเรื่องเล่าเป็นคำตอบ Legacy. กลับมา claim เมื่อ 15 ปิดรอบปรับใหม่.
 
 - Owner: Codex; 2026-12-20. รับหลัง 15 resolved ที่ 608971b ตรวจ frontier/dependencies 07/09 resolved แล้ว; ยัง Phase 0.2 ไม่เลือก library/provider หรือเริ่ม implementation.
 - Family Legacy ในที่นี้คือคลังความรู้ครอบครัว เช่นสูตรอาหาร/กิจกรรม/ประเพณี/คำสอน เป็น Should ตาม baseline แต่เอกสารอยู่ใน destination ที่ต้องปิดก่อน coding. ไม่สร้างเกมออนไลน์เต็มระบบ/เชื่อม Recipe Book เดิมจากหมวดเนื้อหา.

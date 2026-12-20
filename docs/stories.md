@@ -1,5 +1,7 @@
 # Living Stories — สเปกเรื่องเล่าและแผนตรวจรับ
 
+> **ทบทวนล่าสุด 2026-12-20:** [ticket 15](../.scratch/product-docs/issues/15-living-stories-model.md) เปิดใหม่ (claimed). เน้นรูป/วิดีโอ สมาชิกสร้างได้ ผู้ชมตาม Family/กลุ่มย่อยและกดถูกใจได้ ผู้สร้างแก้ได้. สิทธิ์ Family Owner ต้องยืนยันเพราะ “เหมือนบอร์ด” กับ “ผู้สร้างคนเดียว” ยังไม่ตรงกัน; ชื่อ “ความทรงจำ” และหน้าดูอัลบั้มเป็นข้อเสนอ. Story/ADR-0022/ST เดิมด้านล่างเป็นฐานประวัติในส่วนที่ทบทวน ไม่ใช่การอนุมัติ scope รุ่นใหม่ครบแล้ว.
+
 สถานะ: ปิดโมเดล/พฤติกรรมใน [ticket 15](../.scratch/product-docs/issues/15-living-stories-model.md), Phase 0.2 ยังดำเนินต่อ. ใช้ร่วม [requirements](requirements.md), [permissions](permissions.md), ADR-0021/0022; API/schema/media/limits/device และหลักฐานจริงยังไม่ freeze ไม่ใช่ Phase 0 exit
 
 ## 1. ขอบเขตที่ยืนยัน

@@ -1,5 +1,7 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
+> ล่าสุด 2026-12-20: ticket 15 reopened/claimed ผู้ใช้ปรับเรื่องเล่าเป็นรูป/วิดีโอ Family/กลุ่มย่อยและ Like. รอยืนยันชื่อ/สิทธิ์ Owner/อัลบั้ม; คำตอบ resolved เดิมเป็นประวัติในส่วนที่ทบทวน. Ticket 16 พัก open คงคำตอบเดิม recipe/ผู้ถ่ายทอดยังค้าง. รวม 23 tickets: resolved 15, claimed 1, open 7. ดู Progress ของ 15 และ STATUS.
+
 Type: map
 Status: open
 Tracker: local markdown (`.scratch/product-docs/`)
