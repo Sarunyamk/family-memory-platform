@@ -99,6 +99,10 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ## Comments
 
+### 2026-12-20 — เริ่ม Story ticket 15
+
+หลัง 14 resolved ที่ 1ee48aa ตรวจ frontier/dependencies 04/07/09 resolved แล้ว Codex claim 15. เริ่ม [stories](../../docs/stories.md) ด้วยคำถามโครงสร้างฉากและแก้ฉบับเผยแพร่เป็นร่างแยก; ยังเป็นข้อเสนอ ไม่ใช้กฎ Board/no-video หรือ Family Owner ทุกวัตถุไปตัดหรือเพิ่มสิทธิ์ Story. ยังไม่เลือก library/provider/ทำ implementation.
+
 ### 2026-12-20 — Draft lifetime/หลายหน้า และร่าง contract
 
 Ticket 14 ยัง claimed: ผู้ใช้ยืนยัน draft เครื่อง/บัญชีเดิม ≤24 ชั่วโมงข้าม refresh ล้างตามเหตุการณ์/ตรวจสิทธิ์ก่อนคืน และ User เดียวหลายหน้า/เครื่องยังรอชิ้น busy/history แยกหน้า. [Contract draft](../../docs/board-realtime-contract-draft.md) เป็นข้อเสนอของ agent ให้ส่วนกลางรับรองข้อมูล/สิทธิ์และป้องกันคำสั่งซ้ำ ยังไม่ใช่การเลือก architecture/library/provider. Next: ยืนยันแนวทางและหน่วย Undo ก่อนสรุป semantics/งานส่งต่อ.

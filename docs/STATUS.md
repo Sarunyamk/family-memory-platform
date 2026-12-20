@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- เสร็จล่าสุด: [ticket 14 realtime](../.scratch/product-docs/issues/14-realtime-collaboration-semantics.md) resolved เฉพาะพฤติกรรม/logical architecture พร้อม [collaboration](board-collaboration.md)/[logical contract](board-realtime-contract-draft.md)/ADR-0019/0020; frontier ถัดไป 15 Stories. รวม 23 tickets: resolved 15, claimed 0, open 8
+- เสร็จล่าสุด: [ticket 14 realtime](../.scratch/product-docs/issues/14-realtime-collaboration-semantics.md) resolved เฉพาะพฤติกรรม/logical architecture พร้อม [collaboration](board-collaboration.md)/ADR-0019/0020; active: [ticket 15 Living Stories](../.scratch/product-docs/issues/15-living-stories-model.md), owner Codex. รวม 23 tickets: resolved 15, claimed 1, open 7
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -32,7 +32,7 @@
 2. คำตอบ pilot/งบที่ได้รับบันทึกใน `## Comments` ของ [map](../.scratch/product-docs/map.md) แล้ว ส่วนที่ยังไม่ตอบคงไว้ด้านล่าง ไม่ถามซ้ำว่าต้องเผื่อ 10 editors/งบเท่าไร
 3. งานบัญชีปิดแล้ว อ่าน [account lifecycle](account-lifecycle.md)/[authentication](authentication.md) แทนเปิดถามซ้ำ: no self-leave Family, optional groups, Inactive คงข้อมูล, grant ครั้งเดียวไม่หมดอายุเอง และป้องกันผู้ดูแลคนสุดท้าย
 4. Research R2/media, LINE/cron และ ops resolved แล้ว อ่านรายงานที่ map อ้างก่อนใช้ข้อเท็จจริง ไม่ทำวิจัยซ้ำโดยไม่มีเหตุใหม่; หากเริ่ม ticket อื่นให้ตรวจ frontier สดและหลีกเลี่ยงการเปิด non-research decision หลายเรื่องพร้อมกัน
-5. Ticket 13/14 resolved แล้ว อ่าน [boards](boards.md)/[collaboration](board-collaboration.md)/ADR-0017–0020 ไม่ถามกฎบอร์ดซ้ำ. ถัดไปตรวจ frontier และ claim [15 Living Stories](../.scratch/product-docs/issues/15-living-stories-model.md). API/expiry/retention/provider-fit inputs และ media matrix ยังส่ง 19/20/21/23 ไม่ถือว่าคำตอบบอร์ดเลือก library/provider หรือเปลี่ยนโมดูล Story แล้ว.
+5. Ticket 13/14 resolved แล้ว อ่าน [boards](boards.md)/[collaboration](board-collaboration.md)/ADR-0017–0020 ไม่ถามกฎบอร์ดซ้ำ. Codex claim [15 Living Stories](../.scratch/product-docs/issues/15-living-stories-model.md) หลังตรวจ frontier/04/07/09 resolved; ใช้ [stories](stories.md). ข้อยกเว้นสิทธิ์/สื่อของบอร์ดไม่เปลี่ยน Story และ API/provider-fit/media matrix ยังรับช่วง 19/20/21/23.
 
 ได้รับคำตอบครบ: ไม่เปิด self-leave Family ใหญ่แต่ผู้ดูแลถอดสิทธิ์ได้โดยข้อมูลคงอยู่; ออกกลุ่มย่อยไม่กระทบตระกูลใหญ่; grant รอใช้จนถูกถอน; ป้องกัน Active Super Admin คนสุดท้าย ดู account-lifecycle/ADR-0012/0013 ไม่ถามคำตอบเหล่านี้ซ้ำ
 
@@ -77,8 +77,8 @@
 - ทดลอง: [เปิดบอร์ด](http://127.0.0.1:5501/prototype/index.html#/boards) เมื่อ local preview server ยังทำงาน; ไฟล์เปิดตรงได้ด้วย. ไม่ reset ข้อมูล localStorage ของผู้ใช้.
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff และ MBT IDs ครบ 29 กรณี; ticket 13 resolved เฉพาะขอบเขตโมเดล/UX. แผน [MBT](board-acceptance.md) ยังไม่รันระบบจริง ไม่ได้เพิ่ม tests/build รอบนี้.
-- ล่าสุด: ผู้ใช้รับรีวิว prototype แล้ว ให้เดินเอกสารต่อ; ตอนสร้างต้องเลือกประเภทบอร์ดได้ ค่าเริ่มต้น “ความทรงจำดีดี” ตัวอย่าง “วันดีดี”/“ไปเที่ยว”; ดีไซน์แต่ละแบบคุยตอนพัฒนา ดู [boards/checklist](boards.md). รอบนี้แก้เอกสารเท่านั้น ไม่เพิ่ม UI ประเภทใน prototype.
-- Active/ถัดไป: 14 resolved พร้อม ADR-0020 ยืนยันส่วนกลางและหนึ่ง gesture/จบแก้เป็นหนึ่ง Undo. ตรวจ frontier เพื่อเริ่ม 15 Stories; 19/20/21 รับ schema/ordering/snapshot/expiry/storage/idempotency/QA และ 23 รับ media matrix. ยังไม่ freeze API/provider หรืออ้างว่า free-tier/runtime ผ่าน และยังไม่ถึงรอบคุย library/coding ก่อน code.
+- ล่าสุด: 13/14 ปิดเฉพาะโมเดล/UX/semantics/logical architecture แล้ว มี [boards](boards.md)/[collaboration](board-collaboration.md)/ADRs และแผนตรวจรับ; API/expiry/provider-fit/QA ยังรับช่วง. ผู้ใช้รับรีวิว prototype แล้วและให้ทำเอกสารต่อ ไม่เพิ่ม UI หรือเริ่ม implementation รอบนี้.
+- Active/ถัดไป: ticket 15 claimed, [stories](stories.md). รอ Q1 หนึ่งฉากรูปหรือวิดีโอหลักหนึ่งชิ้นพร้อมข้อความ และฉากรูปเพิ่มเสียงบรรยายได้; Q2 แก้ published เป็นร่าง ผู้ชมยังเห็นฉบับเดิมจนเผยแพร่ใหม่ ตาม Progress ของ ticket. ต่อไป metadata/audio/duration/player/lifecycle/สิทธิ์/reference/QA. ยัง Phase 0.2 ไม่เลือก library/provider หรือเริ่ม code.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 
