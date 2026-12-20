@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด 2026-12-20: ticket 15 reopened/claimed ผู้ใช้ปรับเรื่องเล่าเป็นรูป/วิดีโอ Family/กลุ่มย่อยและ Like. รอยืนยันชื่อ/สิทธิ์ Owner/อัลบั้ม; คำตอบ resolved เดิมเป็นประวัติในส่วนที่ทบทวน. Ticket 16 พัก open คงคำตอบเดิม recipe/ผู้ถ่ายทอดยังค้าง. รวม 23 tickets: resolved 15, claimed 1, open 7. ดู Progress ของ 15 และ STATUS.
+> ล่าสุด 2026-12-20: ticket 15 claimed ยืนยันชื่อความทรงจำ (Memories), ผู้สร้าง/Family Owner ที่ดูได้จัดการ, หน้าดูหลักอัลบั้ม; Family/กลุ่มย่อยและ Like ตามคำตอบ. ผู้ใช้ขอหลายธีม/อัลบั้มหรือภาพเป็นฉาก รอแยกหมวด-ธีม-รูปแบบ/default/เปลี่ยน. ดู stories/Progress ของ 15. Ticket 16 พัก open; รวม resolved 15, claimed 1, open 7. คำตอบ resolved เก่าเป็นประวัติส่วนที่ทบทวน ไม่ใช่ Phase exit.
 
 Type: map
 Status: open

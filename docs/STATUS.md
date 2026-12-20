@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [ticket 15](../.scratch/product-docs/issues/15-living-stories-model.md) reopened/claimed, owner Codex ปรับเรื่องเล่ารูป/วิดีโอ ผู้ชม Family/กลุ่มย่อยและ Like; ชื่อ/Owner/อัลบั้มรอยืนยัน. [ticket 16 Legacy](../.scratch/product-docs/issues/16-family-legacy.md) พัก open คงคำตอบ 5514394; รวม 23 tickets: resolved 15, claimed 1, open 7. ST เดิมไม่ใช่ผลตรวจรับ scope ใหม่.
+- Active: [ticket 15](../.scratch/product-docs/issues/15-living-stories-model.md) claimed, owner Codex. ยืนยันชื่อความทรงจำ/สิทธิ์ผู้สร้าง+Family Owner/หน้าดูอัลบั้มแล้ว ต้องการหลายธีม. รอแยกหมวด-ธีม-รูปแบบและdefault/การเปลี่ยน. [16 Legacy](../.scratch/product-docs/issues/16-family-legacy.md) พัก open. รวม 23 tickets: resolved 15, claimed 1, open 7. MM-01–04 และ ST เดิมยังไม่ใช่ผล runtime.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -32,7 +32,7 @@
 2. คำตอบ pilot/งบที่ได้รับบันทึกใน `## Comments` ของ [map](../.scratch/product-docs/map.md) แล้ว ส่วนที่ยังไม่ตอบคงไว้ด้านล่าง ไม่ถามซ้ำว่าต้องเผื่อ 10 editors/งบเท่าไร
 3. งานบัญชีปิดแล้ว อ่าน [account lifecycle](account-lifecycle.md)/[authentication](authentication.md) แทนเปิดถามซ้ำ: no self-leave Family, optional groups, Inactive คงข้อมูล, grant ครั้งเดียวไม่หมดอายุเอง และป้องกันผู้ดูแลคนสุดท้าย
 4. Research R2/media, LINE/cron และ ops resolved แล้ว อ่านรายงานที่ map อ้างก่อนใช้ข้อเท็จจริง ไม่ทำวิจัยซ้ำโดยไม่มีเหตุใหม่; หากเริ่ม ticket อื่นให้ตรวจ frontier สดและหลีกเลี่ยงการเปิด non-research decision หลายเรื่องพร้อมกัน
-5. Tickets 13/14/15 resolved แล้ว อ่าน [boards](boards.md)/[collaboration](board-collaboration.md)/[stories](stories.md) และ ADRs ไม่ถามคำตอบเดิมหรือเพิ่มฟีเจอร์ที่ตัดออก. Codex claim [16 คลังความรู้ครอบครัว](../.scratch/product-docs/issues/16-family-legacy.md) หลังตรวจ frontier/07/09 resolved; ใช้ [legacy](legacy.md) และไม่ใช้กฎ Story/Board แทนคำตอบ Legacy. API/media/limits/provider-fit/a11y/QA ยังรับช่วง 19/20/21/23.
+5. Tickets 13/14 resolved; 15 เปิดทบทวนและ claimed ตามผู้ใช้ปรับเป็นความทรงจำ/อัลบั้ม/หลายธีม. อ่าน [boards](boards.md)/[collaboration](board-collaboration.md)/[Memories](stories.md) และ Comments ล่าสุด. Ticket 16 พัก open เก็บคำตอบ Legacy เดิม ไม่ตอบสูตรอาหารแทนคำขอเรื่องความทรงจำ. API/media/provider-fit/a11y/QA รับช่วง 19/20/21/23.
 
 ได้รับคำตอบครบ: ไม่เปิด self-leave Family ใหญ่แต่ผู้ดูแลถอดสิทธิ์ได้โดยข้อมูลคงอยู่; ออกกลุ่มย่อยไม่กระทบตระกูลใหญ่; grant รอใช้จนถูกถอน; ป้องกัน Active Super Admin คนสุดท้าย ดู account-lifecycle/ADR-0012/0013 ไม่ถามคำตอบเหล่านี้ซ้ำ
 
@@ -78,7 +78,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker และ Story IDs ครบ 20 กรณี; [ST](stories.md)/[MBT](board-acceptance.md) ยังเป็นแผน ไม่ได้รัน Story/device/a11y หรือเพิ่ม build/tests ระบบจริงรอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/UX/semantics/logical architecture แล้ว มี [boards](boards.md)/[collaboration](board-collaboration.md)/[stories](stories.md)/ADRs และแผนตรวจรับ; API/media/limits/provider-fit/QA ยังรับช่วง. ผู้ใช้ให้ทำเอกสารต่อ ไม่เพิ่ม UI หรือเริ่ม implementation รอบนี้.
-- Active/ถัดไป: ticket 15 claimed. รอยืนยัน Q1 ใช้ชื่อ “ความทรงจำ (Memories)” โดยกิจกรรมเป็นหมวด; Q2 Family Owner ที่มีสิทธิ์ดูช่วยแก้/จัดการได้เหมือนบอร์ดหรือผู้สร้างเท่านั้น; Q3 หน้าดูหลักเป็นอัลบั้มรูป/วิดีโอ ปัดดูและแตะเล่นคลิปแทนฉากเล่นตามเวลา. ชื่อ/หมวด/อัลบั้มยังเป็นข้อเสนอ. Visibility private เดิม, สถานะ/ขอบเขต Like/การยกเลิก, Player และ ST เดิมต้องทบทวนตามคำตอบ ไม่ตัดส่วนที่ยังไม่ได้แก้โดยปริยาย. Ticket 16 open พักคำถาม recipe/ผู้ถ่ายทอด ไม่ได้ยกเลิก Legacy. ยัง Phase 0.2 ไม่เริ่ม code.
+- Active/ถัดไป: ticket 15 claimed. รอยืนยัน Q1 หมวดเนื้อหาแยกจากธีมตกแต่ง เลือกธีมข้ามหมวดได้; Q2 ผู้สร้าง/Family Owner ที่แก้ได้เลือกรูปแบบนำเสนอ “อัลบั้ม” (default) หรือ “ภาพเป็นฉาก” และเปลี่ยนภายหลังด้วยสื่อ/ลำดับ/สิทธิ์/Like เดิม. ผู้ใช้ต้องการหลายธีมและกล่าวถึงสองรูปแบบแล้ว แต่ความเป็นอิสระ/default/การเปลี่ยนและพฤติกรรม Player ยังเป็นข้อเสนอ. ต่อไปปิด audience/private เดิม, Like ระดับรายการหรือสื่อ/การยกเลิก, category list และ lifecycle/reference/API/QA. Ticket 16 พัก open คำถาม recipe/ผู้ถ่ายทอดยังค้าง. ยัง Phase 0.2 ไม่เริ่ม code.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 
