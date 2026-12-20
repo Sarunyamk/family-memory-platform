@@ -1,5 +1,7 @@
 # Our Roots — HTML Prototype (P0 Must-have Mock UI)
 
+สิทธิ์ Legacy ล่าสุดดู [ADR-0023](../docs/adr/0023-legacy-creator-and-family-owner-management.md)/[legacy](../docs/legacy.md): active Family members รวม Viewer สร้าง ผู้สร้าง/Family Owner ที่ดูได้จัดการ ไม่ใช่ Editor ทั่วไป. ตาราง role/mock เดิมไม่ใช่ข้อกำหนดปัจจุบันหรือผลตรวจสิทธิ์ Legacy และรอบนี้ไม่ได้เพิ่ม/แก้ UI หรือ backend
+
 ข้อกำหนด Story ล่าสุด [ADR-0022](../docs/adr/0022-story-creator-and-family-owner-editing.md): ทุก active Family member รวม Viewer สร้างได้ ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้/publish/unpublish/archive/เปิดกลับ/ลบ ไม่มี private/groups bypass และสิทธิ์กู้เดิม. [Stories](../docs/stories.md) มี tags ระดับเรื่อง/draft conflict/lifecycle ที่ยืนยันแล้ว; prototype ยังใช้กฎรุ่นก่อน ผล mock เดิมไม่ใช่ acceptance ของสิทธิ์ใหม่
 
 ต้นแบบหน้าจอสำหรับรีวิวทิศทางดีไซน์และตรวจสอบโครงสร้าง **role / สิทธิ์ / ผู้ชม** ของ **Our Roots — Family Memory Book**

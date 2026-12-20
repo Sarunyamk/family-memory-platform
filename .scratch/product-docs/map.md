@@ -101,6 +101,10 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ## Comments
 
+### 2026-12-20 — Legacy หมวดและสิทธิ์ยืนยันแล้ว
+
+Ticket 16 ยัง claimed: หมวดอาหาร/ประเพณี/กิจกรรม-เกม/คำสอน/อื่น ๆ แนบรูป/คลิป และสิทธิ์ทุก active member รวม Viewer สร้าง ผู้สร้าง/Family Owner ที่ดูได้จัดการ ไม่ bypass privacy/เพิ่มสิทธิ์กู้. ดู [legacy](../../docs/legacy.md)/ADR-0023/LG-01–04 (ยังไม่รัน). Next: structured recipe แบบไม่บังคับ และผู้ถ่ายทอดแยกจากผู้สร้างโดยไม่เพิ่มสิทธิ์ ไม่ใช้ flow/media exclusions ของ Story มาเอง.
+
 ### 2026-12-20 — เริ่มคลังความรู้ครอบครัว ticket 16
 
 หลัง 15 resolved ที่ 608971b ตรวจ frontier/07/09 resolved แล้ว Codex claim 16. เตรียม [legacy](../../docs/legacy.md) และคำถามหมวดเนื้อหา/สิทธิ์รอบแรก ยังเป็นข้อเสนอไม่ใช้กฎ Story/Board แทนคำตอบเอง. Should เป็นลำดับส่งมอบ ไม่ตัดออกจาก destination เอกสาร และยังไม่เริ่ม implementation/เลือก library/provider.

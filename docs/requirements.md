@@ -57,6 +57,8 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 
 ## 3. Family Group, roles และผู้ชม
 
+สิทธิ์ Legacy ล่าสุดใช้ [ADR-0023](adr/0023-legacy-creator-and-family-owner-management.md): active Family members รวม Viewer สร้างรายการตนได้ ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้และจัดการ ไม่มี Editor ทั่วไปหรือ tag grant ให้แก้ ไม่มี private/groups bypass และสิทธิ์กู้เดิม. ตาราง role/ADR เก่าต้องอ่านร่วมข้อนี้; lifecycle/media ของ Legacy ยังไม่รับ flow Story โดยอัตโนมัติ
+
 อ้างอิง [ADR-0004](adr/0004-role-hierarchy-and-scoping.md), [ADR-0005](adr/0005-family-groups-audience-and-family-creation.md), [ADR-0006](adr/0006-authorization-permission-matrix-and-audit.md)
 
 ข้อยกเว้น Viewer self-profile ที่ผู้ใช้ยืนยันภายหลังอยู่ใน [ADR-0008](adr/0008-viewer-self-member-profile-edit.md)
@@ -123,7 +125,7 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 | LS-01–LS-02 | ทุก active Family member รวม Viewer สร้าง Story ได้ ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้และทำ publish/unpublish/archive/เปิดกลับ/ลบ ไม่มี private/groups bypass ตาม ADR-0022. สื่อ/metadata/ร่างแยก published/lifecycle/restore-as-draft/no-duplicate ตาม ADR-0021; แท็กสมาชิกระดับเรื่อง ไม่มีแท็กแยกฉาก/คำค้นอิสระ และ save conflict ให้เห็นล่าสุด/คงงานทบทวน ไม่ทับเอง. รายละเอียด [stories](stories.md) |
 | LS-03–LS-04 | เปิดเรื่องรอกดเล่น ภาพ default 5 วินาทีปรับต่อฉาก คลิปเต็มจบไปต่อ มี play/pause/ย้อน/ข้าม/seek/เปิดปิดเสียงเดิม/volume ตาม baseline. รูปครบกรอบ ไม่มี narration/เพลง/เสียงเพิ่ม/crop/trim Story; จบหยุดมีเล่นซ้ำ/กลับ ไม่วนหรือเล่นเรื่องอื่นเอง fade เบา/reduced motion ตัดตรงไม่มี pan/zoom ตัดขอบ. รายละเอียด controls/device เป็นงาน UX/QA |
 | LS-05–LS-07 | Draft/published/readiness/failure/Creator-Owner/visibility/lifecycle ตาม [stories](stories.md)/ADR-0021/0022. ไม่มีซับ/บทถอดเสียงหรือเงื่อนไข publish ให้กรอกเอง/ถอดอัตโนมัติ; scene text optional. Alt/labels/keyboard/reduced motion/contrast/readability/targets ยังต้องตรวจ QA. Media poster/codec/duration/consent/preload-next/reference/signed URL/error mapping ยังรับช่วง 23/19/21 ไม่อ้างผล runtime |
-| FL-01–FL-02 | Legacy สูตรอาหาร/กิจกรรม/กติกา/ประเพณี/คำสอน ชื่อ/รายละเอียด/ผู้ถ่ายทอด/Members/media; draft/published, search/filter/link Profile; structured recipe optional รายละเอียดรอ Legacy |
+| FL-01–FL-02 | Legacy หมวดสูตรอาหาร ประเพณี กิจกรรม/เกม คำสอน และอื่น ๆ มีชื่อ/เนื้อหา แนบรูป/คลิปได้. ทุก active Family member รวม Viewer สร้าง ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้/จัดการ ไม่มี private/groups bypass สิทธิ์กู้เดิม ตาม ADR-0023. Structured recipe/ผู้ถ่ายทอด/metadata/lifecycle/search/references ยังปิดใน [legacy](legacy.md) ไม่ยก flow Story มาเอง |
 | OD-01–OD-03 | ใช้วัน/เดือน Event Date ไม่ใช่ upload หรือปีเกิด/เสียชีวิต Member; รายการมีเพียงปีข้าม; timezone Family default Asia/Bangkok; LINE opt-in/linking/signature/idempotency/delivery/retry และกรองผู้ชม; เวลาส่ง/29 ก.พ. รอ On This Day |
 | TC-01–TC-03 | ข้อความ/รูป/เสียง/วิดีโอ เลือกผู้รับ/เวลา draft→sealed→unlocked; ก่อนเวลาห้าม body/media ผ่าน API/URL แม้รู้ ID; เปิดตามเวลา server ไม่ขึ้นกับ cron; openedAt ต่อผู้รับ; Admin ไม่เปิดก่อนเวลา; seal/ถอน/ผู้รับและ retention exceptions รอ Capsule |
 
@@ -187,6 +189,7 @@ Request flow: Browser → Next handler → authentication/authorization → vali
 
 | ที่มาใน SRS | ใช้ข้อกำหนดปัจจุบันนี้ | หลักฐาน |
 | --- | --- | --- |
+| Legacy ให้ Editor จัดการเนื้อหาทั่วไปตาม scope และ Viewer อ่านอย่างเดียว | ทุก active Family member รวม Viewer สร้าง Legacy ได้ ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้และจัดการ ไม่มี private/groups bypass/สิทธิ์กู้เพิ่ม; flow ยังปิดใน 16 | ADR-0023 + ticket 16, คำตอบ 2026-12-20 |
 | Story caption/transcript ใน LS-05–07 และเป้า UX/accessibility เดิม | ไม่ทำซับ/บทถอดเสียงของคลิป ไม่ต้องกรอกเอง/ถอดอัตโนมัติ/speech flag ก่อน publish ไม่เพิ่ม Should; ข้อความประกอบฉากยัง optional และ a11y ส่วนอื่นยังต้องตรวจ. ไม่อ้างว่าเป้า caption/transcript เดิมครบ/ผ่านเต็ม | ผู้ใช้ตอบ Q2 ไม่ต้องทำคำบรรยาย 2026-12-20 + ticket 15 + stories/QA 21 |
 | ADR-0004/0006 ให้ Editor แก้/จัดการ Story ทั่วไปตาม scope และ Viewer อ่านอย่างเดียว | Active Family member รวม Viewer สร้าง Story ได้ ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้/publish/unpublish/archive/เปิดกลับ/ลบ ไม่ให้ Editor/tag คนอื่นจัดการ ไม่มี private/groups bypass สิทธิ์กู้เดิม | ADR-0022 + ticket 15, ผู้ใช้ยืนยัน 2026-12-20 |
 | Story: LS-01/03/05 เสียงบรรยายและการขยาย/trim เสียงให้เท่าฉาก | Story ใช้เฉพาะเสียงเดิมคลิป/เปิดปิดได้ ไม่มี narration/เพลง/ไฟล์เสียงเพิ่ม ไม่มี crop/trim Story รุ่นแรก; รูปครบกรอบ คลิปเต็ม. ไม่เปลี่ยน crop ของ Board หรือ audio โมดูลอื่น | คำตอบผู้ใช้ 2026-12-20 + ticket 15 + stories |

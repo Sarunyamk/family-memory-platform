@@ -78,7 +78,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker และ Story IDs ครบ 20 กรณี; [ST](stories.md)/[MBT](board-acceptance.md) ยังเป็นแผน ไม่ได้รัน Story/device/a11y หรือเพิ่ม build/tests ระบบจริงรอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/UX/semantics/logical architecture แล้ว มี [boards](boards.md)/[collaboration](board-collaboration.md)/[stories](stories.md)/ADRs และแผนตรวจรับ; API/media/limits/provider-fit/QA ยังรับช่วง. ผู้ใช้ให้ทำเอกสารต่อ ไม่เพิ่ม UI หรือเริ่ม implementation รอบนี้.
-- Active/ถัดไป: ticket 16 claimed, [legacy](legacy.md). รอ Q1 หมวดสูตรอาหาร/ประเพณี/กิจกรรม-เกม/คำสอน/อื่น ๆ มีชื่อ/เนื้อหาแนบรูปหรือคลิป และ Q2 สิทธิ์ active members รวม Viewer สร้าง ผู้สร้าง/Family Owner ที่ดูได้จัดการ ตาม Progress ของ ticket. ต่อไป recipe/ผู้ถ่ายทอด/metadata/tags/lifecycle/search/Media/Life Book/QA. ยัง Phase 0.2 ไม่เลือก library หรือเริ่ม code.
+- Active/ถัดไป: ticket 16 claimed. ยืนยันหมวดคลังความรู้และสิทธิ์ทุก active member รวม Viewer สร้าง ผู้สร้าง/Family Owner ที่ดูได้จัดการ ตาม [legacy](legacy.md)/ADR-0023. LG-01–04 ยังไม่รันจริง; รอ Q1 recipe ส่วนผสม/ขั้นตอนแบบไม่บังคับ และ Q2 ผู้ถ่ายทอดเลือก Member ได้ไม่บังคับ/ไม่เพิ่มสิทธิ์ ตาม Progress ของ ticket. ต่อไป metadata/lifecycle/search/สื่อ/Life Book/QA; ยัง Phase 0.2 ไม่เลือก library หรือเริ่ม code.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

@@ -1,5 +1,7 @@
 # Authorization: Permission Matrix, sensitive access, API semantics และ audit
 
+> สิทธิ์ Legacy ล่าสุดใช้ [ADR-0023](0023-legacy-creator-and-family-owner-management.md): active Family members รวม Viewer สร้าง ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้/จัดการ ไม่ใช่ Editor/Group Owner ทั่วไป ไม่มี private/groups bypass สิทธิ์กู้เดิม. Recipe/metadata/lifecycle ยังปิดใน ticket 16 ไม่ใช้ flow Story อัตโนมัติ
+
 > สิทธิ์ Story ล่าสุดใช้ [ADR-0022](0022-story-creator-and-family-owner-editing.md): ทุก active Family member รวม Viewer สร้างได้ ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้/publish/unpublish/archive/เปิดกลับ/ลบ ไม่มี Owner private/groups bypass ไม่ใช่ Editors ทั่วไปหรือผู้ถูกแท็ก; สิทธิ์กู้เดิมและโมดูลอื่นยังใช้กฎของตน
 
 > ขอบเขต Board ถูกแทนเฉพาะส่วนด้วย [ADR-0017](0017-family-board-space-and-object-ownership.md): บอร์ดทั้ง Family เท่านั้น ทุกสมาชิกสร้าง/เพิ่มได้; ผู้สร้างบอร์ดแก้ทุกวัตถุ ผู้ร่วมเพิ่มแก้เฉพาะของตน ผู้สร้างและ Family Owner จัดแผ่นได้. กฎโมดูลอื่นยังคงเดิม.

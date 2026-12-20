@@ -54,6 +54,10 @@ Family Owner ดูแลทุกบอร์ดต่อได้เมื่�
 
 ผู้สร้างมีฐานเข้าร่าง/จัดการเรื่องตน แต่ Viewer ทั่วไปไม่เห็น draft คนอื่น. Family Owner ต้องมีสิทธิ์ดู private/groups ก่อนแก้/จัดการ ไม่ bypass หรือได้สิทธิ์จากตำแหน่งผู้ดูแลเพียงอย่างเดียว. Private allowlist ทั่วไปให้ดู ไม่ให้แก้จนมีฐานผู้สร้าง/Family Owner ที่อนุญาต; tag ไม่เพิ่มกลุ่ม/allowlist. Restore ถังขยะยัง FO/Super Admin ตาม ADR-0007 และ OQ-09/API ไม่เพิ่ม private read. เปลี่ยนเฉพาะ Story ไม่เปลี่ยน Legacy/Profile/Life Book/Board หรือทำให้ทุกคนแก้ Media Library ได้
 
+## สิทธิ์คลังความรู้ครอบครัว
+
+ตาม [ADR-0023](adr/0023-legacy-creator-and-family-owner-management.md) ทุก active User ที่ยังเข้า Family ได้รวม Viewer สร้าง Legacy Entry ตนได้ ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้และจัดการ ไม่ใช่ Editor/Group Owner/ผู้ถูกอ้างอิงทั่วไป. ไม่มี private/groups bypass เครดิตผู้สร้างคงเดิมและสิทธิ์กู้ไม่เพิ่ม private read; แยกสิทธิ์ผู้สร้างจาก role ผู้ชมตามโมดูล. Recipe/ผู้ถ่ายทอด/lifecycle/media/concurrency ยังปิดใน [legacy](legacy.md) ไม่คัดลอก flow หรือข้อยกเว้นสื่อ Story ทั้งหมด
+
 ## 2. สิทธิ์รายโปรไฟล์ ไม่ใช่ role ใหม่
 
 | สถานะ | ใคร | ทำอะไรได้ |
@@ -86,7 +90,7 @@ Family Owner ดูแลทุกบอร์ดต่อได้เมื่�
 | Memory Board | สมาชิก Family รวม Viewer สร้าง/เพิ่มได้; ผู้สร้างบอร์ดและ Family Owner แก้ทุกวัตถุได้ตามขอบเขตบอร์ด/Family ตน ผู้ร่วมเพิ่มคนอื่นแก้เฉพาะของตน; ตรวจ session/Family/role/สถานะบอร์ด/ownership และตัดสิทธิ์เมื่อถูกถอน ไม่รองรับ anonymous/offline editing ตาม ADR-0017/0018 |
 | Memory/Media/Life Book | ดู/เพิ่ม/ใช้ซ้ำ/แก้/ลบ/tag/อัปโหลดและเข้าถึงรูปต้องตรวจสิทธิ์ต้นทาง; การเป็นผู้ช่วยรูปโปรไฟล์ไม่ให้สิทธิ์แก้ Memory หรือดูสื่อต้นฉบับอื่น; lifecycle/reuse/consent รายละเอียดรอ ticket 23 |
 | Story | Active Family members รวม Viewer สร้างได้; ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้/publish/unpublish/archive/เปิดกลับ/ลบตามสถานะ ADR-0022 ไม่ใช่ Editor/tag คนอื่น. Owner ไม่มี private/groups bypass; draft คนอื่นไม่เปิดแก่ Viewer. Restore ADR-0007 กลับร่าง/คงคลังเดิมและสิทธิ์กู้เดิม ไม่เพิ่ม private read ไม่มีทำสำเนา |
-| Legacy | สร้าง/แก้/publish ตาม role/scope เดิม; รายละเอียด lifecycle ยังรอ ticket 16 ไม่ใช้กฎ Board/Story แทน |
+| Legacy | Active Family members รวม Viewer สร้างรายการตนได้ ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้/จัดการ ไม่ใช่ Editor/Group Owner ทั่วไป; ไม่มี private/groups bypass และสิทธิ์กู้เดิม. Metadata/recipe/lifecycle flow/concurrency/media ยังปิดใน ticket 16 ไม่ยก flow Story มาอัตโนมัติ |
 | Visibility/Private | โมดูลอื่นนอกจาก Board: ทั้ง Family, กลุ่มที่เลือกแบบ union, หรือเจ้าของ/allowlist; Owner/Admin ไม่เห็น private อัตโนมัติ; ขั้นตอน break-glass กรณีฉุกเฉินต้องมี audit/แจ้งเจ้าของและยังต้องออกแบบ |
 | On This Day/แจ้งเตือน | แสดง/ส่งเฉพาะเนื้อหาที่ผู้รับมีสิทธิ์ดู; LINE เป็น opt-in ของ feature แจ้งเตือน ไม่ใช่วิธี login; รายละเอียดรอ ticket 17 |
 | Capsule | ก่อนเวลาห้ามเปิด body/media แม้ Admin; ต้องตรวจผู้รับและเวลาเพิ่มจาก visibility; การ seal/ถอน/เปิดและข้อยกเว้น retention รอ ticket 18 |

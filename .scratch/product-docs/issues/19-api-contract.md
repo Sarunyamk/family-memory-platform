@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-20 — Input 16 ยัง claimed/ADR-0023: Legacy หมวดอาหาร/ประเพณี/กิจกรรม-เกม/คำสอน/อื่น ๆ แนบรูป/คลิปได้ ทุก active Family member รวม Viewer สร้าง ผู้สร้าง/Family Owner ที่ดูได้แก้และจัดการเท่านั้น ไม่ใช่ Editor ทั่วไป ไม่มี private/groups bypass สิทธิ์กู้เดิม. Actor/creator/visibility/capability checks ต้องใช้ข้อยกเว้นนี้ ไม่ใช้ role matrix Legacy เก่า; recipe/ผู้ถ่ายทอด/field/lifecycle/concurrency ยังรอคำตอบ ไม่ freeze schema/Story workflow โดยอัตโนมัติ.
+
 - 2026-12-20 — Ticket 15 resolved ด้านโมเดล/พฤติกรรม: [stories](../../../docs/stories.md)/ADR-0021/0022/ST-01–20 เป็น source ปัจจุบัน. รับ draft/published refs/atomic publish/version/save conflict/Actor Creator-Owner/visibility/lifecycle/restore-as-draft/validation/error mapping. ไม่มี narration/เพลง/ซับ-transcript/Story crop-trim/duplicate และ publish ไม่ตรวจ required transcript/speech flag จากข้อเสนอที่ user ปฏิเสธ. Metadata ชื่อ/Media readiness ตาม spec; schema/limits/URL revoke/consent matrix ยังร่วม 23/20/21 ไม่ freeze จาก resolved 15.
 
 - 2026-12-20 — Input 15/ADR-0022 ยืนยัน creation/lifecycle/private แล้ว: active Family members รวม Viewer สร้าง Story; ผู้สร้าง/Family Owner ที่ดูได้ทำ edit/publish/unpublish/archive/เปิดกลับ/ลบเท่านั้น. Owner ไม่มี private/groups bypass, allowlist/tag ไม่ให้คนอื่นแก้อัตโนมัติ; restore ถังขยะสิทธิ์เดิม/OQ-09 ไม่เพิ่ม private read. ตรวจ Actor/creator/membership/visibility/สถานะ/version ก่อน retry/publish ไม่ใช้ Editor role เดิมหรือ cache ให้สิทธิ์เพิ่ม. Story conflict เป็นตรวจตอน save ไม่ยก Board reservation/local-draft-24h มาใช้เอง.
