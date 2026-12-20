@@ -99,6 +99,10 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ## Comments
 
+### 2026-12-20 — Story restore เป็นร่างและไม่มีสำเนา
+
+Ticket 15 ยัง claimed: restore กลับร่างไม่เผยแพร่เอง คงคลังเดิมถ้ามีตามสิทธิ์/30 วัน ADR-0007; ผู้ใช้ย้ำไม่มีสำเนา Story ไม่เพิ่ม Should เอง. ดู [stories](../../docs/stories.md)/ST-01–14 (ยังไม่รัน). Next: แท็กสมาชิกระดับเรื่องและ draft save conflict ก่อน player/a11y/reference/contract.
+
 ### 2026-12-20 — Story archive และ unpublish
 
 Ticket 15 ยัง claimed: archive แยกรายการปกติแต่ผู้มีสิทธิ์ดู published ในคลังได้/read-only จนเปิดกลับ; unpublish ซ่อนจากผู้ชมคงข้อมูล/ร่างและ original. ดู [stories](../../docs/stories.md)/ตารางสถานะ/ST-01–12 (ยังไม่รัน). Next: restore-as-draft และ no-duplicate รุ่นแรกเป็นข้อเสนอ ไม่ใช้ archive เท่ากับ unpublish หรือเพิ่มสิทธิ์จาก role ของ Board.

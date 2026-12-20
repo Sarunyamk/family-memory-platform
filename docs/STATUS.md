@@ -78,7 +78,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff และ MBT IDs ครบ 29 กรณี; ticket 13 resolved เฉพาะขอบเขตโมเดล/UX. แผน [MBT](board-acceptance.md) ยังไม่รันระบบจริง ไม่ได้เพิ่ม tests/build รอบนี้.
 - ล่าสุด: 13/14 ปิดเฉพาะโมเดล/UX/semantics/logical architecture แล้ว มี [boards](boards.md)/[collaboration](board-collaboration.md)/ADRs และแผนตรวจรับ; API/expiry/provider-fit/QA ยังรับช่วง. ผู้ใช้รับรีวิว prototype แล้วและให้ทำเอกสารต่อ ไม่เพิ่ม UI หรือเริ่ม implementation รอบนี้.
-- Active/ถัดไป: ticket 15 claimed. ยืนยัน archive อ่าน published จากคลังได้ตามสิทธิ์/read-only จนเปิดกลับ และ unpublish ซ่อนจากผู้ชมคงข้อมูล/ร่าง ตาม [stories](stories.md). ตารางสถานะ/แผน ST-01–12 ยังไม่รันจริง; รอ Q1 restore-as-draft และ Q2 ไม่ทำสำเนาทั้ง Story รุ่นแรก ตาม Progress ของ ticket. ต่อไป tags/player/concurrency/roles/reference/contract; ยัง Phase 0.2 ไม่เลือก library หรือเริ่ม code.
+- Active/ถัดไป: ticket 15 claimed. ยืนยัน restore Story เป็นร่างไม่เผยแพร่เอง/คงคลังเดิมและไม่มีทำสำเนา ตาม [stories](stories.md)/ADR-0021; แผน ST-01–14 ยังไม่รันจริง. รอ Q1 แท็กสมาชิกระดับเรื่อง และ Q2 draft save ชนให้ทบทวนก่อนส่ง ตาม Progress ของ ticket; ต่อไป player/transition/a11y/rights/reference/contract. ยัง Phase 0.2 ไม่เลือก library หรือเริ่ม code.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 
