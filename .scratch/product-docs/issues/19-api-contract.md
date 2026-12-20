@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-20 — Input 15/ADR-0022 เปลี่ยน Story edit ให้เฉพาะผู้สร้าง/Family Owner ที่ผ่านสิทธิ์เข้าถึงและสถานะล่าสุด ไม่ใช่ Editor/Group Owner/ผู้ถูกแท็กทั่วไป. Draft conflict ต้องให้รายหลังคงงานทบทวนกับล่าสุด ไม่ silent overwrite/auto-merge และไม่ใช้ Board reservation อัตโนมัติ. Tags เป็นระดับเรื่องไม่เพิ่ม view/edit/กลุ่ม/allowlist. Creation/publish/lifecycle/private mapping ยังเป็นคำถาม 15 ไม่ freeze เพิ่ม grant หรือ private bypass; ตรวจ Actor/creator immutable/role+membership+visibility/version ในงาน API.
+
 - 2026-12-20 — Input 15 ยืนยัน restore Story กลับร่าง ไม่เผยแพร่เอง คงคลังเดิมถ้ามี และไม่มีทำสำเนาทั้ง Story. Restore สิทธิ์/30 วันตาม ADR-0007 และไม่ให้ผู้กู้ได้อ่าน private เพิ่ม; ออกแบบการคง working draft/ฉบับเดิม/refs โดยไม่ทิ้งข้อมูลหรือเปิด published เก่าอัตโนมัติ. สร้างเรื่องใหม่/reuse Media ยังต้องตรวจสิทธิ์แยก; tags/concurrency ยังเป็นคำถาม 15 ไม่ freeze schema จาก input นี้.
 
 - 2026-12-20 — Input 15 ยืนยัน Story archive อ่าน published edition จากคลังตามสิทธิ์แต่เนื้อหา read-only จนเปิดกลับ; unpublish ซ่อนจากผู้ชมโดยเก็บข้อมูล/ร่าง. API state/transition ต้องแยกการจัดเก็บ การเปิดเผยแพร่ และ draft/published edition ไม่ทำให้ archive เปิด draft หรือใช้ลิงก์เก่าข้าม unpublish. Restore-after-delete/duplicate ยังเป็นข้อเสนอ 15 ไม่ freeze จาก input นี้; ส่วน private blind restore ยัง OQ-09/ops ตามเดิม.

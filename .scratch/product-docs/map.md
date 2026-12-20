@@ -99,6 +99,10 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ## Comments
 
+### 2026-12-20 — Story ผู้สร้าง/Family Owner เท่านั้นที่แก้
+
+Ticket 15 ยัง claimed: tags ระดับเรื่องและ optimistic draft conflict ยืนยันแล้ว; ผู้ใช้เพิ่มสิทธิ์แก้เฉพาะผู้สร้าง/Family Owner ตาม [ADR-0022](../../docs/adr/0022-story-creator-and-family-owner-editing.md) ไม่ใช่ Editors ทั่วไปหรือผู้ถูกแท็ก. [ST-01–16](../../docs/stories.md) ยังไม่รัน. Next: creation/lifecycle actors/private access ให้ชัด ไม่ขยายเพียงจากสิทธิ์แก้ และไม่ใช้กฎนี้เปลี่ยน Legacy/Profile/Board.
+
 ### 2026-12-20 — Story restore เป็นร่างและไม่มีสำเนา
 
 Ticket 15 ยัง claimed: restore กลับร่างไม่เผยแพร่เอง คงคลังเดิมถ้ามีตามสิทธิ์/30 วัน ADR-0007; ผู้ใช้ย้ำไม่มีสำเนา Story ไม่เพิ่ม Should เอง. ดู [stories](../../docs/stories.md)/ST-01–14 (ยังไม่รัน). Next: แท็กสมาชิกระดับเรื่องและ draft save conflict ก่อน player/a11y/reference/contract.

@@ -48,6 +48,12 @@ Undo/Redo เป็น mutation ของคำสั่งที่ตนทำ
 
 Family Owner ดูแลทุกบอร์ดต่อได้เมื่อผู้สร้าง Inactive/เสียชีวิต/เข้า Family ไม่ได้ จึงไม่ต้องมีการมอบผู้ดูแลแทนเป็นขั้นตอนปกติ; คงเครดิตผู้สร้าง/ผู้เพิ่มทุกชิ้น. ขณะอยู่ในคลังทุกคนอ่านได้ แต่เพิ่ม/แก้วัตถุ เปลี่ยน metadata และจัดแผ่นไม่ได้จนเปิดกลับ; archive ไม่ใช่ลบ. เมื่อ role Owner ถูกถอนให้ตรวจสิทธิ์ล่าสุด ไม่คงอำนาจดูแลจาก role เดิม.
 
+## สิทธิ์แก้เรื่องเล่า: ผู้สร้างและ Family Owner
+
+ตาม [ADR-0022](adr/0022-story-creator-and-family-owner-editing.md) ผู้สร้าง Story และ Family Owner เป็นผู้แก้เนื้อหา/metadata/ฉาก/แท็กได้เท่านั้น ภายใต้บัญชี active/Family membership/สิทธิ์เข้าถึง/สถานะเรื่อง/authorization ปัจจุบัน. ตาราง roles ด้านบนต้องอ่านร่วมกฎนี้ ไม่ให้ Editor/Group Owner คนอื่นแก้จาก role อย่างเดียว และไม่ให้ผู้ถูกแท็กได้แก้ Story หรือโปรไฟล์
+
+ผู้สร้างเป็นฐานเฉพาะเรื่องของตน รวมสิทธิ์เข้าร่างที่จำเป็นต่อการแก้ ไม่ใช่ให้ Viewer ทุกคนดู draft หรือสร้าง Story ใหม่ได้แล้ว. Family Owner ไม่ได้ private/groups bypass จากคำตอบสิทธิ์แก้; creation/publish/lifecycle actor mapping และการเข้าถึงเรื่องจำกัดผู้ชมอยู่คำถามปัจจุบันใน ticket 15. เปลี่ยนเฉพาะ Story ไม่เปลี่ยนสิทธิ์ Legacy/Profile/Life Book/Board
+
 ## 2. สิทธิ์รายโปรไฟล์ ไม่ใช่ role ใหม่
 
 | สถานะ | ใคร | ทำอะไรได้ |
@@ -79,7 +85,8 @@ Family Owner ดูแลทุกบอร์ดต่อได้เมื่�
 | PDF ผัง (Should) | สมาชิก Family รวม Viewer ส่งออกผังที่มีสิทธิ์ดู เลือกทั้งผัง/สาขา/ระดับรุ่น มี preview; ผังใหญ่แบ่งหน้าและมีภาพรวม/เลขหน้าข้ามหน้า |
 | Memory Board | สมาชิก Family รวม Viewer สร้าง/เพิ่มได้; ผู้สร้างบอร์ดและ Family Owner แก้ทุกวัตถุได้ตามขอบเขตบอร์ด/Family ตน ผู้ร่วมเพิ่มคนอื่นแก้เฉพาะของตน; ตรวจ session/Family/role/สถานะบอร์ด/ownership และตัดสิทธิ์เมื่อถูกถอน ไม่รองรับ anonymous/offline editing ตาม ADR-0017/0018 |
 | Memory/Media/Life Book | ดู/เพิ่ม/ใช้ซ้ำ/แก้/ลบ/tag/อัปโหลดและเข้าถึงรูปต้องตรวจสิทธิ์ต้นทาง; การเป็นผู้ช่วยรูปโปรไฟล์ไม่ให้สิทธิ์แก้ Memory หรือดูสื่อต้นฉบับอื่น; lifecycle/reuse/consent รายละเอียดรอ ticket 23 |
-| Story/Legacy | สร้าง/แก้/publish ตาม role/scope; Viewer ไม่เห็น Story draft. Archive อ่าน published จากคลังตามสิทธิ์แต่ไม่แก้เนื้อหาจนเปิดกลับ; unpublish ซ่อนจากผู้ชมคงร่าง/ข้อมูล. Story restore ตาม ADR-0007 กลับร่าง/คงคลังเดิม ไม่เผยแพร่เองหรือเพิ่มสิทธิ์ private; ไม่มีทำสำเนา Story. Legacy lifecycle ยังรอ ticket 16 ไม่ใช้กฎ Board/Story แทน |
+| Story | แก้เฉพาะผู้สร้าง Story และ Family Owner ที่ผ่านสิทธิ์เข้าถึง/สถานะ ตาม ADR-0022 ไม่ใช่ Editor คนอื่นจาก role อย่างเดียว. Tags ไม่เพิ่มสิทธิ์; creation/publish/lifecycle actor mapping/private access ยังรอยืนยันใน 15. Archive/unpublish/restore-as-draft/no-duplicate ตาม stories; สิทธิ์กู้ถังขยะเดิมไม่เพิ่มจากผู้สร้าง |
+| Legacy | สร้าง/แก้/publish ตาม role/scope เดิม; รายละเอียด lifecycle ยังรอ ticket 16 ไม่ใช้กฎ Board/Story แทน |
 | Visibility/Private | โมดูลอื่นนอกจาก Board: ทั้ง Family, กลุ่มที่เลือกแบบ union, หรือเจ้าของ/allowlist; Owner/Admin ไม่เห็น private อัตโนมัติ; ขั้นตอน break-glass กรณีฉุกเฉินต้องมี audit/แจ้งเจ้าของและยังต้องออกแบบ |
 | On This Day/แจ้งเตือน | แสดง/ส่งเฉพาะเนื้อหาที่ผู้รับมีสิทธิ์ดู; LINE เป็น opt-in ของ feature แจ้งเตือน ไม่ใช่วิธี login; รายละเอียดรอ ticket 17 |
 | Capsule | ก่อนเวลาห้ามเปิด body/media แม้ Admin; ต้องตรวจผู้รับและเวลาเพิ่มจาก visibility; การ seal/ถอน/เปิดและข้อยกเว้น retention รอ ticket 18 |
