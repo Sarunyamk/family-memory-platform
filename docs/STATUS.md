@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [ticket 15 Memories](../.scratch/product-docs/issues/15-living-stories-model.md) claimed, owner Codex. ยืนยันหมวดแนะนำธีมแต่เลือกอิสระ; อัลบั้ม default/เปลี่ยนภาพเป็นฉากได้โดยคงข้อมูล/Like. รอ audience/Like ตามคำถามล่าสุด. [16 Legacy](../.scratch/product-docs/issues/16-family-legacy.md) พัก open. รวม resolved 15, claimed 1, open 7 (23 tickets). MM-01–07 ยัง Planned.
+- Active: [ticket 15 Memories](../.scratch/product-docs/issues/15-living-stories-model.md) claimed, owner Codex. ยืนยันผู้ชม Family/กลุ่มย่อยหนึ่งกลุ่ม ไม่มี published private/allowlist และ Like ทั้งรายการ toggle/จำนวน/ชื่อเล่น ตาม ADR-0024. รอเปลี่ยนผู้ชม/Like เมื่อถอนสิทธิ์. [16 Legacy](../.scratch/product-docs/issues/16-family-legacy.md) พัก open. รวม resolved 15, claimed 1, open 7 (23 tickets). MM-01–10 ยัง Planned.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -77,8 +77,8 @@
 - ทดลอง: [เปิดบอร์ด](http://127.0.0.1:5501/prototype/index.html#/boards) เมื่อ local preview server ยังทำงาน; ไฟล์เปิดตรงได้ด้วย. ไม่ reset ข้อมูล localStorage ของผู้ใช้.
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker และ Story IDs ครบ 20 กรณี; [ST](stories.md)/[MBT](board-acceptance.md) ยังเป็นแผน ไม่ได้รัน Story/device/a11y หรือเพิ่ม build/tests ระบบจริงรอบนี้.
-- ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/UX/semantics/logical architecture แล้ว มี [boards](boards.md)/[collaboration](board-collaboration.md)/[stories](stories.md)/ADRs และแผนตรวจรับ; API/media/limits/provider-fit/QA ยังรับช่วง. ผู้ใช้ให้ทำเอกสารต่อ ไม่เพิ่ม UI หรือเริ่ม implementation รอบนี้.
-- Active/ถัดไป: ticket 15 claimed. รอยืนยัน Q1 ผู้ชมเมื่อเผยแพร่มีสองแบบ Family ทั้งตระกูล หรือกลุ่มย่อยหนึ่งกลุ่มที่ผู้สร้างมีสิทธิ์ โดยยังเก็บร่างส่วนตัวได้ แต่ไม่มีตัวเลือกเผยแพร่แบบ private/รายชื่อเฉพาะในรุ่นนี้; Q2 ถูกใจระดับความทรงจำทั้งรายการ หนึ่งครั้งต่อ User รวมผู้สร้าง กดซ้ำเพื่อยกเลิก แสดงจำนวนและรายชื่อชื่อเล่นเฉพาะผู้มีสิทธิ์ดู ไม่แยกรูป/คลิปและไม่มีไม่ถูกใจ. ทั้งสองเป็นข้อเสนอ. ต่อไปหมวด/ธีมเริ่มต้น การเปลี่ยนผู้ชม/Like เมื่อถอนสิทธิ์ และ trace สถานะ/Player/API/Media/QA. Ticket 16 พัก open recipe/ผู้ถ่ายทอดยังค้าง. ยัง Phase 0.2 ไม่เริ่ม implementation.
+- ล่าสุด: 13/14 resolved; 15 เคยปิดรุ่น Story แล้วเปิดทบทวนเป็น Memories ตามคำสั่งผู้ใช้ ปัจจุบัน claimed ดูข้อตกลงล่าสุด/ADR-0024 และ Progress ก่อนใช้ ST เดิม. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
+- Active/ถัดไป: ticket 15 claimed. รอยืนยัน Q1 ผู้สร้าง/Family Owner ที่แก้ได้เปลี่ยนผู้ชม Family↔กลุ่มย่อยหรือระหว่างกลุ่มที่ผู้สร้างอยู่ได้ ผ่านการเผยแพร่ฉบับใหม่และตรวจสิทธิ์สื่อต้นทาง พร้อมยืนยันก่อนขยายผู้ชม ลิงก์เดิมตรวจผู้ชมปัจจุบันเสมอ; Q2 เมื่อผู้ถูกใจไม่อยู่ในผู้ชมปัจจุบันแล้ว เก็บ Like เดิมแต่ไม่นับ/ไม่แสดงชื่อในรายการ เมื่อกลับมามีสิทธิ์จึงนับ/แสดงอีกครั้ง. ยังเป็นข้อเสนอ ไม่สรุป active/membership/consent/lifecycle mapping แทนคำตอบ. ต่อไปหมวด/ธีมเริ่มต้น, archive/restore กับ Like และ ST→MM/API/Media/QA. Ticket 16 พัก open recipe/ผู้ถ่ายทอดยังค้าง. ยัง Phase 0.2 ไม่เริ่ม implementation.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

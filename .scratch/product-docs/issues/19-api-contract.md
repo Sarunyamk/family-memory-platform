@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-20 — Memories (ชื่อใหม่ Story), ticket 15 ยัง claimed: ADR-0024 ยืนยันเผยแพร่ Family หรือหนึ่งกลุ่มที่ผู้สร้างอยู่ ไม่มี published private/allowlist; ร่างแยกเผยแพร่. Like ทั้งรายการหนึ่งครั้งต่อ User รวมผู้สร้าง กดซ้ำยกเลิก ดูจำนวน/ชื่อเล่นเฉพาะผู้มีสิทธิ์ดู ไม่มี dislike/แยกรูปคลิป. รับหมวด/ธีม/อัลบั้ม-ภาพเป็นฉากแยกกัน เปลี่ยนรูปแบบคงข้อมูล/Like ตาม stories. ยังรอเปลี่ยนผู้ชม/Like เมื่อสิทธิ์เปลี่ยน/lifecycle ต้องปิดต่อก่อน freeze API ไม่เลือกชื่อ field/route หรือสรุป retry/race mapping จากเอกสารนี้.
+
 - 2026-12-20 — Input 16 ยัง claimed/ADR-0023: Legacy หมวดอาหาร/ประเพณี/กิจกรรม-เกม/คำสอน/อื่น ๆ แนบรูป/คลิปได้ ทุก active Family member รวม Viewer สร้าง ผู้สร้าง/Family Owner ที่ดูได้แก้และจัดการเท่านั้น ไม่ใช่ Editor ทั่วไป ไม่มี private/groups bypass สิทธิ์กู้เดิม. Actor/creator/visibility/capability checks ต้องใช้ข้อยกเว้นนี้ ไม่ใช้ role matrix Legacy เก่า; recipe/ผู้ถ่ายทอด/field/lifecycle/concurrency ยังรอคำตอบ ไม่ freeze schema/Story workflow โดยอัตโนมัติ.
 
 - 2026-12-20 — Ticket 15 resolved ด้านโมเดล/พฤติกรรม: [stories](../../../docs/stories.md)/ADR-0021/0022/ST-01–20 เป็น source ปัจจุบัน. รับ draft/published refs/atomic publish/version/save conflict/Actor Creator-Owner/visibility/lifecycle/restore-as-draft/validation/error mapping. ไม่มี narration/เพลง/ซับ-transcript/Story crop-trim/duplicate และ publish ไม่ตรวจ required transcript/speech flag จากข้อเสนอที่ user ปฏิเสธ. Metadata ชื่อ/Media readiness ตาม spec; schema/limits/URL revoke/consent matrix ยังร่วม 23/20/21 ไม่ freeze จาก resolved 15.

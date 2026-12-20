@@ -1,6 +1,6 @@
 # คำถามที่ยังเปิดก่อน implementation
 
-> **ข้อตกลงล่าสุด 2026-12-20:** [ticket 15](../.scratch/product-docs/issues/15-living-stories-model.md) ยัง claimed. **ความทรงจำ (Memories)** ใช้หมวด/ธีม/รูปแบบแยกกัน หมวดมีธีมแนะนำแต่เปลี่ยนได้อิสระ; ผู้สร้าง/Family Owner ที่แก้ได้เปลี่ยนอัลบั้ม (default) หรือภาพเป็นฉาก โดยคงสื่อ/ลำดับ/ผู้ชม/Like. ผู้ชม Family/กลุ่มย่อยดูและถูกใจได้ รายละเอียด audience/Like ยังรอยืนยัน ดู [สเปกปัจจุบัน](stories.md). กฎ Player/ST เดิมต้องใช้ตามรูปแบบ ไม่บังคับทุกธีมให้เล่นตามเวลา.
+> **ข้อตกลงล่าสุด 2026-12-20:** [ticket 15](../.scratch/product-docs/issues/15-living-stories-model.md) ยัง claimed. **ความทรงจำ (Memories)** แยกหมวด/ธีม/รูปแบบ ใช้อัลบั้ม default หรือภาพเป็นฉาก. เผยแพร่แบบทั้ง Family หรือกลุ่มย่อยหนึ่งกลุ่ม ไม่มี published private/รายชื่อเฉพาะ; Like ทั้งรายการหนึ่งครั้งต่อ User รวมผู้สร้าง กดซ้ำยกเลิก ผู้ชมเห็นจำนวน/ชื่อเล่น ไม่มี dislike ตาม [ADR-0024](adr/0024-memories-audience-and-likes.md). รอเปลี่ยนผู้ชม/Like เมื่อสิทธิ์เปลี่ยน ดู [สเปกปัจจุบัน](stories.md).
 
 ปรับปรุง: 2026-12-19 — ดัชนีนี้แยกข้อกำหนดที่ยังไม่ตัดสินใจออกจาก [requirements](requirements.md) ไม่ใช่คำตอบหรือการ reopen tickets ที่ resolved แล้ว สถานะงานจริงยังอยู่ใน tickets; `Question`/`Progress` เก่าใน resolved tickets เป็นประวัติ
 
@@ -23,7 +23,7 @@
 
 ### ประเด็นที่ยืนยันแล้ว
 
-Ticket 15 resolved ด้านโมเดล/พฤติกรรม [Stories](stories.md), ADR-0021/0022 และ ST-01–20 (ยังไม่รัน): สื่อ/Player/สิทธิ์/draft-published/lifecycle/tags/conflict. ผู้ใช้ปฏิเสธซับ/บทถอดเสียง จึงไม่บังคับ publish หรือเพิ่ม Should และไม่อ้างเป้าด้าน caption/transcript เต็มผ่าน. Media matrix/limits/codec/consent, API/ops/device/a11y/evidence ยังรับช่วง 23/19/20/21; ถัดไป 16 คลังความรู้ครอบครัว ไม่ใช้กฎ Story แทน Legacy.
+Ticket 15 reopened/claimed: [ความทรงจำ](stories.md) เปลี่ยนชื่อ/อัลบั้ม default/ภาพเป็นฉาก/หมวด-ธีมอิสระแล้ว ADR-0024 ยืนยันผู้ชม Family หรือหนึ่งกลุ่ม ไม่มี published private/allowlist และ Like ทั้งรายการ. ยังรอการเปลี่ยนผู้ชม/Like หลังถอนสิทธิ์, หมวด/ธีมเริ่มต้น, lifecycle และ ST→MM trace. MM-01–10/ST เดิมยังไม่รันจริง ไม่ถือว่า resolved รุ่นใหม่หรือผ่าน Phase gate.
 
 Ticket 14 resolved ด้านพฤติกรรมและ logical architecture: ส่วนกลางยืนยันสิทธิ์/saved, active edit ทีละคนต่อชิ้น, presence ชั่วคราว, draft ≤24 ชั่วโมง, Undo/Redo ตาม coverage/history/หน่วย gesture ที่ยืนยัน ใช้ [collaboration](board-collaboration.md)/ADR-0019/0020/[logical contract](board-realtime-contract-draft.md). 19/20/21 ยังต้องปิดค่าพารามิเตอร์/API/persistence/retention/expiry/free-tier inputs และพิสูจน์ multi-client; ไม่ถือว่าผ่าน Phase 0 gate หรือเลือก library/provider. ถัดไป ticket 15 Stories ไม่เปิดถาม semantics บอร์ดเดิมซ้ำ.
 
