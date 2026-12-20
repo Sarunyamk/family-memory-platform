@@ -1,5 +1,7 @@
 # คำถามที่ยังเปิดก่อน implementation
 
+> **พักตามคำสั่งผู้ใช้ 2026-12-21:** [On This Day](on-this-day.md)/ticket 17 คง open แต่ deferred-by-user. เก็บแนวทางแสดงความทรงจำย้อนหลังบนเว็บ ไม่ถามกฎ OD/LINE และไม่ใช้เป็น blocker ของ scope ปัจจุบันจนผู้ใช้ขอกลับมาทำ. ดู ADR-0026.
+
 > **ข้อกำหนดปัจจุบัน 2026-12-20:** [ticket 15 Memories](../.scratch/product-docs/issues/15-living-stories-model.md) ปิดรอบโมเดล/พฤติกรรมแล้ว: 5 หมวด/3 ธีม/อัลบั้ม-ภาพเป็นฉาก, ผู้ชม Family/หนึ่งกลุ่ม, Like และ lifecycle ตาม [ADR-0024](adr/0024-memories-audience-and-likes.md). แผน MM-01–18 และ ST mapping อยู่ใน [สเปก](stories.md) ยังไม่รันจริง; API/Media/ops/QA ยังต้องปิดรายละเอียด ไม่ใช่ Phase 0 exit.
 
 ปรับปรุง: 2026-12-19 — ดัชนีนี้แยกข้อกำหนดที่ยังไม่ตัดสินใจออกจาก [requirements](requirements.md) ไม่ใช่คำตอบหรือการ reopen tickets ที่ resolved แล้ว สถานะงานจริงยังอยู่ใน tickets; `Question`/`Progress` เก่าใน resolved tickets เป็นประวัติ
@@ -47,7 +49,7 @@ OQ-06 policy บัญชีครบแล้ว: grant ไม่หมดอ�
 
 | ประเภท | งานที่ยังเปิด | ผลที่ต้องได้ |
 | --- | --- | --- |
-| คุยกับผู้ใช้ | [ผังต้นไม้](../.scratch/product-docs/issues/12-tree-layout-scale.md), [วัตถุบอร์ด](../.scratch/product-docs/issues/13-board-object-model.md), [realtime](../.scratch/product-docs/issues/14-realtime-collaboration-semantics.md) | User flows, data invariants, conflict/undo/network/permission behavior และข้อตัดสินใจ provider |
+| คุยกับผู้ใช้ | [Capsule](../.scratch/product-docs/issues/18-time-capsule.md) | โมเดล/สถานะ/UX/acceptance ของ scope ปัจจุบัน; Memories ปิดโมเดลแล้ว Legacy ตัดออก On This Day deferred ตาม ADR-0025/0026 |
 | คุยกับผู้ใช้ | [Memory/Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) | Lifecycle, tagging, การประกอบหนังสือ และตาราง media visibility/reference; เป็น dependency ของ API contract |
 | คุยกับผู้ใช้ | [Story](../.scratch/product-docs/issues/15-living-stories-model.md), [Legacy](../.scratch/product-docs/issues/16-family-legacy.md), [On This Day/LINE](../.scratch/product-docs/issues/17-on-this-day-line.md), [Capsule](../.scratch/product-docs/issues/18-time-capsule.md) | โมเดล/สถานะ/UX/acceptance ครบทุกโมดูล |
 | Agent ร่างให้ผู้ใช้พิจารณา | [API](../.scratch/product-docs/issues/19-api-contract.md), [operations/go-live](../.scratch/product-docs/issues/20-ops-go-live.md), [QA/delivery](../.scratch/product-docs/issues/21-testing-accessibility-performance.md) | Contract, env/backup/restore/runbooks, เกณฑ์ทดสอบและ Definition of Done |

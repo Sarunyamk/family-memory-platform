@@ -27,7 +27,7 @@ Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.
 - **Map**: `.scratch/<effort>/map.md` (the Notes / Decisions-so-far / Fog body).
 - **Child ticket**: `.scratch/<effort>/issues/NN-<slug>.md`, numbered from `01`, with the question in the body. A `Type:` line records the ticket type (`research`/`prototype`/`grilling`/`task`); a `Status:` line records `claimed`/`resolved`.
 - **Blocking**: a `Blocked by: NN, NN` line near the top. A ticket is unblocked when every file it lists is `resolved`.
-- **Frontier**: scan `.scratch/<effort>/issues/` for files that are open, unblocked, and unclaimed; first by number wins.
+- **Frontier**: scan `.scratch/<effort>/issues/` for files that are open, unblocked, and unclaimed; first by number wins. ข้าม ticket ที่มี `Scheduling: deferred-by-user` จนผู้ใช้ขอกลับมาทำ; ยังคง open เพื่อไม่อ้างว่าปิดรายละเอียดแล้ว และไม่เป็น dependency/gate ของ scope ปัจจุบันเมื่อมี ADR ยืนยันการพัก.
 - **Claim**: set `Status: claimed` and save before any work.
 - **Progress/handoff**: record the owner, date, pending questions and next action in `## Progress`; link the active ticket from `docs/STATUS.md`. Append confirmed user answers and conversation history under `## Comments`. A claimed ticket awaiting input is not resolved; explain the handoff before releasing it back to `open`.
 - **Resolve**: append the answer under an `## Answer` heading, set `Status: resolved`, then add a context pointer (gist + link) under the `## Decisions so far` heading in `map.md`.

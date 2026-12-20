@@ -13,7 +13,7 @@
 ## 2. เลือกและ claim งาน
 
 - ผู้ใช้ระบุงานหรือ ticket ให้ทำสิ่งนั้นใน scope; งาน review/status/จัดเอกสารไม่ถือว่าต้อง claim หรือ resolve decision ticket ผลิตภัณฑ์โดยอัตโนมัติ
-- ถ้าสั่งเดิน map โดยไม่เลือก ticket ใช้ frontier ของ [issue tracker](issue-tracker.md): open, dependencies resolved และไม่ claimed; เลขน้อยก่อน
+- ถ้าสั่งเดิน map โดยไม่เลือก ticket ใช้ frontier ของ [issue tracker](issue-tracker.md): open, dependencies resolved และไม่ claimed; เลขน้อยก่อน ข้าม `Scheduling: deferred-by-user` ตามคำสั่งผู้ใช้/ADR ที่ระบุขอบเขต อย่า claim หรือถามต่อเองจนผู้ใช้ขอกลับมาทำ.
 - แยก HITL (ต้องคุยผู้ใช้) กับ AFK research; ทำตามชนิดงานและข้อตกลงใน map ไม่ตอบแทนผู้ใช้เพื่อปิด ticket
 - ก่อนเริ่มแก้ decision ticket ตั้ง `Status: claimed`; บันทึกผู้รับผิดชอบ วันที่ งานที่กำลังทำและ next action ใน `## Progress` และชี้ active ticket จาก STATUS
 - ถ้า ticket ถูก claim อยู่แล้ว อ่าน Progress และตรวจว่ามี session/agent ทำอยู่หรือไม่ก่อนรับช่วง ไม่ overwrite หรือ resolve งานคู่ขนานโดยไม่ประสาน

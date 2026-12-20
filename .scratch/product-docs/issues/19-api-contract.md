@@ -2,7 +2,7 @@
 
 Type: grilling
 Status: open
-Blocked by: 09, 11, 12, 13, 14, 15, 17, 18, 23
+Blocked by: 09, 11, 12, 13, 14, 15, 18, 23
 Created: 2026-12-17
 
 ## Question
@@ -23,6 +23,8 @@ Created: 2026-12-17
 <!-- เติมเมื่อ resolved -->
 
 ## Comments
+
+- 2026-12-21 — On This Day deferred-by-user (17) ตาม ADR-0026 แนวทางอนาคตเป็นความทรงจำย้อนหลังบนเว็บ ไม่เดิน LINE ของฟีเจอร์นี้ตอนนี้. ถอน dependency 17 สำหรับ API รุ่นปัจจุบัน ไม่ออกแบบ OD schema/routes/jobs/LINE linking เพื่อผ่าน Phase 0. เมื่อผู้ใช้กลับมาทำให้เปิด dependency/กฎ/acceptance ใหม่ก่อน implementation ของฟีเจอร์นี้; ไม่ถือว่า 17 resolved และไม่เปลี่ยน notification ของ Capsule เอง.
 
 - 2026-12-20 — ผู้ใช้สั่ง “Legacy ตัดออก ไม่ทำ” ตาม ADR-0025. ถอน dependency 16 และงาน schema/routes/permissions/search/structured recipe/source references ของ Legacy ออกจาก contract; ไม่ย้ายไป Should/backlog หรือโมดูลอื่นเอง. ข้อเสนอ Legacy/ADR-0023 ใน Comments เก่าเป็นประวัติที่ถูกแทน ไม่ต้องถาม recipe/ผู้ถ่ายทอดหรือออกแบบ API โมดูลนี้.
 

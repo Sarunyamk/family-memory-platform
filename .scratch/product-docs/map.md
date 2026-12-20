@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด 2026-12-20: ผู้ใช้ตัด Legacy ออกทั้งหมดตาม ADR-0025; ticket 16 resolved (removed by user) ไม่พัฒนาหรือถาม recipe/ผู้ถ่ายทอดต่อ ไม่เลื่อน phase/backlog. รวม resolved 17, open 6, claimed 0. ถัดไป frontier 17 On This Day/LINE; Phase 0.2 ยังไม่ผ่าน gate.
+> ล่าสุด 2026-12-21: On This Day 17 open / Scheduling: deferred-by-user ตาม ADR-0026 ผู้ใช้ยังไม่อยากทำตอนนี้แต่ควรมีเป็นความทรงจำย้อนหลังบนเว็บจาก Memories ตามผู้ชม Family/กลุ่มย่อยของต้นทาง ไม่เดิน LINE ของฟีเจอร์นี้ใน scope ปัจจุบัน. ไม่รอ OD/AC-OD ใน Phase 0/API/release ของ scope นี้; ยังไม่ resolved. รวม resolved 17, open 6 (deferred 1), claimed 0. ถัดไป frontier 18 Capsule.
 
 Type: map
 Status: open
@@ -11,7 +11,7 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ชุดเอกสาร canonical ครบทั้งผลิตภัณฑ์ Our Roots ที่ทำให้ coding agent สร้าง family memory platform จริงได้ทันที — ครอบคลุมทุกโมดูล (Must-have และ Should-have) ที่ระดับ implement-ready เท่ากัน พร้อม Foundation (auth, family/roles, media, data, API/security), realtime collaboration, privacy/consent และ production readiness (observability, backup/restore, export, deployment, go-live)
 
-"เสร็จ" = ไม่มีคำถามที่ยังเปิดอยู่หรือรอการตัดสินใจก่อนลงมือเขียนโค้ด; ทุก FR/AC ใน SRS และข้อกำหนดใหม่ถูก trace ถึงเอกสาร, ADR/Glossary, แผนทดสอบ และ milestone/task breakdown; ป้าย Must/Should ใช้เป็นลำดับส่งมอบเท่านั้น ไม่ใช่การตัดออกจากเอกสาร
+"เสร็จ" = ไม่มีคำถามที่ยังเปิดอยู่หรือรอการตัดสินใจก่อนลงมือเขียนโค้ด; ทุก FR/AC ใน SRS และข้อกำหนดใหม่ถูก trace ถึงเอกสาร, ADR/Glossary, แผนทดสอบ และ milestone/task breakdown; ป้าย Must/Should ใช้เป็นลำดับส่งมอบเท่านั้น ไม่ใช่การตัดออกจากเอกสาร ข้อยกเว้นตามคำสั่งใหม่: Legacy ตัดออก (ADR-0025), On This Day deferred (ADR-0026) ไม่รอ spec/acceptance ของสองเรื่องนี้เพื่อผ่าน gate ของ scope ปัจจุบัน; เมื่อกลับมาทำ OD ต้องเปิดกฎ/แผนตรวจรับใหม่.
 
 ## Notes
 
@@ -24,7 +24,7 @@ Tracker: local markdown (`.scratch/product-docs/`)
 - UI ภาษาไทย-first และเตรียมโครงสร้าง i18n แต่ไม่ทำภาษาอังกฤษเต็มรูปแบบในรุ่นแรก
 
 ### ข้อตัดสินใจระดับผลิตภัณฑ์ที่ยืนยันแล้ว
-- **ขอบเขต:** ผลิตภัณฑ์ Our Roots สำหรับครอบครัวจริง เอกสารต้องครอบคลุมทั้ง Must-have (Family Tree, Personal Profile / Life Book, Memory Boards, Living Stories) และ Should-have (On This Day + LINE, Time Capsule) ที่ระดับ implement-ready เท่ากัน; ลำดับส่งมอบคือ Must → Should Family Legacy ถูกตัดออกทั้งหมดตามคำสั่ง 2026-12-20 / ADR-0025; ไม่อยู่ใน destination แม้ baseline เดิมกำหนดไว้.
+- **ขอบเขต:** ผลิตภัณฑ์ Our Roots สำหรับครอบครัวจริง เอกสารต้องครอบคลุมทั้ง Must-have (Family Tree, Personal Profile / Life Book, Memory Boards, Living Stories) และ Should-have (Time Capsule) ที่ระดับ implement-ready เท่ากัน; ลำดับส่งมอบคือ Must → Should Family Legacy ถูกตัดออกทั้งหมดตามคำสั่ง 2026-12-20 / ADR-0025; ไม่อยู่ใน destination แม้ baseline เดิมกำหนดไว้. On This Day พักเป็นงานอนาคตบนเว็บตาม ADR-0026 ไม่รวมงานรุ่นปัจจุบัน.
 - **ครอบครัวและกลุ่มย่อย:** หนึ่ง `Family` = พื้นที่ตระกูล/ครอบครัว (เช่น ตระกูลยายที่มี 5–8 สายอยู่ในผังเดียว) ภายในมี **กลุ่มย่อย/สาขา (family group)** เช่น `A2` = ตัวผู้ใช้และลูกหลาน; กลุ่มแบนไม่ซ้อนกัน มี `Group Owner` หนึ่งคน; สมาชิกหนึ่งคนอยู่ได้หลายกลุ่มพร้อมกัน; กลุ่มย่อยใช้กำหนดผู้ชมกิจกรรม/ความทรงจำและเนื้อหาอื่น ๆ — **Member ผูกกับ Family เดียว; ผู้ใช้หนึ่งคนอยู่ได้หลาย Family และมี Member record แยกต่อ Family โดยผูก `userId` เดียวกันได้; Family แรกสร้างได้เอง; Family เพิ่มเติมต้องได้ `canCreateFamily` จาก Family Owner หรือ Platform Super Admin (ทับ ticket 07 เดิม)**; `Member` ไม่จำเป็นต้องมีบัญชี `User`
 - **คำว่า Public:** ผู้ใช้ยืนยัน (2026-12-18) ว่า “Public ทุกคน” = **สมาชิกทุกคนในตระกูลใหญ่** ไม่ใช่บุคคลภายนอก/อินเทอร์เน็ต; เนื้อหาตั้งค่าได้ว่าจะให้ทั้งตระกูลหรือเฉพาะกลุ่มย่อยที่กำหนด; การเปิดให้บุคคลภายนอก/อินเทอร์เน็ตยังอยู่นอกขอบเขต
 - **บทบาทและผู้ชม (ticket 22):** 7 scoped role คือ `platform_super_admin`, `family_owner`, `group_owner`, `family_editor`, `group_editor`, `family_viewer`, `group_viewer`; User ถือหลาย role พร้อมกันได้; Family Owner มีได้หลายคน, Group Owner 1 คนต่อกลุ่ม; ผู้ชมเนื้อหา 3 ระดับ `family` / `groups` / `private` (default `family`); เห็นหลายกลุ่มแบบ union; `private` เห็นเฉพาะเจ้าของ + allowlist แม้แต่ owner/super admin; เนื้อหาตั้งผู้ชมได้กับ Board/Memory/Story/Capsule/Media; Member profile/ผังเห็นทั้ง Family; On This Day/search/แจ้งเตือนกรองตามผู้ชม; ลบกลุ่มที่ถูกเนื้อหาอ้างอิงไม่ได้
@@ -54,6 +54,8 @@ Tracker: local markdown (`.scratch/product-docs/`)
 - Research เป็น snapshot ณ วันที่ตรวจ (2026-12-17/18) — ราคา/โควตา/เวอร์ชันต้องตรวจซ้ำตอน implement; เอกสาร final ต้องระบุวันที่ตรวจและ caveat
 
 ## Decisions so far
+
+- [17 — On This Day พักไว้ก่อน](issues/17-on-this-day-line.md): open/deferred-by-user ไม่ใช่ resolved; เก็บแนวทางความทรงจำย้อนหลังบนเว็บตาม ADR-0026 ไม่เดิน LINE/ไม่ block scope ปัจจุบัน. ข้าม frontier จนผู้ใช้กลับมาทำ.
 
 - [16 — ตัด Family Legacy ออก](issues/16-family-legacy.md): ผู้ใช้สั่ง “Legacy ตัดออก ไม่ทำ”; resolved เพราะ removed ไม่ใช่ implementation complete. ADR-0025 แทน ADR-0023/FL-01–02/AC-FL/LG; ไม่มี API/สิทธิ์/phase/backlog ของโมดูลนี้. ประวัติเดิมด้านล่างไม่ใช่ scope ปัจจุบัน.
 
