@@ -25,6 +25,8 @@ Created: 2026-12-18
 
 ## Comments
 
+- 2026-12-20 — รับ 15 resolved: [stories](../../../docs/stories.md) หนึ่งรูป/คลิปต่อฉาก reuse source/full-frame/full-clip/เสียงเดิม ไม่ทำ narration/เพลง/ซับ-transcript/Story crop-trim. Caption/transcript ถูกตัดเฉพาะ Story ไม่ลบข้อกำหนด Media/Legacy ทุกโมดูล. รับ upload/processing/poster/codec/duration/consent/audience/reference/Member placeholder/Life Book filtering และ limits ก่อน freeze API; ห้าม tag/reuse/published edition เพิ่มสิทธิ์ต้นทางเอง. ไม่มีผล playback tests หรือเลือก provider จาก spec นี้.
+
 - 2026-12-20 — Input 15 ยืนยัน active Family members รวม Viewer สร้าง Story ของตนได้และผู้สร้าง/Family Owner ที่ดูได้เป็นผู้จัดการ. ออกแบบ Media upload/reuse ในบริบท Story ที่มีสิทธิ์โดยไม่ให้ Viewer แก้ Media Library ทั้งหมดหรือข้ามสิทธิ์ original; private/groups ของ Story และสื่อต้นทางยังตรวจแยก ไม่มี Owner bypass. Tag ไม่ให้ผู้ถูกแท็กเห็น/แก้เรื่องเพิ่ม และ Life Book รวมได้เฉพาะฉบับ/สถานะที่ผู้ชมเข้าถึง.
 
 - 2026-12-20 — Input 15 ยืนยัน archive ให้ดู published จากคลังตามสิทธิ์ แต่ unpublish ซ่อนฉบับจากผู้ชมโดยคงร่าง/ข้อมูล/Media. การรวม Story ใน Life Book ต้องตรวจสถานะเผยแพร่/สิทธิ์ปัจจุบัน ไม่ดึงร่างหรือเรื่องถอนเผยแพร่กลับมาเพียงเพราะมี tag/reference. วิธีแสดง/กรอง archived ใน Life Book ยังต้องออกแบบใน 23; restore-as-draft ยังเป็นคำถามไม่ใช่ผลตัดสินแล้ว.

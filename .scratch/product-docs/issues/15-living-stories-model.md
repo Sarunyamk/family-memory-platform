@@ -1,7 +1,7 @@
 # 15 — โมเดลฉาก Living Stories และกฎการเล่น
 
 Type: grilling
-Status: claimed
+Status: resolved
 Blocked by: 04, 07, 09
 Created: 2026-12-17
 
@@ -19,9 +19,17 @@ Created: 2026-12-17
 
 ## Answer
 
-<!-- เติมเมื่อ resolved -->
+Resolved 2026-12-20 — ปิดโมเดล/พฤติกรรม Story และขอบเขตตามคำตอบผู้ใช้ รวมจบเรื่อง/transition และตัดซับ/บทถอดเสียงออก. ไม่ใช่ API/media/QA freeze หรือผ่าน Phase 0 gate.
+
+- [สเปก Stories](../../../docs/stories.md), Glossary และ ADR-0021/0022 รวมหนึ่งรูป/คลิปต่อฉาก metadata/ลำดับ/5 วินาที/เสียงเดิม/เต็มกรอบเต็มคลิป ร่างแยก published/readiness/failure/tags/conflict/lifecycle/restore/no-duplicate/สิทธิ์สร้างและจัดการ.
+- ผู้ใช้ Q1 yes เรื่องจบแล้วหยุด เล่นซ้ำ/กลับ fade เบา/reduced motion; Q2 “ไม่ต้องทำคำบรรยาย” ตัดซับ/บทถอดเสียงของคลิปจากขอบเขต ไม่ใช่ตัดข้อความประกอบฉากที่ optional. Publish ไม่บังคับ transcript/speech flag. ไม่เพิ่มเป็น Should และไม่อ้างว่า caption/transcript baseline หรือ accessibility target เดิมครบแล้ว.
+- [ST-01–20](../../../docs/stories.md) เป็นแผน ยังไม่รัน Story/device/a11y tests หรือใช้ mock tests แทน. QA 21 ต้อง trace ข้อยกเว้น caption/transcript และตรวจส่วน a11y ที่เหลือ; ไม่ประกาศผ่านมาตรฐานเต็ม.
+- API 19 รับ draft/published/atomic publish/version/save conflict/authorization/lifecycle/restore/error/validation; Media 23 รับ upload/reuse/consent/audience/poster/codec/duration/reference/Life Book; Ops 20 รับ retention/persistence/recovery/private restore/free-tier inputs; QA 21 รับ device/limits/a11y/perf/evidence. ค่าขอบเขต/limits และ schema/routes ยังต้องปิดในงานปลายทาง ไม่เดา 20 scenes เป็น hard cap.
+- ไม่เลือก provider/library/coding conventions ไม่เริ่ม implementation หรือเปลี่ยน Legacy/โมดูลอื่นจากกฎ Story. รอบคุย library/coding ยังต้องทำหลังเอกสารทั้งโครงการพร้อมตามคำสั่งผู้ใช้.
 
 ## Progress
+
+สถานะล่าสุด resolved; Answer/stories/ADRs เป็นหลัก. ข้อเสนอและข้อความรอคำตอบด้านล่างเป็นประวัติการคุย ไม่ใช่ให้ถามซ้ำหรือเพิ่มฟีเจอร์ที่ผู้ใช้ตัดออก. ถัดไปตรวจ frontier แล้วเลือกงานพร้อมลำดับถัดไป ไม่เริ่ม code.
 
 - Owner: Codex; 2026-12-20. เริ่มหลัง ticket 14 resolved ที่ 1ee48aa; ตรวจ frontier/dependencies 04/07/09 resolved แล้ว. ยัง Phase 0.2 ไม่เลือก library/provider หรือเริ่ม implementation.
 - แหล่งปัจจุบัน: requirements LS-01–07, ADR-0004/0005/0006/0007 และผล research media 04 เป็น inputs; ไม่ใช้ข้อเสนอ research/prototype เป็นคำตอบผู้ใช้. บอร์ดไม่มีเสียง/วิดีโอ/การ์ด Story ไม่ได้ตัด feature ของ Story และ ADR-0018 ให้ Family Owner ทุกวัตถุเฉพาะบอร์ด ไม่ขยายมาที่ Story อัตโนมัติ.
@@ -38,6 +46,10 @@ Created: 2026-12-17
 - เตรียม [Stories decision document](../../../docs/stories.md) แยก baseline/คำถาม/งานที่ตามมา. ต่อไปคุยฉากข้อความล้วน/จำนวนสื่อ/duration/audio/Player/metadata/lifecycle/visibility/reference และแผนตรวจรับตาม dependency. งาน Media/consent/API/QA ยังรับช่วงใน 23/19/21.
 
 ## Comments
+
+### 2026-12-20 — ยืนยันจบเรื่อง/transition และไม่ทำคำบรรยาย
+
+ผู้ใช้ตอบ “Q1 yes,Q2 ไม่ต้องทำคำบรรยาย ทำเอกสารต่อได้เลย”: จบเรื่องหยุดมีเล่นซ้ำ/กลับ ไม่วนหรือเปิดเรื่องอื่นเอง fade เบา/reduced motion ตัดตรง; ปฏิเสธซับ/บทถอดเสียงของคลิปทั้งแบบกรอกเองและอัตโนมัติจากข้อเสนอ ไม่บังคับก่อน publish และไม่ตั้งเป็น Should เอง. ข้อความประกอบฉาก optional ยังตามคำตอบเดิม. ส่ง QA 21 ปรับ baseline/trace ข้อยกเว้น ไม่ทำเพิ่มเพราะ SRS เก่าหรืออ้างเป้า accessibility เต็มผ่านแล้ว.
 
 ### 2026-12-20 — ยืนยัน creation/lifecycle/private mapping
 

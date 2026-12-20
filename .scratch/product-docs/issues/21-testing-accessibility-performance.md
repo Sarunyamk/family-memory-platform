@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-20 — รับ 15 resolved และ [ST-01–20](../../../docs/stories.md) ที่ยัง Planned: สิทธิ์ Creator/Owner/publication/draft conflict/media/Player/lifecycle. User ปฏิเสธซับ/บทถอดเสียง Story ไม่กรอกเอง/ไม่อัตโนมัติ/ไม่บังคับ publish; trace ข้อยกเว้นจาก baseline caption/transcript และอย่าเพิ่มกลับหรืออ้างเป้า accessibility เต็มผ่าน. Alt/labels/focus/keyboard/reduced motion/contrast/readability/targets และ browser/device/media failure ยังต้องออกแบบ/ตรวจจริง ไม่มี runtime/a11y evidence จากการปิด ticket 15.
+
 - 2026-12-20 — Ticket 14 resolved ด้านพฤติกรรม/logical architecture; [MBT-25–29](../../../docs/board-acceptance.md)/ADR-0019/0020 เป็นแผน ไม่ใช่ผลจริง. รับ one-gesture/one-edit Undo, ส่วนกลางยืนยัน saved, สองคนและ User เดียวหลายหน้าแย่งชิ้น, stale edit หลัง reconnect, saved-but-ack-lost retry, archive/delete/revoke ชน save และ draft cleanup/access. 19/20 ต้องให้ exact contract/ค่า expiry/retention; QA เก็บ multi-client/device/perf/a11y evidence ก่อน gate ที่เกี่ยวข้อง ไม่ใช้ 15 prototype tests แทนและไม่ resolve QA ตาม 14.
 
 - 2026-12-20 — Input 14: เพิ่ม expected policy ใน MBT-25–27 ครอบคลุม undo coverage/skip/redo, draft ≤24 ชั่วโมงในเครื่อง/บัญชีเดิม, refresh คืนร่างได้แต่ไม่คืน undo history, logout/เปลี่ยนบัญชี/เสียสิทธิ์ห้ามคืนร่าง และ User เดียวหลายหน้าไม่ bypass busy/history ไม่ปน. [Contract draft](../../../docs/board-realtime-contract-draft.md) ยังเป็นข้อเสนอ; ยังไม่มี implementation/multi-client/expiry evidence และไม่เปลี่ยน Status/Blocked by ของ QA.

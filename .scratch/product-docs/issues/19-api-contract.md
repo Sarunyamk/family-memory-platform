@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-20 — Ticket 15 resolved ด้านโมเดล/พฤติกรรม: [stories](../../../docs/stories.md)/ADR-0021/0022/ST-01–20 เป็น source ปัจจุบัน. รับ draft/published refs/atomic publish/version/save conflict/Actor Creator-Owner/visibility/lifecycle/restore-as-draft/validation/error mapping. ไม่มี narration/เพลง/ซับ-transcript/Story crop-trim/duplicate และ publish ไม่ตรวจ required transcript/speech flag จากข้อเสนอที่ user ปฏิเสธ. Metadata ชื่อ/Media readiness ตาม spec; schema/limits/URL revoke/consent matrix ยังร่วม 23/20/21 ไม่ freeze จาก resolved 15.
+
 - 2026-12-20 — Input 15/ADR-0022 ยืนยัน creation/lifecycle/private แล้ว: active Family members รวม Viewer สร้าง Story; ผู้สร้าง/Family Owner ที่ดูได้ทำ edit/publish/unpublish/archive/เปิดกลับ/ลบเท่านั้น. Owner ไม่มี private/groups bypass, allowlist/tag ไม่ให้คนอื่นแก้อัตโนมัติ; restore ถังขยะสิทธิ์เดิม/OQ-09 ไม่เพิ่ม private read. ตรวจ Actor/creator/membership/visibility/สถานะ/version ก่อน retry/publish ไม่ใช้ Editor role เดิมหรือ cache ให้สิทธิ์เพิ่ม. Story conflict เป็นตรวจตอน save ไม่ยก Board reservation/local-draft-24h มาใช้เอง.
 
 - 2026-12-20 — Input 15/ADR-0022 เปลี่ยน Story edit ให้เฉพาะผู้สร้าง/Family Owner ที่ผ่านสิทธิ์เข้าถึงและสถานะล่าสุด ไม่ใช่ Editor/Group Owner/ผู้ถูกแท็กทั่วไป. Draft conflict ต้องให้รายหลังคงงานทบทวนกับล่าสุด ไม่ silent overwrite/auto-merge และไม่ใช้ Board reservation อัตโนมัติ. Tags เป็นระดับเรื่องไม่เพิ่ม view/edit/กลุ่ม/allowlist. Creation/publish/lifecycle/private mapping ยังเป็นคำถาม 15 ไม่ freeze เพิ่ม grant หรือ private bypass; ตรวจ Actor/creator immutable/role+membership+visibility/version ในงาน API.

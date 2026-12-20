@@ -21,6 +21,8 @@
 
 ### ประเด็นที่ยืนยันแล้ว
 
+Ticket 15 resolved ด้านโมเดล/พฤติกรรม [Stories](stories.md), ADR-0021/0022 และ ST-01–20 (ยังไม่รัน): สื่อ/Player/สิทธิ์/draft-published/lifecycle/tags/conflict. ผู้ใช้ปฏิเสธซับ/บทถอดเสียง จึงไม่บังคับ publish หรือเพิ่ม Should และไม่อ้างเป้าด้าน caption/transcript เต็มผ่าน. Media matrix/limits/codec/consent, API/ops/device/a11y/evidence ยังรับช่วง 23/19/20/21; ถัดไป 16 คลังความรู้ครอบครัว ไม่ใช้กฎ Story แทน Legacy.
+
 Ticket 14 resolved ด้านพฤติกรรมและ logical architecture: ส่วนกลางยืนยันสิทธิ์/saved, active edit ทีละคนต่อชิ้น, presence ชั่วคราว, draft ≤24 ชั่วโมง, Undo/Redo ตาม coverage/history/หน่วย gesture ที่ยืนยัน ใช้ [collaboration](board-collaboration.md)/ADR-0019/0020/[logical contract](board-realtime-contract-draft.md). 19/20/21 ยังต้องปิดค่าพารามิเตอร์/API/persistence/retention/expiry/free-tier inputs และพิสูจน์ multi-client; ไม่ถือว่าผ่าน Phase 0 gate หรือเลือก library/provider. ถัดไป ticket 15 Stories ไม่เปิดถาม semantics บอร์ดเดิมซ้ำ.
 
 Ticket 13 resolved เฉพาะโมเดลบอร์ด/UX: [boards](boards.md) และแผน [MBT-01–29](board-acceptance.md) ที่ยังไม่รันระบบจริง รวมแท็กอิงโปรไฟล์ปัจจุบัน/เปิด Life Book/placeholder. รูปโปรไฟล์เห็นทั้ง Family ตามเดิม; คำถาม Q2 รูปแปะบอร์ดมีการถามกลับเรื่อง profile จึงต้องยืนยันขอบเขต media matrix ใน OQ-04/ticket 23/19 ก่อน freeze ไม่ถือว่าปิดสิทธิ์ต้นทาง Media/consent ทั้งระบบ. งานถัดไป realtime ticket 14.

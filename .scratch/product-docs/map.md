@@ -53,6 +53,8 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ## Decisions so far
 
+- [15 — โมเดลฉากและพฤติกรรม Living Stories](issues/15-living-stories-model.md): [stories](../../docs/stories.md), ADR-0021/0022 และ ST-01–20 รวมสื่อ/Player/ร่าง-published/lifecycle/สิทธิ์/แท็ก/conflict; ไม่มี narration/เพลง/ซับ-transcript/crop-trim/สำเนา Story. Resolved เฉพาะโมเดล/พฤติกรรม/งานส่งต่อ API/Media/ops/QA ไม่ใช่ผลทดสอบจริง/Phase 0 exit หรือเป้าด้าน caption/transcript เต็มผ่าน.
+
 - [14 — Realtime semantics และทิศทางข้อมูล](issues/14-realtime-collaboration-semantics.md): [collaboration](../../docs/board-collaboration.md), ADR-0019/0020 และ logical contract สรุป active edit/lock/lifecycle/draft/presence/Undo/Redo/หน่วย gesture และส่วนกลางยืนยัน saved; resolved เฉพาะ semantics/logical architecture. API/expiry/retention/provider/library และผลทดสอบจริงยังต้องปิดในงานปลายทาง ไม่ใช่ Phase 0 exit.
 
 - [13 — โมเดลวัตถุและ UX บอร์ด](issues/13-board-object-model.md): [boards](../../docs/boards.md), ADR-0017/0018 และแผน MBT-01–29 รวมธีม/ห้าวัตถุ/mobile/ownership/crop/reaction/คลัง/ลบกู้/แท็ก; resolved เฉพาะขอบเขตเอกสารบอร์ด. Realtime/API/media/QA ยังรับช่วงและยังไม่ใช่ Phase 0 exit หรือ runtime ผ่าน.
