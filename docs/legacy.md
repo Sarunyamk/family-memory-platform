@@ -1,6 +1,8 @@
 # คลังความรู้ครอบครัว (Family Legacy)
 
-สถานะ: [ticket 16](../.scratch/product-docs/issues/16-family-legacy.md) claimed, owner Codex กลับมาทำต่อหลัง ticket 15 ปิดรอบปรับ Memories; คงคำตอบ Legacy เดิม Q1 recipe/Q2 ผู้ถ่ายทอดยังรอยืนยัน. Phase 0.2 ไม่ freeze spec/schema/API หรือเริ่ม implementation.
+> **เปลี่ยนขอบเขต 2026-12-20:** ผู้ใช้สั่ง “Legacy ตัดออก ไม่ทำ”. ตัด Family Legacy/คลังความรู้ครอบครัว รวมสูตรอาหาร ประเพณี กิจกรรม/เกม และคำสอนในโมดูลนี้ออกจากผลิตภัณฑ์ ไม่เลื่อนไป phase ถัดไปหรือเก็บเป็น backlog อัตโนมัติ. Ticket 16 ปิดเพราะตัดขอบเขต ไม่ใช่พัฒนาหรือทดสอบเสร็จ. เอกสารเดิม/ADR-0023/LG เป็นประวัติที่ไม่ใช้สั่ง implementation; ไม่กระทบหมวดกิจกรรมใน Memories. ดู [ADR-0025](adr/0025-remove-family-legacy-from-product-scope.md). ส่วนที่เหลือเป็นบันทึกก่อนถูกตัดออก.
+
+สถานะปัจจุบัน: [ticket 16](../.scratch/product-docs/issues/16-family-legacy.md) resolved — removed by user. ไม่ใช่สเปกปัจจุบัน ไม่มีคำถามหรือการทดสอบ Legacy ที่ต้องทำต่อ.
 
 ## จุดประสงค์และฐานที่มี
 

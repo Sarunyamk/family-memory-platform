@@ -18,7 +18,7 @@
 
 - ก่อนรอบ research นี้มี resolved 8 รายการ: stack, auth/email, realtime research, Family/Member, relationships, roles/authorization, privacy และ Family Groups; ดูผลล่าสุดจาก [STATUS](../../docs/STATUS.md) และ metadata ของ tickets
 - งานที่เหลือประกอบด้วย research และ grilling รวม Memory/Media/Life Book ที่เพิ่มแล้ว; จำนวน open/claimed เปลี่ยนตามรอบงาน อย่าใช้ตัวเลข snapshot เดิมเลือก frontier
-- Frontier ตาม dependency ปัจจุบัน: R2/media research, LINE/cron research, ops research, บัญชี/คำเชิญ, ผังต้นไม้, วัตถุบอร์ด, Family Legacy และ Time Capsule
+- Frontier ตาม dependency ปัจจุบัน: R2/media research, LINE/cron research, ops research, บัญชี/คำเชิญ, ผังต้นไม้, วัตถุบอร์ด, Time Capsule (Legacy ตัดออกแล้ว)
 - Prototype เป็นหลักฐานแนวทาง UI; ยังไม่มี backend/auth/upload/playback/realtime จริง การทดสอบที่ README รายงานเป็นของ prototype ไม่ใช่หลักฐานผ่านของระบบ production
 - Map มี context pointers ของ research เดิมแล้ว; agent หลักจะเพิ่มผล research ใหม่หลังตรวจรับแต่ละรายงาน
 
@@ -99,7 +99,7 @@
 ### รอบ 6 — Story และโมดูล Should
 
 - [Living Stories](issues/15-living-stories-model.md): media ต่อ scene, เสียงซ้อน/trim/duration, draft/publish, caption, fallback และ player มือถือ
-- [Family Legacy](issues/16-family-legacy.md): ประเภทเนื้อหา, structured recipe, search/filter และความเชื่อมโยงกับ Member/Life Book
+- Family Legacy ถูกตัดออกตามคำสั่งผู้ใช้ 2026-12-20 / [ADR-0025](../../docs/adr/0025-remove-family-legacy-from-product-scope.md); ticket 16 ปิดเพราะ removed ไม่ต้องคุย recipe/ผู้ถ่ายทอดหรือสร้างสเปกโมดูลนี้.
 - [On This Day + LINE](issues/17-on-this-day-line.md): แหล่งข้อมูล, partial date, timezone/29 ก.พ., opt-in/เวลาส่ง และข้อความที่ไม่เผยรายละเอียดบนหน้าจอล็อก
 - [Time Capsule](issues/18-time-capsule.md): ผู้รับ, seal/ถอน, ผู้ส่งหรือผู้รับออกจาก Family, Family ถูกลบ, ก่อนเวลาใครเห็นอะไร และ export ที่ไม่เปิดเนื้อหาก่อนกำหนด
 

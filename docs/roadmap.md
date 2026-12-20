@@ -1,6 +1,6 @@
 # Our Roots — Phases และสถานะการทำงาน
 
-อัปเดต: 2026-12-18
+อัปเดต: 2026-12-20 (ปรับ scope ตัด Legacy; ไม่เปลี่ยน phase)
 
 สถานะราย session, active ticket, checklist และจุดเริ่มต่ออยู่ที่ [STATUS](STATUS.md); กฎเริ่ม/จบงานอยู่ที่ [workflow](agents/workflow.md) ไฟล์นี้เป็นขอบเขตและเกณฑ์ผ่านของ phases เมื่อมีการเปลี่ยน phase ให้ sync ทั้งสองไฟล์
 
@@ -19,7 +19,7 @@
 | 4 — Memory Boards & Realtime | Board objects/editor, persistence, multiplayer, merge/conflict, per-user undo/redo, presence และ reconnect/revoke | MB acceptance และหลาย client ผ่าน; ไม่มี overwrite/data loss เงียบ, Viewer read-only และบล็อก offline editing | ยังไม่เริ่ม |
 | 5 — Living Stories | Story/Scene editor, media playback, caption/transcript, preview/publish และ links | LS acceptance บน Android/iOS ตาม device matrix ผ่าน; draft/visibility และเสียงหลัง gesture ทำงานจริง | ยังไม่เริ่ม |
 | 6 — MVP Release Readiness | รวม end-to-end, security/a11y/performance checks, staging, migration/rollback, restore drill, monitoring, คู่มือและ review | Must/Foundation ครบ; มีหลักฐานผ่าน release gates และผู้ดูแลพร้อมก่อนเปิดจริง | ยังไม่เริ่ม |
-| 7 — Should Features | ส่งมอบ Legacy → On This Day/LINE → Time Capsule ตามสเปกที่ตกลงใน Phase 0 | AC-FL/OD/TC และ release checks ของแต่ละชุดผ่าน | ยังไม่เริ่ม |
+| 7 — Should Features | ส่งมอบ On This Day/LINE → Time Capsule ตามสเปกที่ตกลงใน Phase 0; Legacy ตัดออกตาม ADR-0025 | AC-OD/TC และ release checks ของแต่ละชุดผ่าน; ไม่มี AC-FL gate | ยังไม่เริ่ม |
 
 ## ตำแหน่งปัจจุบันภายใน Phase 0
 

@@ -56,9 +56,9 @@ Family Owner ดูแลทุกบอร์ดต่อได้เมื่�
 
 ผู้สร้างมีฐานเข้าร่าง/จัดการเรื่องตน แต่ Viewer ทั่วไปไม่เห็น draft คนอื่น. Family Owner ต้องมีสิทธิ์ดู private/groups ก่อนแก้/จัดการ ไม่ bypass หรือได้สิทธิ์จากตำแหน่งผู้ดูแลเพียงอย่างเดียว. Private allowlist ทั่วไปให้ดู ไม่ให้แก้จนมีฐานผู้สร้าง/Family Owner ที่อนุญาต; tag ไม่เพิ่มกลุ่ม/allowlist. Restore ถังขยะยัง FO/Super Admin ตาม ADR-0007 และ OQ-09/API ไม่เพิ่ม private read. เปลี่ยนเฉพาะ Story ไม่เปลี่ยน Legacy/Profile/Life Book/Board หรือทำให้ทุกคนแก้ Media Library ได้
 
-## สิทธิ์คลังความรู้ครอบครัว
+## ฟีเจอร์ที่ตัดออก
 
-ตาม [ADR-0023](adr/0023-legacy-creator-and-family-owner-management.md) ทุก active User ที่ยังเข้า Family ได้รวม Viewer สร้าง Legacy Entry ตนได้ ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้และจัดการ ไม่ใช่ Editor/Group Owner/ผู้ถูกอ้างอิงทั่วไป. ไม่มี private/groups bypass เครดิตผู้สร้างคงเดิมและสิทธิ์กู้ไม่เพิ่ม private read; แยกสิทธิ์ผู้สร้างจาก role ผู้ชมตามโมดูล. Recipe/ผู้ถ่ายทอด/lifecycle/media/concurrency ยังปิดใน [legacy](legacy.md) ไม่คัดลอก flow หรือข้อยกเว้นสื่อ Story ทั้งหมด
+Family Legacy ถูกตัดออกตามคำสั่งผู้ใช้ 2026-12-20 / [ADR-0025](adr/0025-remove-family-legacy-from-product-scope.md). ไม่มี Legacy creator/Viewer exception/action matrix ที่ต้องพัฒนา; ADR-0023 เป็นประวัติ.
 
 ## 2. สิทธิ์รายโปรไฟล์ ไม่ใช่ role ใหม่
 
@@ -92,7 +92,7 @@ Family Owner ดูแลทุกบอร์ดต่อได้เมื่�
 | Memory Board | สมาชิก Family รวม Viewer สร้าง/เพิ่มได้; ผู้สร้างบอร์ดและ Family Owner แก้ทุกวัตถุได้ตามขอบเขตบอร์ด/Family ตน ผู้ร่วมเพิ่มคนอื่นแก้เฉพาะของตน; ตรวจ session/Family/role/สถานะบอร์ด/ownership และตัดสิทธิ์เมื่อถูกถอน ไม่รองรับ anonymous/offline editing ตาม ADR-0017/0018 |
 | Memory/Media/Life Book | ดู/เพิ่ม/ใช้ซ้ำ/แก้/ลบ/tag/อัปโหลดและเข้าถึงรูปต้องตรวจสิทธิ์ต้นทาง; การเป็นผู้ช่วยรูปโปรไฟล์ไม่ให้สิทธิ์แก้ Memory หรือดูสื่อต้นฉบับอื่น; lifecycle/reuse/consent รายละเอียดรอ ticket 23 |
 | ความทรงจำ (เดิม Story) | ทุก active Family member รวม Viewer สร้างได้ ผู้สร้าง/Family Owner ที่ดูได้แก้/publish/unpublish/archive/เปิดกลับ/ลบตามสถานะและ ADR-0022; ดูเผยแพร่ตาม Family หรือหนึ่งกลุ่มที่ผู้สร้างอยู่ ไม่มี private/allowlist ตาม ADR-0024 ไม่ bypass กลุ่ม. ผู้ชมรวมผู้สร้าง Like ทั้งรายการหนึ่งครั้ง กดซ้ำยกเลิก/ดูจำนวน-ชื่อเล่น ไม่แก้เนื้อหาหรือกดแทนคนอื่น. เปลี่ยนผู้ชมผ่าน publish ใหม่/ตรวจสื่อ/ยืนยันก่อนขยาย; Like ของผู้หมดสิทธิ์เก็บแต่ซ่อนชื่อ-ไม่นับจนมีสิทธิ์อีกครั้ง. คลังดูผล Like ได้แต่กด/ยกเลิกไม่ได้; unpublish/soft delete ซ่อนผลและกดไม่ได้ เก็บ Like เดิม publish ใหม่คำนวณตามสิทธิ์; restore เป็นร่างไม่เผยแพร่เองตาม ADR-0024; กู้สิทธิ์เดิม ADR-0007. |
-| Legacy | Active Family members รวม Viewer สร้างรายการตนได้ ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้/จัดการ ไม่ใช่ Editor/Group Owner ทั่วไป; ไม่มี private/groups bypass และสิทธิ์กู้เดิม. Metadata/recipe/lifecycle flow/concurrency/media ยังปิดใน ticket 16 ไม่ยก flow Story มาอัตโนมัติ |
+| Legacy | **ตัดออกจากผลิตภัณฑ์** ตาม ADR-0025 ไม่มี action/สิทธิ์ที่ต้อง implement |
 | Visibility/Private | โมดูลอื่นนอกจาก Board: ทั้ง Family, กลุ่มที่เลือกแบบ union, หรือเจ้าของ/allowlist; Owner/Admin ไม่เห็น private อัตโนมัติ; ขั้นตอน break-glass กรณีฉุกเฉินต้องมี audit/แจ้งเจ้าของและยังต้องออกแบบ |
 | On This Day/แจ้งเตือน | แสดง/ส่งเฉพาะเนื้อหาที่ผู้รับมีสิทธิ์ดู; LINE เป็น opt-in ของ feature แจ้งเตือน ไม่ใช่วิธี login; รายละเอียดรอ ticket 17 |
 | Capsule | ก่อนเวลาห้ามเปิด body/media แม้ Admin; ต้องตรวจผู้รับและเวลาเพิ่มจาก visibility; การ seal/ถอน/เปิดและข้อยกเว้น retention รอ ticket 18 |
@@ -107,6 +107,6 @@ Family Owner ดูแลทุกบอร์ดต่อได้เมื่�
 - Lifecycle ผู้ช่วย/ผู้ดูแลแทน และ UX ข้อมูลโปรไฟล์/ความสัมพันธ์แก้ซ้อนยืนยันแล้ว; version/transaction ต้องทำใน API/realtime contracts ตาม [ticket 12](../.scratch/product-docs/issues/12-tree-layout-scale.md) และงานที่เกี่ยวข้อง.
 - ผู้ใช้ยืนยันหลัก explicit deny เหนือ role grant; scope/representation และ contract ยังต้องกำหนดตาม OQ-02/ticket 19. Board ไม่มี private/group ตาม ADR-0017; กฎ private allowlist ของโมดูลอื่นยังต้องปิด ไม่ถือว่าการมี role สูงชนะทุกเงื่อนไข.
 - โปรไฟล์/ความสัมพันธ์แก้ข้อมูลเดียวกันซ้อนกันต้องแจ้งข้อมูลล่าสุดและคงสิ่งที่กรอกไว้ทบทวนก่อนบันทึกใหม่ ไม่ทับเงียบ; ไม่เพิ่มสิทธิ์ graph จากผู้ช่วยโปรไฟล์ และไม่ใช้แทน merge/undo ของบอร์ด.
-- รายละเอียดสิทธิ์ย่อยของ Memory/Media/Life Book, Story, Legacy, Capsule และ operations จะปิดตาม tickets ของแต่ละโมดูล; เอกสารนี้ไม่อ้างว่าผ่าน Phase 0 หรือมีระบบสิทธิ์ที่ implement/ทดสอบแล้ว.
+- รายละเอียดสิทธิ์ย่อยของ Memory/Media/Life Book, Story, Capsule และ operations จะปิดตาม tickets ของแต่ละโมดูล; เอกสารนี้ไม่อ้างว่าผ่าน Phase 0 หรือมีระบบสิทธิ์ที่ implement/ทดสอบแล้ว.
 
 ตามต่อจาก [STATUS](STATUS.md) และ [open questions](open-questions.md).

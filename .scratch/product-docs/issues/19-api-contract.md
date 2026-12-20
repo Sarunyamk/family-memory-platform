@@ -2,7 +2,7 @@
 
 Type: grilling
 Status: open
-Blocked by: 09, 11, 12, 13, 14, 15, 16, 17, 18, 23
+Blocked by: 09, 11, 12, 13, 14, 15, 17, 18, 23
 Created: 2026-12-17
 
 ## Question
@@ -23,6 +23,8 @@ Created: 2026-12-17
 <!-- เติมเมื่อ resolved -->
 
 ## Comments
+
+- 2026-12-20 — ผู้ใช้สั่ง “Legacy ตัดออก ไม่ทำ” ตาม ADR-0025. ถอน dependency 16 และงาน schema/routes/permissions/search/structured recipe/source references ของ Legacy ออกจาก contract; ไม่ย้ายไป Should/backlog หรือโมดูลอื่นเอง. ข้อเสนอ Legacy/ADR-0023 ใน Comments เก่าเป็นประวัติที่ถูกแทน ไม่ต้องถาม recipe/ผู้ถ่ายทอดหรือออกแบบ API โมดูลนี้.
 
 - 2026-12-20 — Ticket 15 resolved รอบ Memories แล้ว: ตาราง action/lifecycle และ MM-01–18/ST trace ครบ 20 กรณีใน stories/ADR-0024. Like ในคลังแสดงยอด/ชื่อเล่นแต่เพิ่มหรือยกเลิกไม่ได้; unpublish/soft delete ซ่อนผลและกดไม่ได้ เก็บ Like เดิมตาม retention; restore เป็นร่างคงคลัง ไม่เผยแพร่เอง; publish ใหม่คำนวณ Like ตามสิทธิ์ล่าสุด. รับ atomic publish/revoke/Like/counts-list-cache และ actor/archived guards จริง ไม่ใช้ผลเอกสารเป็น runtime. ไม่สร้าง private audience หรือเปลี่ยนสิทธิ์กู้; ข้อความรอคำตอบ 15 รอบเก่าเป็นประวัติในส่วนที่ปิดแล้ว.
 

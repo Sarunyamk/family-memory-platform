@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด 2026-12-20: ticket 15 resolved รอบ Memories พร้อม Like lifecycle/action matrix/MM-01–18/ST trace ครบ 20 กรณี (ยัง Planned). Ticket 16 กลับ claimed หลังตรวจ 07/09 resolved; รอ recipe/ผู้ถ่ายทอดเดิม ไม่ได้ตอบจากการคุย Memories. รวม resolved 16, claimed 1, open 6. Phase 0.2 ยังไม่ผ่าน gate.
+> ล่าสุด 2026-12-20: ผู้ใช้ตัด Legacy ออกทั้งหมดตาม ADR-0025; ticket 16 resolved (removed by user) ไม่พัฒนาหรือถาม recipe/ผู้ถ่ายทอดต่อ ไม่เลื่อน phase/backlog. รวม resolved 17, open 6, claimed 0. ถัดไป frontier 17 On This Day/LINE; Phase 0.2 ยังไม่ผ่าน gate.
 
 Type: map
 Status: open
@@ -24,10 +24,10 @@ Tracker: local markdown (`.scratch/product-docs/`)
 - UI ภาษาไทย-first และเตรียมโครงสร้าง i18n แต่ไม่ทำภาษาอังกฤษเต็มรูปแบบในรุ่นแรก
 
 ### ข้อตัดสินใจระดับผลิตภัณฑ์ที่ยืนยันแล้ว
-- **ขอบเขต:** ผลิตภัณฑ์ Our Roots สำหรับครอบครัวจริง เอกสารต้องครอบคลุมทั้ง Must-have (Family Tree, Personal Profile / Life Book, Memory Boards, Living Stories) และ Should-have (Family Legacy, On This Day + LINE, Time Capsule) ที่ระดับ implement-ready เท่ากัน; ลำดับส่งมอบคือ Must → Should
+- **ขอบเขต:** ผลิตภัณฑ์ Our Roots สำหรับครอบครัวจริง เอกสารต้องครอบคลุมทั้ง Must-have (Family Tree, Personal Profile / Life Book, Memory Boards, Living Stories) และ Should-have (On This Day + LINE, Time Capsule) ที่ระดับ implement-ready เท่ากัน; ลำดับส่งมอบคือ Must → Should Family Legacy ถูกตัดออกทั้งหมดตามคำสั่ง 2026-12-20 / ADR-0025; ไม่อยู่ใน destination แม้ baseline เดิมกำหนดไว้.
 - **ครอบครัวและกลุ่มย่อย:** หนึ่ง `Family` = พื้นที่ตระกูล/ครอบครัว (เช่น ตระกูลยายที่มี 5–8 สายอยู่ในผังเดียว) ภายในมี **กลุ่มย่อย/สาขา (family group)** เช่น `A2` = ตัวผู้ใช้และลูกหลาน; กลุ่มแบนไม่ซ้อนกัน มี `Group Owner` หนึ่งคน; สมาชิกหนึ่งคนอยู่ได้หลายกลุ่มพร้อมกัน; กลุ่มย่อยใช้กำหนดผู้ชมกิจกรรม/ความทรงจำและเนื้อหาอื่น ๆ — **Member ผูกกับ Family เดียว; ผู้ใช้หนึ่งคนอยู่ได้หลาย Family และมี Member record แยกต่อ Family โดยผูก `userId` เดียวกันได้; Family แรกสร้างได้เอง; Family เพิ่มเติมต้องได้ `canCreateFamily` จาก Family Owner หรือ Platform Super Admin (ทับ ticket 07 เดิม)**; `Member` ไม่จำเป็นต้องมีบัญชี `User`
 - **คำว่า Public:** ผู้ใช้ยืนยัน (2026-12-18) ว่า “Public ทุกคน” = **สมาชิกทุกคนในตระกูลใหญ่** ไม่ใช่บุคคลภายนอก/อินเทอร์เน็ต; เนื้อหาตั้งค่าได้ว่าจะให้ทั้งตระกูลหรือเฉพาะกลุ่มย่อยที่กำหนด; การเปิดให้บุคคลภายนอก/อินเทอร์เน็ตยังอยู่นอกขอบเขต
-- **บทบาทและผู้ชม (ticket 22):** 7 scoped role คือ `platform_super_admin`, `family_owner`, `group_owner`, `family_editor`, `group_editor`, `family_viewer`, `group_viewer`; User ถือหลาย role พร้อมกันได้; Family Owner มีได้หลายคน, Group Owner 1 คนต่อกลุ่ม; ผู้ชมเนื้อหา 3 ระดับ `family` / `groups` / `private` (default `family`); เห็นหลายกลุ่มแบบ union; `private` เห็นเฉพาะเจ้าของ + allowlist แม้แต่ owner/super admin; เนื้อหาตั้งผู้ชมได้กับ Board/Memory/Story/Legacy/Capsule/Media; Member profile/ผังเห็นทั้ง Family; On This Day/search/แจ้งเตือนกรองตามผู้ชม; ลบกลุ่มที่ถูกเนื้อหาอ้างอิงไม่ได้
+- **บทบาทและผู้ชม (ticket 22):** 7 scoped role คือ `platform_super_admin`, `family_owner`, `group_owner`, `family_editor`, `group_editor`, `family_viewer`, `group_viewer`; User ถือหลาย role พร้อมกันได้; Family Owner มีได้หลายคน, Group Owner 1 คนต่อกลุ่ม; ผู้ชมเนื้อหา 3 ระดับ `family` / `groups` / `private` (default `family`); เห็นหลายกลุ่มแบบ union; `private` เห็นเฉพาะเจ้าของ + allowlist แม้แต่ owner/super admin; เนื้อหาตั้งผู้ชมได้กับ Board/Memory/Story/Capsule/Media; Member profile/ผังเห็นทั้ง Family; On This Day/search/แจ้งเตือนกรองตามผู้ชม; ลบกลุ่มที่ถูกเนื้อหาอ้างอิงไม่ได้
 - **Authorization (ticket 09):** Permission Matrix ระดับ Family/Group ตาม ADR-0006; capability override ไม่เกินระดับ/ขอบเขตของตัวเอง + audit; Platform Super Admin เท่านั้นสร้าง/เชิญ User; private allowlist เฉพาะ Member ที่ผูก User รายบุคคล; Member Profile เห็นได้ทุกคนใน Family (อีเมลเฉพาะเจ้าของ + Super Admin); 401/403/404 + signed URL ≤ 5 นาที; realtime room ตรวจสิทธิ์ทุกครั้งและ Viewer read-only; audit log เฉพาะเหตุการณ์สำคัญ; export/delete/โอน ownership มีกฎ last-owner
 - **ความเป็นส่วนตัว/การเก็บรักษา (ticket 10):** consent attestation ก่อนอัปโหลดข้อมูลผู้อื่น + ถอนแล้วซ่อนชั่วคราว; ป้าย AI + ลบ GPS จาก preview; soft delete 30 วัน → purge DB/R2/derived; shared media ไม่ถูกลบจนไม่มี reference; sealed Capsule ไม่ถูก purge ก่อนวันเปิด; retention (audit 1 ปี, delivery 90 วัน, invite 30 วัน, failed upload 24 ชม., export 7 วัน, backup 30 วัน, unverified 7 วัน); export ZIP ผ่าน signed link 7 วันกรองตาม visibility; incident แจ้งภายใน 72 ชม.
 - **ขนาดและรุ่น:** เป้าหมายประมาณ 300 สมาชิกต่อ Family, รองรับถึง ~1,000 คนโดยไม่พัง; โมเดลไม่จำกัดจำนวนรุ่น และออกแบบ/ทดสอบถึง 10 รุ่น
@@ -54,6 +54,8 @@ Tracker: local markdown (`.scratch/product-docs/`)
 - Research เป็น snapshot ณ วันที่ตรวจ (2026-12-17/18) — ราคา/โควตา/เวอร์ชันต้องตรวจซ้ำตอน implement; เอกสาร final ต้องระบุวันที่ตรวจและ caveat
 
 ## Decisions so far
+
+- [16 — ตัด Family Legacy ออก](issues/16-family-legacy.md): ผู้ใช้สั่ง “Legacy ตัดออก ไม่ทำ”; resolved เพราะ removed ไม่ใช่ implementation complete. ADR-0025 แทน ADR-0023/FL-01–02/AC-FL/LG; ไม่มี API/สิทธิ์/phase/backlog ของโมดูลนี้. ประวัติเดิมด้านล่างไม่ใช่ scope ปัจจุบัน.
 
 - [15 — ความทรงจำ (Memories)](issues/15-living-stories-model.md): [สเปก](../../docs/stories.md), ADR-0021/0022/0024; ปิดรอบปรับ 5 หมวด/3 ธีม/อัลบั้ม-ภาพเป็นฉาก/Family-หนึ่งกลุ่ม/Like และ lifecycle. MM-01–18/ST trace ครบ 20 กรณี Planned ไม่ใช่ runtime/Phase exit. API/Media/ops/QA รับรายละเอียดและหลักฐานต่อ.
 

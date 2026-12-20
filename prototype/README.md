@@ -1,5 +1,7 @@
 # Our Roots — HTML Prototype (P0 Must-have Mock UI)
 
+> Scope ล่าสุด 2026-12-20: Family Legacy ถูกตัดออกตาม [ADR-0025](../docs/adr/0025-remove-family-legacy-from-product-scope.md). หาก mock เดิมยังมีเมนู/ตัวอย่าง Legacy ให้ถือเป็นประวัติ ไม่ใช่ feature ส่งมอบหรือ acceptance; รอบนี้แก้เอกสาร ไม่แก้ HTML/ข้อมูล localStorage.
+
 สิทธิ์ Legacy ล่าสุดดู [ADR-0023](../docs/adr/0023-legacy-creator-and-family-owner-management.md)/[legacy](../docs/legacy.md): active Family members รวม Viewer สร้าง ผู้สร้าง/Family Owner ที่ดูได้จัดการ ไม่ใช่ Editor ทั่วไป. ตาราง role/mock เดิมไม่ใช่ข้อกำหนดปัจจุบันหรือผลตรวจสิทธิ์ Legacy และรอบนี้ไม่ได้เพิ่ม/แก้ UI หรือ backend
 
 ข้อกำหนด Story ล่าสุด [ADR-0022](../docs/adr/0022-story-creator-and-family-owner-editing.md): ทุก active Family member รวม Viewer สร้างได้ ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้/publish/unpublish/archive/เปิดกลับ/ลบ ไม่มี private/groups bypass และสิทธิ์กู้เดิม. [Stories](../docs/stories.md) มี tags ระดับเรื่อง/draft conflict/lifecycle ที่ยืนยันแล้ว; prototype ยังใช้กฎรุ่นก่อน ผล mock เดิมไม่ใช่ acceptance ของสิทธิ์ใหม่

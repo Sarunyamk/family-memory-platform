@@ -1,7 +1,7 @@
 # 16 — โดเมนและ UX ของ Family Legacy
 
 Type: grilling
-Status: claimed
+Status: resolved
 Blocked by: 07, 09
 Created: 2026-12-17
 
@@ -19,9 +19,18 @@ Created: 2026-12-17
 
 ## Answer
 
+Resolved 2026-12-20 — **Disposition: removed by user / ตัดขอบเขต**.
+
+**เปลี่ยนขอบเขต 2026-12-20:** ผู้ใช้สั่ง “Legacy ตัดออก ไม่ทำ”. ตัด Family Legacy/คลังความรู้ครอบครัว รวมสูตรอาหาร ประเพณี กิจกรรม/เกม และคำสอนในโมดูลนี้ออกจากผลิตภัณฑ์ ไม่เลื่อนไป phase ถัดไปหรือเก็บเป็น backlog อัตโนมัติ. Ticket 16 ปิดเพราะตัดขอบเขต ไม่ใช่พัฒนาหรือทดสอบเสร็จ. เอกสารเดิม/ADR-0023/LG เป็นประวัติที่ไม่ใช้สั่ง implementation; ไม่กระทบหมวดกิจกรรมใน Memories.
+
+ใช้ [ADR-0025](../../../docs/adr/0025-remove-family-legacy-from-product-scope.md). ไม่รอคำตอบ recipe/ผู้ถ่ายทอดอีก ไม่เพิ่ม API/schema/UX/QA/phase release gates ของ Legacy. คงประวัติด้านล่างเพื่อ audit ไม่ใช่ implementation complete.
+
+
 <!-- เติมเมื่อ resolved -->
 
 ## Progress
+
+- ปิดตามคำสั่งตัดโมดูล 2026-12-20 ไม่ถามคำถาม Legacy ต่อ. อัปเดต requirements/roadmap/pre-code plan/roles/Glossary/map/STATUS และถอน API dependency. งาน Legacy เก่าใน Progress ด้านล่างเป็นประวัติที่ถูกแทนด้วย ADR-0025.
 
 - กลับมาทำต่อ 2026-12-20, owner Codex หลัง 15 ปิดรอบปรับ Memories. ตรวจ dependency 07/09 resolved แล้ว ไม่มี decision ticket อื่น active. คงหมวด/สิทธิ์ Legacy จาก 5514394/ADR-0023; ไม่ย้ายหมวด/ธีม/Like ของ Memories มา Legacy เอง.
 - Next: Q1 สูตรอาหารมีส่วนผสม/ขั้นตอนเพิ่มแถวได้แบบไม่บังคับ ปริมาณ/หน่วยข้อความอิสระ หรือเขียนสูตรในเนื้อหาปกติได้; Q2 ผู้ถ่ายทอดไม่บังคับเลือก Member ในผังแม้ไม่มีบัญชี แยกจากผู้บันทึก ไม่ให้สิทธิ์แก้หรือเปลี่ยนเจ้าของจากการระบุ. ยังต้องรอผู้ใช้ตอบทั้งสอง ไม่ตีความคำตอบ Memories เป็นคำตอบนี้.
@@ -35,6 +44,10 @@ Created: 2026-12-17
 - เตรียม [legacy decision document](../../../docs/legacy.md); ถัดไป structured recipe/ผู้ถ่ายทอด/แท็ก/metadata/lifecycle/การค้นหา/สื่อ/ความเชื่อมโยง Life Book/แผนตรวจรับ. Caption/transcript/crop/duplicate/media limits ยังไม่ถูกตัดตาม Story อัตโนมัติ งาน API/media/QA ยังรับช่วง 19/23/21.
 
 ## Comments
+
+### 2026-12-20 — ผู้ใช้ตัด Legacy ออกทั้งหมด
+
+คำสั่งตรง “Legacy ตัดออก ไม่ทำ”. ยกเลิกโมดูลจาก scope ทั้ง Must/Should และแผนส่งมอบ ไม่เลื่อน phase หรือย้ายเป็น backlog. คำตอบหมวด/สิทธิ์/ข้อเสนอสูตรอาหารเดิมเก็บเป็นประวัติ; ไม่ต้องยืนยัน recipe/ผู้ถ่ายทอดต่อ. ดู ADR-0025.
 
 ### 2026-12-20 — ยืนยันหมวดและสิทธิ์
 

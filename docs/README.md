@@ -16,7 +16,7 @@ Agent ใหม่เริ่มที่ [STATUS — ทำต่อจาก�
 | [การแก้บอร์ดร่วมกัน](board-collaboration.md) | พฤติกรรมที่ยืนยันครบใน ticket 14: active edit/conflict/undo/network/presence/draft และงานส่งต่อ |
 | [Logical contract ของ realtime](board-realtime-contract-draft.md) | ทิศทางส่วนกลางยืนยันบันทึก/กันแก้ตาม ADR-0020; รายละเอียด API/expiry/provider และหลักฐานจริงยังต้องปิด |
 | [ความทรงจำ (Memories)](stories.md) | ticket 15 resolved รอบโมเดล/พฤติกรรม: 5 หมวด/3 ธีม/สองรูปแบบ/Family-หนึ่งกลุ่ม/Like และ lifecycle; MM-01–18/ST trace ครบ 20 กรณี Planned ไม่ใช่ผลทดสอบ |
-| [คลังความรู้ครอบครัว](legacy.md) | Ticket 16: หมวด/สิทธิ์ยืนยันตาม ADR-0023, LG-01–04 ยัง Planned และคำถาม recipe/ผู้ถ่ายทอดที่ยังรอคำตอบ |
+| [Legacy — ประวัติฟีเจอร์ที่ตัดออก](legacy.md) | ผู้ใช้สั่งไม่ทำตาม ADR-0025; ticket 16 resolved เพราะตัด scope ไม่ใช่งานส่งมอบ/คำถามที่ต้องทำต่อ |
 | [Authentication](authentication.md) | วิธีเข้าใช้ที่เลือกแล้ว: invite รายคน/รหัสส่วนตัว/จำเครื่อง โดยไม่ผูก email/LINE พร้อม recovery ของผู้ดูแลคนเดียว |
 | [Account lifecycle](account-lifecycle.md) | วงจรบัญชี/คำเชิญ/หลาย Family/กลุ่ม, creation grants, Inactive และป้องกันขาดผู้ดูแล |
 | [Phases / Roadmap](roadmap.md) | ขอบเขตและเกณฑ์ผ่าน Phase 0–7; สถานะล่าสุดดู STATUS |

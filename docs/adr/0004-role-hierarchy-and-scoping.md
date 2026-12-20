@@ -1,6 +1,6 @@
 # Role หลายระดับ: Platform, Family และ Group พร้อมสิทธิ์แบบ additive
 
-> สิทธิ์ Legacy ล่าสุดใช้ [ADR-0023](0023-legacy-creator-and-family-owner-management.md): active Family members รวม Viewer สร้าง ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้/จัดการ ไม่ใช่ Editor/Group Owner ทั่วไป ไม่มี private/groups bypass สิทธิ์กู้เดิม. Recipe/metadata/lifecycle ยังปิดใน ticket 16 ไม่ใช้ flow Story อัตโนมัติ
+> **Scope ล่าสุด:** Family Legacy ถูกตัดออกตาม [ADR-0025](0025-remove-family-legacy-from-product-scope.md). สิทธิ์/ข้อยกเว้น Legacy และ ADR-0023 เก็บเป็นประวัติ ไม่ใช่สิ่งที่ต้องพัฒนา.
 
 > สิทธิ์ Story ล่าสุดใช้ [ADR-0022](0022-story-creator-and-family-owner-editing.md): ทุก active Family member รวม Viewer สร้างได้ ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้/publish/unpublish/archive/เปิดกลับ/ลบ ไม่มี Owner private/groups bypass ไม่ใช่ Editors ทั่วไปหรือผู้ถูกแท็ก; สิทธิ์กู้เดิมและโมดูลอื่นยังใช้กฎของตน
 

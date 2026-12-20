@@ -23,7 +23,7 @@
 
 ### ประเด็นที่ยืนยันแล้ว
 
-Ticket 15 resolved รอบ [Memories](stories.md): 5 หมวด/3 ธีม/สองรูปแบบ, ผู้ชม/การเปลี่ยนผู้ชม, Like ตามสิทธิ์และ lifecycle ยืนยันแล้ว ตาม ADR-0021/0022/0024. MM-01–18/ST trace ครบ 20 กรณี Planned ไม่ใช่ผลรันหรือ Phase exit. API 19/Media 23/Ops 20/QA 21 ยังรับ contract/limits/source/retention/atomicity/a11y/runtime ต่อ. Active ticket 16 Legacy รอสูตรอาหาร/ผู้ถ่ายทอด ไม่ย้ายกฎ Memories ไปเอง.
+Ticket 15 resolved รอบ [Memories](stories.md): 5 หมวด/3 ธีม/สองรูปแบบ, ผู้ชม/การเปลี่ยนผู้ชม, Like ตามสิทธิ์และ lifecycle ยืนยันแล้ว ตาม ADR-0021/0022/0024. MM-01–18/ST trace ครบ 20 กรณี Planned ไม่ใช่ผลรันหรือ Phase exit. API 19/Media 23/Ops 20/QA 21 ยังรับ contract/limits/source/retention/atomicity/a11y/runtime ต่อ. Ticket 16 resolved เพราะผู้ใช้ตัด Legacy ออกตาม ADR-0025 ไม่มีคำถามสูตรอาหาร/ผู้ถ่ายทอดค้างในผลิตภัณฑ์แล้ว.
 
 Ticket 14 resolved ด้านพฤติกรรมและ logical architecture: ส่วนกลางยืนยันสิทธิ์/saved, active edit ทีละคนต่อชิ้น, presence ชั่วคราว, draft ≤24 ชั่วโมง, Undo/Redo ตาม coverage/history/หน่วย gesture ที่ยืนยัน ใช้ [collaboration](board-collaboration.md)/ADR-0019/0020/[logical contract](board-realtime-contract-draft.md). 19/20/21 ยังต้องปิดค่าพารามิเตอร์/API/persistence/retention/expiry/free-tier inputs และพิสูจน์ multi-client; ไม่ถือว่าผ่าน Phase 0 gate หรือเลือก library/provider. ถัดไป ticket 15 Stories ไม่เปิดถาม semantics บอร์ดเดิมซ้ำ.
 

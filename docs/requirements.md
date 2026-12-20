@@ -1,5 +1,7 @@
 # Our Roots — ข้อกำหนดปัจจุบัน
 
+> **เปลี่ยนขอบเขต 2026-12-20:** ผู้ใช้สั่ง “Legacy ตัดออก ไม่ทำ”. ตัด Family Legacy/คลังความรู้ครอบครัว รวมสูตรอาหาร ประเพณี กิจกรรม/เกม และคำสอนในโมดูลนี้ออกจากผลิตภัณฑ์ ไม่เลื่อนไป phase ถัดไปหรือเก็บเป็น backlog อัตโนมัติ. Ticket 16 ปิดเพราะตัดขอบเขต ไม่ใช่พัฒนาหรือทดสอบเสร็จ. เอกสารเดิม/ADR-0023/LG เป็นประวัติที่ไม่ใช้สั่ง implementation; ไม่กระทบหมวดกิจกรรมใน Memories. ข้อกำหนด scope ล่าสุดอยู่ [ADR-0025](adr/0025-remove-family-legacy-from-product-scope.md).
+
 > **ข้อกำหนดปัจจุบัน 2026-12-20:** [ticket 15 Memories](../.scratch/product-docs/issues/15-living-stories-model.md) ปิดรอบโมเดล/พฤติกรรมแล้ว: 5 หมวด/3 ธีม/อัลบั้ม-ภาพเป็นฉาก, ผู้ชม Family/หนึ่งกลุ่ม, Like และ lifecycle ตาม [ADR-0024](adr/0024-memories-audience-and-likes.md). แผน MM-01–18 และ ST mapping อยู่ใน [สเปก](stories.md) ยังไม่รันจริง; API/Media/ops/QA ยังต้องปิดรายละเอียด ไม่ใช่ Phase 0 exit.
 
 ปรับปรุง: 2026-12-20
@@ -16,7 +18,7 @@ Our Roots เก็บความสัมพันธ์และความ�
 | --- | --- |
 | Foundation | บัญชี, Family/กลุ่ม/สิทธิ์, media, privacy, backup และ operations |
 | Must / MVP | Family Tree + Portrait Cards, Member Profile / Life Book, Memory Boards แบบ online multiplayer, Living Stories |
-| Should / หลัง MVP | Family Legacy, On This Day + LINE opt-in, Time Capsule; export ภาพผังเป็น Should |
+| Should / หลัง MVP | On This Day + LINE opt-in, Time Capsule; export ภาพผังเป็น Should |
 
 Destination การวางแผนครอบคลุมทั้ง Must และ Should ที่ระดับ implement-ready เท่ากัน; ลำดับส่งมอบยังเป็น Must → Should และ Should ไม่บล็อกการปล่อย MVP เมื่อถึงขั้น implementation
 
@@ -47,7 +49,7 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 - `lifeStatus`: `living`, `deceased`, `unknown` (default) แยกจากปีเสียชีวิต อายุคำนวณตามปี; ผู้เสียชีวิตใช้ปีเสียชีวิตเมื่อมี ไม่มีปีเกิดไม่แสดงอายุ
 - `generation`: root = 1; ลูก = generation สูงสุดของพ่อแม่ + 1; Editor override ได้ คู่สมรสที่ยังไม่มีพ่อแม่ใช้รุ่นของคู่ เมื่อ parent เปลี่ยนคำนวณลูกหลานใหม่ยกเว้นค่าที่ override
 - ภาพ `portrait` และ `cardImage` ไม่บังคับ แยกต้นฉบับ/ภาพการ์ด; fallback `cardImage` → `portrait` → placeholder
-- Event Date ของ Memory/Story/Legacy มี precision ปี, เดือน+ปี, วัน+เดือน+ปี ไม่เดาวันที่จากปี และแยกจากปีเกิด/เสียชีวิตของ Member; timestamps ระบบใช้ UTC ตาม baseline
+- Event Date ของ Memory/Story มี precision ปี, เดือน+ปี, วัน+เดือน+ปี ไม่เดาวันที่จากปี และแยกจากปีเกิด/เสียชีวิตของ Member; timestamps ระบบใช้ UTC ตาม baseline
 - เก็บ relationship จริงสองชนิด: directed parent-child (`biological`/`adoptive`/`step`/`foster`/`unknown`, optional `roleLabel`) และ unordered partner (`married`/`partnered`/`former`, optional ปีเริ่ม/จบ พ.ศ.) หนึ่งคู่มี partner edge เดียว
 - ปฏิเสธ self-link, duplicate edge, cross-Family และ parent cycle; biological parent เกินสองคนและ partner ที่เป็นญาติทางเลือดให้เตือน/confirm ไม่ block; ไม่สร้าง step-parent edge อัตโนมัติ
 - Derive พ่อแม่ คู่สมรส ลูก พี่น้อง ปู่ย่าตายาย หลานจากกราฟ นับ distinct Member ทุก subtype พร้อม breakdown; ยังไม่ derive ป้ายลุง/ป้า/น้า/อา/ลูกพี่ลูกน้อง
@@ -59,7 +61,7 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 
 ## 3. Family Group, roles และผู้ชม
 
-สิทธิ์ Legacy ล่าสุดใช้ [ADR-0023](adr/0023-legacy-creator-and-family-owner-management.md): active Family members รวม Viewer สร้างรายการตนได้ ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้และจัดการ ไม่มี Editor ทั่วไปหรือ tag grant ให้แก้ ไม่มี private/groups bypass และสิทธิ์กู้เดิม. ตาราง role/ADR เก่าต้องอ่านร่วมข้อนี้; lifecycle/media ของ Legacy ยังไม่รับ flow Story โดยอัตโนมัติ
+Legacy ถูกตัดออกตาม ADR-0025; ADR-0023/สิทธิ์ Legacy ใน baseline ไม่ใช่ข้อกำหนดปัจจุบัน ไม่มี actor matrix ของ Legacy ที่ต้อง implement.
 
 อ้างอิง [ADR-0004](adr/0004-role-hierarchy-and-scoping.md), [ADR-0005](adr/0005-family-groups-audience-and-family-creation.md), [ADR-0006](adr/0006-authorization-permission-matrix-and-audit.md)
 
@@ -79,13 +81,13 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 | Platform Super Admin | จัดการ User/Family/สิทธิ์; สร้าง/เชิญ User ใหม่ได้ผู้เดียว; แก้เนื้อหาเฉพาะ Family ที่ตนเป็น Member/Owner; Family อื่นเห็น metadata/สิทธิ์ และงานบริหารแทน Owner ต้องมี audit |
 | Family Owner | มีหลายคนได้; จัดการ Family/สมาชิก/สิทธิ์/กลุ่ม/assign Group Owner และตั้ง/เปลี่ยน root ผังใหญ่; แก้เนื้อหาทั้งตระกูลและกลุ่มที่เป็นสมาชิก; กลุ่มอื่นจัดการสิทธิ์/metadata ได้แต่ไม่เห็นเนื้อหา |
 | Group Owner | หนึ่งคนต่อกลุ่ม ต้องเป็น Member ที่ผูก User; จัดการสมาชิก/สิทธิ์/เนื้อหาภายในกลุ่ม เพิ่มเฉพาะคนที่อยู่ใน Family แล้ว; ตั้ง/เปลี่ยน root ผังสาขาตนจาก Member ใน Family เดียวกันได้ โดยไม่ให้สิทธิ์แก้ความสัมพันธ์เพิ่ม ตาม ADR-0014 |
-| Family Editor | เพิ่ม Member/relationship/เนื้อหาทั้งตระกูล, publish Story/Legacy; ข้อมูลพื้นฐาน/รูปโปรไฟล์ใช้กฎเจ้าของ/ผู้ช่วยตาม ADR-0016 ไม่ได้สิทธิ์จากการเคยสร้างเพียงอย่างเดียวหลังผูกเจ้าของ; เนื้อหา Life Book ตัวเองและ Member ที่ตนเพิ่มใช้ scope เดิม ไม่ข้ามกฎโปรไฟล์; ไม่จัดการ role |
+| Family Editor | เพิ่ม Member/relationship/เนื้อหาทั้งตระกูล, publish Story; ข้อมูลพื้นฐาน/รูปโปรไฟล์ใช้กฎเจ้าของ/ผู้ช่วยตาม ADR-0016 ไม่ได้สิทธิ์จากการเคยสร้างเพียงอย่างเดียวหลังผูกเจ้าของ; เนื้อหา Life Book ตัวเองและ Member ที่ตนเพิ่มใช้ scope เดิม ไม่ข้ามกฎโปรไฟล์; ไม่จัดการ role |
 | Group Editor | เพิ่ม/แก้/ลบ/publish เนื้อหาในกลุ่มที่เป็นสมาชิก; โปรไฟล์/Life Book ตามขอบเขตที่ยืนยันใน ADR; ไม่จัดการ role |
 | Family/Group Viewer | อ่านตามผู้ชมและ scope; ส่งออก PDF ภาพผังที่มีสิทธิ์ดูได้ตาม ADR-0014 ไม่เพิ่มสิทธิ์ export ZIP; แก้ข้อมูลพื้นฐาน/รูปโปรไฟล์ตัวเองตาม ADR-0008 หรือช่วยเฉพาะโปรไฟล์ที่ได้รับสิทธิ์ตาม ADR-0016 ไม่ให้สิทธิ์แก้คนอื่นทั่วไป/relationships และมอบต่อไม่ได้ |
 
 - Owner เพิ่ม User เดิมเข้า Family/กลุ่มตาม scope และส่งคำขอให้ Super Admin เชิญ User ใหม่ได้; ไม่สร้าง User ใหม่เอง
 - Capability ให้/ถอดราย User ได้ไม่เกินระดับและ scope ของผู้ให้ พร้อม audit; precedence เมื่อหลาย roles ซ้อนและรายละเอียด self-edit/private-edit ยังเปิด ห้ามเติมกฎเอง
-- Visibility ของ Memory/Story/Legacy/Capsule/Media: `family` (“ทั้งตระกูล”), `groups` (“เฉพาะกลุ่ม”, เลือกได้หลายกลุ่ม), `private` (“เฉพาะผู้ที่เลือก”) default `family`; กลุ่มคิดแบบ union
+- Visibility ของ Memory/Story/Capsule/Media: `family` (“ทั้งตระกูล”), `groups` (“เฉพาะกลุ่ม”, เลือกได้หลายกลุ่ม), `private` (“เฉพาะผู้ที่เลือก”) default `family`; กลุ่มคิดแบบ union
 - Private ดูได้เฉพาะเจ้าของและ allowlist; allowlist เลือก Member ใน Family เดียวที่ผูก User แล้ว Owner/Admin ไม่มีสิทธิ์ดู private อัตโนมัติ Break-glass เฉพาะกรณีความปลอดภัย/กฎหมาย ต้อง audit และแจ้งเจ้าของ; ขั้นตอนยังต้องออกแบบ
 - Member Profile/ผังเห็นได้ทั้ง Family ไม่มี field-level hiding ใน v1; อีเมล/ข้อมูลบัญชี User เห็นเฉพาะเจ้าของและ Super Admin
 - Search, On This Day และ notification กรองตามผู้ชมต้นทาง; private ไม่ปรากฏแก่ผู้อื่นที่ไม่มีสิทธิ์ Capsule ยังมีเวลา/ผู้รับเป็นเงื่อนไขเพิ่ม ห้ามใช้ visibility เปิด body ก่อนเวลา
@@ -127,7 +129,7 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 | LS-01–LS-02 | ความทรงจำ (ชื่อใหม่ของ Story): ทุก active Family member รวม Viewer สร้างได้ ผู้สร้าง/Family Owner ที่ดูได้จัดการตาม ADR-0022. เผยแพร่ทั้ง Family หรือหนึ่งกลุ่มที่ผู้สร้างอยู่ ไม่มี published private/allowlist ตาม ADR-0024; ร่างแยกฉบับเผยแพร่. 5 หมวด/3 ธีมแยกจากสองรูปแบบ เริ่มกิจกรรมครอบครัว+สมุดภาพ+อัลบั้ม ทุกธีมใช้ได้ทั้งอัลบั้มและภาพเป็นฉาก เปลี่ยนรูปแบบคงสื่อ/ลำดับ/สิทธิ์/Like ตาม [stories](stories.md). |
 | LS-03–LS-04 | อัลบั้มปัดดู/แตะเล่นคลิป; เฉพาะภาพเป็นฉากใช้ Player กดเริ่ม ภาพ default 5 วินาทีปรับได้ คลิปเต็มจบไปต่อ จบหยุดเล่นซ้ำ/กลับ ไม่วนเอง reduced motion ตัดตรง. ทั้งสองใช้สื่อเดิมเต็มกรอบ/คลิปเต็ม ไม่มี narration/เพลงเพิ่ม/crop-trim/ซับ-transcript. Like ทั้งรายการหนึ่งครั้งรวมผู้สร้าง กดซ้ำยกเลิก ผู้ชมเห็นจำนวน/ชื่อเล่น ไม่มี dislike; ไม่แยกรูป/คลิป. รายละเอียดต่อใน [stories](stories.md). |
 | LS-05–LS-07 | Draft/published/readiness/failure/Creator-Owner/visibility/lifecycle ตาม [stories](stories.md)/ADR-0021/0022. ไม่มีซับ/บทถอดเสียงหรือเงื่อนไข publish ให้กรอกเอง/ถอดอัตโนมัติ; scene text optional. Alt/labels/keyboard/reduced motion/contrast/readability/targets ยังต้องตรวจ QA. Media poster/codec/duration/consent/preload-next/reference/signed URL/error mapping ยังรับช่วง 23/19/21 ไม่อ้างผล runtime |
-| FL-01–FL-02 | Legacy หมวดสูตรอาหาร ประเพณี กิจกรรม/เกม คำสอน และอื่น ๆ มีชื่อ/เนื้อหา แนบรูป/คลิปได้. ทุก active Family member รวม Viewer สร้าง ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้/จัดการ ไม่มี private/groups bypass สิทธิ์กู้เดิม ตาม ADR-0023. Structured recipe/ผู้ถ่ายทอด/metadata/lifecycle/search/references ยังปิดใน [legacy](legacy.md) ไม่ยก flow Story มาเอง |
+| FL-01–FL-02 / AC-FL | **ตัดออกจากผลิตภัณฑ์ตามคำสั่งผู้ใช้** — ไม่มีงานส่งมอบ/schema/API/UX/acceptance Legacy ไม่ใช้เป็น release gate และไม่จัด backlog เอง ดู [ADR-0025](adr/0025-remove-family-legacy-from-product-scope.md) |
 | OD-01–OD-03 | ใช้วัน/เดือน Event Date ไม่ใช่ upload หรือปีเกิด/เสียชีวิต Member; รายการมีเพียงปีข้าม; timezone Family default Asia/Bangkok; LINE opt-in/linking/signature/idempotency/delivery/retry และกรองผู้ชม; เวลาส่ง/29 ก.พ. รอ On This Day |
 | TC-01–TC-03 | ข้อความ/รูป/เสียง/วิดีโอ เลือกผู้รับ/เวลา draft→sealed→unlocked; ก่อนเวลาห้าม body/media ผ่าน API/URL แม้รู้ ID; เปิดตามเวลา server ไม่ขึ้นกับ cron; openedAt ต่อผู้รับ; Admin ไม่เปิดก่อนเวลา; seal/ถอน/ผู้รับและ retention exceptions รอ Capsule |
 
@@ -141,7 +143,7 @@ Modern Heritage เป็นทิศทางปัจจุบัน ใช้
 | AC-PP | เปิดจากผัง/เปิดญาติต่อ/คืน viewport, ไม่มี horizontal overflow, tag ใหม่ปรากฏไม่ทำสำเนา และ reduced motion |
 | AC-MB | ใช้ [MBT-01–29](board-acceptance.md): Viewer สร้าง/ร่วมเพิ่ม, Family Owner จัดการทุกวัตถุได้โดยเครดิตคงเดิม สมาชิกอื่นเฉพาะของตน; mobile gesture/bounds/lock/crop/font/theme/reaction/lifecycle. เพิ่ม multi-client ≥10 editors ในบอร์ดเดียว, retry/reconnect/revoke/per-user undo และ shared media references ตาม contract 14/19/23. ทุกกรณียังเป็นแผน ไม่ใช่ผล runtime ผ่าน |
 | AC-LS | [MM-01–18 และ ST-01–20 ตาม trace](stories.md): MM ครอบคลุมชื่อ/หมวด/ธีม/รูปแบบ/ผู้ชม/Like และ lifecycle ใหม่ ตาราง ST mapping ระบุคง/แก้/เฉพาะโหมดครบ 20 กรณี ทั้งหมด Planned ไม่ใช่ผลรันจริง; API/Media/ops/QA ต้องปิด contract/limits/device/a11y/evidence. |
-| AC-FL | สร้างพร้อมรูป/Members ค้นหาและเปิดจาก Profile ได้ |
+| AC-FL | **ไม่อยู่ในขอบเขตส่งมอบ** — Family Legacy ถูกตัดออกตาม ADR-0025 ไม่เป็น acceptance/release gate |
 | AC-OD | วันที่ตรง, opt-out ไม่รับ, job ซ้ำไม่ส่งซ้ำ; policy 29 ก.พ. ต้องตกลงก่อน implement |
 | AC-TC | ก่อนเวลาปฏิเสธ body/media, หลังเวลาผู้รับเปิดได้แม้ cron ไม่รัน, non-recipient เปิดไม่ได้ |
 
@@ -184,14 +186,14 @@ Request flow: Browser → Next handler → authentication/authorization → vali
 
 - NFR-01: ขนาด Family เป้า 300 รองรับราว 1,000 คน ออกแบบ/ทดสอบถึง 10 รุ่น ไม่ hard-code cap รุ่น; 200 Board objects/20 scenes, LCP ≤3s p75 simulated mobile 4G, API metadata p95 ≤800ms และ interaction ≥30fps ยังเป็นเป้าตรวจสอบ วิธีวัด/เกณฑ์ผ่านรอ QA
 - NFR-02: 360–1440px, Safari iOS/Chrome Android ตาม device matrix ที่ต้องตกลง; แจ้งเครือข่ายล้มเหลวและไม่ทำ draft สูญเงียบ ห้ามตีความเป็นการอนุญาต offline Board editing
-- P0: prototype ที่มีใช้ทบทวน UI ได้ แต่ยังขาด flow จริงหลายส่วน; P1 Foundation → P2 Tree/Profile → P3 multiplayer Boards → P4 Stories/MVP → P5 Legacy/On This Day/Capsule เป็นลำดับส่งมอบเดิม รายละเอียดงานต้องแตกหลังปิดคำถาม
+- P0: prototype ที่มีใช้ทบทวน UI ได้ แต่ยังขาด flow จริงหลายส่วน; P1 Foundation → P2 Tree/Profile → P3 multiplayer Boards → P4 Stories/MVP → P5 On This Day/Capsule เป็นลำดับส่งมอบเดิม รายละเอียดงานต้องแตกหลังปิดคำถาม
 - Definition of Done สืบจาก SRS: FR/AC ผ่าน, responsive/accessibility/security/persistence/error handling ตรวจจริง, documentation updated, tests ทำซ้ำได้, review และหลักฐานตาม milestone; prototype test report ไม่แทน production tests
 
 ## 7. ข้อความ baseline ที่ถูกแทนที่หรือยังไม่ควรนำไป implement
 
 | ที่มาใน SRS | ใช้ข้อกำหนดปัจจุบันนี้ | หลักฐาน |
 | --- | --- | --- |
-| Legacy ให้ Editor จัดการเนื้อหาทั่วไปตาม scope และ Viewer อ่านอย่างเดียว | ทุก active Family member รวม Viewer สร้าง Legacy ได้ ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้และจัดการ ไม่มี private/groups bypass/สิทธิ์กู้เพิ่ม; flow ยังปิดใน 16 | ADR-0023 + ticket 16, คำตอบ 2026-12-20 |
+| Baseline Family Legacy/FL-01–02/AC-FL และ ADR-0023 | ผู้ใช้ตัดโมดูลออกทั้งหมด ไม่ทำทั้งรุ่นแรกและ phase หลัง; เอกสารเดิมเป็นประวัติไม่ใช่งานค้าง | ADR-0025 + ticket 16, คำสั่ง 2026-12-20 “Legacy ตัดออก ไม่ทำ” |
 | Story caption/transcript ใน LS-05–07 และเป้า UX/accessibility เดิม | ไม่ทำซับ/บทถอดเสียงของคลิป ไม่ต้องกรอกเอง/ถอดอัตโนมัติ/speech flag ก่อน publish ไม่เพิ่ม Should; ข้อความประกอบฉากยัง optional และ a11y ส่วนอื่นยังต้องตรวจ. ไม่อ้างว่าเป้า caption/transcript เดิมครบ/ผ่านเต็ม | ผู้ใช้ตอบ Q2 ไม่ต้องทำคำบรรยาย 2026-12-20 + ticket 15 + stories/QA 21 |
 | ADR-0004/0006 ให้ Editor แก้/จัดการ Story ทั่วไปตาม scope และ Viewer อ่านอย่างเดียว | Active Family member รวม Viewer สร้าง Story ได้ ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้/publish/unpublish/archive/เปิดกลับ/ลบ ไม่ให้ Editor/tag คนอื่นจัดการ ไม่มี private/groups bypass สิทธิ์กู้เดิม | ADR-0022 + ticket 15, ผู้ใช้ยืนยัน 2026-12-20 |
 | Story private/allowlist และการใช้ Player ตามเวลาทุกแบบ | Memories เผยแพร่ได้ทั้ง Family หรือหนึ่งกลุ่มที่ผู้สร้างอยู่ ไม่มี published private/รายชื่อเฉพาะ แต่เก็บร่างได้; อัลบั้มเป็นค่าเริ่มต้น ภาพเป็นฉากอีกโหมดหนึ่ง Like ทั้งรายการตาม ADR-0024. เปลี่ยนผู้ชมผ่านฉบับเผยแพร่ใหม่/ตรวจสื่อ/ยืนยันก่อนขยาย; Like ผู้หมดสิทธิ์เก็บแต่ไม่นับ/ซ่อนชื่อจนกลับมามีสิทธิ์ | คำตอบล่าสุดใน ticket 15 และ [stories](stories.md) |
