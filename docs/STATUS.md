@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [18 Capsule](../.scratch/product-docs/issues/18-time-capsule.md) claimed, owner Codex. ยืนยันยกเลิกก่อนกำหนดกลับร่าง/ไม่เปิดเวลาเดิม และเจ้าของ Inactive/ถูกถอด Family หลังปิดกล่องยังเปิดแก่ผู้รับที่มีสิทธิ์ตามกำหนด ไม่โอนเจ้าของ ตาม ADR-0027. รอลบ/ผู้รับหมดสิทธิ์. CAP-01–21 Planned; resolved 17/claimed 1/open 5, Phase 0.2.
+- Active: [18 Capsule](../.scratch/product-docs/issues/18-time-capsule.md) claimed, owner Codex. ยืนยันเจ้าของลบก่อน/หลังถึงกำหนด soft delete 30 วัน และผู้รับหมดสิทธิ์ซ่อนเนื้อหา/แจ้งเตือน คงรายชื่อ/สถานะเปิด กลับมามีสิทธิ์ใช้เวลาเดิม ไม่โอนให้อื่น ตาม ADR-0029. รอ restore/timezone เปลี่ยน. CAP-01–24 Planned; resolved 17/claimed 1/open 5, Phase 0.2.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -78,7 +78,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker/MM-01–18 และ ST mapping ครบ 20 กรณี; MM/ST/MBT ยังเป็นแผน ไม่ได้รันระบบจริง/device/a11y หรือเพิ่ม build/tests รอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: 18 Capsule claimed. รอ Q1 เจ้าของที่ยังมีสิทธิ์ลบ Capsule ได้ทั้งก่อนและหลังถึงกำหนดแบบ soft delete 30 วัน ผู้รับไม่เห็นรายการ/แจ้งเตือนขณะลบ และไม่ลบไฟล์ต้นทางที่ใช้ที่อื่น; Q2 ผู้รับ Inactive/ถูกถอด Family ไม่มีสิทธิ์ดู/รับแจ้งเตือน แต่คงรายชื่อและสถานะเปิดเดิม ถ้ากลับมามีสิทธิ์ให้ดูตามกำหนดเดิมและเตือนเฉพาะที่ยังไม่เคยเปิด แม้ผู้รับหมดสิทธิ์ทุกคนก็ไม่โอนให้คนอื่นหรือเปิดให้ผู้ดูแล. ทั้งสองเป็นข้อเสนอ; ต่อไป restore ตามสถานะ/สิทธิ์ลบของผู้ดูแล/timezone เปลี่ยน/retention/Media/API/QA. main features ก่อน OD/TC, LINE ทีหลัง; ยังไม่เลือก library/setup/code.
+- Active/ถัดไป: 18 Capsule claimed. รอ Q1 กู้ภายใน 30 วันตามสิทธิ์ FO/SA เดิม: ถ้าลบก่อนถึงกำหนดคืนเป็นร่าง ต้องตั้งเวลาอนาคตและปิดกล่องใหม่; ถ้าลบหลังถึงกำหนดคืนอ่านอย่างเดียวพร้อมวัน/ผู้รับ/สถานะเปิดเดิม เตือนเฉพาะผู้รับที่ยังไม่เปิดและมีสิทธิ์; Q2 เปลี่ยน timezone ของ Family แล้ว Capsule ที่ตั้งไว้ยังเปิด ณเวลาเดิมจริงไม่เลื่อนเงียบ แสดงเวลาที่แปลงตาม timezone ปัจจุบัน และรายการใหม่ใช้ timezone ใหม่. ทั้งสองยังเป็นข้อเสนอ; ต่อไปสิทธิ์ผู้ดูแลต่อการลบ/validation/preview/retention/Media/API/QA. main features ก่อน OD/TC, LINE ทีหลัง; ยังไม่เลือก library/setup/code.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 
