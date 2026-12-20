@@ -99,6 +99,10 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ## Comments
 
+### 2026-12-20 — ฉากเรื่องเล่าหนึ่งสื่อและข้อความ/เสียงไม่บังคับ
+
+Ticket 15 ยัง claimed: ยืนยันเลือกรูป/คลิปหลายชิ้นแล้วหนึ่งชิ้นต่อ Scene จัดลำดับใหม่ได้ และทำเรื่องจากภาพ/คลิปโดยไม่ใส่ข้อความหรือเสียงบรรยายได้. ดู [stories](../../docs/stories.md)/Glossary; caption/transcript/alt baseline ไม่ถูกตัด. Next: playback/duration และ metadata ที่บังคับ/ค่าเริ่มต้น ไม่เดาค่าจาก prototype.
+
 ### 2026-12-20 — Stories หลายรูป/วิดีโอ และร่างแยก
 
 ผู้ใช้ขอคุย Stories ต่อทันทีหลังถามเรื่องข้าม จึงไม่ defer/drop. Ticket 15 ยัง claimed: ยืนยันเน้นหลายรูป/วิดีโอและแก้ published ผ่านร่างแยกจน publish ใหม่ ดู [stories](../../docs/stories.md)/ADR-0021. จำนวนสื่อต่อฉากและข้อความ/เสียงบังคับหรือไม่ยังต้องคุย ไม่ใช้คำตอบ many photos เป็นการ freeze ว่าฉากละหนึ่งใบ และไม่เลือก library/provider.
