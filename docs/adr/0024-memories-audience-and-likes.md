@@ -1,5 +1,7 @@
 # ผู้ชมและการถูกใจความทรงจำ
 
+> **แทนเฉพาะกฎลบ/กู้:** ผู้ใช้เปลี่ยน Board/Memories/Capsule เป็นถามยืนยันแล้วลบถาวร ไม่มีถังขยะ30วันหรือ restore ตาม [ADR-0031](0031-confirmed-permanent-container-deletion.md). เก็บคำตอบก่อนหน้านี้เป็นประวัติ ส่วน actor/ผู้ชม/เวลา/Inactive ที่ไม่ขัดยังคง.
+
 วันที่: 2026-12-20; สถานะ: ผู้ใช้ยืนยัน Q1/Q2 ใน [ticket 15](../../.scratch/product-docs/issues/15-living-stories-model.md)
 
 ## ข้อตัดสินใจ

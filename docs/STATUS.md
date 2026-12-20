@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [23 Media/Life Book — quota](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex หลังตรวจ 04/07/09/10 resolved. ผู้ใช้เพิ่มเพดาน 5 Board/5 Memories/5 Capsule และโควตาสื่อ Memories/ขอเพิ่มรายคน ตาม ADR-0030. รอ scope/ผสมสื่อ/นับ trash. [17 OD](../.scratch/product-docs/issues/17-on-this-day-line.md) พัก open คำถามเดิมยังไม่ได้ตอบ. รวม resolved 18/claimed 1/open 4, Phase 0.2.
+- Active: [23 Media/Life Book — quota](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. ยืนยันต่อ User/FamilyรวมDraft/คลัง, Memories20รูป+2คลิปคลิปละ10นาที และลบสามโมดูลหลังยืนยันถาวรไม่มีtrash/restore ตามADR-0031. FOปรับโควตาทุกคนในFamilyใหญ่รวมกลุ่มย่อย. รอขอบเขตoverride/ลดค่า/bytes. QT-01–07 Planned; 17OD openคำถามยังไม่ตอบ, resolved18/claimed1/open4, Phase0.2.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -79,7 +79,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker และ CAP-01–32/TC-AC trace; CAP/MM/ST/MBT ยังเป็นแผน ไม่ได้รันระบบจริง/device/a11y หรือเพิ่ม build/tests รอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: 23 claimed งาน quota ตาม [quotas](quotas.md). รอ Q1 ต่อผู้ใช้ต่อ Family; Q2 ผสม20รูป+2คลิป คลิปละ10นาที; Q3 นับ draft/archive/trash จน purge (ทุกข้อยังเป็นข้อเสนอ). จากนั้นขนาดไฟล์/พื้นที่รวม/ปรับลด/คำขอ/restore-race และ Media/Life Book เดิม. OD17 open คำถามยังไม่ตอบ; main features ก่อน OD/TC, LINEทีหลัง ไม่เลือก library/setup/code.
+- Active/ถัดไป: 23 claimed. รอ Q1 ปรับโควตารายบุคคลเฉพาะจำนวน Board/Memories/Capsule แยกฟีเจอร์ก่อน เพดานสื่อ Memories20รูป+2คลิป/10นาทีเหมือนกันทุกคน; Q2 ลดโควตาต่ำกว่าที่มีแล้วไม่ลบของเดิม บล็อกสร้างเพิ่มจนยอดต่ำกว่าเพดานใหม่. ยังเป็นข้อเสนอ; ต่อไปวงจรคำขอ/ขนาดไฟล์/พื้นที่รวม/Media-Lifebookตามขอบเขต23. OD17พักคำถาม ยังไม่เลือกlibrary/setup/code; main featuresก่อนOD/TC, LINEทีหลัง.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

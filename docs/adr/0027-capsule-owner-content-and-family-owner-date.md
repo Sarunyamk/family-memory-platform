@@ -1,5 +1,7 @@
 # แยกสิทธิ์เนื้อหา Time Capsule กับสิทธิ์วันเปิดของ Family Owner
 
+> **แทนเฉพาะกฎลบ/กู้:** ผู้ใช้เปลี่ยน Board/Memories/Capsule เป็นถามยืนยันแล้วลบถาวร ไม่มีถังขยะ30วันหรือ restore ตาม [ADR-0031](0031-confirmed-permanent-container-deletion.md). เก็บคำตอบก่อนหน้านี้เป็นประวัติ ส่วน actor/ผู้ชม/เวลา/Inactive ที่ไม่ขัดยังคง.
+
 วันที่: 2026-12-21; สถานะ: ผู้ใช้ยืนยันโมเดล/พฤติกรรมใน [ticket 18](../../.scratch/product-docs/issues/18-time-capsule.md) resolved; API/Media/ops/QA ยังต้องปิดรายละเอียดและพิสูจน์จริง
 
 ## สิ่งที่ผู้ใช้ยืนยัน

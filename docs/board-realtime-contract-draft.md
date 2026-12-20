@@ -1,5 +1,7 @@
 # Logical contract ของ realtime บอร์ด — รอรายละเอียด API
 
+> นโยบายลบทั้ง Board/Memories/Capsule เปลี่ยนเป็นยืนยันแล้วถาวรไม่มี trash/restore ตาม [ADR-0031](adr/0031-confirmed-permanent-container-deletion.md). ไม่เปลี่ยน Undo ของวัตถุภายใน Board หรือ metadata/สิทธิ์อ่าน.
+
 สถานะ: ทิศทางส่วนกลางรับรองข้อมูลและหน่วย Undo ยืนยันแล้วใน [ticket 14](../.scratch/product-docs/issues/14-realtime-collaboration-semantics.md)/[ADR-0020](adr/0020-server-authoritative-board-commands.md). เอกสารนี้ระบุ logical guarantees เพื่อส่งต่อ ไม่ใช่ schema/route/transport ที่ freeze; ชื่อไฟล์ draft คงไว้ให้ลิงก์เดิมใช้ได้. รายละเอียดวิธีในคอลัมน์ที่สามยังให้ API/architecture ออกแบบ ไม่ถือว่าผู้ใช้เลือก library/provider/setup แล้ว
 
 ## ทิศทางที่ยืนยัน: ส่วนกลางรับรองข้อมูลที่บันทึก

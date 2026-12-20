@@ -1,5 +1,7 @@
 # บอร์ด: การแก้ร่วมกันและการกู้จากความขัดแย้ง
 
+> นโยบายลบทั้ง Board/Memories/Capsule เปลี่ยนเป็นยืนยันแล้วถาวรไม่มี trash/restore ตาม [ADR-0031](adr/0031-confirmed-permanent-container-deletion.md). ไม่เปลี่ยน Undo ของวัตถุภายใน Board หรือ metadata/สิทธิ์อ่าน.
+
 สถานะ: ปิดพฤติกรรม realtime และทิศทางส่วนกลางใน [ticket 14](../.scratch/product-docs/issues/14-realtime-collaboration-semantics.md), Phase 0.2 ยังดำเนินต่อ. ใช้ ADR-0019/[ADR-0020](adr/0020-server-authoritative-board-commands.md); schema/API/expiry/provider/library และหลักฐานจริงยังเป็นงานปลายทาง ไม่ใช่ Phase 0 exit
 
 ## ฐานที่ยืนยันแล้ว

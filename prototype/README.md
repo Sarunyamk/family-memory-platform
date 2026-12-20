@@ -1,5 +1,7 @@
 # Our Roots — HTML Prototype (P0 Must-have Mock UI)
 
+> นโยบายล่าสุด ADR-0031 ใช้ลบทั้ง Board/Memories/Capsule หลังยืนยันแบบถาวร ไม่มีถังขยะ/restore. Mock เดิมและผลทดสอบเก่าที่มีกู้30วันเป็นประวัติ ไม่ใช่ข้อกำหนดหรือผลรับกฎใหม่นี้; รอบนี้แก้เอกสาร ไม่เปลี่ยนHTML/ข้อมูล localStorage.
+
 > Scope ล่าสุด 2026-12-20: Family Legacy ถูกตัดออกตาม [ADR-0025](../docs/adr/0025-remove-family-legacy-from-product-scope.md). หาก mock เดิมยังมีเมนู/ตัวอย่าง Legacy ให้ถือเป็นประวัติ ไม่ใช่ feature ส่งมอบหรือ acceptance; รอบนี้แก้เอกสาร ไม่แก้ HTML/ข้อมูล localStorage.
 
 สิทธิ์ Legacy ล่าสุดดู [ADR-0023](../docs/adr/0023-legacy-creator-and-family-owner-management.md)/[legacy](../docs/legacy.md): active Family members รวม Viewer สร้าง ผู้สร้าง/Family Owner ที่ดูได้จัดการ ไม่ใช่ Editor ทั่วไป. ตาราง role/mock เดิมไม่ใช่ข้อกำหนดปัจจุบันหรือผลตรวจสิทธิ์ Legacy และรอบนี้ไม่ได้เพิ่ม/แก้ UI หรือ backend

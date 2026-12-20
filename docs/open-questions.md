@@ -1,6 +1,6 @@
 # คำถามที่ยังเปิดก่อน implementation
 
-> **Active 23 — โควตา/storage:** ค่าตั้งต้น5 Board/5 Memories/5 Capsule และ Memories รูป20/วิดีโอ2/10นาที พร้อมขอเพิ่มรายบุคคลตาม ADR-0030. ยังรอ scope/สื่อผสม/นับ draft-archive-trash และ bytes/พื้นที่รวมใน [quotas](quotas.md). พักคำถาม OD17 โดยยังไม่ได้รับคำตอบ.
+> **Active23 — quota/storage:** scope User/Family/Draft/สื่อผสมและลบ3โมดูลถาวรไม่มีtrash/restoreยืนยันตามADR-0031. รอoverrideจำนวนเทียบเพดานสื่อ/ลดค่า/คำขอ/ขนาดไฟล์/พื้นที่รวมใน [quotas](quotas.md). OD17ยังไม่ตอบวัน/หน้าแรก.
 
 > **Capsule ปิดรอบโมเดลแล้ว:** 18 resolved ตาม ADR-0027/0028/0029 และ [สเปก](time-capsule.md)/CAP-01–32/TC-AC trace ยังไม่รันจริง งาน contract/Media/ops/QA รับต่อ. Active 17 OD บนเว็บ รอวันเหตุการณ์/หน้าแรก ไม่เปิดคำถาม Capsule เดิมซ้ำ.
 

@@ -1,6 +1,6 @@
 # Our Roots — ข้อกำหนดปัจจุบัน
 
-> **โควตาใหม่ 2026-12-21:** ผู้ใช้กำหนดค่าเริ่มต้นคนละ 5 บอร์ด/5 Memories/5 Capsule พร้อมขอเพิ่มรายบุคคลและ FO/SA ปรับได้รวมตนเองโดยไม่ bypass เพดานอัตโนมัติ. Memories จำกัดรูป20/คลิป2/ความยาว10นาที แต่สื่อผสม/หน่วยนับ/ถังขยะยังรอยืนยันใน [quotas](quotas.md)/[ADR-0030](adr/0030-default-creation-quotas-and-admin-overrides.md)/ticket 23. ไม่เปลี่ยนสิทธิ์เนื้อหาหรือรับรองพื้นที่ฟรีพอ.
+> **นโยบายล่าสุด 2026-12-21:** โควตาต่อ User ต่อ Family ค่าเริ่มต้น5 Board/5 Memories/5 Capsule รวมแบบร่างและรายการคงอยู่. Memoriesผสม20รูป+2คลิป คลิปละ10นาที. ลบทั้งรายการหลังยืนยันเป็นถาวร ไม่มีถังขยะ30วัน/restore คืนโควตาจำนวนเมื่อลบสำเร็จ ไม่ลบไฟล์ที่ใช้ที่อื่น ตาม [quotas](quotas.md)/[ADR-0031](adr/0031-confirmed-permanent-container-deletion.md). สิทธิ์ผู้กระทำเดิมคงไว้ ไม่ใช่หลักฐานว่า storage ฟรีพอ.
 
 > **ลำดับพัฒนา 2026-12-21:** แผนผัง → บอร์ด → Memories ให้เสร็จก่อน แล้ว OD บนเว็บ/Time Capsule; LINE ทีหลังตาม [ADR-0026](adr/0026-defer-on-this-day-with-web-reminders.md). วางแผนเอกสารได้ตอนนี้ ไม่พัก OD ทั้งโมดูลหรือเริ่ม code ก่อนรอบ library/coding conventions.
 
@@ -135,7 +135,7 @@ Legacy ถูกตัดออกตาม ADR-0025; ADR-0023/สิทธิ�
 | LS-05–LS-07 | Draft/published/readiness/failure/Creator-Owner/visibility/lifecycle ตาม [stories](stories.md)/ADR-0021/0022. ไม่มีซับ/บทถอดเสียงหรือเงื่อนไข publish ให้กรอกเอง/ถอดอัตโนมัติ; scene text optional. Alt/labels/keyboard/reduced motion/contrast/readability/targets ยังต้องตรวจ QA. Media poster/codec/duration/consent/preload-next/reference/signed URL/error mapping ยังรับช่วง 23/19/21 ไม่อ้างผล runtime |
 | FL-01–FL-02 / AC-FL | **ตัดออกจากผลิตภัณฑ์ตามคำสั่งผู้ใช้** — ไม่มีงานส่งมอบ/schema/API/UX/acceptance Legacy ไม่ใช้เป็น release gate และไม่จัด backlog เอง ดู [ADR-0025](adr/0025-remove-family-legacy-from-product-scope.md) |
 | OD-01–OD-03 | On This Day บนเว็บจาก Memories ผู้ชมตาม Family/กลุ่มย่อยต้นทาง พัฒนาหลัง main features; ยังรอกฎวัน/UX/QA ใน 17 ตาม [on-this-day](on-this-day.md)/ADR-0026. LINE ทำภายหลัง ไม่ขวางเว็บ |
-| TC-01–TC-03 | Capsule: active Family รวม Viewer สร้างได้ ข้อความ/หลายรูป/หลายคลิป ผู้รับ User Family เดียวรวมตนเอง. Owner แก้ก่อนกำหนดแม้ sealed ถึงกำหนดล็อกเนื้อหา/ผู้รับ/วัน; FO/SA บริหารตาม capability ไม่อ่าน body คนอื่นก่อนเวลา. เวลา/notify ต่อ recipient/cancel/delete-restore/Inactive/validation คงฉบับพร้อมส่ง ตาม [สเปก](time-capsule.md)/ADR-0027/0028/0029. 18 resolved เฉพาะโมเดล/พฤติกรรม CAP-01–32 Planned; contract/Media/ops/QA ยังรับต่อ |
+| TC-01–TC-03 | Capsule: active Family รวม Viewer สร้างได้ ข้อความ/หลายรูป/หลายคลิป ผู้รับ User Family เดียวรวมตนเอง. Owner แก้ก่อนกำหนดแม้ sealed ถึงกำหนดล็อกเนื้อหา/ผู้รับ/วัน; FO/SA บริหารตาม capability ไม่อ่าน body คนอื่นก่อนเวลา. เวลา/notify ต่อ recipient/cancel/permanent-delete/no-restore/Inactive/validation คงฉบับพร้อมส่ง ตาม [สเปก](time-capsule.md)/ADR-0027/0028/0029 ร่วม ADR-0031 ที่แทนเรื่องกู้คืน. 18 resolved เฉพาะโมเดล/พฤติกรรม CAP-01–32 Planned; contract/Media/ops/QA ยังรับต่อ |
 
 Modern Heritage เป็นทิศทางปัจจุบัน ใช้ [prototype](../prototype/README.md) เป็นแนวทาง UI; สี/ฟอนต์/animation tokens ใน SRS เป็นข้อเสนอออกแบบ ไม่ยกระดับทุกค่าเป็นข้อกำหนดที่ยืนยันแล้ว รูปอ้างอิงอยู่ที่ [image1](../asset/image1.png) และ [image2](../asset/image2.png)
 
@@ -149,7 +149,7 @@ Modern Heritage เป็นทิศทางปัจจุบัน ใช้
 | AC-LS | [MM-01–18 และ ST-01–20 ตาม trace](stories.md): MM ครอบคลุมชื่อ/หมวด/ธีม/รูปแบบ/ผู้ชม/Like และ lifecycle ใหม่ ตาราง ST mapping ระบุคง/แก้/เฉพาะโหมดครบ 20 กรณี ทั้งหมด Planned ไม่ใช่ผลรันจริง; API/Media/ops/QA ต้องปิด contract/limits/device/a11y/evidence. |
 | AC-FL | **ไม่อยู่ในขอบเขตส่งมอบ** — Family Legacy ถูกตัดออกตาม ADR-0025 ไม่เป็น acceptance/release gate |
 | AC-OD | ต้องกำหนดวันย้อนหลัง/สิทธิ์/ตำแหน่ง/การซ่อนและแผนตรวจรับเว็บก่อนพัฒนา OD; ยังไม่ผ่าน runtime. เป็น gate release ของ OD ภายหลัง ไม่ขวาง release ฟีเจอร์หลัก และไม่รอ LINE |
-| AC-TC | [CAP-01–32 และ TC-AC trace](time-capsule.md) ครอบคลุมสิทธิ์/เวลา/ผู้รับ/notify/validation/cancel/delete/restore; ทุกกรณี Planned ยังไม่รันจริง API/Media/ops/QA ต้องปิดค่าขอบเขตและหลักฐานก่อนใช้งาน |
+| AC-TC | [CAP-01–32 และ TC-AC trace](time-capsule.md) ครอบคลุมสิทธิ์/เวลา/ผู้รับ/notify/validation/cancel/permanent-delete/no-restore; ทุกกรณี Planned ยังไม่รันจริง API/Media/ops/QA ต้องปิดค่าขอบเขตและหลักฐานก่อนใช้งาน |
 
 ## 5. Security, privacy, media และ operations
 
@@ -165,12 +165,12 @@ Modern Heritage เป็นทิศทางปัจจุบัน ใช้
 | ADR-0006 | Audit การเปลี่ยนสิทธิ์/สมาชิก/กลุ่ม/allowlist/publish/unpublish/delete/export/Capsule/break-glass/invite; ไม่ log ทุกการอ่าน; Family Owner เห็นเฉพาะ Family ตน Super Admin ทั้งแพลตฟอร์ม |
 | ADR-0007 | User ขอ export/ลบ/ซ่อน/แก้ข้อมูลตัวเอง; Member ไม่มี User ผ่าน Owner/Editor หรือช่องทางติดต่อ; ฟอร์มในแอป+อีเมล เป้าตอบ 7 วันทำการ ขัดแย้งให้ Super Admin ตัดสิน; self-profile scope ตาม ADR-0008 |
 | ADR-0007/0010/0013 | Inactive ระงับ User และตัด session โดยข้อมูล/เครดิตคงเดิม; ไม่มี self-leave Family ใหญ่ ผู้ดูแลถอด membership ได้โดยข้อมูล/เครดิตยังอยู่; ออกกลุ่มไม่ออกตระกูล ขอซ่อน/ลบข้อมูลเป็น action แยก |
-| BR-03, ADR-0007 | Soft delete ซ่อนทันที restore ภายใน 30 วันโดย Family Owner/Super Admin; purge DB/R2 ทุก derived/search/notifications เก็บ audit tombstone; shared media รอไม่มี reference; sealed Capsule ไม่ purge ก่อนวันเปิดและ Family ถูกลบต้องเก็บแยกจนเปิดหรือผู้ส่งถอน |
+| BR-03, ADR-0007 | Board/Memories/Capsule รายตัวต้องถามยืนยันถาวร ไม่มีtrash/restore และคืนโควตาจำนวนตาม ADR-0031; ไม่ลบ shared Media. ข้อมูลชนิดอื่นยังตาม soft delete/retentionของตน. Cleanup derived/search/notifications/cacheและreference-safe files ต้องพิสูจน์จริง; กรณีลบ Family กับ sealed Capsule เป็นนโยบายแยก ไม่ใช้คืนCapsuleที่เจ้าของยืนยันลบ |
 | OPS-01, ADR-0007 | Export ZIP = JSON + media manifest + originals กรองสิทธิ์; User export ตัวเอง Owner/Super Admin export Family; ไม่รวม private ผู้อื่น; signed link 7 วัน หนึ่ง active export/User พร้อม audit; delivery/revocation/ข้อยกเว้น Capsule รอ API/ops/Capsule |
 | OPS-01–OPS-02 | Backup DB+originals แยก provider รายสัปดาห์ เป้า RPO 7 วัน/RTO 24 ชม. ตาม ADR-0007; restore drill, dev/staging/prod แยก, migration review/rollback, requestId/error monitoring/quota alerts; วิธีทำและความเป็นไปได้รอ research/ops |
 | ADR-0007 | Incident register โดย Super Admin; แจ้ง Family Owner/ผู้ได้รับผลกระทบภายใน 72 ชม.หลังทราบเหตุหรือเร็วที่สุด, revoke access/rotate secrets; privacy/consent review ก่อนเปิดจริงตามข้อตกลงเดิม |
 
-Retention ตาม ADR-0007: soft-deleted 30 วัน, audit 1 ปี, LINE delivery 90 วัน, invitation 30 วันหลังหมดอายุ/ใช้แล้ว, failed upload 24 ชม., export 7 วัน, backup 30 วัน (weekly ×4), unverified account 7 วัน; ไม่ลบความทรงจำจากเหตุบัญชีไม่ active อัตโนมัติ
+Retention ตาม ADR-0007: soft-deleted 30วันเฉพาะชนิดที่ยังใช้ถังขยะ (Board/Memories/Capsule รายตัวลบยืนยันถาวรตามADR-0031), audit 1 ปี, LINE delivery 90 วัน, invitation 30 วันหลังหมดอายุ/ใช้แล้ว, failed upload 24 ชม., export 7 วัน, backup 30 วัน (weekly ×4), unverified account 7 วัน; ไม่ลบความทรงจำจากเหตุบัญชีไม่ active อัตโนมัติ
 
 ## 6. ทิศทางเทคนิคและเกณฑ์คุณภาพ
 
@@ -199,8 +199,8 @@ Request flow: Browser → Next handler → authentication/authorization → vali
 | --- | --- | --- |
 | Baseline Family Legacy/FL-01–02/AC-FL และ ADR-0023 | ผู้ใช้ตัดโมดูลออกทั้งหมด ไม่ทำทั้งรุ่นแรกและ phase หลัง; เอกสารเดิมเป็นประวัติไม่ใช่งานค้าง | ADR-0025 + ticket 16, คำสั่ง 2026-12-20 “Legacy ตัดออก ไม่ทำ” |
 | การตีความว่า OD ทั้งโมดูล deferred และยกเว้นคำถาม OD จากเอกสาร | ผู้ใช้ชี้แจง OD บนเว็บอยู่ใน scope พัฒนาหลัง main features เช่นเดียวกับ Capsule; เฉพาะ LINE ภายหลัง. ยังวางแผนเอกสารก่อน code | ADR-0026 ฉบับชี้แจงล่าสุด + ticket 17, 2026-12-21 |
-| สเปก Board/Memories/Capsule เดิมที่ยังไม่กำหนดเพดานต่อคน และเป้า QA 20 scenes | ผู้ใช้กำหนดค่าเริ่มต้นคนละ5ต่อฟีเจอร์ Memories รูป20/วิดีโอ2/ยาว10นาที และขอเพิ่มรายบุคคลโดย FO/SA ได้; หน่วยนับ/สื่อผสม/สถานะนับยังรอคำตอบ ไม่ตีความ QA target เป็นกฎผสมหรือ free-tier fit | ADR-0030/[quotas](quotas.md), ticket 23, 2026-12-21 |
-| นโยบายเก็บ sealed Capsule จนวันเปิดใน baseline เมื่อเจ้าของลบ Capsule เอง | เจ้าของที่ยังมีสิทธิ์ลบก่อน/หลังถึงกำหนดแบบ soft delete 30 วันได้ ไม่คง body เพื่อเปิดหลังเจ้าของสั่งลบ; ไม่เปลี่ยนข้อยกเว้นกรณีลบ Family ทั้งชุด | ADR-0029 + ticket 18, Q1/Q2 2026-12-21 |
+| Board/Memories/Capsule ยังไม่มีเพดานและ QA target20scenes | ต่อ User/Family ค่าเริ่มต้น5ต่อฟีเจอร์รวมร่าง/คลัง, Memoriesผสม20รูป+2คลิปคลิปละ10นาที. FOปรับทุกคนในFamilyใหญ่รวมกลุ่มย่อยได้ ไม่เท่ากับstorageฟรีพอ | ADR-0030/0031/[quotas](quotas.md), ticket23, Q1/Q2/Q3และคำชี้แจง2026-12-21 |
+| ADR-0007/0024/0029 และสเปกเดิมที่ Board/Memories/Capsule รายตัวใช้ถังขยะ30วัน/restore | ผู้ใช้เลือกยืนยันแล้วลบถาวร ไม่มีtrash/restore คืนโควตาจำนวนหลังลบสำเร็จ คงshared Media และนโยบายข้อมูลชนิดอื่น/backupแยก | ADR-0031 + ticket23, คำชี้แจงล่าสุด2026-12-21 |
 | Story caption/transcript ใน LS-05–07 และเป้า UX/accessibility เดิม | ไม่ทำซับ/บทถอดเสียงของคลิป ไม่ต้องกรอกเอง/ถอดอัตโนมัติ/speech flag ก่อน publish ไม่เพิ่ม Should; ข้อความประกอบฉากยัง optional และ a11y ส่วนอื่นยังต้องตรวจ. ไม่อ้างว่าเป้า caption/transcript เดิมครบ/ผ่านเต็ม | ผู้ใช้ตอบ Q2 ไม่ต้องทำคำบรรยาย 2026-12-20 + ticket 15 + stories/QA 21 |
 | ADR-0004/0006 ให้ Editor แก้/จัดการ Story ทั่วไปตาม scope และ Viewer อ่านอย่างเดียว | Active Family member รวม Viewer สร้าง Story ได้ ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้/publish/unpublish/archive/เปิดกลับ/ลบ ไม่ให้ Editor/tag คนอื่นจัดการ ไม่มี private/groups bypass สิทธิ์กู้เดิม | ADR-0022 + ticket 15, ผู้ใช้ยืนยัน 2026-12-20 |
 | Story private/allowlist และการใช้ Player ตามเวลาทุกแบบ | Memories เผยแพร่ได้ทั้ง Family หรือหนึ่งกลุ่มที่ผู้สร้างอยู่ ไม่มี published private/รายชื่อเฉพาะ แต่เก็บร่างได้; อัลบั้มเป็นค่าเริ่มต้น ภาพเป็นฉากอีกโหมดหนึ่ง Like ทั้งรายการตาม ADR-0024. เปลี่ยนผู้ชมผ่านฉบับเผยแพร่ใหม่/ตรวจสื่อ/ยืนยันก่อนขยาย; Like ผู้หมดสิทธิ์เก็บแต่ไม่นับ/ซ่อนชื่อจนกลับมามีสิทธิ์ | คำตอบล่าสุดใน ticket 15 และ [stories](stories.md) |

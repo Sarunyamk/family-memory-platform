@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด 2026-12-21: ผู้ใช้แทรก quota/storage; active 23 claimed หลัง 04/07/09/10 resolved, พัก 17 OD open คำถามยังไม่ตอบ. ค่าเริ่มต้น5 Board/5 Memories/5 Capsule/ขอเพิ่มรายคน FO/SA รวมตนเองปรับได้ตาม ADR-0030; Memories20รูป/2คลิป/10นาที สื่อผสม/หน่วยนับ/trash ยังรอ. QT-01–04 Planned ไม่ใช่ free-tier fit; resolved18/claimed1/open4.
+> ล่าสุด2026-12-21: active23claimed ยืนยันโควตา User/Family/Draft/คลัง, Memories20รูป+2คลิปคลิปละ10นาที และถามยืนยันลบถาวร3โมดูลไม่มีtrash/restore ตามADR-0031. FOดูแลโควตาทั้งFamilyใหญ่รวมกลุ่มย่อย. QT-01–07 Planned; รอoverride/ลดค่า/bytes, OD17openคำถามยังไม่ตอบ. resolved18/claimed1/open4.
 
 Type: map
 Status: open
