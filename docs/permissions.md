@@ -1,6 +1,6 @@
 # ภาพรวม roles และ actions ที่เกี่ยวกับสิทธิ์
 
-> **ข้อตกลงล่าสุด 2026-12-20:** [ticket 15](../.scratch/product-docs/issues/15-living-stories-model.md) ยัง claimed. **Memories** แยกหมวด/ธีม/อัลบั้ม-ภาพเป็นฉาก เผยแพร่ Family หรือหนึ่งกลุ่มที่ผู้สร้างอยู่ ไม่มี published private/allowlist. เปลี่ยนผู้ชมผ่านฉบับเผยแพร่ใหม่ ตรวจสื่อ/ยืนยันก่อนขยาย ลิงก์เดิมใช้สิทธิ์ล่าสุด. Like ทั้งรายการ toggle/จำนวน/ชื่อเล่น เก็บ Like ของผู้หมดสิทธิ์ดูแต่ซ่อนชื่อ/ไม่นับจนมีสิทธิ์อีกครั้ง ตาม [ADR-0024](adr/0024-memories-audience-and-likes.md). รอหมวด/ธีมเริ่มต้นและ lifecycle ของ Like ดู [สเปกปัจจุบัน](stories.md).
+> **ข้อตกลงล่าสุด 2026-12-20:** [ticket 15](../.scratch/product-docs/issues/15-living-stories-model.md) ยัง claimed. **Memories** ยืนยัน 5 หมวด (เริ่มกิจกรรมครอบครัว), 3 ธีมสมุดภาพ/โพลารอยด์/เรียบง่าย (เริ่มสมุดภาพ), ทุกธีมใช้ได้ทั้งอัลบั้ม default และภาพเป็นฉาก. เลือกหมวด/ธีมอิสระ ใช้สิทธิ์ Family/หนึ่งกลุ่มและ Like ตาม [ADR-0024](adr/0024-memories-audience-and-likes.md). รอ Like ในคลัง/unpublish/delete/restore และ trace แผนตรวจรับ ดู [สเปกปัจจุบัน](stories.md).
 
 อัปเดต 2026-12-19 หลังยืนยันผู้ให้/ถอนสิทธิ์ผู้ช่วยโปรไฟล์. เอกสารนี้เป็นตารางอ่านประกอบ ไม่เพิ่มนโยบายใหม่: ใช้ [requirements](requirements.md), [ADR-0006](adr/0006-authorization-permission-matrix-and-audit.md) และ ADR ที่ระบุด้านล่างเป็นหลัก. ประเด็นที่ยังไม่ยืนยันแยกไว้ท้ายไฟล์; ticket 09 เก็บ matrix รุ่นก่อนกฎโปรไฟล์/PDF ล่าสุด ต้องอ่าน supersession ด้วย.
 

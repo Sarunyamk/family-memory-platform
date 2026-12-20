@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [ticket 15 Memories](../.scratch/product-docs/issues/15-living-stories-model.md) claimed, owner Codex. ยืนยันเปลี่ยนผู้ชมผ่าน publish ใหม่/ตรวจสื่อ/ยืนยันก่อนขยาย และซ่อนชื่อ-ไม่นับ Like ของคนหมดสิทธิ์จนกลับมามีสิทธิ์ ตาม ADR-0024. รอหมวด/ธีมเริ่มต้นและ Like lifecycle. [16 Legacy](../.scratch/product-docs/issues/16-family-legacy.md) พัก open. รวม resolved 15, claimed 1, open 7 (23 tickets). MM-01–13 ยัง Planned.
+- Active: [ticket 15 Memories](../.scratch/product-docs/issues/15-living-stories-model.md) claimed, owner Codex. ยืนยัน 5 หมวด/3 ธีมและค่าเริ่มต้นกิจกรรมครอบครัว+สมุดภาพ+อัลบั้มแล้ว ทุกธีมใช้ได้สองรูปแบบ แก้ผ่าน working draft เดิม. รอ Like ในคลัง/unpublish/delete/restore และ action/test trace. [16 Legacy](../.scratch/product-docs/issues/16-family-legacy.md) พัก open. รวม resolved 15, claimed 1, open 7 (23 tickets). MM-01–15 Planned.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -78,7 +78,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker และ Story IDs ครบ 20 กรณี; [ST](stories.md)/[MBT](board-acceptance.md) ยังเป็นแผน ไม่ได้รัน Story/device/a11y หรือเพิ่ม build/tests ระบบจริงรอบนี้.
 - ล่าสุด: 13/14 resolved; 15 เคยปิดรุ่น Story แล้วเปิดทบทวนเป็น Memories ตามคำสั่งผู้ใช้ ปัจจุบัน claimed ดูข้อตกลงล่าสุด/ADR-0024 และ Progress ก่อนใช้ ST เดิม. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: ticket 15 claimed. รอยืนยัน Q1 หมวดเริ่มต้น กิจกรรมครอบครัว/ไปเที่ยว/วันสำคัญ/ชีวิตประจำวัน/อื่น ๆ เลือกหนึ่งหมวดต่อรายการ ค่าเริ่มต้นกิจกรรมครอบครัว; Q2 ธีมเริ่มต้น สมุดภาพ/โพลารอยด์/เรียบง่าย เริ่มสมุดภาพ ทุกธีมใช้ได้ทั้งอัลบั้มและภาพเป็นฉาก รายละเอียดภาพออกแบบภายหลัง ไม่เพิ่มเครื่องมือจัดหน้าแบบ Board. ทั้งสองเป็นข้อเสนอ. ต่อไป Like เมื่อ archive/unpublish/delete/restore, การเปลี่ยนหมวด/ธีมระหว่างแก้ฉบับเผยแพร่ และ ST→MM/lifecycle/API/Media/QA. Ticket 16 พัก open recipe/ผู้ถ่ายทอดยังค้าง. ยัง Phase 0.2 ไม่เริ่ม implementation.
+- Active/ถัดไป: ticket 15 claimed. รอยืนยัน Q1 ความทรงจำที่เก็บเข้าคลังยังดูยอด/รายชื่อ Like ตามสิทธิ์ได้ แต่กดเพิ่มหรือยกเลิก Like ไม่ได้จนเปิดกลับ; Q2 เมื่อ unpublish หรือลบลงถังขยะให้เก็บ Like เดิมแต่ไม่แสดงแก่ผู้ชมและกดไม่ได้ เมื่อเผยแพร่อีกครั้งจึงแสดง/นับตามสิทธิ์ล่าสุด ส่วน restore ยังกลับเป็นร่างตามเดิมไม่เผยแพร่เอง. ทั้งสองเป็นข้อเสนอเฉพาะ Like ไม่เปลี่ยน lifecycle เดิม/สิทธิ์กู้/retention. ต่อไปสรุป action matrix และ ST→MM/API/Media/QA ก่อนปิดรอบแก้ Memories. Ticket 16 พัก open recipe/ผู้ถ่ายทอดยังค้าง. ยัง Phase 0.2 ไม่เริ่ม implementation.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

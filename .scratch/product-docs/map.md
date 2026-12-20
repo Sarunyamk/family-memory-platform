@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด 2026-12-20: ticket 15 claimed ยืนยันเปลี่ยนผู้ชมผ่าน publish ใหม่/ตรวจสื่อ/ยืนยันก่อนขยาย และ Like คนหมดสิทธิ์เก็บแต่ไม่นับ/ซ่อนชื่อจนกลับมามีสิทธิ์ (ADR-0024). รอหมวด/ธีมเริ่มต้นและ Like lifecycle ตาม Progress/stories; MM-01–13 Planned. Ticket 16 พัก open; resolved 15, claimed 1, open 7. Phase 0.2 ยังไม่ผ่าน gate.
+> ล่าสุด 2026-12-20: ticket 15 claimed ยืนยัน 5 หมวด/3 ธีม ทุกธีมใช้ได้ทั้งอัลบั้ม-ภาพเป็นฉาก เริ่มกิจกรรมครอบครัว+สมุดภาพ+อัลบั้ม แก้ผ่าน draft ตาม ADR-0021. รอ Like ในคลัง/unpublish/delete/restore และ action/ST→MM trace ตาม Progress/stories; MM-01–15 Planned. Ticket 16 พัก open; resolved 15, claimed 1, open 7. Phase 0.2 ยังไม่ผ่าน gate.
 
 Type: map
 Status: open

@@ -22,4 +22,4 @@ ADR-0022 ยังใช้เรื่องผู้สร้างและ F
 
 ## งานที่ยังเปิด
 
-Like ในคลัง/unpublish/delete/restore และกรณีบัญชี Inactive/คำขอลบข้อมูลจริง, หมวด/ธีมเริ่มต้น และ ST→MM mapping ยังอยู่ [stories](../stories.md)/ticket 15. API 19/Media 23/QA 21 ต้องรับ action/audience matrix, ความเป็น atomic และ Like ที่แสดงตามสิทธิ์ล่าสุด ไม่ freeze routes/schema/limits หรืออ้างผ่าน runtime จากเอกสารนี้.
+Like ในคลัง/unpublish/delete/restore และกรณีบัญชี Inactive/คำขอลบข้อมูลจริง, การตรวจรับหมวด/ธีม/รูปแบบที่ยืนยันแล้ว และ ST→MM mapping ยังอยู่ [stories](../stories.md)/ticket 15. API 19/Media 23/QA 21 ต้องรับ action/audience matrix, ความเป็น atomic และ Like ที่แสดงตามสิทธิ์ล่าสุด ไม่ freeze routes/schema/limits หรืออ้างผ่าน runtime จากเอกสารนี้.
