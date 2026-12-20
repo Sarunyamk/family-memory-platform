@@ -12,14 +12,14 @@
 
 | Phase | ทำอะไร | ผ่านเมื่อ | สถานะ |
 | --- | --- | --- | --- |
-| 0 — Grill & Documentation | คุยพฤติกรรม/สิทธิ์/lifecycle, วิจัยบริการ, ทบทวน prototype, สรุป requirements/ADR/schema/API/UX/test/ops และแตก implementation tasks | คำถามที่เปลี่ยนโครงสร้างหรือพฤติกรรมปิดครบตาม scope ปัจจุบัน (ไม่รอ Legacy ที่ตัดออก/On This Day ที่พักตาม ADR-0025/0026); มีสเปกและ acceptance ที่ลงมือได้ | **อยู่ช่วงนี้** |
+| 0 — Grill & Documentation | คุยพฤติกรรม/สิทธิ์/lifecycle, วิจัยบริการ, ทบทวน prototype, สรุป requirements/ADR/schema/API/UX/test/ops และแตก implementation tasks | คำถามที่เปลี่ยนโครงสร้างหรือพฤติกรรมปิดครบตาม scope ปัจจุบัน (Legacy ตัดออกตาม ADR-0025; OD/TC ยังวางแผนแต่พัฒนาหลัง main features ตาม ADR-0026); มีสเปกและ acceptance ที่ลงมือได้ | **อยู่ช่วงนี้** |
 | 1 — Project Setup | ตั้ง Next.js/TypeScript, ตรวจและ pin dependencies, lockfile, UI primitives/tokens, env placeholders, local Postgres, lint/typecheck/test/build และ CI พื้นฐาน | clean checkout ติดตั้ง/รัน local/ตรวจ CI ได้ตาม README; ไม่มี secrets จริงใน repo | ยังไม่เริ่ม |
 | 2 — Foundation | Prisma schema/migrations/seed, Better Auth, User/Member linking, Family/Groups/roles/capabilities, invitations, R2/media pipeline, audit/privacy และโครงสร้าง jobs/backup | เข้าระบบและเริ่ม Family ได้จริง; upload/read ผ่านสิทธิ์; cross-Family/private denial และ foundation integration tests ผ่าน | ยังไม่เริ่ม |
 | 3 — Family Tree & Life Book | กราฟความสัมพันธ์, layout/ค้นหา/list view, Member Profile, Life Book, Memory/media references และ UI จัดการที่เกี่ยวข้อง | FT/PP acceptance ผ่านพร้อมขนาดผัง/อุปกรณ์ตามเกณฑ์ Phase 0; reload และกลับหน้ารักษาข้อมูล/viewport | ยังไม่เริ่ม |
 | 4 — Memory Boards & Realtime | Board objects/editor, persistence, multiplayer, merge/conflict, per-user undo/redo, presence และ reconnect/revoke | MB acceptance และหลาย client ผ่าน; ไม่มี overwrite/data loss เงียบ, Viewer read-only และบล็อก offline editing | ยังไม่เริ่ม |
 | 5 — Living Stories | Story/Scene editor, media playback, caption/transcript, preview/publish และ links | LS acceptance บน Android/iOS ตาม device matrix ผ่าน; draft/visibility และเสียงหลัง gesture ทำงานจริง | ยังไม่เริ่ม |
 | 6 — MVP Release Readiness | รวม end-to-end, security/a11y/performance checks, staging, migration/rollback, restore drill, monitoring, คู่มือและ review | Must/Foundation ครบ; มีหลักฐานผ่าน release gates และผู้ดูแลพร้อมก่อนเปิดจริง | ยังไม่เริ่ม |
-| 7 — Should Features | Time Capsule ตามสเปก Phase 0; On This Day พักเป็นงานอนาคตแนวทางบนเว็บตาม ADR-0026, Legacy ตัดออกตาม ADR-0025 | AC-TC และ release checks ที่อยู่ใน scope ผ่าน; ไม่รอ AC-OD/AC-FL ตอนนี้ | ยังไม่เริ่ม |
+| 7 — Should Features | On This Day บนเว็บและ Time Capsule หลังแผนผัง/บอร์ด/Memories เสร็จ; LINE ภายหลังแยกต่างหาก Legacy ตัดออก | AC-OD/TC และ release checks ของแต่ละโมดูลผ่านก่อนเปิดโมดูลนั้น ไม่ block main release/ไม่รอ LINE | ยังไม่เริ่ม |
 
 ## ตำแหน่งปัจจุบันภายใน Phase 0
 

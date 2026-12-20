@@ -2,7 +2,7 @@
 
 Type: grilling
 Status: open
-Blocked by: 09, 11, 12, 13, 14, 15, 18, 23
+Blocked by: 09, 11, 12, 13, 14, 15, 17, 18, 23
 Created: 2026-12-17
 
 ## Question
@@ -23,6 +23,8 @@ Created: 2026-12-17
 <!-- เติมเมื่อ resolved -->
 
 ## Comments
+
+- 2026-12-21 — ผู้ใช้ชี้แจง OD บนเว็บยังทำหลัง main features เช่นเดียวกับ Capsule; LINE ทีหลัง. คืน dependency 17 สำหรับสเปกเว็บตาม ADR-0026 ล่าสุด ไม่ยกเว้นคำถาม OD ทั้งหมดจากเอกสาร. แยกส่งมอบ core ก่อนโมดูลภายหลัง และไม่รอ LINE เพื่อเปิดเว็บ; ประวัติถอน dependency รอบก่อนถูกแทน.
 
 - 2026-12-21 — On This Day deferred-by-user (17) ตาม ADR-0026 แนวทางอนาคตเป็นความทรงจำย้อนหลังบนเว็บ ไม่เดิน LINE ของฟีเจอร์นี้ตอนนี้. ถอน dependency 17 สำหรับ API รุ่นปัจจุบัน ไม่ออกแบบ OD schema/routes/jobs/LINE linking เพื่อผ่าน Phase 0. เมื่อผู้ใช้กลับมาทำให้เปิด dependency/กฎ/acceptance ใหม่ก่อน implementation ของฟีเจอร์นี้; ไม่ถือว่า 17 resolved และไม่เปลี่ยน notification ของ Capsule เอง.
 

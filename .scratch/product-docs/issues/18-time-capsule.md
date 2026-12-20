@@ -1,7 +1,8 @@
 # 18 — กฎของ Time Capsule
 
 Type: grilling
-Status: open
+Status: claimed
+Delivery: after-main-features
 Blocked by: 07, 09, 10
 Created: 2026-12-17
 
@@ -19,4 +20,15 @@ Created: 2026-12-17
 
 ## Answer
 
-<!-- เติมเมื่อ resolved -->
+<!-- ยังไม่มีข้อสรุปโมเดล -->
+
+## Progress
+
+- Owner: Codex; 2026-12-21 ตามผู้ใช้ขออธิบาย/ถาม Time Capsule. ตรวจ 07/09/10 resolved; เป็น decision ticket เดียวที่ claimed. วางแผนตอนนี้ พัฒนาหลัง main features ไม่ข้าม pre-code discussion.
+- [เอกสารตั้งต้น](../../../docs/time-capsule.md) แยก baseline กับข้อเสนอ. รอ Q1 ข้อความ/หลายรูป/หลายคลิป ไม่ทำเสียงแยก; Q2 ผู้รับ User ใน Family เดียวหนึ่งหรือหลายคนรวมตัวเอง ไม่เชิญนอก/ไม่ใช้กลุ่มอัตโนมัติ/Member ไม่มี User ยังไม่เป็นผู้รับ. ยังไม่ได้ยืนยันแทนผู้ใช้.
+
+## Comments
+
+### 2026-12-21 — ขอคำอธิบายและจัดลำดับหลัง main features
+
+ผู้ใช้ให้แผนผัง บอร์ด ความทรงจำเสร็จก่อน แล้ว OD/Time Capsule ส่วน LINE ทีหลัง และถาม TC คืออะไร/มีคำถามอะไร. คำสั่งกำหนดลำดับพัฒนา ไม่ใช่คำตอบเนื้อหา/ผู้รับ/เวลา/สิทธิ์ครบ.

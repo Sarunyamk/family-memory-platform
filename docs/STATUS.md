@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- เสร็จล่าสุด: [17 On This Day](../.scratch/product-docs/issues/17-on-this-day-line.md) open / deferred-by-user ตาม [ADR-0026](adr/0026-defer-on-this-day-with-web-reminders.md); เก็บแนวทางย้อนหลังบนเว็บจาก Memories ผู้ชมตาม Family/กลุ่มย่อยต้นทาง ไม่เดิน LINE ของฟีเจอร์นี้ตอนนี้. ไม่มี claimed ticket; รวม resolved 17, open 6 (ในนั้น deferred 1). ถัดไป 18 Capsule (07/09/10 resolved). Phase 0.2 คงเดิม.
+- ล่าสุด: ผู้ใช้ชี้แจงลำดับพัฒนาแผนผัง→บอร์ด→Memories ก่อน แล้ว OD บนเว็บ/Time Capsule; LINE ทีหลัง (ADR-0026 ล่าสุด). 17 open ไม่ใช่ deferred ทั้งโมดูล. Active: [18 Capsule](../.scratch/product-docs/issues/18-time-capsule.md) claimed, owner Codex ตามผู้ใช้ขอคำอธิบาย/คำถาม; 07/09/10 resolved. รวม resolved 17, claimed 1, open 5. Phase 0.2 คงเดิม.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -32,7 +32,7 @@
 2. คำตอบ pilot/งบที่ได้รับบันทึกใน `## Comments` ของ [map](../.scratch/product-docs/map.md) แล้ว ส่วนที่ยังไม่ตอบคงไว้ด้านล่าง ไม่ถามซ้ำว่าต้องเผื่อ 10 editors/งบเท่าไร
 3. งานบัญชีปิดแล้ว อ่าน [account lifecycle](account-lifecycle.md)/[authentication](authentication.md) แทนเปิดถามซ้ำ: no self-leave Family, optional groups, Inactive คงข้อมูล, grant ครั้งเดียวไม่หมดอายุเอง และป้องกันผู้ดูแลคนสุดท้าย
 4. Research R2/media, LINE/cron และ ops resolved แล้ว อ่านรายงานที่ map อ้างก่อนใช้ข้อเท็จจริง ไม่ทำวิจัยซ้ำโดยไม่มีเหตุใหม่; หากเริ่ม ticket อื่นให้ตรวจ frontier สดและหลีกเลี่ยงการเปิด non-research decision หลายเรื่องพร้อมกัน
-5. 13/14/15 ปิดโมเดลแล้ว; Legacy 16 ตัดออกตาม ADR-0025. On This Day 17 open แต่ deferred-by-user ตาม ADR-0026 ไม่อยู่ frontier/gate ของ scope ปัจจุบัน อย่าถามต่อหรือออกแบบ LINE; แนวทางอนาคตดู [on-this-day](on-this-day.md). ถัดไปตรวจ/claim 18 Capsule (07/09/10 resolved). API/media/ops/QA 19/20/21/23 ยังต้องปิด.
+5. 13/14/15 ปิดโมเดล; Legacy 16 ตัดออก. OD 17 open ใช้ Delivery: after-main-features ไม่ใช่ deferred-by-user ตามคำชี้แจงล่าสุด/ADR-0026. Active 18 Capsule claimed ตรวจ 07/09/10 resolved; อธิบายแนวคิดและถามเนื้อหา/ผู้รับรอบแรก. API/media/ops/QA ยังรับช่วง ไม่เริ่ม code.
 
 ได้รับคำตอบครบ: ไม่เปิด self-leave Family ใหญ่แต่ผู้ดูแลถอดสิทธิ์ได้โดยข้อมูลคงอยู่; ออกกลุ่มย่อยไม่กระทบตระกูลใหญ่; grant รอใช้จนถูกถอน; ป้องกัน Active Super Admin คนสุดท้าย ดู account-lifecycle/ADR-0012/0013 ไม่ถามคำตอบเหล่านี้ซ้ำ
 
@@ -62,7 +62,7 @@
 - [x] ปิดผังต้นไม้และพฤติกรรมขนาดใหญ่ในขอบเขตเอกสาร พร้อมแผนตรวจรับ; runtime/benchmark ยังต้องทำใน QA
 - [x] ปิดโมเดล/UX บอร์ดและ semantics/logical architecture ของ realtime/conflict/undo ใน tickets 13/14 พร้อม ADRs/แผนตรวจรับ; ยังไม่ใช่ผล runtime ผ่าน
 - [ ] ปิด API/พารามิเตอร์/หลักฐาน free-tier fit ของ realtime และคุย provider/library ตามรอบก่อน implementation ที่ผู้ใช้กำหนด
-- [ ] ปิด Capsule; Memories ปิดโมเดลแล้ว Legacy ตัดออก และ On This Day deferred ตาม ADR-0025/0026 จึงไม่เป็น gate ของ scope ปัจจุบัน
+- [ ] ปิดเอกสาร OD บนเว็บและ Capsule; พัฒนาสองโมดูลนี้หลัง main features ส่วน LINE ภายหลัง. Legacy ตัดออกไม่เป็น gate
 - [ ] ปิด API, ops และ QA/delivery พร้อมแก้ข้อขัดแย้ง authorization ข้ามโมดูล
 - [ ] มี architecture/data model/API/UX/media/realtime/ops/test specs ตาม decisions ที่ยืนยัน
 - [ ] แตก implementation tasks พร้อม FR/AC → task → test → milestone
@@ -78,7 +78,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker/MM-01–18 และ ST mapping ครบ 20 กรณี; MM/ST/MBT ยังเป็นแผน ไม่ได้รันระบบจริง/device/a11y หรือเพิ่ม build/tests รอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: ไม่มี claimed ticket. On This Day 17 open/deferred เก็บทิศทางความทรงจำย้อนหลังบนเว็บไว้ ถัดไปตรวจ frontier แล้ว claim 18 Capsule (07/09/10 resolved); ไม่เปิดคำถาม OD/LINE จนผู้ใช้ขอ. ยัง Phase 0.2 ไม่เลือก library หรือเริ่ม code.
+- Active/ถัดไป: 18 Capsule claimed. รอ Q1 ข้อความ/หลายรูป/หลายคลิป ไม่มีเสียงแยก และ Q2 ผู้รับ User ใน Family เดียวหนึ่ง/หลายคนรวมตัวเอง ไม่เชิญนอก/ไม่ใช้กลุ่มอัตโนมัติ. ยังเป็นข้อเสนอ ตาม time-capsule/Progress18. ลำดับพัฒนา main features ก่อน OD/TC และ LINE ทีหลัง; ยัง Phase 0.2 ไม่เลือก library/setup/code.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

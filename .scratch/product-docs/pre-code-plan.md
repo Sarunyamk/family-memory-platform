@@ -100,7 +100,7 @@
 
 - [Living Stories](issues/15-living-stories-model.md): media ต่อ scene, เสียงซ้อน/trim/duration, draft/publish, caption, fallback และ player มือถือ
 - Family Legacy ถูกตัดออกตามคำสั่งผู้ใช้ 2026-12-20 / [ADR-0025](../../docs/adr/0025-remove-family-legacy-from-product-scope.md); ticket 16 ปิดเพราะ removed ไม่ต้องคุย recipe/ผู้ถ่ายทอดหรือสร้างสเปกโมดูลนี้.
-- [On This Day — deferred](issues/17-on-this-day-line.md): ผู้ใช้พักก่อน เก็บทิศทางความทรงจำย้อนหลังบนเว็บตาม ADR-0026 ไม่ทำ LINE ของฟีเจอร์นี้ตอนนี้; ข้ามในการปิดเอกสาร scope ปัจจุบันและกลับมาคุยกฎเมื่อผู้ใช้พร้อม.
+- [On This Day บนเว็บ](issues/17-on-this-day-line.md): วางแผน source/date/UX/QA และพัฒนาหลัง main features เช่นเดียวกับ Capsule; LINE ทีหลังตาม ADR-0026 ล่าสุด ไม่พักโมดูล OD ทั้งหมด.
 - [Time Capsule](issues/18-time-capsule.md): ผู้รับ, seal/ถอน, ผู้ส่งหรือผู้รับออกจาก Family, Family ถูกลบ, ก่อนเวลาใครเห็นอะไร และ export ที่ไม่เปิดเนื้อหาก่อนกำหนด
 
 ผลที่ต้องได้: state transitions + UX/acceptance ของทุกโมดูล; เอกสารครอบคลุม Should ก่อน implementation ตาม destination เดิม แต่การส่งมอบยังเรียง Must → Should

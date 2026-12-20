@@ -1,6 +1,6 @@
 # Our Roots — ข้อกำหนดปัจจุบัน
 
-> **Scheduling 2026-12-21:** On This Day พักตามคำสั่งผู้ใช้ แต่เก็บแนวทางความทรงจำย้อนหลังบนเว็บไว้ใน [on-this-day](on-this-day.md)/[ADR-0026](adr/0026-defer-on-this-day-with-web-reminders.md). OD/LINE ของฟีเจอร์นี้ไม่อยู่ในงานเอกสาร/implementation/release gate รุ่นปัจจุบัน ยังไม่ resolved. กลับมาคุยเมื่อผู้ใช้พร้อม.
+> **ลำดับพัฒนา 2026-12-21:** แผนผัง → บอร์ด → Memories ให้เสร็จก่อน แล้ว OD บนเว็บ/Time Capsule; LINE ทีหลังตาม [ADR-0026](adr/0026-defer-on-this-day-with-web-reminders.md). วางแผนเอกสารได้ตอนนี้ ไม่พัก OD ทั้งโมดูลหรือเริ่ม code ก่อนรอบ library/coding conventions.
 
 > **เปลี่ยนขอบเขต 2026-12-20:** ผู้ใช้สั่ง “Legacy ตัดออก ไม่ทำ”. ตัด Family Legacy/คลังความรู้ครอบครัว รวมสูตรอาหาร ประเพณี กิจกรรม/เกม และคำสอนในโมดูลนี้ออกจากผลิตภัณฑ์ ไม่เลื่อนไป phase ถัดไปหรือเก็บเป็น backlog อัตโนมัติ. Ticket 16 ปิดเพราะตัดขอบเขต ไม่ใช่พัฒนาหรือทดสอบเสร็จ. เอกสารเดิม/ADR-0023/LG เป็นประวัติที่ไม่ใช้สั่ง implementation; ไม่กระทบหมวดกิจกรรมใน Memories. ข้อกำหนด scope ล่าสุดอยู่ [ADR-0025](adr/0025-remove-family-legacy-from-product-scope.md).
 
@@ -20,7 +20,7 @@ Our Roots เก็บความสัมพันธ์และความ�
 | --- | --- |
 | Foundation | บัญชี, Family/กลุ่ม/สิทธิ์, media, privacy, backup และ operations |
 | Must / MVP | Family Tree + Portrait Cards, Member Profile / Life Book, Memory Boards แบบ online multiplayer, Living Stories |
-| Should / หลัง MVP | Time Capsule; export ภาพผังเป็น Should. On This Day พักไว้สำหรับอนาคต โดยแนวทางเป็นความทรงจำย้อนหลังบนเว็บตาม ADR-0026 ไม่ใช่งานรุ่นปัจจุบัน |
+| Should / หลัง MVP | On This Day บนเว็บและ Time Capsule หลัง main features เสร็จ; LINE ภายหลังแยกต่างหาก. Export ภาพผังเป็น Should |
 
 Destination การวางแผนครอบคลุมทั้ง Must และ Should ที่ระดับ implement-ready เท่ากัน; ลำดับส่งมอบยังเป็น Must → Should และ Should ไม่บล็อกการปล่อย MVP เมื่อถึงขั้น implementation
 
@@ -132,7 +132,7 @@ Legacy ถูกตัดออกตาม ADR-0025; ADR-0023/สิทธิ�
 | LS-03–LS-04 | อัลบั้มปัดดู/แตะเล่นคลิป; เฉพาะภาพเป็นฉากใช้ Player กดเริ่ม ภาพ default 5 วินาทีปรับได้ คลิปเต็มจบไปต่อ จบหยุดเล่นซ้ำ/กลับ ไม่วนเอง reduced motion ตัดตรง. ทั้งสองใช้สื่อเดิมเต็มกรอบ/คลิปเต็ม ไม่มี narration/เพลงเพิ่ม/crop-trim/ซับ-transcript. Like ทั้งรายการหนึ่งครั้งรวมผู้สร้าง กดซ้ำยกเลิก ผู้ชมเห็นจำนวน/ชื่อเล่น ไม่มี dislike; ไม่แยกรูป/คลิป. รายละเอียดต่อใน [stories](stories.md). |
 | LS-05–LS-07 | Draft/published/readiness/failure/Creator-Owner/visibility/lifecycle ตาม [stories](stories.md)/ADR-0021/0022. ไม่มีซับ/บทถอดเสียงหรือเงื่อนไข publish ให้กรอกเอง/ถอดอัตโนมัติ; scene text optional. Alt/labels/keyboard/reduced motion/contrast/readability/targets ยังต้องตรวจ QA. Media poster/codec/duration/consent/preload-next/reference/signed URL/error mapping ยังรับช่วง 23/19/21 ไม่อ้างผล runtime |
 | FL-01–FL-02 / AC-FL | **ตัดออกจากผลิตภัณฑ์ตามคำสั่งผู้ใช้** — ไม่มีงานส่งมอบ/schema/API/UX/acceptance Legacy ไม่ใช้เป็น release gate และไม่จัด backlog เอง ดู [ADR-0025](adr/0025-remove-family-legacy-from-product-scope.md) |
-| OD-01–OD-03 | **พักตามคำสั่งผู้ใช้** — อนาคตแสดงย้อนหลังบนเว็บจาก **Memories** ตามสิทธิ์ต้นทาง: Family สมาชิกตระกูลเห็น / กลุ่มย่อยเฉพาะสมาชิกกลุ่มนั้น. ไม่ทำ LINE ของฟีเจอร์นี้ตอนนี้ วัน/ตำแหน่ง/UX ยังไม่ยืนยันครบ ดู [on-this-day](on-this-day.md)/ADR-0026 ไม่เป็น gate ของ scope ปัจจุบัน |
+| OD-01–OD-03 | On This Day บนเว็บจาก Memories ผู้ชมตาม Family/กลุ่มย่อยต้นทาง พัฒนาหลัง main features; ยังรอกฎวัน/UX/QA ใน 17 ตาม [on-this-day](on-this-day.md)/ADR-0026. LINE ทำภายหลัง ไม่ขวางเว็บ |
 | TC-01–TC-03 | ข้อความ/รูป/เสียง/วิดีโอ เลือกผู้รับ/เวลา draft→sealed→unlocked; ก่อนเวลาห้าม body/media ผ่าน API/URL แม้รู้ ID; เปิดตามเวลา server ไม่ขึ้นกับ cron; openedAt ต่อผู้รับ; Admin ไม่เปิดก่อนเวลา; seal/ถอน/ผู้รับและ retention exceptions รอ Capsule |
 
 Modern Heritage เป็นทิศทางปัจจุบัน ใช้ [prototype](../prototype/README.md) เป็นแนวทาง UI; สี/ฟอนต์/animation tokens ใน SRS เป็นข้อเสนอออกแบบ ไม่ยกระดับทุกค่าเป็นข้อกำหนดที่ยืนยันแล้ว รูปอ้างอิงอยู่ที่ [image1](../asset/image1.png) และ [image2](../asset/image2.png)
@@ -146,7 +146,7 @@ Modern Heritage เป็นทิศทางปัจจุบัน ใช้
 | AC-MB | ใช้ [MBT-01–29](board-acceptance.md): Viewer สร้าง/ร่วมเพิ่ม, Family Owner จัดการทุกวัตถุได้โดยเครดิตคงเดิม สมาชิกอื่นเฉพาะของตน; mobile gesture/bounds/lock/crop/font/theme/reaction/lifecycle. เพิ่ม multi-client ≥10 editors ในบอร์ดเดียว, retry/reconnect/revoke/per-user undo และ shared media references ตาม contract 14/19/23. ทุกกรณียังเป็นแผน ไม่ใช่ผล runtime ผ่าน |
 | AC-LS | [MM-01–18 และ ST-01–20 ตาม trace](stories.md): MM ครอบคลุมชื่อ/หมวด/ธีม/รูปแบบ/ผู้ชม/Like และ lifecycle ใหม่ ตาราง ST mapping ระบุคง/แก้/เฉพาะโหมดครบ 20 กรณี ทั้งหมด Planned ไม่ใช่ผลรันจริง; API/Media/ops/QA ต้องปิด contract/limits/device/a11y/evidence. |
 | AC-FL | **ไม่อยู่ในขอบเขตส่งมอบ** — Family Legacy ถูกตัดออกตาม ADR-0025 ไม่เป็น acceptance/release gate |
-| AC-OD | **Deferred** — ไม่เป็น acceptance/release gate รุ่นปัจจุบัน และยังไม่ผ่านการทดสอบ. เมื่อเปิดงานใหม่ให้คุยกฎและแผนตรวจรับของการแสดงบนเว็บก่อน |
+| AC-OD | ต้องกำหนดวันย้อนหลัง/สิทธิ์/ตำแหน่ง/การซ่อนและแผนตรวจรับเว็บก่อนพัฒนา OD; ยังไม่ผ่าน runtime. เป็น gate release ของ OD ภายหลัง ไม่ขวาง release ฟีเจอร์หลัก และไม่รอ LINE |
 | AC-TC | ก่อนเวลาปฏิเสธ body/media, หลังเวลาผู้รับเปิดได้แม้ cron ไม่รัน, non-recipient เปิดไม่ได้ |
 
 ## 5. Security, privacy, media และ operations
@@ -188,7 +188,7 @@ Request flow: Browser → Next handler → authentication/authorization → vali
 
 - NFR-01: ขนาด Family เป้า 300 รองรับราว 1,000 คน ออกแบบ/ทดสอบถึง 10 รุ่น ไม่ hard-code cap รุ่น; 200 Board objects/20 scenes, LCP ≤3s p75 simulated mobile 4G, API metadata p95 ≤800ms และ interaction ≥30fps ยังเป็นเป้าตรวจสอบ วิธีวัด/เกณฑ์ผ่านรอ QA
 - NFR-02: 360–1440px, Safari iOS/Chrome Android ตาม device matrix ที่ต้องตกลง; แจ้งเครือข่ายล้มเหลวและไม่ทำ draft สูญเงียบ ห้ามตีความเป็นการอนุญาต offline Board editing
-- P0: prototype ที่มีใช้ทบทวน UI ได้ แต่ยังขาด flow จริงหลายส่วน; P1 Foundation → P2 Tree/Profile → P3 multiplayer Boards → P4 Stories/MVP → P5 Capsule (On This Day พักตาม ADR-0026) เป็นลำดับส่งมอบเดิม รายละเอียดงานต้องแตกหลังปิดคำถาม
+- P0: prototype ที่มีใช้ทบทวน UI ได้ แต่ยังขาด flow จริงหลายส่วน; P1 Foundation → P2 Tree/Profile → P3 multiplayer Boards → P4 Stories/MVP → P5 On This Day บนเว็บ/Capsule หลัง main features (LINE ภายหลัง) เป็นลำดับส่งมอบเดิม รายละเอียดงานต้องแตกหลังปิดคำถาม
 - Definition of Done สืบจาก SRS: FR/AC ผ่าน, responsive/accessibility/security/persistence/error handling ตรวจจริง, documentation updated, tests ทำซ้ำได้, review และหลักฐานตาม milestone; prototype test report ไม่แทน production tests
 
 ## 7. ข้อความ baseline ที่ถูกแทนที่หรือยังไม่ควรนำไป implement
@@ -196,7 +196,7 @@ Request flow: Browser → Next handler → authentication/authorization → vali
 | ที่มาใน SRS | ใช้ข้อกำหนดปัจจุบันนี้ | หลักฐาน |
 | --- | --- | --- |
 | Baseline Family Legacy/FL-01–02/AC-FL และ ADR-0023 | ผู้ใช้ตัดโมดูลออกทั้งหมด ไม่ทำทั้งรุ่นแรกและ phase หลัง; เอกสารเดิมเป็นประวัติไม่ใช่งานค้าง | ADR-0025 + ticket 16, คำสั่ง 2026-12-20 “Legacy ตัดออก ไม่ทำ” |
-| On This Day + LINE/OD-01–03/AC-OD ใน baseline | พักฟีเจอร์ เก็บแนวทางแสดงความทรงจำย้อนหลังบนเว็บ; ไม่เดินงาน LINE/ไม่ block scope ปัจจุบัน ยังไม่เป็น spec พร้อม code | ADR-0026 + ticket 17, คำสั่งผู้ใช้ 2026-12-21 |
+| การตีความว่า OD ทั้งโมดูล deferred และยกเว้นคำถาม OD จากเอกสาร | ผู้ใช้ชี้แจง OD บนเว็บอยู่ใน scope พัฒนาหลัง main features เช่นเดียวกับ Capsule; เฉพาะ LINE ภายหลัง. ยังวางแผนเอกสารก่อน code | ADR-0026 ฉบับชี้แจงล่าสุด + ticket 17, 2026-12-21 |
 | Story caption/transcript ใน LS-05–07 และเป้า UX/accessibility เดิม | ไม่ทำซับ/บทถอดเสียงของคลิป ไม่ต้องกรอกเอง/ถอดอัตโนมัติ/speech flag ก่อน publish ไม่เพิ่ม Should; ข้อความประกอบฉากยัง optional และ a11y ส่วนอื่นยังต้องตรวจ. ไม่อ้างว่าเป้า caption/transcript เดิมครบ/ผ่านเต็ม | ผู้ใช้ตอบ Q2 ไม่ต้องทำคำบรรยาย 2026-12-20 + ticket 15 + stories/QA 21 |
 | ADR-0004/0006 ให้ Editor แก้/จัดการ Story ทั่วไปตาม scope และ Viewer อ่านอย่างเดียว | Active Family member รวม Viewer สร้าง Story ได้ ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้/publish/unpublish/archive/เปิดกลับ/ลบ ไม่ให้ Editor/tag คนอื่นจัดการ ไม่มี private/groups bypass สิทธิ์กู้เดิม | ADR-0022 + ticket 15, ผู้ใช้ยืนยัน 2026-12-20 |
 | Story private/allowlist และการใช้ Player ตามเวลาทุกแบบ | Memories เผยแพร่ได้ทั้ง Family หรือหนึ่งกลุ่มที่ผู้สร้างอยู่ ไม่มี published private/รายชื่อเฉพาะ แต่เก็บร่างได้; อัลบั้มเป็นค่าเริ่มต้น ภาพเป็นฉากอีกโหมดหนึ่ง Like ทั้งรายการตาม ADR-0024. เปลี่ยนผู้ชมผ่านฉบับเผยแพร่ใหม่/ตรวจสื่อ/ยืนยันก่อนขยาย; Like ผู้หมดสิทธิ์เก็บแต่ไม่นับ/ซ่อนชื่อจนกลับมามีสิทธิ์ | คำตอบล่าสุดใน ticket 15 และ [stories](stories.md) |
