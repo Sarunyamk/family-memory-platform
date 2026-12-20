@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด 2026-12-21: active 18 Capsule claimed ยืนยัน active Family รวม Viewer สร้างได้ เจ้าของอ่าน/แก้ข้อความและสื่อก่อนกำหนดแม้ sealed ถึงกำหนดอ่านอย่างเดียว ตาม ADR-0027. รอวันเวลา/timezone/เปลี่ยนผู้รับและวัน; CAP-01–11 Planned, resolved 17/claimed 1/open 5. main features ก่อน OD/TC, LINE ทีหลัง.
+> ล่าสุด 2026-12-21: active 18 Capsule claimed ยืนยัน Family timezone/เวลา server/แก้ผู้รับ-วันก่อนกำหนด/ล็อกหลังถึงกำหนด; ผู้รับแต่ละคนมีแจ้งเตือนบนเว็บค้างจนเปิด ตาม ADR-0027. รอ popup/นิยามเปิด; CAP-01–15 Planned, resolved 17/claimed 1/open 5. main features ก่อน OD/TC, LINE ทีหลัง.
 
 Type: map
 Status: open

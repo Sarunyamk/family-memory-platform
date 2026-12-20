@@ -1,6 +1,6 @@
 # คำถามที่ยังเปิดก่อน implementation
 
-> **Capsule รอบปัจจุบัน:** ยืนยันทุก active Family member รวม Viewer สร้างได้ เจ้าของอ่าน/แก้เนื้อหาก่อนกำหนดแม้ sealed ถึงกำหนดอ่านอย่างเดียว; ผู้ดูแลตาม ADR-0027/0028. รอวันเวลา/timezone/เจ้าของเปลี่ยนผู้รับ-วัน/ยกเลิก/ลบ/Inactive/retention ใน [time-capsule](time-capsule.md).
+> **Capsule รอบปัจจุบัน:** วันเวลา/timezone Family, เจ้าของเปลี่ยนผู้รับ-วันก่อนกำหนดและล็อกเมื่อถึงกำหนดตอบแล้ว. ผู้ใช้ต้องการแจ้งเตือนบนเว็บค้างแยกต่อผู้รับจนเปิด ยังรอรูปแบบ popup/นิยามเปิด และ lifecycle/Inactive/retention ใน [time-capsule](time-capsule.md).
 
 > **คำชี้แจงล่าสุด 2026-12-21:** OD บนเว็บ/Time Capsule พัฒนาหลัง main features; เฉพาะ LINE ทีหลัง. ยังวางแผนเอกสารได้ ไม่พักคำถาม OD ทั้งโมดูลตามการตีความเดิม ดู ADR-0026. Active: 18 Capsule.
 
