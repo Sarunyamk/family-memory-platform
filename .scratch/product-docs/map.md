@@ -97,6 +97,10 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ## Comments
 
+### 2026-12-20 — Undo coverage/skip/redo ยืนยันแล้ว
+
+Ticket 14 ยัง claimed: Undo/Redo ย้อนคำสั่งตนด้านวัตถุ/จัดแผ่น ไม่รวม reaction/lifecycle/metadata ทั้งบอร์ดหรือสิทธิ์ถังขยะ; conflict แจ้ง/ข้ามโดยไม่ย้อนอย่างอื่นในการกดครั้งเดียว คำสั่งใหม่ในขอบเขต Undo ล้าง Redo ของแผ่นนั้นของตน. ดู [collaboration](../../docs/board-collaboration.md)/ADR-0019/MBT-26. Next: draft lifetime และบัญชีเดียวหลายหน้า/เครื่อง; ยังไม่เลือก protocol/provider/library.
+
 ### 2026-12-20 — Busy-object และ presence ยืนยันแล้ว
 
 Ticket 14 ยัง claimed: ยืนยันให้ lock/layer/delete รายชิ้นรอจนว่างแม้เป็น Owner และ presence ใช้ชื่อเล่น/รูปโปรไฟล์/บอร์ด/ชิ้น/ตำแหน่งปัจจุบัน ไม่แสดงข้อความร่างหรือเก็บ cursor history ถาวร. ดู [collaboration](../../docs/board-collaboration.md)/ADR-0019 และแผน MBT-25/26. ถัดไป undo coverage/skip/redo และ draft/pending command/expiry/contract; ไม่เลือก provider/library จากข้อยืนยันนี้.
