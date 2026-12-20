@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-20 — Ticket 14 resolved เฉพาะ semantics/logical architecture: [collaboration](../../../docs/board-collaboration.md), ADR-0019/0020 และ [logical contract](../../../docs/board-realtime-contract-draft.md). รับ version/atomic ordering/reservation ที่กัน client เก่า/คำสั่งผลไม่ทราบ/idempotency/snapshot-catch-up/draft cleanup/revoke/expiry/error mapping และหนึ่ง gesture หรือจบแก้เป็นหนึ่ง Undo (ไม่เท่าหนึ่ง network message). ผู้ออก API ต้องกำหนดค่าพารามิเตอร์และ expected result เชิงคำสั่งร่วม QA ก่อน implementation; ไม่เลือก provider/library จากการ resolved 14 และไม่ใช้ Neon/route/schema baseline เป็นของยืนยันแล้ว.
+
 - 2026-12-20 — Input 14 ยัง claimed: draft อุปกรณ์/บัญชีเดิม ≤24 ชั่วโมง ข้าม refresh ล้างเมื่อบันทึก/ยกเลิก/logout/เปลี่ยนบัญชีและตรวจสิทธิ์ก่อนคืน/ส่ง; User เดียวหลายหน้า/เครื่องไม่ bypass ชิ้น busy, Undo/Redo แต่ละหน้าแยก. รับออกแบบ cleanup/revoke/ordering/คำสั่งผลไม่ทราบและการกู้ undo-delete เทียบ trash permission. [Realtime contract draft](../../../docs/board-realtime-contract-draft.md) ยังเป็นข้อเสนอ ไม่ freeze route/schema/token/storage/provider จากการรับ input นี้.
 
 - 2026-12-19 — รับ input ความคืบหน้า ticket 13: [boards](../../../docs/boards.md)/ADR-0018/[แผน MBT](../../../docs/board-acceptance.md). รวมอำนาจ Family Owner ทุกบอร์ด/ทุกวัตถุ แต่เปลี่ยน reaction แทนคนอื่นไม่ได้; ตรวจ actor/ผู้เพิ่ม/Family/role/lock/คลัง/soft-delete ฝั่ง serverและ revoke ทุก mutation. Crop/transform เป็นของวัตถุ ไม่ใช่แก้ original; reaction หนึ่งสถานะต่อบัญชีต่อวัตถุ (ยกเว้นสติ๊กเกอร์) ต้องรับ retry/race/restore อย่างสอดคล้องกับ ticket 14. ขอบเขต Media/แท็กยังรอคำตอบ 13/23; ไม่ freeze schema/route หรือเปลี่ยนสถานะ ticket นี้.

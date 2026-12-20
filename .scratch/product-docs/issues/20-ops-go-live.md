@@ -21,3 +21,7 @@ Created: 2026-12-17
 ## Answer
 
 <!-- เติมเมื่อ resolved -->
+
+## Comments
+
+- 2026-12-20 — รับ handoff 14 resolved ด้าน semantics/logical architecture: [logical contract](../../../docs/board-realtime-contract-draft.md)/ADR-0020 ให้ส่วนกลางรับรอง saved โดยแยก committed data จาก presence/active edit/draft/history. รับ persistence durability/revision-snapshot retention/recovery/expiry monitoring และหลักฐานไม่เก็บ cursor history ถาวร; command result/idempotency retention ประสาน 19. Free-tier fit ยังต้องประเมินกับยอดใช้งานจริง/ข้อจำกัดงบศูนย์และรอบคุย provider/library ไม่ถือว่า 14 ยืนยันบริการฟรีหรือ architecture deployment พร้อมแล้ว. ไม่ claim/resolve ops จาก input นี้.

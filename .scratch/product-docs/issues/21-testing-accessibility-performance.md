@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-20 — Ticket 14 resolved ด้านพฤติกรรม/logical architecture; [MBT-25–29](../../../docs/board-acceptance.md)/ADR-0019/0020 เป็นแผน ไม่ใช่ผลจริง. รับ one-gesture/one-edit Undo, ส่วนกลางยืนยัน saved, สองคนและ User เดียวหลายหน้าแย่งชิ้น, stale edit หลัง reconnect, saved-but-ack-lost retry, archive/delete/revoke ชน save และ draft cleanup/access. 19/20 ต้องให้ exact contract/ค่า expiry/retention; QA เก็บ multi-client/device/perf/a11y evidence ก่อน gate ที่เกี่ยวข้อง ไม่ใช้ 15 prototype tests แทนและไม่ resolve QA ตาม 14.
+
 - 2026-12-20 — Input 14: เพิ่ม expected policy ใน MBT-25–27 ครอบคลุม undo coverage/skip/redo, draft ≤24 ชั่วโมงในเครื่อง/บัญชีเดิม, refresh คืนร่างได้แต่ไม่คืน undo history, logout/เปลี่ยนบัญชี/เสียสิทธิ์ห้ามคืนร่าง และ User เดียวหลายหน้าไม่ bypass busy/history ไม่ปน. [Contract draft](../../../docs/board-realtime-contract-draft.md) ยังเป็นข้อเสนอ; ยังไม่มี implementation/multi-client/expiry evidence และไม่เปลี่ยน Status/Blocked by ของ QA.
 
 - 2026-12-19 — รับแผน [MBT-01–29](../../../docs/board-acceptance.md) จากความคืบหน้า ticket 13; ทุกแถวยัง Planned ไม่ใช่ผล tests ผ่าน. ใช้ [boards](../../../docs/boards.md)/ADR-0018 แทน Owner จัดได้เฉพาะแผ่นหรือ Viewer ดูอย่างเดียว. Mobile เน้นลากวัตถุ/ลากมุม/หมุน ไม่บังคับแถบทิศทางหลัก แต่ยังต้องออกแบบ/ตรวจ keyboard/screen reader/gesture alternatives. 15 tests HTML mock เป็นผลรุ่นก่อน ไม่ใช้แทน contract/device/multi-client/a11y/perf ของระบบจริง. ไม่เปลี่ยน Status/Blocked by.

@@ -21,6 +21,8 @@
 
 ### ประเด็นที่ยืนยันแล้ว
 
+Ticket 14 resolved ด้านพฤติกรรมและ logical architecture: ส่วนกลางยืนยันสิทธิ์/saved, active edit ทีละคนต่อชิ้น, presence ชั่วคราว, draft ≤24 ชั่วโมง, Undo/Redo ตาม coverage/history/หน่วย gesture ที่ยืนยัน ใช้ [collaboration](board-collaboration.md)/ADR-0019/0020/[logical contract](board-realtime-contract-draft.md). 19/20/21 ยังต้องปิดค่าพารามิเตอร์/API/persistence/retention/expiry/free-tier inputs และพิสูจน์ multi-client; ไม่ถือว่าผ่าน Phase 0 gate หรือเลือก library/provider. ถัดไป ticket 15 Stories ไม่เปิดถาม semantics บอร์ดเดิมซ้ำ.
+
 Ticket 13 resolved เฉพาะโมเดลบอร์ด/UX: [boards](boards.md) และแผน [MBT-01–29](board-acceptance.md) ที่ยังไม่รันระบบจริง รวมแท็กอิงโปรไฟล์ปัจจุบัน/เปิด Life Book/placeholder. รูปโปรไฟล์เห็นทั้ง Family ตามเดิม; คำถาม Q2 รูปแปะบอร์ดมีการถามกลับเรื่อง profile จึงต้องยืนยันขอบเขต media matrix ใน OQ-04/ticket 23/19 ก่อน freeze ไม่ถือว่าปิดสิทธิ์ต้นทาง Media/consent ทั้งระบบ. งานถัดไป realtime ticket 14.
 
 บอร์ด: [ADR-0017](adr/0017-family-board-space-and-object-ownership.md) ยืนยันพื้นที่รวมของ Family ไม่มีบอร์ด private/group; ทุกสมาชิกรวม Viewer สร้างบอร์ด/เพิ่มและแก้วัตถุตนได้ ผู้สร้างบอร์ดแก้ทุกชิ้น; ผู้สร้างและ Family Owner จัดตำแหน่ง/ขนาดแผ่นได้. ไม่ถามสิทธิ์เหล่านี้ซ้ำ. OQ-02/03 ส่วน private/group-default จึงไม่ใช้กับ Board; โมดูลอื่นและ contract ยังต้องปิด. ผู้ใช้ยืนยันหลัก explicit deny เหนือ grant แต่ scope/representation ส่งต่อ API ไม่ถือว่าทำเสร็จใน mock.

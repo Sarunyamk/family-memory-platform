@@ -53,6 +53,8 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ## Decisions so far
 
+- [14 — Realtime semantics และทิศทางข้อมูล](issues/14-realtime-collaboration-semantics.md): [collaboration](../../docs/board-collaboration.md), ADR-0019/0020 และ logical contract สรุป active edit/lock/lifecycle/draft/presence/Undo/Redo/หน่วย gesture และส่วนกลางยืนยัน saved; resolved เฉพาะ semantics/logical architecture. API/expiry/retention/provider/library และผลทดสอบจริงยังต้องปิดในงานปลายทาง ไม่ใช่ Phase 0 exit.
+
 - [13 — โมเดลวัตถุและ UX บอร์ด](issues/13-board-object-model.md): [boards](../../docs/boards.md), ADR-0017/0018 และแผน MBT-01–29 รวมธีม/ห้าวัตถุ/mobile/ownership/crop/reaction/คลัง/ลบกู้/แท็ก; resolved เฉพาะขอบเขตเอกสารบอร์ด. Realtime/API/media/QA ยังรับช่วงและยังไม่ใช่ Phase 0 exit หรือ runtime ผ่าน.
 
 <!-- เพิ่มหนึ่งบรรทัดต่อ ticket ที่ปิดแล้ว: - [ชื่อ ticket](issues/NN-slug.md): gist -->

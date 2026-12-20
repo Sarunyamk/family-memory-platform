@@ -1,8 +1,8 @@
-# ร่างแนวทางข้อมูล realtime ของบอร์ด
+# Logical contract ของ realtime บอร์ด — รอรายละเอียด API
 
-สถานะ: **ข้อเสนอของ agent เพื่อทบทวน** ใน [ticket 14](../.scratch/product-docs/issues/14-realtime-collaboration-semantics.md). ยังไม่ใช่ architecture/protocol ที่ผู้ใช้อนุมัติหรือ schema/API ที่ freeze; ใช้ [collaboration](board-collaboration.md)/ADR-0019 แยกข้อกำหนดที่ยืนยันแล้วออกจากวิธีที่เสนอ. ยังไม่เลือก library/provider/setup
+สถานะ: ทิศทางส่วนกลางรับรองข้อมูลและหน่วย Undo ยืนยันแล้วใน [ticket 14](../.scratch/product-docs/issues/14-realtime-collaboration-semantics.md)/[ADR-0020](adr/0020-server-authoritative-board-commands.md). เอกสารนี้ระบุ logical guarantees เพื่อส่งต่อ ไม่ใช่ schema/route/transport ที่ freeze; ชื่อไฟล์ draft คงไว้ให้ลิงก์เดิมใช้ได้. รายละเอียดวิธีในคอลัมน์ที่สามยังให้ API/architecture ออกแบบ ไม่ถือว่าผู้ใช้เลือก library/provider/setup แล้ว
 
-## แนวทางที่เสนอ: ส่วนกลางรับรองข้อมูลที่บันทึก
+## ทิศทางที่ยืนยัน: ส่วนกลางรับรองข้อมูลที่บันทึก
 
 ให้ส่วนกลางเป็นผู้ตัดสินว่าใครกำลังแก้ชิ้นนั้น คำสั่งใดผ่านสิทธิ์ และข้อมูลใดบันทึกแล้ว; client แสดง preview ระหว่างลาก/แก้ได้ แต่ไม่ถือว่า preview เป็น saved. เหมาะกับกติกาทีละคนต่อชิ้นที่ผู้ใช้ยืนยัน โดยไม่ต้องเลือกกลไก CRDT/OT หรือยอมให้แก้ซ้อนแล้วทับกัน
 
@@ -17,7 +17,21 @@ flowchart LR
     F -->|ปฏิเสธหรือยังไม่ทราบผล| H[ไม่แสดง saved ตรวจข้อมูลล่าสุด รักษาร่างตามสิทธิ์]
 ```
 
-Diagram เป็นข้อเสนอ ไม่อ้างว่ามี backend นี้แล้ว. การขอแก้ต้องผูกกับการเปิดหน้าหรือ connection นั้น ไม่ให้ User เดียวกันในอีกหน้าข้ามคนกำลังแก้; server representation/token/การหมดอายุยังให้ API/architecture ออกแบบ
+Diagram อธิบายลำดับเชิงเหตุผลตามทิศทางที่ยืนยัน ไม่อ้างว่ามี backend นี้แล้ว. การขอแก้ต้องผูกกับการเปิดหน้าหรือ connection นั้น ไม่ให้ User เดียวกันในอีกหน้าข้ามคนกำลังแก้; server representation/token/การหมดอายุยังให้ API/architecture ออกแบบ
+
+## แยกสถานะเพื่อออกแบบ persistence และโหลดห้อง
+
+| ชุดข้อมูล | แหล่งความจริงและขอบเขต | สิ่งที่ต้องออกแบบในงานปลายทาง |
+| --- | --- | --- |
+| Board/objects/reaction ที่บันทึกแล้ว | ส่วนกลางยืนยันและเก็บคงทนก่อนอ้างว่า saved; ไม่ใช้ snapshot client เก่าเขียนทับทั้งแผ่น | ที่เก็บ/atomic commit/revision/snapshot/retention ใน 19/20 ตามบริการที่จะเลือก |
+| Active edit | ส่วนกลางอนุญาตต่อการแก้/หน้าและวัตถุ ไม่ใช่แค่ User ID; สิทธิ์เก่าหลังหลุด/ถูกปล่อยต้องใช้ส่งทับงานใหม่ไม่ได้ | การกันรับสิทธิ์ซ้อน การต่ออายุ/หมดอายุและหลักฐานปฏิเสธสิทธิ์เก่าใน 19/21 |
+| Presence/preview | ชั่วคราวตาม scope Family/บอร์ด ไม่เผยข้อความร่างและไม่เก็บ cursor history ถาวร | Scope ห้อง/การส่ง/ล้างค้าง/rate limits และแยกจากบันทึกคงทนใน 19/20/21 |
+| Undo/Redo | ประวัติคำสั่งตนแยกหน้าและบอร์ด หนึ่ง gesture/จบแก้เป็นหนึ่งรายการ ไม่เท่าจำนวน packet | รูปแบบ inverse/precondition และตรวจฐานล่าสุดใน 19/21 ไม่ผูกกับ revision ถาวรทั้งหมด |
+| Draft | เครื่อง/บัญชี/เป้าหมายเดิม ≤24 ชั่วโมง ตรวจสิทธิ์ก่อนคืน/ส่ง; ไม่ใช่ข้อมูลที่ server รับรองว่าบันทึกแล้ว | วิธีเก็บ/ล้าง/หมดอายุ/หลายหน้า/revoke ใน 19/21 ไม่มีการเลือก storage API ตอนนี้ |
+
+โหลดครั้งแรกหรือ reconnect ต้องให้ client ได้ committed state ที่สอดคล้อง แล้วรับการเปลี่ยนถัดมาโดยไม่ขาดช่วงหรือใช้ event เก่าทับ state ใหม่. API 19 ต้องระบุวิธี snapshot/catch-up/ตรวจลำดับ และกรณี event เก่าไม่อยู่แล้วให้กลับไปโหลด state ล่าสุด; ไม่อนุมานว่าเพียง subscribe หลัง fetch ก็ปราศจากช่วงว่าง. ผู้ถูกถอนสิทธิ์ต้องหยุดรับข้อมูลตาม scope ปัจจุบัน
+
+ถ้าคำสั่งผลยังไม่ทราบ ให้ตรวจผลเดิม/ข้อมูลล่าสุดก่อน retry และห้ามแก้ payload แล้วอ้างว่าเป็นคำสั่งเดิม. คำสั่งจากการแก้ที่สิ้นสุด/ถูกปล่อยแล้วต้องไม่รับเป็นการต่ออายุสิทธิ์เก่าโดยปริยาย. Numeric expiry, ชื่อ version/cursor, รูปแบบ command IDs และ response/status mapping เป็นผลลัพธ์ที่ต้องตรวจรับใน 19 ไม่เดาค่าเพื่อปิดเอกสารนี้
 
 ## สัญญาเชิงพฤติกรรมที่ต้องส่งให้ API
 
@@ -42,4 +56,4 @@ Diagram เป็นข้อเสนอ ไม่อ้างว่ามี b
 
 ## งานที่ต้องตัดสินใจต่อและผู้รับช่วง
 
-Ticket 14 รับการทบทวนแนวทางส่วนกลางและหน่วยคำสั่ง Undo; 19 รับ API/schema/version/idempotency/errors/อายุและวิธีตรวจสิทธิ์; 20 รับ operations/ข้อมูลค้าง/backup; 21 รับ device/a11y/multi-client/การวัด expiry และ performance; 23 รับ media processing/consent/reference lifecycle. จำนวน viewers/User/Family รวมและงบศูนย์ต้องใช้ประเมินบริการจริง แต่ไม่เลือก provider/library ก่อนรอบที่ผู้ใช้กำหนด. แผน [MBT-25–29](board-acceptance.md) ยังไม่รันระบบจริง
+Ticket 14 ปิดพฤติกรรม/ทิศทางส่วนกลางและหน่วย Undo; 19 รับ API/schema/version/idempotency/errors/expiry/คำสั่งและการโหลดห้อง; 20 รับ persistence/revision/snapshot retention/monitoring/backup; 21 รับ device/a11y/multi-client/expiry evidence/performance; 23 รับ media processing/consent/reference lifecycle. จำนวน viewers/User/Family รวมและงบศูนย์ต้องใช้ประเมินบริการจริง ไม่รับรอง free-tier จาก research เก่าและไม่เลือก provider/library ก่อนรอบที่ผู้ใช้กำหนด. แผน [MBT-25–29](board-acceptance.md) ยังไม่รันระบบจริง และรายละเอียดงานปลายทางเป็นเงื่อนไขก่อน implementation ไม่ถูกยกเลิกเพราะปิด ticket 14

@@ -1,6 +1,6 @@
 # บอร์ด: การแก้ร่วมกันและการกู้จากความขัดแย้ง
 
-สถานะ: ร่างเพื่อคุยใน [ticket 14](../.scratch/product-docs/issues/14-realtime-collaboration-semantics.md), owner Codex, Phase 0.2. เป็นเอกสาร decision ไม่ใช่ protocol/schema ที่เลือกแล้ว; ส่วนที่ระบุข้อเสนอยังรอคำตอบ
+สถานะ: ปิดพฤติกรรม realtime และทิศทางส่วนกลางใน [ticket 14](../.scratch/product-docs/issues/14-realtime-collaboration-semantics.md), Phase 0.2 ยังดำเนินต่อ. ใช้ ADR-0019/[ADR-0020](adr/0020-server-authoritative-board-commands.md); schema/API/expiry/provider/library และหลักฐานจริงยังเป็นงานปลายทาง ไม่ใช่ Phase 0 exit
 
 ## ฐานที่ยืนยันแล้ว
 
@@ -101,19 +101,23 @@
 
 เกณฑ์ตรวจเพิ่ม: restore draft หลัง refresh ไม่คืน Undo history; logout/เปลี่ยนบัญชีไม่แสดงร่างบัญชีก่อนหน้า; อุปกรณ์อื่นไม่เห็นร่างและไม่แทรกชิ้น busy ด้วย User เดียวกัน; สถานะสิทธิ์ล่าสุดต้องตรวจทั้งก่อนคืนร่างและก่อนบันทึก ไม่ถือว่า cache เป็นหลักฐานสิทธิ์
 
-## ข้อเสนอที่ยังรอการยืนยัน/ส่งออกแบบต่อ
+## รอบที่เจ็ดที่ยืนยันแล้ว — 2026-12-20
 
-- แนวทางส่วนกลางรับรองข้อมูลที่บันทึกแล้วและตัดสินสิทธิ์ active edit อธิบายเป็น draft ใน [realtime contract draft](board-realtime-contract-draft.md); ยังไม่เลือก library/provider หรือ protocol จากการตอบเรื่องร่าง/หลายหน้า
-- หน่วย Undo ที่คุยต่อ: ลาก/ย่อขยาย/หมุนหนึ่ง gesture เป็นหนึ่งคำสั่ง ไม่ต้องกด Undo ทุกจังหวะที่นิ้วขยับ; จบแก้ข้อความ/crop/ปรับสีหรือฟอนต์หนึ่งครั้งเป็นหนึ่งคำสั่ง. ยังเป็นข้อเสนอ ไม่ถือว่าหนึ่งคำสั่งเท่ากับหนึ่ง network message
+- ส่วนกลางตัดสินสิทธิ์แก้และข้อมูลที่บันทึกแล้ว Client แสดง preview ขณะลาก/แก้ได้ แต่แสดง saved หลังส่วนกลางยืนยันเท่านั้น; ทิศทางยืนยันใน ADR-0020 และ [logical contract](board-realtime-contract-draft.md) ไม่ใช่เลือก provider/library แล้ว
+- ลาก/ย่อขยาย/หมุนหนึ่ง gesture ที่จบเป็นหนึ่งรายการ Undo; จบแก้ข้อความ/crop/ปรับสีหรือฟอนต์หนึ่งครั้งเป็นหนึ่งรายการ ไม่ต้อง Undo ทุกจังหวะนิ้วหรือทุก packet. การจัดลำดับ/หน่วยบันทึก/version ภายในส่ง API โดยต้องคงพฤติกรรมนี้
 
-## ประเด็นถัดไปตาม dependency
+ผู้ใช้ตอบ Q1/Q2 yes และให้ทำเอกสารต่อ. ตลอดเจ็ดรอบเป็นข้อตัดสินใจด้านพฤติกรรมและทิศทางข้อมูล ไม่ใช่หลักฐานว่า implementation/บริการฟรีทำงานครบแล้ว
+
+## งานส่งต่อที่ยังต้องปิดก่อน implementation
 
 1. การแก้ทีละคน/ปล่อยอัตโนมัติและให้ lock/layer/delete รายชิ้นรอว่างยืนยันแล้ว: ปิดวิธี/เวลาปล่อยเมื่อหลุด/พักแอปและคำสั่งส่งค้าง โดยไม่ให้สองคนแก้ซ้อนหรือ role สูงแทรก
 2. ลบทั้งบอร์ด/เก็บคลังระหว่างแก้ยืนยันให้เตือนและหยุดแก้แล้ว; ปิด ordering และ revoke ระหว่างแก้โดยตรวจอำนาจปัจจุบัน
-3. Undo coverage/skip/redo/lifetime ยืนยันแล้วตามตาราง; contract ยังต้องกำหนดขอบเขตคำสั่ง/revision/การตรวจ undo-delete เทียบ trash restore และหลักฐานว่า redo ไม่ทับงานคนอื่นหรือข้ามสิทธิ์
+3. Undo coverage/skip/redo/lifetime/หน่วย gesture ยืนยันแล้ว; API 19 กำหนดรูปแบบคำสั่ง/version/precondition/undo-delete เทียบ trash restore และ QA 21 ต้องพิสูจน์ว่า redo ไม่ทับงานคนอื่นหรือข้ามสิทธิ์
 4. เครือข่ายขาด/กลับมา: draft อุปกรณ์/บัญชีเดิมไม่เกิน 24 ชั่วโมง ล้างตามเหตุการณ์และตรวจสิทธิ์ก่อนคืน/ส่งยืนยันแล้ว; ยังต้องปิด storage cleanup/คำสั่งที่ส่งไปแล้ว/retry/ผลไม่ทราบ ไม่ให้สร้างวัตถุหรือ reaction ซ้ำ
 5. Presence ชื่อเล่น/รูปโปรไฟล์/บอร์ด/selection/active edit/ตำแหน่งปัจจุบันยืนยันแล้ว ไม่เปิดข้อความร่างหรือเก็บ cursor history ถาวร; ยังต้องปิดวิธี/เวลาล้างสถานะค้างและ layout บนมือถือ ไม่ใช้ภาพ cursor จำลองเป็นข้อพิสูจน์
-6. หลัง semantics ชัด ประเมิน free-tier fit ตามผล research เดิมและยอดใช้งานที่เหลือ; library/provider เป็นข้อมูลประกอบให้คุยตาม pre-implementation gate ไม่เลือกจากหน้าตา FigJam
+6. งาน API/ops/QA ใช้ข้อกำหนดนี้ร่วมผล research เดิมประเมิน free-tier fit กับยอดใช้งานที่เหลือ; การเลือก library/provider ยังต้องคุยตาม pre-implementation gate ไม่ใช้การ resolved 14 แทนความพร้อมบริการหรือเลือกตามหน้าตา FigJam
+
+รายละเอียด logical guarantees และผู้รับแต่ละพารามิเตอร์อยู่ใน [realtime contract](board-realtime-contract-draft.md). ทุกข้อด้านบนยังเป็นเงื่อนไขก่อน implementation ไม่ลบทิ้งหรือเปลี่ยนเป็น implicit default จาก prototype เพียงเพราะปิด ticket 14
 
 ## แผนหลักฐานและขอบเขต
 

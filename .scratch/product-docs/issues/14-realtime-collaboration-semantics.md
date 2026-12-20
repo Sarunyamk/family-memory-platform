@@ -1,7 +1,7 @@
 # 14 — ความหมายของ realtime collaboration, conflict, undo และ presence
 
 Type: grilling
-Status: claimed
+Status: resolved
 Blocked by: 03, 09, 13
 Created: 2026-12-17
 
@@ -19,9 +19,22 @@ Created: 2026-12-17
 
 ## Answer
 
-<!-- เติมเมื่อ resolved -->
+Resolved 2026-12-20 — ผู้ใช้ยืนยันพฤติกรรมครบเจ็ดรอบ รวมทิศทางส่วนกลางและหน่วย Undo; ปิดเฉพาะ semantics/logical architecture ไม่ใช่ API/provider freeze หรือผ่าน Phase 0 gate.
+
+| ขอบเขตเดิมของ ticket | ผลที่ยืนยัน/เอกสารหลัก | งานปลายทางที่ยังต้องตรวจ |
+| --- | --- | --- |
+| State/persistence/โหลดห้อง | ส่วนกลางรับรอง committed state แยก preview/presence/draft/active edit/history ตาม [ADR-0020](../../../docs/adr/0020-server-authoritative-board-commands.md)/[logical contract](../../../docs/board-realtime-contract-draft.md) | 19/20: version/atomic ordering/เริ่ม snapshot และ catch-up/idempotency/revision-retention; ไม่เลือก Neon/provider จากข้อความ baseline |
+| Presence/สิทธิ์ | Family scope ชื่อเล่น/รูปโปรไฟล์/สถานะชิ้น/ตำแหน่ง ไม่เผยร่าง ไม่เก็บ cursor history ถาวร; อำนาจตาม ADR-0018/0019 | 19/21: room/revoke/expiry/rate และพิสูจน์ไม่มีสถานะค้างหรือเปิดข้อมูลข้ามสิทธิ์ |
+| Conflict/lock/delete | ทีละคนต่อชิ้น เลือกเฉย ๆ ไม่กัน; role สูงไม่แทรก lock/layer/delete ชิ้น busy; ลบทั้งบอร์ด/คลังต้องเตือนและหยุดการแก้ที่ขัดสถานะ | 19/21: ใครได้รับสิทธิ์ก่อน/คำสั่งที่ส่งค้าง/old reservation และลำดับ commit ไม่ใช้ client clock ตัดสิน |
+| Undo/Redo | Coverage/skip/redo/lifetime ยืนยันแล้ว หนึ่ง gesture/จบแก้เป็นหนึ่งรายการ ไม่ทับงานคนอื่น; history แยกหน้าและแผ่น | 19/21: inverse/precondition/คำสั่งและตัวอย่าง restore-delete; ถังขยะยังสิทธิ์เดิม |
+| Offline/reconnect/draft | ไม่มี offline editing; saved เฉพาะยืนยันแล้ว ปล่อยหลัง save/cancel/หลุด; draft เครื่อง/บัญชีเดิม ≤24 ชั่วโมงตามเงื่อนไขล้าง/สิทธิ์ | 19/21: storage cleanup/retry/ผลคำสั่งไม่ทราบ/เวลา expiry และกรณี User เดียวหลายหน้า |
+| Test/UX/ADR | [collaboration](../../../docs/board-collaboration.md), ADR-0019/0020 และ MBT-25–29 ใน [แผนตรวจรับ](../../../docs/board-acceptance.md) | 21 ยังต้องสร้างและรัน multi-client/device/perf/a11y; ไม่ใช้ 15 mock tests เป็นผล realtime |
+
+API/ops/QA/Media รับช่วงรายละเอียดผ่าน Comments และเอกสารที่ลิงก์แล้ว; ยังไม่ claim/resolve งานเหล่านั้นหรือรับรอง free-tier fit. Library/provider และ coding conventions ต้องคุยกับผู้ใช้หลังเอกสารพร้อมตามคำสั่งเดิม ก่อน setup/implementation.
 
 ## Progress
+
+สถานะล่าสุด resolved; ใช้ Answer/ADRs/เอกสารหลัก ไม่ใช้ข้อเสนอรอคำตอบในประวัติด้านล่างถามซ้ำ. ถัดไปตรวจ frontier; ไม่เริ่ม implementation หรือเลือก library/provider จากสถานะนี้.
 
 - Owner: Codex; 2026-12-19. รับช่วงหลัง ticket 13 resolved ที่ 2ba4eb9; ตรวจ dependencies 03/09/13 resolved และ frontier สดแล้ว. ยัง Phase 0.2 ไม่เลือก library/provider หรือเริ่ม implementation.
 - หลักฐานตั้งต้น: boards/ADR-0017/0018/MBT-01–29; เป้าหมาย 10 editors พร้อมกันในแผ่นเดียว รวม Viewer ที่สร้าง/เพิ่มได้, Family Owner แก้ทุกวัตถุได้, ไม่มี offline editing. ล็อกวัตถุถาวรโดยผู้ใช้แยกจากสถานะคนกำลังแก้.
@@ -35,6 +48,10 @@ Created: 2026-12-17
 - ผลงานรอบนี้: เตรียม [collaboration decision document](../../../docs/board-collaboration.md) แยกข้อยืนยัน/ข้อเสนอ/งานที่ยังเปิด; ยังไม่ resolve, ไม่ใช้ผล tests prototype เป็นหลักฐาน realtime.
 
 ## Comments
+
+### 2026-12-20 — ยืนยันส่วนกลางและหน่วยคำสั่ง Undo
+
+ผู้ใช้ตอบ “Q1 yes,Q2 yes ทำเอกสารต่อได้เลย”: ส่วนกลางตัดสินสิทธิ์และข้อมูลที่บันทึกแล้ว Client preview ได้แต่ขึ้น saved หลังยืนยัน; หนึ่ง gesture ลาก/ย่อขยาย/หมุนหรือหนึ่งครั้งที่จบแก้ข้อความ/crop/สี/ฟอนต์เป็นหนึ่งรายการ Undo ไม่ย้อนทุก packet. สรุป ADR-0020 และปิด semantics/logical architecture; provider/library/schema/ค่า timeout และ runtime evidence ยังไม่ใช่สิ่งที่อนุมัติในคำตอบนี้.
 
 ### 2026-12-20 — ยืนยัน draft lifetime และบัญชีเดียวหลายหน้า
 
