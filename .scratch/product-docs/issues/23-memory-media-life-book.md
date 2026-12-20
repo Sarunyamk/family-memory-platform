@@ -25,6 +25,8 @@ Created: 2026-12-18
 
 ## Comments
 
+- 2026-12-20 — Input 15 ยืนยันเสียงเดิมวิดีโอ/เปิดปิดเสียง ไม่มีเพลง/นำเข้าเสียงเพิ่ม และภาพเต็มกรอบ/คลิปเต็ม ไม่มี crop/trim Story รุ่นแรก. รับ duration metadata/poster/processing/reference ที่ไม่แก้ original; ไม่ตัด crop ของ Board หรือ audio ของโมดูลอื่น. Publish readiness/fallback/consent validation ยังอยู่คำถามถัดไปของ 15 และ contract 19/QA 21 ยังต้องพิสูจน์.
+
 - 2026-12-20 — Input 15 ล่าสุด: Story ตัดเสียงบรรยายเพิ่มออก แทน optional narration รอบก่อน; ไม่ออกแบบ narration upload/record/mix จาก baseline ให้ Story โดยอัตโนมัติ. เสียงเดิมของวิดีโอ/เพลง/crop/trim ยังรอคำตอบ ไม่ลบความสามารถ audio ของโมดูลอื่น. Playback ภาพ default 5 วินาทีปรับได้และ metadata ชื่อ/ปก/เรื่องย่อ/วันที่ยืนยันแล้ว ดู [stories](../../../docs/stories.md); MIME/codec/limits/processing และ caption/transcript/fallback ยังประสาน 15/19/21.
 
 - 2026-12-20 — Input 15 ยัง claimed: Story เน้นรูปหลายรูปและวิดีโอ และ published edition คงเดิมระหว่างแก้ร่างตาม ADR-0021. รับพิจารณา Media references/consent/unavailable/processing ระหว่าง draft เทียบ published; ไม่ copy สื่อต้นฉบับหรือขยายผู้ชมอัตโนมัติเพียงเพื่อสร้างฉบับเผยแพร่. จำนวนสื่อต่อฉาก/เสียงและ lifecycle ยังอยู่ใน 15 ไม่ถือว่าถูกตอบครบจากคำว่า “หลายรูป”.

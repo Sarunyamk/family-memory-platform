@@ -99,6 +99,10 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ## Comments
 
+### 2026-12-20 — Story ใช้เสียงคลิป/สื่อเต็ม ไม่มี crop-trim
+
+Ticket 15 ยัง claimed: เสียงเดิมวิดีโอเปิด/ปิดได้ ไม่มีเพลง/นำเข้าเสียงเพิ่ม รูปครบกรอบ คลิปเต็ม ไม่มี crop/trim Story รุ่นแรก. ดู [stories](../../docs/stories.md)/แผน ST-01–08 ที่ยังไม่รันจริง ไม่เปลี่ยน crop Board/audio โมดูลอื่น. Next: publish readiness และ media failure retry/skip/fallback ตามสิทธิ์ ก่อน lifecycle/permissions ต่อ.
+
 ### 2026-12-20 — Story playback/metadata และไม่มี narration
 
 Ticket 15 ยัง claimed: ยืนยันเปิดเรื่องรอกดเล่น ภาพ 5 วินาทีปรับได้ คลิปจบไปต่อ หยุด/ย้อน/ข้าม และตัดเสียงบรรยายเพิ่มออก ไม่เลื่อนเป็น Should เอง. ชื่อเรื่องบังคับ ปกจากสื่อแรกเปลี่ยนได้ เรื่องย่อ/วันที่ไม่บังคับ ดู [stories](../../docs/stories.md)/แผน ST-01–06 (ยังไม่รัน). เสียงเดิมคลิป/เพลงและ crop/trim Story ยังรอคำตอบ ไม่ตัด audio ของระบบทั้งหมดโดยปริยาย.

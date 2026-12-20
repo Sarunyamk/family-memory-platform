@@ -78,7 +78,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff และ MBT IDs ครบ 29 กรณี; ticket 13 resolved เฉพาะขอบเขตโมเดล/UX. แผน [MBT](board-acceptance.md) ยังไม่รันระบบจริง ไม่ได้เพิ่ม tests/build รอบนี้.
 - ล่าสุด: 13/14 ปิดเฉพาะโมเดล/UX/semantics/logical architecture แล้ว มี [boards](boards.md)/[collaboration](board-collaboration.md)/ADRs และแผนตรวจรับ; API/expiry/provider-fit/QA ยังรับช่วง. ผู้ใช้รับรีวิว prototype แล้วและให้ทำเอกสารต่อ ไม่เพิ่ม UI หรือเริ่ม implementation รอบนี้.
-- Active/ถัดไป: ticket 15 claimed. ยืนยัน Story ไม่ทำเสียงบรรยาย, รอกดเล่น/ภาพ default 5 วินาทีปรับได้/คลิปจบไปต่อ และ metadata ชื่อ/ปก/เรื่องย่อ/วันที่ ตาม [stories](stories.md). มีแผน ST-01–06 ที่ยังไม่รันจริง; รอ Q1 เสียงเดิมคลิป/เพลง และ Q2 เต็มกรอบ/เต็มคลิปไม่เพิ่ม crop/trim Story ตาม Progress ของ ticket; ต่อไปสิทธิ์/lifecycle/validation/media/QA. ยัง Phase 0.2 ไม่เลือก library หรือเริ่ม code.
+- Active/ถัดไป: ticket 15 claimed. ยืนยัน Story เสียงเดิมคลิป/เปิดปิดได้ ไม่มีเพลง/ไฟล์เสียงเพิ่ม ภาพครบกรอบ/คลิปเต็ม ไม่มี crop/trim ตาม [stories](stories.md). แผน ST-01–08 ยังไม่รันจริง; รอ Q1 publish readiness และ Q2 โหลด/เล่นไม่ได้ให้หยุดพร้อม retry/skip/fallback ตามสิทธิ์ ตาม Progress ของ ticket. ต่อไป lifecycle/สิทธิ์/transition/tags/concurrency/media/QA; ยัง Phase 0.2 ไม่เลือก library หรือเริ่ม code.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 
