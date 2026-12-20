@@ -1,5 +1,7 @@
 # Time Capsule — กล่องเวลาถึงอนาคต (กำลังคุย)
 
+> **โควตาใหม่ 2026-12-21:** ผู้ใช้กำหนดค่าเริ่มต้นคนละ 5 บอร์ด/5 Memories/5 Capsule พร้อมขอเพิ่มรายบุคคลและ FO/SA ปรับได้รวมตนเองโดยไม่ bypass เพดานอัตโนมัติ. Memories จำกัดรูป20/คลิป2/ความยาว10นาที แต่สื่อผสม/หน่วยนับ/ถังขยะยังรอยืนยันใน [quotas](quotas.md)/[ADR-0030](adr/0030-default-creation-quotas-and-admin-overrides.md)/ticket 23. ไม่เปลี่ยนสิทธิ์เนื้อหาหรือรับรองพื้นที่ฟรีพอ.
+
 สถานะ: [ticket 18](../.scratch/product-docs/issues/18-time-capsule.md) resolved เฉพาะโมเดล/พฤติกรรมและแผนตรวจรับ. Phase 0.2 ยังไม่ผ่าน; API/schema/Media/ops/QA ต้องปิดรายละเอียดและพิสูจน์จริง. พัฒนาหลังแผนผัง/บอร์ด/Memories; LINE ทีหลัง.
 
 ## ภาพรวม

@@ -1,7 +1,7 @@
 # 23 — ความทรงจำ คลังสื่อ และการประกอบ Life Book
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 04, 07, 09, 10
 Created: 2026-12-18
 
@@ -20,6 +20,15 @@ Created: 2026-12-18
 - ผลลัพธ์: entity/relations/invariants + visibility/reference matrix + UX flows + ตัวอย่าง edge cases + FR/AC mapping; อัปเดต Glossary/ADR เฉพาะเมื่อเกิดศัพท์/ข้อตัดสินใจที่ยืนยัน
 
 ## Answer
+
+<!-- ยังไม่ resolved -->
+
+## Progress
+
+- Owner: Codex; 2026-12-21 รับงาน quota/storage ตามผู้ใช้แทรก ตรวจ dependencies 04/07/09/10 resolved แล้ว พัก 17 กลับ open; มี decision ticket นี้ claimed เรื่องเดียว. ยัง Phase 0.2 ไม่เริ่ม implementation/เลือกบริการ.
+- ข้อกำหนดใหม่: 5 Board/5 Memories/5 Capsule ต่อคน, Memories รูปไม่เกิน 20/วิดีโอไม่เกิน 2/ยาวไม่เกิน 10 นาที; ผู้ดูแลต้องเปลี่ยนโควตาก่อนสร้างเกินเช่นเดียวกัน สมาชิกขอเพิ่มและ FO/SA เพิ่มรายบุคคลได้ ตาม ADR-0030/quotas.
+- รอ Q1 ต่อผู้ใช้ต่อ Family หรือทั้งบัญชี (เสนอแยก Family); Q2 สื่อผสม (เสนอ 20 รูป+2 คลิป คลิปละ10นาที); Q3 สถานะนับ (เสนอรวม draft/archive/trash จน purge). ยังเป็นข้อเสนอ ไม่สรุปว่า bytes/ความจุฟรีพอ.
+- งานเดิม Media/Life Book/reuse/consent/visibility/reference/limits ยังเปิด ไม่ถือว่าตอบครบจากการตั้ง quota. QT-01–04 Planned ยังไม่รันจริง.
 
 <!-- เติมเมื่อ resolved -->
 
@@ -48,3 +57,7 @@ Created: 2026-12-18
 ### 2026-12-18 — ที่มา
 
 แตกจากช่องว่างที่ระบุใน [แผนก่อน coding](../pre-code-plan.md) และ [open questions](../../../docs/open-questions.md) เพื่อไม่ให้ API/schema handoff ผ่านโดย Memory/Media/Life Book ยังไม่มีกฎครบ; ยังไม่ได้ claim หรือคุยตัดสินใจแทนผู้ใช้
+
+### 2026-12-21 — ขอเพดานสร้างและสิทธิ์ขอเพิ่มรายบุคคล
+
+ผู้ใช้ต้องการคนละ 5 บอร์ด/5 ความทรงจำ/5 Capsule; ความทรงจำรูป20 หรือวิดีโอ2 ความยาว10นาที และมีปุ่มขอเพิ่มให้ FO/SA ปรับรายบุคคล รวมผู้ดูแลปรับตนเองได้หลังชนเพดาน ไม่ bypass อัตโนมัติ. บันทึก ADR-0030/quotas พร้อมคำถาม scope/ผสมสื่อ/นับถังขยะที่ยังไม่ยืนยัน. ขอบเขตไฟล์เป็น bytes/รวม storage ยังต้องปิด ไม่รับรอง free-tier fit.

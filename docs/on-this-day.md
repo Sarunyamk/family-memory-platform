@@ -1,6 +1,6 @@
 # On This Day — ความทรงจำย้อนหลังบนเว็บ
 
-สถานะ: [ticket 17](../.scratch/product-docs/issues/17-on-this-day-line.md) claimed, owner Codex; Delivery: after-main-features ตาม [ADR-0026](adr/0026-defer-on-this-day-with-web-reminders.md), 2026-12-21. เริ่มคุยเอกสารต่อหลัง 18 ปิดโมเดล Capsule ยังไม่ใช่สเปกพร้อม code.
+สถานะ: [ticket 17](../.scratch/product-docs/issues/17-on-this-day-line.md) open/พักคำถาม เมื่อผู้ใช้แทรก quota ใน ticket 23; Event Date/หน้าแรกยังไม่ได้ตอบ. Delivery: after-main-features ตาม ADR-0026 ยังอยู่ในแผนเอกสาร ไม่ใช่ deferred ออกจาก scope หรือสเปกพร้อม code.
 
 ## สิ่งที่ยืนยัน
 

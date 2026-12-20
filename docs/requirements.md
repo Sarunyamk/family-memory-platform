@@ -1,5 +1,7 @@
 # Our Roots — ข้อกำหนดปัจจุบัน
 
+> **โควตาใหม่ 2026-12-21:** ผู้ใช้กำหนดค่าเริ่มต้นคนละ 5 บอร์ด/5 Memories/5 Capsule พร้อมขอเพิ่มรายบุคคลและ FO/SA ปรับได้รวมตนเองโดยไม่ bypass เพดานอัตโนมัติ. Memories จำกัดรูป20/คลิป2/ความยาว10นาที แต่สื่อผสม/หน่วยนับ/ถังขยะยังรอยืนยันใน [quotas](quotas.md)/[ADR-0030](adr/0030-default-creation-quotas-and-admin-overrides.md)/ticket 23. ไม่เปลี่ยนสิทธิ์เนื้อหาหรือรับรองพื้นที่ฟรีพอ.
+
 > **ลำดับพัฒนา 2026-12-21:** แผนผัง → บอร์ด → Memories ให้เสร็จก่อน แล้ว OD บนเว็บ/Time Capsule; LINE ทีหลังตาม [ADR-0026](adr/0026-defer-on-this-day-with-web-reminders.md). วางแผนเอกสารได้ตอนนี้ ไม่พัก OD ทั้งโมดูลหรือเริ่ม code ก่อนรอบ library/coding conventions.
 
 > **เปลี่ยนขอบเขต 2026-12-20:** ผู้ใช้สั่ง “Legacy ตัดออก ไม่ทำ”. ตัด Family Legacy/คลังความรู้ครอบครัว รวมสูตรอาหาร ประเพณี กิจกรรม/เกม และคำสอนในโมดูลนี้ออกจากผลิตภัณฑ์ ไม่เลื่อนไป phase ถัดไปหรือเก็บเป็น backlog อัตโนมัติ. Ticket 16 ปิดเพราะตัดขอบเขต ไม่ใช่พัฒนาหรือทดสอบเสร็จ. เอกสารเดิม/ADR-0023/LG เป็นประวัติที่ไม่ใช้สั่ง implementation; ไม่กระทบหมวดกิจกรรมใน Memories. ข้อกำหนด scope ล่าสุดอยู่ [ADR-0025](adr/0025-remove-family-legacy-from-product-scope.md).
@@ -197,6 +199,7 @@ Request flow: Browser → Next handler → authentication/authorization → vali
 | --- | --- | --- |
 | Baseline Family Legacy/FL-01–02/AC-FL และ ADR-0023 | ผู้ใช้ตัดโมดูลออกทั้งหมด ไม่ทำทั้งรุ่นแรกและ phase หลัง; เอกสารเดิมเป็นประวัติไม่ใช่งานค้าง | ADR-0025 + ticket 16, คำสั่ง 2026-12-20 “Legacy ตัดออก ไม่ทำ” |
 | การตีความว่า OD ทั้งโมดูล deferred และยกเว้นคำถาม OD จากเอกสาร | ผู้ใช้ชี้แจง OD บนเว็บอยู่ใน scope พัฒนาหลัง main features เช่นเดียวกับ Capsule; เฉพาะ LINE ภายหลัง. ยังวางแผนเอกสารก่อน code | ADR-0026 ฉบับชี้แจงล่าสุด + ticket 17, 2026-12-21 |
+| สเปก Board/Memories/Capsule เดิมที่ยังไม่กำหนดเพดานต่อคน และเป้า QA 20 scenes | ผู้ใช้กำหนดค่าเริ่มต้นคนละ5ต่อฟีเจอร์ Memories รูป20/วิดีโอ2/ยาว10นาที และขอเพิ่มรายบุคคลโดย FO/SA ได้; หน่วยนับ/สื่อผสม/สถานะนับยังรอคำตอบ ไม่ตีความ QA target เป็นกฎผสมหรือ free-tier fit | ADR-0030/[quotas](quotas.md), ticket 23, 2026-12-21 |
 | นโยบายเก็บ sealed Capsule จนวันเปิดใน baseline เมื่อเจ้าของลบ Capsule เอง | เจ้าของที่ยังมีสิทธิ์ลบก่อน/หลังถึงกำหนดแบบ soft delete 30 วันได้ ไม่คง body เพื่อเปิดหลังเจ้าของสั่งลบ; ไม่เปลี่ยนข้อยกเว้นกรณีลบ Family ทั้งชุด | ADR-0029 + ticket 18, Q1/Q2 2026-12-21 |
 | Story caption/transcript ใน LS-05–07 และเป้า UX/accessibility เดิม | ไม่ทำซับ/บทถอดเสียงของคลิป ไม่ต้องกรอกเอง/ถอดอัตโนมัติ/speech flag ก่อน publish ไม่เพิ่ม Should; ข้อความประกอบฉากยัง optional และ a11y ส่วนอื่นยังต้องตรวจ. ไม่อ้างว่าเป้า caption/transcript เดิมครบ/ผ่านเต็ม | ผู้ใช้ตอบ Q2 ไม่ต้องทำคำบรรยาย 2026-12-20 + ticket 15 + stories/QA 21 |
 | ADR-0004/0006 ให้ Editor แก้/จัดการ Story ทั่วไปตาม scope และ Viewer อ่านอย่างเดียว | Active Family member รวม Viewer สร้าง Story ได้ ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้/publish/unpublish/archive/เปิดกลับ/ลบ ไม่ให้ Editor/tag คนอื่นจัดการ ไม่มี private/groups bypass สิทธิ์กู้เดิม | ADR-0022 + ticket 15, ผู้ใช้ยืนยัน 2026-12-20 |

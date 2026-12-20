@@ -9,6 +9,7 @@ Agent ใหม่เริ่มที่ [STATUS — ทำต่อจาก�
 | [STATUS](STATUS.md) | Snapshot ล่าสุด: phase/ขั้น, งานเสร็จ, คำถามค้าง, next action และ checklist ความพร้อม |
 | [Agent workflow](agents/workflow.md) | ลำดับอ่าน, วิธี claim/ทำ/resolve งาน, skills ตามงาน และ checklist ก่อนส่งต่อ |
 | [Requirements](requirements.md) | รวม requirement ปัจจุบันและตารางแทนที่ข้อความเก่า; ยังไม่ใช่ schema/API ที่ freeze แล้ว |
+| [โควตาและขอเพิ่ม](quotas.md) | active ticket 23: ค่าเริ่มต้น 5 ต่อฟีเจอร์/ข้อจำกัด Memories/FO-SA ปรับรายบุคคล; รอ scope/ผสมสื่อ/trash และขนาดไฟล์-พื้นที่รวม QT-01–04 Planned |
 | [Roles / สิทธิ์ / actions](permissions.md) | ภาพรวม 7 roles, เจ้าของ/ผู้ช่วยรายโปรไฟล์, feature actions ที่ตรวจสิทธิ์ และประเด็นที่ยังเปิด |
 | [ผังต้นไม้ / แผนตรวจรับ](tree-layout.md) | รวมกฎผังที่ยืนยันแล้ว flows, review navigation/a11y และแผน TR-01–18 ที่ยังไม่รัน พร้อมงานส่งต่อ API/realtime/QA/media |
 | [บอร์ดความทรงจำ](boards.md) | ธีม/เครื่องมือ/mobile/crop/reaction/lifecycle/ข้อมูลวัตถุ สิทธิ์ตาม ADR-0017/0018 และ flows/งานส่งต่อ |
@@ -20,7 +21,7 @@ Agent ใหม่เริ่มที่ [STATUS — ทำต่อจาก�
 | [Authentication](authentication.md) | วิธีเข้าใช้ที่เลือกแล้ว: invite รายคน/รหัสส่วนตัว/จำเครื่อง โดยไม่ผูก email/LINE พร้อม recovery ของผู้ดูแลคนเดียว |
 | [Account lifecycle](account-lifecycle.md) | วงจรบัญชี/คำเชิญ/หลาย Family/กลุ่ม, creation grants, Inactive และป้องกันขาดผู้ดูแล |
 | [Phases / Roadmap](roadmap.md) | ขอบเขตและเกณฑ์ผ่าน Phase 0–7; สถานะล่าสุดดู STATUS |
-| [On This Day บนเว็บ](on-this-day.md) | ticket 17 claimed หลัง Capsule ปิดโมเดล รอวันเหตุการณ์/หน้าแรกและ UX; source/ผู้ชมตาม Memories ยืนยันแล้ว พัฒนาหลัง main features LINE ทีหลัง |
+| [On This Day บนเว็บ](on-this-day.md) | ticket 17 พัก open เมื่อผู้ใช้แทรก quota; คำถาม Event Date/หน้าแรกยังไม่ตอบ source/ผู้ชมและลำดับหลัง main features คงเดิม |
 | [Time Capsule](time-capsule.md) | ticket 18 resolved เฉพาะโมเดล/พฤติกรรม; ADR-0027/0028/0029/CAP-01–32/TC-AC trace ยัง Planned; API/Media/ops/QA รับรายละเอียดและหลักฐานต่อ |
 | [Open questions](open-questions.md) | ดัชนีประเด็นที่ยังต้องคุย/วิจัย พร้อมเจ้าของการตัดสินใจและ ticket ที่ต้องรับคำตอบ |
 | [Glossary](../GLOSSARY.md) | คำศัพท์โดเมนกลาง |

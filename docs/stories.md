@@ -1,5 +1,7 @@
 # ความทรงจำ (Memories) — รูป วิดีโอ และรูปแบบการนำเสนอ
 
+> **โควตาใหม่ 2026-12-21:** ผู้ใช้กำหนดค่าเริ่มต้นคนละ 5 บอร์ด/5 Memories/5 Capsule พร้อมขอเพิ่มรายบุคคลและ FO/SA ปรับได้รวมตนเองโดยไม่ bypass เพดานอัตโนมัติ. Memories จำกัดรูป20/คลิป2/ความยาว10นาที แต่สื่อผสม/หน่วยนับ/ถังขยะยังรอยืนยันใน [quotas](quotas.md)/[ADR-0030](adr/0030-default-creation-quotas-and-admin-overrides.md)/ticket 23. ไม่เปลี่ยนสิทธิ์เนื้อหาหรือรับรองพื้นที่ฟรีพอ.
+
 > **ข้อกำหนดปัจจุบัน 2026-12-20:** [ticket 15 Memories](../.scratch/product-docs/issues/15-living-stories-model.md) ปิดรอบโมเดล/พฤติกรรมแล้ว: 5 หมวด/3 ธีม/อัลบั้ม-ภาพเป็นฉาก, ผู้ชม Family/หนึ่งกลุ่ม, Like และ lifecycle ตาม [ADR-0024](adr/0024-memories-audience-and-likes.md). แผน MM-01–18 และ ST mapping อยู่ใน [สเปก](stories.md) ยังไม่รันจริง; API/Media/ops/QA ยังต้องปิดรายละเอียด ไม่ใช่ Phase 0 exit.
 
 สถานะ: [ticket 15](../.scratch/product-docs/issues/15-living-stories-model.md) resolved เฉพาะโมเดล/พฤติกรรมและแผนตรวจรับที่ผู้ใช้ยืนยัน. ยัง Phase 0.2 ไม่ freeze schema/API/limits/provider หรือเริ่ม implementation.

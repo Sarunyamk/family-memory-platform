@@ -1,5 +1,7 @@
 # ภาพรวม roles และ actions ที่เกี่ยวกับสิทธิ์
 
+> โควตาสร้างค่าเริ่มต้น 5 ต่อฟีเจอร์ใช้ทุก role. FO/SA ปรับรายบุคคลรวมตนเองได้ตาม scope แต่ต้องเปลี่ยนค่าก่อนสร้างเกิน สมาชิกทั่วไปขอเพิ่มได้ ไม่ auto approve และไม่เปลี่ยนสิทธิ์เนื้อหา ตาม [quotas](quotas.md)/ADR-0030. หน่วยนับ/สื่อผสม/สถานะนับยังรอ 23.
+
 > ผู้ใช้เลือกให้ Super Admin เห็นภาพรวมบริหารระบบ แต่ไม่อ่านเนื้อหา Capsule ของคนอื่นก่อนเวลา แม้เป็น Family Owner ด้วย ตาม [ADR-0028](adr/0028-admin-overview-and-capsule-content-boundary.md). ไม่เพิ่มสิทธิ์อ่านเนื้อหาส่วนตัว/ข้ามกลุ่มอัตโนมัติ.
 
 > **ข้อกำหนดปัจจุบัน 2026-12-20:** [ticket 15 Memories](../.scratch/product-docs/issues/15-living-stories-model.md) ปิดรอบโมเดล/พฤติกรรมแล้ว: 5 หมวด/3 ธีม/อัลบั้ม-ภาพเป็นฉาก, ผู้ชม Family/หนึ่งกลุ่ม, Like และ lifecycle ตาม [ADR-0024](adr/0024-memories-audience-and-likes.md). แผน MM-01–18 และ ST mapping อยู่ใน [สเปก](stories.md) ยังไม่รันจริง; API/Media/ops/QA ยังต้องปิดรายละเอียด ไม่ใช่ Phase 0 exit.

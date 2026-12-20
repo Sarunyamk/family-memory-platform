@@ -1,5 +1,7 @@
 # บอร์ดความทรงจำ — ข้อกำหนดที่ยืนยันและงานค้าง
 
+> **โควตาใหม่ 2026-12-21:** ผู้ใช้กำหนดค่าเริ่มต้นคนละ 5 บอร์ด/5 Memories/5 Capsule พร้อมขอเพิ่มรายบุคคลและ FO/SA ปรับได้รวมตนเองโดยไม่ bypass เพดานอัตโนมัติ. Memories จำกัดรูป20/คลิป2/ความยาว10นาที แต่สื่อผสม/หน่วยนับ/ถังขยะยังรอยืนยันใน [quotas](quotas.md)/[ADR-0030](adr/0030-default-creation-quotas-and-admin-overrides.md)/ticket 23. ไม่เปลี่ยนสิทธิ์เนื้อหาหรือรับรองพื้นที่ฟรีพอ.
+
 สถานะ: ปิดขอบเขตโมเดลวัตถุและ UX ใน [ticket 13](../.scratch/product-docs/issues/13-board-object-model.md), Phase 0.2 ยังดำเนินต่อ; ไม่ใช่ schema/API ที่ freeze แล้ว. พื้นที่รวมใช้ [ADR-0017](adr/0017-family-board-space-and-object-ownership.md); สิทธิ์ Family Owner ล่าสุดใช้ [ADR-0018](adr/0018-family-owner-manages-all-boards.md). Realtime, Media/consent, API และ QA ยังต้องปิดใน tickets ที่รับช่วงด้านล่าง
 
 ## การสร้างและเปิดบอร์ด

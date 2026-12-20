@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- เสร็จล่าสุด: [18 Capsule](../.scratch/product-docs/issues/18-time-capsule.md) resolved เฉพาะโมเดล/พฤติกรรม พร้อม CAP-01–32/TC-AC trace ทั้งหมด Planned. Active: [17 OD บนเว็บ](../.scratch/product-docs/issues/17-on-this-day-line.md) claimed, owner Codex หลังตรวจ 05/07/09 resolved; รอ Event Date/ส่วนแสดงบนหน้าแรก. รวม resolved 18, claimed 1, open 4; ยัง Phase 0.2.
+- Active: [23 Media/Life Book — quota](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex หลังตรวจ 04/07/09/10 resolved. ผู้ใช้เพิ่มเพดาน 5 Board/5 Memories/5 Capsule และโควตาสื่อ Memories/ขอเพิ่มรายคน ตาม ADR-0030. รอ scope/ผสมสื่อ/นับ trash. [17 OD](../.scratch/product-docs/issues/17-on-this-day-line.md) พัก open คำถามเดิมยังไม่ได้ตอบ. รวม resolved 18/claimed 1/open 4, Phase 0.2.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -32,7 +32,7 @@
 2. คำตอบ pilot/งบที่ได้รับบันทึกใน `## Comments` ของ [map](../.scratch/product-docs/map.md) แล้ว ส่วนที่ยังไม่ตอบคงไว้ด้านล่าง ไม่ถามซ้ำว่าต้องเผื่อ 10 editors/งบเท่าไร
 3. งานบัญชีปิดแล้ว อ่าน [account lifecycle](account-lifecycle.md)/[authentication](authentication.md) แทนเปิดถามซ้ำ: no self-leave Family, optional groups, Inactive คงข้อมูล, grant ครั้งเดียวไม่หมดอายุเอง และป้องกันผู้ดูแลคนสุดท้าย
 4. Research R2/media, LINE/cron และ ops resolved แล้ว อ่านรายงานที่ map อ้างก่อนใช้ข้อเท็จจริง ไม่ทำวิจัยซ้ำโดยไม่มีเหตุใหม่; หากเริ่ม ticket อื่นให้ตรวจ frontier สดและหลีกเลี่ยงการเปิด non-research decision หลายเรื่องพร้อมกัน
-5. 13/14/15/18 ปิดเฉพาะโมเดล/พฤติกรรมและแผนตรวจรับ; Legacy 16 ตัดออก. Active 17 OD บนเว็บ claimed, 05/07/09 resolved ใช้ source/ผู้ชม/ลำดับใน ADR-0026 ไม่เริ่ม LINE หรือ code. API/media/ops/QA ยังรับช่วง 19/20/21/23.
+5. 13/14/15/18 ปิดโมเดลเดิมแล้ว แต่มี quota addendum ADR-0030 จากผู้ใช้ ต้องอ่าน quotas ควบคู่ก่อน implementation. Active 23 claimed รับคำขอโควตา/สื่อ/งบ พัก 17 OD open คำถามยังไม่ตอบ. API/ops/QA ยังรับช่วง ไม่เริ่ม code.
 
 ได้รับคำตอบครบ: ไม่เปิด self-leave Family ใหญ่แต่ผู้ดูแลถอดสิทธิ์ได้โดยข้อมูลคงอยู่; ออกกลุ่มย่อยไม่กระทบตระกูลใหญ่; grant รอใช้จนถูกถอน; ป้องกัน Active Super Admin คนสุดท้าย ดู account-lifecycle/ADR-0012/0013 ไม่ถามคำตอบเหล่านี้ซ้ำ
 
@@ -79,7 +79,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker และ CAP-01–32/TC-AC trace; CAP/MM/ST/MBT ยังเป็นแผน ไม่ได้รันระบบจริง/device/a11y หรือเพิ่ม build/tests รอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: 17 On This Day บนเว็บ claimed. รอ Q1 แสดงย้อนหลังจาก Memories ที่เผยแพร่และมีวัน/เดือน/ปีเหตุการณ์ครบ ตรงวันและเดือนวันนี้ในปีก่อน ตาม timezone Family เริ่ม Asia/Bangkok ไม่ใช้วันอัปโหลด/ปีเกิดหรือข้อมูลวันที่ไม่ครบ; Q2 แสดงเป็นส่วน “วันนี้ในความทรงจำ” บนหน้าแรกพร้อมการ์ดเปิดต้นฉบับ ไม่บังคับ popup หรือคัดลอกสถานะอ่านค้างของ Capsule. ทั้งสองเป็นข้อเสนอ; ต่อไป 29 ก.พ./เรียงลำดับ/ซ่อน/empty/error/สิทธิ์และแผนตรวจรับ. main features ก่อน OD/TC, LINE ทีหลัง; ยังไม่เลือก library/setup/code.
+- Active/ถัดไป: 23 claimed งาน quota ตาม [quotas](quotas.md). รอ Q1 ต่อผู้ใช้ต่อ Family; Q2 ผสม20รูป+2คลิป คลิปละ10นาที; Q3 นับ draft/archive/trash จน purge (ทุกข้อยังเป็นข้อเสนอ). จากนั้นขนาดไฟล์/พื้นที่รวม/ปรับลด/คำขอ/restore-race และ Media/Life Book เดิม. OD17 open คำถามยังไม่ตอบ; main features ก่อน OD/TC, LINEทีหลัง ไม่เลือก library/setup/code.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

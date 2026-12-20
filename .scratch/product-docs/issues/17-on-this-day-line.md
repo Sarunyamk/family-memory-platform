@@ -1,7 +1,7 @@
 # 17 — กฎของ On This Day + LINE
 
 Type: grilling
-Status: claimed
+Status: open
 Delivery: after-main-features
 Blocked by: 05, 07, 09
 Created: 2026-12-17
@@ -28,6 +28,8 @@ Created: 2026-12-17
 ผู้ใช้ยืนยันแหล่งข้อมูลคือ Memories และ On This Day ใช้ผู้ชมเดียวกับความทรงจำต้นทาง: Family สมาชิกตระกูลเห็น / กลุ่มย่อยเฉพาะสมาชิกกลุ่มนั้น. การตอบเรื่อง source/audience ไม่ได้ยกเลิกคำสั่งพักงาน.
 
 ## Progress
+
+- 2026-12-21 พักเป็น open ตามผู้ใช้แทรกเรื่อง quota/storage. คำถาม Event Date/หน้าแรก OD ยังไม่ได้ตอบ ไม่ตีความคำขอโควตาเป็น Q1/Q2 ของ OD. ทำ quota ใน 23 เป็น decision ticket เดียวที่ claimed แล้วกลับมาคุย OD ตามผู้ใช้/ลำดับงาน.
 
 - Owner: Codex; 2026-12-21 หลัง 18 resolved รอบโมเดล Capsule. ตรวจ frontier/05/07/09 resolved แล้ว ตอนนี้ decision ticket เดียวที่ claimed. Source Memories/ผู้ชม Family-กลุ่มย่อย/เว็บก่อน LINE และลำดับหลัง main features ยืนยันแล้ว ไม่ถามซ้ำ.
 - รอ Q1 แสดงย้อนหลังจาก Memories ที่เผยแพร่และมีวัน/เดือน/ปีเหตุการณ์ครบ ตรงวันและเดือนวันนี้ในปีก่อน ตาม timezone Family เริ่ม Asia/Bangkok ไม่ใช้วันอัปโหลด/ปีเกิดหรือข้อมูลวันที่ไม่ครบ; Q2 แสดงเป็นส่วน “วันนี้ในความทรงจำ” บนหน้าแรกพร้อมการ์ดเปิดต้นฉบับ ไม่บังคับ popup หรือคัดลอกสถานะอ่านค้างของ Capsule. ทั้งสองเป็นข้อเสนอ; ต่อไป 29 ก.พ./เรียงลำดับ/ซ่อน/empty/error/สิทธิ์และแผนตรวจรับ.
