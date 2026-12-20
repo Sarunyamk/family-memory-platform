@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-20 — Input 14 ยัง claimed: draft อุปกรณ์/บัญชีเดิม ≤24 ชั่วโมง ข้าม refresh ล้างเมื่อบันทึก/ยกเลิก/logout/เปลี่ยนบัญชีและตรวจสิทธิ์ก่อนคืน/ส่ง; User เดียวหลายหน้า/เครื่องไม่ bypass ชิ้น busy, Undo/Redo แต่ละหน้าแยก. รับออกแบบ cleanup/revoke/ordering/คำสั่งผลไม่ทราบและการกู้ undo-delete เทียบ trash permission. [Realtime contract draft](../../../docs/board-realtime-contract-draft.md) ยังเป็นข้อเสนอ ไม่ freeze route/schema/token/storage/provider จากการรับ input นี้.
+
 - 2026-12-19 — รับ input ความคืบหน้า ticket 13: [boards](../../../docs/boards.md)/ADR-0018/[แผน MBT](../../../docs/board-acceptance.md). รวมอำนาจ Family Owner ทุกบอร์ด/ทุกวัตถุ แต่เปลี่ยน reaction แทนคนอื่นไม่ได้; ตรวจ actor/ผู้เพิ่ม/Family/role/lock/คลัง/soft-delete ฝั่ง serverและ revoke ทุก mutation. Crop/transform เป็นของวัตถุ ไม่ใช่แก้ original; reaction หนึ่งสถานะต่อบัญชีต่อวัตถุ (ยกเว้นสติ๊กเกอร์) ต้องรับ retry/race/restore อย่างสอดคล้องกับ ticket 14. ขอบเขต Media/แท็กยังรอคำตอบ 13/23; ไม่ freeze schema/route หรือเปลี่ยนสถานะ ticket นี้.
 
 - 2026-12-19 — รับ input จาก ticket 12: [tree-layout](../../../docs/tree-layout.md) และ ADR-0014–0016 กำหนด root scope/lifecycle, profile ownership/custodian/helper/reapproval, conflict UX และปีเกิดบังคับหรือ explicit unknown. ต้องกำหนด atomic version/transaction/idempotency, root replacement/deletion races, sibling order persistence, User binding+helper suspension และ recheck permissions/graph invariants; ยังไม่ freeze schema/ETag/validation library จากเอกสารนี้.

@@ -97,6 +97,10 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ## Comments
 
+### 2026-12-20 — Draft lifetime/หลายหน้า และร่าง contract
+
+Ticket 14 ยัง claimed: ผู้ใช้ยืนยัน draft เครื่อง/บัญชีเดิม ≤24 ชั่วโมงข้าม refresh ล้างตามเหตุการณ์/ตรวจสิทธิ์ก่อนคืน และ User เดียวหลายหน้า/เครื่องยังรอชิ้น busy/history แยกหน้า. [Contract draft](../../docs/board-realtime-contract-draft.md) เป็นข้อเสนอของ agent ให้ส่วนกลางรับรองข้อมูล/สิทธิ์และป้องกันคำสั่งซ้ำ ยังไม่ใช่การเลือก architecture/library/provider. Next: ยืนยันแนวทางและหน่วย Undo ก่อนสรุป semantics/งานส่งต่อ.
+
 ### 2026-12-20 — Undo coverage/skip/redo ยืนยันแล้ว
 
 Ticket 14 ยัง claimed: Undo/Redo ย้อนคำสั่งตนด้านวัตถุ/จัดแผ่น ไม่รวม reaction/lifecycle/metadata ทั้งบอร์ดหรือสิทธิ์ถังขยะ; conflict แจ้ง/ข้ามโดยไม่ย้อนอย่างอื่นในการกดครั้งเดียว คำสั่งใหม่ในขอบเขต Undo ล้าง Redo ของแผ่นนั้นของตน. ดู [collaboration](../../docs/board-collaboration.md)/ADR-0019/MBT-26. Next: draft lifetime และบัญชีเดียวหลายหน้า/เครื่อง; ยังไม่เลือก protocol/provider/library.

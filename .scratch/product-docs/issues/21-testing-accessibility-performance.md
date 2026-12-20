@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-20 — Input 14: เพิ่ม expected policy ใน MBT-25–27 ครอบคลุม undo coverage/skip/redo, draft ≤24 ชั่วโมงในเครื่อง/บัญชีเดิม, refresh คืนร่างได้แต่ไม่คืน undo history, logout/เปลี่ยนบัญชี/เสียสิทธิ์ห้ามคืนร่าง และ User เดียวหลายหน้าไม่ bypass busy/history ไม่ปน. [Contract draft](../../../docs/board-realtime-contract-draft.md) ยังเป็นข้อเสนอ; ยังไม่มี implementation/multi-client/expiry evidence และไม่เปลี่ยน Status/Blocked by ของ QA.
+
 - 2026-12-19 — รับแผน [MBT-01–29](../../../docs/board-acceptance.md) จากความคืบหน้า ticket 13; ทุกแถวยัง Planned ไม่ใช่ผล tests ผ่าน. ใช้ [boards](../../../docs/boards.md)/ADR-0018 แทน Owner จัดได้เฉพาะแผ่นหรือ Viewer ดูอย่างเดียว. Mobile เน้นลากวัตถุ/ลากมุม/หมุน ไม่บังคับแถบทิศทางหลัก แต่ยังต้องออกแบบ/ตรวจ keyboard/screen reader/gesture alternatives. 15 tests HTML mock เป็นผลรุ่นก่อน ไม่ใช้แทน contract/device/multi-client/a11y/perf ของระบบจริง. ไม่เปลี่ยน Status/Blocked by.
 
 - 2026-12-19 — รับ [tree-layout แผน TR-01–18](../../../docs/tree-layout.md) จาก ticket 12 พร้อมเป้า 100/300/1,000 คน/10 รุ่น, multi-path/fallback/list/PDF/permission/conflict และ a11y. ทุกแถวยังไม่รัน; รับช่วง device/network/sample methodology, FR/AC mapping และหลักฐานก่อน release ไม่ใช้ prototype test report หรือการปิด ticket เอกสารเป็นผล benchmark ผ่าน.
