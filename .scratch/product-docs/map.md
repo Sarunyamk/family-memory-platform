@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด 2026-12-21: active 18 Capsule claimed ยืนยัน seal validation/ผู้ดูแลลบแบบไม่อ่านหรือแก้ body/เลือกตนเองเป็นผู้รับได้ preview ไม่ mark opened. เหลือข้อความแจ้งเตือน/validation แก้ sealed และ review ก่อนปิดรอบโมเดล; CAP-01–30 Planned, resolved 17/claimed 1/open 5. main features ก่อน OD/TC, LINE ทีหลัง.
+> ล่าสุด 2026-12-21: 18 Capsule resolved รอบโมเดล/พฤติกรรมพร้อม CAP-01–32/TC-AC trace (Planned). Active 17 OD บนเว็บ claimed หลังตรวจ 05/07/09 resolved รอวันเหตุการณ์/หน้าแรก; resolved 18/claimed 1/open 4. main features ก่อน OD/TC และ LINE ทีหลัง ยัง Phase 0.2.
 
 Type: map
 Status: open
@@ -54,6 +54,8 @@ Tracker: local markdown (`.scratch/product-docs/`)
 - Research เป็น snapshot ณ วันที่ตรวจ (2026-12-17/18) — ราคา/โควตา/เวอร์ชันต้องตรวจซ้ำตอน implement; เอกสาร final ต้องระบุวันที่ตรวจและ caveat
 
 ## Decisions so far
+
+- [18 — Time Capsule](issues/18-time-capsule.md): ปิดโมเดล/พฤติกรรมใน [สเปก](../../docs/time-capsule.md), ADR-0027/0028/0029 และ CAP-01–32/TC-AC trace. รวมสิทธิ์/ผู้รับ/วันเวลา/แจ้งเตือนต่อบัญชี/cancel/delete/restore/validation คงฉบับพร้อมส่ง; ยังไม่รันจริงและไม่ปิด API/Media/ops/QA หรือผ่าน Phase 0.
 
 - [17 — On This Day บนเว็บหลัง main features](issues/17-on-this-day-line.md): open / Delivery: after-main-features ตาม ADR-0026 ฉบับชี้แจงล่าสุด ไม่ deferred ทั้งโมดูล. คุยเอกสารและคืน API dependency สำหรับเว็บ; LINE ทีหลัง. ประวัติพัก/ถอน dependency รอบก่อนถูกแทนแล้ว.
 

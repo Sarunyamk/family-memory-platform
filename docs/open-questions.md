@@ -1,6 +1,6 @@
 # คำถามที่ยังเปิดก่อน implementation
 
-> **Capsule รอบปัจจุบัน:** Seal validation/ผู้ดูแลลบและผู้สร้างเลือกตนเองเป็นผู้รับได้ยืนยันแล้ว ตาม ADR-0027/0029. เหลือข้อความแจ้งเตือนไม่เปิดเนื้อหาภายใน/validation การแก้ sealed ให้คงฉบับพร้อมส่งเมื่อสื่อใหม่ไม่พร้อม และ review ตารางสิทธิ์-สถานะ/trace ก่อนปิด 18; contract/Media/ops/QA ยังรับช่วง [time-capsule](time-capsule.md).
+> **Capsule ปิดรอบโมเดลแล้ว:** 18 resolved ตาม ADR-0027/0028/0029 และ [สเปก](time-capsule.md)/CAP-01–32/TC-AC trace ยังไม่รันจริง งาน contract/Media/ops/QA รับต่อ. Active 17 OD บนเว็บ รอวันเหตุการณ์/หน้าแรก ไม่เปิดคำถาม Capsule เดิมซ้ำ.
 
 > **คำชี้แจงล่าสุด 2026-12-21:** OD บนเว็บ/Time Capsule พัฒนาหลัง main features; เฉพาะ LINE ทีหลัง. ยังวางแผนเอกสารได้ ไม่พักคำถาม OD ทั้งโมดูลตามการตีความเดิม ดู ADR-0026. Active: 18 Capsule.
 
@@ -51,7 +51,7 @@ OQ-06 policy บัญชีครบแล้ว: grant ไม่หมดอ�
 
 | ประเภท | งานที่ยังเปิด | ผลที่ต้องได้ |
 | --- | --- | --- |
-| คุยกับผู้ใช้ | [On This Day บนเว็บ](../.scratch/product-docs/issues/17-on-this-day-line.md), [Capsule — active](../.scratch/product-docs/issues/18-time-capsule.md) | โมเดล/สถานะ/UX/acceptance ก่อนพัฒนาโมดูลภายหลัง main features; LINE ทีหลัง Legacy ตัดออก |
+| คุยกับผู้ใช้ | [On This Day บนเว็บ — active](../.scratch/product-docs/issues/17-on-this-day-line.md) | Capsule ปิดโมเดลแล้ว งาน API/Media/ops/QA ยังมีคำถามแยก; OD/TC พัฒนาหลัง main features LINE ภายหลัง |
 | คุยกับผู้ใช้ | [Memory/Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) | Lifecycle, tagging, การประกอบหนังสือ และตาราง media visibility/reference; เป็น dependency ของ API contract |
 | คุยกับผู้ใช้ | [Story](../.scratch/product-docs/issues/15-living-stories-model.md), [Legacy](../.scratch/product-docs/issues/16-family-legacy.md), [On This Day/LINE](../.scratch/product-docs/issues/17-on-this-day-line.md), [Capsule](../.scratch/product-docs/issues/18-time-capsule.md) | โมเดล/สถานะ/UX/acceptance ครบทุกโมดูล |
 | Agent ร่างให้ผู้ใช้พิจารณา | [API](../.scratch/product-docs/issues/19-api-contract.md), [operations/go-live](../.scratch/product-docs/issues/20-ops-go-live.md), [QA/delivery](../.scratch/product-docs/issues/21-testing-accessibility-performance.md) | Contract, env/backup/restore/runbooks, เกณฑ์ทดสอบและ Definition of Done |

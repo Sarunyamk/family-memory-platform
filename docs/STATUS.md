@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [18 Capsule](../.scratch/product-docs/issues/18-time-capsule.md) claimed, owner Codex. ยืนยัน seal validation/ผู้ดูแลลบพร้อม audit ไม่เปิดหรือแก้ body/ผู้รับ/เจ้าของ ตาม ADR-0027/0029; ผู้สร้างเลือกตนเป็นผู้รับได้ owner preview ไม่ล้างสถานะผู้รับ. เหลือข้อความ preview/validation แก้ sealed และ review/trace ก่อน resolve. CAP-01–30 Planned; resolved 17/claimed 1/open 5, Phase 0.2.
+- เสร็จล่าสุด: [18 Capsule](../.scratch/product-docs/issues/18-time-capsule.md) resolved เฉพาะโมเดล/พฤติกรรม พร้อม CAP-01–32/TC-AC trace ทั้งหมด Planned. Active: [17 OD บนเว็บ](../.scratch/product-docs/issues/17-on-this-day-line.md) claimed, owner Codex หลังตรวจ 05/07/09 resolved; รอ Event Date/ส่วนแสดงบนหน้าแรก. รวม resolved 18, claimed 1, open 4; ยัง Phase 0.2.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -32,7 +32,7 @@
 2. คำตอบ pilot/งบที่ได้รับบันทึกใน `## Comments` ของ [map](../.scratch/product-docs/map.md) แล้ว ส่วนที่ยังไม่ตอบคงไว้ด้านล่าง ไม่ถามซ้ำว่าต้องเผื่อ 10 editors/งบเท่าไร
 3. งานบัญชีปิดแล้ว อ่าน [account lifecycle](account-lifecycle.md)/[authentication](authentication.md) แทนเปิดถามซ้ำ: no self-leave Family, optional groups, Inactive คงข้อมูล, grant ครั้งเดียวไม่หมดอายุเอง และป้องกันผู้ดูแลคนสุดท้าย
 4. Research R2/media, LINE/cron และ ops resolved แล้ว อ่านรายงานที่ map อ้างก่อนใช้ข้อเท็จจริง ไม่ทำวิจัยซ้ำโดยไม่มีเหตุใหม่; หากเริ่ม ticket อื่นให้ตรวจ frontier สดและหลีกเลี่ยงการเปิด non-research decision หลายเรื่องพร้อมกัน
-5. 13/14/15 ปิดโมเดล; Legacy 16 ตัดออก. OD 17 open ใช้ Delivery: after-main-features ไม่ใช่ deferred-by-user ตามคำชี้แจงล่าสุด/ADR-0026. Active 18 Capsule claimed ตรวจ 07/09/10 resolved; อธิบายแนวคิดและถามเนื้อหา/ผู้รับรอบแรก. API/media/ops/QA ยังรับช่วง ไม่เริ่ม code.
+5. 13/14/15/18 ปิดเฉพาะโมเดล/พฤติกรรมและแผนตรวจรับ; Legacy 16 ตัดออก. Active 17 OD บนเว็บ claimed, 05/07/09 resolved ใช้ source/ผู้ชม/ลำดับใน ADR-0026 ไม่เริ่ม LINE หรือ code. API/media/ops/QA ยังรับช่วง 19/20/21/23.
 
 ได้รับคำตอบครบ: ไม่เปิด self-leave Family ใหญ่แต่ผู้ดูแลถอดสิทธิ์ได้โดยข้อมูลคงอยู่; ออกกลุ่มย่อยไม่กระทบตระกูลใหญ่; grant รอใช้จนถูกถอน; ป้องกัน Active Super Admin คนสุดท้าย ดู account-lifecycle/ADR-0012/0013 ไม่ถามคำตอบเหล่านี้ซ้ำ
 
@@ -62,7 +62,8 @@
 - [x] ปิดผังต้นไม้และพฤติกรรมขนาดใหญ่ในขอบเขตเอกสาร พร้อมแผนตรวจรับ; runtime/benchmark ยังต้องทำใน QA
 - [x] ปิดโมเดล/UX บอร์ดและ semantics/logical architecture ของ realtime/conflict/undo ใน tickets 13/14 พร้อม ADRs/แผนตรวจรับ; ยังไม่ใช่ผล runtime ผ่าน
 - [ ] ปิด API/พารามิเตอร์/หลักฐาน free-tier fit ของ realtime และคุย provider/library ตามรอบก่อน implementation ที่ผู้ใช้กำหนด
-- [ ] ปิดเอกสาร OD บนเว็บและ Capsule; พัฒนาสองโมดูลนี้หลัง main features ส่วน LINE ภายหลัง. Legacy ตัดออกไม่เป็น gate
+- [x] ปิดโมเดล/พฤติกรรม Capsule พร้อม ADR-0027/0028/0029/CAP-01–32 และ TC-AC trace; ยังไม่ใช่ runtime/contract freeze
+- [ ] ปิดโมเดล/พฤติกรรม OD บนเว็บ; พัฒนาหลัง main features ส่วน LINE ภายหลัง
 - [ ] ปิด API, ops และ QA/delivery พร้อมแก้ข้อขัดแย้ง authorization ข้ามโมดูล
 - [ ] มี architecture/data model/API/UX/media/realtime/ops/test specs ตาม decisions ที่ยืนยัน
 - [ ] แตก implementation tasks พร้อม FR/AC → task → test → milestone
@@ -76,9 +77,9 @@
 - ทำแล้ว: ปรับ [HTML prototype](../prototype/README.md) บอร์ดเป็นพื้นที่เลื่อน/ซูมและแผ่นบอร์ด มีขอบวัตถุ/เครื่องมือ/สิทธิ์ผู้สร้างกับผู้เพิ่ม ตาม [ADR-0017](adr/0017-family-board-space-and-object-ownership.md); ทุกสมาชิกรวม Viewer สร้างบอร์ดได้ ผู้สร้างและ Family Owner จัดแผ่นได้.
 - ทดลอง: [เปิดบอร์ด](http://127.0.0.1:5501/prototype/index.html#/boards) เมื่อ local preview server ยังทำงาน; ไฟล์เปิดตรงได้ด้วย. ไม่ reset ข้อมูล localStorage ของผู้ใช้.
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
-- ตรวจเอกสารรอบล่าสุด: links/diff/tracker/MM-01–18 และ ST mapping ครบ 20 กรณี; MM/ST/MBT ยังเป็นแผน ไม่ได้รันระบบจริง/device/a11y หรือเพิ่ม build/tests รอบนี้.
+- ตรวจเอกสารรอบล่าสุด: links/diff/tracker และ CAP-01–32/TC-AC trace; CAP/MM/ST/MBT ยังเป็นแผน ไม่ได้รันระบบจริง/device/a11y หรือเพิ่ม build/tests รอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: 18 Capsule claimed. รอ Q1 ข้อความแจ้งเตือนแสดงชื่อเล่นผู้ส่ง/วันเปิดและปุ่มเปิดกล่อง ไม่แสดงข้อความหรือ thumbnail รูป/คลิปภายใน; Q2 การบันทึกแก้ sealed Capsule ก่อนกำหนดต้องผ่านเงื่อนไขเนื้อหา/ผู้รับ/อนาคต/สื่อพร้อมและสิทธิ์ครบเช่น seal หากไม่ผ่านคงฉบับพร้อมส่งเดิมและงานที่กรอกไว้ให้แก้ ไม่ทับด้วยฉบับไม่พร้อม. ทั้งสองเป็นข้อเสนอ; หลังตอบ review actor/state matrix/TC-AC→CAP และส่ง API/Media/ops/QA ก่อนปิดรอบโมเดล. main features ก่อน OD/TC, LINE ทีหลัง; ยังไม่เลือก library/setup/code.
+- Active/ถัดไป: 17 On This Day บนเว็บ claimed. รอ Q1 แสดงย้อนหลังจาก Memories ที่เผยแพร่และมีวัน/เดือน/ปีเหตุการณ์ครบ ตรงวันและเดือนวันนี้ในปีก่อน ตาม timezone Family เริ่ม Asia/Bangkok ไม่ใช้วันอัปโหลด/ปีเกิดหรือข้อมูลวันที่ไม่ครบ; Q2 แสดงเป็นส่วน “วันนี้ในความทรงจำ” บนหน้าแรกพร้อมการ์ดเปิดต้นฉบับ ไม่บังคับ popup หรือคัดลอกสถานะอ่านค้างของ Capsule. ทั้งสองเป็นข้อเสนอ; ต่อไป 29 ก.พ./เรียงลำดับ/ซ่อน/empty/error/สิทธิ์และแผนตรวจรับ. main features ก่อน OD/TC, LINE ทีหลัง; ยังไม่เลือก library/setup/code.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 
