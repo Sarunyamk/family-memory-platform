@@ -1,6 +1,6 @@
 # Our Roots — ข้อกำหนดปัจจุบัน
 
-ปรับปรุง: 2026-12-19
+ปรับปรุง: 2026-12-20
 
 เอกสารนี้รวม [SRS baseline](../Our_Roots_SRS.md), [ADRs](adr/) และคำตอบที่ยืนยันแล้วใน [Wayfinder Map](../.scratch/product-docs/map.md) เป็นจุดอ้างอิงปัจจุบันสำหรับวางแผนและพัฒนา เก็บ SRS เดิมไว้เพื่อ trace ที่มา; FR/AC IDs เดิมยังใช้ต่อ แต่ให้อ่านความหมายปัจจุบันจากเอกสารนี้
 
@@ -116,9 +116,9 @@ Online multiplayer อยู่ใน Must แล้ว ส่วน CRDT เป
 | MB-05 | Autosave พร้อม saving/saved/error ที่ตรงความจริง; สำเร็จ/ยกเลิกปล่อยวัตถุ หลุด/ปิดแอปไม่กันค้าง. Offline หยุดแก้แต่คงข้อความร่างเครื่อง/บัญชีเดิม ≤24 ชั่วโมง ข้าม refresh ได้ ล้างเมื่อบันทึก/ยกเลิก/logout/เปลี่ยนบัญชี ตรวจสิทธิ์ก่อนคืนร่างหรือส่ง; กลับมาโหลดล่าสุดทบทวนก่อนส่ง ไม่ทับอัตโนมัติ. Undo/Redo ไม่อยู่ข้าม refresh และแยกแต่ละหน้า แม้ User เดียวหลายหน้าก็ไม่ bypass ชิ้น busy. 800ms เป็นข้อเสนอเดิมไม่ใช่ protocol; timeout/cleanup/pending command/version รอ 14/19 ตาม [collaboration](board-collaboration.md)/ADR-0019 |
 | MB-06 | สมาชิกที่ยังเข้า Family ได้รวม Viewer สร้าง/เพิ่มได้; ผู้สร้างทุกชิ้นในบอร์ดตน Family Owner ทุกบอร์ด/ทุกชิ้นใน Family สมาชิกอื่นเฉพาะของตน. ≥10 editors/board ลงมือทีละคนต่อชิ้น ไม่กันจากเลือก ไม่แทรก busy แม้ Owner. ส่วนกลางยืนยันสิทธิ์/committed state, preview ไม่ใช่ saved. Per-user Undo ไม่ทับงานคนอื่น coverage/skip/redo/history/หนึ่ง gesture หรือจบแก้เป็นหนึ่งรายการตาม [collaboration](board-collaboration.md)/ADR-0019/0020. Presence ชั่วคราว ไม่เผยร่าง/เก็บ cursor history; delete/archive เตือนและหยุดคำสั่งที่ขัดสถานะ. Schema/expiry/idempotency/persistence/provider-fit และหลักฐานจริงยังส่ง 19/20/21 |
 | MB-07–MB-08 | Reuse Media ID; ลบ object ไม่ลบ original; crop/transform เฉพาะการวางไม่กระทบที่อื่น. Tag Member/เปิด Life Book ตามสิทธิ์ ไม่มีการ์ด Story บนบอร์ดรุ่นแรก. ข้อความ plain ไม่รับ HTML/script; ลบ/กู้คืนรวม reaction ตามเป้าหมาย คลังอ่านได้ไม่เปลี่ยนข้อมูล/reaction. Conflict/Undo semantics ตาม ADR-0019/0020; API/inverse/revision/retention ยังส่ง 19/20/21 และ reference/consent matrix ส่ง 23 |
-| LS-01–LS-02 | Story เน้นหลายรูป/วิดีโอ เลือกหลายชิ้นแล้วเรียงฉากละหนึ่งรูปหรือหนึ่งคลิป จัดลำดับใหม่ได้; ข้อความ/เสียงบรรยายเสริมไม่บังคับ สร้างจากสื่อล้วนได้ โดย caption/transcript/alt baseline ยังต้องออกแบบ. Draft/published/archived และแก้ published ผ่านร่างแยกจน publish ใหม่ตาม ADR-0021. Metadata ที่บังคับ/default/duration/audio/transition/สิทธิ์/lifecycle ยังปิดต่อใน [stories](stories.md) |
-| LS-03–LS-04 | Film 35mm warm tone, play/pause/ย้อน/ข้าม/seek/mute/volume; ไม่ autoplay เสียง; fade/pan/zoom; เสียงเกินฉากให้ขยายหรือ trim แบบไม่ทำลายต้นฉบับ |
-| LS-05–LS-07 | Preview/publish ตามสิทธิ์; Viewer เฉพาะ published; link Profile/Board; JPEG/PNG/WebP และ audio/MP4 ที่เข้ากันได้ ตรวจ metadata/codec; เล่นทีละฉาก preload ถัดไป, แก้ caption/transcript และ fallback ภาพ/ข้อความ; รายละเอียดรอ media/Story |
+| LS-01–LS-02 | Story หลายรูป/วิดีโอ เลือกหลายชิ้นแล้วฉากละหนึ่งรูป/คลิป จัดลำดับได้ ข้อความไม่บังคับและไม่มีเสียงบรรยายเพิ่มตามคำตอบล่าสุด; ชื่อเรื่องบังคับ ปกจากตัวอย่างสื่อแรกเปลี่ยนได้ เรื่องย่อ/วันที่เหตุการณ์ไม่บังคับ. แก้ published ผ่านร่างแยกจน publish ใหม่ตาม ADR-0021; tags/สิทธิ์/lifecycle/validation ยังปิดใน [stories](stories.md) |
+| LS-03–LS-04 | เปิดเรื่องรอกดเล่น ภาพเริ่ม 5 วินาทีปรับต่อฉากได้ คลิปเล่นจบไปต่อ มีหยุด/ย้อน/ข้าม; ไม่มี narration จึงไม่ทำกฎขยายฉาก/trim narration. เสียงเดิมในคลิป/เพลง/crop/trim ภาพคลิป/จบเรื่อง/seek/volume/transition ยังปิดต่อ ส่วน film 35mm เป็นทิศทาง baseline ไม่ใช่การยืนยันทุก UI เดิม |
+| LS-05–LS-07 | Preview/publish ตามสิทธิ์ Viewer เฉพาะ published; link Profile/Board ตามขอบเขตที่ต้องปิดต่อ. รูป JPEG/PNG/WebP และวิดีโอ MP4 ที่เข้ากันได้ตรวจ metadata/codec ตาม media contract; ไม่มีเสียงบรรยายเพิ่มใน Story. Caption/transcript/alt/fallback และ preload baseline ยังต้องออกแบบร่วม 15/23/19/21 ไม่อ้างว่าผ่าน playback จริง |
 | FL-01–FL-02 | Legacy สูตรอาหาร/กิจกรรม/กติกา/ประเพณี/คำสอน ชื่อ/รายละเอียด/ผู้ถ่ายทอด/Members/media; draft/published, search/filter/link Profile; structured recipe optional รายละเอียดรอ Legacy |
 | OD-01–OD-03 | ใช้วัน/เดือน Event Date ไม่ใช่ upload หรือปีเกิด/เสียชีวิต Member; รายการมีเพียงปีข้าม; timezone Family default Asia/Bangkok; LINE opt-in/linking/signature/idempotency/delivery/retry และกรองผู้ชม; เวลาส่ง/29 ก.พ. รอ On This Day |
 | TC-01–TC-03 | ข้อความ/รูป/เสียง/วิดีโอ เลือกผู้รับ/เวลา draft→sealed→unlocked; ก่อนเวลาห้าม body/media ผ่าน API/URL แม้รู้ ID; เปิดตามเวลา server ไม่ขึ้นกับ cron; openedAt ต่อผู้รับ; Admin ไม่เปิดก่อนเวลา; seal/ถอน/ผู้รับและ retention exceptions รอ Capsule |
@@ -132,7 +132,7 @@ Modern Heritage เป็นทิศทางปัจจุบัน ใช้
 | AC-FT | มือถือ 360px ค้น/เปิดคน, pinch และปุ่ม zoom, reload layout, ปฏิเสธ cycle/Viewer write, placeholder; 100 คนเดิมเป็นชุดตรวจพื้นฐาน ต้องขยายเป้า 300/1,000 คน 10 รุ่นตาม map มีแผน TR-01–18 ใน [tree-layout](tree-layout.md); methodology/device matrix/หลักฐาน runtime รอ QA ticket 21 |
 | AC-PP | เปิดจากผัง/เปิดญาติต่อ/คืน viewport, ไม่มี horizontal overflow, tag ใหม่ปรากฏไม่ทำสำเนา และ reduced motion |
 | AC-MB | ใช้ [MBT-01–29](board-acceptance.md): Viewer สร้าง/ร่วมเพิ่ม, Family Owner จัดการทุกวัตถุได้โดยเครดิตคงเดิม สมาชิกอื่นเฉพาะของตน; mobile gesture/bounds/lock/crop/font/theme/reaction/lifecycle. เพิ่ม multi-client ≥10 editors ในบอร์ดเดียว, retry/reconnect/revoke/per-user undo และ shared media references ตาม contract 14/19/23. ทุกกรณียังเป็นแผน ไม่ใช่ผล runtime ผ่าน |
-| AC-LS | สาม scenes ภาพ/เสียง เรียง/บันทึก/เล่นบน Android/iOS, pause/resume, เสียงหลัง gesture, Viewer ไม่เห็น draft และผู้ไม่มีสิทธิ์เปิดไม่ได้ |
+| AC-LS | แผน ST-01–06 ใน [stories](stories.md): หลายรูป/คลิปหนึ่งชิ้นต่อฉาก ลำดับตรงกัน ข้อความไม่บังคับ/ไม่มี narration ร่างแยก published รอกดเล่น/ภาพ 5 วินาทีปรับได้/คลิปจบไปต่อ และ metadata/privacy. Android/iOS/pause/resume/caption/fallback และกรณีสื่อเล่นไม่ได้ต้องมี contract/หลักฐาน QA; ยังไม่รัน ST หรือ Story playback จริง |
 | AC-FL | สร้างพร้อมรูป/Members ค้นหาและเปิดจาก Profile ได้ |
 | AC-OD | วันที่ตรง, opt-out ไม่รับ, job ซ้ำไม่ส่งซ้ำ; policy 29 ก.พ. ต้องตกลงก่อน implement |
 | AC-TC | ก่อนเวลาปฏิเสธ body/media, หลังเวลาผู้รับเปิดได้แม้ cron ไม่รัน, non-recipient เปิดไม่ได้ |
@@ -183,6 +183,7 @@ Request flow: Browser → Next handler → authentication/authorization → vali
 
 | ที่มาใน SRS | ใช้ข้อกำหนดปัจจุบันนี้ | หลักฐาน |
 | --- | --- | --- |
+| Story: LS-01/03/05 เสียงบรรยายและการขยาย/trim เสียงให้เท่าฉาก | Story ไม่ทำเสียงบรรยายเพิ่ม ไม่ต้องมี upload/record/mix narration หรือกฎภาพตามเสียงบรรยาย. เสียงเดิมในวิดีโอ/เพลงพื้นหลังยังต้องตอบแยก ไม่ตัด audio ของโมดูลอื่นโดยปริยาย | คำตอบผู้ใช้ 2026-12-20 + ticket 15 + stories |
 | Board visibility แบบกลุ่ม/private, Viewer ดูบอร์ดอย่างเดียว และข้อจำกัด Owner จัดได้เฉพาะแผ่น | บอร์ดทั้ง Family ทุกคนสร้าง/เพิ่มได้; สมาชิกอื่นแก้เฉพาะของตน ผู้สร้างแก้ทุกชิ้นในบอร์ดตน Family Owner จัดการทุกบอร์ด/ทุกชิ้นใน Family ได้ คงเครดิตเดิม ไม่เปลี่ยนสิทธิ์โมดูลอื่น | ADR-0017/0018 + ticket 13, ผู้ใช้ยืนยัน 2026-12-19 |
 | ADR-0004/0006 สิทธิ์แก้โปรไฟล์จาก role/ผู้สร้าง และ ADR-0008 ห้ามแก้ผู้อื่นทุกกรณี | เจ้าของคือคนในโปรไฟล์เมื่อผูก User ก่อนนั้นผู้สร้างดูแลแทน; ทั้งสองให้/ถอนผู้ช่วยได้ Super Admin ช่วยจัดการพร้อม audit; ผู้ช่วยรวม Viewer ใน Family เดียวกันได้และมอบต่อไม่ได้ ไม่เปลี่ยนสิทธิ์ความสัมพันธ์/บัญชี | ADR-0016 + ticket 12 |
 | FT-04 และข้อเสนอให้ผู้ใช้ลากปรับ/reset ตำแหน่งผังเอง | รุ่นแรกจัดตำแหน่งอัตโนมัติจากความสัมพันธ์ ไม่ให้ลากการ์ดผังต้นไม้; จัดเท่าที่จำเป็นและคงคนที่เลือกในจอ, UX conflict ตาม ADR-0014; version/transaction ส่งต่อ API ไม่กระทบการลากวัตถุใน Memory Board | ADR-0014 + ticket 12, ผู้ใช้ยืนยัน 2026-12-19 |

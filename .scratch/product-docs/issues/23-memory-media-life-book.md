@@ -25,6 +25,8 @@ Created: 2026-12-18
 
 ## Comments
 
+- 2026-12-20 — Input 15 ล่าสุด: Story ตัดเสียงบรรยายเพิ่มออก แทน optional narration รอบก่อน; ไม่ออกแบบ narration upload/record/mix จาก baseline ให้ Story โดยอัตโนมัติ. เสียงเดิมของวิดีโอ/เพลง/crop/trim ยังรอคำตอบ ไม่ลบความสามารถ audio ของโมดูลอื่น. Playback ภาพ default 5 วินาทีปรับได้และ metadata ชื่อ/ปก/เรื่องย่อ/วันที่ยืนยันแล้ว ดู [stories](../../../docs/stories.md); MIME/codec/limits/processing และ caption/transcript/fallback ยังประสาน 15/19/21.
+
 - 2026-12-20 — Input 15 ยัง claimed: Story เน้นรูปหลายรูปและวิดีโอ และ published edition คงเดิมระหว่างแก้ร่างตาม ADR-0021. รับพิจารณา Media references/consent/unavailable/processing ระหว่าง draft เทียบ published; ไม่ copy สื่อต้นฉบับหรือขยายผู้ชมอัตโนมัติเพียงเพื่อสร้างฉบับเผยแพร่. จำนวนสื่อต่อฉาก/เสียงและ lifecycle ยังอยู่ใน 15 ไม่ถือว่าถูกตอบครบจากคำว่า “หลายรูป”.
 
 - 2026-12-19 — ปิด input ticket 13: Q1 แท็กอิงชื่อเล่น/รูปปัจจุบัน เปิด Life Book และ Member ถูกลบใช้ placeholder ยืนยันแล้ว. Q2 user yes มาพร้อม “รูปหมายถึง profile หรอ รูป profile เห็นทุกคนอยู่แล้ว”; อธิบายกลับว่าถามรูปแปะบอร์ด ไม่ใช่ profile. รับช่วงยืนยัน media reference matrix ด้วยตัวอย่างรูปเที่ยวที่ private/groups เทียบ Board ทั้ง Family ก่อน freeze; ไม่ใช้คำตอบนี้เปลี่ยนสิทธิ์ original/profile media ทั้งระบบโดยปริยาย. ยังไม่ claim/resolve ticket 23.
