@@ -1,6 +1,6 @@
 # Authorization: Permission Matrix, sensitive access, API semantics และ audit
 
-> สิทธิ์แก้ Story ถูกจำกัดภายหลังด้วย [ADR-0022](0022-story-creator-and-family-owner-editing.md): เฉพาะผู้สร้างเรื่องและ Family Owner ที่ผ่านสิทธิ์เข้าถึง/สถานะล่าสุด ไม่ใช่ Editors ทั่วไปหรือผู้ถูกแท็ก; creation/lifecycle/private mapping ยังปิดต่อใน ticket 15 ไม่ขยายสิทธิ์เอง. โมดูลอื่นใช้กฎของตน
+> สิทธิ์ Story ล่าสุดใช้ [ADR-0022](0022-story-creator-and-family-owner-editing.md): ทุก active Family member รวม Viewer สร้างได้ ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้/publish/unpublish/archive/เปิดกลับ/ลบ ไม่มี Owner private/groups bypass ไม่ใช่ Editors ทั่วไปหรือผู้ถูกแท็ก; สิทธิ์กู้เดิมและโมดูลอื่นยังใช้กฎของตน
 
 > ขอบเขต Board ถูกแทนเฉพาะส่วนด้วย [ADR-0017](0017-family-board-space-and-object-ownership.md): บอร์ดทั้ง Family เท่านั้น ทุกสมาชิกสร้าง/เพิ่มได้; ผู้สร้างบอร์ดแก้ทุกวัตถุ ผู้ร่วมเพิ่มแก้เฉพาะของตน ผู้สร้างและ Family Owner จัดแผ่นได้. กฎโมดูลอื่นยังคงเดิม.
 

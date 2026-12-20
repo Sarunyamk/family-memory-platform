@@ -33,10 +33,15 @@ Created: 2026-12-17
 - ยืนยันรอบหกแล้ว: archive แยกรายการปกติแต่ผู้มีสิทธิ์ดู published ในคลังได้/แก้เนื้อหาไม่ได้จนเปิดกลับ; unpublish ซ่อนจากผู้ชมเก็บข้อมูล/ร่างไม่ลบ original. เพิ่มตารางสถานะและ ST-11/12 ซึ่งยังไม่รันระบบจริง.
 - ยืนยันรอบเจ็ดแล้ว: restore Story เป็นร่าง/ไม่เผยแพร่เอง/คงคลังเดิม โดยสิทธิ์/30 วันเดิม; ไม่มีสำเนาทั้ง Story ไม่จัด Should เพิ่มเอง. แผน ST-01–14 ยังไม่รันจริง.
 - ยืนยันรอบแปดแล้ว: แท็กสมาชิกหลายคนระดับเรื่อง/เปิด Life Book ตามสิทธิ์ ไม่มีแท็กแยกฉาก/คำค้นอิสระ; draft conflict รายหลังเห็นล่าสุด/คงงานทบทวน ไม่ทับเอง. ผู้ใช้เพิ่มแก้เฉพาะผู้สร้างกับ Family Owner ตาม ADR-0022 ไม่ใช่ Editors ทั่วไปหรือผู้ถูกแท็ก; แผน ST-01–16 ยังไม่รันจริง.
-- รอรอบถัดไป: Q1 ทุก active Family member รวม Viewer สร้าง Story ได้; Q2 publish/unpublish/archive/เปิดกลับ/ลบให้เฉพาะผู้สร้างหรือ Family Owner เช่นเดียวกับแก้ แต่สิทธิ์กู้ถังขยะเดิม; Q3 เรื่องจำกัดผู้ชม Family Owner ต้องมีสิทธิ์ดูก่อนแก้ ไม่ข้าม private/groups อัตโนมัติ. ทั้งสามยังเป็นข้อเสนอ ไม่สรุปจากคำตอบสิทธิ์แก้เพียงอย่างเดียว; ต่อไป player/transition/a11y/reference/contract/QA.
+- ยืนยันรอบเก้าแล้ว: active Family members รวม Viewer สร้าง Story ตนได้ ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้/publish/unpublish/archive/เปิดกลับ/ลบ Owner ไม่มี private/groups bypass. Restore สิทธิ์เดิม; เพิ่มตาราง Actor/ST-17/18 ยังไม่รันจริง.
+- รอรอบถัดไป: Q1 จบเรื่องหยุดมีเล่นซ้ำ/กลับ ไม่วนหรือเปิดเรื่องอื่นเอง ใช้ fade เบา/ตัดตรงเมื่อ reduced motion ไม่ทำ pan/zoom ตัดขอบ; Q2 คลิปมีเสียงพูดผู้สร้าง/Family Owner ที่แก้ได้ระบุและใส่ข้อความ caption/transcript ก่อน publish ไม่มีถอดเสียงอัตโนมัติ/ไม่เพิ่ม narration คลิปไม่มีเสียงพูดและข้อความภาพยังไม่บังคับส่วนนี้. ทั้งสองยังเป็นข้อเสนอ; ต่อไปสรุป Player/contract/media/a11y/QA และ review scopeก่อน resolve.
 - เตรียม [Stories decision document](../../../docs/stories.md) แยก baseline/คำถาม/งานที่ตามมา. ต่อไปคุยฉากข้อความล้วน/จำนวนสื่อ/duration/audio/Player/metadata/lifecycle/visibility/reference และแผนตรวจรับตาม dependency. งาน Media/consent/API/QA ยังรับช่วงใน 23/19/21.
 
 ## Comments
+
+### 2026-12-20 — ยืนยัน creation/lifecycle/private mapping
+
+ผู้ใช้ตอบ “Q1 yes,Q2 yes,Q3 yes ทำเอกสารต่อได้เลย”: active Family members รวม Viewer สร้าง Story ของตนได้; ผู้สร้าง/Family Owner ทำ publish/unpublish/archive/เปิดกลับ/ลบเท่านั้น เช่นเดียวกับแก้ โดยสิทธิ์กู้ถังขยะเดิม. Family Owner ต้องมีสิทธิ์ดู private/groups ก่อน ไม่ bypass. บันทึก ADR-0022/ตารางสิทธิ์/ST-17/18; ไม่เพิ่มสิทธิ์แก้ Media Library/โปรไฟล์/Legacy หรือร่างของคนอื่นแก่ Viewer/ผู้ถูกแท็ก.
 
 ### 2026-12-20 — แท็ก/ชนกัน และจำกัดผู้แก้เรื่องเล่า
 

@@ -8,13 +8,13 @@
 
 Story แก้เนื้อหา/metadata/ฉาก/แท็กได้เฉพาะผู้สร้างเรื่องและ Family Owner. Family Editor/Group Editor/Group Owner ที่ไม่ได้เป็นผู้สร้างหรือ Family Owner ไม่ได้สิทธิ์แก้ Story ของผู้อื่นจาก role เพียงอย่างเดียว; ผู้ถูกแท็กไม่เป็นผู้สร้าง/ผู้แก้จากการแท็ก. ผู้แก้ล่าสุดไม่เปลี่ยนเครดิตผู้สร้าง
 
-สิทธิ์ผู้สร้างเป็นฐานเฉพาะเรื่องของตน แต่ยังต้องมีบัญชี active/Family membership/สิทธิ์เข้าถึงและผ่าน authorization ล่าสุด; ไม่ให้สิทธิ์ข้าม Inactive/ถอด Family หรือ explicit deny ที่ต้องกำหนดใน API. Family Owner แก้ได้ตามกฎนี้ แต่คำตอบไม่ได้ระบุให้ข้ามผู้ชม private/groups อัตโนมัติ กรณีนั้นยังต้องยืนยันแยกโดยคงกฎ privacy เดิมระหว่างรอ
+สิทธิ์ผู้สร้างเป็นฐานเฉพาะเรื่องของตน แต่ยังต้องมีบัญชี active/Family membership/สิทธิ์เข้าถึงและผ่าน authorization ล่าสุด ไม่ข้าม Inactive/ถอด Family/explicit deny ที่ API ต้องกำหนด. คำตอบรอบถัดไปยืนยันทุก active Family member รวม Viewer สร้าง Story ตนได้; ผู้สร้าง/Family Owner ที่ดูได้ทำ publish/unpublish/archive/เปิดกลับ/ลบ และ Family Owner ต้องมีสิทธิ์ดู private/groups ก่อน ไม่ข้าม privacy อัตโนมัติ. สิทธิ์กู้ถังขยะเดิมไม่เพิ่มจากการเป็นผู้สร้าง
 
-## การแก้ชนและขอบเขตที่ยังเปิด
+## การแก้ชนและกฎประกอบ
 
 - ผู้มีสิทธิ์สองคนอาจเป็นผู้สร้างกับ Family Owner, Family Owner หลายคน หรือบัญชีเดียวกันหลายหน้า. ถ้ามีคนบันทึกก่อน ผู้บันทึกทีหลังต้องเห็นข้อมูลล่าสุดและคงงานที่กรอกไว้ทบทวนก่อนส่ง ไม่ทับหรือรวมงานสดเอง. ไม่ยก busy-object reservation ของ Board มาใช้กับ Story โดยปริยาย
 - แท็กสมาชิกหลายคนระดับทั้งเรื่อง เปิด Life Book ตามสิทธิ์; ไม่แท็กแยกฉากหรือมีแท็กคำค้นอิสระตามคำตอบรอบนี้. แท็กไม่เพิ่มสิทธิ์เห็น/แก้ Story หรือโปรไฟล์
-- คำตอบแก้ไขไม่เพิ่มสิทธิ์ **สร้างใหม่** ให้ Viewer และไม่ freeze mapping ของ publish/unpublish/archive/delete หรือ private visibility; ถามต่อใน ticket 15 ก่อนนำสิทธิ์ไป implement
+- คำตอบเริ่มแรกยืนยันเฉพาะแก้ไข และรอบต่อมาผู้ใช้ตอบ Q1/Q2/Q3 yes ยืนยัน creation/lifecycle/private mapping ข้างต้นแล้ว. API 19 ยังต้องกำหนดการรวม role/ownership/visibility/capability/version และ private restore แบบไม่อ่าน body ร่วม ops; ไม่ใช้ผู้สร้างเป็นทางลัดผ่าน authorization
 
 ## เหตุผลและผลตามมา
 

@@ -1,6 +1,6 @@
 # Our Roots — HTML Prototype (P0 Must-have Mock UI)
 
-ข้อกำหนด Story ล่าสุดใน [ADR-0022](../docs/adr/0022-story-creator-and-family-owner-editing.md) ให้แก้เฉพาะผู้สร้างกับ Family Owner ที่ผ่านสิทธิ์เข้าถึง ไม่ใช่ Editors ทั่วไป. Tags ระดับเรื่อง/draft conflict/creation-lifecycle-private mapping ดู [stories](../docs/stories.md); prototype ยังใช้กฎรุ่นก่อนและไม่ได้ปรับตามคำตอบนี้ ผล mock เดิมไม่ใช่ acceptance ของสิทธิ์ใหม่
+ข้อกำหนด Story ล่าสุด [ADR-0022](../docs/adr/0022-story-creator-and-family-owner-editing.md): ทุก active Family member รวม Viewer สร้างได้ ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นแก้/publish/unpublish/archive/เปิดกลับ/ลบ ไม่มี private/groups bypass และสิทธิ์กู้เดิม. [Stories](../docs/stories.md) มี tags ระดับเรื่อง/draft conflict/lifecycle ที่ยืนยันแล้ว; prototype ยังใช้กฎรุ่นก่อน ผล mock เดิมไม่ใช่ acceptance ของสิทธิ์ใหม่
 
 ต้นแบบหน้าจอสำหรับรีวิวทิศทางดีไซน์และตรวจสอบโครงสร้าง **role / สิทธิ์ / ผู้ชม** ของ **Our Roots — Family Memory Book**
 อ้างอิง [ข้อกำหนดปัจจุบัน](../docs/requirements.md) ที่รวม SRS baseline และข้อตัดสินใจล่าสุดใน ADR; ดู [คำถามที่ยังเปิด](../docs/open-questions.md) ก่อนนำพฤติกรรม mock ไป implement เป็นกฎผลิตภัณฑ์

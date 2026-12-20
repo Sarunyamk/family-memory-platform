@@ -25,6 +25,8 @@ Created: 2026-12-18
 
 ## Comments
 
+- 2026-12-20 — Input 15 ยืนยัน active Family members รวม Viewer สร้าง Story ของตนได้และผู้สร้าง/Family Owner ที่ดูได้เป็นผู้จัดการ. ออกแบบ Media upload/reuse ในบริบท Story ที่มีสิทธิ์โดยไม่ให้ Viewer แก้ Media Library ทั้งหมดหรือข้ามสิทธิ์ original; private/groups ของ Story และสื่อต้นทางยังตรวจแยก ไม่มี Owner bypass. Tag ไม่ให้ผู้ถูกแท็กเห็น/แก้เรื่องเพิ่ม และ Life Book รวมได้เฉพาะฉบับ/สถานะที่ผู้ชมเข้าถึง.
+
 - 2026-12-20 — Input 15 ยืนยัน archive ให้ดู published จากคลังตามสิทธิ์ แต่ unpublish ซ่อนฉบับจากผู้ชมโดยคงร่าง/ข้อมูล/Media. การรวม Story ใน Life Book ต้องตรวจสถานะเผยแพร่/สิทธิ์ปัจจุบัน ไม่ดึงร่างหรือเรื่องถอนเผยแพร่กลับมาเพียงเพราะมี tag/reference. วิธีแสดง/กรอง archived ใน Life Book ยังต้องออกแบบใน 23; restore-as-draft ยังเป็นคำถามไม่ใช่ผลตัดสินแล้ว.
 
 - 2026-12-20 — Input 15 ยืนยันเสียงเดิมวิดีโอ/เปิดปิดเสียง ไม่มีเพลง/นำเข้าเสียงเพิ่ม และภาพเต็มกรอบ/คลิปเต็ม ไม่มี crop/trim Story รุ่นแรก. รับ duration metadata/poster/processing/reference ที่ไม่แก้ original; ไม่ตัด crop ของ Board หรือ audio ของโมดูลอื่น. Publish readiness/fallback/consent validation ยังอยู่คำถามถัดไปของ 15 และ contract 19/QA 21 ยังต้องพิสูจน์.
