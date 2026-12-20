@@ -99,6 +99,10 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ## Comments
 
+### 2026-12-20 — Stories หลายรูป/วิดีโอ และร่างแยก
+
+ผู้ใช้ขอคุย Stories ต่อทันทีหลังถามเรื่องข้าม จึงไม่ defer/drop. Ticket 15 ยัง claimed: ยืนยันเน้นหลายรูป/วิดีโอและแก้ published ผ่านร่างแยกจน publish ใหม่ ดู [stories](../../docs/stories.md)/ADR-0021. จำนวนสื่อต่อฉากและข้อความ/เสียงบังคับหรือไม่ยังต้องคุย ไม่ใช้คำตอบ many photos เป็นการ freeze ว่าฉากละหนึ่งใบ และไม่เลือก library/provider.
+
 ### 2026-12-20 — เริ่ม Story ticket 15
 
 หลัง 14 resolved ที่ 1ee48aa ตรวจ frontier/dependencies 04/07/09 resolved แล้ว Codex claim 15. เริ่ม [stories](../../docs/stories.md) ด้วยคำถามโครงสร้างฉากและแก้ฉบับเผยแพร่เป็นร่างแยก; ยังเป็นข้อเสนอ ไม่ใช้กฎ Board/no-video หรือ Family Owner ทุกวัตถุไปตัดหรือเพิ่มสิทธิ์ Story. ยังไม่เลือก library/provider/ทำ implementation.

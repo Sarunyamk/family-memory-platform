@@ -25,6 +25,8 @@ Created: 2026-12-18
 
 ## Comments
 
+- 2026-12-20 — Input 15 ยัง claimed: Story เน้นรูปหลายรูปและวิดีโอ และ published edition คงเดิมระหว่างแก้ร่างตาม ADR-0021. รับพิจารณา Media references/consent/unavailable/processing ระหว่าง draft เทียบ published; ไม่ copy สื่อต้นฉบับหรือขยายผู้ชมอัตโนมัติเพียงเพื่อสร้างฉบับเผยแพร่. จำนวนสื่อต่อฉาก/เสียงและ lifecycle ยังอยู่ใน 15 ไม่ถือว่าถูกตอบครบจากคำว่า “หลายรูป”.
+
 - 2026-12-19 — ปิด input ticket 13: Q1 แท็กอิงชื่อเล่น/รูปปัจจุบัน เปิด Life Book และ Member ถูกลบใช้ placeholder ยืนยันแล้ว. Q2 user yes มาพร้อม “รูปหมายถึง profile หรอ รูป profile เห็นทุกคนอยู่แล้ว”; อธิบายกลับว่าถามรูปแปะบอร์ด ไม่ใช่ profile. รับช่วงยืนยัน media reference matrix ด้วยตัวอย่างรูปเที่ยวที่ private/groups เทียบ Board ทั้ง Family ก่อน freeze; ไม่ใช้คำตอบนี้เปลี่ยนสิทธิ์ original/profile media ทั้งระบบโดยปริยาย. ยังไม่ claim/resolve ticket 23.
 
 - 2026-12-19 — รับ input ความคืบหน้า ticket 13: [boards](../../../docs/boards.md)/[MBT-14/23/28](../../../docs/board-acceptance.md) ยืนยัน crop เฉพาะการวาง เก็บ original และไม่กระทบ reuse ที่อื่น; Board เห็นทั้ง Family. ต้องปิดต้นทาง Media ที่ private/groups เทียบ Board, consent/references/restore/tag fallback และ upload/gallery/camera/quotas โดยไม่ขยายสิทธิ์เอง. แท็กเปิด Life Book ตามสิทธิ์ PP-01; ค่าแสดงปัจจุบัน/เมื่อถูกลบเป็นคำถามท้าย ticket 13 ยังไม่ใช่คำตอบแทนโมดูลนี้. ไม่ claim/resolve หรือเลือกบริการจากงานส่งต่อนี้.

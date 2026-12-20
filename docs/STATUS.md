@@ -78,7 +78,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff และ MBT IDs ครบ 29 กรณี; ticket 13 resolved เฉพาะขอบเขตโมเดล/UX. แผน [MBT](board-acceptance.md) ยังไม่รันระบบจริง ไม่ได้เพิ่ม tests/build รอบนี้.
 - ล่าสุด: 13/14 ปิดเฉพาะโมเดล/UX/semantics/logical architecture แล้ว มี [boards](boards.md)/[collaboration](board-collaboration.md)/ADRs และแผนตรวจรับ; API/expiry/provider-fit/QA ยังรับช่วง. ผู้ใช้รับรีวิว prototype แล้วและให้ทำเอกสารต่อ ไม่เพิ่ม UI หรือเริ่ม implementation รอบนี้.
-- Active/ถัดไป: ticket 15 claimed, [stories](stories.md). รอ Q1 หนึ่งฉากรูปหรือวิดีโอหลักหนึ่งชิ้นพร้อมข้อความ และฉากรูปเพิ่มเสียงบรรยายได้; Q2 แก้ published เป็นร่าง ผู้ชมยังเห็นฉบับเดิมจนเผยแพร่ใหม่ ตาม Progress ของ ticket. ต่อไป metadata/audio/duration/player/lifecycle/สิทธิ์/reference/QA. ยัง Phase 0.2 ไม่เลือก library/provider หรือเริ่ม code.
+- Active/ถัดไป: ticket 15 claimed. ผู้ใช้ยืนยันไม่ข้าม Stories และเน้นหลายรูป/วิดีโอ; แก้ฉบับเผยแพร่ผ่านร่างแยกตาม [stories](stories.md)/ADR-0021. รอ Q1 เลือกสื่อหลายชิ้นแล้วเรียงฉากละหนึ่งรูป/คลิป และ Q2 ข้อความ/เสียงเสริมไม่บังคับ ตาม Progress ของ ticket; ไม่ freeze จำนวนรูปต่อฉากจากคำตอบก่อนหน้า. ยัง Phase 0.2 ไม่เลือก library/provider หรือเริ่ม code.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

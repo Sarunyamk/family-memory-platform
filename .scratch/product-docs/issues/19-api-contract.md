@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-20 — Input ticket 15 ยัง claimed: [ADR-0021](../../../docs/adr/0021-story-published-edition-and-working-draft.md)/[stories](../../../docs/stories.md) ยืนยันแก้ Story published ผ่าน working draft ผู้ชมยังเห็นฉบับเดิมจนผู้มีสิทธิ์ publish ใหม่. รับออกแบบ draft/published references และ validation สื่อ/consent/สิทธิ์ปัจจุบันเมื่อเผยแพร่ ไม่ให้การคงฉบับเดิมเลื่อนการถอนสิทธิ์หรือ consent. ยังไม่ freeze จำนวนสื่อต่อฉาก/schema/autosave/concurrency หรือสิทธิ์ preview/publish และไม่ resolve API.
+
 - 2026-12-20 — Ticket 14 resolved เฉพาะ semantics/logical architecture: [collaboration](../../../docs/board-collaboration.md), ADR-0019/0020 และ [logical contract](../../../docs/board-realtime-contract-draft.md). รับ version/atomic ordering/reservation ที่กัน client เก่า/คำสั่งผลไม่ทราบ/idempotency/snapshot-catch-up/draft cleanup/revoke/expiry/error mapping และหนึ่ง gesture หรือจบแก้เป็นหนึ่ง Undo (ไม่เท่าหนึ่ง network message). ผู้ออก API ต้องกำหนดค่าพารามิเตอร์และ expected result เชิงคำสั่งร่วม QA ก่อน implementation; ไม่เลือก provider/library จากการ resolved 14 และไม่ใช้ Neon/route/schema baseline เป็นของยืนยันแล้ว.
 
 - 2026-12-20 — Input 14 ยัง claimed: draft อุปกรณ์/บัญชีเดิม ≤24 ชั่วโมง ข้าม refresh ล้างเมื่อบันทึก/ยกเลิก/logout/เปลี่ยนบัญชีและตรวจสิทธิ์ก่อนคืน/ส่ง; User เดียวหลายหน้า/เครื่องไม่ bypass ชิ้น busy, Undo/Redo แต่ละหน้าแยก. รับออกแบบ cleanup/revoke/ordering/คำสั่งผลไม่ทราบและการกู้ undo-delete เทียบ trash permission. [Realtime contract draft](../../../docs/board-realtime-contract-draft.md) ยังเป็นข้อเสนอ ไม่ freeze route/schema/token/storage/provider จากการรับ input นี้.
