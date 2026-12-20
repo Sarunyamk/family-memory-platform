@@ -1,6 +1,6 @@
 # คำถามที่ยังเปิดก่อน implementation
 
-> **Capsule รอบปัจจุบัน:** Restore ก่อน/หลังถึงกำหนดและเปลี่ยน timezone โดยคงเวลาเปิดจริงตอบแล้วตาม ADR-0027/0029. ยังรอ seal validation/สิทธิ์ลบผู้ดูแล/ข้อความ preview และสรุป contract/Media/ops/QA ใน [time-capsule](time-capsule.md).
+> **Capsule รอบปัจจุบัน:** Seal validation/ผู้ดูแลลบและผู้สร้างเลือกตนเองเป็นผู้รับได้ยืนยันแล้ว ตาม ADR-0027/0029. เหลือข้อความแจ้งเตือนไม่เปิดเนื้อหาภายใน/validation การแก้ sealed ให้คงฉบับพร้อมส่งเมื่อสื่อใหม่ไม่พร้อม และ review ตารางสิทธิ์-สถานะ/trace ก่อนปิด 18; contract/Media/ops/QA ยังรับช่วง [time-capsule](time-capsule.md).
 
 > **คำชี้แจงล่าสุด 2026-12-21:** OD บนเว็บ/Time Capsule พัฒนาหลัง main features; เฉพาะ LINE ทีหลัง. ยังวางแผนเอกสารได้ ไม่พักคำถาม OD ทั้งโมดูลตามการตีความเดิม ดู ADR-0026. Active: 18 Capsule.
 

@@ -21,7 +21,7 @@ Agent ใหม่เริ่มที่ [STATUS — ทำต่อจาก�
 | [Account lifecycle](account-lifecycle.md) | วงจรบัญชี/คำเชิญ/หลาย Family/กลุ่ม, creation grants, Inactive และป้องกันขาดผู้ดูแล |
 | [Phases / Roadmap](roadmap.md) | ขอบเขตและเกณฑ์ผ่าน Phase 0–7; สถานะล่าสุดดู STATUS |
 | [On This Day บนเว็บ](on-this-day.md) | หลัง main features, source/ผู้ชมตาม Memories ยืนยันแล้ว วัน/UX ยังเปิด; LINE ทีหลัง |
-| [Time Capsule](time-capsule.md) | ticket 18 claimed; restore ตามสถานะตอนลบ/เวลาเปิดจริงคงเดิมเมื่อเปลี่ยน timezone ยืนยันแล้ว รอ seal validation/สิทธิ์ลบผู้ดูแล/preview; CAP-01–27 Planned |
+| [Time Capsule](time-capsule.md) | ticket 18 claimed; seal validation/ผู้ดูแลลบ/เลือกตนเป็นผู้รับได้ยืนยันแล้ว เหลือข้อความแจ้งเตือน/validation แก้ sealed และ review ก่อนปิดรอบโมเดล; CAP-01–30 Planned |
 | [Open questions](open-questions.md) | ดัชนีประเด็นที่ยังต้องคุย/วิจัย พร้อมเจ้าของการตัดสินใจและ ticket ที่ต้องรับคำตอบ |
 | [Glossary](../GLOSSARY.md) | คำศัพท์โดเมนกลาง |
 | [ADRs](adr/) | ข้อตัดสินใจและเหตุผลที่ตกลงแล้ว; ใช้ร่วมกับ requirements |

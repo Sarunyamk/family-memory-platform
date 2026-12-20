@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [18 Capsule](../.scratch/product-docs/issues/18-time-capsule.md) claimed, owner Codex. ยืนยันกู้รายการลบก่อนกำหนดเป็นร่าง/ลบหลังถึงกำหนดอ่านอย่างเดียว คงวัน-ผู้รับ-สถานะเปิด; เปลี่ยน timezone ไม่เลื่อนเวลาเปิดจริง ตาม ADR-0027/0029. รอ seal validation/สิทธิ์ลบผู้ดูแลและ preview. CAP-01–27 Planned; resolved 17/claimed 1/open 5, Phase 0.2.
+- Active: [18 Capsule](../.scratch/product-docs/issues/18-time-capsule.md) claimed, owner Codex. ยืนยัน seal validation/ผู้ดูแลลบพร้อม audit ไม่เปิดหรือแก้ body/ผู้รับ/เจ้าของ ตาม ADR-0027/0029; ผู้สร้างเลือกตนเป็นผู้รับได้ owner preview ไม่ล้างสถานะผู้รับ. เหลือข้อความ preview/validation แก้ sealed และ review/trace ก่อน resolve. CAP-01–30 Planned; resolved 17/claimed 1/open 5, Phase 0.2.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -78,7 +78,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker/MM-01–18 และ ST mapping ครบ 20 กรณี; MM/ST/MBT ยังเป็นแผน ไม่ได้รันระบบจริง/device/a11y หรือเพิ่ม build/tests รอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: 18 Capsule claimed. รอ Q1 ก่อนปิดกล่องต้องมีชื่อ เนื้อหาอย่างน้อยหนึ่งข้อความ/รูป/คลิป ผู้รับ User Family เดียว ≥1 เวลาอนาคตและสื่อทุกชิ้นพร้อม/มีสิทธิ์ครบ ร่างเก็บงานไม่เสร็จได้; Q2 Family Owner/Super Admin ย้าย Capsule เข้าถังขยะได้เมื่อจำเป็นรวมกรณีเจ้าของเข้าใช้ไม่ได้ โดยมีประวัติการทำงาน ไม่อ่านหรือแก้เนื้อหา ไม่เปลี่ยนผู้รับ/เจ้าของ และกู้ยังตามกฎล่าสุด. ทั้งสองเป็นข้อเสนอ; ต่อไปข้อความ preview แจ้งเตือน/ทบทวนตารางสิทธิ์-สถานะ/FR-AC และส่ง contract/Media/ops/QA. main features ก่อน OD/TC, LINE ทีหลัง; ยังไม่เลือก library/setup/code.
+- Active/ถัดไป: 18 Capsule claimed. รอ Q1 ข้อความแจ้งเตือนแสดงชื่อเล่นผู้ส่ง/วันเปิดและปุ่มเปิดกล่อง ไม่แสดงข้อความหรือ thumbnail รูป/คลิปภายใน; Q2 การบันทึกแก้ sealed Capsule ก่อนกำหนดต้องผ่านเงื่อนไขเนื้อหา/ผู้รับ/อนาคต/สื่อพร้อมและสิทธิ์ครบเช่น seal หากไม่ผ่านคงฉบับพร้อมส่งเดิมและงานที่กรอกไว้ให้แก้ ไม่ทับด้วยฉบับไม่พร้อม. ทั้งสองเป็นข้อเสนอ; หลังตอบ review actor/state matrix/TC-AC→CAP และส่ง API/Media/ops/QA ก่อนปิดรอบโมเดล. main features ก่อน OD/TC, LINE ทีหลัง; ยังไม่เลือก library/setup/code.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

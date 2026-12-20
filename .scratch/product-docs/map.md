@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด 2026-12-21: active 18 Capsule claimed ยืนยัน restore ก่อน/หลังถึงกำหนดและ timezone เปลี่ยนไม่เลื่อนเวลาเปิดจริง ตาม ADR-0027/0029. รอ seal validation/สิทธิ์ลบผู้ดูแล/preview; CAP-01–27 Planned, resolved 17/claimed 1/open 5. main features ก่อน OD/TC, LINE ทีหลัง.
+> ล่าสุด 2026-12-21: active 18 Capsule claimed ยืนยัน seal validation/ผู้ดูแลลบแบบไม่อ่านหรือแก้ body/เลือกตนเองเป็นผู้รับได้ preview ไม่ mark opened. เหลือข้อความแจ้งเตือน/validation แก้ sealed และ review ก่อนปิดรอบโมเดล; CAP-01–30 Planned, resolved 17/claimed 1/open 5. main features ก่อน OD/TC, LINE ทีหลัง.
 
 Type: map
 Status: open
