@@ -1,5 +1,7 @@
 # คำถามที่ยังเปิดก่อน implementation
 
+> **Capsule รอบปัจจุบัน:** เนื้อหา/ผู้รับและเจ้าของแก้เนื้อหาผู้เดียว Family Owner ดู/แก้วันเปิดตาม ADR-0027 ยืนยันแล้ว. ยังต้องยืนยันว่า “ดู” รวมเนื้อหาหรือเฉพาะวัน และวันเปิดเปลี่ยนได้แค่ไหน ก่อนปิด 18; ดู [time-capsule](time-capsule.md).
+
 > **คำชี้แจงล่าสุด 2026-12-21:** OD บนเว็บ/Time Capsule พัฒนาหลัง main features; เฉพาะ LINE ทีหลัง. ยังวางแผนเอกสารได้ ไม่พักคำถาม OD ทั้งโมดูลตามการตีความเดิม ดู ADR-0026. Active: 18 Capsule.
 
 > **ข้อกำหนดปัจจุบัน 2026-12-20:** [ticket 15 Memories](../.scratch/product-docs/issues/15-living-stories-model.md) ปิดรอบโมเดล/พฤติกรรมแล้ว: 5 หมวด/3 ธีม/อัลบั้ม-ภาพเป็นฉาก, ผู้ชม Family/หนึ่งกลุ่ม, Like และ lifecycle ตาม [ADR-0024](adr/0024-memories-audience-and-likes.md). แผน MM-01–18 และ ST mapping อยู่ใน [สเปก](stories.md) ยังไม่รันจริง; API/Media/ops/QA ยังต้องปิดรายละเอียด ไม่ใช่ Phase 0 exit.

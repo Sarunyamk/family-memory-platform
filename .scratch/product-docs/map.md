@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด 2026-12-21: แก้ลำดับตามคำชี้แจง main features แผนผัง→บอร์ด→Memories ก่อน OD บนเว็บ/TC; LINE ทีหลัง (ADR-0026 ล่าสุด). 17 open ไม่ deferred ทั้งโมดูล คืน API dependency สำหรับเว็บ. Active 18 Capsule claimed ตามผู้ใช้ขอคำอธิบาย/คำถาม; resolved 17, claimed 1, open 5.
+> ล่าสุด 2026-12-21: active 18 Capsule claimed ยืนยันข้อความ/หลายรูป/หลายคลิป ไม่มีเสียงแยก ผู้รับ User Family เดียวรวมตัวเอง; เจ้าของแก้เนื้อหา Family Owner ดู/แก้วันเปิดไม่แก้เนื้อหา ตาม ADR-0027. รอสิทธิ์อ่าน/ข้อจำกัดวัน; CAP-01–04 Planned. main features ก่อน OD/TC, LINE ทีหลัง; resolved 17, claimed 1, open 5.
 
 Type: map
 Status: open

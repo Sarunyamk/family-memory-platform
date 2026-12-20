@@ -95,7 +95,7 @@ Family Legacy ถูกตัดออกตามคำสั่งผู้ใ
 | Legacy | **ตัดออกจากผลิตภัณฑ์** ตาม ADR-0025 ไม่มี action/สิทธิ์ที่ต้อง implement |
 | Visibility/Private | โมดูลอื่นนอกจาก Board: ทั้ง Family, กลุ่มที่เลือกแบบ union, หรือเจ้าของ/allowlist; Owner/Admin ไม่เห็น private อัตโนมัติ; ขั้นตอน break-glass กรณีฉุกเฉินต้องมี audit/แจ้งเจ้าของและยังต้องออกแบบ |
 | On This Day บนเว็บ | หลัง main features; ดึง Memories ตามผู้ชมต้นทาง Family/กลุ่มย่อย ไม่เพิ่มสิทธิ์จากรายการย้อนหลัง. Ticket 17 open ต้องปิดวัน/UX/QA ก่อนพัฒนาฟีเจอร์นี้; LINE ทีหลังตาม ADR-0026 ไม่ขวางเว็บ |
-| Capsule | ก่อนเวลาห้ามเปิด body/media แม้ Admin; ต้องตรวจผู้รับและเวลาเพิ่มจาก visibility; การ seal/ถอน/เปิดและข้อยกเว้น retention รอ ticket 18 |
+| Capsule | เจ้าของแคปซูลเท่านั้นแก้เนื้อหาภายใน; Family Owner ดู/แก้วันเปิดได้ ไม่แก้เนื้อหาคนอื่นจาก role ตาม ADR-0027. สิทธิ์อ่าน/ขอบเขตวัน/สถานะ seal ยังถามใน 18 ไม่อนุมานว่าอ่านก่อนเวลาหรือเปลี่ยนผู้รับได้จากสิทธิ์ดู/แก้วัน |
 | Export ข้อมูล ZIP | User export ข้อมูลตัวเองได้; Family Owner/Super Admin export Family ตามสิทธิ์ดู ไม่รวม private ผู้อื่น; ไม่ใช่สิทธิ์เดียวกับ PDF ผัง |
 | ลบ/restore/consent | แยกการลบข้อมูลจาก Inactive/ออกกลุ่ม; soft delete/restore/purge และถอน consent ตามนโยบาย; แต่ละ action ยังต้องตรวจ scope/ownership/reference และกฎ root |
 | Audit/บริหารสิทธิ์ | บันทึกเปลี่ยน role/capability/สมาชิก/กลุ่ม/allowlist/ผู้ช่วย/publish/delete/export และเหตุการณ์สำคัญ; Super Admin ดูทั้งหมด Family Owner ดูเฉพาะ Family ตน |
