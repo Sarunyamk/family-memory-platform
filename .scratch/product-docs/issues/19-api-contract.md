@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-20 — Ticket 15 resolved รอบ Memories แล้ว: ตาราง action/lifecycle และ MM-01–18/ST trace ครบ 20 กรณีใน stories/ADR-0024. Like ในคลังแสดงยอด/ชื่อเล่นแต่เพิ่มหรือยกเลิกไม่ได้; unpublish/soft delete ซ่อนผลและกดไม่ได้ เก็บ Like เดิมตาม retention; restore เป็นร่างคงคลัง ไม่เผยแพร่เอง; publish ใหม่คำนวณ Like ตามสิทธิ์ล่าสุด. รับ atomic publish/revoke/Like/counts-list-cache และ actor/archived guards จริง ไม่ใช้ผลเอกสารเป็น runtime. ไม่สร้าง private audience หรือเปลี่ยนสิทธิ์กู้; ข้อความรอคำตอบ 15 รอบเก่าเป็นประวัติในส่วนที่ปิดแล้ว.
+
 - 2026-12-20 — Ticket 15 ยืนยัน catalog/default Memories: หนึ่งใน 5 หมวดกิจกรรมครอบครัว/ไปเที่ยว/วันสำคัญ/ชีวิตประจำวัน/อื่น ๆ (เริ่มกิจกรรมครอบครัว), 3 ธีมสมุดภาพ/โพลารอยด์/เรียบง่าย (เริ่มสมุดภาพ), ทุกธีมรองรับอัลบั้ม default และภาพเป็นฉาก. แก้หมวด/ธีม/รูปแบบของ published ผ่าน working draft/publish ใหม่ตาม ADR-0021 ไม่เปลี่ยน live จาก save ร่างหรือรีเซ็ต Like. ยังรอ Like ตาม lifecycle ก่อนปิด 15; ไม่กำหนด enum/field/schema/routes/library จากชื่อผลิตภัณฑ์เอง.
 
 - 2026-12-20 — Ticket 15 ยืนยันเพิ่ม: เปลี่ยน audience ผ่าน publish ใหม่ ตรวจ source Media และยืนยันก่อนขยาย; ลิงก์/preview/Life Book/API ใช้สิทธิ์ปัจจุบัน. Like ของผู้หมดสิทธิ์ดูคงข้อมูลแต่ซ่อนชื่อ/ไม่นับ เมื่อมีสิทธิ์อีกครั้งแสดง/นับหนึ่งครั้ง. ใช้ ADR-0024/stories ฉบับล่าสุด ต้องตรวจ race ระหว่าง publish/revoke/Like และการไม่เปิดชื่อผ่าน counts/list/cache ตาม QA; ไม่ถือว่าข้อเสนอสิทธิ์ของรอบเก่ายังค้าง. ยังรอหมวด/ธีมเริ่มต้นและ Like lifecycle ก่อน freeze API.

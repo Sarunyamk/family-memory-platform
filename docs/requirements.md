@@ -1,6 +1,6 @@
 # Our Roots — ข้อกำหนดปัจจุบัน
 
-> **ข้อตกลงล่าสุด 2026-12-20:** [ticket 15](../.scratch/product-docs/issues/15-living-stories-model.md) ยัง claimed. **Memories** ยืนยัน 5 หมวด (เริ่มกิจกรรมครอบครัว), 3 ธีมสมุดภาพ/โพลารอยด์/เรียบง่าย (เริ่มสมุดภาพ), ทุกธีมใช้ได้ทั้งอัลบั้ม default และภาพเป็นฉาก. เลือกหมวด/ธีมอิสระ ใช้สิทธิ์ Family/หนึ่งกลุ่มและ Like ตาม [ADR-0024](adr/0024-memories-audience-and-likes.md). รอ Like ในคลัง/unpublish/delete/restore และ trace แผนตรวจรับ ดู [สเปกปัจจุบัน](stories.md).
+> **ข้อกำหนดปัจจุบัน 2026-12-20:** [ticket 15 Memories](../.scratch/product-docs/issues/15-living-stories-model.md) ปิดรอบโมเดล/พฤติกรรมแล้ว: 5 หมวด/3 ธีม/อัลบั้ม-ภาพเป็นฉาก, ผู้ชม Family/หนึ่งกลุ่ม, Like และ lifecycle ตาม [ADR-0024](adr/0024-memories-audience-and-likes.md). แผน MM-01–18 และ ST mapping อยู่ใน [สเปก](stories.md) ยังไม่รันจริง; API/Media/ops/QA ยังต้องปิดรายละเอียด ไม่ใช่ Phase 0 exit.
 
 ปรับปรุง: 2026-12-20
 
@@ -140,7 +140,7 @@ Modern Heritage เป็นทิศทางปัจจุบัน ใช้
 | AC-FT | มือถือ 360px ค้น/เปิดคน, pinch และปุ่ม zoom, reload layout, ปฏิเสธ cycle/Viewer write, placeholder; 100 คนเดิมเป็นชุดตรวจพื้นฐาน ต้องขยายเป้า 300/1,000 คน 10 รุ่นตาม map มีแผน TR-01–18 ใน [tree-layout](tree-layout.md); methodology/device matrix/หลักฐาน runtime รอ QA ticket 21 |
 | AC-PP | เปิดจากผัง/เปิดญาติต่อ/คืน viewport, ไม่มี horizontal overflow, tag ใหม่ปรากฏไม่ทำสำเนา และ reduced motion |
 | AC-MB | ใช้ [MBT-01–29](board-acceptance.md): Viewer สร้าง/ร่วมเพิ่ม, Family Owner จัดการทุกวัตถุได้โดยเครดิตคงเดิม สมาชิกอื่นเฉพาะของตน; mobile gesture/bounds/lock/crop/font/theme/reaction/lifecycle. เพิ่ม multi-client ≥10 editors ในบอร์ดเดียว, retry/reconnect/revoke/per-user undo และ shared media references ตาม contract 14/19/23. ทุกกรณียังเป็นแผน ไม่ใช่ผล runtime ผ่าน |
-| AC-LS | [MM-01–15 และ ST-01–20 เดิม](stories.md): MM เป็นแผนตามชื่อ/หมวด/ธีม/รูปแบบ/Family-กลุ่ม/Like ใหม่ ST ต้อง trace ว่าคง/แก้/ใช้เฉพาะโหมดใด ยังไม่รันจริง; API/Media/ops/QA ยังต้องปิด action/limits/device/a11y/evidence. |
+| AC-LS | [MM-01–18 และ ST-01–20 ตาม trace](stories.md): MM ครอบคลุมชื่อ/หมวด/ธีม/รูปแบบ/ผู้ชม/Like และ lifecycle ใหม่ ตาราง ST mapping ระบุคง/แก้/เฉพาะโหมดครบ 20 กรณี ทั้งหมด Planned ไม่ใช่ผลรันจริง; API/Media/ops/QA ต้องปิด contract/limits/device/a11y/evidence. |
 | AC-FL | สร้างพร้อมรูป/Members ค้นหาและเปิดจาก Profile ได้ |
 | AC-OD | วันที่ตรง, opt-out ไม่รับ, job ซ้ำไม่ส่งซ้ำ; policy 29 ก.พ. ต้องตกลงก่อน implement |
 | AC-TC | ก่อนเวลาปฏิเสธ body/media, หลังเวลาผู้รับเปิดได้แม้ cron ไม่รัน, non-recipient เปิดไม่ได้ |

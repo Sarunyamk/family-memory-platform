@@ -1,6 +1,6 @@
 # คลังความรู้ครอบครัว (Family Legacy)
 
-สถานะ: [ticket 16](../.scratch/product-docs/issues/16-family-legacy.md) open/พัก เมื่อผู้ใช้กลับไปปรับเรื่องเล่าใน ticket 15; คำตอบ Legacy เดิมคงอยู่ คำถาม recipe/ผู้ถ่ายทอดยังไม่ได้ตอบ. Phase 0.2 ยังไม่ freeze spec/schema/API หรือเริ่ม implementation
+สถานะ: [ticket 16](../.scratch/product-docs/issues/16-family-legacy.md) claimed, owner Codex กลับมาทำต่อหลัง ticket 15 ปิดรอบปรับ Memories; คงคำตอบ Legacy เดิม Q1 recipe/Q2 ผู้ถ่ายทอดยังรอยืนยัน. Phase 0.2 ไม่ freeze spec/schema/API หรือเริ่ม implementation.
 
 ## จุดประสงค์และฐานที่มี
 

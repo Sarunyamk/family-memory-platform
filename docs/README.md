@@ -15,7 +15,7 @@ Agent ใหม่เริ่มที่ [STATUS — ทำต่อจาก�
 | [แผนตรวจรับบอร์ด](board-acceptance.md) | MBT-01–29 เชื่อมกฎบอร์ด/สิทธิ์/mobile/reaction กับงาน realtime/media/API/QA; ทุกกรณียังไม่ได้รันกับระบบจริง |
 | [การแก้บอร์ดร่วมกัน](board-collaboration.md) | พฤติกรรมที่ยืนยันครบใน ticket 14: active edit/conflict/undo/network/presence/draft และงานส่งต่อ |
 | [Logical contract ของ realtime](board-realtime-contract-draft.md) | ทิศทางส่วนกลางยืนยันบันทึก/กันแก้ตาม ADR-0020; รายละเอียด API/expiry/provider และหลักฐานจริงยังต้องปิด |
-| [ความทรงจำ (Memories)](stories.md) | ticket 15 claimed; ยืนยัน 5 หมวด/3 ธีม/สองรูปแบบ, ผู้ชม/เปลี่ยนผู้ชม/Like ตามสิทธิ์แล้ว รอ Like ในคลัง/unpublish/delete/restore และ action/test trace; MM-01–15 Planned ไม่ใช่ผลทดสอบ |
+| [ความทรงจำ (Memories)](stories.md) | ticket 15 resolved รอบโมเดล/พฤติกรรม: 5 หมวด/3 ธีม/สองรูปแบบ/Family-หนึ่งกลุ่ม/Like และ lifecycle; MM-01–18/ST trace ครบ 20 กรณี Planned ไม่ใช่ผลทดสอบ |
 | [คลังความรู้ครอบครัว](legacy.md) | Ticket 16: หมวด/สิทธิ์ยืนยันตาม ADR-0023, LG-01–04 ยัง Planned และคำถาม recipe/ผู้ถ่ายทอดที่ยังรอคำตอบ |
 | [Authentication](authentication.md) | วิธีเข้าใช้ที่เลือกแล้ว: invite รายคน/รหัสส่วนตัว/จำเครื่อง โดยไม่ผูก email/LINE พร้อม recovery ของผู้ดูแลคนเดียว |
 | [Account lifecycle](account-lifecycle.md) | วงจรบัญชี/คำเชิญ/หลาย Family/กลุ่ม, creation grants, Inactive และป้องกันขาดผู้ดูแล |

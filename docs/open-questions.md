@@ -1,6 +1,6 @@
 # คำถามที่ยังเปิดก่อน implementation
 
-> **ข้อตกลงล่าสุด 2026-12-20:** [ticket 15](../.scratch/product-docs/issues/15-living-stories-model.md) ยัง claimed. **Memories** ยืนยัน 5 หมวด (เริ่มกิจกรรมครอบครัว), 3 ธีมสมุดภาพ/โพลารอยด์/เรียบง่าย (เริ่มสมุดภาพ), ทุกธีมใช้ได้ทั้งอัลบั้ม default และภาพเป็นฉาก. เลือกหมวด/ธีมอิสระ ใช้สิทธิ์ Family/หนึ่งกลุ่มและ Like ตาม [ADR-0024](adr/0024-memories-audience-and-likes.md). รอ Like ในคลัง/unpublish/delete/restore และ trace แผนตรวจรับ ดู [สเปกปัจจุบัน](stories.md).
+> **ข้อกำหนดปัจจุบัน 2026-12-20:** [ticket 15 Memories](../.scratch/product-docs/issues/15-living-stories-model.md) ปิดรอบโมเดล/พฤติกรรมแล้ว: 5 หมวด/3 ธีม/อัลบั้ม-ภาพเป็นฉาก, ผู้ชม Family/หนึ่งกลุ่ม, Like และ lifecycle ตาม [ADR-0024](adr/0024-memories-audience-and-likes.md). แผน MM-01–18 และ ST mapping อยู่ใน [สเปก](stories.md) ยังไม่รันจริง; API/Media/ops/QA ยังต้องปิดรายละเอียด ไม่ใช่ Phase 0 exit.
 
 ปรับปรุง: 2026-12-19 — ดัชนีนี้แยกข้อกำหนดที่ยังไม่ตัดสินใจออกจาก [requirements](requirements.md) ไม่ใช่คำตอบหรือการ reopen tickets ที่ resolved แล้ว สถานะงานจริงยังอยู่ใน tickets; `Question`/`Progress` เก่าใน resolved tickets เป็นประวัติ
 
@@ -23,7 +23,7 @@
 
 ### ประเด็นที่ยืนยันแล้ว
 
-Ticket 15 reopened/claimed: [Memories](stories.md) ยืนยันชื่อ/5 หมวด/3 ธีม/สองรูปแบบและ defaults, ผู้ชม/การเปลี่ยนผู้ชม/Like ตามสิทธิ์แล้ว. เหลือ Like ในคลัง/unpublish/delete/restore และ action/lifecycle/ST→MM trace. MM-01–15/ST เดิมยังไม่รันจริง; ไม่ถือว่า ticket รุ่นใหม่ resolved หรือผ่าน Phase gate.
+Ticket 15 resolved รอบ [Memories](stories.md): 5 หมวด/3 ธีม/สองรูปแบบ, ผู้ชม/การเปลี่ยนผู้ชม, Like ตามสิทธิ์และ lifecycle ยืนยันแล้ว ตาม ADR-0021/0022/0024. MM-01–18/ST trace ครบ 20 กรณี Planned ไม่ใช่ผลรันหรือ Phase exit. API 19/Media 23/Ops 20/QA 21 ยังรับ contract/limits/source/retention/atomicity/a11y/runtime ต่อ. Active ticket 16 Legacy รอสูตรอาหาร/ผู้ถ่ายทอด ไม่ย้ายกฎ Memories ไปเอง.
 
 Ticket 14 resolved ด้านพฤติกรรมและ logical architecture: ส่วนกลางยืนยันสิทธิ์/saved, active edit ทีละคนต่อชิ้น, presence ชั่วคราว, draft ≤24 ชั่วโมง, Undo/Redo ตาม coverage/history/หน่วย gesture ที่ยืนยัน ใช้ [collaboration](board-collaboration.md)/ADR-0019/0020/[logical contract](board-realtime-contract-draft.md). 19/20/21 ยังต้องปิดค่าพารามิเตอร์/API/persistence/retention/expiry/free-tier inputs และพิสูจน์ multi-client; ไม่ถือว่าผ่าน Phase 0 gate หรือเลือก library/provider. ถัดไป ticket 15 Stories ไม่เปิดถาม semantics บอร์ดเดิมซ้ำ.
 

@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-20 — Ticket 15 ปิดรอบปรับ Memories: ใช้ stories/ADR-0024 และ MM-01–18 พร้อม ST-01–20 trace ที่แยกอัลบั้ม/ภาพเป็นฉาก. เพิ่มการตรวจหมวด/ธีม/default, เปลี่ยนผู้ชม/source consent/ลิงก์เก่า, Like ของผู้หมดสิทธิ์ซ่อนชื่อ-ไม่นับจนกลับมามีสิทธิ์, คลังดูผลแต่ Like/unlike ไม่ได้, unpublish/delete ซ่อนและกดไม่ได้, restore เป็นร่าง/คงคลัง/publish ใหม่คำนวณสิทธิ์. ต้องพิสูจน์ retry/race/revoke/counts-list-cache/multi-client/device/a11y จริง. ทั้งหมดยัง Planned ไม่ใช่ผลทดสอบ; no-caption/transcript exception เดิมไม่ใช้เป็นหลักฐานผ่านเป้า accessibility เต็ม.
+
 - 2026-12-20 — รับ 15 resolved และ [ST-01–20](../../../docs/stories.md) ที่ยัง Planned: สิทธิ์ Creator/Owner/publication/draft conflict/media/Player/lifecycle. User ปฏิเสธซับ/บทถอดเสียง Story ไม่กรอกเอง/ไม่อัตโนมัติ/ไม่บังคับ publish; trace ข้อยกเว้นจาก baseline caption/transcript และอย่าเพิ่มกลับหรืออ้างเป้า accessibility เต็มผ่าน. Alt/labels/focus/keyboard/reduced motion/contrast/readability/targets และ browser/device/media failure ยังต้องออกแบบ/ตรวจจริง ไม่มี runtime/a11y evidence จากการปิด ticket 15.
 
 - 2026-12-20 — Ticket 14 resolved ด้านพฤติกรรม/logical architecture; [MBT-25–29](../../../docs/board-acceptance.md)/ADR-0019/0020 เป็นแผน ไม่ใช่ผลจริง. รับ one-gesture/one-edit Undo, ส่วนกลางยืนยัน saved, สองคนและ User เดียวหลายหน้าแย่งชิ้น, stale edit หลัง reconnect, saved-but-ack-lost retry, archive/delete/revoke ชน save และ draft cleanup/access. 19/20 ต้องให้ exact contract/ค่า expiry/retention; QA เก็บ multi-client/device/perf/a11y evidence ก่อน gate ที่เกี่ยวข้อง ไม่ใช้ 15 prototype tests แทนและไม่ resolve QA ตาม 14.

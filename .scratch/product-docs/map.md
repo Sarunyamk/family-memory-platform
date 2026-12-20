@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด 2026-12-20: ticket 15 claimed ยืนยัน 5 หมวด/3 ธีม ทุกธีมใช้ได้ทั้งอัลบั้ม-ภาพเป็นฉาก เริ่มกิจกรรมครอบครัว+สมุดภาพ+อัลบั้ม แก้ผ่าน draft ตาม ADR-0021. รอ Like ในคลัง/unpublish/delete/restore และ action/ST→MM trace ตาม Progress/stories; MM-01–15 Planned. Ticket 16 พัก open; resolved 15, claimed 1, open 7. Phase 0.2 ยังไม่ผ่าน gate.
+> ล่าสุด 2026-12-20: ticket 15 resolved รอบ Memories พร้อม Like lifecycle/action matrix/MM-01–18/ST trace ครบ 20 กรณี (ยัง Planned). Ticket 16 กลับ claimed หลังตรวจ 07/09 resolved; รอ recipe/ผู้ถ่ายทอดเดิม ไม่ได้ตอบจากการคุย Memories. รวม resolved 16, claimed 1, open 6. Phase 0.2 ยังไม่ผ่าน gate.
 
 Type: map
 Status: open
@@ -55,7 +55,7 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ## Decisions so far
 
-- [15 — โมเดลฉากและพฤติกรรม Living Stories](issues/15-living-stories-model.md): [stories](../../docs/stories.md), ADR-0021/0022 และ ST-01–20 รวมสื่อ/Player/ร่าง-published/lifecycle/สิทธิ์/แท็ก/conflict; ไม่มี narration/เพลง/ซับ-transcript/crop-trim/สำเนา Story. Resolved เฉพาะโมเดล/พฤติกรรม/งานส่งต่อ API/Media/ops/QA ไม่ใช่ผลทดสอบจริง/Phase 0 exit หรือเป้าด้าน caption/transcript เต็มผ่าน.
+- [15 — ความทรงจำ (Memories)](issues/15-living-stories-model.md): [สเปก](../../docs/stories.md), ADR-0021/0022/0024; ปิดรอบปรับ 5 หมวด/3 ธีม/อัลบั้ม-ภาพเป็นฉาก/Family-หนึ่งกลุ่ม/Like และ lifecycle. MM-01–18/ST trace ครบ 20 กรณี Planned ไม่ใช่ runtime/Phase exit. API/Media/ops/QA รับรายละเอียดและหลักฐานต่อ.
 
 - [14 — Realtime semantics และทิศทางข้อมูล](issues/14-realtime-collaboration-semantics.md): [collaboration](../../docs/board-collaboration.md), ADR-0019/0020 และ logical contract สรุป active edit/lock/lifecycle/draft/presence/Undo/Redo/หน่วย gesture และส่วนกลางยืนยัน saved; resolved เฉพาะ semantics/logical architecture. API/expiry/retention/provider/library และผลทดสอบจริงยังต้องปิดในงานปลายทาง ไม่ใช่ Phase 0 exit.
 

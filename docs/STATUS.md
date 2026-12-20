@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [ticket 15 Memories](../.scratch/product-docs/issues/15-living-stories-model.md) claimed, owner Codex. ยืนยัน 5 หมวด/3 ธีมและค่าเริ่มต้นกิจกรรมครอบครัว+สมุดภาพ+อัลบั้มแล้ว ทุกธีมใช้ได้สองรูปแบบ แก้ผ่าน working draft เดิม. รอ Like ในคลัง/unpublish/delete/restore และ action/test trace. [16 Legacy](../.scratch/product-docs/issues/16-family-legacy.md) พัก open. รวม resolved 15, claimed 1, open 7 (23 tickets). MM-01–15 Planned.
+- เสร็จล่าสุด: [ticket 15 Memories](../.scratch/product-docs/issues/15-living-stories-model.md) resolved รอบปรับโมเดล/พฤติกรรม รวม Like lifecycle/action matrix/MM-01–18/ST trace ครบ 20 กรณี ทั้งหมดยัง Planned. Active: [16 Legacy](../.scratch/product-docs/issues/16-family-legacy.md) claimed, owner Codex; รอ recipe/ผู้ถ่ายทอด. รวม resolved 16, claimed 1, open 6 (23 tickets).
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -32,7 +32,7 @@
 2. คำตอบ pilot/งบที่ได้รับบันทึกใน `## Comments` ของ [map](../.scratch/product-docs/map.md) แล้ว ส่วนที่ยังไม่ตอบคงไว้ด้านล่าง ไม่ถามซ้ำว่าต้องเผื่อ 10 editors/งบเท่าไร
 3. งานบัญชีปิดแล้ว อ่าน [account lifecycle](account-lifecycle.md)/[authentication](authentication.md) แทนเปิดถามซ้ำ: no self-leave Family, optional groups, Inactive คงข้อมูล, grant ครั้งเดียวไม่หมดอายุเอง และป้องกันผู้ดูแลคนสุดท้าย
 4. Research R2/media, LINE/cron และ ops resolved แล้ว อ่านรายงานที่ map อ้างก่อนใช้ข้อเท็จจริง ไม่ทำวิจัยซ้ำโดยไม่มีเหตุใหม่; หากเริ่ม ticket อื่นให้ตรวจ frontier สดและหลีกเลี่ยงการเปิด non-research decision หลายเรื่องพร้อมกัน
-5. Tickets 13/14 resolved; 15 เปิดทบทวนและ claimed ตามผู้ใช้ปรับเป็นความทรงจำ/อัลบั้ม/หลายธีม. อ่าน [boards](boards.md)/[collaboration](board-collaboration.md)/[Memories](stories.md) และ Comments ล่าสุด. Ticket 16 พัก open เก็บคำตอบ Legacy เดิม ไม่ตอบสูตรอาหารแทนคำขอเรื่องความทรงจำ. API/media/provider-fit/a11y/QA รับช่วง 19/20/21/23.
+5. Tickets 13/14/15 resolved เฉพาะโมเดล/พฤติกรรม/งานส่งต่อ; อ่าน [boards](boards.md)/[collaboration](board-collaboration.md)/[Memories](stories.md) และ ADRs ก่อนใช้กฎเดิม. Ticket 16 Legacy กลับ claimed (07/09 resolved) คงคำตอบหมวด/สิทธิ์และถาม recipe/ผู้ถ่ายทอดต่อ ไม่ย้ายฟีเจอร์ Memories มาเอง. API/media/provider-fit/a11y/QA ยังรับช่วง 19/20/21/23.
 
 ได้รับคำตอบครบ: ไม่เปิด self-leave Family ใหญ่แต่ผู้ดูแลถอดสิทธิ์ได้โดยข้อมูลคงอยู่; ออกกลุ่มย่อยไม่กระทบตระกูลใหญ่; grant รอใช้จนถูกถอน; ป้องกัน Active Super Admin คนสุดท้าย ดู account-lifecycle/ADR-0012/0013 ไม่ถามคำตอบเหล่านี้ซ้ำ
 
@@ -76,9 +76,9 @@
 - ทำแล้ว: ปรับ [HTML prototype](../prototype/README.md) บอร์ดเป็นพื้นที่เลื่อน/ซูมและแผ่นบอร์ด มีขอบวัตถุ/เครื่องมือ/สิทธิ์ผู้สร้างกับผู้เพิ่ม ตาม [ADR-0017](adr/0017-family-board-space-and-object-ownership.md); ทุกสมาชิกรวม Viewer สร้างบอร์ดได้ ผู้สร้างและ Family Owner จัดแผ่นได้.
 - ทดลอง: [เปิดบอร์ด](http://127.0.0.1:5501/prototype/index.html#/boards) เมื่อ local preview server ยังทำงาน; ไฟล์เปิดตรงได้ด้วย. ไม่ reset ข้อมูล localStorage ของผู้ใช้.
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
-- ตรวจเอกสารรอบล่าสุด: links/diff/tracker และ Story IDs ครบ 20 กรณี; [ST](stories.md)/[MBT](board-acceptance.md) ยังเป็นแผน ไม่ได้รัน Story/device/a11y หรือเพิ่ม build/tests ระบบจริงรอบนี้.
-- ล่าสุด: 13/14 resolved; 15 เคยปิดรุ่น Story แล้วเปิดทบทวนเป็น Memories ตามคำสั่งผู้ใช้ ปัจจุบัน claimed ดูข้อตกลงล่าสุด/ADR-0024 และ Progress ก่อนใช้ ST เดิม. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: ticket 15 claimed. รอยืนยัน Q1 ความทรงจำที่เก็บเข้าคลังยังดูยอด/รายชื่อ Like ตามสิทธิ์ได้ แต่กดเพิ่มหรือยกเลิก Like ไม่ได้จนเปิดกลับ; Q2 เมื่อ unpublish หรือลบลงถังขยะให้เก็บ Like เดิมแต่ไม่แสดงแก่ผู้ชมและกดไม่ได้ เมื่อเผยแพร่อีกครั้งจึงแสดง/นับตามสิทธิ์ล่าสุด ส่วน restore ยังกลับเป็นร่างตามเดิมไม่เผยแพร่เอง. ทั้งสองเป็นข้อเสนอเฉพาะ Like ไม่เปลี่ยน lifecycle เดิม/สิทธิ์กู้/retention. ต่อไปสรุป action matrix และ ST→MM/API/Media/QA ก่อนปิดรอบแก้ Memories. Ticket 16 พัก open recipe/ผู้ถ่ายทอดยังค้าง. ยัง Phase 0.2 ไม่เริ่ม implementation.
+- ตรวจเอกสารรอบล่าสุด: links/diff/tracker/MM-01–18 และ ST mapping ครบ 20 กรณี; MM/ST/MBT ยังเป็นแผน ไม่ได้รันระบบจริง/device/a11y หรือเพิ่ม build/tests รอบนี้.
+- ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
+- Active/ถัดไป: ticket 16 claimed หลัง 15 ปิดรอบปรับ Memories; รอ Q1 ส่วนผสม/ขั้นตอนสูตรอาหารแบบ optional ปริมาณ/หน่วยข้อความอิสระหรือใช้เนื้อหาปกติ; Q2 ผู้ถ่ายทอด optional เลือก Member แม้ไม่มี User แยกผู้บันทึก/ไม่เพิ่มสิทธิ์แก้. รายละเอียดใน Progress ของ 16 และ legacy; ยัง Phase 0.2 ไม่เลือก library หรือเริ่ม code.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

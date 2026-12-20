@@ -20,6 +20,10 @@ ADR-0022 ยังใช้เรื่องผู้สร้างและ F
 
 การเปลี่ยน audience ไม่เปิดสิทธิ์ Media ต้นทาง และร่างไม่เปลี่ยนผู้ชม live ก่อนเผยแพร่ใหม่. การเคยสร้างหรือถูกใจไม่ให้สิทธิ์เข้าถึงหลังถูกถอน membership. การซ่อน Like ไม่ใช่ยกเลิกแทน User ไม่เพิ่ม Like ใหม่เมื่อกลับมามีสิทธิ์; ไม่ข้าม retention/คำขอลบข้อมูลจริง.
 
-## งานที่ยังเปิด
+## คำตอบเพิ่มเติม — Like ตามสถานะ
 
-Like ในคลัง/unpublish/delete/restore และกรณีบัญชี Inactive/คำขอลบข้อมูลจริง, การตรวจรับหมวด/ธีม/รูปแบบที่ยืนยันแล้ว และ ST→MM mapping ยังอยู่ [stories](../stories.md)/ticket 15. API 19/Media 23/QA 21 ต้องรับ action/audience matrix, ความเป็น atomic และ Like ที่แสดงตามสิทธิ์ล่าสุด ไม่ freeze routes/schema/limits หรืออ้างผ่าน runtime จากเอกสารนี้.
+ผู้ใช้ตอบ Q1/Q2 yes: คลังยังแสดงยอด/รายชื่อ Like ตามสิทธิ์ แต่เพิ่มหรือยกเลิก Like ไม่ได้จนเปิดกลับ. Unpublish/soft delete คง Like เดิมแต่ผู้ชมไม่เห็นและกดไม่ได้ เมื่อ publish อีกครั้งจึงแสดง/นับตามสิทธิ์ล่าสุด; restore ยังกลับเป็นร่างไม่เผยแพร่เอง คงคลังเดิมและ retention/สิทธิ์กู้ตาม ADR-0007.
+
+## งานส่งต่อก่อน implementation
+
+โมเดลและ lifecycle ของ Like ยืนยันแล้วตามตารางใน [stories](../stories.md). API 19/Media 23/Ops 20/QA 21 รับ action/audience matrix, atomic publish/revoke/Like, counts/list/cache ที่ตรวจสิทธิ์ล่าสุด, คำขอลบข้อมูลและ retention, catalog validation และ MM/ST trace. Ticket 15 ปิดเฉพาะพฤติกรรม ไม่ freeze fields/routes/schema/limits/library หรืออ้างผ่าน runtime/Phase 0 exit.
