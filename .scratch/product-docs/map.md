@@ -101,6 +101,10 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ## Comments
 
+### 2026-12-20 — เริ่มคลังความรู้ครอบครัว ticket 16
+
+หลัง 15 resolved ที่ 608971b ตรวจ frontier/07/09 resolved แล้ว Codex claim 16. เตรียม [legacy](../../docs/legacy.md) และคำถามหมวดเนื้อหา/สิทธิ์รอบแรก ยังเป็นข้อเสนอไม่ใช้กฎ Story/Board แทนคำตอบเอง. Should เป็นลำดับส่งมอบ ไม่ตัดออกจาก destination เอกสาร และยังไม่เริ่ม implementation/เลือก library/provider.
+
 ### 2026-12-20 — Story creation/lifecycle/private ยืนยันแล้ว
 
 Ticket 15 ยัง claimed: ทุก active Family member รวม Viewer สร้าง Story ตน ผู้สร้าง/Family Owner ที่ดูได้เท่านั้นจัดการ edit/publish/unpublish/archive/เปิดกลับ/ลบ ไม่มี private/groups bypass; restore สิทธิ์เดิม/OQ-09 และ tag ไม่เพิ่มสิทธิ์. ดู [stories](../../docs/stories.md)/ADR-0022/ST-01–18 (ยังไม่รัน). Next: จบเรื่อง/transition และข้อความสำหรับคลิปมีเสียงพูดก่อนสรุป Player/a11y/contract.
