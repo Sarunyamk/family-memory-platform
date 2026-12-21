@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด2026-12-21: active23claimed ยืนยันโควตา User/Family/Draft/คลัง, Memories20รูป+2คลิปคลิปละ10นาที และถามยืนยันลบถาวร3โมดูลไม่มีtrash/restore ตามADR-0031. FOดูแลโควตาทั้งFamilyใหญ่รวมกลุ่มย่อย. QT-01–07 Planned; รอoverride/ลดค่า/bytes, OD17openคำถามยังไม่ตอบ. resolved18/claimed1/open4.
+> ล่าสุด2026-12-21: active23claimed ยืนยันoverrideเฉพาะจำนวนแยกฟีเจอร์/สื่อเท่ากันทุกคน และลดเพดานไม่ลบของเดิมบล็อกสร้างเพิ่ม ตามADR-0030/quotas. รอworkflowคำขอ/ค่าใหม่/bytes; QT-01–09 Planned, 17ODพักคำถาม resolved18/claimed1/open4.
 
 Type: map
 Status: open

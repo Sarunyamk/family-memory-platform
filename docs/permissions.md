@@ -2,7 +2,7 @@
 
 > **ขอบเขตล่าสุด:** Family Owner ปรับโควตาให้ทุกคนใน Family ใหญ่ของตนรวมกลุ่มย่อย ไม่ได้ให้ทุก User เป็น Family Owner. ลบทั้ง Board/Memories/Capsule หลังยืนยันถาวรไม่มี trash/restore ตาม [ADR-0031](adr/0031-confirmed-permanent-container-deletion.md); ไม่เพิ่มผู้มีสิทธิ์ลบ/อ่านหรือเปลี่ยนสิทธิ์เนื้อหาเอง.
 
-> โควตาตั้งต้น5ต่อ User/Family/ฟีเจอร์รวมร่าง ทุกroleใช้เหมือนกัน FO/SAปรับรายบุคคลรวมตนเองได้ตามscope แต่ต้องปรับก่อนสร้างเกิน ไม่auto approve. Memories20รูป+2คลิปคลิปละ10นาที ลบ3โมดูลยืนยันถาวรไม่มีtrash/restoreตาม quotas/ADR-0031. ขอบเขตoverride/ลดค่า/bytesยังรอ23.
+> โควตาจำนวน5ต่อUser/Family/ฟีเจอร์รวมร่าง ทุกroleใช้เหมือนกัน FO/SAปรับเฉพาะจำนวนรายบุคคลรวมตนเองได้ ไม่auto bypass/auto approve. เพดานMemories20รูป+2คลิปคลิปละ10นาทีเหมือนกันทุกคน ลดค่าต่ำกว่ายอดไม่ลบของเดิมแต่บล็อกสร้างเพิ่ม ตาม quotas/ADR-0030. ลบ3โมดูลยืนยันถาวรไม่มีtrash/restore ตามADR-0031. Workflow/bytesยังรอ23.
 
 > ผู้ใช้เลือกให้ Super Admin เห็นภาพรวมบริหารระบบ แต่ไม่อ่านเนื้อหา Capsule ของคนอื่นก่อนเวลา แม้เป็น Family Owner ด้วย ตาม [ADR-0028](adr/0028-admin-overview-and-capsule-content-boundary.md). ไม่เพิ่มสิทธิ์อ่านเนื้อหาส่วนตัว/ข้ามกลุ่มอัตโนมัติ.
 
