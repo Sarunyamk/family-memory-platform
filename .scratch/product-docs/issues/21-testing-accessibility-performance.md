@@ -69,3 +69,5 @@ Created: 2026-12-17
 - 2026-12-21 — ADR-0034เพิ่มเติม self-untag: linkedProfileOwner active+Family/current viewและไม่archived ถอดเฉพาะMembertagตนได้ ไม่เพิ่มcontent-edit/view/ผู้ช่วยรับสิทธิ์แทน. LB-11–13PlannedตรวจforgedMemberId/ผู้อื่น/archive/permissionเปลี่ยนและLifeBookอ้างอิงtagปัจจุบัน ไม่ลบcontent/Like/ไฟล์/คืนquota. Retag/old draft restore tagยังรอผู้ใช้ ไม่freezecontractหรืออ้างruntimeผ่าน.
 
 - 2026-12-21 — ADR-0034/member-tagsยืนยันหลังอธิบายscope: self-untagบล็อกretagเฉพาะMemories–Memberเดิมจนเจ้าตัวยินยอมใหม่ creator/FO/ร่างเก่า/publish/retry/concurrencyไม่ข้าม. LB-14–16Plannedจำกัดscopeไม่blockFamily/global/Boardtagหรือเพิ่มview. flowยินยอมใหม่/ผู้ทำต่อไม่ได้ยังเปิด ไม่ให้roleยินยอมแทน/ใช้clientclaim. ไม่freezecontractหรืออ้างruntimeผ่าน.
+
+- 2026-12-21 — ADR-0034/member-tagsยืนยันเจ้าตัวกดอนุญาตแท็กกลับเอง view/Family/notarchivedผ่าน creator/FOที่ยังมีสิทธิ์จึงเพิ่มใหม่ ไม่auto-add/old draft replay/adminproxy. LB-17–19Planned: forgedactor/Member/target, permissionเปลี่ยน, retagหลังallow, self-untagใหม่ห้ามoldconsent/requestข้าม. ธุรกรรม/revision/idempotencyยังต้องปิด ไม่เลือกprotocolหรืออ้างruntimeผ่าน.
