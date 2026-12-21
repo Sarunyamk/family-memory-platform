@@ -142,6 +142,10 @@ Family Legacy ถูกตัดออกตามคำสั่งผู้ใ
 
 คลังไม่มีdirect source-deleteตาม [media](media.md)/ADR-0033 สิทธิ์uploader/FOจัดsourceไม่ให้ลบรูปออกจากเนื้อหาคนอื่นเอง. ลบรูป/รายการผ่านสิทธิ์ปลายทาง ส่วนระบบcleanupตรวจrefsจริงทุกสถานะและretentionก่อนลบไฟล์ ไม่ใช้visibilityผู้ลบเป็นrefsทั้งหมด ไม่คืนbytesเพียงcontainerถูกลบหรือsourceถูกซ่อน และไม่คืนcontainerที่ลบถาวรผ่านbackup.
 
+## ข้อมูลประกอบไฟล์ที่เติมภายหลัง
+
+ชื่อรูป/วันที่รูป/แท็กsourceเป็นoptional ไม่บังคับทุกรูปตาม [media](media.md)/ADR-0033. เติมภายหลังโดยuploader/FOที่ผ่านสิทธิ์ปัจจุบันและกฎconflictเดิม คนใช้ซ้ำไม่ได้สิทธิ์แก้sourceเพิ่ม. ไม่ยกเว้นconsent/AI declarationตามเงื่อนไขเดิม/validationหรือrequired fieldsของProfile/Memories/Capsule และไม่ข้ามสิทธิ์จากการเว้นข้อมูล.
+
 ## 4. สิ่งที่ยังไม่ตกลง
 
 - Lifecycle ผู้ช่วย/ผู้ดูแลแทน และ UX ข้อมูลโปรไฟล์/ความสัมพันธ์แก้ซ้อนยืนยันแล้ว; version/transaction ต้องทำใน API/realtime contracts ตาม [ticket 12](../.scratch/product-docs/issues/12-tree-layout-scale.md) และงานที่เกี่ยวข้อง.

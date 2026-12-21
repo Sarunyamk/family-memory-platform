@@ -25,6 +25,11 @@ Created: 2026-12-18
 
 ## Progress
 
+- ตรวจรอบoptional source metadata: links387จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED40/QT26/LB20 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headings/baseline/diff whitespaceผ่าน. คิวsource actions/วันที่/optional fieldsหลักมีคำตอบแล้ว รอชนิดมือถือ/processing/งบและcontracts ไม่resolve23หรืออ้างruntime/free-tier fit.
+- ล่าสุดyes: ชื่อรูป วันที่รูป และแท็กในคลังเป็นข้อมูลเสริม ไม่บังคับกรอกทุกภาพ และกลับมาเติมภายหลังได้ตามสิทธิ์sourceเดิม. การเว้นข้อมูลเหล่านี้ไม่ยกเว้นconsent/การยืนยันภาพAIตามเงื่อนไขเดิม ไม่ตัดrequired fieldsของProfile/Memories/Capsule และไม่ข้ามการตรวจไฟล์/สิทธิ์/readiness. ADR-0033/media/permissions/Board/review syncแล้ว MED-39–40Planned ไม่เพิ่มmetadata import/auto-tag/dateguess/requiredsourcefieldsเอง. ยังclaimedมือถือ/processing/GB/cleanup contractเปิด คิวsource actionsหลักได้คำตอบแล้วไม่ถามซ้ำ.
+- ทำต่อ: ถามผู้ใช้แล้วว่ามือถือในครอบครัวเป็นiPhone/Androidหรือทั้งสอง เพื่อทบทวนเป้าหมายuploadจากเครื่อง; ยังรอคำตอบ ไม่สมมติชนิดเครื่องหรือชนิดไฟล์แทน. รูปแบบinput/outputที่รองรับจริง/คุณภาพ/decoded safety/processing/GBและfree-budget fitต้องเตรียมข้อเท็จจริงและแผนตรวจต่อ ไม่เลือกlibraryก่อนเอกสารพร้อมและรอบคุยที่ผู้ใช้กำหนด.
+
+
 - ตรวจรอบsource date/EventDate: links357จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED38/QT26/LB20 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headings/Glossary/baseline/diff whitespaceผ่าน. วันที่แยกยืนยันแล้ว optional metadataยังเป็นข้อเสนอ ไม่resolve23หรืออ้างruntime/free-tier fit.
 - ล่าสุดyes: วันที่ของรูปในคลังเป็นข้อมูลของไฟล์ แยกจากEvent DateของMemoriesที่ใช้รูปนั้น. การแก้วันที่ไฟล์ไม่แก้วันที่เหตุการณ์ของMemoriesหรือการเรียงLife Bookอัตโนมัติ แต่ละMemoriesใช้Event Dateของตนและแก้ตามสิทธิ์รายการ. ไม่เดาหรือคัดวันที่upload/ข้อมูลไฟล์มาแทนวันที่เหตุการณ์เอง และไม่เปลี่ยนprecisionวันที่ที่ตกลงไว้. ADR-0033/media/Memories/LifeBook/Glossary/review syncแล้ว MED-37–38/LB-20Planned. ไม่เพิ่มrequired/source precision/schemaจากคำตอบนี้ ยังclaimedoptional metadata/processing/format/งบ/contract.
 - ข้อเสนอถัดไปยังไม่อนุมัติ: ชื่อรูป วันที่รูป และแท็กในคลังเป็นข้อมูลเสริม ไม่บังคับผู้ใช้อัปโหลดกรอกทุกรูป กรอกภายหลังได้ตามสิทธิ์source. ข้อนี้ไม่ยกเว้นconsent/การยืนยันภาพAIตามเงื่อนไขเดิม ไม่ตัดrequired fieldsของProfile/Memories/Capsuleหรือvalidationไฟล์ และไม่เพิ่มfield/metadata import/AI detectionเอง.
@@ -337,3 +342,7 @@ Created: 2026-12-18
 ### 2026-12-21 — วันที่รูปแยกวันที่เหตุการณ์ของMemories
 
 ผู้ใช้ตอบ “yes ทำเอกสารต่อได้เลย” ต่อวันที่รูปในคลังแยกMemoriesEventDate แก้วันที่รูปไม่เปลี่ยนวันของความทรงจำหรือLifeBookอัตโนมัติ. ยืนยันADR-0033/MED-37–38/LB-20 แยกการreuseหลายเรื่องไม่syncdates และสิทธิ์source metadataไม่ให้target-edit. Nextชื่อรูป/วันที่/แท็กเป็นข้อมูลเสริมไม่บังคับยังเป็นข้อเสนอ ไม่เลือกsource date format/import/libraryหรือเริ่มcode.
+
+### 2026-12-21 — ข้อมูลประกอบรูปเป็นoptional
+
+ผู้ใช้ตอบ “yes ทำเอกสารต่อได้เลย” ต่อชื่อรูป/วันที่รูป/แท็กในคลังเป็นข้อมูลเสริมไม่บังคับทุกภาพ เติมทีหลังตามสิทธิ์ ยังconsent/เงื่อนไขuploadเดิม. ยืนยันADR-0033/MED-39–40 ไม่ตัดrequiredProfile/Memories/Capsule/systemmetadataหรือเพิ่มสิทธิ์แก้sourceให้คนใช้ซ้ำ. ถามชนิดมือถือของครอบครัวระหว่างทำเอกสารเพื่อinputformats ยังรอคำตอบ ไม่เลือกlibrary/providerก่อนรอบที่กำหนดหรือเริ่มcode.
