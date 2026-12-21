@@ -1,5 +1,7 @@
 # Privacy, consent, retention, export, deletion และ incident response
 
+> นโยบายภาพล่าสุด2026-12-21: [ADR-0032](0032-web-image-primary-and-video-admission.md) แทนการเก็บoriginalภาพความละเอียดเดิมถาวรด้วยไฟล์หลักฉบับเว็บ download/export/backupเฉพาะฉบับที่ระบบเก็บจริง. Privacy/consent/audit/retentionอื่นยังตามเดิม ไม่ลบไฟล์จริงรอบเอกสารนี้.
+
 > **ข้อยกเว้นล่าสุด 2026-12-21:** Board/Memories/Time Capsule รายการที่ผู้มีสิทธิ์ยืนยันลบเป็นถาวร ไม่มีถังขยะ30วัน/restore ตาม [ADR-0031](0031-confirmed-permanent-container-deletion.md). นโยบายอื่น เช่น Media/Profile/Family/backup/audit ยังไม่เปลี่ยนเป็น hard delete ทั้งหมดจากคำสั่งนี้.
 
 ## Context

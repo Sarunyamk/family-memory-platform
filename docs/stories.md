@@ -1,5 +1,7 @@
 # ความทรงจำ (Memories) — รูป วิดีโอ และรูปแบบการนำเสนอ
 
+> รูปที่ใช้ในโมดูลอ้างอิงไฟล์หลักฉบับเว็บ ไม่เก็บต้นฉบับความละเอียดเดิมซ้ำตาม [ADR-0032](adr/0032-web-image-primary-and-video-admission.md)/[media](media.md). คำว่าsource/originalในกฎcrop/reuseคือไฟล์หลักที่ระบบเก็บ ไม่ใช่การคงraw-resolutionเพิ่ม;สิทธิ์เนื้อหาเดิมไม่เปลี่ยน.
+
 > **นโยบายล่าสุด 2026-12-21:** โควตาต่อ User ต่อ Family ค่าเริ่มต้น5 Board/5 Memories/5 Capsule รวมแบบร่างและรายการคงอยู่. Memoriesผสม20รูป+2คลิป คลิปละ10นาที. ลบทั้งรายการหลังยืนยันเป็นถาวร ไม่มีถังขยะ30วัน/restore คืนโควตาจำนวนเมื่อลบสำเร็จ ไม่ลบไฟล์ที่ใช้ที่อื่น ตาม [quotas](quotas.md)/[ADR-0031](adr/0031-confirmed-permanent-container-deletion.md). สิทธิ์ผู้กระทำเดิมคงไว้ ไม่ใช่หลักฐานว่า storage ฟรีพอ.
 
 > **ข้อกำหนดปัจจุบัน 2026-12-20:** [ticket 15 Memories](../.scratch/product-docs/issues/15-living-stories-model.md) ปิดรอบโมเดล/พฤติกรรมแล้ว: 5 หมวด/3 ธีม/อัลบั้ม-ภาพเป็นฉาก, ผู้ชม Family/หนึ่งกลุ่ม, Like และ lifecycle ตาม [ADR-0024](adr/0024-memories-audience-and-likes.md). แผน MM-01–18 และ ST mapping อยู่ใน [สเปก](stories.md) ยังไม่รันจริง; API/Media/ops/QA ยังต้องปิดรายละเอียด ไม่ใช่ Phase 0 exit.
