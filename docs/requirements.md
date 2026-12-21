@@ -1,4 +1,4 @@
-> คลัง/reuseล่าสุด: แสดงเฉพาะไฟล์ที่มีสิทธิ์เห็นปัจจุบัน ใช้ซ้ำได้เฉพาะเมื่อผู้ชมปลายทางอยู่ในขอบเขตต้นทางและผ่านสิทธิ์เพิ่มเนื้อหา ไม่ขยายผู้ชม/consent/เวลาCapsuleอัตโนมัติ ตาม [ADR-0033](adr/0033-media-library-visibility-and-bounded-reuse.md)/[media](media.md). Source ownership/metadata/default audienceยังเปิดในticket23.
+> คลัง/reuseล่าสุด: แสดงเฉพาะไฟล์ที่มีสิทธิ์เห็นปัจจุบัน ใช้ซ้ำได้เฉพาะเมื่อผู้ชมปลายทางอยู่ในขอบเขตต้นทางและผ่านสิทธิ์เพิ่มเนื้อหา ไม่ขยายผู้ชม/consent/เวลาCapsuleอัตโนมัติ ตาม [ADR-0033](adr/0033-media-library-visibility-and-bounded-reuse.md)/[media](media.md). ผู้เพิ่มไฟล์และFOที่มีสิทธิ์เห็นแก้ข้อมูลประกอบได้; แทนรูปBoard/Memoriesเฉพาะจุดไม่เปลี่ยนที่อื่น. Default audience/รายละเอียดmetadata/revocation UXยังเปิดในticket23.
 
 # Our Roots — ข้อกำหนดปัจจุบัน
 

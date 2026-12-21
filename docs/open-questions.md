@@ -1,6 +1,6 @@
 # คำถามที่ยังเปิดก่อน implementation
 
-> **Active23 — media/storage:** รูปmain2048px/2MBและvideo100MB/10นาทียืนยันแล้ว ADR-0032. input≤20MB/ภาพนิ่งเท่านั้นยืนยันแล้ว ไม่รับanimated/RAW รอsupported formats/decoded bounds/output quality/GBรวม/ownership/metadata/default audience/revocation UX/LifeBookใน [media](media.md)/[quotas](quotas.md). สรุปหลังcompactใน [.scratch/product-docs/HANDOFF.md](../.scratch/product-docs/HANDOFF.md);OD17ยังไม่ตอบวัน/หน้าแรก.
+> **Active23 — media/storage:** รูปmain2048px/2MBและvideo100MB/10นาทียืนยันแล้ว ADR-0032. input≤20MB/ภาพนิ่งเท่านั้นยืนยันแล้ว ไม่รับanimated/RAW รอsupported formats/decoded bounds/output quality/GBรวม/รายละเอียดmetadata/default audience/revocation UX/LifeBookใน [media](media.md)/[quotas](quotas.md). สรุปหลังcompactใน [.scratch/product-docs/HANDOFF.md](../.scratch/product-docs/HANDOFF.md);OD17ยังไม่ตอบวัน/หน้าแรก.
 
 > **Capsule ปิดรอบโมเดลแล้ว:** 18 resolved ตาม ADR-0027/0028/0029 และ [สเปก](time-capsule.md)/CAP-01–32/TC-AC trace ยังไม่รันจริง งาน contract/Media/ops/QA รับต่อ. Active 17 OD บนเว็บ รอวันเหตุการณ์/หน้าแรก ไม่เปิดคำถาม Capsule เดิมซ้ำ.
 
@@ -11,6 +11,8 @@
 ปรับปรุง: 2026-12-19 — ดัชนีนี้แยกข้อกำหนดที่ยังไม่ตัดสินใจออกจาก [requirements](requirements.md) ไม่ใช่คำตอบหรือการ reopen tickets ที่ resolved แล้ว สถานะงานจริงยังอยู่ใน tickets; `Question`/`Progress` เก่าใน resolved tickets เป็นประวัติ
 
 คลังและreuseยืนยัน [ADR-0033](adr/0033-media-library-visibility-and-bounded-reuse.md): เห็นเฉพาะไฟล์ที่เข้าถึงได้ปัจจุบัน ผู้ชมปลายทางต้องไม่เกินต้นทาง; group-only→Family Boardปฏิเสธ ไม่ข้ามCapsuleเวลา. OQ-04ยังเปิดเรื่องProfile source/default upload audience/การถอนconsentและreferences ไม่ปิดทั้งmatrix.
+
+ผู้เพิ่มไฟล์/FOที่มีสิทธิ์เห็นแก้ข้อมูลประกอบได้ และแทนรูปBoard/MemoriesเฉพาะจุดตามADR-0033ยืนยันแล้ว ไม่ขยายสิทธิ์ต้นทางจากreuse. ยังรอdefault audience/placeholderเมื่อถอนสิทธิ์/รายละเอียดmetadataและLifeBook.
 
 ## 1. ข้อขัดแย้งและรายละเอียดข้ามโมดูล
 

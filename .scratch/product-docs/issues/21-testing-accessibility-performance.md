@@ -57,3 +57,5 @@ Created: 2026-12-17
 - 2026-12-21 — Ticket23ยืนยันภาพinput≤20MBและภาพนิ่งเท่านั้น ไม่รับanimated/camera RAW แจ้งเหตุไม่ตัดframeเงียบ แยกinput20MBจากmain≤2048px/2MB. เพิ่มMED-07–08Planned; ตรวจbytes/typeจริงไม่เชื่อextensionอย่างเดียว ส่วนsupported formats/decoded bounds/output quality/GBรวม/libraryยังต้องปิด ไม่ใช่ผลruntime/free-tier fit.
 
 - 2026-12-21 — ADR-0033/ticket23ยืนยันคลังกรองสิทธิ์ปัจจุบันและreuseผ่านsource/target/audience/consent/status/Capsuletime ไม่เพิ่มผู้ชมอัตโนมัติ เช่น group-only→Family Boardปฏิเสธ. MED-09–11Plannedตรวจpicker/read/thumbnailและถอนสิทธิ์ระหว่างเลือก-บันทึก ไม่เชื่อcachedclient/ไม่copyเพื่อเลี่ยง. Source ownership/default audience/revocation UXยังเปิด ไม่freezeAPIหรืออ้างruntimeผ่าน.
+
+- 2026-12-21 — ADR-0033/mediaเพิ่มเติม: source metadataแก้ได้ผู้เพิ่มไฟล์+FOที่เห็นไฟล์ตามสิทธิ์ปัจจุบัน; reuseไม่ให้source-edit. แทนรูปBoard/Memoriesเฉพาะreferenceที่เลือก ต้องผ่านสิทธิ์แก้จุดนั้นและsourceใหม่ ไม่แก้ทุกreference/ไม่ลบไฟล์เก่าที่ยังใช้. MED-12–14Plannedรวมfailed/unready replacementคงvalidเดิม; ไม่ข้ามกฎCapsule/Profile/default audienceหรือfreezecontract.
