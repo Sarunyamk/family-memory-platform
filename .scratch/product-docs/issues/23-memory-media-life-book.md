@@ -25,6 +25,11 @@ Created: 2026-12-18
 
 ## Progress
 
+- ตรวจรอบpilot30/12: links324จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED26/QT26/LB19 IDsไม่ซ้ำ, Comments headings/baseline/diff whitespaceผ่าน. คำนวณกรอบ12/30คนเต็มquotaตรงสูตรทุกแถว ไม่ใช่forecast/GB/providerที่เลือก. ยังค้างFamilyใหญ่และdistribution ไม่ใช่runtime/free-tier fit.
+- ล่าสุดผู้ใช้ประมาณ30บัญชีทั้งหมด/12คนคาดใช้งานจริง ไม่ยืนยัน12concurrent คง10editorsบอร์ดเดียว. เพิ่มdocs/storage-planning.md แยกสมมติฐาน1membership/คนกับFamilyที่ยังไม่ทราบ และcaseเต็มโควตาของ12/30คนจากexpected usage. ไม่ใช่GBที่เลือก/free-tier fit ไม่ลดscopeเก็บข้อมูลเหลือ12. ยังclaimed.
+- รอจำนวนFamilyใหญ่ที่แยกพื้นที่และการกระจายบัญชี ถามผู้ใช้เพิ่มแล้ว ไม่ถือกลุ่มย่อยเป็นFamilyเพิ่ม. อ่านstorage-planningก่อนวางงบต่อ ยังมีmedia/audience/retention/format/queryเปิด.
+
+
 - ตรวจรอบduplicate warning: relative links362จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED26/QT26/LB19 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headings/baseline/diff whitespaceผ่าน; current docsไม่ค้างคำถามรูปซ้ำเดิม. เป็นการตรวจเอกสาร ไม่ใช่runtime/free-tier fit.
 - ล่าสุดyes: เมื่อเลือกรูปอัปโหลดแล้วพบไฟล์เดิมที่ผู้ใช้มีสิทธิ์เห็นและใช้กับปลายทางนั้นได้ ให้แจ้งพร้อมตัวเลือก “ใช้รูปเดิม” หรือ “อัปโหลดใหม่”. ไม่รวมไฟล์ เจ้าของ หรือข้อมูลประกอบเองอัตโนมัติ และไม่เปิดเผยไฟล์ซ้ำที่ผู้ใช้ไม่มีสิทธิ์. วิธีตรวจไฟล์เดิมยังต้องออกแบบ/ทดสอบ ไม่รับรองตรวจรูปที่แก้ไขหรือบีบอัดใหม่ว่าเป็นไฟล์เดิม. ADR-0033/media/permissions syncแล้ว MED-24–26Planned ยังclaimedจำนวนบัญชี/Familyสำหรับงบฟรี+audience/retention/format/queryเปิด. ไม่เลือกวิธีตรวจ/provider/libraryจากคำตอบนี้.
 - รอข้อมูลpilotเพื่อวางแผนพื้นที่ฟรี: ช่วงเริ่มต้นมีบัญชีใช้งานทั้งหมดประมาณกี่คน และมีFamilyใหญ่ที่แยกพื้นที่กี่Family (กลุ่มย่อยไม่ใช่Familyเพิ่ม). ถามผู้ใช้แล้ว ยังไม่ตอบ ไม่ใช้10คนออนไลน์พร้อมกันแทนจำนวนบัญชีทั้งหมด ไม่เลือกGB/provider/libraryจากตัวเลขที่ยังไม่ทราบ.
@@ -265,3 +270,7 @@ Created: 2026-12-18
 ### 2026-12-21 — พบรูปซ้ำให้ผู้ใช้เลือกใช้เดิมหรือเพิ่มใหม่
 
 ผู้ใช้ตอบ “yes ทำเอกสารต่อได้เลย” ต่อแจ้งรูปซ้ำที่มีสิทธิ์ใช้พร้อมใช้เดิม/อัปโหลดใหม่ ไม่รวมไฟล์เอง. อิงรายละเอียดคำถามก่อนหน้าที่ไม่เผยไฟล์ไม่มีสิทธิ์และตรวจtargetด้วย. บันทึกADR-0033/MED-24–26 ไม่รับรองจับรูปที่แก้/บีบอัดใหม่หรือเลือกdedupalgorithm. ถามจำนวนบัญชีทั้งหมด+จำนวนFamilyใหญ่เพื่อพื้นที่ฟรีระหว่างทำเอกสาร ยังไม่ตอบขณะบันทึกและไม่ใช้10concurrentแทนtotalusers. ไม่เริ่มcode.
+
+### 2026-12-21 — จำนวนบัญชีและคนคาดใช้งานจริง
+
+ผู้ใช้ตอบ “all user อาจจะมี 30 คน แต่คนที่เข้ามาใช้งานจริงๆ อาจจะมี 12 คน”. บันทึก30/12เป็นประมาณการ ไม่ตีความactive flag/12concurrent/คนในผังทั้งหมด และไม่เปลี่ยน10editorsบอร์ดเดียว. จำนวนFamilyยังไม่ได้ตอบ ถามเพิ่มแล้ว. กรอบคำนวณstorage-planning conditional12/30คนมีmembershipเดียวและใช้Memories/Capsulesเต็มquota+media caps ไม่ใช่forecast/คำตอบว่ามี1Family. Boardรูปไม่จำกัดต้องคิดเพิ่มพร้อมderived/backup/reuseจริง. ไม่เลือกprovider/library/GBหรือเริ่มcode.
