@@ -121,3 +121,5 @@ Created: 2026-12-17
 - 2026-12-21 — ADR-0034/member-tagsยืนยันเจ้าตัวกดอนุญาตแท็กกลับเอง view/Family/notarchivedผ่าน creator/FOที่ยังมีสิทธิ์จึงเพิ่มใหม่ ไม่auto-add/old draft replay/adminproxy. LB-17–19Planned: forgedactor/Member/target, permissionเปลี่ยน, retagหลังallow, self-untagใหม่ห้ามoldconsent/requestข้าม. ธุรกรรม/revision/idempotencyยังต้องปิด ไม่เลือกprotocolหรืออ้างruntimeผ่าน.
 
 - 2026-12-21 — ADR-0033/mediaยืนยันsource metadataชนกันต้องเตือน+latest+คงinputให้ทบทวนก่อนส่งใหม่ ไม่silentoverwrite. MED-20–21Plannedตรวจstale submission/แก้ต่อระหว่างreview/view-edit revoked/FOไม่forceoverwrite; clientไม่ได้เลือกชนะด้วยrole. Revision/atomic write/field comparison/idempotencyยังส่งcontract ไม่ยกBoardUndoหรือเลือกlibrary/runtimeผ่านจากข้อนี้.
+
+- 2026-12-21 — ADR-0033/mediaยืนยันnewuploadผ่านBoard/Memories/Profile/Capsule contextเท่านั้น คลังไม่มีstandaloneupload. MED-22–23Plannedตรวจcontextปลอม/ข้ามFamily/module rights/type/status/quota+storage/readiness, source metadata rightไม่ใช่target edit/upload. Stagingยังต้องมีcontext/cleanup/accountbytes ไม่กลายpublicเมื่อcancel/fail. Duplicate-warningยังรอผู้ใช้ ไม่freezeAPI/เลือกproviderหรืออ้างruntimeผ่าน.

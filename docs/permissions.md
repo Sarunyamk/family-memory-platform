@@ -122,6 +122,10 @@ Family Legacy ถูกตัดออกตามคำสั่งผู้ใ
 
 ตาม [media](media.md)/ADR-0033 เมื่อไฟล์มีคนบันทึกใหม่ต้องแจ้งlatest+คงinputให้ทบทวนก่อนส่งใหม่ ไม่ทับเงียบ. ผู้เพิ่มไฟล์/FOที่มีสิทธิ์ยังต้องตรวจview/editปัจจุบันทุกครั้ง ถ้าถูกถอนสิทธิ์ไม่ใช้หน้าชนเปิดlatest/บันทึกหรือให้สิทธิ์force overwrite. ไม่เพิ่มสิทธิ์แก้Profile/Memoriesจากการจัดการsource.
 
+## ช่องทางเพิ่มไฟล์ใหม่
+
+ไฟล์ใหม่ผ่านBoard/Memories/Profile/Capsuleที่มีcontextและสิทธิ์ต้นทางตาม [media](media.md)/ADR-0033. คลังใช้เลือกรูปเดิม/จัดmetadataตามสิทธิ์ ไม่เปิดอัปโหลดลอย ไม่ให้FOที่จัดsourceได้อัปโหลดแก้ProfileหรือCapsulebodyผู้อื่นเอง. สิทธิ์เลือกไฟล์เดิมยังผ่านsource/target/current audience/สถานะ/consentและข้อจำกัดสื่อของโมดูล.
+
 ## 4. สิ่งที่ยังไม่ตกลง
 
 - Lifecycle ผู้ช่วย/ผู้ดูแลแทน และ UX ข้อมูลโปรไฟล์/ความสัมพันธ์แก้ซ้อนยืนยันแล้ว; version/transaction ต้องทำใน API/realtime contracts ตาม [ticket 12](../.scratch/product-docs/issues/12-tree-layout-scale.md) และงานที่เกี่ยวข้อง.
