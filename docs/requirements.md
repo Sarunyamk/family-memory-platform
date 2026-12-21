@@ -1,3 +1,5 @@
+> คลัง/reuseล่าสุด: แสดงเฉพาะไฟล์ที่มีสิทธิ์เห็นปัจจุบัน ใช้ซ้ำได้เฉพาะเมื่อผู้ชมปลายทางอยู่ในขอบเขตต้นทางและผ่านสิทธิ์เพิ่มเนื้อหา ไม่ขยายผู้ชม/consent/เวลาCapsuleอัตโนมัติ ตาม [ADR-0033](adr/0033-media-library-visibility-and-bounded-reuse.md)/[media](media.md). Source ownership/metadata/default audienceยังเปิดในticket23.
+
 # Our Roots — ข้อกำหนดปัจจุบัน
 
 > ค่าขนาดสื่อล่าสุดอนุมัติแล้ว: รูปไฟล์หลักฉบับเว็บขอบยาว≤2048px/≤2MB รักษาสัดส่วนไม่crop/upscaleภาพเล็ก; วิดีโอ≤100MBและ≤10นาทีต่อคลิปทั้งคู่ ตาม [media](media.md)/ADR-0032. Inputภาพ≤20MB/ภาพนิ่งเท่านั้น ไม่รับanimated/RAWยืนยันแล้ว; supported formats/outputformat/quality/GBรวมและpipelineยังต้องปิดและทดสอบ ไม่ใช่ผลผ่านstorageฟรี.

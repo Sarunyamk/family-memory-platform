@@ -25,6 +25,11 @@ Created: 2026-12-18
 
 ## Progress
 
+- ตรวจรอบคลัง/reuse: relative links341จุดผ่าน, tracker18resolved/1claimed/4openและdependencies23resolved, MED11/QT26 IDsไม่ซ้ำ, Comments headings/baseline/diff whitespaceผ่าน. ยังเป็นเอกสาร/แผนตรวจ ไม่ใช่runtimeหรือfree-tier fit.
+- ล่าสุด Q1/Q2 yes: คลังแสดงเฉพาะไฟล์ที่มีสิทธิ์ปัจจุบัน; reuseต้องผ่านสิทธิ์เพิ่มที่ปลายทางและผู้ชมไม่เกินต้นทาง ไม่ขยายผู้ชมหรือข้ามconsent/เวลาCapsule. ADR-0033/mediaเพิ่มตารางgroup→Family BoardปฏิเสธและMED-09–11Planned. ยังclaimed source ownership/default audience/revocation UX/LifeBookยังเปิด.
+- Q1 เสนอให้ผู้เพิ่มไฟล์เป็นเจ้าของข้อมูลประกอบของไฟล์ เช่น ชื่อภาพ/วันที่/แท็ก และ Family Owner ที่มีสิทธิ์เห็นไฟล์นั้นช่วยแก้ได้; การใช้ไฟล์ไปแปะไม่ได้สิทธิ์แก้ข้อมูลต้นทาง. Q2 เสนอให้การเปลี่ยนรูปที่วางในบอร์ดหรือความทรงจำเปลี่ยนเฉพาะจุดนั้น ไม่แทนไฟล์เก่าทุกที่อัตโนมัติ. ทั้งสองยังรอผู้ใช้ยืนยัน; ไม่เพิ่มสิทธิ์เห็นเนื้อหา Capsule/กลุ่มจากบทบาท.
+
+
 - ตรวจรอบรับภาพเข้า: relative links304จุดผ่าน, tracker18resolved/1claimed/4open, MED8/QT26IDsไม่ซ้ำ, Comments headingและbaselineผ่าน; diff whitespaceตรวจหลังจัดท้ายไฟล์ ไม่ใช่runtime/free-tier fit.
 
 - ล่าสุดผู้ใช้ Q1/Q2 yes: รับภาพinput≤20MBก่อนทำwebmain≤2048px/2MB เกินให้เลือกไฟล์เล็กลง; รับภาพนิ่งเท่านั้น ไม่รับanimated/RAW แจ้งเหตุไม่ตัดframeเงียบ. ADR-0032/media/requirements syncแล้ว MED-07–08เพิ่มPlanned ยังไม่มีruntime/quality/free-tier fit. ยังคงclaimed Media/LifeBook.
@@ -164,3 +169,7 @@ Created: 2026-12-18
 ### 2026-12-21 — รับภาพเข้า20MB/ภาพนิ่งเท่านั้น
 
 ผู้ใช้ตอบ “Q1 yes,Q2 yes ทำเอกสารต่อได้เลย” ต่อคำถามinputภาพ20MBและภาพนิ่งไม่รับanimation/camera RAW ยืนยันทั้งคู่. ค่ารับเข้าแยกจากไฟล์หลักเว็บ2MB รูปแบบรองรับจริง/decoded bounds/quality/GBรวม/libraryยังไม่เลือก. ผู้ใช้ถามภาพbackground command/branch OpenCode; ตรวจพบPython http.server5501และworktreeแยกเก่า อธิบายแล้ว ไม่ปิดprocessหรือลบworktree และไม่ส่งงานให้OpenCode.
+
+### 2026-12-21 — คลังกรองสิทธิ์และreuseไม่ขยายผู้ชม
+
+ผู้ใช้ตอบ “Q1 yes,Q2 yes ทำเอกสารต่อได้เลย” ต่อคลังเฉพาะไฟล์ที่มีสิทธิ์และreuseไม่ขยายผู้ชม เช่น รูปกลุ่มย่อยแปะBoardทั้งFamilyไม่ได้. ยืนยันทั้งคู่ ADR-0033/media. ไม่ใช้คำตอบนี้ให้สิทธิ์แก้sourceหรือเพิ่มสิทธิ์Capsule/กลุ่มจากFO/SA และไม่กำหนดdefault audienceตอนuploadใหม่. ถัดไปคุยownership/metadata/การแทนรูปตามProgress.

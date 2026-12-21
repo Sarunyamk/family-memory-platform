@@ -1,6 +1,6 @@
 # คำถามที่ยังเปิดก่อน implementation
 
-> **Active23 — media/storage:** รูปmain2048px/2MBและvideo100MB/10นาทียืนยันแล้ว ADR-0032. input≤20MB/ภาพนิ่งเท่านั้นยืนยันแล้ว ไม่รับanimated/RAW รอsupported formats/decoded bounds/output quality/GBรวม/reuse/visibility/ownership/LifeBookใน [media](media.md)/[quotas](quotas.md). สรุปหลังcompactใน [.scratch/product-docs/HANDOFF.md](../.scratch/product-docs/HANDOFF.md);OD17ยังไม่ตอบวัน/หน้าแรก.
+> **Active23 — media/storage:** รูปmain2048px/2MBและvideo100MB/10นาทียืนยันแล้ว ADR-0032. input≤20MB/ภาพนิ่งเท่านั้นยืนยันแล้ว ไม่รับanimated/RAW รอsupported formats/decoded bounds/output quality/GBรวม/ownership/metadata/default audience/revocation UX/LifeBookใน [media](media.md)/[quotas](quotas.md). สรุปหลังcompactใน [.scratch/product-docs/HANDOFF.md](../.scratch/product-docs/HANDOFF.md);OD17ยังไม่ตอบวัน/หน้าแรก.
 
 > **Capsule ปิดรอบโมเดลแล้ว:** 18 resolved ตาม ADR-0027/0028/0029 และ [สเปก](time-capsule.md)/CAP-01–32/TC-AC trace ยังไม่รันจริง งาน contract/Media/ops/QA รับต่อ. Active 17 OD บนเว็บ รอวันเหตุการณ์/หน้าแรก ไม่เปิดคำถาม Capsule เดิมซ้ำ.
 
@@ -9,6 +9,8 @@
 > **ข้อกำหนดปัจจุบัน 2026-12-20:** [ticket 15 Memories](../.scratch/product-docs/issues/15-living-stories-model.md) ปิดรอบโมเดล/พฤติกรรมแล้ว: 5 หมวด/3 ธีม/อัลบั้ม-ภาพเป็นฉาก, ผู้ชม Family/หนึ่งกลุ่ม, Like และ lifecycle ตาม [ADR-0024](adr/0024-memories-audience-and-likes.md). แผน MM-01–18 และ ST mapping อยู่ใน [สเปก](stories.md) ยังไม่รันจริง; API/Media/ops/QA ยังต้องปิดรายละเอียด ไม่ใช่ Phase 0 exit.
 
 ปรับปรุง: 2026-12-19 — ดัชนีนี้แยกข้อกำหนดที่ยังไม่ตัดสินใจออกจาก [requirements](requirements.md) ไม่ใช่คำตอบหรือการ reopen tickets ที่ resolved แล้ว สถานะงานจริงยังอยู่ใน tickets; `Question`/`Progress` เก่าใน resolved tickets เป็นประวัติ
+
+คลังและreuseยืนยัน [ADR-0033](adr/0033-media-library-visibility-and-bounded-reuse.md): เห็นเฉพาะไฟล์ที่เข้าถึงได้ปัจจุบัน ผู้ชมปลายทางต้องไม่เกินต้นทาง; group-only→Family Boardปฏิเสธ ไม่ข้ามCapsuleเวลา. OQ-04ยังเปิดเรื่องProfile source/default upload audience/การถอนconsentและreferences ไม่ปิดทั้งmatrix.
 
 ## 1. ข้อขัดแย้งและรายละเอียดข้ามโมดูล
 

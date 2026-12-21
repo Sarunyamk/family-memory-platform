@@ -10,7 +10,7 @@ Agent ใหม่เริ่มที่ [STATUS — ทำต่อจาก�
 | [Agent workflow](agents/workflow.md) | ลำดับอ่าน, วิธี claim/ทำ/resolve งาน, skills ตามงาน และ checklist ก่อนส่งต่อ |
 | [Requirements](requirements.md) | รวม requirement ปัจจุบันและตารางแทนที่ข้อความเก่า; ยังไม่ใช่ schema/API ที่ freeze แล้ว |
 | [โควตาและขอเพิ่ม](quotas.md) | active23; นับจำนวน/พื้นที่/คำขอและไฟล์หลักยืนยันแล้ว main image2048px/2MB video100MB/10นาทียืนยันแล้ว รอinput/GBรวม/processing;QT-01–26Planned |
-| [สื่อและไฟล์หลัก](media.md) | active23; รูปmain2048px/2MB/video100MB/10นาทีอนุมัติแล้ว input≤20MB/ภาพนิ่งเท่านั้นยืนยัน รอsupported formats/decoded bounds/GBรวม/reuse/visibility/LifeBook;MED-01–08Planned |
+| [สื่อและไฟล์หลัก](media.md) | active23; รูปmain2048px/2MB/video100MB/10นาทีอนุมัติแล้ว input≤20MB/ภาพนิ่งเท่านั้นยืนยัน รอsupported formats/decoded bounds/GBรวม/ownership/LifeBook;คลังกรองสิทธิ์+reuseไม่ขยายผู้ชมตามADR-0033ยืนยันแล้ว MED-01–11Planned |
 | [Roles / สิทธิ์ / actions](permissions.md) | ภาพรวม 7 roles, เจ้าของ/ผู้ช่วยรายโปรไฟล์, feature actions ที่ตรวจสิทธิ์ และประเด็นที่ยังเปิด |
 | [ผังต้นไม้ / แผนตรวจรับ](tree-layout.md) | รวมกฎผังที่ยืนยันแล้ว flows, review navigation/a11y และแผน TR-01–18 ที่ยังไม่รัน พร้อมงานส่งต่อ API/realtime/QA/media |
 | [บอร์ดความทรงจำ](boards.md) | ธีม/เครื่องมือ/mobile/crop/reaction/lifecycle/ข้อมูลวัตถุ สิทธิ์ตาม ADR-0017/0018 และ flows/งานส่งต่อ |
