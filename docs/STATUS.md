@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [23 Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. ยืนยันuploader/FOที่เห็นsourceซ่อนทุกจุดหลังยืนยันได้ ไม่ลบถาวร/คืนพื้นที่ตาม [media](media.md)/ADR-0033. อ่าน [ผลทบทวน23](../.scratch/product-docs/media-life-book-review.md)/[HANDOFF](../.scratch/product-docs/HANDOFF.md). 1Family/อาจ3กลุ่ม,30บัญชี/12ใช้งานจริง,10editorsเดิม; จำนวนไฟล์unknown. MED31/LB19/QT26 Planned; resolved18/claimed1/open4,17 ODพักคำถาม.
+- Active: [23 Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. ยืนยันuploader/FOที่ยังมีสิทธิ์แสดงsourceซ่อนทั่วไปกลับได้ แต่consentถอน/คำขอซ่อนต้องตรวจ+ความยินยอมจำเป็น ไม่ข้ามด้วยroleตาม [media](media.md)/ADR-0033. อ่าน [ผลทบทวน23](../.scratch/product-docs/media-life-book-review.md)/[HANDOFF](../.scratch/product-docs/HANDOFF.md). 1Family/อาจ3กลุ่ม,30บัญชี/12ใช้งานจริง,10editorsเดิม; จำนวนไฟล์unknown. MED34/LB19/QT26 Planned; resolved18/claimed1/open4,17 ODพักคำถาม.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -82,7 +82,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker และ CAP-01–32/TC-AC trace; CAP/MM/ST/MBT ยังเป็นแผน ไม่ได้รันระบบจริง/device/a11y หรือเพิ่ม build/tests รอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: 23 claimed. ข้อเสนอถัดไปยังไม่อนุมัติ: ถ้าซ่อนด้วยการจัดการทั่วไป ให้ผู้เพิ่มไฟล์/Family Ownerที่ยังผ่านสิทธิ์จัดการและขอบเขตผู้ชมปัจจุบันแสดงกลับได้ หลังยืนยันผลต่อจุดอ้างอิง. ถ้าซ่อนเพราะถอนconsent/คำขอซ่อนข้อมูล ต้องรอตรวจและได้ความยินยอมที่จำเป็นก่อน ไม่ให้ปุ่มแสดงกลับหรือroleผู้ดูแลข้ามเหตุที่ซ่อน. ไม่สร้างสิทธิ์เห็นsourceหรือเนื้อหาCapsuleเพิ่มและไม่restoreไฟล์ที่ลบถาวรแล้ว. ยังมีsource deletion/metadata/format/GB/contract ไม่เริ่มcode.
+- Active/ถัดไป: 23 claimed. ข้อเสนอถัดไปยังไม่อนุมัติ: รุ่นแรกคลังไม่มีปุ่มลบไฟล์ต้นทางโดยตรง ให้ลบรูป/รายการผ่านพื้นที่ใช้งานตามสิทธิ์เดิม แล้วระบบจัดการไฟล์ที่ไม่มีreferenceเหลือตามนโยบายretention/cleanup. คลังยังเลือกใช้เดิม/แก้metadata/ซ่อน-แสดงกลับตามกฎที่ยืนยัน ไม่เปลี่ยนการลบBoard/Memories/Capsuleถาวรหรือข้ามreferenceที่อื่น; รายละเอียดนับพื้นที่หลังcleanupต้องพิสูจน์ ไม่รับรองลบแล้วbytesคืนทันที. ยังมีmetadata/format/GB/contract ไม่เริ่มcode.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

@@ -58,12 +58,18 @@
 
 ผู้เพิ่มไฟล์และFamily Ownerที่มีสิทธิ์เห็นไฟล์นั้นซ่อนไฟล์ต้นทางได้ หลังยืนยันผลกระทบว่าทุกจุดที่ใช้ไฟล์เดียวกันจะแสดงช่องแทนรูปตามสิทธิ์ผู้ชม. ซ่อนไม่ใช่ลบถาวร ไม่ลบรูป/ข้อความอื่นหรือคืนพื้นที่/โควตาเอง. การลบรูปจากBoard/Memoriesเฉพาะจุดยังมีผลเฉพาะจุด ไม่ซ่อนsourceทุกแห่ง.
 
-ต้องผ่านสิทธิ์ปัจจุบันก่อนซ่อน ไม่ให้จัดการวัตถุBoardเท่ากับจัดsource. คำเตือนผลกระทบไม่เปิดชื่อ/previewของreferencesที่ไม่มีสิทธิ์รวมCapsuleก่อนเวลา ไม่เพิ่มสิทธิ์อ่านหรือแก้body. ทุกทางอ่านmain/derived/preview/linkเก่าและreuseต้องเคารพsource hidden+current target rights. เก็บreference/credits/ผู้ชม/ไฟล์เดิมตามretention ไม่คืนbytes/countจากการซ่อน. การแสดงกลับยังรอผู้ใช้ตัดสิน ไม่ให้ปุ่มundo/roleข้ามconsentหรือคืนpermanent-deleted container.
+ต้องผ่านสิทธิ์ปัจจุบันก่อนซ่อน ไม่ให้จัดการวัตถุBoardเท่ากับจัดsource. คำเตือนผลกระทบไม่เปิดชื่อ/previewของreferencesที่ไม่มีสิทธิ์รวมCapsuleก่อนเวลา ไม่เพิ่มสิทธิ์อ่านหรือแก้body. ทุกทางอ่านmain/derived/preview/linkเก่าและreuseต้องเคารพsource hidden+current target rights. เก็บreference/credits/ผู้ชม/ไฟล์เดิมตามretention ไม่คืนbytes/countจากการซ่อน. การแสดงกลับยืนยันเพิ่มเติมด้านล่าง ไม่ให้ปุ่มundo/roleข้ามconsentหรือคืนpermanent-deleted container.
+
+## แสดงกลับหลังซ่อน — ผู้ใช้ยืนยันเพิ่มเติม
+
+ไฟล์ที่ซ่อนด้วยการจัดการทั่วไป ผู้เพิ่มไฟล์หรือFamily Ownerที่ยังผ่านสิทธิ์จัดการและขอบเขตผู้ชมปัจจุบันแสดงกลับได้ หลังยืนยันผลต่อจุดที่ใช้ไฟล์ร่วมกัน. ถ้าซ่อนเพราะถอนความยินยอมหรือมีคำขอซ่อนข้อมูล ต้องตรวจและได้รับความยินยอมที่จำเป็นก่อน ไม่ให้ปุ่มแสดงกลับหรือroleผู้ดูแลข้ามเหตุที่ซ่อน. ไม่เพิ่มสิทธิ์ดูsource/Capsuleหรือกู้ไฟล์และcontainerที่ลบถาวรแล้ว.
+
+ผู้ดำเนินการต้องผ่านเหตุที่ซ่อน/สิทธิ์ปัจจุบัน ไม่ให้เหตุซ่อนทั่วไปล้างconsent holdหรือคำขอที่ยังไม่ผ่านตรวจ. จัดการsourceไม่เพิ่มbody access/เวลาCapsuleหรือขยายaudience. ผ่านแล้วอ้างอิงที่ยังอยู่แสดงได้เฉพาะผู้ชมที่ผ่านสิทธิ์ ณ ขณะนั้น ไม่คืนreference/containerที่ลบ ไม่publishร่าง/unpublishหรือปลดreadonlyคลัง ไม่กู้ไฟล์ที่cleanupแล้ว. Transaction/เหตุที่ซ่อนซ้อนกัน/ความเปลี่ยนแปลงระหว่างconfirm+saveและauditต้องส่งAPI19/QA21ตามguardเดิม.
 
 ## ผลต่อ API/UX/QA
 
 การซ่อนรายการในคลังต้องสอดคล้องกับการตรวจตอนอ่านไฟล์/thumbnail/preview และยืนยันใช้ซ้ำจริง ไม่พึ่งรายการที่ client โหลดไว้ก่อนถูกถอนสิทธิ์. การเปลี่ยนกลุ่ม/consent/สถานะต้องไม่ทำให้ reference เปิดเผยสื่อแก่ผู้ไม่มีสิทธิ์. รายการที่ใช้ซ้ำอ้างอิงไฟล์หลักเดิมตาม ADR-0032 ไม่ได้โอนสิทธิ์แก้ไฟล์ต้นทางแก่ผู้สร้าง Board/Memories.
 
-API19/QA21 รับการตรวจสิทธิ์ปัจจุบัน, source/target mismatch และการถอนสิทธิ์ระหว่างเลือกกับบันทึก. default upload audienceและplaceholderยืนยันแล้ว Profile sourceยืนยันตาม [ADR-0034](0034-profile-image-sources-and-derived-life-book.md) แล้ว พฤติกรรมmetadataแก้ชนยืนยันแล้ว ไม่มีactionเปลี่ยนaudienceจากคลังยืนยันแล้ว สิทธิ์ซ่อนsourceยืนยันแล้ว ส่วนแสดงกลับ/source deletion/lifecycle/รายละเอียดmetadata/กลไกconcurrency/retentionยังอยู่ ticket23 ไม่ถือว่าปิดทั้ง ticket.
+API19/QA21 รับการตรวจสิทธิ์ปัจจุบัน, source/target mismatch และการถอนสิทธิ์ระหว่างเลือกกับบันทึก. default upload audienceและplaceholderยืนยันแล้ว Profile sourceยืนยันตาม [ADR-0034](0034-profile-image-sources-and-derived-life-book.md) แล้ว พฤติกรรมmetadataแก้ชนยืนยันแล้ว ไม่มีactionเปลี่ยนaudienceจากคลังยืนยันแล้ว สิทธิ์ซ่อนsourceยืนยันแล้ว แสดงกลับทั่วไปและconsent holdยืนยันแล้ว ส่วนsource deletion/lifecycle/รายละเอียดmetadata/กลไกconcurrency/retentionยังอยู่ ticket23 ไม่ถือว่าปิดทั้ง ticket.
 
 ดู [media](../media.md), [requirements](../requirements.md) และ [คำถามเปิด](../open-questions.md). เป็นข้อตกลงผลิตภัณฑ์และแผนตรวจรับ ยังไม่มีผล runtime หรือ schema/API/library ที่ freeze แล้ว.

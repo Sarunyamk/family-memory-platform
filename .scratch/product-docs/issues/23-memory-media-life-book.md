@@ -25,6 +25,11 @@ Created: 2026-12-18
 
 ## Progress
 
+- ตรวจรอบsource unhide: links388จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED34/QT26/LB19 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headings/baseline/diff whitespaceผ่าน. แสดงกลับทั่วไป/consent holdยืนยันแล้ว ข้อเสนอไม่มีปุ่มลบsourceตรงยังไม่อนุมัติ ไม่resolve23หรืออ้างruntime/free-tier fit.
+- ล่าสุดyes: ไฟล์ที่ซ่อนด้วยการจัดการทั่วไป ผู้เพิ่มไฟล์หรือFamily Ownerที่ยังผ่านสิทธิ์จัดการและขอบเขตผู้ชมปัจจุบันแสดงกลับได้ หลังยืนยันผลต่อจุดที่ใช้ไฟล์ร่วมกัน. ถ้าซ่อนเพราะถอนความยินยอมหรือมีคำขอซ่อนข้อมูล ต้องตรวจและได้รับความยินยอมที่จำเป็นก่อน ไม่ให้ปุ่มแสดงกลับหรือroleผู้ดูแลข้ามเหตุที่ซ่อน. ไม่เพิ่มสิทธิ์ดูsource/Capsuleหรือกู้ไฟล์และcontainerที่ลบถาวรแล้ว. ADR-0033/media/permissions/Memories/review syncแล้ว MED-32–34Planned ไม่คืนลิงก์ที่ลบ/publishร่าง/เปิดคลังแก้หรือbodyCapsuleเพิ่ม. ยังclaimedsource deletion/metadata/lifecycle/contract.
+- ข้อเสนอถัดไปยังไม่อนุมัติ: รุ่นแรกคลังไม่มีปุ่มลบไฟล์ต้นทางโดยตรง ให้ลบรูป/รายการผ่านพื้นที่ใช้งานตามสิทธิ์เดิม แล้วระบบจัดการไฟล์ที่ไม่มีreferenceเหลือตามนโยบายretention/cleanup. คลังยังเลือกใช้เดิม/แก้metadata/ซ่อน-แสดงกลับตามกฎที่ยืนยัน ไม่เปลี่ยนการลบBoard/Memories/Capsuleถาวรหรือข้ามreferenceที่อื่น; รายละเอียดนับพื้นที่หลังcleanupต้องพิสูจน์ ไม่รับรองลบแล้วbytesคืนทันที.
+
+
 - ตรวจรอบsource hiding: links403จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED31/QT26/LB19 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headings/baseline/diff whitespaceผ่าน. สิทธิ์ซ่อนยืนยันแล้ว แสดงกลับยังเป็นข้อเสนอ ไม่resolve23หรืออ้างruntime/free-tier fit.
 - ล่าสุดyes: ผู้เพิ่มไฟล์และFamily Ownerที่มีสิทธิ์เห็นไฟล์นั้นซ่อนไฟล์ต้นทางได้ หลังยืนยันผลกระทบว่าทุกจุดที่ใช้ไฟล์เดียวกันจะแสดงช่องแทนรูปตามสิทธิ์ผู้ชม. ซ่อนไม่ใช่ลบถาวร ไม่ลบรูป/ข้อความอื่นหรือคืนพื้นที่/โควตาเอง. การลบรูปจากBoard/Memoriesเฉพาะจุดยังมีผลเฉพาะจุด ไม่ซ่อนsourceทุกแห่ง. ADR-0033/media/permissions/Board/Memories/review syncแล้ว MED-29–31Planned. ห้ามเผยrefsที่ผู้จัดการดูไม่ได้/current rightsต้องผ่าน ไม่ให้bodyCapsule accessเพิ่ม. ยังclaimedแสดงกลับ/ลบsource/metadata/contract.
 - ข้อเสนอถัดไปยังไม่อนุมัติ: ถ้าซ่อนด้วยการจัดการทั่วไป ให้ผู้เพิ่มไฟล์/Family Ownerที่ยังผ่านสิทธิ์จัดการและขอบเขตผู้ชมปัจจุบันแสดงกลับได้ หลังยืนยันผลต่อจุดอ้างอิง. ถ้าซ่อนเพราะถอนconsent/คำขอซ่อนข้อมูล ต้องรอตรวจและได้ความยินยอมที่จำเป็นก่อน ไม่ให้ปุ่มแสดงกลับหรือroleผู้ดูแลข้ามเหตุที่ซ่อน. ไม่สร้างสิทธิ์เห็นsourceหรือเนื้อหาCapsuleเพิ่มและไม่restoreไฟล์ที่ลบถาวรแล้ว.
@@ -310,3 +315,7 @@ Created: 2026-12-18
 ### 2026-12-21 — ซ่อนsourceส่งผลทุกจุดที่ใช้ไฟล์เดียวกัน
 
 ผู้ใช้ตอบ “yes ทำเอกสารต่อได้เลย” ต่อให้uploader+FOที่เห็นไฟล์ซ่อนsourceหลังยืนยันทุกจุดจะเป็นplaceholder โดยไม่ลบถาวร; ลบรูปจากBoard/Memoriesเฉพาะจุดยังเฉพาะจุด. บันทึกADR-0033/MED-29–31 ไม่ให้สิทธิ์จัดวัตถุ=sourcehide/ไม่เปิดrefsหรือbodyที่ดูไม่ได้/ไม่คืนbytesหรือquotaจากhide. Nextแสดงกลับmanualhideกับconsentholdเป็นข้อเสนอใหม่ยังไม่อนุมัติ ไม่เริ่มcode.
+
+### 2026-12-21 — แสดงsourceกลับและconsent hold
+
+ผู้ใช้ตอบ “yes ทำเอกสารต่อได้เลย” ต่อunhideทั่วไปโดยuploader/FOที่ยังมีสิทธิ์ได้ แต่ถ้าถอนconsent/คำขอซ่อนต้องตรวจ+ความยินยอมจำเป็นก่อน ไม่ให้ผู้ดูแลคืนเอง. บันทึกADR-0033/MED-32–34 แยกเหตุmanualhideจากhold ไม่ข้ามscope/time/statusหรือrestorepermanentcontainer. Nextไม่มีปุ่มลบsourceตรงในคลัง/cleanuporphanตามretentionยังเป็นข้อเสนอ ไม่เปลี่ยน30วันMediaเองหรือเริ่มcode.
