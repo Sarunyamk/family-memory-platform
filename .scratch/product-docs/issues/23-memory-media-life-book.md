@@ -25,6 +25,10 @@ Created: 2026-12-18
 
 ## Progress
 
+- ตรวจรอบHEIF goal: links337จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED44/QT26/LB20 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headings/baseline/research04/diff whitespaceผ่าน. เป้าหมายHEIFยืนยันแล้ว inputlistJPEG/PNG/WebPยังเป็นข้อเสนอ ไม่resolve23หรืออ้างpipeline/runtime/free-tier fitผ่าน.
+- ล่าสุดyes: ผู้ใช้ยืนยันเป้าหมายรับภาพนิ่งHEIF/HEICจากiPhoneแล้วแปลงเป็นไฟล์หลักฉบับเว็บให้ระบบจัดการ เพื่อดูได้ทั้งiPhone/Androidโดยญาติไม่ต้องแปลงก่อนตามflowปกติ. ยังคงinput≤20MB/mainขอบยาว≤2048px/≤2MB รักษาสัดส่วนไม่crop/upscale ไม่เก็บraworiginalซ้ำถาวร และสิทธิ์/consent/พื้นที่/readinessเดิม. เป็นข้อกำหนดเป้าหมาย ยังไม่ใช่ผลพิสูจน์pipelineหรือเลือกlibrary/provider. ADR-0032/media/research23/review syncแล้ว MED-43–44Planned คงขนาด/สิทธิ์/consent/cleanup ไม่เพิ่มvideo transcodeหรือRAW/animation. ยังclaimedallowlistอื่น/processing/งบ/contract ไม่รับรองฟรีหรือเลือกลibraryจากเป้าหมายนี้.
+- ข้อเสนอถัดไปยังไม่อนุมัติ: รูปที่รุ่นแรกตั้งเป้ารับคือภาพนิ่งJPEG/PNG/WebP และHEIF/HEICที่เพิ่งยืนยัน ส่วนชนิดภาพอื่นแจ้งไม่รองรับอย่างชัดเจน. ทุกชนิดยังต้องตรวจเนื้อหาไฟล์/ภาพนิ่งจริง ขนาด/decoded safety/processing/consent ไม่ใช้extensionเป็นหลักฐาน. ไม่รวมanimated/RAW/Live Photo motion ไม่อนุมัติoutputformat/libraryหรือcodecวิดีโอจากข้อนี้.
+
 - ตรวจรอบมือถือทั้งสองแพลตฟอร์ม: links337จุดผ่านก่อนแก้PP-04–05ที่ยังกล่าวรวมBoard/Mediaแบบเก่าเพิ่มเติมให้ตรงADR-0034, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED42/QT26/LB20 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headings/baseline/research04/diff whitespaceผ่าน. Official Apple/MDNเป็นข้อเท็จจริง ไม่ใช่format/libraryที่เลือกหรือruntimeผ่าน; HEIFเป้าหมายยังเป็นข้อเสนอ.
 - ล่าสุดผู้ใช้ยืนยันมีทั้งiPhoneและAndroid. อ่านresearch04เดิมแล้วตรวจApple/MDNเฉพาะmobile input/container-codec/acceptเพิ่มเติมในresearch/23-mobile-media-input.md ไม่reopen04หรือเลือกlibrary/provider. เพิ่มMED-41–42Plannedไม่ใช่runtimeผ่าน. ยังclaimedHEIFเป้าหมาย/allowlist/processing/งบ/contract.
 - ข้อเสนอถัดไปยังไม่อนุมัติ: ตั้งเป้ารับภาพนิ่งHEIF/HEICจากiPhoneแล้วทำเป็นไฟล์หลักฉบับเว็บที่ดูได้ทั้งiPhone/Android ภายใต้ขนาด/สัดส่วน/ไม่เก็บrawซ้ำเดิม เพื่อไม่ให้ญาติแปลงรูปเอง. ต้องพิสูจน์decoder/resources/quality/งบก่อนรับรอง ไม่รวมanimation/RAW/Live Photo motionหรือvideo HEVC conversion และไม่เลือกlibraryก่อนรอบที่ตกลง.
@@ -354,3 +358,7 @@ Created: 2026-12-18
 ### 2026-12-21 — อุปกรณ์ทั้งiPhoneและAndroid
 
 ผู้ใช้ตอบ “มีทั้ง iPhone และ Android”. บันทึกเป้าทดสอบflowupload/แสดงข้ามเครื่อง ไม่ใช่ยืนยันทุกformat/รุ่นเครื่องขั้นต่ำ. ตรวจApple/MDNสดหลังอ่านresearch04ที่resolvedแล้ว แยกfactsจากproposalHEIF/HEICและวิดีโอที่ยังไม่เลือก ไม่แก้research04/pricing/เลือกlibrary. พบcurrent requirements PP-01–02ยังมีบท/ปก/ทีละหน้า จึงแก้ตรงADR-0034LifeBookที่ผู้ใช้ยืนยันแล้ว ไม่ใช่เพิ่มscope. NextHEIFเป้าหมายตามProgressยังไม่ได้อนุมัติ ไม่setup/code.
+
+### 2026-12-21 — ยืนยันเป้าหมายภาพนิ่งHEIF/HEICจากiPhone
+
+ผู้ใช้ตอบ “yes ทำเอกสารต่อได้เลย” ต่อเป้ารับHEIF/HEICจากiPhoneแปลงwebmainเองเพื่อญาติไม่แปลงก่อน ภายใต้ต้องตรวจความเป็นไปได้ฟรีก่อนรับรอง/เลือกเครื่องมือ. บันทึกเป็นproduct goalในADR-0032/MED-43–44 ไม่ใช่researchตัดสินแทนหรือdecoderทำงานแล้ว. Input20MB/main2048px2MB/ไม่rawซ้ำ/สิทธิ์เดิมคงอยู่ ไม่เพิ่มvideoHEVC conversion/motion/RAW/animation. NextJPEG/PNG/WebPภาพนิ่งรวมHEIFตามเป้าที่ตอบแล้วเป็นข้อเสนอinputlistยังไม่อนุมัติ ไม่setup/code.

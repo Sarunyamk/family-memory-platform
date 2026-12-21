@@ -141,11 +141,19 @@ optionalเฉพาะข้อมูลที่ผู้ใช้กรอก
 
 ข้อเท็จจริงสนับสนุนต้องแยกจากproduct decision: มือถืออาจส่งไฟล์ต่างformat/codec การเปิดได้บนเครื่องผู้ส่งไม่รับรองว่าผู้ชมอีกฝั่งเปิดได้. ต้องแยกaccepted input formatsจากstored web output และตรวจเนื้อหาไฟล์จริง ไม่อาศัยextension/acceptหรือสมมติว่าpickerแปลงให้เสมอ. ภาพนิ่งไม่RAW/animated ขนาดภาพ/คลิป/สิทธิ์/consent/เวลาและไม่autoแปลงวิดีโอใหญ่เดิมยังใช้.
 
+## เป้าหมายภาพนิ่ง HEIF/HEIC — ผู้ใช้ยืนยัน
+
+ผู้ใช้ยืนยันเป้าหมายรับภาพนิ่งHEIF/HEICจากiPhoneแล้วแปลงเป็นไฟล์หลักฉบับเว็บให้ระบบจัดการ เพื่อดูได้ทั้งiPhone/Androidโดยญาติไม่ต้องแปลงก่อนตามflowปกติ. ยังคงinput≤20MB/mainขอบยาว≤2048px/≤2MB รักษาสัดส่วนไม่crop/upscale ไม่เก็บraworiginalซ้ำถาวร และสิทธิ์/consent/พื้นที่/readinessเดิม. เป็นข้อกำหนดเป้าหมาย ยังไม่ใช่ผลพิสูจน์pipelineหรือเลือกlibrary/provider.
+
+ต้องตรวจdecode/ประมวลผล/แสดงผลข้ามเครื่องจริง รวมorientation/สัดส่วน/คุณภาพตามเป้าข้อจำกัดเดิม และไม่ปล่อยinputดิบเป็นfallback. ถ้าแปลงล้มเหลว/ไฟล์เสีย/เกินขนาดหรือทรัพยากร ให้เหตุที่เข้าใจได้ คงข้อมูลและรูปvalidเดิม ไม่mark readyก่อนผ่าน. ไฟล์inputชั่วคราว/derived/cleanupยังนับพื้นที่ตามจริง และไม่เปลี่ยนวัน/แท็ก/ownership/ผู้ชม/เวลาCapsuleจากการแปลง.
+
+ไม่รวมการรับanimation/RAW/Live Photo motionหรือแปลงวิดีโอHEVCจากเป้าหมายภาพนิ่งนี้. ถ้าเป้าหมายยังทำไม่ได้ภายใต้งบ/ทรัพยากร ต้องนำข้อจำกัดมาคุยก่อนลดscope/เพิ่มบริการเสียเงิน/บอกว่ารองรับแล้ว. รุ่นเครื่อง/OSขั้นต่ำ decoded bounds/format variants/output format/qualityและวิธีทำต้องปิดต่อโดยไม่เลือกlibraryก่อนรอบที่ตกลง.
+
 ## งานถัดไป
 
 เริ่มต้น1Family/อาจ3กลุ่มย่อย ประมาณ30บัญชีทั้งหมด/12คนคาดใช้งานจริง ไม่ได้ยืนยัน12concurrent คง10editorsบอร์ดเดียว. ผู้ใช้ยังไม่ทราบจำนวนรูปและวิดีโอเริ่มต้น และให้เดินเอกสารต่อ. บันทึกปริมาณไฟล์เป็นunknown ไม่ใช้0หรือยอดเต็มquotaแทนforecast ไม่ถามตัวเลขเดิมซ้ำตอนนี้ ไม่กำหนดGBหรือรับรองfree-tier fitจากข้อมูลที่ยังไม่มี. อ่าน [กรอบพื้นที่ไฟล์](storage-planning.md) และ [ผลทบทวนขอบเขต23](../.scratch/product-docs/media-life-book-review.md).
 
-ข้อเสนอถัดไปยังไม่อนุมัติ: ตั้งเป้ารับภาพนิ่งHEIF/HEICจากiPhoneแล้วทำเป็นไฟล์หลักฉบับเว็บที่ดูได้ทั้งiPhone/Android ภายใต้ขนาด/สัดส่วน/ไม่เก็บrawซ้ำเดิม เพื่อไม่ให้ญาติแปลงรูปเอง. ต้องพิสูจน์decoder/resources/quality/งบก่อนรับรอง ไม่รวมanimation/RAW/Live Photo motionหรือvideo HEVC conversion และไม่เลือกlibraryก่อนรอบที่ตกลง. รายละเอียดข้อเท็จจริง/ข้อจำกัดในresearch23; งบ/processing/allowlistยังต้องปิด.
+ข้อเสนอถัดไปยังไม่อนุมัติ: รูปที่รุ่นแรกตั้งเป้ารับคือภาพนิ่งJPEG/PNG/WebP และHEIF/HEICที่เพิ่งยืนยัน ส่วนชนิดภาพอื่นแจ้งไม่รองรับอย่างชัดเจน. ทุกชนิดยังต้องตรวจเนื้อหาไฟล์/ภาพนิ่งจริง ขนาด/decoded safety/processing/consent ไม่ใช้extensionเป็นหลักฐาน. ไม่รวมanimated/RAW/Live Photo motion ไม่อนุมัติoutputformat/libraryหรือcodecวิดีโอจากข้อนี้.
 
 ## แผนตรวจรับตั้งต้น — Planned ไม่ใช่ผลทดสอบ
 
@@ -193,5 +201,7 @@ optionalเฉพาะข้อมูลที่ผู้ใช้กรอก
 | MED-40 | optional user metadataไม่ข้ามconsent/AI declarationตามเงื่อนไขเดิม/system metadata/file validation/readinessหรือrequired fieldsโมดูลปลายทาง และfallbackไม่เผยข้อมูลที่ไม่มีสิทธิ์ |
 | MED-41 | flowเลือกไฟล์/ยกเลิก/อัปโหลดจากiPhoneและAndroidตามallowlistที่ตกลง ต้องคงรูปvalid/ข้อความเดิมและแสดงผลข้ามเครื่องตามสิทธิ์ ไม่อ้างผ่านจากmockหรือเครื่องส่งอย่างเดียว |
 | MED-42 | ตรวจactual type/still-image/container+codecกับplayback/readyตามเป้าหมาย ไม่เชื่อextension/acceptหรือสมมติpickerแปลงเสมอ ไฟล์ไม่ผ่านแจ้งเหตุไม่raw fallback/auto large-video convert |
+| MED-43 | เป้าหมายภาพนิ่งHEIF/HEICจากiPhone≤20MBต้องแปลงเป็นmain≤2048px/2MBรักษาสัดส่วนไม่crop/upscale แสดงบนiPhone+Androidตามสิทธิ์ ไม่เก็บrawซ้ำถาวร |
+| MED-44 | HEIFdecode/processingล้มเหลว/เกินresourceไม่readyหรือrawfallback คงvalidเดิม/ข้อความ และcleanup+bytesจริง ไม่เปลี่ยนวันที่/metadata/consentหรือรับmotion/video conversionจากgoalนี้ |
 
 API/Media/ops/QAรับvalidation/readiness/revisions/source access/cleanup/export/backupและพิสูจน์จริง; การวิจัยหรือprototypeไม่แทนคำตอบที่ยังเปิดหรือผลทดสอบ.

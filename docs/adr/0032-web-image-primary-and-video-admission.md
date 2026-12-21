@@ -12,7 +12,13 @@
 
 ## อุปกรณ์เป้าหมาย — ผู้ใช้ยืนยันเพิ่มเติม
 
-ครอบครัวมีทั้งiPhoneและAndroid ต้องทดสอบflowเลือกไฟล์จากเครื่อง/processing/แสดงข้ามเครื่อง ไม่ถือว่าformatที่เลือกจากเครื่องส่งแสดงได้ทุกเครื่องหรือถูกpickerแปลงแน่นอน. [หลักฐานและแผนทดสอบ](../../.scratch/product-docs/research/23-mobile-media-input.md) แยกข้อเท็จจริงApple/MDNออกจากallowlist/libraryที่ยังไม่ได้เลือก. การรับHEIF/HEICเป็นข้อเสนอที่ต้องให้ผู้ใช้ยืนยันเป้าหมายและพิสูจน์pipelineก่อน ไม่รวมvideo HEVC conversion/animated/RAWเอง.
+ครอบครัวมีทั้งiPhoneและAndroid ต้องทดสอบflowเลือกไฟล์จากเครื่อง/processing/แสดงข้ามเครื่อง ไม่ถือว่าformatที่เลือกจากเครื่องส่งแสดงได้ทุกเครื่องหรือถูกpickerแปลงแน่นอน. [หลักฐานและแผนทดสอบ](../../.scratch/product-docs/research/23-mobile-media-input.md) แยกข้อเท็จจริงApple/MDNออกจากallowlist/libraryที่ยังไม่ได้เลือก. เป้าหมายรับภาพนิ่งHEIF/HEICผู้ใช้ยืนยันเพิ่มเติมด้านล่างแล้ว แต่ยังต้องพิสูจน์pipelineก่อนอ้างว่าทำงานผ่าน ไม่รวมvideo HEVC conversion/animated/RAWเอง.
+
+## รับภาพนิ่ง HEIF/HEIC และแปลงเป็นฉบับเว็บ — ยืนยันเป้าหมายเพิ่มเติม
+
+ผู้ใช้ยืนยันเป้าหมายรับภาพนิ่งHEIF/HEICจากiPhoneแล้วแปลงเป็นไฟล์หลักฉบับเว็บให้ระบบจัดการ เพื่อดูได้ทั้งiPhone/Androidโดยญาติไม่ต้องแปลงก่อนตามflowปกติ. ยังคงinput≤20MB/mainขอบยาว≤2048px/≤2MB รักษาสัดส่วนไม่crop/upscale ไม่เก็บraworiginalซ้ำถาวร และสิทธิ์/consent/พื้นที่/readinessเดิม. เป็นข้อกำหนดเป้าหมาย ยังไม่ใช่ผลพิสูจน์pipelineหรือเลือกlibrary/provider.
+
+ความล้มเหลวต้องแจ้งเหตุไม่เปิดraw fallbackหรือทับรูปvalidก่อนหน้า. ต้องพิสูจน์decode/quality/orientation/readiness/resource boundsและงบฟรีก่อนรับรอง; ถ้าทำไม่ได้ให้คุยข้อจำกัดก่อนลดscope/เพิ่มpaidservice. ไม่เพิ่มmotion/animated/RAW/video HEVC transcodeจากเป้าหมายภาพนิ่งนี้. Input allowlistอื่น/outputformat/quality/libraryและขั้นต่ำOSจริงยังต้องปิด.
 
 ## ผลต่อข้อกำหนดเดิม
 
