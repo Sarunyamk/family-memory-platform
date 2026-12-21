@@ -25,6 +25,10 @@ Created: 2026-12-18
 
 ## Progress
 
+- ตรวจรอบvideo admission: links337จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED48/QT26/LB20 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headings/baseline/research04/diff whitespaceผ่าน. MP4/H264/AACตามเงื่อนไขยืนยันแล้ว outputภาพJPEG/PNGยังเป็นข้อเสนอ ไม่resolve23หรืออ้างpipeline/runtime/free-tier fitผ่าน.
+- ล่าสุดyes: วิดีโอรุ่นแรกเริ่มรับMP4ที่videoเป็นH.264 และถ้ามีเสียงต้องเป็นAAC; คลิปไม่มีเสียงรับได้. ต้องผ่านทั้งขนาด≤100MBและระยะเวลา≤10นาที รวมสิทธิ์/consent/readiness/ข้อจำกัดสื่อของโมดูลเดิม. MOV/HEVCหรือcontainer/codecอื่นที่ไม่อยู่ในรายการให้แจ้งไม่รองรับพร้อมแนวทางส่งไฟล์ที่ผ่าน ไม่แปลงวิดีโอให้อัตโนมัติหรือตัดคลิป/เปลี่ยนนามสกุลให้ผ่าน. ADR-0032/media/research23/review syncแล้ว MED-47–48Planned ผู้ใช้รับทราบบางคลิปiPhoneต้องเตรียมcompatibleก่อน. ไม่เพิ่มvideoบนBoard/Profile/ไม่เลือกcodec libraryหรือรับรองprofiles/runtimeงบฟรี. ยังclaimedoutputรูป/processing/งบ/contract.
+- ข้อเสนอถัดไปยังไม่อนุมัติ: ไฟล์หลักฉบับเว็บของภาพเก็บเป็นJPEGสำหรับภาพทั่วไป และPNGเมื่อจำเป็นต้องคงพื้นหลังโปร่งใส เพื่อดาวน์โหลดรูปที่เก็บจริงได้ในรูปแบบทั่วไป. ใช้ไฟล์หลักหนึ่งฉบับตามลักษณะภาพ ไม่เก็บJPEG+PNGคู่ทุกรูป ไม่เพิ่มraworiginalหรือexportต้นฉบับเดิม. ยังคง≤2048px/≤2MB/รักษาสัดส่วน/ไม่crop-upscale; quality/resource/วิธีแปลงต้องพิสูจน์ก่อนเลือกlibrary และไม่เปลี่ยนinputlistที่อนุมัติแล้ว.
+
 - ตรวจรอบinputภาพนิ่ง: links337จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED46/QT26/LB20 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headings/baseline/research04/diff whitespaceผ่าน. JPEG/JPG/PNG/WebP/HEIF-HEICภาพนิ่งยืนยันแล้ว video admissionยังเป็นข้อเสนอ ไม่resolve23หรืออ้างpipeline/runtime/free-tier fitผ่าน.
 - ล่าสุดyes: รุ่นแรกตั้งเป้ารับภาพนิ่งJPEG/JPG, PNG, WebP และHEIF/HEIC. ชนิดภาพอื่นแจ้งไม่รองรับอย่างชัดเจน ไม่รับภาพเคลื่อนไหวหรือRAW และไม่ตัดframeเงียบให้ผ่าน. ทุกชนิดตรวจเนื้อหาไฟล์จริง/ภาพนิ่ง/ขนาดinput≤20MB/สิทธิ์/consent/readiness และทำwebmainตามข้อกำหนดเดิม ไม่ใช้extensionหรือacceptเป็นหลักฐานว่าผ่าน. ADR-0032/media/research23/review syncแล้ว MED-45–46Planned ไม่เลือกoutputformat/libraryหรือรับรองpipeline/variants/งบฟรี. ยังclaimedvideo formats/processing/งบ/contract.
 - ข้อเสนอถัดไปยังไม่อนุมัติ: วิดีโอรุ่นแรกเริ่มรับMP4ที่videoเป็นH.264 และถ้ามีเสียงเป็นAAC (ไม่มีเสียงก็ได้) ภายใต้≤100MBและ≤10นาทีเดิม. MOV/HEVCหรือcontainer/codecอื่นที่ไม่อยู่ในรายการให้แจ้งชนิดไม่รองรับและแนวทางส่งไฟล์ที่ผ่าน ไม่แปลงวิดีโอให้อัตโนมัติ. นี่เป็นข้อเสนอinput compatibility ไม่ใช่ผลทดสอบ/เลือกlibraryหรือรับประกันทุกprofile; วิดีโอบางไฟล์จากiPhoneจึงอาจต้องเตรียมไฟล์เข้ากันได้ก่อน. ต้องให้ผู้ใช้ตัดสินใจข้อจำกัดนี้ ไม่เปลี่ยนรูปHEIFภาพนิ่งที่ยืนยันไปแล้ว.
@@ -370,3 +374,7 @@ Created: 2026-12-18
 ### 2026-12-21 — รายการinputภาพนิ่งรุ่นแรก
 
 ผู้ใช้ตอบ “yes ทำเอกสารต่อได้เลย” ต่อJPEG/PNG/WebPและHEIF-HEIC ภาพชนิดอื่นแจ้งไม่รองรับ ไม่รับanimated/RAW. บันทึกADR-0032/MED-45–46 ตรวจชนิดจริง ไม่เอาextension/acceptแทนvalidation ไม่เลือกoutputformat/libraryจากinputlist. JPEG/JPGอ้างformatเดียวกัน ส่วนanimationในPNG/WebPไม่ผ่านกฎภาพนิ่ง. NextvideoMP4H264AAC/no unsupported conversionเป็นข้อเสนอ ต้องให้ผู้ใช้รับทราบข้อจำกัดไฟล์iPhoneบางชนิด ไม่อนุมัติจากรายการภาพนิ่ง. ไม่setup/code.
+
+### 2026-12-21 — วิดีโอMP4/H264/AACรุ่นแรก
+
+ผู้ใช้ตอบ “yes ทำเอกสารต่อได้เลย” ต่อMP4/H264/AACเมื่อมีเสียง ชนิดอื่นแจ้งส่งไฟล์ที่รองรับไม่auto-convert หลังแจ้งบางคลิปiPhoneต้องแปลงก่อน. บันทึกADR-0032/MED-47–48 ยัง100MB/10นาที+target capsเดิม ไม่รับจากextension/ชื่อcodecอย่างเดียว ต้องทดสอบprofile/OS/playbackจริง. ไม่เพิ่มvideoHEVC transcodeหรือvideoบนBoard/Profile. NextmainภาพJPEGทั่วไป/PNGเมื่อรักษาalphaเป็นข้อเสนอoutputpolicyยังไม่อนุมัติ ไม่เลือกlibrary/providerหรือsetup/code.
