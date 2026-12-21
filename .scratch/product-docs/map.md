@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด2026-12-21: active17 On This Dayclaimed ยืนยันวัน/Family timezone/หน้าแรกแล้ว ยืนยัน29ก.พ./เรียงปีล่าสุดและเพิ่มเดือน+ปีแล้ว รอUXรายเดือน/การซ่อน/สถานะที่เหลือ. 23 Media/Life Bookresolvedเฉพาะโมเดล รวมoutputJPEG/PNGหนึ่งรูปแบบต่อภาพ. อ่าน [review23](media-life-book-review.md)/[HANDOFF](HANDOFF.md); API19/Ops20/QA21รับงานเทคนิคต่อ. MED50/LB20/QT26 Planned, resolved19/claimed1/open3; ยังPhase0.2 ไม่เลือกlibrary/เริ่มcodeหรืออ้างfree-tier fit.
+> ล่าสุด2026-12-21: active17 On This Dayclaimed ยืนยันวัน/Family timezone/หน้าแรกแล้ว ยืนยัน29ก.พ./เรียงปีล่าสุดและเพิ่มเดือน+ปีแล้ว UXรายเดือนตลอดเดือนแยกหัวข้อยืนยันแล้ว รอซ่อนเฉพาะตัว/รายการคลัง/ที่เหลือ. 23 Media/Life Bookresolvedเฉพาะโมเดล รวมoutputJPEG/PNGหนึ่งรูปแบบต่อภาพ. อ่าน [review23](media-life-book-review.md)/[HANDOFF](HANDOFF.md); API19/Ops20/QA21รับงานเทคนิคต่อ. MED50/LB20/QT26 Planned, resolved19/claimed1/open3; ยังPhase0.2 ไม่เลือกlibrary/เริ่มcodeหรืออ้างfree-tier fit.
 
 Type: map
 Status: open
