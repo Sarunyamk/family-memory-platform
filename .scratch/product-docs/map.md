@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด2026-12-21: active23claimed ยืนยันพื้นที่ไฟล์เต็มบล็อกupload/คงงานเดิมตามสิทธิ์ แยกจากจำนวนเต็มและหน้าผู้ดูแลดูยอดตามscope. รอallocation/GB/ค่าbytesและMedia-LifeBookตามADR-0030;QT-01–19Planned,17ODพักคำถาม,resolved18/claimed1/open4.
+> ล่าสุด2026-12-21: active23claimed ยืนยันFile spaceFamilyกองกลางไม่แยกGBรายคน SAปรับFamilycapภายใต้systemcap FOดู/ขอเพิ่มไม่แก้GBเองเว้นSA ตามADR-0030. รอfile-source/ค่าbytes/processing/Media-LifeBook;QT-01–22Planned,17ODพักคำถาม,resolved18/claimed1/open4.
 
 Type: map
 Status: open

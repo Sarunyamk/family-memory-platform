@@ -47,3 +47,5 @@ Created: 2026-12-17
 - 2026-12-21 — Quota23ยืนยันCapsule20รูป+2คลิป/คลิปละ10นาทีและBoardไม่กำหนดจำนวนรูป/วัตถุทั้งหมด ต้องทดสอบBoardภาพเกิน20/objectsเกิน200ไม่ถูกปฏิเสธจากcountcapที่ผู้ใช้ไม่ได้เลือก แต่ยังตรวจสิทธิ์/ชนิด/bytes/พื้นที่ที่ยังต้องปิด. QA200objectเป็นชุดวัดเดิมไม่ใช่productcap ต้องกำหนดlarger-workload/device/loading/memory/performance evidenceก่อนใช้งานจริง ไม่อ้างว่าทุกจำนวนทำงานลื่น. QT-15/16และCAP-01ฉบับใหม่Planned ไม่ใช้ผลmockเก่าแทน.
 
 - 2026-12-21 — QT-17–19เพิ่มพื้นที่ไฟล์เต็ม: uploadใหม่ถูกปฏิเสธด้วยเหตุที่ถูกประเภท แต่การดู/ย้าย/แก้ข้อความ/ลบยังใช้สิทธิ์และสถานะเดิมไม่bypass. Adminstorageoverviewไม่เปิดไฟล์private/capsulebeforetimeจากบทบาท; deletedobjectcountคืนได้แต่bytescleanupค้างไม่แสดงfreeก่อนจริง; reuse/source/derivedbudgetต้องตรวจ. ทั้งQT-01–19Plannedไม่ใช่ผลทดสอบหรือความจุฟรีที่ผ่าน.
+
+- 2026-12-21 — QT-20–22เพิ่มFamily sharedstorageไม่แบ่งGBคน แยกจากcountperUser; FOไม่มีSAแก้GBไม่ได้ SAอยู่ภายใต้Family/systembudgetและไม่มีbodypermissionเพิ่ม. ต้องตรวจcross-Familybudget/count-routeสลับเป็นstorage-adjust/roleเปลี่ยนและparallelupload/reservationหลังค่าจริงปิด. QT-01–22Planned ไม่ใช่runtime/ความจุฟรีที่ผ่าน.

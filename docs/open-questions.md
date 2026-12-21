@@ -1,6 +1,6 @@
 # คำถามที่ยังเปิดก่อน implementation
 
-> **Active23 — quota/storage:** พื้นที่ไฟล์เต็ม/uploadใหม่/คงงานเดิมตามสิทธิ์ และหน้าดูยอดผู้ดูแล/เหตุแจ้งสมาชิกยืนยันแล้ว. รอallocation/ผู้ปรับเพดานGB/ค่าbytes/processing/reuse/visibility/LifeBookใน [quotas](quotas.md);OD17ยังไม่ตอบวัน/หน้าแรก.
+> **Active23 — quota/storage:** กองกลางFamilyไม่แยกGBรายคน และSAเท่านั้นปรับFamilycapภายใต้systemcapยืนยันแล้ว. รอfile-source/ค่าMB-GB/processing/คำขอพื้นที่/reuse/visibility/LifeBookใน [quotas](quotas.md);OD17ยังไม่ตอบวัน/หน้าแรก.
 
 > **Capsule ปิดรอบโมเดลแล้ว:** 18 resolved ตาม ADR-0027/0028/0029 และ [สเปก](time-capsule.md)/CAP-01–32/TC-AC trace ยังไม่รันจริง งาน contract/Media/ops/QA รับต่อ. Active 17 OD บนเว็บ รอวันเหตุการณ์/หน้าแรก ไม่เปิดคำถาม Capsule เดิมซ้ำ.
 
