@@ -25,6 +25,11 @@ Created: 2026-12-18
 
 ## Progress
 
+- ตรวจรอบlibrary audience: links385จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED28/QT26/LB19 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headings/baseline/diff whitespaceผ่าน. Reviewข้อเสนอaudienceเดิมยืนยันแล้ว source hidingยังเป็นข้อเสนอ ไม่resolve23หรืออ้างruntime/free-tier fit.
+- ล่าสุดyes: รุ่นแรกไม่มีปุ่มเปลี่ยนผู้ชมไฟล์จากคลังโดยตรง การปรับผู้ชมเนื้อหาทำที่พื้นที่ต้นทางตามflowเดิมและสิทธิ์ของโมดูลนั้น โดยตรวจsource rights/consent/readinessก่อนเผยแพร่ ไม่ขยายผู้ชมไฟล์เดิมเอง. หากไม่ผ่าน แจ้งเหตุและคงฉบับเผยแพร่validเดิม ไม่ทำให้ร่างที่ขยายผู้ชมเปิดเผยไฟล์อัตโนมัติ. ADR-0033/media/requirements/permissions/review syncแล้ว MED-27–28Planned. ยังclaimedสิทธิ์ซ่อน/ลบsource+metadata/lifecycle/contract/format/GBเปิด ไม่resolveจากข้อเดียว.
+- ข้อเสนอถัดไปยังไม่อนุมัติ: ให้ผู้เพิ่มไฟล์หรือFamily Ownerที่มีสิทธิ์เห็นไฟล์นั้นซ่อนsourceได้ หลังยืนยันว่าจะกระทบทุกจุดที่ใช้ไฟล์เดียวกัน; จุดที่ผู้ชมยังเห็นรายการได้แสดงplaceholderตามกฎเดิม. ไม่เปิดชื่อ/รายละเอียดรายการอ้างอิงที่ผู้ดำเนินการไม่มีสิทธิ์ดู ไม่ให้สิทธิ์แก้bodyCapsuleหรือพื้นที่อื่นเพิ่ม และไม่ลบไฟล์ถาวร/คืนbytesจากการซ่อนเอง. การลบวัตถุเฉพาะจุดยังไม่ซ่อนsourceทั่วระบบ.
+
+
 - ตรวจรอบunknown volume/review: links330จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED26/QT26/LB19 IDsไม่ซ้ำ, Comments headings/baseline/diff whitespaceผ่าน. ตารางreviewครบ9ขอบเขตตั้งต้นและสูตรstorageเดิมคงถูกต้อง ไม่เปลี่ยนunknownเป็นforecast/GBหรือresolve23เอง. ไม่ใช่runtime/free-tier fit.
 - ล่าสุดผู้ใช้ยังไม่ทราบจำนวนรูป/วิดีโอและสั่งเดินเอกสารต่อ: unknownไม่ใช่0/ยอดเต็มquota/การยืนยันงบพอ ไม่ถามตัวเลขเดิมซ้ำตอนนี้. เพิ่มmedia-life-book-review.mdเทียบ9ขอบเขตตั้งต้นกับคำตอบ/ข้อค้าง แยก3กลุ่มproduct gapsจากAPI/QA ไม่resolveแทนคำตอบ.
 - ข้อเสนอถัดไปที่ยังไม่อนุมัติ: รุ่นแรกไม่มีปุ่มเปลี่ยนผู้ชมไฟล์จากคลังโดยตรง ปรับผู้ชมเนื้อหาที่ต้นทางตามflowเดิมและต้องตรวจsource rights/consent/readiness ไม่ขยายสิทธิ์ไฟล์เอง. ไม่ผ่านต้องแจ้งเหตุและคงฉบับเผยแพร่validเดิม. ดูคิวตัดสินใจและงานส่งต่อในmedia-life-book-review.
@@ -292,3 +297,7 @@ Created: 2026-12-18
 ### 2026-12-21 — จำนวนไฟล์unknownและทบทวนขอบเขตที่เหลือ
 
 ผู้ใช้ตอบ “ยังไม่ทราบจำนวนรูปกับวิดีโอ ทำเอกสารต่อได้เลย”. บันทึกunknownและเดินreviewส่วนอื่น ไม่เพิ่มforecast/GBหรือถามย้ำตัวเลขเดียวกัน. Reviewลิงก์spec/ADRsและ9ประเด็นตั้งต้น แยกproduct gaps audience/สิทธิ์source/metadataจากcontract/QA; คงADR-0007retentionMedia/ProfileแยกจากADR-0031permanentcontainers ไม่เปิดถามลบทั้งสามโมดูลซ้ำ. ข้อเสนอไม่มีปุ่มปรับผู้ชมไฟล์จากคลังยังไม่ได้อนุมัติ ไม่เริ่มcode.
+
+### 2026-12-21 — คลังไม่มีปุ่มเปลี่ยนผู้ชมไฟล์โดยตรง
+
+ผู้ใช้ตอบ “yes ทำเอกสารต่อได้เลย” ต่อคลังไม่มีปุ่มปรับผู้ชมรูปตรง ให้ปรับที่เนื้อหาต้นทางและตรวจsourceก่อนเผยแพร่. ยืนยันADR-0033/MED-27–28 คงflowMemoriesฉบับเผยแพร่ใหม่/BoardFamily/ProfileFamily/Capsuleguardsเดิม ไม่ให้metadataeditขยายไฟล์เอง. Reviewข้อเสนอเดิมปิดด้วยคำตอบแล้ว ถัดไปซ่อนsourceกระทบหลายreferencesเป็นข้อเสนอใหม่ยังไม่อนุมัติ. ไม่เริ่มcode.

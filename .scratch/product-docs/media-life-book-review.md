@@ -12,19 +12,19 @@
 
 | ขอบเขต | สิ่งที่มีคำตอบ/เอกสารแล้ว | สิ่งที่ยังต้องทำ |
 | --- | --- | --- |
-| ความทรงจำและวงจรเนื้อหา | [Memories](../../docs/stories.md), ADR-0024/0030/0031: ผู้สร้าง/FOที่มีสิทธิ์ดู, ผู้ชมFamily/กลุ่ม, ร่าง/เผยแพร่/คลัง/ลบถาวร | mappingชื่อ/entityจากbaselineกับAPI19 ไม่สร้างฟีเจอร์Memoryอีกชุดจากชื่อเก่า; เงื่อนไขsourceเมื่อเปลี่ยนผู้ชมต้องปิด |
-| คลัง/เพิ่มไฟล์/ใช้ซ้ำ/รูปซ้ำ | [media](../../docs/media.md), ADR-0032/0033: uploadผ่านบริบทจากโทรศัพท์ได้ คลังกรองสิทธิ์ ใช้เดิม/ใหม่ ไม่auto mergeหรือขยายผู้ชม | product decisionเรื่องแก้ผู้ชมไฟล์จากคลัง; field-level metadata และpermission matrixให้ครบ |
+| ความทรงจำและวงจรเนื้อหา | [Memories](../../docs/stories.md), ADR-0024/0030/0031: ผู้สร้าง/FOที่มีสิทธิ์ดู, ผู้ชมFamily/กลุ่ม, ร่าง/เผยแพร่/คลัง/ลบถาวร | mappingชื่อ/entityจากbaselineกับAPI19 ไม่สร้างฟีเจอร์Memoryอีกชุดจากชื่อเก่า; ปรับผู้ชมที่ต้นทางและตรวจsourceก่อนเผยแพร่ยืนยันแล้ว; lifecycleต้นทาง/source referencesส่งcontract |
+| คลัง/เพิ่มไฟล์/ใช้ซ้ำ/รูปซ้ำ | [media](../../docs/media.md), ADR-0032/0033: uploadผ่านบริบทจากโทรศัพท์ได้ คลังกรองสิทธิ์ ใช้เดิม/ใหม่ ไม่auto mergeหรือขยายผู้ชม | คลังไม่มีปุ่มแก้ผู้ชมsourceโดยตรงยืนยันแล้ว; สิทธิ์ซ่อน/ลบsource+field-level metadataและpermission matrixยังต้องปิด |
 | Life Book | [Life Book](../../docs/life-book.md), ADR-0034: รวมโปรไฟล์กับMemoriesที่แท็กอัตโนมัติ วันที่ล่าสุดก่อน/unknownท้าย/รวมคลัง | query/paging/date precision comparison/tie-breakerส่งAPI19/QA21 ไม่ใช่ต้องถามผู้ใช้เลือกalgorithmหรือlibrary |
 | สิทธิ์รูปProfileและreferences | sourceทั้งFamily/uploadใหม่ชัดเจน Profile Owner/Custodian/Helper, แท็กไม่เพิ่มสิทธิ์, revoked fileใช้placeholder | source audienceหลังต้นทางเปลี่ยน/ลบ และการกลับมามีสิทธิ์ให้ระบุในmatrix/contract |
 | การแก้sourceกับการวาง | metadataผู้เพิ่มไฟล์+FOที่มีสิทธิ์เห็น, แทนรูปเฉพาะจุด, conflictเตือนlatest+คงinput | revision/atomic writes/field diffเป็นงานcontract; สิทธิ์ลบหรือซ่อนsourceที่กระทบหลายรายการยังต้องยืนยัน |
 | ลบ/ถอนconsent/restore/cleanup | ADR-0031: ลบทั้งBoard/Memories/Capsuleถาวร ไม่มีrestore; shared sourceไม่ลบขณะถูกใช้อื่น. ADR-0007นโยบายMedia/Profile/backupยังมีผลแยก | ระบุผู้ดำเนินการและผลต่อreferencesทั้งหมด; อย่าถามนโยบาย30วันของทั้งสามโมดูลซ้ำหรือเปลี่ยนMediaเป็นhard deleteเอง |
 | upload/processing/ขนาด/งบ | inputรูป20MB/main2048px2MB, ภาพนิ่งไม่RAW/animation, video100MB10นาที, storageเต็มบล็อกupload, Family pool | รูปแบบมือถือจริง/decoded safety/output quality/หน่วยbytes/เพดานGB/cleanup reservationsและfree-budget feasibilityยังต้องปิด; ไม่เลือกlibraryก่อนรอบที่ผู้ใช้กำหนด |
 | tagging | [แท็กสมาชิก](../../docs/member-tags.md): self-untagเฉพาะรายการที่เห็นและไม่อยู่คลัง ป้องกันretagรายการเดิมจนเจ้าตัวอนุญาตเอง ไม่auto-add/adminproxy | transaction/retry/draft/concurrencyและกรณีเจ้าตัวทำต่อไม่ได้; ไม่เพิ่มapprovalทุกแท็กครั้งแรกหรือเปลี่ยนBoardtagจากข้อยกเว้นนี้ |
-| UX/trace/ผลทดสอบ | MED-01–26 / LB-01–19 / QT-01–26 และแผนMM/ST/MBTตามโมดูล | API19/Ops20/QA21รับtrace/readiness/permissions/errors/fallback/cleanup/actual devices; ทั้งหมดยังPlannedไม่ใช่ผลruntime |
+| UX/trace/ผลทดสอบ | MED-01–28 / LB-01–19 / QT-01–26 และแผนMM/ST/MBTตามโมดูล | API19/Ops20/QA21รับtrace/readiness/permissions/errors/fallback/cleanup/actual devices; ทั้งหมดยังPlannedไม่ใช่ผลruntime |
 
 ## คิวตัดสินใจผลิตภัณฑ์ที่ยังเหลือใน ticket23
 
-1. การเปลี่ยนผู้ชมไฟล์หลักจากคลัง และผลเมื่อปรับผู้ชมของรายการต้นทาง: ใครทำได้ ต้องยืนยันอะไร ไม่ข้ามสิทธิ์source/consent/Capsule
+1. ยืนยันแล้ว: คลังไม่มีปุ่มเปลี่ยนผู้ชมsourceโดยตรง ปรับที่เนื้อหาต้นทางและตรวจsourceก่อนเผยแพร่ ไม่ผ่านคงvalidpublishedเดิม. เหลือmappingsource lifecycle/การกลับมามีสิทธิ์ในcontract ไม่ถามข้อ1เดิมซ้ำ
 2. สิทธิ์ลบ/ซ่อนsourceที่มีการใช้อยู่หลายแห่ง รวมคำขอเจ้าของข้อมูล ผลต่อreferences และการเก็บตามนโยบายเดิม
 3. ขอบเขตmetadataที่ใช้ร่วมกัน/แก้เฉพาะจุด เช่นวันที่ไฟล์กับEvent DateของMemories และข้อกำหนดภาพมือถือ/คุณภาพที่ผู้ใช้คาดหวัง
 
@@ -32,7 +32,9 @@
 
 ## ข้อเสนอถัดไป — ยังไม่อนุมัติ
 
-เสนอให้รุ่นแรกไม่มีปุ่มเปลี่ยนผู้ชมไฟล์จากคลังโดยตรง คลังยังใช้เลือก/จัดข้อมูลตามสิทธิ์ การปรับผู้ชมเนื้อหาทำที่ต้นทางและตรวจsource rights/consent/readinessก่อนเผยแพร่ โดยไม่ขยายผู้ชมไฟล์เดิมเอง. หากไม่ผ่านต้องแจ้งเหตุและยังคงฉบับเผยแพร่validเดิม. ข้อนี้ยังรอผู้ใช้ยืนยัน ไม่ตีความว่าห้ามเปลี่ยนผู้ชมMemoriesที่มีflowเผยแพร่ใหม่อยู่แล้ว.
+ข้อเสนอถัดไปยังไม่อนุมัติ: ให้ผู้เพิ่มไฟล์หรือFamily Ownerที่มีสิทธิ์เห็นไฟล์นั้นซ่อนsourceได้ หลังยืนยันว่าจะกระทบทุกจุดที่ใช้ไฟล์เดียวกัน; จุดที่ผู้ชมยังเห็นรายการได้แสดงplaceholderตามกฎเดิม. ไม่เปิดชื่อ/รายละเอียดรายการอ้างอิงที่ผู้ดำเนินการไม่มีสิทธิ์ดู ไม่ให้สิทธิ์แก้bodyCapsuleหรือพื้นที่อื่นเพิ่ม และไม่ลบไฟล์ถาวร/คืนbytesจากการซ่อนเอง. การลบวัตถุเฉพาะจุดยังไม่ซ่อนsourceทั่วระบบ.
+
+ข้อเสนอเรื่องซ่อนนี้ไม่ใช่ยกเลิกretentionMedia/backupหรือเปลี่ยนการลบทั้งBoard/Memories/Capsuleถาวร. ไม่เผยรายการอ้างอิงที่ผู้ดำเนินการดูไม่ได้ และไม่ข้ามสิทธิ์Capsuleจากการจัดsource. ยังต้องถามผู้ใช้ก่อนใส่เป็นกฎอนุมัติ.
 
 ## Gate ที่ยังไม่ผ่าน
 

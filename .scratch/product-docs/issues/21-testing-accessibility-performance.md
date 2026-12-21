@@ -83,3 +83,5 @@ Created: 2026-12-17
 - 2026-12-21 — Pilotยืนยันเริ่มต้น1Familyใหญ่/อาจ3Family Groupsภายใน ไม่ใช่3tenant/storage pools. ใช้30บัญชี/12คนคาดใช้งานจริงเดิม ไม่เปลี่ยน10editors/board. Storage scenariosใช้Familyเดียวแล้ว แต่เต็มquota/ทุกไฟล์เต็มsizeยังเป็นสมมติฐาน; ไม่คูณกลุ่ม3เท่า/แบ่งคนเท่ากันหรือhardcap. กฎmulti-Family/grantsอนาคตยังคง ไม่แทนscopeปัจจุบัน; ปริมาณไฟล์/viewers/growthยังรอ ไม่อ้างfree-tier fit.
 
 - 2026-12-21 — ผู้ใช้ไม่ทราบจำนวนรูป/วิดีโอเริ่มต้นและให้เดินdocsต่อ ต้องเก็บunknownไม่ใช้0/เต็มquotaแทนforecastหรือยืนยันfit. อ่านmedia-life-book-review.mdเพื่อแยกproduct gapsกับcontract/measurement; ใช้storage scenariosสำหรับตรวจข้อจำกัดไม่ใช่พื้นที่ที่เลือก ยังไม่กำหนดprovider/library/GBหรืออ้างruntimeผ่าน.
+
+- 2026-12-21 — ADR-0033/mediaยืนยันไม่มีsource audience editจากคลัง; targetเปลี่ยนผู้ชมตามflowเดิมตรวจsource rights/consent/readinessก่อนpublish ไม่ผ่านคงvalidpublished+แจ้งเหตุ ไม่auto-widen/editdraft leak. MED-27–28Planned UI/direct request/role+metadataeditไม่ข้าม; ไม่เพิ่มprivate/groupให้Boardหรือเปลี่ยนCapsuleguards. สิทธิ์ซ่อน/ลบsourceกระทบหลายrefsยังเป็นข้อเสนอ ไม่freezecontractหรืออ้างruntimeผ่าน.

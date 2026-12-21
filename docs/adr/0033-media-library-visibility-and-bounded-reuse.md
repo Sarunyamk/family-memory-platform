@@ -48,10 +48,16 @@
 
 เลือกใช้เดิมยังตรวจsource/target/current audience/consent/status/readiness ไม่โอนเจ้าของ/metadata. เลือกอัปโหลดใหม่ยังใช้ข้อจำกัดไฟล์/พื้นที่/สิทธิ์flowเดิม ไม่auto mergeกับไฟล์ซ่อน. ไม่มีสิทธิ์เห็นไฟล์เดิมต้องไม่เผยว่าพบซ้ำ และเลือกใช้เดิมหลังสิทธิ์เปลี่ยนต้องตรวจใหม่. Reuseไม่สำเนาmainเต็มแต่ยังติดtarget limits/bytesไฟล์ย่อยใหม่ที่จำเป็นตามmedia. กลไกตรวจ/ขอบเขตphysical deduplicationยังไม่freezeจากคำตอบนี้.
 
+## ไม่มีปุ่มเปลี่ยนผู้ชมไฟล์จากคลัง — ยืนยันเพิ่มเติม
+
+รุ่นแรกไม่มีปุ่มเปลี่ยนผู้ชมไฟล์จากคลังโดยตรง การปรับผู้ชมเนื้อหาทำที่พื้นที่ต้นทางตามflowเดิมและสิทธิ์ของโมดูลนั้น โดยตรวจsource rights/consent/readinessก่อนเผยแพร่ ไม่ขยายผู้ชมไฟล์เดิมเอง. หากไม่ผ่าน แจ้งเหตุและคงฉบับเผยแพร่validเดิม ไม่ทำให้ร่างที่ขยายผู้ชมเปิดเผยไฟล์อัตโนมัติ.
+
+เป็นข้อจำกัดactionคลัง ไม่ตัดflowปรับผู้ชมMemoriesผ่านฉบับเผยแพร่ใหม่เดิม และไม่สร้างผู้ชมprivate/groupบนBoard/เปลี่ยนผู้รับCapsuleจากsource picker. Contractต้องคงsource/target guardsพร้อมฉบับเผยแพร่ก่อนหน้า ไม่ให้metadataeditหรือคำขอโดยตรงขยายaudienceแทนปุ่มที่ไม่มี.
+
 ## ผลต่อ API/UX/QA
 
 การซ่อนรายการในคลังต้องสอดคล้องกับการตรวจตอนอ่านไฟล์/thumbnail/preview และยืนยันใช้ซ้ำจริง ไม่พึ่งรายการที่ client โหลดไว้ก่อนถูกถอนสิทธิ์. การเปลี่ยนกลุ่ม/consent/สถานะต้องไม่ทำให้ reference เปิดเผยสื่อแก่ผู้ไม่มีสิทธิ์. รายการที่ใช้ซ้ำอ้างอิงไฟล์หลักเดิมตาม ADR-0032 ไม่ได้โอนสิทธิ์แก้ไฟล์ต้นทางแก่ผู้สร้าง Board/Memories.
 
-API19/QA21 รับการตรวจสิทธิ์ปัจจุบัน, source/target mismatch และการถอนสิทธิ์ระหว่างเลือกกับบันทึก. default upload audienceและplaceholderยืนยันแล้ว Profile sourceยืนยันตาม [ADR-0034](0034-profile-image-sources-and-derived-life-book.md) แล้ว พฤติกรรมmetadataแก้ชนยืนยันแล้ว ส่วนการเปลี่ยนaudience/รายละเอียดmetadata/กลไกconcurrency/retentionยังอยู่ ticket23 ไม่ถือว่าปิดทั้ง ticket.
+API19/QA21 รับการตรวจสิทธิ์ปัจจุบัน, source/target mismatch และการถอนสิทธิ์ระหว่างเลือกกับบันทึก. default upload audienceและplaceholderยืนยันแล้ว Profile sourceยืนยันตาม [ADR-0034](0034-profile-image-sources-and-derived-life-book.md) แล้ว พฤติกรรมmetadataแก้ชนยืนยันแล้ว ไม่มีactionเปลี่ยนaudienceจากคลังยืนยันแล้ว ส่วนsource lifecycle/สิทธิ์ซ่อน-ลบ/รายละเอียดmetadata/กลไกconcurrency/retentionยังอยู่ ticket23 ไม่ถือว่าปิดทั้ง ticket.
 
 ดู [media](../media.md), [requirements](../requirements.md) และ [คำถามเปิด](../open-questions.md). เป็นข้อตกลงผลิตภัณฑ์และแผนตรวจรับ ยังไม่มีผล runtime หรือ schema/API/library ที่ freeze แล้ว.
