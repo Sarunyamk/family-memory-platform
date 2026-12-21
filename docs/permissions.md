@@ -114,6 +114,10 @@ Family Legacy ถูกตัดออกตามคำสั่งผู้ใ
 
 อ้างอิง [requirements](requirements.md), [authentication](authentication.md), [account lifecycle](account-lifecycle.md), [ADR-0007](adr/0007-privacy-consent-retention-export-deletion.md), [กฎผัง/PDF](adr/0014-shared-tree-layout-and-personal-view.md), [กฎปีเกิด](adr/0015-required-member-birth-year.md), [กฎโปรไฟล์](adr/0016-profile-ownership-and-delegated-editing.md).
 
+## ถอดแท็กตนจาก Memories — ข้อยกเว้นเฉพาะ
+
+เจ้าของโปรไฟล์ที่ผูกบัญชีแล้วและยังเข้าFamilyได้ ถอดแท็กMemberของตัวเองออกจากMemoriesที่ตนมีสิทธิ์เห็นและยังไม่ได้เก็บเข้าคลังได้ แม้ไม่ได้สร้างรายการ. ถอดเฉพาะแท็กตน ไม่แก้รูป/ข้อความ/แท็กคนอื่น ไม่ลบรายการหรือเปลี่ยนผู้ชม. ไม่ให้สิทธิ์เห็นรายการเพิ่มจากการถูกแท็ก; Profile Helper/Custodianไม่รับสิทธิ์ถอดแท็กแทนโดยอัตโนมัติ. เมื่อแท็กถูกถอดสำเร็จ รายการไม่อยู่ในLife BookของMemberนั้นจากแท็กเดิม แต่ความทรงจำและแท็กคนอื่นยังคงอยู่. อ้างอิง [ADR-0034](adr/0034-profile-image-sources-and-derived-life-book.md)/[Life Book](life-book.md). คลังยังreadonly การถูกแท็กไม่ให้view/editเพิ่ม และไม่ให้ผู้ช่วยโปรไฟล์แก้แท็กแทนเอง. การแท็กกลับยังเปิดticket23.
+
 ## 4. สิ่งที่ยังไม่ตกลง
 
 - Lifecycle ผู้ช่วย/ผู้ดูแลแทน และ UX ข้อมูลโปรไฟล์/ความสัมพันธ์แก้ซ้อนยืนยันแล้ว; version/transaction ต้องทำใน API/realtime contracts ตาม [ticket 12](../.scratch/product-docs/issues/12-tree-layout-scale.md) และงานที่เกี่ยวข้อง.

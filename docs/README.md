@@ -11,7 +11,7 @@ Agent ใหม่เริ่มที่ [STATUS — ทำต่อจาก�
 | [Requirements](requirements.md) | รวม requirement ปัจจุบันและตารางแทนที่ข้อความเก่า; ยังไม่ใช่ schema/API ที่ freeze แล้ว |
 | [โควตาและขอเพิ่ม](quotas.md) | active23; นับจำนวน/พื้นที่/คำขอและไฟล์หลักยืนยันแล้ว main image2048px/2MB video100MB/10นาทียืนยันแล้ว input20MBภาพนิ่งยืนยันแล้ว รอGBรวม/processing;QT-01–26Planned |
 | [สื่อและไฟล์หลัก](media.md) | active23; รูปmain2048px/2MB/video100MB/10นาทีอนุมัติแล้ว input≤20MB/ภาพนิ่งเท่านั้นยืนยัน รอsupported formats/decoded bounds/GBรวม/tagging/รายละเอียดmetadata;คลังกรองสิทธิ์+reuseไม่ขยายผู้ชมตามADR-0033ยืนยันแล้ว metadataผู้เพิ่ม+FOที่เห็นไฟล์/แทนรูปเฉพาะจุดยืนยันแล้ว upload audienceตามพื้นที่+placeholderยืนยันแล้ว Profile sourceตามADR-0034ยืนยันแล้ว MED-01–19Planned |
-| [Life Book](life-book.md) | หน้ารวมโปรไฟล์+Memoriesที่แท็กMemberอัตโนมัติตามADR-0034 กรองสิทธิ์ต้นทาง; ลำดับEvent Dateล่าสุดก่อน/ไม่ทราบวันที่ท้ายและรวมคลังยืนยันแล้ว รอสิทธิ์ถอดแท็ก/รายละเอียดquery LB-01–10Planned |
+| [Life Book](life-book.md) | หน้ารวมโปรไฟล์+Memoriesที่แท็กMemberอัตโนมัติตามADR-0034 กรองสิทธิ์ต้นทาง; ลำดับEvent Dateล่าสุดก่อน/ไม่ทราบวันที่ท้ายและรวมคลังยืนยันแล้ว ถอดแท็กตนเฉพาะรายการที่เห็นและไม่อยู่คลังยืนยันแล้ว รอแท็กกลับ/รายละเอียดquery LB-01–13Planned |
 | [Roles / สิทธิ์ / actions](permissions.md) | ภาพรวม 7 roles, เจ้าของ/ผู้ช่วยรายโปรไฟล์, feature actions ที่ตรวจสิทธิ์ และประเด็นที่ยังเปิด |
 | [ผังต้นไม้ / แผนตรวจรับ](tree-layout.md) | รวมกฎผังที่ยืนยันแล้ว flows, review navigation/a11y และแผน TR-01–18 ที่ยังไม่รัน พร้อมงานส่งต่อ API/realtime/QA/media |
 | [บอร์ดความทรงจำ](boards.md) | ธีม/เครื่องมือ/mobile/crop/reaction/lifecycle/ข้อมูลวัตถุ สิทธิ์ตาม ADR-0017/0018 และ flows/งานส่งต่อ |
