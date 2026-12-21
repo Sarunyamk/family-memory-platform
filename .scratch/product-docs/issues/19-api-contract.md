@@ -149,3 +149,7 @@ Created: 2026-12-17
 ### 2026-12-21 — รับช่วง Media/Life Book23 ปิดโมเดลแล้ว
 
 รับrevision/atomic refs/source-target lifecycle/visibility matrix/byte units/readiness/errors/LifeBook queries ตามspec ไม่ขยายสิทธิ์จากreuseหรือrole และไม่ยึดschema/libraryเก่าที่ยังไม่ยืนยัน. อ่าน [ผลทบทวนและtrace](../media-life-book-review.md). ยังไม่claimงานนี้หรือเริ่มcode/library; ต้องผ่านรอบคุยก่อนimplementationตามผู้ใช้.
+
+### 2026-12-21 — ODเพิ่มprecisionเดือนกับปี
+
+17ยังclaimed: ผู้ใช้เพิ่มEvent Dateเดือน+ปีไม่ทราบวันให้เข้าเกณฑ์เดือนเดียวกันในปีก่อน ไม่เดาวันที่1หรือใช้upload timestamp. วันที่ครบยังจับคู่วันเดือน/29ก.พ.จริง; หลายรายการเรียงปีล่าสุดก่อน. [สเปก](../../../docs/on-this-day.md)/OTD-01–07Planned. Queryต้องรักษาprecision/Family timezone/สิทธิ์ปัจจุบัน; UXระยะเวลาแสดงรายเดือนยังรอคำตอบ ไม่เลือกlibraryหรือออกแบบแจ้งซ้ำรายวันเอง.

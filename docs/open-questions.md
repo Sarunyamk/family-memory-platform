@@ -1,8 +1,8 @@
 # คำถามที่ยังเปิดก่อน implementation
 
-> **Active17 — On This Day:** ยืนยันEvent Dateครบ/Family timezone/ส่วนหน้าแรกแล้ว รอ29ก.พ./เรียงหลายรายการและUXที่เหลือ. 23 Media/Life Bookปิดโมเดลแล้ว รวมoutputJPEG/PNGหนึ่งรูปแบบต่อภาพตาม [media](media.md)/ADR-0032. อ่าน [ผลทบทวนและงานรับช่วง19/20/21](../.scratch/product-docs/media-life-book-review.md); processing/decoded safety/quality/GB/cleanup/queryยังเปิด ไม่ใช่ผลทดสอบผ่าน.
+> **Active17 — On This Day:** ยืนยันEvent Dateครบ/Family timezone/ส่วนหน้าแรกแล้ว ยืนยัน29ก.พ./เรียงปีล่าสุดและเพิ่มเดือน+ปีแล้ว รอUXรายเดือน/การซ่อน/สถานะที่เหลือ. 23 Media/Life Bookปิดโมเดลแล้ว รวมoutputJPEG/PNGหนึ่งรูปแบบต่อภาพตาม [media](media.md)/ADR-0032. อ่าน [ผลทบทวนและงานรับช่วง19/20/21](../.scratch/product-docs/media-life-book-review.md); processing/decoded safety/quality/GB/cleanup/queryยังเปิด ไม่ใช่ผลทดสอบผ่าน.
 
-> **Capsule ปิดรอบโมเดลแล้ว:** 18 resolved ตาม ADR-0027/0028/0029 และ [สเปก](time-capsule.md)/CAP-01–32/TC-AC trace ยังไม่รันจริง งาน contract/Media/ops/QA รับต่อ. Active17 OD บนเว็บclaimedรอ29ก.พ./หลายรายการ/UXที่เหลือ; 23ปิดโมเดลแล้ว ไม่เปิดคำถาม Capsule เดิมซ้ำ.
+> **Capsule ปิดรอบโมเดลแล้ว:** 18 resolved ตาม ADR-0027/0028/0029 และ [สเปก](time-capsule.md)/CAP-01–32/TC-AC trace ยังไม่รันจริง งาน contract/Media/ops/QA รับต่อ. Active17 OD บนเว็บclaimedยืนยัน29ก.พ./เรียงปีล่าสุดและเพิ่มเดือน+ปีแล้ว รอUXรายเดือน/การซ่อน/สถานะที่เหลือ; 23ปิดโมเดลแล้ว ไม่เปิดคำถาม Capsule เดิมซ้ำ.
 
 > **คำชี้แจงล่าสุด 2026-12-21:** OD บนเว็บ/Time Capsule พัฒนาหลัง main features; เฉพาะ LINE ทีหลัง. ยังวางแผนเอกสารได้ ไม่พักคำถาม OD ทั้งโมดูลตามการตีความเดิม ดู ADR-0026. Active: 17 On This Day; 18 Capsuleปิดโมเดลแล้ว.
 
@@ -57,7 +57,7 @@ OQ-06 policy บัญชีครบแล้ว: grant ไม่หมดอ�
 
 | ประเภท | งานที่ยังเปิด | ผลที่ต้องได้ |
 | --- | --- | --- |
-| คุยกับผู้ใช้ | [On This Day — active](../.scratch/product-docs/issues/17-on-this-day-line.md) | ยืนยันวันเหตุการณ์/Family timezone/ส่วนหน้าแรกแล้ว รอ29ก.พ./หลายรายการ/การซ่อนและUXที่เหลือ; LINEภายหลัง |
+| คุยกับผู้ใช้ | [On This Day — active](../.scratch/product-docs/issues/17-on-this-day-line.md) | ยืนยันวันเหตุการณ์/Family timezone/ส่วนหน้าแรกแล้ว ยืนยัน29ก.พ./เรียงปีล่าสุดและเพิ่มเดือน+ปีแล้ว รอUXรายเดือน/การซ่อน/สถานะที่เหลือ; LINEภายหลัง |
 | งานออกแบบรับช่วง | [Media/Life Book23 ปิดโมเดลแล้ว](../.scratch/product-docs/issues/23-memory-media-life-book.md) | API19/Ops20/QA21รับcontract/processing/cleanup/GB/queryตามreview ไม่เปิดคำถามโมเดลเดิมซ้ำ |
 | คุยกับผู้ใช้ | [Story](../.scratch/product-docs/issues/15-living-stories-model.md), [Legacy](../.scratch/product-docs/issues/16-family-legacy.md), [On This Day/LINE](../.scratch/product-docs/issues/17-on-this-day-line.md), [Capsule](../.scratch/product-docs/issues/18-time-capsule.md) | โมเดล/สถานะ/UX/acceptance ครบทุกโมดูล |
 | Agent ร่างให้ผู้ใช้พิจารณา | [API](../.scratch/product-docs/issues/19-api-contract.md), [operations/go-live](../.scratch/product-docs/issues/20-ops-go-live.md), [QA/delivery](../.scratch/product-docs/issues/21-testing-accessibility-performance.md) | Contract, env/backup/restore/runbooks, เกณฑ์ทดสอบและ Definition of Done |
