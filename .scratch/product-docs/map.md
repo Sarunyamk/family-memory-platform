@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด2026-12-21: active23claimed วงจรquota requestยกเลิก/ไม่หมดอายุ/ปิดเมื่อปรับตรงถึงยอดยืนยันครบ ไม่เพิ่มซ้ำ ตามADR-0030. รอBoard/Capsuleสื่อ/bytes/พื้นที่รวมและMedia-LifeBook;QT-01–14Planned,17ODพักคำถาม,resolved18/claimed1/open4.
+> ล่าสุด2026-12-21: active23claimed Capsule20รูป+2คลิปคลิปละ10นาที/ข้อความล้วน และBoardไม่กำหนดจำนวนรูปหรือวัตถุยืนยันแล้ว ไม่รับข้อเสนอ20รูป/QA200hardcap. รอbytes/พื้นที่/processing/Media-LifeBookตามADR-0030/quotas;QT-01–16Planned,17ODพักคำถาม,resolved18/claimed1/open4.
 
 Type: map
 Status: open

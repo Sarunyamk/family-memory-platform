@@ -1,6 +1,6 @@
 # คำถามที่ยังเปิดก่อน implementation
 
-> **Active23 — quota/storage:** คำขอยกเลิก/ไม่หมดอายุ/ปิดเมื่อได้รับโควตาทางอื่นตอบแล้ว วงจรพื้นฐานครบตามADR-0030. รอเพดานสื่อBoard/Capsule/bytes-พื้นที่รวมและMedia-LifeBookใน [quotas](quotas.md);OD17ยังไม่ตอบวัน/หน้าแรก.
+> **Active23 — quota/storage:** วงจรคำขอและCapsuleสื่อ20รูป+2คลิป/10นาที/Boardไม่กำหนดจำนวนรูปหรือวัตถุยืนยันแล้ว. รอขนาดไฟล์/bytes-พื้นที่รวม/processing/reuse/visibility/LifeBookใน [quotas](quotas.md);OD17ยังไม่ตอบวัน/หน้าแรก.
 
 > **Capsule ปิดรอบโมเดลแล้ว:** 18 resolved ตาม ADR-0027/0028/0029 และ [สเปก](time-capsule.md)/CAP-01–32/TC-AC trace ยังไม่รันจริง งาน contract/Media/ops/QA รับต่อ. Active 17 OD บนเว็บ รอวันเหตุการณ์/หน้าแรก ไม่เปิดคำถาม Capsule เดิมซ้ำ.
 

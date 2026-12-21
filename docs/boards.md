@@ -1,5 +1,7 @@
 # บอร์ดความทรงจำ — ข้อกำหนดที่ยืนยันและงานค้าง
 
+> จำนวนบอร์ดเริ่ม5ต่อUser/FamilyรวมDraft/คลัง แต่ผู้ใช้ยืนยันไม่กำหนดเพดานจำนวนรูปหรือวัตถุภายในบอร์ด. ข้อเสนอ20รูปต่อบอร์ดไม่ใช้ และQA200objectsไม่ใช่hardcap; bytes/พื้นที่จริง/ประสิทธิภาพยังต้องปิดต่อ ตาม [quotas](quotas.md)/ADR-0030.
+
 > **นโยบายล่าสุด 2026-12-21:** โควตาต่อ User ต่อ Family ค่าเริ่มต้น5 Board/5 Memories/5 Capsule รวมแบบร่างและรายการคงอยู่. Memoriesผสม20รูป+2คลิป คลิปละ10นาที. ลบทั้งรายการหลังยืนยันเป็นถาวร ไม่มีถังขยะ30วัน/restore คืนโควตาจำนวนเมื่อลบสำเร็จ ไม่ลบไฟล์ที่ใช้ที่อื่น ตาม [quotas](quotas.md)/[ADR-0031](adr/0031-confirmed-permanent-container-deletion.md). สิทธิ์ผู้กระทำเดิมคงไว้ ไม่ใช่หลักฐานว่า storage ฟรีพอ.
 
 สถานะ: ปิดขอบเขตโมเดลวัตถุและ UX ใน [ticket 13](../.scratch/product-docs/issues/13-board-object-model.md), Phase 0.2 ยังดำเนินต่อ; ไม่ใช่ schema/API ที่ freeze แล้ว. พื้นที่รวมใช้ [ADR-0017](adr/0017-family-board-space-and-object-ownership.md); สิทธิ์ Family Owner ล่าสุดใช้ [ADR-0018](adr/0018-family-owner-manages-all-boards.md). Realtime, Media/consent, API และ QA ยังต้องปิดใน tickets ที่รับช่วงด้านล่าง

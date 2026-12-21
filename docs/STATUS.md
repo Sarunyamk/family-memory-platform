@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [23 Media/Life Book — quota](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. วงจรคำขอเพิ่มรวมยกเลิก/ไม่หมดอายุ/ปิดเมื่อปรับตรงถึงยอดยืนยันแล้ว ไม่เพิ่มซ้ำ ตามADR-0030. รอเพดานสื่อBoard/Capsuleและbytes/พื้นที่รวม/Media-Lifebook. QT-01–14Planned;17ODพักคำถาม,resolved18/claimed1/open4,Phase0.2.
+- Active: [23 Media/Life Book — quota](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. ยืนยันCapsule20รูป+2คลิปคลิปละ10นาที/ข้อความล้วน และBoardไม่จำกัดจำนวนรูป-วัตถุ (จำกัดจำนวนบอร์ด5ต่อคน/Family) ตามADR-0030. รอbytes/พื้นที่รวม/processing/Media-LifeBook. QT-01–16Planned;17ODพักคำถาม,resolved18/claimed1/open4,Phase0.2.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -79,7 +79,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker และ CAP-01–32/TC-AC trace; CAP/MM/ST/MBT ยังเป็นแผน ไม่ได้รันระบบจริง/device/a11y หรือเพิ่ม build/tests รอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: 23 claimed. รอ Q1 Time Capsule ใช้เพดานสื่อเช่นเดียวกับ Memories คือ20รูป+2คลิปคลิปละ10นาทีต่อกล่อง; Q2 Boardหนึ่งแผ่นจำกัดวัตถุรูปภาพที่สมาชิกทุกคนแปะรวมกันไม่เกิน20รูป โดยข้อความ/โน้ต/แท็ก/สติ๊กเกอร์ยังใช้กฎเดิม. ทั้งสองเป็นข้อเสนอไม่ยกเพดานMemoriesมาเอง; ถัดไปbytes/ไฟล์/พื้นที่รวม/processing และMedia-LifeBook/visibilityตาม23. OD17ยังไม่ตอบวัน/หน้าแรก main featuresก่อนOD/TC LINEทีหลัง ยังไม่เลือกlibrary/setup/code.
+- Active/ถัดไป: 23 claimed. รอ Q1 ตั้งเพดานขนาดไฟล์และพื้นที่รวมแยกจากจำนวนวัตถุ เมื่อพื้นที่เต็มบล็อกอัปโหลดใหม่ แต่ยังดู/แก้ข้อความ/ย้ายวัตถุ/ลบของเดิมได้ตามสิทธิ์ ไม่ซื้อหรืออัปเกรดเสียเงินเอง; Q2 มีหน้าภาพรวมพื้นที่ใช้จริง/คงเหลือให้ผู้ดูแล และแสดงเหตุผลแก่สมาชิกว่าเต็มพื้นที่หรือเต็มจำนวนรายการ เพื่อไม่ร้องขอเพิ่มจำนวนผิดประเภท. ทั้งสองเป็นข้อเสนอเชิงพฤติกรรม ยังไม่เลือกค่าMB/GBหรือบริการ; ต่อไปfile handling/processing/reuse/visibility/LifeBook/งบ0. OD17ยังไม่ตอบวัน/หน้าแรก main featuresก่อนOD/TC LINEทีหลัง ยังไม่เลือกlibrary/setup/code.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 
