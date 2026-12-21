@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด2026-12-21: active23claimed Capsule20รูป+2คลิปคลิปละ10นาที/ข้อความล้วน และBoardไม่กำหนดจำนวนรูปหรือวัตถุยืนยันแล้ว ไม่รับข้อเสนอ20รูป/QA200hardcap. รอbytes/พื้นที่/processing/Media-LifeBookตามADR-0030/quotas;QT-01–16Planned,17ODพักคำถาม,resolved18/claimed1/open4.
+> ล่าสุด2026-12-21: active23claimed ยืนยันพื้นที่ไฟล์เต็มบล็อกupload/คงงานเดิมตามสิทธิ์ แยกจากจำนวนเต็มและหน้าผู้ดูแลดูยอดตามscope. รอallocation/GB/ค่าbytesและMedia-LifeBookตามADR-0030;QT-01–19Planned,17ODพักคำถาม,resolved18/claimed1/open4.
 
 Type: map
 Status: open
