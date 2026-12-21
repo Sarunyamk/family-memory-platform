@@ -4,16 +4,16 @@
 
 ## จุดเริ่มต่อ
 
-- Phase 0.2 เอกสาร; active [23 Media/Life Book](issues/23-memory-media-life-book.md) claimed, owner Codex
-- Tracker resolved18 / claimed1 / open4; 17 On This Dayพักคำถามวัน/หน้าแรก ยังไม่ได้รับคำตอบ
-- อ่าน [ผลทบทวนขอบเขต23](media-life-book-review.md): เทียบคำถามตั้งต้นกับspecs/ADRs แยกproduct gapsจากAPI/Ops/QA ไม่ใช่การresolve23
+- Phase 0.2 เอกสาร; active [17 On This Day](issues/17-on-this-day-line.md) claimed, owner Codex; 23 resolvedเฉพาะโมเดล
+- Tracker resolved19 / claimed1 / open3; รอ17เรื่องEvent Date/หน้าแรกOD ไม่ใช่คำถามlibrary
+- อ่าน [ผลทบทวน23และส่งต่อ](media-life-book-review.md): โมเดลปิดแล้ว API19/Ops20/QA21รับcontract/processing/cleanup/GB/ผลทดสอบจริง
 - ผู้ใช้ยังไม่ทราบจำนวนรูปและวิดีโอเริ่มต้น และให้เดินเอกสารต่อ. บันทึกปริมาณไฟล์เป็นunknown ไม่ใช้0หรือยอดเต็มquotaแทนforecast ไม่ถามตัวเลขเดิมซ้ำตอนนี้ ไม่กำหนดGBหรือรับรองfree-tier fitจากข้อมูลที่ยังไม่มี.
 - ยืนยันคลังไม่มีปุ่มเปลี่ยนผู้ชมไฟล์โดยตรง และuploader/FOที่เห็นsourceซ่อนทุกจุดหลังยืนยันได้ ไม่ลบถาวร/คืนพื้นที่; แสดงกลับทั่วไปตามสิทธิ์ได้แต่ไม่ข้ามconsent holdยืนยันแล้ว; คลังไม่มีdirect source-deleteยืนยันแล้ว วันที่sourceแยกEventDateMemoriesยืนยันแล้ว ชื่อ/วันที่/แท็กsourceoptionalยืนยันแล้ว ถัดไปมือถือ/processingและcleanup contractตามreview
 - ยืนยันใช้ทั้งiPhone/Android อ่าน [หลักฐานมือถือ](research/23-mobile-media-input.md) ไม่ใช่allowlistหรือruntimeผ่าน
 - ยืนยันเป้าหมายรับภาพนิ่งHEIF/HEICแปลงwebmainโดยระบบแล้ว ยังไม่ใช่ผลพิสูจน์pipelineฟรีหรือlibraryที่เลือก
 - ยืนยันinputภาพนิ่งJPEG/JPG/PNG/WebP/HEIF-HEIC ชนิดอื่น/animated/RAWไม่รับ ยังต้องพิสูจน์pipelineจริง
 - ยืนยันวิดีโอMP4/H264/AACเมื่อมีเสียงหรือไม่มีเสียง ภายใต้100MB/10นาที ชนิดอื่นแจ้งไม่รองรับไม่auto-convertแล้ว ไม่เพิ่มvideoบนBoard/Profile
-- ข้อเสนอถัดไปยังไม่อนุมัติ: ไฟล์หลักฉบับเว็บของภาพเก็บเป็นJPEGสำหรับภาพทั่วไป และPNGเมื่อจำเป็นต้องคงพื้นหลังโปร่งใส เพื่อดาวน์โหลดรูปที่เก็บจริงได้ในรูปแบบทั่วไป. ใช้ไฟล์หลักหนึ่งฉบับตามลักษณะภาพ ไม่เก็บJPEG+PNGคู่ทุกรูป ไม่เพิ่มraworiginalหรือexportต้นฉบับเดิม. ยังคง≤2048px/≤2MB/รักษาสัดส่วน/ไม่crop-upscale; quality/resource/วิธีแปลงต้องพิสูจน์ก่อนเลือกlibrary และไม่เปลี่ยนinputlistที่อนุมัติแล้ว.
+- ยืนยันแล้ว: ไฟล์หลักฉบับเว็บใช้ JPEG สำหรับภาพทั่วไป และ PNG เมื่อจำเป็นต้องรักษาพื้นหลังโปร่งใส เก็บไฟล์หลักเพียงหนึ่งรูปแบบต่อภาพ ดาวน์โหลดได้ฉบับที่เก็บตามสิทธิ์. ยังคงขอบยาว≤2048px/≤2MB รักษาสัดส่วนไม่crop/upscale ไม่เก็บraworiginalหรือJPEG+PNGคู่ถาวร. ต้องพิสูจน์quality/alpha/orientation/resource/readinessจริง ไม่เลือกlibrary/providerจากคำตอบนี้.
 
 ## ข้อมูลเริ่มต้นที่ยืนยันแล้ว
 
@@ -44,4 +44,4 @@
 
 ## หลักฐาน
 
-MED48 / LB20 / QT26เป็นแผนตรวจรับ ยังไม่มีruntime/device/processing/free-budget fit. แต่ละรอบตรวจlinks/metadata/diffตามscope และตรวจGitสดก่อนรายงานclean/hash. ยังไม่ผ่านPhase0 gate
+MED50 / LB20 / QT26เป็นแผนตรวจรับ ยังไม่มีruntime/device/processing/free-budget fit. แต่ละรอบตรวจlinks/metadata/diffตามscope และตรวจGitสดก่อนรายงานclean/hash. ยังไม่ผ่านPhase0 gate

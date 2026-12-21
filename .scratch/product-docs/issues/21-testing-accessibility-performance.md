@@ -103,3 +103,7 @@ Created: 2026-12-17
 - 2026-12-21 — ADR-0032/mediaยืนยันinputภาพนิ่งJPEG/JPG/PNG/WebP/HEIF-HEICเท่านั้น ชนิดอื่น/RAW/animatedปฏิเสธ ไม่ตัดframeเงียบ. MED-45–46Plannedจริงtype/PNGanimation/WebPanimation/ปลอมextension/caps/readiness/validเดิม. Outputformat/library/variantsและงบยังต้องพิสูจน์; videoMP4H264AACยังเป็นข้อเสนอ ไม่ใช้ภาพlistอนุมัติvideo formats/runtimeผ่าน.
 
 - 2026-12-21 — ADR-0032/mediaยืนยันvideo inputMP4/H264/AACถ้ามีเสียง/ไม่มีเสียงได้ size100MB+duration10นาทีพร้อมtarget limits/rights/consent/readiness. MED-47–48Plannedcodec/container actual+profile/playback/corrupt/MOV/HEVC/ปลอมextensionไม่auto-convert/trim/rename ไม่ทับvalid. ผู้ใช้รับทราบiPhoneบางคลิปต้องเตรียมcompatibleก่อน; outputรูปJPEG/PNGยังเป็นข้อเสนอ ไม่เลือกlibrary/providerหรืออ้างruntime/free fitผ่าน.
+
+### 2026-12-21 — รับช่วง Media/Life Book23 ปิดโมเดลแล้ว
+
+รับMED-01–50/LB-01–20/QT-01–26ซึ่งยังPlanned พร้อมsource/target lifecycle/concurrency/สิทธิ์/HEIF→JPEG-PNG/alpha/orientation/codec/playback/resourceและมือถือทั้งสองฝั่ง ไม่อ้างผ่านจากเอกสาร. อ่าน [ผลทบทวนและtrace](../media-life-book-review.md). ยังไม่claimงานนี้หรือเริ่มcode/library; ต้องผ่านรอบคุยก่อนimplementationตามผู้ใช้.

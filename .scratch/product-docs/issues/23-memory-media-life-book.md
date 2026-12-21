@@ -1,7 +1,7 @@
 # 23 — ความทรงจำ คลังสื่อ และการประกอบ Life Book
 
 Type: grilling
-Status: claimed
+Status: resolved
 Blocked by: 04, 07, 09, 10
 Created: 2026-12-18
 
@@ -21,9 +21,13 @@ Created: 2026-12-18
 
 ## Answer
 
-<!-- ยังไม่ resolved -->
+ปิดเฉพาะโมเดล/พฤติกรรมตามคำยืนยันผู้ใช้ในComments: [ผลทบทวน9ขอบเขตและงานส่งต่อ](../media-life-book-review.md), [media](../../../docs/media.md)/ADR-0032/0033, [Life Book](../../../docs/life-book.md)/ADR-0034, [แท็ก](../../../docs/member-tags.md), [quotas](../../../docs/quotas.md). Memoriesใช้spec stories/ADR-0024 ไม่สร้างentityอีกชุดจากชื่อเก่า. OutputJPEGทั่วไป/PNGเมื่อต้องรักษาความโปร่งใสหนึ่งรูปแบบต่อภาพยืนยันแล้ว MED-01–50/LB-01–20/QT-01–26ยังPlanned. Contract/cleanup/processing/GB/free-tier fit/QAส่ง19/20/21ตามreview ไม่ใช่ผ่านPhase0หรืออนุมัติcode/library.
 
 ## Progress
+
+- ผลตรวจปิดโมเดล: ลิงก์ภายใน383จุดผ่าน, tracker19resolved/1claimed/3open active17 deps05/07/09resolved, MED50/LB20/QT26ต่อเนื่องไม่ซ้ำ, Comments/baseline/diff whitespaceผ่าน. ยังไม่รันทดสอบระบบ/มือถือ/processing/งบฟรี.
+
+- 2026-12-21 Owner Codex: รับyesล่าสุดยืนยันoutputJPEG/PNGตามADR-0032/MED-49–50 แล้วทบทวน9ขอบเขตครบระดับพฤติกรรม. resolvedเฉพาะโมเดล งานAPI/Ops/QAรับต่อชัดเจนในreview; กลับ17ODตามfrontier ไม่เริ่มcode.
 
 - ตรวจรอบvideo admission: links337จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED48/QT26/LB20 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headings/baseline/research04/diff whitespaceผ่าน. MP4/H264/AACตามเงื่อนไขยืนยันแล้ว outputภาพJPEG/PNGยังเป็นข้อเสนอ ไม่resolve23หรืออ้างpipeline/runtime/free-tier fitผ่าน.
 - ล่าสุดyes: วิดีโอรุ่นแรกเริ่มรับMP4ที่videoเป็นH.264 และถ้ามีเสียงต้องเป็นAAC; คลิปไม่มีเสียงรับได้. ต้องผ่านทั้งขนาด≤100MBและระยะเวลา≤10นาที รวมสิทธิ์/consent/readiness/ข้อจำกัดสื่อของโมดูลเดิม. MOV/HEVCหรือcontainer/codecอื่นที่ไม่อยู่ในรายการให้แจ้งไม่รองรับพร้อมแนวทางส่งไฟล์ที่ผ่าน ไม่แปลงวิดีโอให้อัตโนมัติหรือตัดคลิป/เปลี่ยนนามสกุลให้ผ่าน. ADR-0032/media/research23/review syncแล้ว MED-47–48Planned ผู้ใช้รับทราบบางคลิปiPhoneต้องเตรียมcompatibleก่อน. ไม่เพิ่มvideoบนBoard/Profile/ไม่เลือกcodec libraryหรือรับรองprofiles/runtimeงบฟรี. ยังclaimedoutputรูป/processing/งบ/contract.
@@ -378,3 +382,7 @@ Created: 2026-12-18
 ### 2026-12-21 — วิดีโอMP4/H264/AACรุ่นแรก
 
 ผู้ใช้ตอบ “yes ทำเอกสารต่อได้เลย” ต่อMP4/H264/AACเมื่อมีเสียง ชนิดอื่นแจ้งส่งไฟล์ที่รองรับไม่auto-convert หลังแจ้งบางคลิปiPhoneต้องแปลงก่อน. บันทึกADR-0032/MED-47–48 ยัง100MB/10นาที+target capsเดิม ไม่รับจากextension/ชื่อcodecอย่างเดียว ต้องทดสอบprofile/OS/playbackจริง. ไม่เพิ่มvideoHEVC transcodeหรือvideoบนBoard/Profile. NextmainภาพJPEGทั่วไป/PNGเมื่อรักษาalphaเป็นข้อเสนอoutputpolicyยังไม่อนุมัติ ไม่เลือกlibrary/providerหรือsetup/code.
+
+### 2026-12-21 — ยืนยัน output และปิดรอบโมเดล Media/Life Book
+
+ผู้ใช้ตอบ “yes ทำเอกสารต่อได้เลย” ต่อJPEGสำหรับภาพทั่วไป/PNGเมื่อต้องคงความโปร่งใส เก็บmainหนึ่งรูปแบบต่อภาพและดาวน์โหลดฉบับที่เก็บ. บันทึกADR-0032/MED-49–50แล้ว ไม่เพิ่มraworiginalหรือเปลี่ยนinputlist. ตรวจ9ขอบเขตและส่งงานcontract/processing/cleanup/งบ/QAไป19/20/21ตามreview; ไม่ใช้unknownปริมาณไฟล์เป็น0หรือผลผ่านstorageฟรี. ประวัติProgressเก่าเป็นข้อเสนอในเวลานั้น ให้ใช้Answer/ADRsล่าสุด. กลับ17วัน/หน้าแรกODซึ่งยังไม่ตอบ.

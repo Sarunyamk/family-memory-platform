@@ -58,7 +58,7 @@
 
 ### รอบ 3 — สื่อ ความทรงจำ และ Life Book
 
-ใช้ [ความทรงจำ คลังสื่อ และการประกอบ Life Book](issues/23-memory-media-life-book.md) ที่แตกเพิ่มจากช่องว่างเดิม อาศัยผล R2/media และ privacy; ยังไม่เริ่มคุยหรือ resolve
+ใช้ [ความทรงจำ คลังสื่อ และการประกอบ Life Book](issues/23-memory-media-life-book.md) ที่แตกเพิ่มจากช่องว่างเดิม อาศัยผล R2/media และ privacy; ปิดโมเดลแล้วตาม [review/งานรับช่วง](media-life-book-review.md); API19/Ops20/QA21รับcontract/processing/งบ/ผลทดสอบต่อ
 
 - Memory เป็นรายการที่สร้างเองได้ หรือเกิดจาก Media/Board/Story; สร้าง/แก้/ค้นหา/ลบจากหน้าใด มี field และสถานะอะไร
 - Life Book เป็นมุมมองรวมข้อมูลอัตโนมัติเพียงใด และมีข้อความ/บท/ลำดับที่ผู้ใช้จัดเองได้หรือไม่

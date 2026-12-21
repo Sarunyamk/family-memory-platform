@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด2026-12-21: active23claimed ได้ประมาณ30บัญชี/12คนคาดใช้งานจริง ไม่ใช่12concurrent เริ่มต้น1Familyใหญ่/อาจ3กลุ่มย่อยใช้พื้นที่เดียวกันยืนยันแล้ว รูป/วิดีโอเริ่มต้นผู้ใช้ยังไม่ทราบ ให้เดินเอกสารต่อ ผลทบทวนในmedia-life-book-review.md;กรอบคำนวณในdocs/storage-planning.md; ยืนยันรูปmain≤2048px/2MB ไม่crop/upscale และvideo≤100MB/10นาที ตามADR-0032/media. input≤20MB/ภาพนิ่งเท่านั้นยืนยันแล้ว รอsupported formats/decoded bounds/GBรวม/Media-LifeBook;คลังกรองสิทธิ์/reuseไม่ขยายผู้ชมยืนยันADR-0033แล้ว;metadataผู้เพิ่ม+FOที่เห็นไฟล์/แทนรูปเฉพาะจุดยืนยันแล้ว;upload audienceตามพื้นที่/placeholderเมื่อถอนสิทธิ์ยืนยันแล้ว;Profile sourceทั้งFamily/Life BookรวมอัตโนมัติยืนยันADR-0034แล้ว;ลำดับวันที่และรวมคลังLife Bookยืนยันแล้ว;ถอดแท็กตนรายการที่เห็นและไม่อยู่คลังยืนยันแล้ว;ป้องกันแท็กกลับMemoriesเดิมยืนยันแล้ว;เจ้าตัวกดอนุญาตแท็กกลับเองยืนยันแล้ว;metadataแก้ชนแจ้งล่าสุด+คงinputยืนยันแล้ว;เพิ่มไฟล์ผ่านพื้นที่ต้นทางเท่านั้นยืนยันแล้ว;พบรูปซ้ำเลือกใช้เดิม/ใหม่ตามสิทธิ์ยืนยันแล้ว;คลังไม่มีปุ่มเปลี่ยนผู้ชมsourceยืนยันแล้ว;uploader/FOที่เห็นซ่อนsourceทุกจุดหลังยืนยันได้ยืนยันแล้ว;แสดงกลับทั่วไปตามสิทธิ์/consent holdยืนยันแล้ว;คลังไม่มีdirect source-deleteยืนยันแล้ว;วันที่ไฟล์แยกMemoriesEventDateยืนยันแล้ว;ชื่อ/วันที่/แท็กsourceoptionalยืนยันแล้ว;ใช้ทั้งiPhone/Androidยืนยันแล้ว;รับภาพนิ่งHEIF/HEICแปลงwebmainเป็นเป้าหมายยืนยันแล้ว;รายการภาพนิ่งJPEG/JPG/PNG/WebP/HEIF-HEICยืนยันแล้ว;videoMP4/H264/AACตามเงื่อนไขยืนยันแล้ว;QT26/MED48/LB20Planned,17ODพักคำถาม,resolved18/claimed1/open4. สรุปสำหรับhandoff/compactอยู่HANDOFF.md ไม่ใช่implementation.
+> ล่าสุด2026-12-21: active17 On This Dayclaimed รอวัน/หน้าแรก. 23 Media/Life Bookresolvedเฉพาะโมเดล รวมoutputJPEG/PNGหนึ่งรูปแบบต่อภาพ. อ่าน [review23](media-life-book-review.md)/[HANDOFF](HANDOFF.md); API19/Ops20/QA21รับงานเทคนิคต่อ. MED50/LB20/QT26 Planned, resolved19/claimed1/open3; ยังPhase0.2 ไม่เลือกlibrary/เริ่มcodeหรืออ้างfree-tier fit.
 
 Type: map
 Status: open
@@ -49,7 +49,9 @@ Tracker: local markdown (`.scratch/product-docs/`)
 - Tracker คือ local markdown: map = `.scratch/product-docs/map.md`; ticket = `.scratch/product-docs/issues/NN-<slug>.md`; `Type:` = `research`/`grilling`/`prototype`/`task`; `Status:` = `open`/`claimed`/`resolved`; `Blocked by:` = เลข ticket ที่ต้อง resolved ก่อน
 - หนึ่ง session ทำงานที่ไม่ใช่ research ได้ไม่เกินหนึ่ง ticket; **research tickets** ให้ subagent ทำ параллельноและปิดเองได้; **HITL tickets** ต้องคุยกับผู้ใช้จริง ห้าม agent ตอบแทนฝั่งผู้ใช้
 - Research findings เก็บใน `.scratch/product-docs/research/NN-<slug>.md` แล้วผูกจาก `## Answer` ของ ticket; repo ใช้ git แล้ว — ทำงานบน branch ที่เหมาะสมและไม่ push/PR เว้นแต่ผู้ใช้สั่ง
-- เมื่อ ticket resolved: เพิ่ม `## Answer` (gist + pointer), ตั้ง `Status: resolved`, แล้วเพิ่ม gist + link ใต้ `## Decisions so far` ของ map; ถ้า ticket ใดอยู่นอก destination ให้ปิดพร้อมย้ายไป `## Out of scope`
+- เมื่อ ticket resolved: เพิ่ม `## Answer` (gist + pointer), ตั้ง `Status: resolved`, แล้วเพิ่ม gist + link ใต้ `## Decisions so far
+
+- 2026-12-21: [23 Media/Life Book](issues/23-memory-media-life-book.md) resolvedเฉพาะโมเดล ตาม [review/trace/ส่งต่อ19–21](media-life-book-review.md); outputJPEG/PNGยืนยันADR-0032แล้ว. 17กลับclaimedรอคำตอบOD; ไม่ใช่Phase0 exit.` ของ map; ถ้า ticket ใดอยู่นอก destination ให้ปิดพร้อมย้ายไป `## Out of scope`
 - ก่อน resolve ticket ประเภท grilling ให้เรียก skill `grilling` + `domain-modeling` (หรือ `@grill-with-docs` เมื่อผู้ใช้เรียกเอง); บันทึกคำศัพท์ใหม่ใน `GLOSSARY.md` และ decision ใน `docs/adr/NNNN-*.md` เมื่อตัดสินแล้ว
 - Research เป็น snapshot ณ วันที่ตรวจ (2026-12-17/18) — ราคา/โควตา/เวอร์ชันต้องตรวจซ้ำตอน implement; เอกสาร final ต้องระบุวันที่ตรวจและ caveat
 

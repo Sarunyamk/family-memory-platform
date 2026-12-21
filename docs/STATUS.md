@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [23 Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. ยืนยันวิดีโอMP4/H264/AACเมื่อมีเสียงหรือไม่มีเสียง ชนิดอื่นแจ้งส่งไฟล์ที่ผ่านไม่auto-convertตาม [media](media.md)/ADR-0032 ยังต้องพิสูจน์pipeline/งบ. อ่าน [ผลทบทวน23](../.scratch/product-docs/media-life-book-review.md)/[HANDOFF](../.scratch/product-docs/HANDOFF.md). 1Family/อาจ3กลุ่ม,30บัญชี/12ใช้งานจริง,10editorsเดิม; จำนวนไฟล์unknown. MED48/LB20/QT26 Planned; resolved18/claimed1/open4,17 ODพักคำถาม.
+- Active: [17 On This Day](../.scratch/product-docs/issues/17-on-this-day-line.md) claimed, owner Codex; รอวันเหตุการณ์/หน้าแรก. [23 Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) resolvedเฉพาะโมเดล รวมoutputJPEG/PNGหนึ่งรูปแบบต่อภาพ. งานรับช่วง [review23](../.scratch/product-docs/media-life-book-review.md)/[HANDOFF](../.scratch/product-docs/HANDOFF.md). MED50/LB20/QT26 Planned; resolved19/claimed1/open3. ยังไม่ผ่านruntime/free-tier fit.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -32,7 +32,7 @@
 2. คำตอบ pilot/งบที่ได้รับบันทึกใน `## Comments` ของ [map](../.scratch/product-docs/map.md) แล้ว ส่วนที่ยังไม่ตอบคงไว้ด้านล่าง ไม่ถามซ้ำว่าต้องเผื่อ 10 editors/งบเท่าไร
 3. งานบัญชีปิดแล้ว อ่าน [account lifecycle](account-lifecycle.md)/[authentication](authentication.md) แทนเปิดถามซ้ำ: no self-leave Family, optional groups, Inactive คงข้อมูล, grant ครั้งเดียวไม่หมดอายุเอง และป้องกันผู้ดูแลคนสุดท้าย
 4. Research R2/media, LINE/cron และ ops resolved แล้ว อ่านรายงานที่ map อ้างก่อนใช้ข้อเท็จจริง ไม่ทำวิจัยซ้ำโดยไม่มีเหตุใหม่; หากเริ่ม ticket อื่นให้ตรวจ frontier สดและหลีกเลี่ยงการเปิด non-research decision หลายเรื่องพร้อมกัน
-5. 13/14/15/18 ปิดโมเดลเดิมแล้ว แต่มี quota addendum ADR-0030 จากผู้ใช้ ต้องอ่าน quotas ควบคู่ก่อน implementation. Active 23 claimed รับคำขอโควตา/สื่อ/งบ พัก 17 OD open คำถามยังไม่ตอบ. API/ops/QA ยังรับช่วง ไม่เริ่ม code.
+5. 13/14/15/18/23 ปิดโมเดลแล้ว อ่านquotas/ADRsล่าสุดควบคู่. Active17 On This DayรอQ1วันเหตุการณ์/Q2ส่วนหน้าแรก; API19/Ops20/QA21รับcontract/processing/cleanup/งบ/แผนทดสอบ ไม่เริ่มcode.
 
 ได้รับคำตอบครบ: ไม่เปิด self-leave Family ใหญ่แต่ผู้ดูแลถอดสิทธิ์ได้โดยข้อมูลคงอยู่; ออกกลุ่มย่อยไม่กระทบตระกูลใหญ่; grant รอใช้จนถูกถอน; ป้องกัน Active Super Admin คนสุดท้าย ดู account-lifecycle/ADR-0012/0013 ไม่ถามคำตอบเหล่านี้ซ้ำ
 
@@ -61,7 +61,7 @@
 - [x] Research R2/media, LINE/cron และ backup/observability ครบ พร้อมแหล่งทางการ/unknowns; ยังไม่ใช่การเลือก provider หรือผ่าน free-tier feasibility
 - [x] ปิดบัญชี/คำเชิญและข้อขัดแย้ง self-profile/account lifecycle พร้อม spec/ADRs และ review
 - [x] แตก ticket Memory/Media/Life Book และผูก dependency ไป API contract
-- [ ] ปิด Memory/Media/Life Book รวมกฎ reuse/visibility/consent กับผู้ใช้
+- [x] ปิดโมเดล Memory/Media/Life Book รวมreuse/visibility/consent ตาม23/ADR-0032–0034; contract/processing/งบ/ผลจริงส่ง19/20/21
 - [x] ปิดผังต้นไม้และพฤติกรรมขนาดใหญ่ในขอบเขตเอกสาร พร้อมแผนตรวจรับ; runtime/benchmark ยังต้องทำใน QA
 - [x] ปิดโมเดล/UX บอร์ดและ semantics/logical architecture ของ realtime/conflict/undo ใน tickets 13/14 พร้อม ADRs/แผนตรวจรับ; ยังไม่ใช่ผล runtime ผ่าน
 - [ ] ปิด API/พารามิเตอร์/หลักฐาน free-tier fit ของ realtime และคุย provider/library ตามรอบก่อน implementation ที่ผู้ใช้กำหนด
@@ -80,9 +80,9 @@
 - ทำแล้ว: ปรับ [HTML prototype](../prototype/README.md) บอร์ดเป็นพื้นที่เลื่อน/ซูมและแผ่นบอร์ด มีขอบวัตถุ/เครื่องมือ/สิทธิ์ผู้สร้างกับผู้เพิ่ม ตาม [ADR-0017](adr/0017-family-board-space-and-object-ownership.md); ทุกสมาชิกรวม Viewer สร้างบอร์ดได้ ผู้สร้างและ Family Owner จัดแผ่นได้.
 - ทดลอง: [เปิดบอร์ด](http://127.0.0.1:5501/prototype/index.html#/boards) เมื่อ local preview server ยังทำงาน; ไฟล์เปิดตรงได้ด้วย. ไม่ reset ข้อมูล localStorage ของผู้ใช้.
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
-- ตรวจเอกสารรอบล่าสุด: links/diff/tracker และ CAP-01–32/TC-AC trace; CAP/MM/ST/MBT ยังเป็นแผน ไม่ได้รันระบบจริง/device/a11y หรือเพิ่ม build/tests รอบนี้.
+- ตรวจเอกสารรอบล่าสุด: ลิงก์ภายใน383จุด, tracker19resolved/1claimed/3open, dependencies17ผ่าน, MED50/LB20/QT26 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headingsและdiff whitespaceผ่าน; ยังไม่มีruntime/device/processing/free-tier fit.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: 23 claimed. ข้อเสนอถัดไปยังไม่อนุมัติ: ไฟล์หลักฉบับเว็บของภาพเก็บเป็นJPEGสำหรับภาพทั่วไป และPNGเมื่อจำเป็นต้องคงพื้นหลังโปร่งใส เพื่อดาวน์โหลดรูปที่เก็บจริงได้ในรูปแบบทั่วไป. ใช้ไฟล์หลักหนึ่งฉบับตามลักษณะภาพ ไม่เก็บJPEG+PNGคู่ทุกรูป ไม่เพิ่มraworiginalหรือexportต้นฉบับเดิม. ยังคง≤2048px/≤2MB/รักษาสัดส่วน/ไม่crop-upscale; quality/resource/วิธีแปลงต้องพิสูจน์ก่อนเลือกlibrary และไม่เปลี่ยนinputlistที่อนุมัติแล้ว. ต้องพิสูจน์processing/งบและส่งต่อcontract ไม่เริ่มcode.
+- Active/ถัดไป: 17claimed รอQ1ใช้วันที่เหตุการณ์ครบตรงวันเดือนในปีก่อนตามFamily timezoneเริ่มAsia/Bangkok และQ2ส่วนหน้าแรก “วันนี้ในความทรงจำ” เปิดต้นฉบับ. 23resolvedเฉพาะโมเดล งานเทคนิครับช่วง19/20/21ตามreview.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

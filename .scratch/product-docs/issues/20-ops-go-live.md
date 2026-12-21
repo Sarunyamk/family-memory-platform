@@ -51,3 +51,7 @@ Created: 2026-12-17
 - 2026-12-21 — ผู้ใช้ไม่ทราบจำนวนรูป/วิดีโอเริ่มต้นและให้เดินdocsต่อ ต้องเก็บunknownไม่ใช้0/เต็มquotaแทนforecastหรือยืนยันfit. อ่านmedia-life-book-review.mdเพื่อแยกproduct gapsกับcontract/measurement; ใช้storage scenariosสำหรับตรวจข้อจำกัดไม่ใช่พื้นที่ที่เลือก ยังไม่กำหนดprovider/library/GBหรืออ้างruntimeผ่าน.
 
 - 2026-12-21 — ADR-0033/mediaยืนยันคลังไม่มีdirect source-delete useraction ลบที่targetตามสิทธิ์แล้วorphan cleanupตามretentionเดิม. MED-35–36Plannedรวมcurrent refsทุกสถานะ/draft/archive/unpublish/hidden/Capsule+new refsระหว่างcleanup/count-vs-bytes/no permanentrestorevia backup. No orphan-delete cadence/retention/providerเลือกจากข้อนี้ และไม่ให้sourceownershipลบtargetคนอื่น. วันที่ไฟล์แยกMemoriesEventDateยังรอผู้ใช้ ไม่freezeAPIหรืออ้างruntimeผ่าน.
+
+### 2026-12-21 — รับช่วง Media/Life Book23 ปิดโมเดลแล้ว
+
+รับGB/reservations/temporary+derived bytes/reference-aware cleanup/consent hold/backupไม่คืนลบถาวร และproof HEIFกับงบฟรี ปริมาณสื่อunknownไม่ใช่0 ไม่เลือกบริการแทนผู้ใช้. อ่าน [ผลทบทวนและtrace](../media-life-book-review.md). ยังไม่claimงานนี้หรือเริ่มcode/library; ต้องผ่านรอบคุยก่อนimplementationตามผู้ใช้.
