@@ -25,6 +25,11 @@ Created: 2026-12-18
 
 ## Progress
 
+- ตรวจรอบunknown volume/review: links330จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED26/QT26/LB19 IDsไม่ซ้ำ, Comments headings/baseline/diff whitespaceผ่าน. ตารางreviewครบ9ขอบเขตตั้งต้นและสูตรstorageเดิมคงถูกต้อง ไม่เปลี่ยนunknownเป็นforecast/GBหรือresolve23เอง. ไม่ใช่runtime/free-tier fit.
+- ล่าสุดผู้ใช้ยังไม่ทราบจำนวนรูป/วิดีโอและสั่งเดินเอกสารต่อ: unknownไม่ใช่0/ยอดเต็มquota/การยืนยันงบพอ ไม่ถามตัวเลขเดิมซ้ำตอนนี้. เพิ่มmedia-life-book-review.mdเทียบ9ขอบเขตตั้งต้นกับคำตอบ/ข้อค้าง แยก3กลุ่มproduct gapsจากAPI/QA ไม่resolveแทนคำตอบ.
+- ข้อเสนอถัดไปที่ยังไม่อนุมัติ: รุ่นแรกไม่มีปุ่มเปลี่ยนผู้ชมไฟล์จากคลังโดยตรง ปรับผู้ชมเนื้อหาที่ต้นทางตามflowเดิมและต้องตรวจsource rights/consent/readiness ไม่ขยายสิทธิ์ไฟล์เอง. ไม่ผ่านต้องแจ้งเหตุและคงฉบับเผยแพร่validเดิม. ดูคิวตัดสินใจและงานส่งต่อในmedia-life-book-review.
+
+
 - ตรวจรอบ1Family/3กลุ่ม: links324จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED26/QT26/LB19 IDsไม่ซ้ำ, Comments headings/baseline/diff whitespaceผ่าน. สูตรสถานการณ์12/30ไม่เปลี่ยนและไม่คูณ3กลุ่ม; storage-planningระบุ1Familyยืนยันแล้ว ไม่ใช่สมมติฐาน. ไม่ใช่runtime/free-tier fit.
 - ล่าสุดผู้ใช้ชี้แจง: ช่วงเริ่มต้นมีตระกูลใหญ่1Family และอาจแยกกลุ่มย่อยประมาณ3Family Groups ภายในFamilyเดียวกัน. ประมาณ30บัญชีทั้งหมด/12คนคาดใช้งานจริงยังเป็นข้อมูลเดิม ไม่ใช่12concurrent; คง10editorsบอร์ดเดียว. ทั้ง3กลุ่มใช้กองกลางพื้นที่ของFamilyเดียว ไม่คูณโควตาหรือไฟล์เป็น3Family. จำนวนสมาชิกแต่ละกลุ่มยังไม่ระบุ ไม่สมมติแบ่งเท่ากัน. storage-planning/requirements/status syncแล้ว ไม่ถามจำนวนFamilyเริ่มต้นซ้ำ ไม่ตัดmulti-Family/grantsอนาคต ยังclaimedmedia/ปริมาณไฟล์/งบ.
 - ทำต่อ: รอประมาณการจำนวนรูป/วิดีโอที่จะนำเข้าช่วงเริ่มต้นและแนวโน้มเพิ่มไฟล์ เพื่อประเมินพื้นที่จริงควบคู่สถานการณ์เต็มquota. ยังมีmedia/audience/retention/format/queryและAPI/ops/QAเปิด ไม่เลือกGB/provider/libraryหรือรับรองfree-tier fitจากจำนวนคน/กลุ่มอย่างเดียว.
@@ -283,3 +288,7 @@ Created: 2026-12-18
 ### 2026-12-21 — ตระกูลใหญ่เดียวและกลุ่มย่อยประมาณ3กลุ่ม
 
 ผู้ใช้ถามกลับเพราะคำว่าFamilyใหญ่ชวนสับสน และชี้แจงมีตระกูลใหญ่เดียว กลุ่มย่อยอาจ3. บันทึก1Familyกับอาจ3Family Groupsภายในพื้นที่เดียวกันตามศัพท์ปัจจุบัน ไม่ใช่เพิ่มFamilyใหม่3ครั้ง. แก้กรอบพื้นที่ให้จำนวนFamilyเป็นข้อมูลยืนยัน แต่การใช้quotaเต็ม/ขนาดไฟล์เต็มยังเป็นสมมติฐาน. ไม่hardcapกลุ่ม/ลบgrantFamilyเพิ่มเติม/แบ่งคนเท่ากันเอง. Nextประมาณปริมาณรูป/วิดีโอเริ่มต้น ไม่เลือกGB/provider/libraryหรือเริ่มcode.
+
+### 2026-12-21 — จำนวนไฟล์unknownและทบทวนขอบเขตที่เหลือ
+
+ผู้ใช้ตอบ “ยังไม่ทราบจำนวนรูปกับวิดีโอ ทำเอกสารต่อได้เลย”. บันทึกunknownและเดินreviewส่วนอื่น ไม่เพิ่มforecast/GBหรือถามย้ำตัวเลขเดียวกัน. Reviewลิงก์spec/ADRsและ9ประเด็นตั้งต้น แยกproduct gaps audience/สิทธิ์source/metadataจากcontract/QA; คงADR-0007retentionMedia/ProfileแยกจากADR-0031permanentcontainers ไม่เปิดถามลบทั้งสามโมดูลซ้ำ. ข้อเสนอไม่มีปุ่มปรับผู้ชมไฟล์จากคลังยังไม่ได้อนุมัติ ไม่เริ่มcode.

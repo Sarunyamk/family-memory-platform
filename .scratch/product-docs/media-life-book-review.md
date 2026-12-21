@@ -1,0 +1,41 @@
+# ทบทวนขอบเขต Media / Life Book ก่อนปิด ticket23
+
+วันที่ 2026-12-21 — เอกสารทบทวนของ [ticket23](issues/23-memory-media-life-book.md) ซึ่งยัง claimed; ไม่ใช่ Answer ที่ resolve แล้วหรือผ่าน Phase 0. ใช้ [requirements](../../docs/requirements.md) และ ADRs ที่อ้างจาก specs.
+
+## ข้อมูลปริมาณสื่อ
+
+ผู้ใช้ตอบว่ายังไม่ทราบจำนวนรูป/วิดีโอเริ่มต้น และให้ทำเอกสารต่อ. จึงบันทึกเป็น unknown ไม่ใช้ 0 หรือยอดเต็มโควตาแทนปริมาณจริง ไม่ถามตัวเลขเดิมซ้ำเพื่อบล็อกการทบทวน. มี 1 Family/อาจ3กลุ่มย่อย ประมาณ30บัญชี/12คนคาดใช้งานจริง และ requirement10editorsบอร์ดเดียวตามเดิม.
+
+[กรอบพื้นที่ไฟล์](../../docs/storage-planning.md) ยังคงสูตรสถานการณ์เต็มโควตาไว้สำหรับตรวจข้อจำกัด ไม่ใช่forecastหรือGBที่จัดสรร. ขนาดรับเข้า/ไฟล์หลักที่ผู้ใช้อนุมัติไม่ใช่หลักฐานคุณภาพ/ความจุฟรีผ่าน.
+
+## เทียบกับคำถามตั้งต้นของ ticket23
+
+| ขอบเขต | สิ่งที่มีคำตอบ/เอกสารแล้ว | สิ่งที่ยังต้องทำ |
+| --- | --- | --- |
+| ความทรงจำและวงจรเนื้อหา | [Memories](../../docs/stories.md), ADR-0024/0030/0031: ผู้สร้าง/FOที่มีสิทธิ์ดู, ผู้ชมFamily/กลุ่ม, ร่าง/เผยแพร่/คลัง/ลบถาวร | mappingชื่อ/entityจากbaselineกับAPI19 ไม่สร้างฟีเจอร์Memoryอีกชุดจากชื่อเก่า; เงื่อนไขsourceเมื่อเปลี่ยนผู้ชมต้องปิด |
+| คลัง/เพิ่มไฟล์/ใช้ซ้ำ/รูปซ้ำ | [media](../../docs/media.md), ADR-0032/0033: uploadผ่านบริบทจากโทรศัพท์ได้ คลังกรองสิทธิ์ ใช้เดิม/ใหม่ ไม่auto mergeหรือขยายผู้ชม | product decisionเรื่องแก้ผู้ชมไฟล์จากคลัง; field-level metadata และpermission matrixให้ครบ |
+| Life Book | [Life Book](../../docs/life-book.md), ADR-0034: รวมโปรไฟล์กับMemoriesที่แท็กอัตโนมัติ วันที่ล่าสุดก่อน/unknownท้าย/รวมคลัง | query/paging/date precision comparison/tie-breakerส่งAPI19/QA21 ไม่ใช่ต้องถามผู้ใช้เลือกalgorithmหรือlibrary |
+| สิทธิ์รูปProfileและreferences | sourceทั้งFamily/uploadใหม่ชัดเจน Profile Owner/Custodian/Helper, แท็กไม่เพิ่มสิทธิ์, revoked fileใช้placeholder | source audienceหลังต้นทางเปลี่ยน/ลบ และการกลับมามีสิทธิ์ให้ระบุในmatrix/contract |
+| การแก้sourceกับการวาง | metadataผู้เพิ่มไฟล์+FOที่มีสิทธิ์เห็น, แทนรูปเฉพาะจุด, conflictเตือนlatest+คงinput | revision/atomic writes/field diffเป็นงานcontract; สิทธิ์ลบหรือซ่อนsourceที่กระทบหลายรายการยังต้องยืนยัน |
+| ลบ/ถอนconsent/restore/cleanup | ADR-0031: ลบทั้งBoard/Memories/Capsuleถาวร ไม่มีrestore; shared sourceไม่ลบขณะถูกใช้อื่น. ADR-0007นโยบายMedia/Profile/backupยังมีผลแยก | ระบุผู้ดำเนินการและผลต่อreferencesทั้งหมด; อย่าถามนโยบาย30วันของทั้งสามโมดูลซ้ำหรือเปลี่ยนMediaเป็นhard deleteเอง |
+| upload/processing/ขนาด/งบ | inputรูป20MB/main2048px2MB, ภาพนิ่งไม่RAW/animation, video100MB10นาที, storageเต็มบล็อกupload, Family pool | รูปแบบมือถือจริง/decoded safety/output quality/หน่วยbytes/เพดานGB/cleanup reservationsและfree-budget feasibilityยังต้องปิด; ไม่เลือกlibraryก่อนรอบที่ผู้ใช้กำหนด |
+| tagging | [แท็กสมาชิก](../../docs/member-tags.md): self-untagเฉพาะรายการที่เห็นและไม่อยู่คลัง ป้องกันretagรายการเดิมจนเจ้าตัวอนุญาตเอง ไม่auto-add/adminproxy | transaction/retry/draft/concurrencyและกรณีเจ้าตัวทำต่อไม่ได้; ไม่เพิ่มapprovalทุกแท็กครั้งแรกหรือเปลี่ยนBoardtagจากข้อยกเว้นนี้ |
+| UX/trace/ผลทดสอบ | MED-01–26 / LB-01–19 / QT-01–26 และแผนMM/ST/MBTตามโมดูล | API19/Ops20/QA21รับtrace/readiness/permissions/errors/fallback/cleanup/actual devices; ทั้งหมดยังPlannedไม่ใช่ผลruntime |
+
+## คิวตัดสินใจผลิตภัณฑ์ที่ยังเหลือใน ticket23
+
+1. การเปลี่ยนผู้ชมไฟล์หลักจากคลัง และผลเมื่อปรับผู้ชมของรายการต้นทาง: ใครทำได้ ต้องยืนยันอะไร ไม่ข้ามสิทธิ์source/consent/Capsule
+2. สิทธิ์ลบ/ซ่อนsourceที่มีการใช้อยู่หลายแห่ง รวมคำขอเจ้าของข้อมูล ผลต่อreferences และการเก็บตามนโยบายเดิม
+3. ขอบเขตmetadataที่ใช้ร่วมกัน/แก้เฉพาะจุด เช่นวันที่ไฟล์กับEvent DateของMemories และข้อกำหนดภาพมือถือ/คุณภาพที่ผู้ใช้คาดหวัง
+
+รายการนี้เป็นคิวคำถาม ไม่ใช่คำตอบใหม่ และไม่ใช่รายการเปิดทั้งหมดของโครงการ; ยังมี17/19/20/21ตาม tracker. ถ้าตัดสินใจเรื่องหนึ่งทำให้ต้องขยายขอบเขต ให้บันทึกเหตุผลในticket ไม่เพิ่มfeatureหรือถามรายละเอียดทางเทคนิคยิบย่อยแทนการออกแบบ.
+
+## ข้อเสนอถัดไป — ยังไม่อนุมัติ
+
+เสนอให้รุ่นแรกไม่มีปุ่มเปลี่ยนผู้ชมไฟล์จากคลังโดยตรง คลังยังใช้เลือก/จัดข้อมูลตามสิทธิ์ การปรับผู้ชมเนื้อหาทำที่ต้นทางและตรวจsource rights/consent/readinessก่อนเผยแพร่ โดยไม่ขยายผู้ชมไฟล์เดิมเอง. หากไม่ผ่านต้องแจ้งเหตุและยังคงฉบับเผยแพร่validเดิม. ข้อนี้ยังรอผู้ใช้ยืนยัน ไม่ตีความว่าห้ามเปลี่ยนผู้ชมMemoriesที่มีflowเผยแพร่ใหม่อยู่แล้ว.
+
+## Gate ที่ยังไม่ผ่าน
+
+- คำตอบunknownปริมาณสื่อไม่ใช่เหตุให้หยุดเอกสารทั้งหมด แต่free-tier fit/GB/บริการยังยืนยันไม่ได้จากข้อมูลนี้อย่างเดียว
+- ไม่resolve23จน product gaps ได้คำตอบและส่งต่อdomain/UX/traceชัดเจน ไม่ถือว่าตารางreviewแทนคำตอบผู้ใช้
+- ไม่เริ่มsetup/scaffold/code; หลังเอกสารพร้อมต้องคุยlibrary/แนวทางโค้ดแยกก่อนตามผู้ใช้. Research/provider factsเป็นข้อมูลประกอบ ไม่ใช่เลือกบริการหรือผลทดสอบจริง

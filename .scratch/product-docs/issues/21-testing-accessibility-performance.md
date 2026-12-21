@@ -81,3 +81,5 @@ Created: 2026-12-17
 - 2026-12-21 — Pilotประมาณ30บัญชีทั้งหมด/12คนคาดใช้งานจริง ไม่ใช่12concurrentและไม่เปลี่ยน10editors/board. ดูdocs/storage-planning.md: conditional1membershipต่อคน/เต็มquota scenariosสำหรับlimited modules ไม่ใช่forecastหรือ1Familyยืนยัน. Familyใหญ่/การกระจายบัญชี/growth/volumesยังรอ ไม่ใช้12ลดเก็บข้อมูล/Inactiveส่วนที่เหลือหรืออ้างfree-tier fit. Boardphotos/derived/staging/backupยังไม่รวมตัวเลขmodule scenarios ต้องประเมินจริงก่อนเลือกงบ.
 
 - 2026-12-21 — Pilotยืนยันเริ่มต้น1Familyใหญ่/อาจ3Family Groupsภายใน ไม่ใช่3tenant/storage pools. ใช้30บัญชี/12คนคาดใช้งานจริงเดิม ไม่เปลี่ยน10editors/board. Storage scenariosใช้Familyเดียวแล้ว แต่เต็มquota/ทุกไฟล์เต็มsizeยังเป็นสมมติฐาน; ไม่คูณกลุ่ม3เท่า/แบ่งคนเท่ากันหรือhardcap. กฎmulti-Family/grantsอนาคตยังคง ไม่แทนscopeปัจจุบัน; ปริมาณไฟล์/viewers/growthยังรอ ไม่อ้างfree-tier fit.
+
+- 2026-12-21 — ผู้ใช้ไม่ทราบจำนวนรูป/วิดีโอเริ่มต้นและให้เดินdocsต่อ ต้องเก็บunknownไม่ใช้0/เต็มquotaแทนforecastหรือยืนยันfit. อ่านmedia-life-book-review.mdเพื่อแยกproduct gapsกับcontract/measurement; ใช้storage scenariosสำหรับตรวจข้อจำกัดไม่ใช่พื้นที่ที่เลือก ยังไม่กำหนดprovider/library/GBหรืออ้างruntimeผ่าน.
