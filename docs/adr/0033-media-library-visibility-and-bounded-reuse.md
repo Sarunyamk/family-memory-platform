@@ -30,10 +30,16 @@
 
 ถ้าไม่มีสิทธิ์เห็นรายการปลายทางทั้งรายการยังต้องซ่อนรายการนั้น ไม่แสดงplaceholderแทนทั้งรายการเพื่อเผยข้อมูล. ช่องแทนรูปไม่ลบreference/ไฟล์หรือคืนโควตาเอง และไม่ลดข้อบังคับreadyก่อนpublish/seal. การเปลี่ยนaudienceต้นทางภายหลัง/การกลับมามีสิทธิ์และretentionยังไม่ปิดจากคำตอบนี้.
 
+## ข้อมูลประกอบไฟล์แก้ชน — ผู้ใช้ยืนยันเพิ่มเติม
+
+เมื่อข้อมูลประกอบไฟล์เดียวกันมีคนบันทึกใหม่ระหว่างที่อีกคนกำลังแก้ เช่น ชื่อภาพ/วันที่ คนที่บันทึกทีหลังต้องได้รับคำเตือนพร้อมข้อมูลล่าสุด และคงสิ่งที่ตนกรอกไว้ให้ทบทวนก่อนเลือกบันทึกใหม่ ไม่เขียนทับเงียบ. เป็นกฎข้อมูลประกอบsource ไม่แทนกฎrealtime/reservation/UndoของBoardและไม่เปลี่ยนสิทธิ์ผู้แก้.
+
+การส่งใหม่ตรวจcurrent rights/revisionอีกครั้ง หากมีการแก้ต่อระหว่างทบทวนต้องแจ้งชนใหม่ ไม่ให้ปุ่มทบทวนเป็นforce overwrite. ผู้หมดสิทธิ์ดูไม่เห็นlatestจากหน้าชน ผู้หมดสิทธิ์แก้บันทึกไม่ได้. กลไกrevision/atomic write/field diffยังส่งAPI19/QA21 ไม่freezeprotocolจากคำตอบพฤติกรรม.
+
 ## ผลต่อ API/UX/QA
 
 การซ่อนรายการในคลังต้องสอดคล้องกับการตรวจตอนอ่านไฟล์/thumbnail/preview และยืนยันใช้ซ้ำจริง ไม่พึ่งรายการที่ client โหลดไว้ก่อนถูกถอนสิทธิ์. การเปลี่ยนกลุ่ม/consent/สถานะต้องไม่ทำให้ reference เปิดเผยสื่อแก่ผู้ไม่มีสิทธิ์. รายการที่ใช้ซ้ำอ้างอิงไฟล์หลักเดิมตาม ADR-0032 ไม่ได้โอนสิทธิ์แก้ไฟล์ต้นทางแก่ผู้สร้าง Board/Memories.
 
-API19/QA21 รับการตรวจสิทธิ์ปัจจุบัน, source/target mismatch และการถอนสิทธิ์ระหว่างเลือกกับบันทึก. default upload audienceและplaceholderยืนยันแล้ว Profile sourceยืนยันตาม [ADR-0034](0034-profile-image-sources-and-derived-life-book.md) แล้ว ส่วนการเปลี่ยนaudience/รายละเอียดmetadata/concurrency/retentionยังอยู่ ticket23 ไม่ถือว่าปิดทั้ง ticket.
+API19/QA21 รับการตรวจสิทธิ์ปัจจุบัน, source/target mismatch และการถอนสิทธิ์ระหว่างเลือกกับบันทึก. default upload audienceและplaceholderยืนยันแล้ว Profile sourceยืนยันตาม [ADR-0034](0034-profile-image-sources-and-derived-life-book.md) แล้ว พฤติกรรมmetadataแก้ชนยืนยันแล้ว ส่วนการเปลี่ยนaudience/รายละเอียดmetadata/กลไกconcurrency/retentionยังอยู่ ticket23 ไม่ถือว่าปิดทั้ง ticket.
 
 ดู [media](../media.md), [requirements](../requirements.md) และ [คำถามเปิด](../open-questions.md). เป็นข้อตกลงผลิตภัณฑ์และแผนตรวจรับ ยังไม่มีผล runtime หรือ schema/API/library ที่ freeze แล้ว.

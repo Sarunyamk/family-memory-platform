@@ -39,7 +39,7 @@ Life BookเรียงMemoriesตามวันที่เหตุการ
 
 ## งานค้างรอบถัดไป
 
-flowยินยอมใหม่ยืนยันแล้ว รายละเอียดAPI/concurrency/query/retentionยังต้องปิดในticket23. คำถามถัดไปเรื่องmedia metadataแก้พร้อมกันอยู่ [media](media.md).
+flowยินยอมใหม่ยืนยันแล้ว รายละเอียดAPI/concurrency/query/retentionยังต้องปิดในticket23. media metadataแก้ชนยืนยันแล้ว คำถามถัดไปเรื่องทางอัปโหลดคลังอยู่ [media](media.md).
 
 ## แผนตรวจรับ — Planned
 
