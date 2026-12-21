@@ -5,7 +5,7 @@
 ## จุดเริ่มต่อ
 
 - Phase 0.2 เอกสาร; active [17 On This Day](issues/17-on-this-day-line.md) claimed, owner Codex; 23 resolvedเฉพาะโมเดล
-- Tracker resolved19 / claimed1 / open3; รอ17เรื่องEvent Date/หน้าแรกOD ไม่ใช่คำถามlibrary
+- Tracker resolved19 / claimed1 / open3; 17ยืนยันEvent Date/Family timezone/หน้าแรกแล้ว รอ29ก.พ./หลายรายการ/UXที่เหลือ ไม่ใช่คำถามlibrary
 - อ่าน [ผลทบทวน23และส่งต่อ](media-life-book-review.md): โมเดลปิดแล้ว API19/Ops20/QA21รับcontract/processing/cleanup/GB/ผลทดสอบจริง
 - ผู้ใช้ยังไม่ทราบจำนวนรูปและวิดีโอเริ่มต้น และให้เดินเอกสารต่อ. บันทึกปริมาณไฟล์เป็นunknown ไม่ใช้0หรือยอดเต็มquotaแทนforecast ไม่ถามตัวเลขเดิมซ้ำตอนนี้ ไม่กำหนดGBหรือรับรองfree-tier fitจากข้อมูลที่ยังไม่มี.
 - ยืนยันคลังไม่มีปุ่มเปลี่ยนผู้ชมไฟล์โดยตรง และuploader/FOที่เห็นsourceซ่อนทุกจุดหลังยืนยันได้ ไม่ลบถาวร/คืนพื้นที่; แสดงกลับทั่วไปตามสิทธิ์ได้แต่ไม่ข้ามconsent holdยืนยันแล้ว; คลังไม่มีdirect source-deleteยืนยันแล้ว วันที่sourceแยกEventDateMemoriesยืนยันแล้ว ชื่อ/วันที่/แท็กsourceoptionalยืนยันแล้ว ถัดไปมือถือ/processingและcleanup contractตามreview
@@ -45,3 +45,7 @@
 ## หลักฐาน
 
 MED50 / LB20 / QT26เป็นแผนตรวจรับ ยังไม่มีruntime/device/processing/free-budget fit. แต่ละรอบตรวจlinks/metadata/diffตามscope และตรวจGitสดก่อนรายงานclean/hash. ยังไม่ผ่านPhase0 gate
+
+## คำถามที่รอรอบนี้
+
+Q1 เสนอ29ก.พ.แสดงเฉพาะวันที่29ก.พ.จริง ไม่เลื่อนในปีที่ไม่มี; Q2 หลายรายการเข้าเกณฑ์แสดงได้ทั้งหมดเรียงปีเหตุการณ์ล่าสุดก่อน. ทั้งสองยังไม่อนุมัติ; ต่อไปการซ่อน/สถานะ/empty-error/timezone changes/QA. วัน/หน้าแรกยืนยันในon-this-day/ADR-0026แล้ว OTD-01–04Planned ไม่ใช่ผลทดสอบจริง.

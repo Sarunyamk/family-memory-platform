@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด2026-12-21: active17 On This Dayclaimed รอวัน/หน้าแรก. 23 Media/Life Bookresolvedเฉพาะโมเดล รวมoutputJPEG/PNGหนึ่งรูปแบบต่อภาพ. อ่าน [review23](media-life-book-review.md)/[HANDOFF](HANDOFF.md); API19/Ops20/QA21รับงานเทคนิคต่อ. MED50/LB20/QT26 Planned, resolved19/claimed1/open3; ยังPhase0.2 ไม่เลือกlibrary/เริ่มcodeหรืออ้างfree-tier fit.
+> ล่าสุด2026-12-21: active17 On This Dayclaimed ยืนยันวัน/Family timezone/หน้าแรกแล้ว รอ29ก.พ./หลายรายการและUXที่เหลือ. 23 Media/Life Bookresolvedเฉพาะโมเดล รวมoutputJPEG/PNGหนึ่งรูปแบบต่อภาพ. อ่าน [review23](media-life-book-review.md)/[HANDOFF](HANDOFF.md); API19/Ops20/QA21รับงานเทคนิคต่อ. MED50/LB20/QT26 Planned, resolved19/claimed1/open3; ยังPhase0.2 ไม่เลือกlibrary/เริ่มcodeหรืออ้างfree-tier fit.
 
 Type: map
 Status: open
@@ -50,6 +50,8 @@ Tracker: local markdown (`.scratch/product-docs/`)
 - หนึ่ง session ทำงานที่ไม่ใช่ research ได้ไม่เกินหนึ่ง ticket; **research tickets** ให้ subagent ทำ параллельноและปิดเองได้; **HITL tickets** ต้องคุยกับผู้ใช้จริง ห้าม agent ตอบแทนฝั่งผู้ใช้
 - Research findings เก็บใน `.scratch/product-docs/research/NN-<slug>.md` แล้วผูกจาก `## Answer` ของ ticket; repo ใช้ git แล้ว — ทำงานบน branch ที่เหมาะสมและไม่ push/PR เว้นแต่ผู้ใช้สั่ง
 - เมื่อ ticket resolved: เพิ่ม `## Answer` (gist + pointer), ตั้ง `Status: resolved`, แล้วเพิ่ม gist + link ใต้ `## Decisions so far
+
+- 2026-12-21: 17ยืนยันEvent Dateครบตรงวันเดือนในปีก่อนตามFamily timezoneเริ่มAsia/Bangkok และส่วนหน้าแรกวันนี้ในความทรงจำเปิดต้นฉบับไม่มีpopupบังคับ; [สเปก](../../docs/on-this-day.md)/ADR-0026/OTD-01–04Planned. ยังclaimedรอedge cases ไม่ใช่LINEหรือcode approval.
 
 - 2026-12-21: [23 Media/Life Book](issues/23-memory-media-life-book.md) resolvedเฉพาะโมเดล ตาม [review/trace/ส่งต่อ19–21](media-life-book-review.md); outputJPEG/PNGยืนยันADR-0032แล้ว. 17กลับclaimedรอคำตอบOD; ไม่ใช่Phase0 exit.` ของ map; ถ้า ticket ใดอยู่นอก destination ให้ปิดพร้อมย้ายไป `## Out of scope`
 - ก่อน resolve ticket ประเภท grilling ให้เรียก skill `grilling` + `domain-modeling` (หรือ `@grill-with-docs` เมื่อผู้ใช้เรียกเอง); บันทึกคำศัพท์ใหม่ใน `GLOSSARY.md` และ decision ใน `docs/adr/NNNN-*.md` เมื่อตัดสินแล้ว
