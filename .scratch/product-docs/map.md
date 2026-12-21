@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด2026-12-21: active23claimed ยืนยันoverrideเฉพาะจำนวนแยกฟีเจอร์/สื่อเท่ากันทุกคน และลดเพดานไม่ลบของเดิมบล็อกสร้างเพิ่ม ตามADR-0030/quotas. รอworkflowคำขอ/ค่าใหม่/bytes; QT-01–09 Planned, 17ODพักคำถาม resolved18/claimed1/open4.
+> ล่าสุด2026-12-21: active23claimed ยืนยันข้อมูลคำขอเพดานรวม/เหตุผลoptional/หนึ่งคำขอรอ, ผู้ดูแลให้ยอดจริงอื่นได้ใช้ต่อเนื่องและผลบนเว็บ ตามADR-0030. รอยกเลิก/คำขอถูกตอบจากการปรับทางอื่น/bytes;QT-01–11 Planned,17ODพักคำถาม,resolved18/claimed1/open4.
 
 Type: map
 Status: open

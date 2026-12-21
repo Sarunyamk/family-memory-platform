@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [23 Media/Life Book — quota](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. ยืนยันoverrideเฉพาะจำนวนแยกฟีเจอร์ เพดานสื่อเท่ากันทุกคน ลดค่าต่ำกว่ายอดไม่ลบของเดิมบล็อกสร้างเพิ่ม ตามADR-0030. รอวงจรคำขอ/ค่าใหม่และbytes. QT-01–09 Planned; 17ODพักคำถาม, resolved18/claimed1/open4, Phase0.2.
+- Active: [23 Media/Life Book — quota](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. ยืนยันคำขอฟีเจอร์/เพดานรวมใหม่/เหตุผลoptional/หนึ่งคำขอรอต่อUser-Family-feature, ผู้ดูแลให้ยอดอื่นได้และใช้ต่อเนื่อง ผลบนเว็บ ตามADR-0030. รอยกเลิก/ปิดคำขอเมื่อปรับทางอื่น/bytes. QT-01–11 Planned;17ODพักคำถาม,resolved18/claimed1/open4,Phase0.2.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -79,7 +79,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker และ CAP-01–32/TC-AC trace; CAP/MM/ST/MBT ยังเป็นแผน ไม่ได้รันระบบจริง/device/a11y หรือเพิ่ม build/tests รอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: 23 claimed. รอ Q1 คำขอเพิ่มต้องเลือกฟีเจอร์และจำนวนเพดานใหม่ที่ต้องการ เช่น5→10 เหตุผลไม่บังคับ มีคำขอรอพิจารณาได้หนึ่งรายการต่อ User/Family/ฟีเจอร์เพื่อไม่ส่งซ้ำ; Q2 ผู้ดูแลเลือกเพดานใหม่เองได้ (ไม่จำเป็นต้องเท่าที่ขอ) ใช้ต่อเนื่องจนถูกปรับอีกครั้ง ผู้ขอเห็นผลอนุมัติ/ปฏิเสธบนเว็บ ไม่เก็บเงินและไม่เป็นสิทธิ์ใช้ครั้งเดียว. ทั้งสองเป็นข้อเสนอ; ถัดไปคำขอซ้ำ/เปลี่ยนสิทธิ์/ผลพร้อมกัน และ bytes/พื้นที่รวม/Media-Lifebook. OD17ยังไม่ตอบวัน/หน้าแรก main featuresก่อนOD/TC LINEทีหลัง ยังไม่เลือกlibrary/setup/code.
+- Active/ถัดไป: 23 claimed. รอ Q1 ผู้ขอยกเลิกคำขอที่รอได้ และหลังยกเลิกหรือถูกปฏิเสธส่งใหม่ได้ คำขอไม่หมดอายุเอง; Q2 ถ้าผู้ดูแลเพิ่มโควตาด้วยวิธีอื่นถึงหรือเกินยอดที่ขอแล้ว ปิดคำขอว่าได้รับโควตาแล้ว ไม่เพิ่มซ้ำ โดยตรวจค่าปัจจุบันก่อนตัดสินใจ. ทั้งสองเป็นข้อเสนอ; ต่อไปคำขอ/roleเปลี่ยนพร้อมกัน และ bytes/พื้นที่รวม/Media-LifeBookตาม23. OD17ยังไม่ตอบวัน/หน้าแรก main featuresก่อนOD/TC LINEทีหลัง ยังไม่เลือกlibrary/setup/code.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

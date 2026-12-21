@@ -1,6 +1,6 @@
 # คำถามที่ยังเปิดก่อน implementation
 
-> **Active23 — quota/storage:** Overrideเฉพาะจำนวนแยกฟีเจอร์และลดค่าไม่ลบของเดิมยืนยันแล้ว ADR-0030. รอวงจรคำขอ/ค่าใหม่/แจ้งผล/bytes-พื้นที่รวมใน [quotas](quotas.md); OD17ยังไม่ตอบวัน/หน้าแรก. Media/LifeBook/visibilityอื่นยังเปิด.
+> **Active23 — quota/storage:** ข้อมูลคำขอ/หนึ่งรายการรอ/ผลบนเว็บ/ยอดอนุมัติใช้ต่อเนื่องตอบแล้ว ADR-0030. ยังรอยกเลิก/ปิดคำขอเมื่อโควตาปรับทางอื่น และbytes-พื้นที่รวม/Media-LifeBookใน [quotas](quotas.md); OD17ยังไม่ตอบวัน/หน้าแรก.
 
 > **Capsule ปิดรอบโมเดลแล้ว:** 18 resolved ตาม ADR-0027/0028/0029 และ [สเปก](time-capsule.md)/CAP-01–32/TC-AC trace ยังไม่รันจริง งาน contract/Media/ops/QA รับต่อ. Active 17 OD บนเว็บ รอวันเหตุการณ์/หน้าแรก ไม่เปิดคำถาม Capsule เดิมซ้ำ.
 
