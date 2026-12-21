@@ -25,6 +25,11 @@ Created: 2026-12-18
 
 ## Progress
 
+- ตรวจรอบไม่มีdirect source-delete: links399จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED36/QT26/LB19 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headings/baseline/diff whitespaceผ่าน. ข้อเสนอsource deletionเดิมยืนยันแล้ว วันที่ไฟล์แยกMemoriesEventDateยังไม่อนุมัติ. ไม่resolve23หรืออ้างruntime/free-tier fit.
+- ล่าสุดyes: รุ่นแรกคลังสื่อไม่มีปุ่มลบไฟล์ต้นทางโดยตรง ให้เอารูป/รายการออกผ่านพื้นที่ใช้งานตามสิทธิ์เดิม แล้วระบบจัดการไฟล์ที่ไม่มีreferenceเหลือตามนโยบายretention/cleanup. ไม่ลบไฟล์ที่ยังใช้ที่อื่น การซ่อนsourceไม่ทำให้referenceหมดหรือคืนพื้นที่เอง. การลบทั้งBoard/Memories/Capsuleยังถาวรตามกฎเดิม ไม่เปลี่ยนเป็นถังขยะจากข้อนี้. ADR-0033/media/permissions/Memories/quotas/review syncแล้ว MED-35–36Planned. คืนbytesตามcleanupจริงไม่ยกเลิกretention/คืนถาวรcontainerจากbackup; ยังclaimedmetadata/processing/cleanup contract/งบเปิด.
+- ข้อเสนอถัดไปยังไม่อนุมัติ: วันที่ของรูปในคลังเป็นข้อมูลของไฟล์ แยกจากEvent DateของMemoriesที่ใช้รูปนั้น. แก้วันที่ไฟล์ไม่แก้วันที่เหตุการณ์ของMemoriesหรือการเรียงLife Bookอัตโนมัติ; แต่ละรายการแก้Event Dateตามสิทธิ์ตน. ไม่คัดลอก/เดาวันที่จากuploadหรือmetadataเข้ารายการเอง. เรื่องนี้เป็นพฤติกรรมการใช้ข้อมูล ไม่เลือกschema/libraryหรือเปลี่ยนระดับprecisionที่อนุมัติไว้.
+
+
 - ตรวจรอบsource unhide: links388จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED34/QT26/LB19 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headings/baseline/diff whitespaceผ่าน. แสดงกลับทั่วไป/consent holdยืนยันแล้ว ข้อเสนอไม่มีปุ่มลบsourceตรงยังไม่อนุมัติ ไม่resolve23หรืออ้างruntime/free-tier fit.
 - ล่าสุดyes: ไฟล์ที่ซ่อนด้วยการจัดการทั่วไป ผู้เพิ่มไฟล์หรือFamily Ownerที่ยังผ่านสิทธิ์จัดการและขอบเขตผู้ชมปัจจุบันแสดงกลับได้ หลังยืนยันผลต่อจุดที่ใช้ไฟล์ร่วมกัน. ถ้าซ่อนเพราะถอนความยินยอมหรือมีคำขอซ่อนข้อมูล ต้องตรวจและได้รับความยินยอมที่จำเป็นก่อน ไม่ให้ปุ่มแสดงกลับหรือroleผู้ดูแลข้ามเหตุที่ซ่อน. ไม่เพิ่มสิทธิ์ดูsource/Capsuleหรือกู้ไฟล์และcontainerที่ลบถาวรแล้ว. ADR-0033/media/permissions/Memories/review syncแล้ว MED-32–34Planned ไม่คืนลิงก์ที่ลบ/publishร่าง/เปิดคลังแก้หรือbodyCapsuleเพิ่ม. ยังclaimedsource deletion/metadata/lifecycle/contract.
 - ข้อเสนอถัดไปยังไม่อนุมัติ: รุ่นแรกคลังไม่มีปุ่มลบไฟล์ต้นทางโดยตรง ให้ลบรูป/รายการผ่านพื้นที่ใช้งานตามสิทธิ์เดิม แล้วระบบจัดการไฟล์ที่ไม่มีreferenceเหลือตามนโยบายretention/cleanup. คลังยังเลือกใช้เดิม/แก้metadata/ซ่อน-แสดงกลับตามกฎที่ยืนยัน ไม่เปลี่ยนการลบBoard/Memories/Capsuleถาวรหรือข้ามreferenceที่อื่น; รายละเอียดนับพื้นที่หลังcleanupต้องพิสูจน์ ไม่รับรองลบแล้วbytesคืนทันที.
@@ -319,3 +324,7 @@ Created: 2026-12-18
 ### 2026-12-21 — แสดงsourceกลับและconsent hold
 
 ผู้ใช้ตอบ “yes ทำเอกสารต่อได้เลย” ต่อunhideทั่วไปโดยuploader/FOที่ยังมีสิทธิ์ได้ แต่ถ้าถอนconsent/คำขอซ่อนต้องตรวจ+ความยินยอมจำเป็นก่อน ไม่ให้ผู้ดูแลคืนเอง. บันทึกADR-0033/MED-32–34 แยกเหตุmanualhideจากhold ไม่ข้ามscope/time/statusหรือrestorepermanentcontainer. Nextไม่มีปุ่มลบsourceตรงในคลัง/cleanuporphanตามretentionยังเป็นข้อเสนอ ไม่เปลี่ยน30วันMediaเองหรือเริ่มcode.
+
+### 2026-12-21 — ไม่มีปุ่มลบsourceโดยตรงในคลัง
+
+ผู้ใช้ตอบ “yes ทำเอกสารต่อได้เลย” ต่อคลังไม่มีปุ่มลบsourceตรง เอารูปออกตามจุดใช้งานแล้วระบบจัดการไฟล์ที่ไม่มีการใช้งานเหลือตามretention เพื่อไม่ลบไฟล์ที่ยังใช้ที่อื่น. ยืนยันADR-0033/MED-35–36 ไม่สร้างสิทธิ์ลบtargetจากownershipsource ไม่ตั้งเวลาcleanupหรือลดretentionเอง ไม่เปลี่ยนpermanentcontainerเป็นtrash. Nextวันที่ไฟล์แยกEvent DateMemoriesยังเป็นข้อเสนอ; ย่อnoticeMediaในrequirements/READMEไปลิงก์specแทนสำเนายาวโดยไม่ลบคำตอบที่ยืนยัน. ไม่เริ่มcode.

@@ -13,28 +13,28 @@
 | ขอบเขต | สิ่งที่มีคำตอบ/เอกสารแล้ว | สิ่งที่ยังต้องทำ |
 | --- | --- | --- |
 | ความทรงจำและวงจรเนื้อหา | [Memories](../../docs/stories.md), ADR-0024/0030/0031: ผู้สร้าง/FOที่มีสิทธิ์ดู, ผู้ชมFamily/กลุ่ม, ร่าง/เผยแพร่/คลัง/ลบถาวร | mappingชื่อ/entityจากbaselineกับAPI19 ไม่สร้างฟีเจอร์Memoryอีกชุดจากชื่อเก่า; ปรับผู้ชมที่ต้นทางและตรวจsourceก่อนเผยแพร่ยืนยันแล้ว; lifecycleต้นทาง/source referencesส่งcontract |
-| คลัง/เพิ่มไฟล์/ใช้ซ้ำ/รูปซ้ำ | [media](../../docs/media.md), ADR-0032/0033: uploadผ่านบริบทจากโทรศัพท์ได้ คลังกรองสิทธิ์ ใช้เดิม/ใหม่ ไม่auto mergeหรือขยายผู้ชม | คลังไม่มีปุ่มแก้ผู้ชมsourceโดยตรงยืนยันแล้ว; สิทธิ์ซ่อนsourceโดยuploader/FOที่เห็นและยืนยันผลหลายจุดยืนยันแล้ว; แสดงกลับทั่วไป/consent holdยืนยันแล้ว; source deletion+field-level metadataยังต้องปิด |
+| คลัง/เพิ่มไฟล์/ใช้ซ้ำ/รูปซ้ำ | [media](../../docs/media.md), ADR-0032/0033: uploadผ่านบริบทจากโทรศัพท์ได้ คลังกรองสิทธิ์ ใช้เดิม/ใหม่ ไม่auto mergeหรือขยายผู้ชม | คลังไม่มีปุ่มแก้ผู้ชมsourceโดยตรงยืนยันแล้ว; สิทธิ์ซ่อนsourceโดยuploader/FOที่เห็นและยืนยันผลหลายจุดยืนยันแล้ว; แสดงกลับทั่วไป/consent holdยืนยันแล้ว; ไม่มีdirect source-deleteยืนยันแล้ว; field-level metadataและcleanup contractยังต้องปิด |
 | Life Book | [Life Book](../../docs/life-book.md), ADR-0034: รวมโปรไฟล์กับMemoriesที่แท็กอัตโนมัติ วันที่ล่าสุดก่อน/unknownท้าย/รวมคลัง | query/paging/date precision comparison/tie-breakerส่งAPI19/QA21 ไม่ใช่ต้องถามผู้ใช้เลือกalgorithmหรือlibrary |
 | สิทธิ์รูปProfileและreferences | sourceทั้งFamily/uploadใหม่ชัดเจน Profile Owner/Custodian/Helper, แท็กไม่เพิ่มสิทธิ์, revoked fileใช้placeholder | source audienceหลังต้นทางเปลี่ยน/ลบ และการกลับมามีสิทธิ์ให้ระบุในmatrix/contract |
-| การแก้sourceกับการวาง | metadataผู้เพิ่มไฟล์+FOที่มีสิทธิ์เห็น, แทนรูปเฉพาะจุด, conflictเตือนlatest+คงinput | revision/atomic writes/field diffเป็นงานcontract; ซ่อนsourceหลายจุดยืนยันแล้ว แสดงกลับทั่วไป/consent holdยืนยันแล้ว ยังต้องปิดsource deletionและcontract |
-| ลบ/ถอนconsent/restore/cleanup | ADR-0031: ลบทั้งBoard/Memories/Capsuleถาวร ไม่มีrestore; shared sourceไม่ลบขณะถูกใช้อื่น. ADR-0007นโยบายMedia/Profile/backupยังมีผลแยก | ซ่อนsourceและผลหลายreferencesยืนยันแล้ว ไม่ลบถาวร/คืนbytes; แสดงกลับทั่วไป/consent holdยืนยันแล้ว source deletionยังเปิด ไม่ถามนโยบาย30วันของทั้งสามโมดูลซ้ำหรือเปลี่ยนMediaเป็นhard deleteเอง |
+| การแก้sourceกับการวาง | metadataผู้เพิ่มไฟล์+FOที่มีสิทธิ์เห็น, แทนรูปเฉพาะจุด, conflictเตือนlatest+คงinput | revision/atomic writes/field diffเป็นงานcontract; ซ่อนsourceหลายจุดยืนยันแล้ว แสดงกลับทั่วไป/consent holdยืนยันแล้ว ไม่มีdirect source-deleteยืนยันแล้ว ยังต้องปิดcleanup contract |
+| ลบ/ถอนconsent/restore/cleanup | ADR-0031: ลบทั้งBoard/Memories/Capsuleถาวร ไม่มีrestore; shared sourceไม่ลบขณะถูกใช้อื่น. ADR-0007นโยบายMedia/Profile/backupยังมีผลแยก | ซ่อนsourceและผลหลายreferencesยืนยันแล้ว ไม่ลบถาวร/คืนbytes; แสดงกลับทั่วไป/consent holdยืนยันแล้ว ไม่มีdirect source-deleteยืนยันแล้ว cleanup contractยังเปิด ไม่ถามนโยบาย30วันของทั้งสามโมดูลซ้ำหรือเปลี่ยนMediaเป็นhard deleteเอง |
 | upload/processing/ขนาด/งบ | inputรูป20MB/main2048px2MB, ภาพนิ่งไม่RAW/animation, video100MB10นาที, storageเต็มบล็อกupload, Family pool | รูปแบบมือถือจริง/decoded safety/output quality/หน่วยbytes/เพดานGB/cleanup reservationsและfree-budget feasibilityยังต้องปิด; ไม่เลือกlibraryก่อนรอบที่ผู้ใช้กำหนด |
 | tagging | [แท็กสมาชิก](../../docs/member-tags.md): self-untagเฉพาะรายการที่เห็นและไม่อยู่คลัง ป้องกันretagรายการเดิมจนเจ้าตัวอนุญาตเอง ไม่auto-add/adminproxy | transaction/retry/draft/concurrencyและกรณีเจ้าตัวทำต่อไม่ได้; ไม่เพิ่มapprovalทุกแท็กครั้งแรกหรือเปลี่ยนBoardtagจากข้อยกเว้นนี้ |
-| UX/trace/ผลทดสอบ | MED-01–34 / LB-01–19 / QT-01–26 และแผนMM/ST/MBTตามโมดูล | API19/Ops20/QA21รับtrace/readiness/permissions/errors/fallback/cleanup/actual devices; ทั้งหมดยังPlannedไม่ใช่ผลruntime |
+| UX/trace/ผลทดสอบ | MED-01–36 / LB-01–19 / QT-01–26 และแผนMM/ST/MBTตามโมดูล | API19/Ops20/QA21รับtrace/readiness/permissions/errors/fallback/cleanup/actual devices; ทั้งหมดยังPlannedไม่ใช่ผลruntime |
 
 ## คิวตัดสินใจผลิตภัณฑ์ที่ยังเหลือใน ticket23
 
 1. ยืนยันแล้ว: คลังไม่มีปุ่มเปลี่ยนผู้ชมsourceโดยตรง ปรับที่เนื้อหาต้นทางและตรวจsourceก่อนเผยแพร่ ไม่ผ่านคงvalidpublishedเดิม. เหลือmappingsource lifecycle/การกลับมามีสิทธิ์ในcontract ไม่ถามข้อ1เดิมซ้ำ
-2. สิทธิ์ซ่อนsourceหลายจุดโดยuploader/FOที่เห็นหลังยืนยันได้ยืนยันแล้ว ไม่ลบถาวร/คืนbytes. แสดงกลับทั่วไปตามสิทธิ์ได้/consentถอนหรือคำขอค้างไม่ข้ามจนผ่านตรวจ+ความยินยอมจำเป็นยืนยันแล้ว เหลือsource deletionและmappingคำขอ/retentionตามเดิม
+2. สิทธิ์ซ่อนsourceหลายจุดโดยuploader/FOที่เห็นหลังยืนยันได้ยืนยันแล้ว ไม่ลบถาวร/คืนbytes. แสดงกลับทั่วไปตามสิทธิ์ได้/consentถอนหรือคำขอค้างไม่ข้ามจนผ่านตรวจ+ความยินยอมจำเป็นยืนยันแล้ว คลังไม่มีdirect source-deleteยืนยันแล้ว; ลบที่targetตามสิทธิ์ ระบบcleanupเมื่อไม่มีrefsตามretentionเดิม. เหลือmappingคำขอ/cleanup contractไม่ใช่ให้เลือกpermissionลบsourceตรงใหม่
 3. ขอบเขตmetadataที่ใช้ร่วมกัน/แก้เฉพาะจุด เช่นวันที่ไฟล์กับEvent DateของMemories และข้อกำหนดภาพมือถือ/คุณภาพที่ผู้ใช้คาดหวัง
 
 รายการนี้เป็นคิวคำถาม ไม่ใช่คำตอบใหม่ และไม่ใช่รายการเปิดทั้งหมดของโครงการ; ยังมี17/19/20/21ตาม tracker. ถ้าตัดสินใจเรื่องหนึ่งทำให้ต้องขยายขอบเขต ให้บันทึกเหตุผลในticket ไม่เพิ่มfeatureหรือถามรายละเอียดทางเทคนิคยิบย่อยแทนการออกแบบ.
 
 ## ข้อเสนอถัดไป — ยังไม่อนุมัติ
 
-ข้อเสนอถัดไปยังไม่อนุมัติ: รุ่นแรกคลังไม่มีปุ่มลบไฟล์ต้นทางโดยตรง ให้ลบรูป/รายการผ่านพื้นที่ใช้งานตามสิทธิ์เดิม แล้วระบบจัดการไฟล์ที่ไม่มีreferenceเหลือตามนโยบายretention/cleanup. คลังยังเลือกใช้เดิม/แก้metadata/ซ่อน-แสดงกลับตามกฎที่ยืนยัน ไม่เปลี่ยนการลบBoard/Memories/Capsuleถาวรหรือข้ามreferenceที่อื่น; รายละเอียดนับพื้นที่หลังcleanupต้องพิสูจน์ ไม่รับรองลบแล้วbytesคืนทันที.
+ข้อเสนอถัดไปยังไม่อนุมัติ: วันที่ของรูปในคลังเป็นข้อมูลของไฟล์ แยกจากEvent DateของMemoriesที่ใช้รูปนั้น. แก้วันที่ไฟล์ไม่แก้วันที่เหตุการณ์ของMemoriesหรือการเรียงLife Bookอัตโนมัติ; แต่ละรายการแก้Event Dateตามสิทธิ์ตน. ไม่คัดลอก/เดาวันที่จากuploadหรือmetadataเข้ารายการเอง. เรื่องนี้เป็นพฤติกรรมการใช้ข้อมูล ไม่เลือกschema/libraryหรือเปลี่ยนระดับprecisionที่อนุมัติไว้.
 
-การซ่อนที่ยืนยันแล้วไม่ใช่ยกเลิกretentionMedia/backupหรือเปลี่ยนการลบทั้งBoard/Memories/Capsuleถาวร. ไม่เผยรายการอ้างอิงที่ผู้ดำเนินการดูไม่ได้ และไม่ข้ามสิทธิ์Capsuleจากการจัดsource. การแสดงกลับยืนยันแล้ว ไม่ใช้roleข้ามconsent hold; ข้อเสนอไม่มีปุ่มลบsourceโดยตรงยังต้องถามผู้ใช้ก่อนใส่เป็นกฎอนุมัติ.
+การซ่อนที่ยืนยันแล้วไม่ใช่ยกเลิกretentionMedia/backupหรือเปลี่ยนการลบทั้งBoard/Memories/Capsuleถาวร. ไม่เผยรายการอ้างอิงที่ผู้ดำเนินการดูไม่ได้ และไม่ข้ามสิทธิ์Capsuleจากการจัดsource. การแสดงกลับยืนยันแล้ว ไม่ใช้roleข้ามconsent hold; คลังไม่มีปุ่มลบsourceตรงยืนยันแล้ว; ข้อเสนอวันที่ไฟล์แยกจากวันที่Memoriesยังรอผู้ใช้ยืนยัน ไม่สรุปการsyncข้อมูลเอง.
 
 ## Gate ที่ยังไม่ผ่าน
 
