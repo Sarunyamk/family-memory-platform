@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [23 Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. ยืนยันweb image≤2048px/2MB ไม่crop/upscale และvideo≤100MB/10นาทีตามADR-0032. inputภาพ≤20MB/ภาพนิ่งเท่านั้นยืนยันแล้ว รอsupported formats/decoded bounds/quality/GBรวม/Media-LifeBook. คลัง/reuseภายในผู้ชมต้นทางยืนยันADR-0033แล้ว metadataผู้เพิ่ม+FOที่เห็นไฟล์/แทนรูปเฉพาะจุดยืนยันแล้ว upload audienceตามพื้นที่/placeholderเมื่อถอนสิทธิ์ยืนยันแล้ว QT26/MED17Planned;17ODพักคำถาม,resolved18/claimed1/open4,Phase0.2. อ่าน [สรุปส่งต่อ](../.scratch/product-docs/HANDOFF.md) หลังcompact.
+- Active: [23 Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. ยืนยันรูปProfile/sourceทั้งFamilyและLife Bookรวมอัตโนมัติตาม [ADR-0034](adr/0034-profile-image-sources-and-derived-life-book.md). อ่าน [media](media.md), [Life Book](life-book.md) และ [สรุปส่งต่อ](../.scratch/product-docs/HANDOFF.md). MED19/LB6/QT26 Planned; resolved18/claimed1/open4, 17 ODพักคำถาม.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -79,7 +79,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker และ CAP-01–32/TC-AC trace; CAP/MM/ST/MBT ยังเป็นแผน ไม่ได้รันระบบจริง/device/a11y หรือเพิ่ม build/tests รอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: 23 claimed. Q1 เสนอให้portrait/card imageเลือกจากไฟล์ที่อนุญาตผู้ชมทั้งFamilyเท่านั้น หรืออัปโหลดรูปใหม่เพื่อโปรไฟล์โดยระบุผู้ชมทั้งFamilyชัดเจน ไม่ขยายสิทธิ์รูปเฉพาะกลุ่มจากการเลือกมาใช้. Q2 เสนอให้Life Bookเป็นหน้าประวัติของแต่ละคนที่รวมโปรไฟล์กับความทรงจำที่แท็กคนนั้นอัตโนมัติ โดยกรองสิทธิ์ผู้ชมจากต้นทาง ไม่ต้องสร้างหนังสือ/จัดบทแยก. ทั้งสองยังรอผู้ใช้ยืนยัน ไม่เปลี่ยนกฎผู้แก้โปรไฟล์หรือเลือกlibrary. รายละเอียดmedia/ADR-0033/HANDOFF. ยังไม่เริ่มcode.
+- Active/ถัดไป: 23 claimed. Q1 เสนอให้Life Bookเรียงความทรงจำจากวันที่เหตุการณ์ล่าสุดก่อน ใช้ความละเอียดปี/เดือน/วันที่มีจริง ไม่เดาวันที่; รายการไม่ทราบวันที่แยกไว้ท้ายหน้า. Q2 เสนอให้ความทรงจำที่เผยแพร่แล้วและเก็บเข้าคลังยังแสดงตามสิทธิ์ ส่วนร่าง/unpublish/ลบไม่แสดงแก่ผู้ชมทั่วไป และสถานะอ่านอย่างเดียวของคลังยังคงเดิม. ทั้งสองยังรอผู้ใช้ยืนยัน. หลังจากนั้นmetadata/audience/retention/format/GBและAPI/QA ยังไม่เริ่มcode.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

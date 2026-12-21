@@ -34,6 +34,6 @@
 
 การซ่อนรายการในคลังต้องสอดคล้องกับการตรวจตอนอ่านไฟล์/thumbnail/preview และยืนยันใช้ซ้ำจริง ไม่พึ่งรายการที่ client โหลดไว้ก่อนถูกถอนสิทธิ์. การเปลี่ยนกลุ่ม/consent/สถานะต้องไม่ทำให้ reference เปิดเผยสื่อแก่ผู้ไม่มีสิทธิ์. รายการที่ใช้ซ้ำอ้างอิงไฟล์หลักเดิมตาม ADR-0032 ไม่ได้โอนสิทธิ์แก้ไฟล์ต้นทางแก่ผู้สร้าง Board/Memories.
 
-API19/QA21 รับการตรวจสิทธิ์ปัจจุบัน, source/target mismatch และการถอนสิทธิ์ระหว่างเลือกกับบันทึก. default upload audienceและplaceholderยืนยันแล้ว ส่วนProfile source/การเปลี่ยนaudience/รายละเอียดmetadata/concurrency/retentionยังอยู่ ticket23 ไม่ถือว่าปิดทั้ง ticket.
+API19/QA21 รับการตรวจสิทธิ์ปัจจุบัน, source/target mismatch และการถอนสิทธิ์ระหว่างเลือกกับบันทึก. default upload audienceและplaceholderยืนยันแล้ว Profile sourceยืนยันตาม [ADR-0034](0034-profile-image-sources-and-derived-life-book.md) แล้ว ส่วนการเปลี่ยนaudience/รายละเอียดmetadata/concurrency/retentionยังอยู่ ticket23 ไม่ถือว่าปิดทั้ง ticket.
 
 ดู [media](../media.md), [requirements](../requirements.md) และ [คำถามเปิด](../open-questions.md). เป็นข้อตกลงผลิตภัณฑ์และแผนตรวจรับ ยังไม่มีผล runtime หรือ schema/API/library ที่ freeze แล้ว.

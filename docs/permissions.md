@@ -85,7 +85,7 @@ Family Legacy ถูกตัดออกตามคำสั่งผู้ใ
 
 ถ้าโปรไฟล์ยังไม่มีบัญชีเจ้าของและผู้สร้างดูแลต่อไม่ได้ Super Admin มอบหมายผู้ดูแลแทนคนใหม่ใน Family เดียวกันพร้อม audit ได้ โดยคงบุคคล/ข้อมูล/เครดิตผู้สร้างเดิม. การ Inactive บัญชีที่ผูกแล้วไม่ทำให้ย้ายเจ้าของอัตโนมัติ.
 
-อ้างอิง [ADR-0016](adr/0016-profile-ownership-and-delegated-editing.md), [Viewer self-profile](adr/0008-viewer-self-member-profile-edit.md). สิทธิ์นี้ใช้กับข้อมูลพื้นฐาน/รูป ไม่ใช่สิทธิ์แก้ Memory/Story/บทใน Life Book ทั้งหมด.
+อ้างอิง [ADR-0016](adr/0016-profile-ownership-and-delegated-editing.md), [Viewer self-profile](adr/0008-viewer-self-member-profile-edit.md). สิทธิ์นี้ใช้กับข้อมูลพื้นฐาน/รูป ไม่ใช่สิทธิ์แก้ Memoriesของคนอื่น. Life Bookรวมต้นทางอัตโนมัติ ไม่มีบทแก้แยกตาม [ADR-0034](adr/0034-profile-image-sources-and-derived-life-book.md)/[Life Book](life-book.md). รูปProfileใช้sourceทั้งFamilyและยังต้องผ่านOwner/Custodian/Helper ไม่ได้สิทธิ์จากการเป็นFO/เจ้าของไฟล์เอง.
 
 ## 3. Features/actions ที่ต้องตรวจสิทธิ์
 
