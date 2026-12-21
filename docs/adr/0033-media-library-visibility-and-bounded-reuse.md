@@ -72,10 +72,16 @@
 
 เป็นการแยกactionคลังจากการลบเนื้อหาปลายทาง ไม่ให้source ownership/metadataeditข้ามสิทธิ์ลบวัตถุในรายการของคนอื่น. Cleanupตรวจreferenceที่ยังคงอยู่ทุกสถานะรวมdraft/archive/unpublish/hidden/Capsuleและrefsใหม่ก่อนลบ ตามretentionเดิม ไม่ใช้ความมองเห็นของผู้ลบเป็นรายการrefsทั้งหมด. Countคืนตามdeletecontainerสำเร็จ ส่วนbytesคืนเมื่อcleanupจริง; ไม่สร้างdirect-user source deletionหรือแก้retentionจากข้อนี้. ไม่รันลบไฟล์จริงหรือเลือกlibrary/providerในรอบเอกสาร.
 
+## วันที่ไฟล์กับ Event Date — ผู้ใช้ยืนยันเพิ่มเติม
+
+วันที่ของรูปในคลังเป็นข้อมูลของไฟล์ แยกจากEvent DateของMemoriesที่ใช้รูปนั้น. การแก้วันที่ไฟล์ไม่แก้วันที่เหตุการณ์ของMemoriesหรือการเรียงLife Bookอัตโนมัติ แต่ละMemoriesใช้Event Dateของตนและแก้ตามสิทธิ์รายการ. ไม่เดาหรือคัดวันที่upload/ข้อมูลไฟล์มาแทนวันที่เหตุการณ์เอง และไม่เปลี่ยนprecisionวันที่ที่ตกลงไว้.
+
+Reuseไฟล์เดียวในหลายMemoriesไม่ผูกวันที่เหตุการณ์ให้เปลี่ยนตามsource. แก้Event Dateตามสิทธิ์รายการหนึ่งไม่แก้source dateหรือรายการอื่น; แก้metadataไฟล์ไม่เพิ่มสิทธิ์จัดMemories/Profile/Capsule. วันuploadเป็นข้อมูลระบบไม่ใช่วันที่เหตุการณ์และไม่ใช้เติมวัน/เดือนที่ไม่ทราบ. รูปแบบfield/source precision/การนำเข้าmetadataและcompare sortยังส่งcontract/ข้อกำหนดต่อ ไม่เลือกschema/libraryจากข้อนี้.
+
 ## ผลต่อ API/UX/QA
 
 การซ่อนรายการในคลังต้องสอดคล้องกับการตรวจตอนอ่านไฟล์/thumbnail/preview และยืนยันใช้ซ้ำจริง ไม่พึ่งรายการที่ client โหลดไว้ก่อนถูกถอนสิทธิ์. การเปลี่ยนกลุ่ม/consent/สถานะต้องไม่ทำให้ reference เปิดเผยสื่อแก่ผู้ไม่มีสิทธิ์. รายการที่ใช้ซ้ำอ้างอิงไฟล์หลักเดิมตาม ADR-0032 ไม่ได้โอนสิทธิ์แก้ไฟล์ต้นทางแก่ผู้สร้าง Board/Memories.
 
-API19/QA21 รับการตรวจสิทธิ์ปัจจุบัน, source/target mismatch และการถอนสิทธิ์ระหว่างเลือกกับบันทึก. default upload audienceและplaceholderยืนยันแล้ว Profile sourceยืนยันตาม [ADR-0034](0034-profile-image-sources-and-derived-life-book.md) แล้ว พฤติกรรมmetadataแก้ชนยืนยันแล้ว ไม่มีactionเปลี่ยนaudienceจากคลังยืนยันแล้ว สิทธิ์ซ่อนsourceยืนยันแล้ว แสดงกลับทั่วไปและconsent holdยืนยันแล้ว ไม่มีdirect source deleteยืนยันแล้ว ส่วนcleanup lifecycle/รายละเอียดmetadata/กลไกconcurrency/retention scheduleยังอยู่ ticket23 ไม่ถือว่าปิดทั้ง ticket.
+API19/QA21 รับการตรวจสิทธิ์ปัจจุบัน, source/target mismatch และการถอนสิทธิ์ระหว่างเลือกกับบันทึก. default upload audienceและplaceholderยืนยันแล้ว Profile sourceยืนยันตาม [ADR-0034](0034-profile-image-sources-and-derived-life-book.md) แล้ว พฤติกรรมmetadataแก้ชนยืนยันแล้ว ไม่มีactionเปลี่ยนaudienceจากคลังยืนยันแล้ว สิทธิ์ซ่อนsourceยืนยันแล้ว แสดงกลับทั่วไปและconsent holdยืนยันแล้ว ไม่มีdirect source deleteยืนยันแล้ว วันที่sourceแยกMemoriesEventDateยืนยันแล้ว ส่วนoptional metadata/cleanup lifecycle/กลไกconcurrency/retention scheduleยังอยู่ ticket23 ไม่ถือว่าปิดทั้ง ticket.
 
 ดู [media](../media.md), [requirements](../requirements.md) และ [คำถามเปิด](../open-questions.md). เป็นข้อตกลงผลิตภัณฑ์และแผนตรวจรับ ยังไม่มีผล runtime หรือ schema/API/library ที่ freeze แล้ว.

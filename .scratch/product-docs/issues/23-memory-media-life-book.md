@@ -25,6 +25,11 @@ Created: 2026-12-18
 
 ## Progress
 
+- ตรวจรอบsource date/EventDate: links357จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED38/QT26/LB20 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headings/Glossary/baseline/diff whitespaceผ่าน. วันที่แยกยืนยันแล้ว optional metadataยังเป็นข้อเสนอ ไม่resolve23หรืออ้างruntime/free-tier fit.
+- ล่าสุดyes: วันที่ของรูปในคลังเป็นข้อมูลของไฟล์ แยกจากEvent DateของMemoriesที่ใช้รูปนั้น. การแก้วันที่ไฟล์ไม่แก้วันที่เหตุการณ์ของMemoriesหรือการเรียงLife Bookอัตโนมัติ แต่ละMemoriesใช้Event Dateของตนและแก้ตามสิทธิ์รายการ. ไม่เดาหรือคัดวันที่upload/ข้อมูลไฟล์มาแทนวันที่เหตุการณ์เอง และไม่เปลี่ยนprecisionวันที่ที่ตกลงไว้. ADR-0033/media/Memories/LifeBook/Glossary/review syncแล้ว MED-37–38/LB-20Planned. ไม่เพิ่มrequired/source precision/schemaจากคำตอบนี้ ยังclaimedoptional metadata/processing/format/งบ/contract.
+- ข้อเสนอถัดไปยังไม่อนุมัติ: ชื่อรูป วันที่รูป และแท็กในคลังเป็นข้อมูลเสริม ไม่บังคับผู้ใช้อัปโหลดกรอกทุกรูป กรอกภายหลังได้ตามสิทธิ์source. ข้อนี้ไม่ยกเว้นconsent/การยืนยันภาพAIตามเงื่อนไขเดิม ไม่ตัดrequired fieldsของProfile/Memories/Capsuleหรือvalidationไฟล์ และไม่เพิ่มfield/metadata import/AI detectionเอง.
+
+
 - ตรวจรอบไม่มีdirect source-delete: links399จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED36/QT26/LB19 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headings/baseline/diff whitespaceผ่าน. ข้อเสนอsource deletionเดิมยืนยันแล้ว วันที่ไฟล์แยกMemoriesEventDateยังไม่อนุมัติ. ไม่resolve23หรืออ้างruntime/free-tier fit.
 - ล่าสุดyes: รุ่นแรกคลังสื่อไม่มีปุ่มลบไฟล์ต้นทางโดยตรง ให้เอารูป/รายการออกผ่านพื้นที่ใช้งานตามสิทธิ์เดิม แล้วระบบจัดการไฟล์ที่ไม่มีreferenceเหลือตามนโยบายretention/cleanup. ไม่ลบไฟล์ที่ยังใช้ที่อื่น การซ่อนsourceไม่ทำให้referenceหมดหรือคืนพื้นที่เอง. การลบทั้งBoard/Memories/Capsuleยังถาวรตามกฎเดิม ไม่เปลี่ยนเป็นถังขยะจากข้อนี้. ADR-0033/media/permissions/Memories/quotas/review syncแล้ว MED-35–36Planned. คืนbytesตามcleanupจริงไม่ยกเลิกretention/คืนถาวรcontainerจากbackup; ยังclaimedmetadata/processing/cleanup contract/งบเปิด.
 - ข้อเสนอถัดไปยังไม่อนุมัติ: วันที่ของรูปในคลังเป็นข้อมูลของไฟล์ แยกจากEvent DateของMemoriesที่ใช้รูปนั้น. แก้วันที่ไฟล์ไม่แก้วันที่เหตุการณ์ของMemoriesหรือการเรียงLife Bookอัตโนมัติ; แต่ละรายการแก้Event Dateตามสิทธิ์ตน. ไม่คัดลอก/เดาวันที่จากuploadหรือmetadataเข้ารายการเอง. เรื่องนี้เป็นพฤติกรรมการใช้ข้อมูล ไม่เลือกschema/libraryหรือเปลี่ยนระดับprecisionที่อนุมัติไว้.
@@ -328,3 +333,7 @@ Created: 2026-12-18
 ### 2026-12-21 — ไม่มีปุ่มลบsourceโดยตรงในคลัง
 
 ผู้ใช้ตอบ “yes ทำเอกสารต่อได้เลย” ต่อคลังไม่มีปุ่มลบsourceตรง เอารูปออกตามจุดใช้งานแล้วระบบจัดการไฟล์ที่ไม่มีการใช้งานเหลือตามretention เพื่อไม่ลบไฟล์ที่ยังใช้ที่อื่น. ยืนยันADR-0033/MED-35–36 ไม่สร้างสิทธิ์ลบtargetจากownershipsource ไม่ตั้งเวลาcleanupหรือลดretentionเอง ไม่เปลี่ยนpermanentcontainerเป็นtrash. Nextวันที่ไฟล์แยกEvent DateMemoriesยังเป็นข้อเสนอ; ย่อnoticeMediaในrequirements/READMEไปลิงก์specแทนสำเนายาวโดยไม่ลบคำตอบที่ยืนยัน. ไม่เริ่มcode.
+
+### 2026-12-21 — วันที่รูปแยกวันที่เหตุการณ์ของMemories
+
+ผู้ใช้ตอบ “yes ทำเอกสารต่อได้เลย” ต่อวันที่รูปในคลังแยกMemoriesEventDate แก้วันที่รูปไม่เปลี่ยนวันของความทรงจำหรือLifeBookอัตโนมัติ. ยืนยันADR-0033/MED-37–38/LB-20 แยกการreuseหลายเรื่องไม่syncdates และสิทธิ์source metadataไม่ให้target-edit. Nextชื่อรูป/วันที่/แท็กเป็นข้อมูลเสริมไม่บังคับยังเป็นข้อเสนอ ไม่เลือกsource date format/import/libraryหรือเริ่มcode.

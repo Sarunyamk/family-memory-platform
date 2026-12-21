@@ -155,7 +155,7 @@ MM-01–18 และ ST เดิมตาม trace ทั้งหมด Planne
 | Working draft | งานที่แก้ได้และยังไม่เปลี่ยนฉบับผู้ชม; ร่างเก็บงานที่สื่อยังไม่พร้อมได้ | วิธี autosave/storage/revision/คำสั่งแก้ซ้อนใน 19 ไม่ใช้ local draft 24h ของ Board อัตโนมัติ |
 | Published edition | ฉบับที่ผู้ชมเห็นตามสิทธิ์ ขณะมี draft กำลังแก้ยังเห็นฉบับเดิม | Atomic publish/edition references/revision retention ใน 19/20/23 |
 
-Event Date ใช้ความละเอียดปี/เดือน/วันตามกฎเดิม แยกจากปีเกิด Member ไม่เดาวันที่เหตุการณ์จาก upload. แท็กไม่สร้าง Member ใหม่ ไม่แก้โปรไฟล์ ไม่เพิ่ม Group membership/allowlist/view/edit ให้ผู้ถูกแท็ก. Life Book แสดงได้เฉพาะฉบับ/สถานะ/สื่อที่ผู้ชมมีสิทธิ์ตาม 23/19
+Event Date ใช้ความละเอียดปี/เดือน/วันตามกฎเดิม แยกจากปีเกิดMemberและวันที่รูปsourceในคลัง ไม่เดาหรือsyncวันที่เหตุการณ์จากupload/metadata. แก้วันที่รูปไม่เปลี่ยนวันที่ของMemoriesหรือLife Bookอัตโนมัติ แก้EventDateเรื่องหนึ่งไม่แก้source/เรื่องอื่นตาม [media](media.md)/ADR-0033. แท็กไม่สร้าง Member ใหม่ ไม่แก้โปรไฟล์ ไม่เพิ่ม Group membership/allowlist/view/edit ให้ผู้ถูกแท็ก. Life Book แสดงได้เฉพาะฉบับ/สถานะ/สื่อที่ผู้ชมมีสิทธิ์ตาม 23/19
 
 ## 3. Player และความล้มเหลว
 

@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [23 Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. ยืนยันคลังไม่มีdirect source-delete ลบรูปที่จุดใช้งานตามสิทธิ์และcleanupไฟล์ที่ไม่เหลือrefsตามretentionเดิมตาม [media](media.md)/ADR-0033. อ่าน [ผลทบทวน23](../.scratch/product-docs/media-life-book-review.md)/[HANDOFF](../.scratch/product-docs/HANDOFF.md). 1Family/อาจ3กลุ่ม,30บัญชี/12ใช้งานจริง,10editorsเดิม; จำนวนไฟล์unknown. MED36/LB19/QT26 Planned; resolved18/claimed1/open4,17 ODพักคำถาม.
+- Active: [23 Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. ยืนยันวันที่ไฟล์แยกMemoriesEventDate ไม่syncหรือจัดLife Bookใหม่อัตโนมัติตาม [media](media.md)/ADR-0033. อ่าน [ผลทบทวน23](../.scratch/product-docs/media-life-book-review.md)/[HANDOFF](../.scratch/product-docs/HANDOFF.md). 1Family/อาจ3กลุ่ม,30บัญชี/12ใช้งานจริง,10editorsเดิม; จำนวนไฟล์unknown. MED38/LB20/QT26 Planned; resolved18/claimed1/open4,17 ODพักคำถาม.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -82,7 +82,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker และ CAP-01–32/TC-AC trace; CAP/MM/ST/MBT ยังเป็นแผน ไม่ได้รันระบบจริง/device/a11y หรือเพิ่ม build/tests รอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: 23 claimed. ข้อเสนอถัดไปยังไม่อนุมัติ: วันที่ของรูปในคลังเป็นข้อมูลของไฟล์ แยกจากEvent DateของMemoriesที่ใช้รูปนั้น. แก้วันที่ไฟล์ไม่แก้วันที่เหตุการณ์ของMemoriesหรือการเรียงLife Bookอัตโนมัติ; แต่ละรายการแก้Event Dateตามสิทธิ์ตน. ไม่คัดลอก/เดาวันที่จากuploadหรือmetadataเข้ารายการเอง. เรื่องนี้เป็นพฤติกรรมการใช้ข้อมูล ไม่เลือกschema/libraryหรือเปลี่ยนระดับprecisionที่อนุมัติไว้. หลังจากนั้นmetadata/format/GB/contract ไม่เริ่มcode.
+- Active/ถัดไป: 23 claimed. ข้อเสนอถัดไปยังไม่อนุมัติ: ชื่อรูป วันที่รูป และแท็กในคลังเป็นข้อมูลเสริม ไม่บังคับผู้ใช้อัปโหลดกรอกทุกรูป กรอกภายหลังได้ตามสิทธิ์source. ข้อนี้ไม่ยกเว้นconsent/การยืนยันภาพAIตามเงื่อนไขเดิม ไม่ตัดrequired fieldsของProfile/Memories/Capsuleหรือvalidationไฟล์ และไม่เพิ่มfield/metadata import/AI detectionเอง. หลังจากนั้นprocessing/format/GB/contract ไม่เริ่มcode.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

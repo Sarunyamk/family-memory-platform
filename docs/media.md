@@ -119,11 +119,19 @@ Boardยังทั้งFamilyตามเดิม รูปProfileยัง�
 
 ลบcontainerสำเร็จคืนโควตาจำนวนตามADR-0031 ส่วนbytesคืนเมื่อไฟล์ถูกcleanupจริงตามนโยบายเดิม ไม่ตั้งเวลาใหม่/ลดretentionหรือสัญญาคืนพื้นที่ทันที. ไฟล์ที่ยังใช้ที่อื่นต้องเก็บต่อ และการคืนbackupต้องไม่คืนcontainer/refที่ผู้ใช้ยืนยันลบถาวร. งานorphan/temporary/derived cleanupและretention scheduleส่งOps20/API19/QA21 ไม่เลือกproviderหรือรันลบไฟล์จริงในรอบเอกสาร.
 
+## วันที่ไฟล์แยกจากวันที่เหตุการณ์ — ผู้ใช้ยืนยัน
+
+วันที่ของรูปในคลังเป็นข้อมูลของไฟล์ แยกจากEvent DateของMemoriesที่ใช้รูปนั้น. การแก้วันที่ไฟล์ไม่แก้วันที่เหตุการณ์ของMemoriesหรือการเรียงLife Bookอัตโนมัติ แต่ละMemoriesใช้Event Dateของตนและแก้ตามสิทธิ์รายการ. ไม่เดาหรือคัดวันที่upload/ข้อมูลไฟล์มาแทนวันที่เหตุการณ์เอง และไม่เปลี่ยนprecisionวันที่ที่ตกลงไว้.
+
+ตัวอย่าง: รูปเดียวถูกใช้ในMemoriesสองรายการ วันที่ของทั้งสองรายการเป็นข้อมูลของแต่ละเรื่อง แก้วันที่รูปในคลังไม่เปลี่ยนทั้งสองเรื่องและไม่จัดLife Bookใหม่จากวันที่รูป. การแก้Event Dateเรื่องหนึ่งตามสิทธิ์ไม่ไปแก้source dateหรือวันที่อีกเรื่อง. สิทธิ์แก้metadataไฟล์ไม่ให้สิทธิ์แก้Memories/Profile/ผู้รับหรือเวลาเปิดCapsule.
+
+คำตอบนี้แยกความหมาย/ผลของวันที่ ยังไม่กำหนดmandatory fields/รูปแบบวันของsource/การอ่านmetadataจากโทรศัพท์หรือสูตรเทียบprecision; รายละเอียดเหล่านี้ต้องบันทึกต่อโดยไม่เอาวันuploadมาเติมเงียบ.
+
 ## คำถามรอบถัดไป
 
 เริ่มต้น1Family/อาจ3กลุ่มย่อย ประมาณ30บัญชีทั้งหมด/12คนคาดใช้งานจริง ไม่ได้ยืนยัน12concurrent คง10editorsบอร์ดเดียว. ผู้ใช้ยังไม่ทราบจำนวนรูปและวิดีโอเริ่มต้น และให้เดินเอกสารต่อ. บันทึกปริมาณไฟล์เป็นunknown ไม่ใช้0หรือยอดเต็มquotaแทนforecast ไม่ถามตัวเลขเดิมซ้ำตอนนี้ ไม่กำหนดGBหรือรับรองfree-tier fitจากข้อมูลที่ยังไม่มี. อ่าน [กรอบพื้นที่ไฟล์](storage-planning.md) และ [ผลทบทวนขอบเขต23](../.scratch/product-docs/media-life-book-review.md).
 
-ข้อเสนอถัดไปยังไม่อนุมัติ: วันที่ของรูปในคลังเป็นข้อมูลของไฟล์ แยกจากEvent DateของMemoriesที่ใช้รูปนั้น. แก้วันที่ไฟล์ไม่แก้วันที่เหตุการณ์ของMemoriesหรือการเรียงLife Bookอัตโนมัติ; แต่ละรายการแก้Event Dateตามสิทธิ์ตน. ไม่คัดลอก/เดาวันที่จากuploadหรือmetadataเข้ารายการเอง. เรื่องนี้เป็นพฤติกรรมการใช้ข้อมูล ไม่เลือกschema/libraryหรือเปลี่ยนระดับprecisionที่อนุมัติไว้.
+ข้อเสนอถัดไปยังไม่อนุมัติ: ชื่อรูป วันที่รูป และแท็กในคลังเป็นข้อมูลเสริม ไม่บังคับผู้ใช้อัปโหลดกรอกทุกรูป กรอกภายหลังได้ตามสิทธิ์source. ข้อนี้ไม่ยกเว้นconsent/การยืนยันภาพAIตามเงื่อนไขเดิม ไม่ตัดrequired fieldsของProfile/Memories/Capsuleหรือvalidationไฟล์ และไม่เพิ่มfield/metadata import/AI detectionเอง.
 
 ## แผนตรวจรับตั้งต้น — Planned ไม่ใช่ผลทดสอบ
 
@@ -165,5 +173,7 @@ Boardยังทั้งFamilyตามเดิม รูปProfileยัง�
 | MED-34 | unhideคืนการแสดงเฉพาะrefsที่ยังอยู่และผู้ชมปัจจุบัน ไม่ข้ามCapsuletime/คลังreadonly/ร่างหรือunpublish ไม่restorecontainer/refที่ลบหรือไฟล์ที่cleanupแล้ว |
 | MED-35 | คลังไม่มีdirect source-delete UI/actionให้uploader/FO/clientปลอมคำขอ ลบเฉพาะจุดต้องผ่านtarget rights/status และไม่ลบไฟล์ที่ยังใช้ที่อื่น |
 | MED-36 | cleanupตรวจrefsปัจจุบันรวมร่าง/คลัง/unpublish/hidden/Capsuleและrefsใหม่ก่อนลบ คืนbytesตามจริงแยกcontainer count ไม่ลดretention/restorecontainerถาวรผ่านbackup |
+| MED-37 | แก้วันที่sourceไม่แก้MemoriesEventDate/ลำดับLife Bookของรายการที่ใช้รูปนั้น ไม่เดาวันuploadหรือวันที่metadataเป็นวันเหตุการณ์ |
+| MED-38 | รูปเดียวใช้หลายMemories วันแต่ละเรื่องแยกกัน แก้EventDateเรื่องหนึ่งไม่เปลี่ยนsource/อีกเรื่อง และmetadataeditไม่ให้target editสิทธิ์เพิ่ม |
 
 API/Media/ops/QAรับvalidation/readiness/revisions/source access/cleanup/export/backupและพิสูจน์จริง; การวิจัยหรือprototypeไม่แทนคำตอบที่ยังเปิดหรือผลทดสอบ.
