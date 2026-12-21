@@ -25,6 +25,11 @@ Created: 2026-12-18
 
 ## Progress
 
+- ตรวจรอบ1Family/3กลุ่ม: links324จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED26/QT26/LB19 IDsไม่ซ้ำ, Comments headings/baseline/diff whitespaceผ่าน. สูตรสถานการณ์12/30ไม่เปลี่ยนและไม่คูณ3กลุ่ม; storage-planningระบุ1Familyยืนยันแล้ว ไม่ใช่สมมติฐาน. ไม่ใช่runtime/free-tier fit.
+- ล่าสุดผู้ใช้ชี้แจง: ช่วงเริ่มต้นมีตระกูลใหญ่1Family และอาจแยกกลุ่มย่อยประมาณ3Family Groups ภายในFamilyเดียวกัน. ประมาณ30บัญชีทั้งหมด/12คนคาดใช้งานจริงยังเป็นข้อมูลเดิม ไม่ใช่12concurrent; คง10editorsบอร์ดเดียว. ทั้ง3กลุ่มใช้กองกลางพื้นที่ของFamilyเดียว ไม่คูณโควตาหรือไฟล์เป็น3Family. จำนวนสมาชิกแต่ละกลุ่มยังไม่ระบุ ไม่สมมติแบ่งเท่ากัน. storage-planning/requirements/status syncแล้ว ไม่ถามจำนวนFamilyเริ่มต้นซ้ำ ไม่ตัดmulti-Family/grantsอนาคต ยังclaimedmedia/ปริมาณไฟล์/งบ.
+- ทำต่อ: รอประมาณการจำนวนรูป/วิดีโอที่จะนำเข้าช่วงเริ่มต้นและแนวโน้มเพิ่มไฟล์ เพื่อประเมินพื้นที่จริงควบคู่สถานการณ์เต็มquota. ยังมีmedia/audience/retention/format/queryและAPI/ops/QAเปิด ไม่เลือกGB/provider/libraryหรือรับรองfree-tier fitจากจำนวนคน/กลุ่มอย่างเดียว.
+
+
 - ตรวจรอบpilot30/12: links324จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED26/QT26/LB19 IDsไม่ซ้ำ, Comments headings/baseline/diff whitespaceผ่าน. คำนวณกรอบ12/30คนเต็มquotaตรงสูตรทุกแถว ไม่ใช่forecast/GB/providerที่เลือก. ยังค้างFamilyใหญ่และdistribution ไม่ใช่runtime/free-tier fit.
 - ล่าสุดผู้ใช้ประมาณ30บัญชีทั้งหมด/12คนคาดใช้งานจริง ไม่ยืนยัน12concurrent คง10editorsบอร์ดเดียว. เพิ่มdocs/storage-planning.md แยกสมมติฐาน1membership/คนกับFamilyที่ยังไม่ทราบ และcaseเต็มโควตาของ12/30คนจากexpected usage. ไม่ใช่GBที่เลือก/free-tier fit ไม่ลดscopeเก็บข้อมูลเหลือ12. ยังclaimed.
 - รอจำนวนFamilyใหญ่ที่แยกพื้นที่และการกระจายบัญชี ถามผู้ใช้เพิ่มแล้ว ไม่ถือกลุ่มย่อยเป็นFamilyเพิ่ม. อ่านstorage-planningก่อนวางงบต่อ ยังมีmedia/audience/retention/format/queryเปิด.
@@ -274,3 +279,7 @@ Created: 2026-12-18
 ### 2026-12-21 — จำนวนบัญชีและคนคาดใช้งานจริง
 
 ผู้ใช้ตอบ “all user อาจจะมี 30 คน แต่คนที่เข้ามาใช้งานจริงๆ อาจจะมี 12 คน”. บันทึก30/12เป็นประมาณการ ไม่ตีความactive flag/12concurrent/คนในผังทั้งหมด และไม่เปลี่ยน10editorsบอร์ดเดียว. จำนวนFamilyยังไม่ได้ตอบ ถามเพิ่มแล้ว. กรอบคำนวณstorage-planning conditional12/30คนมีmembershipเดียวและใช้Memories/Capsulesเต็มquota+media caps ไม่ใช่forecast/คำตอบว่ามี1Family. Boardรูปไม่จำกัดต้องคิดเพิ่มพร้อมderived/backup/reuseจริง. ไม่เลือกprovider/library/GBหรือเริ่มcode.
+
+### 2026-12-21 — ตระกูลใหญ่เดียวและกลุ่มย่อยประมาณ3กลุ่ม
+
+ผู้ใช้ถามกลับเพราะคำว่าFamilyใหญ่ชวนสับสน และชี้แจงมีตระกูลใหญ่เดียว กลุ่มย่อยอาจ3. บันทึก1Familyกับอาจ3Family Groupsภายในพื้นที่เดียวกันตามศัพท์ปัจจุบัน ไม่ใช่เพิ่มFamilyใหม่3ครั้ง. แก้กรอบพื้นที่ให้จำนวนFamilyเป็นข้อมูลยืนยัน แต่การใช้quotaเต็ม/ขนาดไฟล์เต็มยังเป็นสมมติฐาน. ไม่hardcapกลุ่ม/ลบgrantFamilyเพิ่มเติม/แบ่งคนเท่ากันเอง. Nextประมาณปริมาณรูป/วิดีโอเริ่มต้น ไม่เลือกGB/provider/libraryหรือเริ่มcode.

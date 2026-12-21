@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [23 Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. ได้ประมาณ30บัญชีทั้งหมด/12คนคาดใช้งานจริง ไม่ใช่12concurrent. คง10editorsบอร์ดเดียว. รอจำนวนFamilyใหญ่ ดู [กรอบพื้นที่ไฟล์](storage-planning.md)/[media](media.md) และ [สรุปส่งต่อ](../.scratch/product-docs/HANDOFF.md). MED26/LB19/QT26 Planned; resolved18/claimed1/open4, 17 ODพักคำถาม.
+- Active: [23 Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. เริ่มต้นตระกูลใหญ่1Family/อาจ3กลุ่มย่อยในพื้นที่เดียวกัน, ประมาณ30บัญชี/12คนคาดใช้งานจริง (ไม่ได้ยืนยัน12concurrent). คง10editorsบอร์ดเดียว. ดู [กรอบพื้นที่ไฟล์](storage-planning.md)/[media](media.md) และ [สรุปส่งต่อ](../.scratch/product-docs/HANDOFF.md). MED26/LB19/QT26 Planned; resolved18/claimed1/open4, 17 ODพักคำถาม.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -44,7 +44,8 @@
 - [x] ผู้ใช้ยืนยันให้ทั้ง 10 คนแก้บอร์ดเดียวกันพร้อมกันได้; ต้องใช้เป็น requirement ไม่ใช่แค่ 10 connections ทั้งระบบ
 - [x] ผู้ใช้ยืนยันใช้กันเองในครอบครัว ให้ใช้ฟรีและไม่ใช้ library เสียเงิน; ยึดงบบริการตั้งต้น 0 บาท ไม่เลือก paid plan/อัปเกรดเอง ต้องวิจัยความเป็นไปได้จริงก่อนเลือก
 - [x] ได้ประมาณการบัญชีทั้งหมด30 และคนคาดใช้งานจริง12 ไม่เปลี่ยนข้อกำหนด10editorsบอร์ดเดียว
-- [ ] ขนาด pilot ที่เหลือ: จำนวนFamilyใหญ่/การกระจายบัญชี และviewersพร้อมกันเพิ่มนอกเหนือ10editors
+- [x] เริ่มต้นตระกูลใหญ่1Family และอาจ3Family Groups ไม่คูณพื้นที่หรือquotaตามกลุ่มย่อย
+- [ ] ข้อมูลpilotที่เหลือ: viewersพร้อมกันเพิ่ม ปริมาณไฟล์จริง/แนวโน้มอัปโหลด และจำนวนสมาชิกกลุ่มเมื่อจำเป็น
 
 คำถามนี้ช่วยเลือกบริการ ไม่ได้บล็อกการอ่านเอกสารหรือการคุย login/invite ทุกประเด็น รายการข้อขัดแย้งอื่นอยู่ใน [open questions](open-questions.md)
 
@@ -80,7 +81,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker และ CAP-01–32/TC-AC trace; CAP/MM/ST/MBT ยังเป็นแผน ไม่ได้รันระบบจริง/device/a11y หรือเพิ่ม build/tests รอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: 23 claimed. ผู้ใช้ประเมินช่วงเริ่มต้นประมาณ30บัญชีทั้งหมด และประมาณ12คนที่คาดว่าใช้งานจริง. 12ไม่ใช่การยืนยันconcurrentหรือสถานะActive/Inactiveของระบบ ยังรองรับ10editorsบอร์ดเดียวตามเดิม. รอจำนวนFamilyใหญ่แยกพื้นที่และการกระจายบัญชี; กลุ่มย่อยไม่นับเป็นFamilyเพิ่ม. ยังไม่เลือกGB/provider/libraryหรือรับรองfree-tier fit. ตารางstorage-planningเป็นสถานการณ์สมมติไม่ใช่ใช้จริง ยังมีaudience/retention/format/queryและAPI/QA ไม่เริ่มcode.
+- Active/ถัดไป: 23 claimed. ช่วงเริ่มต้นมีตระกูลใหญ่1Family และอาจแยกกลุ่มย่อยประมาณ3Family Groups ภายในFamilyเดียวกัน. ประมาณ30บัญชีทั้งหมด/12คนคาดใช้งานจริงยังเป็นข้อมูลเดิม ไม่ใช่12concurrent; คง10editorsบอร์ดเดียว. ทั้ง3กลุ่มใช้กองกลางพื้นที่ของFamilyเดียว ไม่คูณโควตาหรือไฟล์เป็น3Family. จำนวนสมาชิกแต่ละกลุ่มยังไม่ระบุ ไม่สมมติแบ่งเท่ากัน. ทำต่อ: รอประมาณการจำนวนรูป/วิดีโอที่จะนำเข้าช่วงเริ่มต้นและแนวโน้มเพิ่มไฟล์ เพื่อประเมินพื้นที่จริงควบคู่สถานการณ์เต็มquota. ยังมีmedia/audience/retention/format/queryและAPI/ops/QAเปิด ไม่เลือกGB/provider/libraryหรือรับรองfree-tier fitจากจำนวนคน/กลุ่มอย่างเดียว.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

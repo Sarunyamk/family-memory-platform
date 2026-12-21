@@ -45,3 +45,5 @@ Created: 2026-12-17
 - 2026-12-21 — Ticket23ยืนยันภาพinput≤20MBและภาพนิ่งเท่านั้น ไม่รับanimated/camera RAW แจ้งเหตุไม่ตัดframeเงียบ แยกinput20MBจากmain≤2048px/2MB. เพิ่มMED-07–08Planned; ตรวจbytes/typeจริงไม่เชื่อextensionอย่างเดียว ส่วนsupported formats/decoded bounds/output quality/GBรวม/libraryยังต้องปิด ไม่ใช่ผลruntime/free-tier fit.
 
 - 2026-12-21 — Pilotประมาณ30บัญชีทั้งหมด/12คนคาดใช้งานจริง ไม่ใช่12concurrentและไม่เปลี่ยน10editors/board. ดูdocs/storage-planning.md: conditional1membershipต่อคน/เต็มquota scenariosสำหรับlimited modules ไม่ใช่forecastหรือ1Familyยืนยัน. Familyใหญ่/การกระจายบัญชี/growth/volumesยังรอ ไม่ใช้12ลดเก็บข้อมูล/Inactiveส่วนที่เหลือหรืออ้างfree-tier fit. Boardphotos/derived/staging/backupยังไม่รวมตัวเลขmodule scenarios ต้องประเมินจริงก่อนเลือกงบ.
+
+- 2026-12-21 — Pilotยืนยันเริ่มต้น1Familyใหญ่/อาจ3Family Groupsภายใน ไม่ใช่3tenant/storage pools. ใช้30บัญชี/12คนคาดใช้งานจริงเดิม ไม่เปลี่ยน10editors/board. Storage scenariosใช้Familyเดียวแล้ว แต่เต็มquota/ทุกไฟล์เต็มsizeยังเป็นสมมติฐาน; ไม่คูณกลุ่ม3เท่า/แบ่งคนเท่ากันหรือhardcap. กฎmulti-Family/grantsอนาคตยังคง ไม่แทนscopeปัจจุบัน; ปริมาณไฟล์/viewers/growthยังรอ ไม่อ้างfree-tier fit.
