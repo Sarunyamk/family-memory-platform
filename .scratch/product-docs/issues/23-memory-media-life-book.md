@@ -25,6 +25,12 @@ Created: 2026-12-18
 
 ## Progress
 
+- ตรวจรอบรับภาพเข้า: relative links304จุดผ่าน, tracker18resolved/1claimed/4open, MED8/QT26IDsไม่ซ้ำ, Comments headingและbaselineผ่าน; diff whitespaceตรวจหลังจัดท้ายไฟล์ ไม่ใช่runtime/free-tier fit.
+
+- ล่าสุดผู้ใช้ Q1/Q2 yes: รับภาพinput≤20MBก่อนทำwebmain≤2048px/2MB เกินให้เลือกไฟล์เล็กลง; รับภาพนิ่งเท่านั้น ไม่รับanimated/RAW แจ้งเหตุไม่ตัดframeเงียบ. ADR-0032/media/requirements syncแล้ว MED-07–08เพิ่มPlanned ยังไม่มีruntime/quality/free-tier fit. ยังคงclaimed Media/LifeBook.
+- รอคำตอบเรื่องคลังสื่อ/reuse: Q1 คลังแสดงเฉพาะไฟล์ที่ผู้ใช้มีสิทธิ์เห็นในขณะนั้น ไม่เปิดทุกไฟล์เพราะอยู่Familyเดียวกัน; Q2 ใช้ไฟล์เดิมซ้ำได้เมื่อผู้ชมปลายทางอยู่ภายในสิทธิ์ต้นทาง ไม่ขยายผู้ชมหรือข้ามเวลาCapsuleอัตโนมัติ. เป็นข้อเสนอของflowคลัง/reuseที่ยังไม่ยืนยัน ไม่เปลี่ยนสิทธิ์โปรไฟล์ที่เห็นทั้งFamilyเดิม.
+
+
 - ตรวจรอบนี้: relative Markdown links 304 จุดผ่าน, tracker resolved18/claimed1/open4 และ active23 ตรงกัน, QT26/MED6 IDsไม่ซ้ำ, Comments headingไม่ซ้ำ, baseline SRSไม่เปลี่ยน และ diff whitespaceผ่าน. สรุปส่งต่อใน HANDOFF/STATUS; เป็นการตรวจเอกสาร ไม่ใช่ runtime/processing/free-tier fit.
 - ล่าสุด Q1/Q2 yes: รูปฉบับเว็บขอบยาวไม่เกิน2048px รักษาสัดส่วนไม่ตัดขอบ/ไม่ขยายภาพเล็ก ไฟล์หลักไม่เกิน2MB. วิดีโอไม่เกิน100MBต่อคลิปและไม่เกิน10นาที ต้องผ่านทั้งคู่ ไม่ผ่านให้แจ้งส่งไฟล์ที่เล็กลง/รองรับตามนโยบายไม่autoแปลงใหญ่เดิม. ตามADR-0032/media QT-01–26/MED-01–06Planned ยังไม่รันจริง/ผ่านfeasibility.
 - รอ Q1 ภาพinputที่เลือกจากเครื่องรับไม่เกิน20MBก่อนปรับเป็นฉบับเว็บ2MB เกินให้แจ้งเลือกภาพเล็กลง; Q2 รุ่นแรกรับเฉพาะภาพนิ่ง ไม่รับภาพเคลื่อนไหวหรือไฟล์กล้องRAW และแจ้งเหตุแทนแปลง/ตัดframeเงียบ. ทั้งสองเป็นข้อเสนอ ไม่เลือกformat/library/decoded-size safety bounds/ค่าGBรวม;ต่อไปinput formats/processing/reuse/visibility/ownership/LifeBook/feasibility.
@@ -154,3 +160,7 @@ Created: 2026-12-18
 รอ Q1 ภาพinputที่เลือกจากเครื่องรับไม่เกิน20MBก่อนปรับเป็นฉบับเว็บ2MB เกินให้แจ้งเลือกภาพเล็กลง; Q2 รุ่นแรกรับเฉพาะภาพนิ่ง ไม่รับภาพเคลื่อนไหวหรือไฟล์กล้องRAW และแจ้งเหตุแทนแปลง/ตัดframeเงียบ. ทั้งสองเป็นข้อเสนอ ไม่เลือกformat/library/decoded-size safety bounds/ค่าGBรวม;ต่อไปinput formats/processing/reuse/visibility/ownership/LifeBook/feasibility.
 
 ทำสรุปHANDOFF/STATUSเพื่อรักษาบริบท ไม่เปลี่ยนphase/เลือกlibraryหรือprovider ไม่ลบ/แปลงไฟล์สื่อจริง.
+
+### 2026-12-21 — รับภาพเข้า20MB/ภาพนิ่งเท่านั้น
+
+ผู้ใช้ตอบ “Q1 yes,Q2 yes ทำเอกสารต่อได้เลย” ต่อคำถามinputภาพ20MBและภาพนิ่งไม่รับanimation/camera RAW ยืนยันทั้งคู่. ค่ารับเข้าแยกจากไฟล์หลักเว็บ2MB รูปแบบรองรับจริง/decoded bounds/quality/GBรวม/libraryยังไม่เลือก. ผู้ใช้ถามภาพbackground command/branch OpenCode; ตรวจพบPython http.server5501และworktreeแยกเก่า อธิบายแล้ว ไม่ปิดprocessหรือลบworktree และไม่ส่งงานให้OpenCode.

@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [23 Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. ยืนยันweb image≤2048px/2MB ไม่crop/upscale และvideo≤100MB/10นาทีตามADR-0032. รอinputภาพ/types/decoded bounds/quality/GBรวม/Media-LifeBook. QT26/MED6Planned;17ODพักคำถาม,resolved18/claimed1/open4,Phase0.2. อ่าน [สรุปส่งต่อ](../.scratch/product-docs/HANDOFF.md) หลังcompact.
+- Active: [23 Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. ยืนยันweb image≤2048px/2MB ไม่crop/upscale และvideo≤100MB/10นาทีตามADR-0032. inputภาพ≤20MB/ภาพนิ่งเท่านั้นยืนยันแล้ว รอsupported formats/decoded bounds/quality/GBรวม/Media-LifeBook. QT26/MED8Planned;17ODพักคำถาม,resolved18/claimed1/open4,Phase0.2. อ่าน [สรุปส่งต่อ](../.scratch/product-docs/HANDOFF.md) หลังcompact.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -79,7 +79,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker และ CAP-01–32/TC-AC trace; CAP/MM/ST/MBT ยังเป็นแผน ไม่ได้รันระบบจริง/device/a11y หรือเพิ่ม build/tests รอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: 23 claimed. รอ Q1 ภาพinputที่เลือกจากเครื่องรับไม่เกิน20MBก่อนปรับเป็นฉบับเว็บ2MB เกินให้แจ้งเลือกภาพเล็กลง; Q2 รุ่นแรกรับเฉพาะภาพนิ่ง ไม่รับภาพเคลื่อนไหวหรือไฟล์กล้องRAW และแจ้งเหตุแทนแปลง/ตัดframeเงียบ. ทั้งสองเป็นข้อเสนอ ไม่เลือกformat/library/decoded-size safety bounds/ค่าGBรวม;ต่อไปinput formats/processing/reuse/visibility/ownership/LifeBook/feasibility. รายละเอียดคำตอบเดิมในticket/ADRs สรุปย่ออยู่HANDOFF; main featuresก่อนOD/TC LINEทีหลัง ยังไม่เลือกlibrary/setup/code.
+- Active/ถัดไป: 23 claimed. รับภาพinput≤20MB/ภาพนิ่งเท่านั้นแล้ว ไม่รับanimated/RAW. รอคำตอบเรื่องคลังสื่อ/reuse: Q1 คลังแสดงเฉพาะไฟล์ที่ผู้ใช้มีสิทธิ์เห็นในขณะนั้น ไม่เปิดทุกไฟล์เพราะอยู่Familyเดียวกัน; Q2 ใช้ไฟล์เดิมซ้ำได้เมื่อผู้ชมปลายทางอยู่ภายในสิทธิ์ต้นทาง ไม่ขยายผู้ชมหรือข้ามเวลาCapsuleอัตโนมัติ. เป็นข้อเสนอของflowคลัง/reuseที่ยังไม่ยืนยัน ไม่เปลี่ยนสิทธิ์โปรไฟล์ที่เห็นทั้งFamilyเดิม. อ่านmedia/HANDOFF; ยังไม่เลือกlibrary/setup/code.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 
