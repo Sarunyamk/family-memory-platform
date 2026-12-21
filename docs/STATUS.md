@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [23 Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. ยืนยันรูปฉบับเว็บเป็นไฟล์หลักไม่เก็บoriginalภาพซ้ำ/ดาวน์โหลดฉบับเว็บ และไม่autoแปลงวิดีโอใหญ่ ตามADR-0032/media. รอpixels/bytes/format/GBรวม/Media-LifeBook. QT-01–25/MED-01–04Planned;17ODพักคำถาม,resolved18/claimed1/open4,Phase0.2.
+- Active: [23 Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. ยืนยันweb image≤2048px/2MB ไม่crop/upscale และvideo≤100MB/10นาทีตามADR-0032. รอinputภาพ/types/decoded bounds/quality/GBรวม/Media-LifeBook. QT26/MED6Planned;17ODพักคำถาม,resolved18/claimed1/open4,Phase0.2. อ่าน [สรุปส่งต่อ](../.scratch/product-docs/HANDOFF.md) หลังcompact.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -79,7 +79,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker และ CAP-01–32/TC-AC trace; CAP/MM/ST/MBT ยังเป็นแผน ไม่ได้รันระบบจริง/device/a11y หรือเพิ่ม build/tests รอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: 23 claimed. รอ Q1 รูปฉบับเว็บขอบยาว≤2048px/รักษาสัดส่วนไม่ตัดขอบ/ไม่ขยายภาพเล็ก ไฟล์หลัก≤2MB; Q2 วิดีโอ≤100MBและ≤10นาทีต่อคลิปทั้งคู่ ไม่ผ่านให้ส่งไฟล์เล็กลง/รองรับ. ทั้งสองยังเป็นข้อเสนอ ไม่เลือกformat/library/MBinputภาพ/GBรวม;ต่อไปinput-decoding bounds/processing/reuse/visibility/LifeBook/feasibility. OD17ยังไม่ตอบวัน/หน้าแรก main featuresก่อนOD/TC LINEทีหลัง ยังไม่เลือกlibrary/setup/code.
+- Active/ถัดไป: 23 claimed. รอ Q1 ภาพinputที่เลือกจากเครื่องรับไม่เกิน20MBก่อนปรับเป็นฉบับเว็บ2MB เกินให้แจ้งเลือกภาพเล็กลง; Q2 รุ่นแรกรับเฉพาะภาพนิ่ง ไม่รับภาพเคลื่อนไหวหรือไฟล์กล้องRAW และแจ้งเหตุแทนแปลง/ตัดframeเงียบ. ทั้งสองเป็นข้อเสนอ ไม่เลือกformat/library/decoded-size safety bounds/ค่าGBรวม;ต่อไปinput formats/processing/reuse/visibility/ownership/LifeBook/feasibility. รายละเอียดคำตอบเดิมในticket/ADRs สรุปย่ออยู่HANDOFF; main featuresก่อนOD/TC LINEทีหลัง ยังไม่เลือกlibrary/setup/code.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

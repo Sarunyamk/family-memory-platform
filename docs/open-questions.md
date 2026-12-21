@@ -1,6 +1,6 @@
 # คำถามที่ยังเปิดก่อน implementation
 
-> **Active23 — media/storage:** นโยบายรูปฉบับเว็บเป็นไฟล์หลักไม่เก็บoriginalภาพซ้ำ/วิดีโอไม่autoแปลงใหญ่ยืนยันแล้ว ADR-0032. รอpixels/input-output bytes/format/GBรวม/processing/reuse/visibility/LifeBookใน [media](media.md)/[quotas](quotas.md);OD17ยังไม่ตอบวัน/หน้าแรก.
+> **Active23 — media/storage:** รูปmain2048px/2MBและvideo100MB/10นาทียืนยันแล้ว ADR-0032. รอinputภาพ/ชนิด/decoded bounds/output quality/GBรวม/reuse/visibility/ownership/LifeBookใน [media](media.md)/[quotas](quotas.md). สรุปหลังcompactใน [.scratch/product-docs/HANDOFF.md](../.scratch/product-docs/HANDOFF.md);OD17ยังไม่ตอบวัน/หน้าแรก.
 
 > **Capsule ปิดรอบโมเดลแล้ว:** 18 resolved ตาม ADR-0027/0028/0029 และ [สเปก](time-capsule.md)/CAP-01–32/TC-AC trace ยังไม่รันจริง งาน contract/Media/ops/QA รับต่อ. Active 17 OD บนเว็บ รอวันเหตุการณ์/หน้าแรก ไม่เปิดคำถาม Capsule เดิมซ้ำ.
 

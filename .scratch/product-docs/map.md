@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด2026-12-21: active23claimed รูปฉบับเว็บเป็นไฟล์หลัก/no full-original duplicate และรับวิดีโอที่ผ่านเงื่อนไข/no auto large-video conversionยืนยันแล้ว ตามADR-0032/media. รอpixels/bytes/format/GBรวม/Media-LifeBook;QT25/MED4Planned,17ODพักคำถาม,resolved18/claimed1/open4.
+> ล่าสุด2026-12-21: active23claimed ยืนยันรูปmain≤2048px/2MB ไม่crop/upscale และvideo≤100MB/10นาที ตามADR-0032/media. รอinput/types/decoded bounds/GBรวม/Media-LifeBook;QT26/MED6Planned,17ODพักคำถาม,resolved18/claimed1/open4. สรุปสำหรับhandoff/compactอยู่HANDOFF.md ไม่ใช่implementation.
 
 Type: map
 Status: open
