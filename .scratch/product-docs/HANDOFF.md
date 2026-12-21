@@ -9,7 +9,8 @@
 - อ่าน [ผลทบทวนขอบเขต23](media-life-book-review.md): เทียบคำถามตั้งต้นกับspecs/ADRs แยกproduct gapsจากAPI/Ops/QA ไม่ใช่การresolve23
 - ผู้ใช้ยังไม่ทราบจำนวนรูปและวิดีโอเริ่มต้น และให้เดินเอกสารต่อ. บันทึกปริมาณไฟล์เป็นunknown ไม่ใช้0หรือยอดเต็มquotaแทนforecast ไม่ถามตัวเลขเดิมซ้ำตอนนี้ ไม่กำหนดGBหรือรับรองfree-tier fitจากข้อมูลที่ยังไม่มี.
 - ยืนยันคลังไม่มีปุ่มเปลี่ยนผู้ชมไฟล์โดยตรง และuploader/FOที่เห็นsourceซ่อนทุกจุดหลังยืนยันได้ ไม่ลบถาวร/คืนพื้นที่; แสดงกลับทั่วไปตามสิทธิ์ได้แต่ไม่ข้ามconsent holdยืนยันแล้ว; คลังไม่มีdirect source-deleteยืนยันแล้ว วันที่sourceแยกEventDateMemoriesยืนยันแล้ว ชื่อ/วันที่/แท็กsourceoptionalยืนยันแล้ว ถัดไปมือถือ/processingและcleanup contractตามreview
-- ทำต่อ: ถามผู้ใช้แล้วว่ามือถือในครอบครัวเป็นiPhone/Androidหรือทั้งสอง เพื่อทบทวนเป้าหมายuploadจากเครื่อง; ยังรอคำตอบ ไม่สมมติชนิดเครื่องหรือชนิดไฟล์แทน. รูปแบบinput/outputที่รองรับจริง/คุณภาพ/decoded safety/processing/GBและfree-budget fitต้องเตรียมข้อเท็จจริงและแผนตรวจต่อ ไม่เลือกlibraryก่อนเอกสารพร้อมและรอบคุยที่ผู้ใช้กำหนด.
+- ยืนยันใช้ทั้งiPhone/Android อ่าน [หลักฐานมือถือ](research/23-mobile-media-input.md) ไม่ใช่allowlistหรือruntimeผ่าน
+- ข้อเสนอถัดไปยังไม่อนุมัติ: ตั้งเป้ารับภาพนิ่งHEIF/HEICจากiPhoneแล้วทำเป็นไฟล์หลักฉบับเว็บที่ดูได้ทั้งiPhone/Android ภายใต้ขนาด/สัดส่วน/ไม่เก็บrawซ้ำเดิม เพื่อไม่ให้ญาติแปลงรูปเอง. ต้องพิสูจน์decoder/resources/quality/งบก่อนรับรอง ไม่รวมanimation/RAW/Live Photo motionหรือvideo HEVC conversion และไม่เลือกlibraryก่อนรอบที่ตกลง.
 
 ## ข้อมูลเริ่มต้นที่ยืนยันแล้ว
 
@@ -40,4 +41,4 @@
 
 ## หลักฐาน
 
-MED40 / LB20 / QT26เป็นแผนตรวจรับ ยังไม่มีruntime/device/processing/free-budget fit. แต่ละรอบตรวจlinks/metadata/diffตามscope และตรวจGitสดก่อนรายงานclean/hash. ยังไม่ผ่านPhase0 gate
+MED42 / LB20 / QT26เป็นแผนตรวจรับ ยังไม่มีruntime/device/processing/free-budget fit. แต่ละรอบตรวจlinks/metadata/diffตามscope และตรวจGitสดก่อนรายงานclean/hash. ยังไม่ผ่านPhase0 gate

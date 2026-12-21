@@ -135,11 +135,17 @@ optionalเฉพาะข้อมูลที่ผู้ใช้กรอก
 
 การเติมภายหลังใช้uploader/FOที่ผ่านสิทธิ์sourceปัจจุบันและกฎconflictเดิม ไม่ให้ผู้ใช้รูปซ้ำแก้sourceเอง. ชื่อ/แท็ก/วันที่ของเนื้อหาปลายทางเป็นคนละข้อมูลตามสเปกโมดูล ไม่ทำให้Profile nickname/ปีเกิดหรือชื่อMemories/Capsuleกลายเป็นoptionalจากข้อนี้.
 
+## อุปกรณ์มือถือ — ผู้ใช้ยืนยัน
+
+ผู้ใช้ยืนยันว่าครอบครัวมีทั้งiPhoneและAndroid จึงต้องเตรียมและทดสอบflowเลือกไฟล์จากเครื่อง/อัปโหลด/แสดงผลข้ามสองฝั่ง ไม่ถามชนิดแพลตฟอร์มซ้ำ. ยังไม่ทราบรุ่นเครื่อง/OS/browserจริง และคำตอบนี้ไม่ใช่อนุมัติทุกformatหรือผลทดสอบอุปกรณ์ผ่าน. อ่าน [หลักฐานและแผนทดสอบมือถือ](../.scratch/product-docs/research/23-mobile-media-input.md) ซึ่งตรวจApple/MDNเพิ่มเติมจากresearch04เดิมโดยไม่เปลี่ยนprovider/library.
+
+ข้อเท็จจริงสนับสนุนต้องแยกจากproduct decision: มือถืออาจส่งไฟล์ต่างformat/codec การเปิดได้บนเครื่องผู้ส่งไม่รับรองว่าผู้ชมอีกฝั่งเปิดได้. ต้องแยกaccepted input formatsจากstored web output และตรวจเนื้อหาไฟล์จริง ไม่อาศัยextension/acceptหรือสมมติว่าpickerแปลงให้เสมอ. ภาพนิ่งไม่RAW/animated ขนาดภาพ/คลิป/สิทธิ์/consent/เวลาและไม่autoแปลงวิดีโอใหญ่เดิมยังใช้.
+
 ## งานถัดไป
 
 เริ่มต้น1Family/อาจ3กลุ่มย่อย ประมาณ30บัญชีทั้งหมด/12คนคาดใช้งานจริง ไม่ได้ยืนยัน12concurrent คง10editorsบอร์ดเดียว. ผู้ใช้ยังไม่ทราบจำนวนรูปและวิดีโอเริ่มต้น และให้เดินเอกสารต่อ. บันทึกปริมาณไฟล์เป็นunknown ไม่ใช้0หรือยอดเต็มquotaแทนforecast ไม่ถามตัวเลขเดิมซ้ำตอนนี้ ไม่กำหนดGBหรือรับรองfree-tier fitจากข้อมูลที่ยังไม่มี. อ่าน [กรอบพื้นที่ไฟล์](storage-planning.md) และ [ผลทบทวนขอบเขต23](../.scratch/product-docs/media-life-book-review.md).
 
-ทำต่อ: ถามผู้ใช้แล้วว่ามือถือในครอบครัวเป็นiPhone/Androidหรือทั้งสอง เพื่อทบทวนเป้าหมายuploadจากเครื่อง; ยังรอคำตอบ ไม่สมมติชนิดเครื่องหรือชนิดไฟล์แทน. รูปแบบinput/outputที่รองรับจริง/คุณภาพ/decoded safety/processing/GBและfree-budget fitต้องเตรียมข้อเท็จจริงและแผนตรวจต่อ ไม่เลือกlibraryก่อนเอกสารพร้อมและรอบคุยที่ผู้ใช้กำหนด.
+ข้อเสนอถัดไปยังไม่อนุมัติ: ตั้งเป้ารับภาพนิ่งHEIF/HEICจากiPhoneแล้วทำเป็นไฟล์หลักฉบับเว็บที่ดูได้ทั้งiPhone/Android ภายใต้ขนาด/สัดส่วน/ไม่เก็บrawซ้ำเดิม เพื่อไม่ให้ญาติแปลงรูปเอง. ต้องพิสูจน์decoder/resources/quality/งบก่อนรับรอง ไม่รวมanimation/RAW/Live Photo motionหรือvideo HEVC conversion และไม่เลือกlibraryก่อนรอบที่ตกลง. รายละเอียดข้อเท็จจริง/ข้อจำกัดในresearch23; งบ/processing/allowlistยังต้องปิด.
 
 ## แผนตรวจรับตั้งต้น — Planned ไม่ใช่ผลทดสอบ
 
@@ -185,5 +191,7 @@ optionalเฉพาะข้อมูลที่ผู้ใช้กรอก
 | MED-38 | รูปเดียวใช้หลายMemories วันแต่ละเรื่องแยกกัน แก้EventDateเรื่องหนึ่งไม่เปลี่ยนsource/อีกเรื่อง และmetadataeditไม่ให้target editสิทธิ์เพิ่ม |
 | MED-39 | uploaderเว้นชื่อ/วันที่/แท็กsourceได้ อัปโหลด/เลือกใช้เดิมตามสิทธิ์โดยไม่กรอกทุกรูป เติมภายหลังตามsource rights/conflictเดิม ไม่เติมวัน/tag/EventDateเงียบ |
 | MED-40 | optional user metadataไม่ข้ามconsent/AI declarationตามเงื่อนไขเดิม/system metadata/file validation/readinessหรือrequired fieldsโมดูลปลายทาง และfallbackไม่เผยข้อมูลที่ไม่มีสิทธิ์ |
+| MED-41 | flowเลือกไฟล์/ยกเลิก/อัปโหลดจากiPhoneและAndroidตามallowlistที่ตกลง ต้องคงรูปvalid/ข้อความเดิมและแสดงผลข้ามเครื่องตามสิทธิ์ ไม่อ้างผ่านจากmockหรือเครื่องส่งอย่างเดียว |
+| MED-42 | ตรวจactual type/still-image/container+codecกับplayback/readyตามเป้าหมาย ไม่เชื่อextension/acceptหรือสมมติpickerแปลงเสมอ ไฟล์ไม่ผ่านแจ้งเหตุไม่raw fallback/auto large-video convert |
 
 API/Media/ops/QAรับvalidation/readiness/revisions/source access/cleanup/export/backupและพิสูจน์จริง; การวิจัยหรือprototypeไม่แทนคำตอบที่ยังเปิดหรือผลทดสอบ.

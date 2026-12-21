@@ -25,6 +25,10 @@ Created: 2026-12-18
 
 ## Progress
 
+- ตรวจรอบมือถือทั้งสองแพลตฟอร์ม: links337จุดผ่านก่อนแก้PP-04–05ที่ยังกล่าวรวมBoard/Mediaแบบเก่าเพิ่มเติมให้ตรงADR-0034, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED42/QT26/LB20 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headings/baseline/research04/diff whitespaceผ่าน. Official Apple/MDNเป็นข้อเท็จจริง ไม่ใช่format/libraryที่เลือกหรือruntimeผ่าน; HEIFเป้าหมายยังเป็นข้อเสนอ.
+- ล่าสุดผู้ใช้ยืนยันมีทั้งiPhoneและAndroid. อ่านresearch04เดิมแล้วตรวจApple/MDNเฉพาะmobile input/container-codec/acceptเพิ่มเติมในresearch/23-mobile-media-input.md ไม่reopen04หรือเลือกlibrary/provider. เพิ่มMED-41–42Plannedไม่ใช่runtimeผ่าน. ยังclaimedHEIFเป้าหมาย/allowlist/processing/งบ/contract.
+- ข้อเสนอถัดไปยังไม่อนุมัติ: ตั้งเป้ารับภาพนิ่งHEIF/HEICจากiPhoneแล้วทำเป็นไฟล์หลักฉบับเว็บที่ดูได้ทั้งiPhone/Android ภายใต้ขนาด/สัดส่วน/ไม่เก็บrawซ้ำเดิม เพื่อไม่ให้ญาติแปลงรูปเอง. ต้องพิสูจน์decoder/resources/quality/งบก่อนรับรอง ไม่รวมanimation/RAW/Live Photo motionหรือvideo HEVC conversion และไม่เลือกlibraryก่อนรอบที่ตกลง.
+
 - ตรวจรอบoptional source metadata: links387จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED40/QT26/LB20 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headings/baseline/diff whitespaceผ่าน. คิวsource actions/วันที่/optional fieldsหลักมีคำตอบแล้ว รอชนิดมือถือ/processing/งบและcontracts ไม่resolve23หรืออ้างruntime/free-tier fit.
 - ล่าสุดyes: ชื่อรูป วันที่รูป และแท็กในคลังเป็นข้อมูลเสริม ไม่บังคับกรอกทุกภาพ และกลับมาเติมภายหลังได้ตามสิทธิ์sourceเดิม. การเว้นข้อมูลเหล่านี้ไม่ยกเว้นconsent/การยืนยันภาพAIตามเงื่อนไขเดิม ไม่ตัดrequired fieldsของProfile/Memories/Capsule และไม่ข้ามการตรวจไฟล์/สิทธิ์/readiness. ADR-0033/media/permissions/Board/review syncแล้ว MED-39–40Planned ไม่เพิ่มmetadata import/auto-tag/dateguess/requiredsourcefieldsเอง. ยังclaimedมือถือ/processing/GB/cleanup contractเปิด คิวsource actionsหลักได้คำตอบแล้วไม่ถามซ้ำ.
 - ทำต่อ: ถามผู้ใช้แล้วว่ามือถือในครอบครัวเป็นiPhone/Androidหรือทั้งสอง เพื่อทบทวนเป้าหมายuploadจากเครื่อง; ยังรอคำตอบ ไม่สมมติชนิดเครื่องหรือชนิดไฟล์แทน. รูปแบบinput/outputที่รองรับจริง/คุณภาพ/decoded safety/processing/GBและfree-budget fitต้องเตรียมข้อเท็จจริงและแผนตรวจต่อ ไม่เลือกlibraryก่อนเอกสารพร้อมและรอบคุยที่ผู้ใช้กำหนด.
@@ -346,3 +350,7 @@ Created: 2026-12-18
 ### 2026-12-21 — ข้อมูลประกอบรูปเป็นoptional
 
 ผู้ใช้ตอบ “yes ทำเอกสารต่อได้เลย” ต่อชื่อรูป/วันที่รูป/แท็กในคลังเป็นข้อมูลเสริมไม่บังคับทุกภาพ เติมทีหลังตามสิทธิ์ ยังconsent/เงื่อนไขuploadเดิม. ยืนยันADR-0033/MED-39–40 ไม่ตัดrequiredProfile/Memories/Capsule/systemmetadataหรือเพิ่มสิทธิ์แก้sourceให้คนใช้ซ้ำ. ถามชนิดมือถือของครอบครัวระหว่างทำเอกสารเพื่อinputformats ยังรอคำตอบ ไม่เลือกlibrary/providerก่อนรอบที่กำหนดหรือเริ่มcode.
+
+### 2026-12-21 — อุปกรณ์ทั้งiPhoneและAndroid
+
+ผู้ใช้ตอบ “มีทั้ง iPhone และ Android”. บันทึกเป้าทดสอบflowupload/แสดงข้ามเครื่อง ไม่ใช่ยืนยันทุกformat/รุ่นเครื่องขั้นต่ำ. ตรวจApple/MDNสดหลังอ่านresearch04ที่resolvedแล้ว แยกfactsจากproposalHEIF/HEICและวิดีโอที่ยังไม่เลือก ไม่แก้research04/pricing/เลือกlibrary. พบcurrent requirements PP-01–02ยังมีบท/ปก/ทีละหน้า จึงแก้ตรงADR-0034LifeBookที่ผู้ใช้ยืนยันแล้ว ไม่ใช่เพิ่มscope. NextHEIFเป้าหมายตามProgressยังไม่ได้อนุมัติ ไม่setup/code.
