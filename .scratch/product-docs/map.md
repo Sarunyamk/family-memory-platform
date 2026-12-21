@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด2026-12-21: active23claimed ยืนยันข้อมูลคำขอเพดานรวม/เหตุผลoptional/หนึ่งคำขอรอ, ผู้ดูแลให้ยอดจริงอื่นได้ใช้ต่อเนื่องและผลบนเว็บ ตามADR-0030. รอยกเลิก/คำขอถูกตอบจากการปรับทางอื่น/bytes;QT-01–11 Planned,17ODพักคำถาม,resolved18/claimed1/open4.
+> ล่าสุด2026-12-21: active23claimed วงจรquota requestยกเลิก/ไม่หมดอายุ/ปิดเมื่อปรับตรงถึงยอดยืนยันครบ ไม่เพิ่มซ้ำ ตามADR-0030. รอBoard/Capsuleสื่อ/bytes/พื้นที่รวมและMedia-LifeBook;QT-01–14Planned,17ODพักคำถาม,resolved18/claimed1/open4.
 
 Type: map
 Status: open

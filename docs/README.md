@@ -9,7 +9,7 @@ Agent ใหม่เริ่มที่ [STATUS — ทำต่อจาก�
 | [STATUS](STATUS.md) | Snapshot ล่าสุด: phase/ขั้น, งานเสร็จ, คำถามค้าง, next action และ checklist ความพร้อม |
 | [Agent workflow](agents/workflow.md) | ลำดับอ่าน, วิธี claim/ทำ/resolve งาน, skills ตามงาน และ checklist ก่อนส่งต่อ |
 | [Requirements](requirements.md) | รวม requirement ปัจจุบันและตารางแทนที่ข้อความเก่า; ยังไม่ใช่ schema/API ที่ freeze แล้ว |
-| [โควตาและขอเพิ่ม](quotas.md) | active23; คำขอระบุฟีเจอร์/เพดานรวมและผลอนุมัติยอดจริงใช้ต่อเนื่องบนเว็บยืนยันแล้ว รอยกเลิก/คำขอค้าง/bytes; QT-01–11 Planned |
+| [โควตาและขอเพิ่ม](quotas.md) | active23; วงจรคำขอ/อนุมัติ/ยกเลิก/ไม่หมดอายุ/ได้รับโควตาจากปรับตรงยืนยันแล้ว รอBoard-Capsule media/bytes/พื้นที่รวม;QT-01–14Planned |
 | [Roles / สิทธิ์ / actions](permissions.md) | ภาพรวม 7 roles, เจ้าของ/ผู้ช่วยรายโปรไฟล์, feature actions ที่ตรวจสิทธิ์ และประเด็นที่ยังเปิด |
 | [ผังต้นไม้ / แผนตรวจรับ](tree-layout.md) | รวมกฎผังที่ยืนยันแล้ว flows, review navigation/a11y และแผน TR-01–18 ที่ยังไม่รัน พร้อมงานส่งต่อ API/realtime/QA/media |
 | [บอร์ดความทรงจำ](boards.md) | ธีม/เครื่องมือ/mobile/crop/reaction/lifecycle/ข้อมูลวัตถุ สิทธิ์ตาม ADR-0017/0018 และ flows/งานส่งต่อ |
