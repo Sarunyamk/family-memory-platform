@@ -39,7 +39,7 @@ Life BookเรียงMemoriesตามวันที่เหตุการ
 
 ## งานค้างรอบถัดไป
 
-flowยินยอมใหม่ยืนยันแล้ว รายละเอียดAPI/concurrency/query/retentionยังต้องปิดในticket23. media metadataแก้ชนยืนยันแล้ว ทางอัปโหลดต้นทางเท่านั้นยืนยันแล้ว คำถามถัดไปเรื่องไฟล์ซ้ำอยู่ [media](media.md).
+flowยินยอมใหม่ยืนยันแล้ว รายละเอียดAPI/concurrency/query/retentionยังต้องปิดในticket23. media metadataแก้ชนยืนยันแล้ว ทางอัปโหลดต้นทางเท่านั้นยืนยันแล้ว รูปซ้ำเลือกใช้เดิม/ใหม่ตามสิทธิ์ยืนยันแล้ว งานถัดไปpilot budgetและรายละเอียดmediaอยู่ [media](media.md).
 
 ## แผนตรวจรับ — Planned
 

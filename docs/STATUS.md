@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [23 Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. ยืนยันmetadataแก้ชนต้องแจ้งล่าสุด+คงinputทบทวนตาม [media](media.md)/ADR-0033. Life Book/แท็กตาม [ADR-0034](adr/0034-profile-image-sources-and-derived-life-book.md). อ่าน [สรุปส่งต่อ](../.scratch/product-docs/HANDOFF.md). เพิ่มไฟล์ผ่านพื้นที่ต้นทางเท่านั้น/ไม่มีอัปโหลดลอยในคลังยืนยันแล้ว MED23/LB19/QT26 Planned; resolved18/claimed1/open4, 17 ODพักคำถาม.
+- Active: [23 Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. ยืนยันพบรูปซ้ำที่มีสิทธิ์ใช้ให้เลือกใช้เดิม/อัปโหลดใหม่ ไม่auto mergeหรือเผยไฟล์ที่ไม่มีสิทธิ์ ตาม [media](media.md)/ADR-0033. Life Book/แท็กตามADR-0034. อ่าน [สรุปส่งต่อ](../.scratch/product-docs/HANDOFF.md). MED26/LB19/QT26 Planned; resolved18/claimed1/open4, 17 ODพักคำถาม.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -79,7 +79,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker และ CAP-01–32/TC-AC trace; CAP/MM/ST/MBT ยังเป็นแผน ไม่ได้รันระบบจริง/device/a11y หรือเพิ่ม build/tests รอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: 23 claimed. รอคำตอบไฟล์ซ้ำ: เสนอให้เมื่อเลือกอัปโหลดรูปที่พบเป็นไฟล์เดิมซึ่งผู้ใช้มีสิทธิ์เห็นและใช้กับปลายทางนั้นได้ ให้เตือนพร้อมตัวเลือกใช้ไฟล์เดิมหรืออัปโหลดใหม่ ไม่รวมไฟล์/เจ้าของ/metadataเองอัตโนมัติ และไม่เปิดเผยไฟล์ซ้ำที่ผู้ใช้ไม่มีสิทธิ์. ยังเป็นข้อเสนอ ไม่ยืนยันจับรูปที่แก้ไข/บีบอัดใหม่ว่าเป็นไฟล์เดิมหรือเลือกวิธีตรวจ/บริการ. หลังจากนั้นaudience/retention/format/GBและAPI/QA ยังไม่เริ่มcode.
+- Active/ถัดไป: 23 claimed. รอข้อมูลpilotเพื่อวางแผนพื้นที่ฟรี: ช่วงเริ่มต้นมีบัญชีใช้งานทั้งหมดประมาณกี่คน และมีFamilyใหญ่ที่แยกพื้นที่กี่Family (กลุ่มย่อยไม่ใช่Familyเพิ่ม). ถามผู้ใช้แล้ว ยังไม่ตอบ ไม่ใช้10คนออนไลน์พร้อมกันแทนจำนวนบัญชีทั้งหมด ไม่เลือกGB/provider/libraryจากตัวเลขที่ยังไม่ทราบ. ยังมีaudience/retention/format/รายละเอียดqueryและAPI/QA ไม่เริ่มcode.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

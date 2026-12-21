@@ -126,6 +126,10 @@ Family Legacy ถูกตัดออกตามคำสั่งผู้ใ
 
 ไฟล์ใหม่ผ่านBoard/Memories/Profile/Capsuleที่มีcontextและสิทธิ์ต้นทางตาม [media](media.md)/ADR-0033. คลังใช้เลือกรูปเดิม/จัดmetadataตามสิทธิ์ ไม่เปิดอัปโหลดลอย ไม่ให้FOที่จัดsourceได้อัปโหลดแก้ProfileหรือCapsulebodyผู้อื่นเอง. สิทธิ์เลือกไฟล์เดิมยังผ่านsource/target/current audience/สถานะ/consentและข้อจำกัดสื่อของโมดูล.
 
+## รูปซ้ำและเลือกใช้ไฟล์เดิม
+
+ตาม [media](media.md)/ADR-0033 แสดงตัวเลือกใช้เดิม/อัปโหลดใหม่เฉพาะไฟล์เดิมที่มีสิทธิ์เห็นและใช้กับtargetได้ ไม่เผยไฟล์ซ้ำที่เข้าไม่ได้หรือauto mergeเจ้าของ/metadata. ตอนใช้เดิมตรวจsource+targetสิทธิ์ปัจจุบันอีกครั้ง; อัปโหลดใหม่ไม่ข้ามข้อจำกัดไฟล์/พื้นที่/consentและสิทธิ์ต้นทาง. ไม่ใช้ความซ้ำเป็นสิทธิ์อ่านไฟล์ข้ามFamilyหรือข้ามเวลาCapsule.
+
 ## 4. สิ่งที่ยังไม่ตกลง
 
 - Lifecycle ผู้ช่วย/ผู้ดูแลแทน และ UX ข้อมูลโปรไฟล์/ความสัมพันธ์แก้ซ้อนยืนยันแล้ว; version/transaction ต้องทำใน API/realtime contracts ตาม [ticket 12](../.scratch/product-docs/issues/12-tree-layout-scale.md) และงานที่เกี่ยวข้อง.
