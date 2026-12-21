@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [17 On This Day](../.scratch/product-docs/issues/17-on-this-day-line.md) claimed, owner Codex; ยืนยันวันเหตุการณ์/Family timezone/หน้าแรกแล้ว ยืนยัน29ก.พ./เรียงปีล่าสุดและเพิ่มเดือน+ปีแล้ว UXรายเดือนตลอดเดือนแยกหัวข้อยืนยันแล้ว รอซ่อนเฉพาะตัว/รายการคลัง/ที่เหลือ. [23 Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) resolvedเฉพาะโมเดล รวมoutputJPEG/PNGหนึ่งรูปแบบต่อภาพ. งานรับช่วง [review23](../.scratch/product-docs/media-life-book-review.md)/[HANDOFF](../.scratch/product-docs/HANDOFF.md). MED50/LB20/QT26 Planned; resolved19/claimed1/open3. ยังไม่ผ่านruntime/free-tier fit.
+- Active: [17 On This Day](../.scratch/product-docs/issues/17-on-this-day-line.md) claimed, owner Codex; ยืนยันวันเหตุการณ์/Family timezone/หน้าแรกแล้ว ยืนยัน29ก.พ./เรียงปีล่าสุดและเพิ่มเดือน+ปีแล้ว UXรายเดือนตลอดเดือนแยกหัวข้อยืนยันแล้ว ซ่อนเฉพาะตัว/รวมpublished archiveยืนยันแล้ว รอempty/error/ข้ามรอบ/trace. [23 Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) resolvedเฉพาะโมเดล รวมoutputJPEG/PNGหนึ่งรูปแบบต่อภาพ. งานรับช่วง [review23](../.scratch/product-docs/media-life-book-review.md)/[HANDOFF](../.scratch/product-docs/HANDOFF.md). MED50/LB20/QT26 Planned; resolved19/claimed1/open3. ยังไม่ผ่านruntime/free-tier fit.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -32,7 +32,7 @@
 2. คำตอบ pilot/งบที่ได้รับบันทึกใน `## Comments` ของ [map](../.scratch/product-docs/map.md) แล้ว ส่วนที่ยังไม่ตอบคงไว้ด้านล่าง ไม่ถามซ้ำว่าต้องเผื่อ 10 editors/งบเท่าไร
 3. งานบัญชีปิดแล้ว อ่าน [account lifecycle](account-lifecycle.md)/[authentication](authentication.md) แทนเปิดถามซ้ำ: no self-leave Family, optional groups, Inactive คงข้อมูล, grant ครั้งเดียวไม่หมดอายุเอง และป้องกันผู้ดูแลคนสุดท้าย
 4. Research R2/media, LINE/cron และ ops resolved แล้ว อ่านรายงานที่ map อ้างก่อนใช้ข้อเท็จจริง ไม่ทำวิจัยซ้ำโดยไม่มีเหตุใหม่; หากเริ่ม ticket อื่นให้ตรวจ frontier สดและหลีกเลี่ยงการเปิด non-research decision หลายเรื่องพร้อมกัน
-5. 13/14/15/18/23 ปิดโมเดลแล้ว อ่านquotas/ADRsล่าสุดควบคู่. Active17 On This Dayยืนยันวัน/หน้าแรกแล้ว ยืนยัน29ก.พ./เรียงปีล่าสุดและเพิ่มเดือน+ปีแล้ว UXรายเดือนตลอดเดือนแยกหัวข้อยืนยันแล้ว รอซ่อนเฉพาะตัว/รายการคลัง/ที่เหลือ; API19/Ops20/QA21รับcontract/processing/cleanup/งบ/แผนทดสอบ ไม่เริ่มcode.
+5. 13/14/15/18/23 ปิดโมเดลแล้ว อ่านquotas/ADRsล่าสุดควบคู่. Active17 On This Dayยืนยันวัน/หน้าแรกแล้ว ยืนยัน29ก.พ./เรียงปีล่าสุดและเพิ่มเดือน+ปีแล้ว UXรายเดือนตลอดเดือนแยกหัวข้อยืนยันแล้ว ซ่อนเฉพาะตัว/รวมpublished archiveยืนยันแล้ว รอempty/error/ข้ามรอบ/trace; API19/Ops20/QA21รับcontract/processing/cleanup/งบ/แผนทดสอบ ไม่เริ่มcode.
 
 ได้รับคำตอบครบ: ไม่เปิด self-leave Family ใหญ่แต่ผู้ดูแลถอดสิทธิ์ได้โดยข้อมูลคงอยู่; ออกกลุ่มย่อยไม่กระทบตระกูลใหญ่; grant รอใช้จนถูกถอน; ป้องกัน Active Super Admin คนสุดท้าย ดู account-lifecycle/ADR-0012/0013 ไม่ถามคำตอบเหล่านี้ซ้ำ
 
@@ -80,9 +80,9 @@
 - ทำแล้ว: ปรับ [HTML prototype](../prototype/README.md) บอร์ดเป็นพื้นที่เลื่อน/ซูมและแผ่นบอร์ด มีขอบวัตถุ/เครื่องมือ/สิทธิ์ผู้สร้างกับผู้เพิ่ม ตาม [ADR-0017](adr/0017-family-board-space-and-object-ownership.md); ทุกสมาชิกรวม Viewer สร้างบอร์ดได้ ผู้สร้างและ Family Owner จัดแผ่นได้.
 - ทดลอง: [เปิดบอร์ด](http://127.0.0.1:5501/prototype/index.html#/boards) เมื่อ local preview server ยังทำงาน; ไฟล์เปิดตรงได้ด้วย. ไม่ reset ข้อมูล localStorage ของผู้ใช้.
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
-- ตรวจเอกสารรอบล่าสุด: relative links291ผ่าน, tracker19resolved/1claimed/3open active17 deps05/07/09resolved, OTD-01–08ต่อเนื่องไม่ซ้ำ, Comments/baseline/research/diff whitespaceผ่าน. OTDยังPlanned ไม่มีruntime/device/QAจริง.
+- ตรวจเอกสารรอบล่าสุด: relative links303ผ่าน, tracker19resolved/1claimed/3open active17 deps05/07/09resolved, OTD-01–11ต่อเนื่องไม่ซ้ำ, Comments/baseline/research/diff whitespaceผ่าน. OTDยังPlanned ไม่มีruntime/device/QAจริง.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: 17claimed. วัน/เดือน+ปี/Family timezone/หน้าแรก/29ก.พ./เรียงปีล่าสุดและUXรายเดือนยืนยันแล้ว: เดือน+ปีแสดงตลอดเดือนแยกหัวข้อไม่มีpopupซ้ำ. Q1 เสนอปุ่มซ่อนการ์ดเฉพาะตัวในรอบนี้: รายวันซ่อนจนจบวัน รายเดือนซ่อนจนจบเดือนตามFamily timezone ไม่กระทบคนอื่นหรือต้นฉบับ ปีถัดไปเข้าเกณฑ์ได้ใหม่. Q2 เสนอรวมMemoriesที่เผยแพร่แล้วและเก็บเข้าคลังเมื่อยังมีสิทธิ์ดู เปิดต้นฉบับแบบอ่านอย่างเดียว; ร่าง/unpublish/ลบ/ถอนสิทธิ์ไม่แสดง. ทั้งสองยังไม่อนุมัติ. งานเทคนิค19/20/21รับต่อ ไม่เริ่มcode.
+- Active/ถัดไป: 17claimed. วัน/รายเดือน/หน้าแรก/29ก.พ./เรียงปีล่าสุด/ซ่อนเฉพาะตัวจบรอบ/รวมpublished archivereadonlyยืนยันแล้ว. ข้อเสนอรอบสุดท้ายด้านUXที่ยังไม่อนุมัติ: Q1 ถ้าไม่มีรายการที่แสดงได้ ให้ซ่อนหัวข้อนั้น; ขณะโหลดแสดงสถานะกำลังโหลด และถ้าโหลดผิดพลาดแจ้งพร้อมปุ่มลองใหม่ ไม่แสดงว่าไม่มีความทรงจำ. Q2 หน้าเว็บที่เปิดค้างเมื่อข้ามวัน/เดือนตามFamily timezoneให้ปรับรายการเป็นรอบปัจจุบันอัตโนมัติ; กลับเข้าเว็บก็ตรวจเวลา/สิทธิ์ล่าสุด ไม่ค้างการ์ดรอบเก่าเพราะยังไม่เปิดอ่าน. ไม่เพิ่มpopupหรือLINE. งานเทคนิค19/20/21รับต่อ ไม่เริ่มcode.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 
