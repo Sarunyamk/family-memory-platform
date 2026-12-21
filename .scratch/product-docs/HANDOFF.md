@@ -11,7 +11,8 @@
 - ยืนยันคลังไม่มีปุ่มเปลี่ยนผู้ชมไฟล์โดยตรง และuploader/FOที่เห็นsourceซ่อนทุกจุดหลังยืนยันได้ ไม่ลบถาวร/คืนพื้นที่; แสดงกลับทั่วไปตามสิทธิ์ได้แต่ไม่ข้ามconsent holdยืนยันแล้ว; คลังไม่มีdirect source-deleteยืนยันแล้ว วันที่sourceแยกEventDateMemoriesยืนยันแล้ว ชื่อ/วันที่/แท็กsourceoptionalยืนยันแล้ว ถัดไปมือถือ/processingและcleanup contractตามreview
 - ยืนยันใช้ทั้งiPhone/Android อ่าน [หลักฐานมือถือ](research/23-mobile-media-input.md) ไม่ใช่allowlistหรือruntimeผ่าน
 - ยืนยันเป้าหมายรับภาพนิ่งHEIF/HEICแปลงwebmainโดยระบบแล้ว ยังไม่ใช่ผลพิสูจน์pipelineฟรีหรือlibraryที่เลือก
-- ข้อเสนอถัดไปยังไม่อนุมัติ: รูปที่รุ่นแรกตั้งเป้ารับคือภาพนิ่งJPEG/PNG/WebP และHEIF/HEICที่เพิ่งยืนยัน ส่วนชนิดภาพอื่นแจ้งไม่รองรับอย่างชัดเจน. ทุกชนิดยังต้องตรวจเนื้อหาไฟล์/ภาพนิ่งจริง ขนาด/decoded safety/processing/consent ไม่ใช้extensionเป็นหลักฐาน. ไม่รวมanimated/RAW/Live Photo motion ไม่อนุมัติoutputformat/libraryหรือcodecวิดีโอจากข้อนี้.
+- ยืนยันinputภาพนิ่งJPEG/JPG/PNG/WebP/HEIF-HEIC ชนิดอื่น/animated/RAWไม่รับ ยังต้องพิสูจน์pipelineจริง
+- ข้อเสนอถัดไปยังไม่อนุมัติ: วิดีโอรุ่นแรกเริ่มรับMP4ที่videoเป็นH.264 และถ้ามีเสียงเป็นAAC (ไม่มีเสียงก็ได้) ภายใต้≤100MBและ≤10นาทีเดิม. MOV/HEVCหรือcontainer/codecอื่นที่ไม่อยู่ในรายการให้แจ้งชนิดไม่รองรับและแนวทางส่งไฟล์ที่ผ่าน ไม่แปลงวิดีโอให้อัตโนมัติ. นี่เป็นข้อเสนอinput compatibility ไม่ใช่ผลทดสอบ/เลือกlibraryหรือรับประกันทุกprofile; วิดีโอบางไฟล์จากiPhoneจึงอาจต้องเตรียมไฟล์เข้ากันได้ก่อน. ต้องให้ผู้ใช้ตัดสินใจข้อจำกัดนี้ ไม่เปลี่ยนรูปHEIFภาพนิ่งที่ยืนยันไปแล้ว.
 
 ## ข้อมูลเริ่มต้นที่ยืนยันแล้ว
 
@@ -42,4 +43,4 @@
 
 ## หลักฐาน
 
-MED44 / LB20 / QT26เป็นแผนตรวจรับ ยังไม่มีruntime/device/processing/free-budget fit. แต่ละรอบตรวจlinks/metadata/diffตามscope และตรวจGitสดก่อนรายงานclean/hash. ยังไม่ผ่านPhase0 gate
+MED46 / LB20 / QT26เป็นแผนตรวจรับ ยังไม่มีruntime/device/processing/free-budget fit. แต่ละรอบตรวจlinks/metadata/diffตามscope และตรวจGitสดก่อนรายงานclean/hash. ยังไม่ผ่านPhase0 gate

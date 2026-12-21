@@ -149,11 +149,25 @@ optionalเฉพาะข้อมูลที่ผู้ใช้กรอก
 
 ไม่รวมการรับanimation/RAW/Live Photo motionหรือแปลงวิดีโอHEVCจากเป้าหมายภาพนิ่งนี้. ถ้าเป้าหมายยังทำไม่ได้ภายใต้งบ/ทรัพยากร ต้องนำข้อจำกัดมาคุยก่อนลดscope/เพิ่มบริการเสียเงิน/บอกว่ารองรับแล้ว. รุ่นเครื่อง/OSขั้นต่ำ decoded bounds/format variants/output format/qualityและวิธีทำต้องปิดต่อโดยไม่เลือกlibraryก่อนรอบที่ตกลง.
 
+## รายการภาพนิ่งที่รับ — ผู้ใช้ยืนยัน
+
+รุ่นแรกตั้งเป้ารับภาพนิ่งJPEG/JPG, PNG, WebP และHEIF/HEIC. ชนิดภาพอื่นแจ้งไม่รองรับอย่างชัดเจน ไม่รับภาพเคลื่อนไหวหรือRAW และไม่ตัดframeเงียบให้ผ่าน. ทุกชนิดตรวจเนื้อหาไฟล์จริง/ภาพนิ่ง/ขนาดinput≤20MB/สิทธิ์/consent/readiness และทำwebmainตามข้อกำหนดเดิม ไม่ใช้extensionหรือacceptเป็นหลักฐานว่าผ่าน.
+
+| Input | เป้าหมายและเงื่อนไข |
+| --- | --- |
+| JPEG/JPG | เป็นformatเดียวกันในรายการรับ ยังตรวจdecodeจริง/size/safetyและwebmainเดิม |
+| PNG | รับเฉพาะภาพนิ่ง ไม่รับAPNG/animationแม้นามสกุลเป็นPNG |
+| WebP | รับเฉพาะภาพนิ่ง ไม่รับanimated WebP |
+| HEIF/HEIC | ภาพนิ่งตามเป้าหมายแปลงwebmainทั้งสองแพลตฟอร์มที่ผู้ใช้ยืนยัน ไม่รวมRAW/Live Photo motion/animation |
+| ชนิดภาพอื่น | แจ้งไม่รองรับ ไม่ตีความภาพที่browserเปิดได้ทุกformatว่าappรับแล้ว |
+
+รายการรับเป็นข้อกำหนดinput ไม่ได้เลือกformatของไฟล์หลัก/quality/decoder/libraryหรือรับรองvariantsทุกชนิดและงบฟรี. ความเข้ากันได้/decoded bounds/orientation/qualityและข้อผิดพลาดต้องพิสูจน์ตามแผนก่อนready/เปิดใช้. ค่าที่เกินหรือไฟล์เสียยังต้องแจ้งเหตุและคงรูปvalidเดิม ไม่ใช้การเปลี่ยนนามสกุลแก้ชนิดไฟล์.
+
 ## งานถัดไป
 
 เริ่มต้น1Family/อาจ3กลุ่มย่อย ประมาณ30บัญชีทั้งหมด/12คนคาดใช้งานจริง ไม่ได้ยืนยัน12concurrent คง10editorsบอร์ดเดียว. ผู้ใช้ยังไม่ทราบจำนวนรูปและวิดีโอเริ่มต้น และให้เดินเอกสารต่อ. บันทึกปริมาณไฟล์เป็นunknown ไม่ใช้0หรือยอดเต็มquotaแทนforecast ไม่ถามตัวเลขเดิมซ้ำตอนนี้ ไม่กำหนดGBหรือรับรองfree-tier fitจากข้อมูลที่ยังไม่มี. อ่าน [กรอบพื้นที่ไฟล์](storage-planning.md) และ [ผลทบทวนขอบเขต23](../.scratch/product-docs/media-life-book-review.md).
 
-ข้อเสนอถัดไปยังไม่อนุมัติ: รูปที่รุ่นแรกตั้งเป้ารับคือภาพนิ่งJPEG/PNG/WebP และHEIF/HEICที่เพิ่งยืนยัน ส่วนชนิดภาพอื่นแจ้งไม่รองรับอย่างชัดเจน. ทุกชนิดยังต้องตรวจเนื้อหาไฟล์/ภาพนิ่งจริง ขนาด/decoded safety/processing/consent ไม่ใช้extensionเป็นหลักฐาน. ไม่รวมanimated/RAW/Live Photo motion ไม่อนุมัติoutputformat/libraryหรือcodecวิดีโอจากข้อนี้.
+ข้อเสนอถัดไปยังไม่อนุมัติ: วิดีโอรุ่นแรกเริ่มรับMP4ที่videoเป็นH.264 และถ้ามีเสียงเป็นAAC (ไม่มีเสียงก็ได้) ภายใต้≤100MBและ≤10นาทีเดิม. MOV/HEVCหรือcontainer/codecอื่นที่ไม่อยู่ในรายการให้แจ้งชนิดไม่รองรับและแนวทางส่งไฟล์ที่ผ่าน ไม่แปลงวิดีโอให้อัตโนมัติ. นี่เป็นข้อเสนอinput compatibility ไม่ใช่ผลทดสอบ/เลือกlibraryหรือรับประกันทุกprofile; วิดีโอบางไฟล์จากiPhoneจึงอาจต้องเตรียมไฟล์เข้ากันได้ก่อน. ต้องให้ผู้ใช้ตัดสินใจข้อจำกัดนี้ ไม่เปลี่ยนรูปHEIFภาพนิ่งที่ยืนยันไปแล้ว.
 
 ## แผนตรวจรับตั้งต้น — Planned ไม่ใช่ผลทดสอบ
 
@@ -203,5 +217,7 @@ optionalเฉพาะข้อมูลที่ผู้ใช้กรอก
 | MED-42 | ตรวจactual type/still-image/container+codecกับplayback/readyตามเป้าหมาย ไม่เชื่อextension/acceptหรือสมมติpickerแปลงเสมอ ไฟล์ไม่ผ่านแจ้งเหตุไม่raw fallback/auto large-video convert |
 | MED-43 | เป้าหมายภาพนิ่งHEIF/HEICจากiPhone≤20MBต้องแปลงเป็นmain≤2048px/2MBรักษาสัดส่วนไม่crop/upscale แสดงบนiPhone+Androidตามสิทธิ์ ไม่เก็บrawซ้ำถาวร |
 | MED-44 | HEIFdecode/processingล้มเหลว/เกินresourceไม่readyหรือrawfallback คงvalidเดิม/ข้อความ และcleanup+bytesจริง ไม่เปลี่ยนวันที่/metadata/consentหรือรับmotion/video conversionจากgoalนี้ |
+| MED-45 | inputภาพนิ่งJPEG/JPG/PNG/WebP/HEIF-HEICตามรายการและcaps/rights/consentผ่านpipelineเป้าหมายได้ ไม่เลือกoutputformat/libraryหรืออ้างผ่านจริงจากการมีextension |
+| MED-46 | ภาพชนิดอื่น/RAW/animation/APNG/animatedWebPหรือinputปลอมต้องไม่ready แจ้งเหตุไม่ตัดframe/เปลี่ยนนามสกุลให้ผ่าน ไม่ทำหายvalidเดิม |
 
 API/Media/ops/QAรับvalidation/readiness/revisions/source access/cleanup/export/backupและพิสูจน์จริง; การวิจัยหรือprototypeไม่แทนคำตอบที่ยังเปิดหรือผลทดสอบ.

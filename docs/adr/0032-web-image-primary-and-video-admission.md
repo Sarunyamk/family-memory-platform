@@ -8,7 +8,7 @@
 
 วิดีโอรุ่นแรกรับเฉพาะไฟล์ที่ผ่านขนาด≤100MBและระยะเวลา≤10นาทีต่อคลิปทั้งสองเงื่อนไข รวมรูปแบบที่รองรับ. ไม่ผ่านให้แจ้งส่งไฟล์ที่รองรับหรือเล็กลง ไม่เพิ่มระบบแปลงวิดีโอขนาดใหญ่อัตโนมัติหรือตัดคลิปให้ผ่านโดยไม่ถาม. ไม่ตัดความสามารถตรวจไฟล์/ทำposter/processingจำเป็น และไม่เลือกlibrary/providerจากคำตอบนี้.
 
-ภาพรับเข้าก่อนปรับขนาดไม่เกิน20MBต่อรูป เกินให้แจ้งเลือกไฟล์เล็กลง. รุ่นแรกรับเฉพาะภาพนิ่ง ไม่รับภาพเคลื่อนไหวหรือcamera RAW แจ้งเหตุไม่ตัดframeเงียบ. การยืนยันนี้ยังไม่เลือกนามสกุล/codec/output quality/decoded-size safety boundsหรือlibrary.
+ภาพรับเข้าก่อนปรับขนาดไม่เกิน20MBต่อรูป เกินให้แจ้งเลือกไฟล์เล็กลง. รุ่นแรกรับเฉพาะภาพนิ่ง ไม่รับภาพเคลื่อนไหวหรือcamera RAW แจ้งเหตุไม่ตัดframeเงียบ. รายการformatภาพยืนยันเพิ่มเติมด้านล่างแล้ว ส่วนoutput quality/decoded-size safety boundsหรือlibraryยังไม่เลือก.
 
 ## อุปกรณ์เป้าหมาย — ผู้ใช้ยืนยันเพิ่มเติม
 
@@ -18,7 +18,13 @@
 
 ผู้ใช้ยืนยันเป้าหมายรับภาพนิ่งHEIF/HEICจากiPhoneแล้วแปลงเป็นไฟล์หลักฉบับเว็บให้ระบบจัดการ เพื่อดูได้ทั้งiPhone/Androidโดยญาติไม่ต้องแปลงก่อนตามflowปกติ. ยังคงinput≤20MB/mainขอบยาว≤2048px/≤2MB รักษาสัดส่วนไม่crop/upscale ไม่เก็บraworiginalซ้ำถาวร และสิทธิ์/consent/พื้นที่/readinessเดิม. เป็นข้อกำหนดเป้าหมาย ยังไม่ใช่ผลพิสูจน์pipelineหรือเลือกlibrary/provider.
 
-ความล้มเหลวต้องแจ้งเหตุไม่เปิดraw fallbackหรือทับรูปvalidก่อนหน้า. ต้องพิสูจน์decode/quality/orientation/readiness/resource boundsและงบฟรีก่อนรับรอง; ถ้าทำไม่ได้ให้คุยข้อจำกัดก่อนลดscope/เพิ่มpaidservice. ไม่เพิ่มmotion/animated/RAW/video HEVC transcodeจากเป้าหมายภาพนิ่งนี้. Input allowlistอื่น/outputformat/quality/libraryและขั้นต่ำOSจริงยังต้องปิด.
+ความล้มเหลวต้องแจ้งเหตุไม่เปิดraw fallbackหรือทับรูปvalidก่อนหน้า. ต้องพิสูจน์decode/quality/orientation/readiness/resource boundsและงบฟรีก่อนรับรอง; ถ้าทำไม่ได้ให้คุยข้อจำกัดก่อนลดscope/เพิ่มpaidservice. ไม่เพิ่มmotion/animated/RAW/video HEVC transcodeจากเป้าหมายภาพนิ่งนี้. รายการinputภาพยืนยันเพิ่มเติมด้านล่างแล้ว outputformat/quality/libraryและขั้นต่ำOSจริงยังต้องปิด.
+
+## รายการภาพนิ่งรุ่นแรก — ผู้ใช้ยืนยันเพิ่มเติม
+
+รุ่นแรกตั้งเป้ารับภาพนิ่งJPEG/JPG, PNG, WebP และHEIF/HEIC. ชนิดภาพอื่นแจ้งไม่รองรับอย่างชัดเจน ไม่รับภาพเคลื่อนไหวหรือRAW และไม่ตัดframeเงียบให้ผ่าน. ทุกชนิดตรวจเนื้อหาไฟล์จริง/ภาพนิ่ง/ขนาดinput≤20MB/สิทธิ์/consent/readiness และทำwebmainตามข้อกำหนดเดิม ไม่ใช้extensionหรือacceptเป็นหลักฐานว่าผ่าน.
+
+JPEG/JPGเป็นformatเดียวกัน PNG/WebPที่เป็นanimationไม่ผ่านแม้นามสกุลตรง. HEIF/HEICยังอยู่ภายใต้เป้าหมายแปลง/ความเป็นไปได้ที่ต้องพิสูจน์ ไม่เพิ่มLive Photo motionหรือvideo codecจากรายการภาพนิ่ง. ไม่เลือกoutputformat/quality/libraryหรือรับรองvariants/runtimeฟรีเพียงเพราะผู้ใช้ยืนยันรายการinput.
 
 ## ผลต่อข้อกำหนดเดิม
 
@@ -28,4 +34,4 @@
 
 ไฟล์หลักเป็นsourceที่นำไปอ้างอิงซ้ำโดยไม่ทำสำเนาเต็มต่อBoard/Memories/Capsule. การcrop/transformเฉพาะวัตถุไม่เปลี่ยนไฟล์หลักหรือจุดอื่น; สิทธิ์ผู้ชม/consent/เวลาCapsuleไม่กว้างขึ้นจากการแปลงภาพหรือใช้พื้นที่Familyร่วมกัน.
 
-รายละเอียดอยู่ [media](../media.md)/[quotas](../quotas.md). ค่าmain image2048px/2MBและvideo100MB/10นาทีผู้ใช้ยืนยันแล้ว inputภาพ20MB/ภาพนิ่งเท่านั้นยืนยันแล้ว ส่วนรูปแบบที่รองรับ/decoded bounds/quality/GBรวม/codec/libraryและผลจริงยังต้องปิด ไม่ผ่านfree-tier fit/runtimeจากการตั้งค่า และไม่แตะไฟล์จริงรอบเอกสารนี้.
+รายละเอียดอยู่ [media](../media.md)/[quotas](../quotas.md). ค่าmain image2048px/2MBและvideo100MB/10นาทีผู้ใช้ยืนยันแล้ว inputภาพ20MB/ภาพนิ่งเท่านั้นยืนยันแล้ว inputภาพนิ่งตามรายการด้านบนยืนยันแล้ว ส่วนvideo formats/decoded bounds/quality/GBรวม/codec/libraryและผลจริงยังต้องปิด ไม่ผ่านfree-tier fit/runtimeจากการตั้งค่า และไม่แตะไฟล์จริงรอบเอกสารนี้.

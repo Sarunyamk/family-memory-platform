@@ -25,6 +25,10 @@ Created: 2026-12-18
 
 ## Progress
 
+- ตรวจรอบinputภาพนิ่ง: links337จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED46/QT26/LB20 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headings/baseline/research04/diff whitespaceผ่าน. JPEG/JPG/PNG/WebP/HEIF-HEICภาพนิ่งยืนยันแล้ว video admissionยังเป็นข้อเสนอ ไม่resolve23หรืออ้างpipeline/runtime/free-tier fitผ่าน.
+- ล่าสุดyes: รุ่นแรกตั้งเป้ารับภาพนิ่งJPEG/JPG, PNG, WebP และHEIF/HEIC. ชนิดภาพอื่นแจ้งไม่รองรับอย่างชัดเจน ไม่รับภาพเคลื่อนไหวหรือRAW และไม่ตัดframeเงียบให้ผ่าน. ทุกชนิดตรวจเนื้อหาไฟล์จริง/ภาพนิ่ง/ขนาดinput≤20MB/สิทธิ์/consent/readiness และทำwebmainตามข้อกำหนดเดิม ไม่ใช้extensionหรือacceptเป็นหลักฐานว่าผ่าน. ADR-0032/media/research23/review syncแล้ว MED-45–46Planned ไม่เลือกoutputformat/libraryหรือรับรองpipeline/variants/งบฟรี. ยังclaimedvideo formats/processing/งบ/contract.
+- ข้อเสนอถัดไปยังไม่อนุมัติ: วิดีโอรุ่นแรกเริ่มรับMP4ที่videoเป็นH.264 และถ้ามีเสียงเป็นAAC (ไม่มีเสียงก็ได้) ภายใต้≤100MBและ≤10นาทีเดิม. MOV/HEVCหรือcontainer/codecอื่นที่ไม่อยู่ในรายการให้แจ้งชนิดไม่รองรับและแนวทางส่งไฟล์ที่ผ่าน ไม่แปลงวิดีโอให้อัตโนมัติ. นี่เป็นข้อเสนอinput compatibility ไม่ใช่ผลทดสอบ/เลือกlibraryหรือรับประกันทุกprofile; วิดีโอบางไฟล์จากiPhoneจึงอาจต้องเตรียมไฟล์เข้ากันได้ก่อน. ต้องให้ผู้ใช้ตัดสินใจข้อจำกัดนี้ ไม่เปลี่ยนรูปHEIFภาพนิ่งที่ยืนยันไปแล้ว.
+
 - ตรวจรอบHEIF goal: links337จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED44/QT26/LB20 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headings/baseline/research04/diff whitespaceผ่าน. เป้าหมายHEIFยืนยันแล้ว inputlistJPEG/PNG/WebPยังเป็นข้อเสนอ ไม่resolve23หรืออ้างpipeline/runtime/free-tier fitผ่าน.
 - ล่าสุดyes: ผู้ใช้ยืนยันเป้าหมายรับภาพนิ่งHEIF/HEICจากiPhoneแล้วแปลงเป็นไฟล์หลักฉบับเว็บให้ระบบจัดการ เพื่อดูได้ทั้งiPhone/Androidโดยญาติไม่ต้องแปลงก่อนตามflowปกติ. ยังคงinput≤20MB/mainขอบยาว≤2048px/≤2MB รักษาสัดส่วนไม่crop/upscale ไม่เก็บraworiginalซ้ำถาวร และสิทธิ์/consent/พื้นที่/readinessเดิม. เป็นข้อกำหนดเป้าหมาย ยังไม่ใช่ผลพิสูจน์pipelineหรือเลือกlibrary/provider. ADR-0032/media/research23/review syncแล้ว MED-43–44Planned คงขนาด/สิทธิ์/consent/cleanup ไม่เพิ่มvideo transcodeหรือRAW/animation. ยังclaimedallowlistอื่น/processing/งบ/contract ไม่รับรองฟรีหรือเลือกลibraryจากเป้าหมายนี้.
 - ข้อเสนอถัดไปยังไม่อนุมัติ: รูปที่รุ่นแรกตั้งเป้ารับคือภาพนิ่งJPEG/PNG/WebP และHEIF/HEICที่เพิ่งยืนยัน ส่วนชนิดภาพอื่นแจ้งไม่รองรับอย่างชัดเจน. ทุกชนิดยังต้องตรวจเนื้อหาไฟล์/ภาพนิ่งจริง ขนาด/decoded safety/processing/consent ไม่ใช้extensionเป็นหลักฐาน. ไม่รวมanimated/RAW/Live Photo motion ไม่อนุมัติoutputformat/libraryหรือcodecวิดีโอจากข้อนี้.
@@ -362,3 +366,7 @@ Created: 2026-12-18
 ### 2026-12-21 — ยืนยันเป้าหมายภาพนิ่งHEIF/HEICจากiPhone
 
 ผู้ใช้ตอบ “yes ทำเอกสารต่อได้เลย” ต่อเป้ารับHEIF/HEICจากiPhoneแปลงwebmainเองเพื่อญาติไม่แปลงก่อน ภายใต้ต้องตรวจความเป็นไปได้ฟรีก่อนรับรอง/เลือกเครื่องมือ. บันทึกเป็นproduct goalในADR-0032/MED-43–44 ไม่ใช่researchตัดสินแทนหรือdecoderทำงานแล้ว. Input20MB/main2048px2MB/ไม่rawซ้ำ/สิทธิ์เดิมคงอยู่ ไม่เพิ่มvideoHEVC conversion/motion/RAW/animation. NextJPEG/PNG/WebPภาพนิ่งรวมHEIFตามเป้าที่ตอบแล้วเป็นข้อเสนอinputlistยังไม่อนุมัติ ไม่setup/code.
+
+### 2026-12-21 — รายการinputภาพนิ่งรุ่นแรก
+
+ผู้ใช้ตอบ “yes ทำเอกสารต่อได้เลย” ต่อJPEG/PNG/WebPและHEIF-HEIC ภาพชนิดอื่นแจ้งไม่รองรับ ไม่รับanimated/RAW. บันทึกADR-0032/MED-45–46 ตรวจชนิดจริง ไม่เอาextension/acceptแทนvalidation ไม่เลือกoutputformat/libraryจากinputlist. JPEG/JPGอ้างformatเดียวกัน ส่วนanimationในPNG/WebPไม่ผ่านกฎภาพนิ่ง. NextvideoMP4H264AAC/no unsupported conversionเป็นข้อเสนอ ต้องให้ผู้ใช้รับทราบข้อจำกัดไฟล์iPhoneบางชนิด ไม่อนุมัติจากรายการภาพนิ่ง. ไม่setup/code.
