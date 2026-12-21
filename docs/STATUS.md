@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [23 Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. ยืนยันรูปProfile/sourceทั้งFamilyและLife Bookรวมอัตโนมัติตาม [ADR-0034](adr/0034-profile-image-sources-and-derived-life-book.md). อ่าน [media](media.md), [Life Book](life-book.md) และ [สรุปส่งต่อ](../.scratch/product-docs/HANDOFF.md). MED19/LB6/QT26 Planned; resolved18/claimed1/open4, 17 ODพักคำถาม.
+- Active: [23 Media/Life Book](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex. ยืนยันรูปProfile/sourceทั้งFamilyและLife Bookรวมอัตโนมัติตาม [ADR-0034](adr/0034-profile-image-sources-and-derived-life-book.md). อ่าน [media](media.md), [Life Book](life-book.md) และ [สรุปส่งต่อ](../.scratch/product-docs/HANDOFF.md). ลำดับEvent Dateล่าสุดก่อน/ไม่ทราบวันที่ท้ายและรวมคลังยืนยันแล้ว MED19/LB10/QT26 Planned; resolved18/claimed1/open4, 17 ODพักคำถาม.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -79,7 +79,7 @@
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
 - ตรวจเอกสารรอบล่าสุด: links/diff/tracker และ CAP-01–32/TC-AC trace; CAP/MM/ST/MBT ยังเป็นแผน ไม่ได้รันระบบจริง/device/a11y หรือเพิ่ม build/tests รอบนี้.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: 23 claimed. Q1 เสนอให้Life Bookเรียงความทรงจำจากวันที่เหตุการณ์ล่าสุดก่อน ใช้ความละเอียดปี/เดือน/วันที่มีจริง ไม่เดาวันที่; รายการไม่ทราบวันที่แยกไว้ท้ายหน้า. Q2 เสนอให้ความทรงจำที่เผยแพร่แล้วและเก็บเข้าคลังยังแสดงตามสิทธิ์ ส่วนร่าง/unpublish/ลบไม่แสดงแก่ผู้ชมทั่วไป และสถานะอ่านอย่างเดียวของคลังยังคงเดิม. ทั้งสองยังรอผู้ใช้ยืนยัน. หลังจากนั้นmetadata/audience/retention/format/GBและAPI/QA ยังไม่เริ่มcode.
+- Active/ถัดไป: 23 claimed. รอคำตอบสิทธิ์ถอดแท็ก: เสนอให้เจ้าของโปรไฟล์ที่ผูกบัญชีแล้วถอดแท็กตัวเองออกจากMemoriesที่ตนมีสิทธิ์เห็นและยังไม่ได้เก็บเข้าคลังได้ แม้ไม่ได้สร้างรายการ; ถอดเฉพาะแท็กตน ไม่แก้รูป/ข้อความ/แท็กคนอื่นหรือได้สิทธิ์เห็นรายการเพิ่ม. สำหรับMemberไม่มีบัญชียังใช้ผู้ดูแลรายการตามกฎเดิม. เป็นข้อเสนอข้อยกเว้นสิทธิ์แก้Memories ยังไม่อนุมัติ ไม่ใช้Profile Helper/Custodianเป็นสิทธิ์แก้รายการโดยอัตโนมัติ. หลังจากนั้นmetadata/audience/retention/format/GBและAPI/QA ยังไม่เริ่มcode.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

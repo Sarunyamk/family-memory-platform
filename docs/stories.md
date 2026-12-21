@@ -183,7 +183,7 @@ Memories ไม่มี restore หลังยืนยันลบแล้�
 | Restore | ถอนออกจากโมดูล Memories ตาม ADR-0031 ไม่รับคำสั่งกู้รายการที่ยืนยันลบ |
 | Duplicate | ไม่มีฟีเจอร์ทำสำเนาทั้ง Story; reuse สื่อในเรื่องใหม่ตามสิทธิ์ได้ |
 
-ตารางเป็นผลเชิงพฤติกรรม ไม่บังคับ enum/flags/schema. การรวม archived Story ใน Life Book/ตัวกรอง และ source access/consent/permanent-delete mapping ยังให้ 23/19 ออกแบบตามสิทธิ์เดิม
+ตารางเป็นผลเชิงพฤติกรรม ไม่บังคับ enum/flags/schema. Life Bookรวมรายการเผยแพร่ที่เก็บเข้าคลังตามสิทธิ์และอ่านอย่างเดียวตาม [Life Book](life-book.md)/ADR-0034; ร่าง/unpublish/ลบไม่แสดงแก่ผู้ชมทั่วไป. ตัวกรอง/source access/consent/permanent-delete mappingรายละเอียดส่ง23/19ตามสิทธิ์เดิม
 
 ## 6. แผนตรวจรับ
 
