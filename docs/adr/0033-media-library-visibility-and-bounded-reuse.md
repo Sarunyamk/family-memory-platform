@@ -54,10 +54,16 @@
 
 เป็นข้อจำกัดactionคลัง ไม่ตัดflowปรับผู้ชมMemoriesผ่านฉบับเผยแพร่ใหม่เดิม และไม่สร้างผู้ชมprivate/groupบนBoard/เปลี่ยนผู้รับCapsuleจากsource picker. Contractต้องคงsource/target guardsพร้อมฉบับเผยแพร่ก่อนหน้า ไม่ให้metadataeditหรือคำขอโดยตรงขยายaudienceแทนปุ่มที่ไม่มี.
 
+## ซ่อนไฟล์ต้นทางที่ใช้หลายแห่ง — ผู้ใช้ยืนยันเพิ่มเติม
+
+ผู้เพิ่มไฟล์และFamily Ownerที่มีสิทธิ์เห็นไฟล์นั้นซ่อนไฟล์ต้นทางได้ หลังยืนยันผลกระทบว่าทุกจุดที่ใช้ไฟล์เดียวกันจะแสดงช่องแทนรูปตามสิทธิ์ผู้ชม. ซ่อนไม่ใช่ลบถาวร ไม่ลบรูป/ข้อความอื่นหรือคืนพื้นที่/โควตาเอง. การลบรูปจากBoard/Memoriesเฉพาะจุดยังมีผลเฉพาะจุด ไม่ซ่อนsourceทุกแห่ง.
+
+ต้องผ่านสิทธิ์ปัจจุบันก่อนซ่อน ไม่ให้จัดการวัตถุBoardเท่ากับจัดsource. คำเตือนผลกระทบไม่เปิดชื่อ/previewของreferencesที่ไม่มีสิทธิ์รวมCapsuleก่อนเวลา ไม่เพิ่มสิทธิ์อ่านหรือแก้body. ทุกทางอ่านmain/derived/preview/linkเก่าและreuseต้องเคารพsource hidden+current target rights. เก็บreference/credits/ผู้ชม/ไฟล์เดิมตามretention ไม่คืนbytes/countจากการซ่อน. การแสดงกลับยังรอผู้ใช้ตัดสิน ไม่ให้ปุ่มundo/roleข้ามconsentหรือคืนpermanent-deleted container.
+
 ## ผลต่อ API/UX/QA
 
 การซ่อนรายการในคลังต้องสอดคล้องกับการตรวจตอนอ่านไฟล์/thumbnail/preview และยืนยันใช้ซ้ำจริง ไม่พึ่งรายการที่ client โหลดไว้ก่อนถูกถอนสิทธิ์. การเปลี่ยนกลุ่ม/consent/สถานะต้องไม่ทำให้ reference เปิดเผยสื่อแก่ผู้ไม่มีสิทธิ์. รายการที่ใช้ซ้ำอ้างอิงไฟล์หลักเดิมตาม ADR-0032 ไม่ได้โอนสิทธิ์แก้ไฟล์ต้นทางแก่ผู้สร้าง Board/Memories.
 
-API19/QA21 รับการตรวจสิทธิ์ปัจจุบัน, source/target mismatch และการถอนสิทธิ์ระหว่างเลือกกับบันทึก. default upload audienceและplaceholderยืนยันแล้ว Profile sourceยืนยันตาม [ADR-0034](0034-profile-image-sources-and-derived-life-book.md) แล้ว พฤติกรรมmetadataแก้ชนยืนยันแล้ว ไม่มีactionเปลี่ยนaudienceจากคลังยืนยันแล้ว ส่วนsource lifecycle/สิทธิ์ซ่อน-ลบ/รายละเอียดmetadata/กลไกconcurrency/retentionยังอยู่ ticket23 ไม่ถือว่าปิดทั้ง ticket.
+API19/QA21 รับการตรวจสิทธิ์ปัจจุบัน, source/target mismatch และการถอนสิทธิ์ระหว่างเลือกกับบันทึก. default upload audienceและplaceholderยืนยันแล้ว Profile sourceยืนยันตาม [ADR-0034](0034-profile-image-sources-and-derived-life-book.md) แล้ว พฤติกรรมmetadataแก้ชนยืนยันแล้ว ไม่มีactionเปลี่ยนaudienceจากคลังยืนยันแล้ว สิทธิ์ซ่อนsourceยืนยันแล้ว ส่วนแสดงกลับ/source deletion/lifecycle/รายละเอียดmetadata/กลไกconcurrency/retentionยังอยู่ ticket23 ไม่ถือว่าปิดทั้ง ticket.
 
 ดู [media](../media.md), [requirements](../requirements.md) และ [คำถามเปิด](../open-questions.md). เป็นข้อตกลงผลิตภัณฑ์และแผนตรวจรับ ยังไม่มีผล runtime หรือ schema/API/library ที่ freeze แล้ว.

@@ -25,6 +25,11 @@ Created: 2026-12-18
 
 ## Progress
 
+- ตรวจรอบsource hiding: links403จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED31/QT26/LB19 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headings/baseline/diff whitespaceผ่าน. สิทธิ์ซ่อนยืนยันแล้ว แสดงกลับยังเป็นข้อเสนอ ไม่resolve23หรืออ้างruntime/free-tier fit.
+- ล่าสุดyes: ผู้เพิ่มไฟล์และFamily Ownerที่มีสิทธิ์เห็นไฟล์นั้นซ่อนไฟล์ต้นทางได้ หลังยืนยันผลกระทบว่าทุกจุดที่ใช้ไฟล์เดียวกันจะแสดงช่องแทนรูปตามสิทธิ์ผู้ชม. ซ่อนไม่ใช่ลบถาวร ไม่ลบรูป/ข้อความอื่นหรือคืนพื้นที่/โควตาเอง. การลบรูปจากBoard/Memoriesเฉพาะจุดยังมีผลเฉพาะจุด ไม่ซ่อนsourceทุกแห่ง. ADR-0033/media/permissions/Board/Memories/review syncแล้ว MED-29–31Planned. ห้ามเผยrefsที่ผู้จัดการดูไม่ได้/current rightsต้องผ่าน ไม่ให้bodyCapsule accessเพิ่ม. ยังclaimedแสดงกลับ/ลบsource/metadata/contract.
+- ข้อเสนอถัดไปยังไม่อนุมัติ: ถ้าซ่อนด้วยการจัดการทั่วไป ให้ผู้เพิ่มไฟล์/Family Ownerที่ยังผ่านสิทธิ์จัดการและขอบเขตผู้ชมปัจจุบันแสดงกลับได้ หลังยืนยันผลต่อจุดอ้างอิง. ถ้าซ่อนเพราะถอนconsent/คำขอซ่อนข้อมูล ต้องรอตรวจและได้ความยินยอมที่จำเป็นก่อน ไม่ให้ปุ่มแสดงกลับหรือroleผู้ดูแลข้ามเหตุที่ซ่อน. ไม่สร้างสิทธิ์เห็นsourceหรือเนื้อหาCapsuleเพิ่มและไม่restoreไฟล์ที่ลบถาวรแล้ว.
+
+
 - ตรวจรอบlibrary audience: links385จุดผ่าน, tracker18resolved/1claimed/4open active23 dependenciesresolved, MED28/QT26/LB19 IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments headings/baseline/diff whitespaceผ่าน. Reviewข้อเสนอaudienceเดิมยืนยันแล้ว source hidingยังเป็นข้อเสนอ ไม่resolve23หรืออ้างruntime/free-tier fit.
 - ล่าสุดyes: รุ่นแรกไม่มีปุ่มเปลี่ยนผู้ชมไฟล์จากคลังโดยตรง การปรับผู้ชมเนื้อหาทำที่พื้นที่ต้นทางตามflowเดิมและสิทธิ์ของโมดูลนั้น โดยตรวจsource rights/consent/readinessก่อนเผยแพร่ ไม่ขยายผู้ชมไฟล์เดิมเอง. หากไม่ผ่าน แจ้งเหตุและคงฉบับเผยแพร่validเดิม ไม่ทำให้ร่างที่ขยายผู้ชมเปิดเผยไฟล์อัตโนมัติ. ADR-0033/media/requirements/permissions/review syncแล้ว MED-27–28Planned. ยังclaimedสิทธิ์ซ่อน/ลบsource+metadata/lifecycle/contract/format/GBเปิด ไม่resolveจากข้อเดียว.
 - ข้อเสนอถัดไปยังไม่อนุมัติ: ให้ผู้เพิ่มไฟล์หรือFamily Ownerที่มีสิทธิ์เห็นไฟล์นั้นซ่อนsourceได้ หลังยืนยันว่าจะกระทบทุกจุดที่ใช้ไฟล์เดียวกัน; จุดที่ผู้ชมยังเห็นรายการได้แสดงplaceholderตามกฎเดิม. ไม่เปิดชื่อ/รายละเอียดรายการอ้างอิงที่ผู้ดำเนินการไม่มีสิทธิ์ดู ไม่ให้สิทธิ์แก้bodyCapsuleหรือพื้นที่อื่นเพิ่ม และไม่ลบไฟล์ถาวร/คืนbytesจากการซ่อนเอง. การลบวัตถุเฉพาะจุดยังไม่ซ่อนsourceทั่วระบบ.
@@ -301,3 +306,7 @@ Created: 2026-12-18
 ### 2026-12-21 — คลังไม่มีปุ่มเปลี่ยนผู้ชมไฟล์โดยตรง
 
 ผู้ใช้ตอบ “yes ทำเอกสารต่อได้เลย” ต่อคลังไม่มีปุ่มปรับผู้ชมรูปตรง ให้ปรับที่เนื้อหาต้นทางและตรวจsourceก่อนเผยแพร่. ยืนยันADR-0033/MED-27–28 คงflowMemoriesฉบับเผยแพร่ใหม่/BoardFamily/ProfileFamily/Capsuleguardsเดิม ไม่ให้metadataeditขยายไฟล์เอง. Reviewข้อเสนอเดิมปิดด้วยคำตอบแล้ว ถัดไปซ่อนsourceกระทบหลายreferencesเป็นข้อเสนอใหม่ยังไม่อนุมัติ. ไม่เริ่มcode.
+
+### 2026-12-21 — ซ่อนsourceส่งผลทุกจุดที่ใช้ไฟล์เดียวกัน
+
+ผู้ใช้ตอบ “yes ทำเอกสารต่อได้เลย” ต่อให้uploader+FOที่เห็นไฟล์ซ่อนsourceหลังยืนยันทุกจุดจะเป็นplaceholder โดยไม่ลบถาวร; ลบรูปจากBoard/Memoriesเฉพาะจุดยังเฉพาะจุด. บันทึกADR-0033/MED-29–31 ไม่ให้สิทธิ์จัดวัตถุ=sourcehide/ไม่เปิดrefsหรือbodyที่ดูไม่ได้/ไม่คืนbytesหรือquotaจากhide. Nextแสดงกลับmanualhideกับconsentholdเป็นข้อเสนอใหม่ยังไม่อนุมัติ ไม่เริ่มcode.

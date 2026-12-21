@@ -134,6 +134,10 @@ Family Legacy ถูกตัดออกตามคำสั่งผู้ใ
 
 คลังไม่มีactionปรับผู้ชมsourceโดยตรงในรุ่นแรกตาม [media](media.md)/ADR-0033 ไม่ให้สิทธิ์metadataedit/เลือกใช้ไฟล์/FO roleเป็นทางขยายaudience. ปรับผู้ชมเนื้อหาที่ต้นทางตามสิทธิ์/flowโมดูลเดิม และตรวจsource rights/consent/readiness; ไม่ผ่านคงvalidpublishedเดิมพร้อมแจ้งเหตุ. ไม่เปลี่ยนBoardทั้งFamily/Profileทั้งFamilyหรือCapsuleผู้รับ-เวลาเอง.
 
+## ซ่อนไฟล์ต้นทาง
+
+ผู้เพิ่มไฟล์/FOที่ยังมีสิทธิ์เห็นไฟล์และscopeตรงซ่อนsourceได้หลังยืนยันว่ากระทบทุกจุดอ้างอิงตาม [media](media.md)/ADR-0033. ผู้สร้างBoardหรือคนใช้ไฟล์ซ้ำไม่รับสิทธิ์นี้เอง. คำเตือนไม่เผยชื่อ/previewของรายการที่ดูไม่ได้ และไม่ให้สิทธิ์อ่าน/แก้Capsulebody. จุดที่ผู้ชมยังเห็นรายการได้ใช้placeholder ไม่ลบไฟล์/referenceหรือคืนพื้นที่/โควตาเอง. ลบวัตถุเฉพาะจุดยังไม่ใช่ซ่อนsource; สิทธิ์แสดงกลับยังรอticket23.
+
 ## 4. สิ่งที่ยังไม่ตกลง
 
 - Lifecycle ผู้ช่วย/ผู้ดูแลแทน และ UX ข้อมูลโปรไฟล์/ความสัมพันธ์แก้ซ้อนยืนยันแล้ว; version/transaction ต้องทำใน API/realtime contracts ตาม [ticket 12](../.scratch/product-docs/issues/12-tree-layout-scale.md) และงานที่เกี่ยวข้อง.

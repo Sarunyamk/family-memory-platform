@@ -85,3 +85,5 @@ Created: 2026-12-17
 - 2026-12-21 — ผู้ใช้ไม่ทราบจำนวนรูป/วิดีโอเริ่มต้นและให้เดินdocsต่อ ต้องเก็บunknownไม่ใช้0/เต็มquotaแทนforecastหรือยืนยันfit. อ่านmedia-life-book-review.mdเพื่อแยกproduct gapsกับcontract/measurement; ใช้storage scenariosสำหรับตรวจข้อจำกัดไม่ใช่พื้นที่ที่เลือก ยังไม่กำหนดprovider/library/GBหรืออ้างruntimeผ่าน.
 
 - 2026-12-21 — ADR-0033/mediaยืนยันไม่มีsource audience editจากคลัง; targetเปลี่ยนผู้ชมตามflowเดิมตรวจsource rights/consent/readinessก่อนpublish ไม่ผ่านคงvalidpublished+แจ้งเหตุ ไม่auto-widen/editdraft leak. MED-27–28Planned UI/direct request/role+metadataeditไม่ข้าม; ไม่เพิ่มprivate/groupให้Boardหรือเปลี่ยนCapsuleguards. สิทธิ์ซ่อน/ลบsourceกระทบหลายrefsยังเป็นข้อเสนอ ไม่freezecontractหรืออ้างruntimeผ่าน.
+
+- 2026-12-21 — ADR-0033/mediaยืนยันuploader/FOที่เห็นsource+scopeตรงซ่อนหลังยืนยันผลทุกrefs. MED-29–31Planned currentrights/confirmation/ref metadata noleak/main+derived+cached links/reuse deny; targetที่ยังเห็นใช้placeholder ไม่ลบrefs/bytes/countหรือให้Capsulebody access. Hideกับobject-removeแยก; unhide/consenthold/source deleteยังรอผู้ใช้ ไม่freezeAPIหรืออ้างruntimeผ่าน.
