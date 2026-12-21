@@ -149,8 +149,8 @@ Family Legacy ถูกตัดออกตามคำสั่งผู้ใ
 ## 4. สิ่งที่ยังไม่ตกลง
 
 - Lifecycle ผู้ช่วย/ผู้ดูแลแทน และ UX ข้อมูลโปรไฟล์/ความสัมพันธ์แก้ซ้อนยืนยันแล้ว; version/transaction ต้องทำใน API/realtime contracts ตาม [ticket 12](../.scratch/product-docs/issues/12-tree-layout-scale.md) และงานที่เกี่ยวข้อง.
-- ผู้ใช้ยืนยันหลัก explicit deny เหนือ role grant; scope/representation และ contract ยังต้องกำหนดตาม OQ-02/ticket 19. Board ไม่มี private/group ตาม ADR-0017; กฎ private allowlist ของโมดูลอื่นยังต้องปิด ไม่ถือว่าการมี role สูงชนะทุกเงื่อนไข.
+- ผู้ใช้ยืนยันหลัก explicit deny เหนือ role grant; scope/representation และ contract ยังต้องกำหนดตาม OQ-02/ticket 19. Board ไม่มี private/group ตาม ADR-0017; Memoriesไม่มีprivate/allowlist publishตามADR-0024; Capsuleใช้ผู้รับและtime guardเฉพาะ ไม่ให้payload-editจากสิทธิ์อ่าน. contractยังต้องauditdeny scope ไม่ถือว่าการมี role สูงชนะทุกเงื่อนไข.
 - โปรไฟล์/ความสัมพันธ์แก้ข้อมูลเดียวกันซ้อนกันต้องแจ้งข้อมูลล่าสุดและคงสิ่งที่กรอกไว้ทบทวนก่อนบันทึกใหม่ ไม่ทับเงียบ; ไม่เพิ่มสิทธิ์ graph จากผู้ช่วยโปรไฟล์ และไม่ใช้แทน merge/undo ของบอร์ด.
-- รายละเอียดสิทธิ์ย่อยของ Memory/Media/Life Book, Story, Capsule และ operations จะปิดตาม tickets ของแต่ละโมดูล; เอกสารนี้ไม่อ้างว่าผ่าน Phase 0 หรือมีระบบสิทธิ์ที่ implement/ทดสอบแล้ว.
+- โมเดลMemories/Media/Life Book/Capsule/ODเว็บปิดแล้วตามspecsล่าสุด; API19/Ops20/QA21ยังต้องรวมcontractและพิสูจน์การบังคับสิทธิ์จริง; เอกสารนี้ไม่อ้างว่าผ่าน Phase 0 หรือมีระบบสิทธิ์ที่ implement/ทดสอบแล้ว.
 
 ตามต่อจาก [STATUS](STATUS.md) และ [open questions](open-questions.md).

@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด2026-12-21: active17 On This Dayclaimed ยืนยันวัน/Family timezone/หน้าแรกแล้ว ยืนยัน29ก.พ./เรียงปีล่าสุดและเพิ่มเดือน+ปีแล้ว UXรายเดือนตลอดเดือนแยกหัวข้อยืนยันแล้ว ซ่อนเฉพาะตัว/รวมpublished archiveยืนยันแล้ว รอempty/error/ข้ามรอบ/trace. 23 Media/Life Bookresolvedเฉพาะโมเดล รวมoutputJPEG/PNGหนึ่งรูปแบบต่อภาพ. อ่าน [review23](media-life-book-review.md)/[HANDOFF](HANDOFF.md); API19/Ops20/QA21รับงานเทคนิคต่อ. MED50/LB20/QT26 Planned, resolved19/claimed1/open3; ยังPhase0.2 ไม่เลือกlibrary/เริ่มcodeหรืออ้างfree-tier fit.
+> ล่าสุด2026-12-21: active19APIclaimed หลัง17ปิดข้อกำหนดเว็บ [review/trace](on-this-day-review.md) OTD-01–13Planned LINEภายหลัง. 23ปิดโมเดลแล้วตามreview23. Tracker20resolved/1claimed/2open. เริ่ม [แผนAPI](api-contract-plan.md) auditสิทธิ์ข้ามโมดูล ไม่ถามเรื่องปิดแล้วซ้ำ; ยังPhase0.2ไม่ผ่านruntime/free-tier fitหรือเลือกlibrary/code.
 
 Type: map
 Status: open
@@ -50,6 +50,8 @@ Tracker: local markdown (`.scratch/product-docs/`)
 - หนึ่ง session ทำงานที่ไม่ใช่ research ได้ไม่เกินหนึ่ง ticket; **research tickets** ให้ subagent ทำ параллельноและปิดเองได้; **HITL tickets** ต้องคุยกับผู้ใช้จริง ห้าม agent ตอบแทนฝั่งผู้ใช้
 - Research findings เก็บใน `.scratch/product-docs/research/NN-<slug>.md` แล้วผูกจาก `## Answer` ของ ticket; repo ใช้ git แล้ว — ทำงานบน branch ที่เหมาะสมและไม่ push/PR เว้นแต่ผู้ใช้สั่ง
 - เมื่อ ticket resolved: เพิ่ม `## Answer` (gist + pointer), ตั้ง `Status: resolved`, แล้วเพิ่ม gist + link ใต้ `## Decisions so far
+
+- 2026-12-21: [17 ODเว็บ](issues/17-on-this-day-line.md) resolvedเฉพาะข้อกำหนดเว็บ ตาม [review/trace/ส่งต่อ](on-this-day-review.md)/OTD-01–13Planned LINEภายหลัง. Claim19หลังdepsครบเพื่อรวมcontract ไม่ใช่Phase0 exit.
 
 - 2026-12-21: 17ยืนยันEvent Dateครบตรงวันเดือนในปีก่อนตามFamily timezoneเริ่มAsia/Bangkok และส่วนหน้าแรกวันนี้ในความทรงจำเปิดต้นฉบับไม่มีpopupบังคับ; [สเปก](../../docs/on-this-day.md)/ADR-0026/OTD-01–04Planned. ยังclaimedรอedge cases ไม่ใช่LINEหรือcode approval.
 

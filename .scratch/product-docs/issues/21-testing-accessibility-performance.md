@@ -107,3 +107,7 @@ Created: 2026-12-17
 ### 2026-12-21 — รับช่วง Media/Life Book23 ปิดโมเดลแล้ว
 
 รับMED-01–50/LB-01–20/QT-01–26ซึ่งยังPlanned พร้อมsource/target lifecycle/concurrency/สิทธิ์/HEIF→JPEG-PNG/alpha/orientation/codec/playback/resourceและมือถือทั้งสองฝั่ง ไม่อ้างผ่านจากเอกสาร. อ่าน [ผลทบทวนและtrace](../media-life-book-review.md). ยังไม่claimงานนี้หรือเริ่มcode/library; ต้องผ่านรอบคุยก่อนimplementationตามผู้ใช้.
+
+### 2026-12-21 — รับODเว็บที่ปิดข้อกำหนดแล้ว
+
+17resolvedเฉพาะพฤติกรรมเว็บ [review/trace/งานรับช่วง](../on-this-day-review.md). OTD-01–13Planned ไม่มีruntime evidence. รับงานตามreviewโดยไม่สร้างLINE job/เพิ่มscopeหรือถือว่าผ่านPhase0. API19claimedต่อแล้ว งานนี้ยังopen.

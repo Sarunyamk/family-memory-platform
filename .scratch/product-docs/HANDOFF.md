@@ -4,8 +4,8 @@
 
 ## จุดเริ่มต่อ
 
-- Phase 0.2 เอกสาร; active [17 On This Day](issues/17-on-this-day-line.md) claimed, owner Codex; 23 resolvedเฉพาะโมเดล
-- Tracker resolved19 / claimed1 / open3; 17ยืนยันEvent Date/Family timezone/หน้าแรกแล้ว ยืนยัน29ก.พ./เรียงปีล่าสุดและเพิ่มเดือน+ปีแล้ว UXรายเดือนตลอดเดือนแยกหัวข้อยืนยันแล้ว ซ่อนเฉพาะตัว/รวมpublished archiveยืนยันแล้ว รอempty/error/ข้ามรอบ/trace ไม่ใช่คำถามlibrary
+- Phase 0.2 เอกสาร; active [19 API contract](issues/19-api-contract.md) claimed, owner Codex; 17ปิดข้อกำหนดเว็บ/23ปิดโมเดลแล้ว
+- Tracker resolved20 / claimed1 / open2; อ่าน [review17](on-this-day-review.md)/[แผนAPI19](api-contract-plan.md). ยังไม่ผ่านPhase0/library discussion/runtime.
 - อ่าน [ผลทบทวน23และส่งต่อ](media-life-book-review.md): โมเดลปิดแล้ว API19/Ops20/QA21รับcontract/processing/cleanup/GB/ผลทดสอบจริง
 - ผู้ใช้ยังไม่ทราบจำนวนรูปและวิดีโอเริ่มต้น และให้เดินเอกสารต่อ. บันทึกปริมาณไฟล์เป็นunknown ไม่ใช้0หรือยอดเต็มquotaแทนforecast ไม่ถามตัวเลขเดิมซ้ำตอนนี้ ไม่กำหนดGBหรือรับรองfree-tier fitจากข้อมูลที่ยังไม่มี.
 - ยืนยันคลังไม่มีปุ่มเปลี่ยนผู้ชมไฟล์โดยตรง และuploader/FOที่เห็นsourceซ่อนทุกจุดหลังยืนยันได้ ไม่ลบถาวร/คืนพื้นที่; แสดงกลับทั่วไปตามสิทธิ์ได้แต่ไม่ข้ามconsent holdยืนยันแล้ว; คลังไม่มีdirect source-deleteยืนยันแล้ว วันที่sourceแยกEventDateMemoriesยืนยันแล้ว ชื่อ/วันที่/แท็กsourceoptionalยืนยันแล้ว ถัดไปมือถือ/processingและcleanup contractตามreview
@@ -46,8 +46,6 @@
 
 MED50 / LB20 / QT26เป็นแผนตรวจรับ ยังไม่มีruntime/device/processing/free-budget fit. แต่ละรอบตรวจlinks/metadata/diffตามscope และตรวจGitสดก่อนรายงานclean/hash. ยังไม่ผ่านPhase0 gate
 
-## คำถามที่รอรอบนี้
+## จุดเริ่มต่อAPI
 
-ข้อเสนอรอบสุดท้ายด้านUXที่ยังไม่อนุมัติ: Q1 ถ้าไม่มีรายการที่แสดงได้ ให้ซ่อนหัวข้อนั้น; ขณะโหลดแสดงสถานะกำลังโหลด และถ้าโหลดผิดพลาดแจ้งพร้อมปุ่มลองใหม่ ไม่แสดงว่าไม่มีความทรงจำ. Q2 หน้าเว็บที่เปิดค้างเมื่อข้ามวัน/เดือนตามFamily timezoneให้ปรับรายการเป็นรอบปัจจุบันอัตโนมัติ; กลับเข้าเว็บก็ตรวจเวลา/สิทธิ์ล่าสุด ไม่ค้างการ์ดรอบเก่าเพราะยังไม่เปิดอ่าน. ไม่เพิ่มpopupหรือLINE.
-
-ผู้ชมซ่อนการ์ดเฉพาะตัวได้ในรอบนี้: รายวันจนจบวัน รายเดือนจนจบเดือนตามFamily timezone ไม่กระทบผู้ชมคนอื่นหรือต้นฉบับ ปีถัดไปเข้าเกณฑ์ได้ใหม่. รวมMemoriesที่เผยแพร่แล้วและเก็บเข้าคลังเมื่อผู้ชมยังมีสิทธิ์ดู เปิดต้นฉบับแบบอ่านอย่างเดียว. ร่าง/unpublish/ลบ/ถอนสิทธิ์ไม่แสดง. OTD-01–11Planned ไม่ใช่ผลทดสอบ. Source placeholder/ไม่มีสิทธิ์ทั้งรายการใช้mediaกฎเดิม.
+19claimed ตรวจinventory/authorizationข้ามโมดูลและsupersessionของOQ-02/OQ-03ก่อนเปิดคำถาม. 17คำตอบเว็บครบตามreview/OTD-01–13Planned LINEยังไม่ทำ. งานroutes/validation/errors/idempotency/limits/security/pagingต้องร่างต่อ ไม่เลือกlibrary/coding conventionsจากbaseline.

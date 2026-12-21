@@ -1,13 +1,15 @@
 # 19 — สัญญา API, error, idempotency และ rate limits
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 09, 11, 12, 13, 14, 15, 17, 18, 23
 Created: 2026-12-17
 
 ## Question
 
-รวมข้อตัดสินใจทั้งหมดเป็น API contract เดียวที่ implement ได้ (HITL — ใช้ agent เสนอ draft conventions ให้ผู้ใช้ยืนยัน):
+รวมข้อตัดสินใจทั้งหมดเป็น API contract เดียวที่ implement ได้ (HITL — agentร่างcontractและขอคำตอบเฉพาะproduct gaps):
+
+รายการด้านล่างเป็นbaseline questions ไม่ใช่การยืนยันZod/route/framework/OTPหรือcoding conventions. ใช้authenticationปัจจุบันlocal invite/passphrase/sessionแทนemail OTP; libraryและแนวทางเขียนcodeต้องรอคุยหลังdocsพร้อมตามผู้ใช้.
 
 - โครงสร้าง route ภายใต้ `/api/families/{familyId}/...` และ route auth/media/realtime/cron/webhook/export: ครอบคลุมทุกโมดูลและทุก operation; naming, nested vs flat, bulk operations, query params/filter/sort/pagination (cursor), field selection ถ้าจำเป็น
 - JSON envelope สำเร็จ/ผิดพลาด, error code taxonomy, `fieldErrors`, `requestId`; mapping 400/401/403/404/409/413/429/5xx และหลัก 403 vs 404 สำหรับ resource ที่ไม่มีสิทธิ์
@@ -21,6 +23,15 @@ Created: 2026-12-17
 ## Answer
 
 <!-- เติมเมื่อ resolved -->
+
+## Progress
+
+- ตรวจรอบปิดOD/เริ่มAPI: links400ผ่าน, tracker20resolved/1claimed/2open active19 depsทั้งหมดresolved, OTD-01–13IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments/baseline/research/diff whitespaceผ่าน. ยังไม่มีruntime/QA/contract endpointพร้อมใช้.
+
+- ผลเริ่มaudit: OQ-03roleเฉพาะกลุ่มขัดFamily defaultถูกแทนด้วยADR-0017/0024แล้ว; OQ-02ไม่เปิดprivate/allowlistในBoard/Memoriesกลับมา สิทธิ์อ่านไม่ให้payload/source/profile-edit. explicit-deny scope/representation/contractยังเปิด. บันทึกinventory/auditในapi-contract-plan ไม่ใช่finalschemaหรือเลือกlibrary.
+
+- 2026-12-21 Owner Codex: claimหลัง17resolvedเฉพาะเว็บและตรวจdeps09/11/12/13/14/15/17/18/23resolvedแล้ว เป็นdecision ticketเดียวที่active. เริ่ม [แผนจัดทำcontract](../api-contract-plan.md) และauditOQ-02/OQ-03กับspecsที่ยืนยันแล้วก่อนถามซ้ำ. ยังไม่เลือกroute/error/rate-limit/schema/libraryจากbaselineเป็นข้อตัดสินใจ.
+- Next: inventory operations/guardsและตารางsupersessionของสิทธิ์; ร่างcontractที่ไม่ผูกlibrary แล้วถามเฉพาะพฤติกรรมที่ยังไม่มีคำตอบ. ไม่คุยcoding conventionsหรือlibraryจนรอบหลังdocsพร้อมตามผู้ใช้.
 
 ## Comments
 
@@ -157,3 +168,7 @@ Created: 2026-12-17
 ### 2026-12-21 — ODซ่อนเฉพาะตัวและpublished archive
 
 17claimed: [สเปก](../../../docs/on-this-day.md)/OTD-01–11Planned. ผู้ชมซ่อนการ์ดเฉพาะตัวได้ในรอบนี้: รายวันจนจบวัน รายเดือนจนจบเดือนตามFamily timezone ไม่กระทบผู้ชมคนอื่นหรือต้นฉบับ ปีถัดไปเข้าเกณฑ์ได้ใหม่. รวมMemoriesที่เผยแพร่แล้วและเก็บเข้าคลังเมื่อผู้ชมยังมีสิทธิ์ดู เปิดต้นฉบับแบบอ่านอย่างเดียว. ร่าง/unpublish/ลบ/ถอนสิทธิ์ไม่แสดง. Query/การ์ด/เปิดต้นฉบับต้องตรวจสิทธิ์และสถานะล่าสุดทั้งรายการกับแต่ละsource ไม่ให้cacheเปิดเผยpreviewที่ถอนสิทธิ์. ระบุdismissalต่อUser/Memory/รอบวันหรือเดือนตามFamily timezone ไม่แก้ต้นฉบับหรือทำให้หายสำหรับทั้งFamily. UXempty/error/ข้ามรอบยังรอคำตอบ ไม่เริ่มimplementation.
+
+### 2026-12-21 — รับODเว็บที่ปิดข้อกำหนดแล้ว
+
+[review17](../on-this-day-review.md)/[สเปก](../../../docs/on-this-day.md) และOTD-01–13Plannedส่งต่อquery/precision/paging/เวลาFamily/dismissal/rights/cache/error/refreshข้ามรอบ. LINEภายหลังไม่ใช้authOTP/emailเป็นข้อกำหนดปัจจุบันหรือถือว่าเลือกlibraryแล้ว.

@@ -1,0 +1,49 @@
+# แผนจัดทำสัญญา API — ticket 19
+
+2026-12-21 — [19](issues/19-api-contract.md) claimed, owner Codex. Dependencies 09/11/12/13/14/15/17/18/23 resolved ในระดับที่ระบุใน Answer แล้ว. เอกสารนี้เป็น inventory/งานออกแบบ ไม่ใช่ route table หรือ schema ที่ยืนยันแล้ว ไม่เลือก library/framework/coding conventions.
+
+## แหล่งหลัก
+
+[requirements](../../docs/requirements.md), [permissions](../../docs/permissions.md), [authentication](../../docs/authentication.md), [account lifecycle](../../docs/account-lifecycle.md), ADRs และ specs ที่ลิงก์ด้านล่าง. Baseline SRS/prototype/research ไม่ชนะข้อกำหนดที่ผู้ใช้ยืนยันใหม่. ใช้ [review17](on-this-day-review.md) และ [review23](media-life-book-review.md) สำหรับงานรับช่วง.
+
+## Operation inventory — ยังต้องขยายเป็น contract ราย action
+
+| กลุ่ม | Operations/ขอบเขตที่ต้องครอบคลุม | Guard/แหล่งข้อกำหนด |
+| --- | --- | --- |
+| บัญชี/session | invite/activate/login/logout/remember device/recovery/revoke/Inactive | authentication/account lifecycle: ไม่ใช้ email OTP/LINE login/public user dropdown; ป้องกัน Super Admin คนสุดท้าย |
+| Family/กลุ่ม/สิทธิ์ | อ่านบริบท/จัดสมาชิกและกลุ่ม/roles/สิทธิ์สร้าง Family เพิ่มหนึ่งครั้ง | permissions/account lifecycle: User กับ Member ต่างกัน ไม่มี self-leave Family, กลุ่มย่อยไม่ใช่ tenant เพิ่ม, ตรวจ scope ปัจจุบัน |
+| Member/กราฟ/ผัง | create/read/edit, ownership/custodian/helper, relations, tree queries/roots, PDF | [tree](../../docs/tree-layout.md): family/group roots, auto layout, field-level profile guards, version/conflict ไม่ทับเงียบ |
+| Boards | create/read/metadata/theme/แผ่น/วัตถุ/transform/lock/layer/reaction/archive/delete | [boards](../../docs/boards.md)/[collaboration](../../docs/board-collaboration.md): ทุก active member สร้างได้; owner/FO จัดการตาม action, ผู้อื่นจัดวัตถุตน; ไม่มี private/group Board |
+| Realtime | join/presence/active edit/save/cancel/reconnect/undo-redo | [logical contract](../../docs/board-realtime-contract-draft.md): current rights/status/version, release/retry/order, ไม่ freeze timeout/transport/provider จาก mock |
+| Memories | draft/scene/media order/theme/audience/publish revision/archive/unpublish/permanent delete/Like/tag-self-untag/allow-retag | [stories](../../docs/stories.md)/[tags](../../docs/member-tags.md): Family หรือหนึ่งกลุ่ม ไม่มี private/allowlist publish; creator/FO ต้องมีสิทธิ์ดู, self exceptions แยก action |
+| Media | contextual upload/processing/finalize/retry/library/reuse/duplicate choice/metadata/conflict/hide-unhide/access/download | [media](../../docs/media.md)/review23: source–target guard แยกกัน ไม่ direct source-audience/delete, temporary/main/derived/readiness/ref cleanup; JPEG/PNG main หนึ่งรูปแบบ |
+| Life Book | derive Profile + tagged Memories/date order/archive/paging | [life-book](../../docs/life-book.md): ไม่สร้าง entity บทแยกหรือรวม Board/Capsule อัตโนมัติ; query กรองสิทธิ์และ precision |
+| Quotas/storage | count/usage/request/cancel/approve-reject/direct adjust/storage state | [quotas](../../docs/quotas.md): per User/Family/feature, รวม drafts ทุก role, request/parallel ไม่ให้ซ้ำ; count กับ bytes แยกกัน |
+| OD เว็บ | daily/monthly query/dismiss per period/open original/refresh/error | review17/OTD-01–13: ไม่ read-ack แบบ Capsule และไม่ LINE job |
+| Time Capsule | draft/seal/owner content edit/recipient-time changes/release/open acknowledgement/notice/dismiss/delete | [capsule](../../docs/time-capsule.md): owner payload ต่างจาก FO schedule, server time/recipients/current rights, admin role ไม่เปิด body ก่อนเวลา |
+| Privacy/admin/export/ops | consent/คำขอซ่อน/administrative overview/audit/export/backup access | permissions/ADRs: SA ไม่ body bypass, export เฉพาะไฟล์ที่เก็บและมีสิทธิ์, backup ไม่คืน container ที่ลบถาวร; ไม่เพิ่ม Legacy/billing |
+
+## ผลauditข้อความเก่ารอบเริ่มต้น
+
+| ประเด็นเก่า | ข้อกำหนดที่ใช้แทน/งานค้าง |
+| --- | --- |
+| OQ-03 Group Editor สร้างได้เฉพาะกลุ่มแต่ค่าเริ่มต้นFamily | ADR-0017 Boardอยู่Familyใหญ่และสมาชิกทุกคนสร้างได้; ADR-0024 MemoriesสมาชิกactiveทุกคนรวมViewerสร้างได้ เลือกFamilyหรือหนึ่งกลุ่มที่ผู้สร้างอยู่. ความขัดแย้งเรื่องroleห้ามFamilyตามbaselineถูกแทนแล้ว ไม่ขอผู้ใช้เลือกซ้ำ; route/validationต้องตรวจmembershipกับตัวเลือกที่อนุญาต |
+| OQ-02 Editorเห็นprivateผ่านallowlistแล้วแก้ได้ไหม | ไม่มีprivate/allowlist publishในBoard/MemoriesตามADR-0017/0024; Legacyตัดออก. Capsuleผู้รับอ่านไม่ให้payload-edit และadminไม่ข้ามเวลา ตามADR-0027/0028. Profile/helper/source Mediaใช้guardsเฉพาะ ไม่ได้สิทธิ์แก้เพียงเพราะอ่านได้. ยังต้องออกแบบexplicit-deny scope/representation/revocationตามหลักที่ยืนยันแล้ว ไม่เพิ่มprivate publishกลับมา |
+| Zod/OTP/cronชื่อเดิมใน19 | เป็นbaseline inputs ไม่ใช่ยืนยันlibrary; authปัจจุบันinvite/passphrase/sessionตามADR-0009. ODเว็บไม่มีLINE-job requirement; เลือกlibraryหลังdocsพร้อมเท่านั้น |
+
+หลักฐานข้างต้นเป็นการใช้supersessionเดิม ไม่ใช่ข้อตัดสินใจผลิตภัณฑ์ใหม่. ถ้าcontractพบactionที่guardsยังไม่มีคำตอบให้แยกถาม ไม่ถือว่าตารางนี้ปิด19.
+
+## ลำดับงานภายใน19
+
+1. ตรวจ OQ-02/OQ-03 และ guards ของแต่ละ module เทียบ ADR supersession; ไม่เปิดคำถามที่ผู้ใช้ตอบแล้วใหม่จากข้อความเก่า.
+2. ขยาย inventory เป็น route/action table พร้อม actor, audience/status/time/consent/ownership guards และผลเมื่อสิทธิ์หมดกลางทาง.
+3. ร่าง request/response/error/validation ที่ไม่ผูก library; field/byte/date precision, paging, version conflict, idempotency/retry/race และ bounded limits.
+4. เชื่อม action → spec/ADR → acceptance → งาน QA; ส่งค่าที่ต้องวัด/งบ/cleanup/เวลาให้ Ops20/QA21 ไม่ตั้งเป็นผลทดสอบผ่าน.
+5. ตรวจ product gaps ที่ยังไม่มีคำตอบ ให้ผู้ใช้ยืนยันเฉพาะพฤติกรรม/ผลกระทบ; technical design drafts ไม่เท่ากับยืนยัน library หรือ coding conventions.
+
+## ข้อจำกัดและสถานะ
+
+- ยังไม่มี contract ราย endpoint, final field schema, rate-limit numbers, URL lifetimes หรือผล security/interoperability/runtime tests. ห้ามอ้างว่า implement-ready จาก inventory นี้.
+- ยังไม่กำหนด realtime transport/provider/processing library/encoder จากคำว่า contract. เก็บรายละเอียดที่รอรอบ library ตามผู้ใช้ไว้ให้ชัด ไม่ถามตอนเอกสารนี้.
+- LINE/Legacy ไม่ขยายเข้ามาจาก baseline: LINE ภายหลังแยก scope; Legacy ตัดออก. ชื่อ Story/Memory ที่เก่าต้อง map ไป Memories ไม่สร้าง module ซ้ำ.
+- ก่อน handoff อัปเดต Progress/STATUS และลิงก์ contract drafts ที่เกิดจริง. ก่อน resolve19 ต้องมีตาราง/trace/คำตอบครบตาม scope ไม่ใช่เพียงแผนนี้.
