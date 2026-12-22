@@ -51,7 +51,8 @@
 | `portraitMediaId` / `cardImageMediaId` | media ID หรือ null | ข้อเสนอ | Foundation C, ADR-0034; fallback `cardImage → portrait → placeholder` |
 | `ProfileHelper` / custodian fields | `helperUserIds`, `custodianUserId` | ข้อเสนอชื่อ field | Foundation C, ADR-0016 |
 | `ParentChild.subtype` | `biological`, `adoptive`, `step`, `foster`, `unknown` | ยืนยันจาก ADR-0003 | ADR-0003 |
-| `Relationship.type` | `parent_child`, `partner` | ข้อเสนอชื่อ wire (ความหมาย parent-child/partner ยืนยัน) | ADR-0003/0014 |
+| `Relationship.kind` | `parent_child`, `partner` | ข้อเสนอชื่อ field/enum string (ความหมาย parent-child/partner ยืนยัน; action contract ร่างใช้ชื่อ field `kind`) | ADR-0003/0014, Foundation C |
+| `Relationship.subtype` | parent_child: `biological`, `adoptive`, `step`, `foster`, `unknown`; partner: `married`, `partnered`, `former` | parent_child ยืนยันจาก ADR-0003; partner เป็นข้อเสนอจาก Foundation C | ADR-0003; Foundation C |
 | `Relationship.roleLabel` | string optional | ยืนยัน optional | ADR-0003 |
 | `Relationship.startedYear` / `endedYear` | integer หรือ null | ข้อเสนอ | Foundation C |
 | `Generation.override` | integer หรือ null | ข้อเสนอ | ADR-0002/0014 |
