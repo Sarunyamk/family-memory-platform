@@ -119,3 +119,7 @@ Created: 2026-12-17
 ### 2026-12-22 — UX 403/404 ยืนยันแล้วสำหรับตรวจรับ
 
 ผู้ใช้ยืนยันหลัง login: 404/อ่านไม่ได้→“ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง”โดยไม่เผยชื่อ/รูป/preview/การมีอยู่; 403/อ่านได้แต่แก้ไม่ได้→“ไม่มีสิทธิ์แก้ไข”; หน้า login/activation/คำเชิญคง generic. [API-C-01](../../../docs/api-contract.md) และ [action map](../../../docs/api-action-map.md) มี trace; ยัง Planned ไม่มี runtime test.
+
+### 2026-12-22 — คำเชิญ User เดิม, explicit deny และรายละเอียดต่อ action
+
+ผู้ใช้ยืนยัน: Owner เชิญ User เดิมด้วย username ตรงตัว ไม่มี directory/search/partial match ข้าม Family และตอบ generic เมื่อไม่พบ/Inactive/ไม่มีสิทธิ์; ผู้รับใช้บัญชีเดิมไม่ตั้ง/รีเซ็ตรหัส. explicit deny ใช้เฉพาะ adjustable capability เหนือ grant ไม่ตัดสิทธิ์พื้นฐาน (ดูโปรไฟล์/ผัง, สร้าง Board/Memories/Capsule ของตน, แก้โปรไฟล์ตัวเอง) และไม่ข้าม privacy/visibility/time/ownership/consent/quota/last-owner-safety. เพิ่ม scenarios ที่ต้องทดสอบ: enumeration/brute-force username invite, invite wrong/inactive/already-member, concurrent accept, deny baseline ต้องไม่ถูกตัด, deny adjustable ต้องชนะ role grant, ถอน deny/role มีผลทันที API/realtime, per-action unknown-result/replay/quota-storage separation ตาม [api-action-contract](../../../docs/api-action-contract.md); ยัง Planned ไม่มี runtime test.

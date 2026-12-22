@@ -37,7 +37,9 @@
 
 [API contractกลาง](../../docs/api-contract.md) มีguards/error mapping/revision/idempotencyและAPI-C-01–12Planned. [Route/action map ร่าง](../../docs/api-action-map.md) ครอบคลุม operation inventory ทุกกลุ่มพร้อม actor/guards/trace Planned. ยังไม่มี field schema/endpoint contract/per-action atomicity/limits/TTL ครบ ไม่ใช่การเลือกlibraryหรือfreezecontract.
 
-ยืนยัน 2026-12-22: หลังloginหากเปิดลิงก์ไปยังเนื้อหาที่ไม่มีสิทธิ์อ่าน ให้แสดง “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง” (404) โดยไม่แสดงชื่อ/รูป/preview หรือบอกว่ารายการนั้นยังอยู่จริง; หากอ่านได้แต่แก้ไม่ได้ จึงบอกว่า “ไม่มีสิทธิ์แก้ไข” (403); หน้าlogin/activation/คำเชิญคงgeneric. ตาม ADR-0006/ticket19. งานถัดไป: per-action contract table (fields/validation/revision/atomic/idempotency/result retention/error code), explicit-deny scope ตาม OQ-02, paging/security/rate limits, trace→Ops20/QA21.
+ยืนยัน 2026-12-22: หลังloginหากเปิดลิงก์ไปยังเนื้อหาที่ไม่มีสิทธิ์อ่าน ให้แสดง “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง” (404) โดยไม่แสดงชื่อ/รูป/preview หรือบอกว่ารายการนั้นยังอยู่จริง; หากอ่านได้แต่แก้ไม่ได้ จึงบอกว่า “ไม่มีสิทธิ์แก้ไข” (403); หน้าlogin/activation/คำเชิญคงgeneric. ตาม ADR-0006/ticket19.
+
+เพิ่มเติม 2026-12-22: [สัญญาต่อ action ร่าง (Foundation)](../../docs/api-action-contract.md) ลงรายละเอียด envelope/error/idempotency/revision/atomic/paging ร่วม + per-action กลุ่มบัญชี/session/คำเชิญ/Family creation, Family/กลุ่ม/สิทธิ์, Member/โปรไฟล์/ผัง/Life Book read, Quotas/พื้นที่. ผู้ใช้ยืนยันเพิ่ม: Owner เชิญ User เดิมด้วย username ตรงตัวไม่มี directory/search และ explicit deny เฉพาะ adjustable capability ไม่ตัด baseline/ไม่ข้าม safeguards. งานถัดไป: รายละเอียดกลุ่ม Boards/Realtime, Memories, Media, On This Day, Capsule, Privacy/export + capability catalog/sibling order/storage units/rate limits/TTL/trace→Ops20/QA21.
 
 ## ลำดับงานภายใน19
 

@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด2026-12-22: active19APIclaimed owner OpenCodeรับช่วงจากCodex มี [APIกลางdraft](../../docs/api-contract.md)/[route-action map ร่าง](../../docs/api-action-map.md)/API-C-01–12Planned. ผู้ใช้ยืนยันUX403/404หลังloginแล้ว; fields/limits/TTL/deny scope/security/traceยังเปิดตาม [แผนAPI](api-contract-plan.md). 17เว็บ/23โมเดลปิดแล้ว Tracker20resolved/1claimed/2open; Phase0.2 ไม่เลือกlibrary/codeหรืออ้างruntime/free-tier fit.
+> ล่าสุด2026-12-22: active19APIclaimed owner OpenCodeรับช่วงจากCodex มี [APIกลางdraft](../../docs/api-contract.md)/[route-action map ร่าง](../../docs/api-action-map.md)/[สัญญาต่อ action ร่าง Foundation](../../docs/api-action-contract.md)/API-C-01–12Planned. ผู้ใช้ยืนยันUX403/404หลังlogin, OwnerเชิญUserเดิมด้วยusernameตรงตัวไม่มีdirectory/search และ explicit denyเฉพาะadjustable capabilityไม่ตัดbaseline/ไม่ข้ามsafeguardsแล้ว 2026-12-22; fields/limits/TTL/catalog/security/per-actionกลุ่มอื่นยังเปิดตาม [แผนAPI](api-contract-plan.md). 17เว็บ/23โมเดลปิดแล้ว Tracker20resolved/1claimed/2open; Phase0.2 ไม่เลือกlibrary/codeหรืออ้างruntime/free-tier fit.
 
 Type: map
 Status: open
@@ -260,3 +260,7 @@ Ticket 14 ยัง claimed: ผู้ใช้ยืนยัน save/cancel �
 ### 2026-12-22 — ยืนยัน 403/404 และเริ่ม action map
 
 19claimed owner OpenCodeรับช่วงจากCodex. ผู้ใช้ยืนยันข้อความ 404/403 หลัง login: อ่านไม่ได้→“ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง”โดยไม่เผยชื่อ/รูป/preview/การมีอยู่; อ่านได้แต่แก้ไม่ได้→“ไม่มีสิทธิ์แก้ไข”; login/activation/คำเชิญคงgeneric. บันทึก ADR-0006/requirements/api-contract/open-questions. ร่าง [route/action map](../../docs/api-action-map.md) ครบกลุ่มในinventory พร้อมactor/guards/trace Planned; fields/limits/TTL/deny scope/security ยังไม่freeze ไม่resolve19.
+
+### 2026-12-22 — คำเชิญ User เดิม, explicit deny และสัญญาต่อ action Foundation
+
+ผู้ใช้ยืนยันเพิ่ม: Owner เชิญ User เดิมด้วย username แบบตรงตัว ไม่มี list/search/directory ข้าม Family และตอบ generic เมื่อไม่พบ/Inactive/ไม่มีสิทธิ์ (ADR-0009/authentication/account lifecycle); explicit deny ใช้เฉพาะ adjustable capability เหนือ grant ไม่ตัดสิทธิ์พื้นฐานสมาชิก Family และไม่ข้าม privacy/visibility/time/ownership/consent/quota/last-owner-safety (ADR-0006/permissions/OQ-02). ร่าง [api-action-contract](../../docs/api-action-contract.md) Foundation: envelope/error/idempotency/revision/atomic/paging + per-action A/B/C/G; ยังไม่ freeze/TBD หลายค่า ไม่resolve19.

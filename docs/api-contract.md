@@ -1,6 +1,6 @@
 # สัญญา API กลาง — ร่างสำหรับ ticket 19
 
-อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode รับช่วงจาก Codex. เอกสารนี้เป็นข้อเสนอออกแบบที่ไม่ผูก library รวมกฎผลิตภัณฑ์ที่ยืนยันแล้วจาก [requirements](requirements.md)/[permissions](permissions.md). ยังไม่ใช่ contract ที่ freeze หรือ implement-ready; ช่องที่เป็นข้อเสนอไม่กลายเป็นคำตอบผู้ใช้เพียงเพราะเขียนในเอกสาร. ข้อความ UX 404/403 ผู้ใช้ยืนยันแล้ว 2026-12-22; route/action map อยู่ที่ [api-action-map.md](api-action-map.md) (ร่าง).
+อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode รับช่วงจาก Codex. เอกสารนี้เป็นข้อเสนอออกแบบที่ไม่ผูก library รวมกฎผลิตภัณฑ์ที่ยืนยันแล้วจาก [requirements](requirements.md)/[permissions](permissions.md). ยังไม่ใช่ contract ที่ freeze หรือ implement-ready; ช่องที่เป็นข้อเสนอไม่กลายเป็นคำตอบผู้ใช้เพียงเพราะเขียนในเอกสาร. ข้อความ UX 404/403 ผู้ใช้ยืนยันแล้ว 2026-12-22; route/action map อยู่ที่ [api-action-map.md](api-action-map.md) (ร่าง) และรายละเอียดต่อ action รอบ Foundation อยู่ที่ [api-action-contract.md](api-action-contract.md) (ร่าง).
 
 ## ขอบเขตและแหล่งอ้างอิง
 
@@ -69,7 +69,7 @@
 | --- | --- |
 | Routes/action table | ครบ operations ของ inventory พร้อม actor/target/request/response และ spec/acceptance trace; รวม admin/privacy/export ไม่ใช่เฉพาะ core UI |
 | Field/schema | IDs/revisions/date precision/MB-GB units/validation/unknown fields/partial update และ metadata/body projection ตามสิทธิ์ |
-| Explicit deny | scope/representation/inheritance/revocation ตามหลัก deny เหนือ grant; ไม่สร้าง private Board/Memories หรือ UI สิทธิ์ใหม่เอง |
+| Explicit deny | ผู้ใช้ยืนยัน 2026-12-22: ใช้เฉพาะ adjustable capability เหนือ role/capability grant ไม่ตัดสิทธิ์พื้นฐานสมาชิก Family และไม่ข้าม privacy/visibility/time/ownership/consent/quota/last-owner-safety; representation/catalog/inheritance/ผู้ตั้ง deny ระดับ FO-SA/revocation ยังเปิดตาม OQ-02/[api-action-contract](api-action-contract.md) |
 | Paging/query | filters/sort/tie-breaker/cursor scope และเมื่อ rights/status เปลี่ยน ไม่ให้ counts/names/next-page hints เผยข้อมูลที่ไม่มีสิทธิ์ |
 | Concurrency/idempotency | ต่อ action: revision unit/atomic boundary/identity scope/result retention/status-check/retry/cancel/side effects |
 | Session/security/limits | CSRF/origin/reauth/session revocation/rate limits/access URL scopes/expiry; ใช้ auth ที่ตกลง ไม่เลือก framework/provider จาก baseline |
@@ -83,7 +83,7 @@
 | ID | สิ่งที่ต้องตรวจ |
 | --- | --- |
 | API-C-01 | ระบุ Family/target ผิดขอบเขตหรือ actor ปลอมใน payload ไม่เพิ่มสิทธิ์หรือเปิดข้อมูล; Member ไม่มี User ไม่กลายเป็น actor; 404 แสดง “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง” โดยไม่เผยชื่อ/รูป/preview/การมีอยู่ และ 403 ที่อ่านได้แต่แก้ไม่ได้แสดง “ไม่มีสิทธิ์แก้ไข” ตาม ADR-0006 (หลัง login; public/login/invite คง generic) |
-| API-C-02 | อ่านได้แต่แก้ไม่ได้ ไม่รับ field/action เกินสิทธิ์; SA+FO ไม่อ่าน Capsule ก่อนเวลา/ข้ามกลุ่มจาก role |
+| API-C-02 | อ่านได้แต่แก้ไม่ได้ ไม่รับ field/action เกินสิทธิ์; SA+FO ไม่อ่าน Capsule ก่อนเวลา/ข้ามกลุ่มจาก role; explicit deny เฉพาะ adjustable capability เหนือ grant แต่ไม่ตัดสิทธิ์พื้นฐาน (ดูโปรไฟล์/ผัง, สร้าง Board/Memories/Capsule ของตน, แก้โปรไฟล์ตัวเอง) และไม่ข้าม privacy/visibility/time/ownership/consent/quota/last-owner-safety |
 | API-C-03 | ถอนสิทธิ์ก่อนบันทึก/เปิดต้นฉบับ/latest/ผลคำสั่งเก่า ไม่ได้ข้อมูลต้องห้ามจาก cache/replay |
 | API-C-04 | สองการแก้ revision เดียวกันไม่ทับเงียบ; source/profile/graph กับ Board commands ใช้ conflict semantics ของตน |
 | API-C-05 | ผลตอบกลับ create หายแล้วส่ง identity เดิม ไม่ได้ item/count/grant/notice ซ้ำ; identity เดิม payload ต่างถูกปฏิเสธ |

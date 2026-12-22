@@ -39,6 +39,8 @@
 - Tree → Board → Memoriesก่อน; On This Dayเว็บ/Time Capsuleหลังmainfeatures; LINEภายหลัง; Legacyตัดออกทั้งหมด ไม่ใช่backlog
 - CapsuleFO/SAไม่มีสิทธิ์อ่านbodyก่อนเวลาจากrole และFOแก้bodyคนอื่นไม่ได้; ใช้spec/ADRsเดิม
 - หลังเอกสารพร้อมต้องคุยlibrary/แนวทางโค้ดกับผู้ใช้แยกก่อนsetup/scaffold/code ห้ามถามเลือกlibraryในรอบเอกสารนี้
+- Owner เชิญ User เดิมเข้า Family ด้วย username แบบตรงตัวที่รู้เอง ไม่มี directory/search/partial match ข้าม Family; ไม่พบ/Inactive/ไม่มีสิทธิ์ตอบ generic (ยืนยัน 2026-12-22)
+- Explicit deny ใช้เฉพาะ adjustable capability เหนือ role/capability grant; ไม่ตัดสิทธิ์พื้นฐานสมาชิก Family (ดูโปรไฟล์/ผัง, สร้าง Board/Memories/Capsule ของตน, แก้โปรไฟล์ตัวเอง) และไม่ข้าม privacy/visibility/time/ownership/consent/quota/last-owner-safety (ยืนยัน 2026-12-22)
 - Local commitsอนุญาต: แจ้งงาน → ตรวจ → รายงานก่อนcommit → แจ้งhash/next; ไม่push/PR/ซื้อบริการ
 - OpenCodeหยุดแล้ว ไม่ส่งงานต่อ; baseline SRS/research/prototypeไม่ใช่current requirements/runtime evidence
 
@@ -48,6 +50,6 @@ MED50 / LB20 / QT26เป็นแผนตรวจรับ ยังไม่
 
 ## จุดเริ่มต่อAPI
 
-[ร่างAPIกลาง](../../docs/api-contract.md) มีguards/error proposals/revision/idempotency/API-C-01–12Planned และ [route/action map ร่าง](../../docs/api-action-map.md). ข้อความ 404/403 หลังlogin ยืนยันแล้ว 2026-12-22: อ่านไม่ได้→“ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง”โดยไม่เผยชื่อ/รูป/preview/การมีอยู่; อ่านได้แต่แก้ไม่ได้→“ไม่มีสิทธิ์แก้ไข”; หน้าlogin/activation/คำเชิญคงgeneric.
+[ร่างAPIกลาง](../../docs/api-contract.md) มีguards/error proposals/revision/idempotency/API-C-01–12Planned, [route/action map ร่าง](../../docs/api-action-map.md) และ [สัญญาต่อ action ร่าง Foundation](../../docs/api-action-contract.md). ข้อความ 404/403 หลังlogin ยืนยันแล้ว 2026-12-22: อ่านไม่ได้→“ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง”โดยไม่เผยชื่อ/รูป/preview/การมีอยู่; อ่านได้แต่แก้ไม่ได้→“ไม่มีสิทธิ์แก้ไข”; หน้าlogin/activation/คำเชิญคงgeneric. คำเชิญ User เดิมและขอบเขต explicit deny ยืนยันแล้ว 2026-12-22.
 
-19ยังclaimed ต้องทำ per-action field/validation/revision/atomic/idempotency/result retention/error code table, explicit-deny scope ตาม OQ-02, paging/security/rate limits และ trace→Ops20/QA21 ต่อ ไม่freezecontractหรือเลือกlibraryจากdraft. 17เว็บปิดตามreview/OTD13; LINEภายหลัง.
+19ยังclaimed ต้องทำรายละเอียด per-action กลุ่ม D/E/F/H/I/J (Boards/Realtime, Memories, Media, On This Day, Capsule, Privacy/export), capability catalog/sibling-order/storage units/rate limits/TTL/URL/cleanup trace→Ops20/QA21 ต่อ ไม่freezecontractหรือเลือกlibraryจากdraft. 17เว็บปิดตามreview/OTD13; LINEภายหลัง.

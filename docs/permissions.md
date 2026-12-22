@@ -91,7 +91,7 @@ Family Legacy ถูกตัดออกตามคำสั่งผู้ใ
 
 | กลุ่มงาน | Actions/เงื่อนไขหลัก |
 | --- | --- |
-| บัญชี/คำเชิญ | สร้าง User/เชิญใหม่โดย Super Admin; login/recovery/session ตรวจบัญชีและการเข้า Family; Inactive ตัดการเข้าใช้แต่คงข้อมูล/roles/เครดิต |
+| บัญชี/คำเชิญ | สร้าง User/เชิญใหม่โดย Super Admin; Owner เชิญ User เดิมด้วย username แบบตรงตัว ไม่มี directory/search ข้าม Family และตอบ generic เมื่อไม่พบ/ไม่มีสิทธิ์ (ยืนยัน 2026-12-22); login/recovery/session ตรวจบัญชีและการเข้า Family; Inactive ตัดการเข้าใช้แต่คงข้อมูล/roles/เครดิต |
 | สร้าง Family | User ใหม่ที่ยังไม่เคยสร้าง/เข้าร่วมสร้าง Family แรกได้; ถ้าเคยเข้าร่วมหรือจะสร้างเพิ่ม ต้องได้รับอนุญาตจาก Family Owner/Super Admin หนึ่งครั้งต่อหนึ่ง Family ไม่หมดอายุเองก่อนใช้/ถอน |
 | สมาชิกและ roles | เพิ่ม/ถอดสิทธิ์เข้า Family, แต่งตั้ง/โอน Owner และ roles โดยผู้มีอำนาจตาม scope; ไม่มี self-leave Family ใหญ่; คง Member/เนื้อหาเมื่อถอดสิทธิ์เข้า |
 | Family Group | สร้าง/ตั้งผู้ดูแลกลุ่มโดยผู้บริหาร Family; Group Owner จัดสมาชิก/roles/metadata ในกลุ่ม; ออกกลุ่มไม่กระทบ Family/กลุ่มอื่น; ลบกลุ่มที่มีเนื้อหาอ้างอิงไม่ได้ |
@@ -149,7 +149,7 @@ Family Legacy ถูกตัดออกตามคำสั่งผู้ใ
 ## 4. สิ่งที่ยังไม่ตกลง
 
 - Lifecycle ผู้ช่วย/ผู้ดูแลแทน และ UX ข้อมูลโปรไฟล์/ความสัมพันธ์แก้ซ้อนยืนยันแล้ว; version/transaction ต้องทำใน API/realtime contracts ตาม [ticket 12](../.scratch/product-docs/issues/12-tree-layout-scale.md) และงานที่เกี่ยวข้อง.
-- ผู้ใช้ยืนยันหลัก explicit deny เหนือ role grant; scope/representation และ contract ยังต้องกำหนดตาม OQ-02/ticket 19. Board ไม่มี private/group ตาม ADR-0017; Memoriesไม่มีprivate/allowlist publishตามADR-0024; Capsuleใช้ผู้รับและtime guardเฉพาะ ไม่ให้payload-editจากสิทธิ์อ่าน. contractยังต้องauditdeny scope ไม่ถือว่าการมี role สูงชนะทุกเงื่อนไข.
+- ผู้ใช้ยืนยันหลัก explicit deny เหนือ role grant และยืนยันขอบเขต 2026-12-22: ใช้เฉพาะ adjustable capability ที่ปรับรายคนได้ ไม่ตัดสิทธิ์พื้นฐานสมาชิก Family (ดู Member Profile/ผัง, สร้าง Board/Memories/Capsule ของตน, แก้โปรไฟล์ตัวเองตาม ADR-0008/0016) และไม่ข้าม privacy/visibility/time/ownership/consent/quota/last-owner-safety; representation/catalog/inheritance/ผู้ตั้ง deny ระดับ FO-SA ยังต้องกำหนดตาม OQ-02/ticket 19. Board ไม่มี private/group ตาม ADR-0017; Memoriesไม่มีprivate/allowlist publishตามADR-0024; Capsuleใช้ผู้รับและtime guardเฉพาะ ไม่ให้payload-editจากสิทธิ์อ่าน. contractยังต้องauditdeny scope ไม่ถือว่าการมี role สูงชนะทุกเงื่อนไข.
 - โปรไฟล์/ความสัมพันธ์แก้ข้อมูลเดียวกันซ้อนกันต้องแจ้งข้อมูลล่าสุดและคงสิ่งที่กรอกไว้ทบทวนก่อนบันทึกใหม่ ไม่ทับเงียบ; ไม่เพิ่มสิทธิ์ graph จากผู้ช่วยโปรไฟล์ และไม่ใช้แทน merge/undo ของบอร์ด.
 - โมเดลMemories/Media/Life Book/Capsule/ODเว็บปิดแล้วตามspecsล่าสุด; API19/Ops20/QA21ยังต้องรวมcontractและพิสูจน์การบังคับสิทธิ์จริง; เอกสารนี้ไม่อ้างว่าผ่าน Phase 0 หรือมีระบบสิทธิ์ที่ implement/ทดสอบแล้ว.
 

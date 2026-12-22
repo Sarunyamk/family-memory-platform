@@ -4,6 +4,8 @@
 
 ข้อนี้แทน passwordless/email OTP/magic-link assumptions เดิมสำหรับวิธีเข้าใช้หลัก: ไม่มีการเปิดรายชื่อ User ทั้งหมดบน public login, ไม่มีสมัครเอง/รหัสร่วมครอบครัว และไม่ใช้ PIN สั้นเป็น credential ถาวร เก็บเพียง password hash ใน auth storage ไม่เก็บรหัสจริงใน Member Profile/URL/log; การเปลี่ยน auth method ไม่ให้สิทธิ์สร้าง User แก่ Owner เพิ่มจาก ADR-0006
 
+**คำชี้แจง 2026-12-22:** เมื่อ Family Owner เชิญ User เดิมเข้า Family Owner ต้องระบุ **ชื่อเข้าใช้ (username) แบบตรงตัว** ที่รู้เอง; ไม่มี list/search/directory/partial match ข้าม Family และถ้าไม่พบ/Inactive/ไม่มีสิทธิ์ให้ตอบ generic “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง” โดยไม่บอกว่าบัญชีมีจริง; คำเชิญผูก Family/Member/role และผู้รับใช้บัญชีเดิมยอมรับโดยไม่ตั้ง/รีเซ็ตรหัส. การสร้าง User ใหม่ยังเป็นของ Super Admin เท่านั้น
+
 ## Considered Options
 
 - Email OTP/magic link — เพิ่มภาระหาอีเมลสำหรับผู้สูงอายุ ไม่ตรงความต้องการล่าสุด
