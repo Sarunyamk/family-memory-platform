@@ -26,6 +26,8 @@ Created: 2026-12-17
 
 ## Progress
 
+- 2026-12-22 Owner OpenCode: Sync action map/Modules export routes กับ RF-03: เพิ่ม `POST .../tree/exports/{exportId}/download`, `POST /api/me/exports/{exportId}/download`, `POST /api/families/{familyId}/exports/{exportId}/download` (ข้อเสนอ RF-03) + ระบุขอบเขต User export = ข้อมูลบัญชี/โปรไฟล์ + เนื้อหาที่ผู้ขอสร้างตาม ADR-0007. ยังไม่ freeze route/ไม่ resolve19.
+
 - 2026-12-22 Owner OpenCode: เพิ่ม [architecture-data-model-draft.md](../../../docs/architecture-data-model-draft.md) §5 schema-level questions (S1–S11: ID/revision, published edition retention, MediaReference table, quota/reservation ledger, group role/override uniqueness, audit/idempotency storage, Capsule preserved marker, privacy fields, board command log, export invalidation, deletion ledger) ให้พร้อมตัดสินก่อน ER/migration; ยังไม่ freeze/ไม่เลือก library.
 
 - 2026-12-22 Owner OpenCode: ร่าง Phase 0.3 ชุดแรก — [architecture-data-model-draft.md](../../../docs/architecture-data-model-draft.md) (logical layers/entities/relations/invariants), [ux-flows-draft.md](../../../docs/ux-flows-draft.md) (flows ที่ขาด + error/empty/loading/a11y), [test-plan-draft.md](../../../docs/test-plan-draft.md) (layers/matrix/CI gates/DoD), [ops-go-live-draft.md](../../../docs/ops-go-live-draft.md) (env/backup/restore/observability/go-live), [implementation-tasks-draft.md](../../../docs/implementation-tasks-draft.md) (IT-001–025); link INDEX/README/tickets 20/21/STATUS. ทั้งหมดเป็นข้อเสนอ/Planned ไม่ freeze product/technical/library/ไม่ resolve19.
