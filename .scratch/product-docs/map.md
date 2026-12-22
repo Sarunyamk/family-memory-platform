@@ -321,3 +321,7 @@ Ticket 14 ยัง claimed: ผู้ใช้ยืนยัน save/cancel �
 ### 2026-12-22 — Routing/URL/versioning conventions
 
 ร่าง [api-routing-conventions](../../docs/api-routing-conventions.md): namespace `/api/auth|me|admin|families`, action subresource/HTTP method/status/async, versioning `/api` v1 + `/api/v2` breaking (ข้อเสนอ), query allowlist/no bulk/no client field-selection v1, header/CORS policy + ROUTE-01–05. ยังไม่ freeze route/method/header/library/ไม่ resolve19.
+
+### 2026-12-22 — Enum/field register และ action trace map
+
+ร่าง [api-enums-fields-draft](../../docs/api-enums-fields-draft.md) รวม enum/field wire ที่เสนอเทียบความหมายที่ยืนยัน + naming conflicts + open freeze; [api-trace-matrix](../../docs/api-trace-matrix.md) §4 scenario ID index และ §2.1 action-group → scenario ID map (Planned); enum register ตรวจกับ boards/stories/ADR แล้ว. ยังไม่ freeze enum/field/schema/library/ไม่ resolve19.

@@ -36,6 +36,29 @@
 | Privacy/export/admin/ops: ADR-0007/0013/0031, requirements SEC-01–03/OPS-01–02 | Modules J; cross-cutting §2/§4; blind restore; backup OQ-12 | consent attestation/AI/GPS strip; privacy requests outside scope unknown flow; export User/Family filter/one active/7-day link-but-revoke-download; family delete/guard/Family invariant; policy delete not restore; backup 5 weekly ≥30d/restore drill/no deleted containers resurrection; audit retention 1y; no break-glass app route; logs redaction; free-tier/GB/provider proof |
 | Cross-cutting: security/session/CSRF/CORS, idempotency, paging, errors, webhook/cron boundary, field conventions | [api-cross-cutting-contract.md](api-cross-cutting-contract.md), [api-field-conventions.md](api-field-conventions.md) | per-action retry/replay/in-flight/key-reuse/expiry; session/revoke/reauth; rate buckets and generic errors; cursor tamper/cross-scope/rights change/insert-delete; cache invalidation; error mapping 400/401/403/404/409/413/415/422/429/5xx; FIELD-01–06; JOB-01–04 (no public cron/webhook; internal job idempotent/lease/latest-state/redaction/manual-trigger audit); ROUTE-01–05 (namespace/URL scope, action subresource/HTTP method, status/async, no client field expansion/bulk v1, versioning/compat/header policy); no leak |
 
+### 2.1 Action group → scenario IDs (cross-reference; Planned ทั้งหมด)
+
+| กลุ่ม action | contract หลัก | scenario IDs ฝั่ง contract ที่ต้องอ้าง | module acceptance/spec |
+| --- | --- | --- | --- |
+| A บัญชี/session/เชิญ/recovery/Family creation | Foundation A | API-C-01/03/05/06; PARAM-01/02; FIELD-02/03/05; ROUTE-01/02/03; JOB-01/04 | authentication, account-lifecycle, ADR-0009/0011 |
+| B Family/กลุ่ม/สมาชิก/role/owner/capability override/audit read | Foundation B + capability | API-C-01/02/04/05/07/10; CAP-OV-01–14; FIELD-01/02/05; PARAM-02/03; ROUTE-01/02/03; JOB-04 | permissions, ADR-0004–0013 |
+| C Member/Profile/ผู้ช่วย/ผู้ดูแลแทน | Foundation C | API-C-01/02/04/05/09/10; FIELD-01–06; CAP-OV-13/14; CLEAN-01/02/10; PARAM-05 | TR-01–18; ADR-0008/0015/0016 |
+| C Relationship/sibling/generation/tree/root | Foundation C | API-C-01/02/04/07; CAP-OV-01/02/03/13/14; CLEAN-10; FIELD-01/02/05; ROUTE-02 | TR-01–18; ADR-0002/0003/0014 |
+| C Life Book read | Foundation C | API-C-03/10; FIELD-04; URL-EXP-03/04; CLEAN-03 | LB-01–20; ADR-0034 |
+| D Boards metadata/ธีม/แผ่น/archive/delete | Modules D | API-C-01/02/03/04/05/07/11/12; CAP-OV-04/13; CLEAN-01/02/05/09; FIELD-02/05; ROUTE-02 | MBT-01–06, MBT-20–24; ADR-0017/0018/0031 |
+| D Board objects/commands/Undo/reaction | Modules D | API-C-04/05/06/09/11; CAP-OV-04/13; FIELD-02/05; ROUTE-02/04; CLEAN-01/02/05 | MBT-07–19, MBT-23–24; ADR-0019/0020 |
+| D Realtime active edit/snapshot/presence | Modules D | API-C-03/04/06/11; FIELD-03/04; PARAM-07; ROUTE-01; JOB-01? (transport ไม่เลือก) | MBT-25–29; board-collaboration; ADR-0019/0020 |
+| E Memories draft/scenes/publish/archive/Like/tag consent | Modules E | API-C-02/03/04/05/07/08/09/12; CLEAN-01/02/05/12; FIELD-02/03/04; URL-EXP-03; CAP-OV-13/14 | MM-01–18; ST-01–20; LB-11–19; ADR-0021/0022/0024/0034 |
+| F Media upload/complete/retry/cancel/library/metadata/hide/replace | Modules F | API-C-03/07/08/09/12; CLEAN-01–03/06–08/12; FIELD-02/03; PARAM-04; URL-EXP-01–04/08/10 | MED-01–50; ADR-0032/0033 |
+| F Media access/download | Modules F + access/export | URL-EXP-01–04/08/10; PARAM-06; API-C-03/10/12; CLEAN-03/09/12 | MED access rows; ADR-0006/0007/0032/0033; SEC-02 |
+| G Quotas/storage | Foundation G | API-C-05/07/08/12; PARAM-03/05/08; CLEAN-05/06; FIELD-05; ROUTE-02 | QT-01–26; ADR-0030/0031 |
+| H On This Day เว็บ | Modules H | API-C-03/10; FIELD-04; ROUTE-04; URL-EXP-03/04; JOB-01/03 | OTD-01–13; ADR-0026 |
+| I Time Capsule draft/seal/recipient/open-at/cancel/delete/open-ack/notify | Modules I | API-C-01/02/03/04/05/07/11/12; CAP-RS-01–06; CLEAN-04/10; URL-EXP-04/08; FIELD-04; PARAM-05/06; ROUTE-02 | CAP-01–34; ADR-0027/0028/0029/0031 |
+| J Privacy/export/Family delete/blind restore/audit/ops jobs | Modules J + cross-cutting §6 | API-C-01/03/05/06/10/12; URL-EXP-05–10; CAP-RS-01–08; CLEAN-09–12; PARAM-05/06/08; JOB-01–04; CAP-OV-03/07/10 | OPS-01–02; SEC-01–03; tickets 20/21 |
+| Cross-cutting (ทุก action) | Foundation §1 + cross-cutting + field/route | API-C-01–12; FIELD-01–06; JOB-01–04; ROUTE-01–05; PARAM-01–08 | QA21/Ops20; security/perf/restore/free-tier proof ยังไม่มี |
+
+- ตารางนี้เป็น **cross-reference** ไม่ใช่การอ้างผลผ่าน; รายละเอียด scenario อยู่ในเอกสารเจ้าของแต่ละชุด (ดู §4) และยังต้อง map ต่อเป็น implementation test IDs หลัง freeze; `?` หมายถึงยังไม่ตัดสินว่า scenario นั้นครอบ action หรือไม่.
+
 ## 3. Open/product gaps ที่ยังไม่ปิดก่อน freeze
 
 | เรื่อง | สถานะ | ที่ต้องปิด/หลักฐาน |
