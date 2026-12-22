@@ -74,3 +74,11 @@ Created: 2026-12-17
 ### 2026-12-22 — OQ-12 backup rotation
 
 ผู้ใช้ยืนยัน 2026-12-22: backup weekly 5 snapshots เก็บแต่ละชุด≥30 วัน และลบชุดเก่าสุดเฉพาะหลัง backup ใหม่สำเร็จและอายุครบ 30 วัน (ไม่ลด retention 30 วัน); RPO≤7 วัน/RTOเป้า24 ชม.; พื้นที่ประมาณ 5× (compressed dump + retained media) + temporary/drill. Ops20 ต้องพิสูจน์ capacity/free-tier/OQ-11, operator/runbook, backup สำเร็จ/ตรวจผลทุก 7 วัน, restore drill, encryption/key, alert และไม่คืน Board/Memories/Capsule ที่ยืนยันลบ. ยังไม่เลือก provider/library; งานนี้ยัง open ไม่ใช่ Phase0 ผ่าน.
+
+### 2026-12-22 — Handoff หลักฐาน ops จาก contract ร่าง (URL/export, cleanup, capsule/restore, parameter)
+
+- **OQ-07 media URL/export download:** กลไก signed URL ≤5 นาที vs proxy/cache/CDN/clock skew; export download ตรวจสิทธิ์ทุกครั้ง/ไม่ใช่ bearer 7 วัน; artifact invalidation เมื่อสิทธิ์/content เปลี่ยน; log redaction — trace URL-EXP-01–10 ใน [api-access-export-contract](../../../docs/api-access-export-contract.md), [OQ-07](../../../docs/open-questions.md) และ [parameter register](../../../docs/api-parameter-register.md) (PARAM-06).
+- **OQ-04 reference/cleanup/accounting:** cleanup schedule/lease/batch/provider, reservation/reconciliation, deletion ledger, restore drill ไม่คืน container ที่ลบถาวร, backup 5 weekly ≥30 วัน — trace CLEAN-01–12 ใน [api-reference-cleanup-contract](../../../docs/api-reference-cleanup-contract.md).
+- **OQ-08/OQ-09:** retention/preserved sealed Capsule/frozen recipients/no-recipient purge, owner cancel/delete, Family delete guard, blind restore metadata-only/purge — trace CAP-RS-01–08 ใน [api-capsule-restore-mechanism](../../../docs/api-capsule-restore-mechanism.md).
+- **Parameter/ops values:** capacity/GB/free-tier/OQ-11, backup key/operator/alert, rate/cleanup/orphan/idempotency storage, purge jobs (audit 1 ปี, export 7 วัน, invite 30 วัน, failed upload 24 ชม., unverified 7 วัน) — trace PARAM-01–08 และตารางเปิดใน [api-parameter-register](../../../docs/api-parameter-register.md).
+- ทั้งหมดเป็น **Planned ยังไม่มี ops/restore/runtime proof; Ticket 20 ยัง open และไม่ใช่ Phase 0 exit. ไม่เลือก provider/library.**

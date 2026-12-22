@@ -68,7 +68,7 @@
 | งาน | ผลลัพธ์ที่ต้องเพิ่ม |
 | --- | --- |
 | Routes/action table | ครบ operations ของ inventory พร้อม actor/target/request/response และ spec/acceptance trace; รวม admin/privacy/export ไม่ใช่เฉพาะ core UI |
-| Field/schema | IDs/revisions/date precision/MB-GB units/validation/unknown fields/partial update และ metadata/body projection ตามสิทธิ์ |
+| Field/schema | IDs/revisions/date precision/MB-GB units/validation/unknown fields/partial update และ metadata/body projection ตามสิทธิ์ — ร่าง convention อยู่ที่ [api-field-conventions.md](api-field-conventions.md), ค่าตัวเลขที่ [api-parameter-register.md](api-parameter-register.md); ชื่อ field/enum/serialization/year epoch ยังไม่ freeze |
 | Explicit deny | ผู้ใช้ยืนยัน 2026-12-22: ใช้เฉพาะ adjustable capability เหนือ role/capability grant ไม่ตัดสิทธิ์พื้นฐานสมาชิก Family และไม่ข้าม privacy/visibility/time/ownership/consent/quota/last-owner-safety; FO ตั้ง/ถอน deny ได้เฉพาะสมาชิกที่ไม่ใช่ Family Owner (รวม Group role), capability ระดับ FO/platform เป็นของ Super Admin เท่านั้น; representation/catalog/inheritance/revocation ยังเปิดตาม OQ-02/[api-action-contract](api-action-contract.md) |
 | Paging/query | filters/sort/tie-breaker/cursor scope และเมื่อ rights/status เปลี่ยน ไม่ให้ counts/names/next-page hints เผยข้อมูลที่ไม่มีสิทธิ์ |
 | Concurrency/idempotency | ต่อ action: revision unit/atomic boundary/identity scope/result retention/status-check/retry/cancel/side effects |
