@@ -67,6 +67,46 @@ flowchart LR
 | IdempotencyRecord | keyHash, actorId, action, targetFingerprintHash, state, status/resourceId/revision/errorCode, createdAt, expiresAt | unique fingerprint; replay ตามสิทธิ์ปัจจุบัน; minimal result only; cleanup ตาม TTL K1/K2 (ตัวเลขยังไม่ freeze) |
 | DeletionLedger/Tombstone | entityType, entityId, familyId?, deletedAt, permanent, requestId, restoredAt? | ใช้ purge/backup/restore กันคืน Board/Memories/Capsule ที่ลบถาวร; blind restore ใช้ deletedAt/owner/refCount แบบ metadata-only |
 
+### 2.1 ER diagram ร่าง (logical, ยังไม่ freeze field/type/index)
+
+```mermaid
+erDiagram
+  USER ||--o{ SESSION : has
+  USER ||--o{ RECOVERYCODE : owns
+  USER ||--o{ MEMBERSHIP : joins
+  FAMILY ||--o{ MEMBERSHIP : has
+  FAMILY ||--o{ GROUP : has
+  GROUP ||--o{ GROUPMEMBERSHIP : has
+  USER ||--o{ GROUPMEMBERSHIP : in
+  FAMILY ||--o{ MEMBER : has
+  USER |o--o| MEMBER : links
+  MEMBER ||--o{ PROFILEHELPER : helpers
+  FAMILY ||--o{ RELATIONSHIP : has
+  MEMBER ||--o{ RELATIONSHIP : endpoints
+  FAMILY ||--o{ BOARD : has
+  BOARD ||--o{ BOARD_OBJECT : contains
+  BOARD_OBJECT ||--o{ REACTION : receives
+  FAMILY ||--o{ MEMORY : has
+  MEMORY ||--o{ MEMORYSCENE : scenes
+  MEMORY ||--o{ MEMORYPUBLISHEDEDITION : publishes
+  MEMORY ||--o{ MEMORYTAGGUARD : tags
+  FAMILY ||--o{ MEDIA : stores
+  MEDIA ||--o{ MEDIAUPLOAD : processed_from
+  MEDIA ||--o{ MEDIAVARIANT : derived
+  MEDIA ||--o{ MEDIAREFERENCE : referenced_by
+  FAMILY ||--o{ CAPSULE : has
+  USER ||--o{ CAPSULE : owns
+  CAPSULE ||--o{ CAPSULERECIPIENT : recipients
+  FAMILY ||--o{ QUOTA : limits
+  USER ||--o{ QUOTAREQUEST : requests
+  USER ||--o{ EXPORTJOB : requests
+  USER ||--o{ PRIVACYREQUEST : submits
+  FAMILY ||--o{ AUDITEVENT : records
+  USER ||--o{ IDEMPOTENCYRECORD : owns
+```
+
+- แผนภาพนี้เป็น logical overview เท่านั้น; field/constraint/index/relation resolution ต้อง freeze ตาม §2/§5 (S1–S11) — ไม่มี DB/library/provider ถูกเลือก
+
 ## 3. State machines สำคัญ (logical)
 
 - **Member/Relationship:** active → soft-deleted (30 วัน, restore ได้ถ้า invariant ผ่าน) → purged; Board/Memories/Capsule รายตัว delete = permanent ทันที (ไม่มี restore/trash)

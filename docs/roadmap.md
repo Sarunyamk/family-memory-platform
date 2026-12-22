@@ -4,7 +4,7 @@
 
 สถานะราย session, active ticket, checklist และจุดเริ่มต่ออยู่ที่ [STATUS](STATUS.md); กฎเริ่ม/จบงานอยู่ที่ [workflow](agents/workflow.md) ไฟล์นี้เป็นขอบเขตและเกณฑ์ผ่านของ phases เมื่อมีการเปลี่ยน phase ให้ sync ทั้งสองไฟล์
 
-**ตอนนี้อยู่ Phase 0 — Grill & Documentation**: จัดแหล่งอ้างอิงแล้ว บัญชี/คำเชิญและ research สื่อ/LINE/ops ปิดแล้ว กำลังเตรียมเรื่องผังต้นไม้และโมดูลที่เหลือ จำนวนและงาน active ล่าสุดดู STATUS; ยังไม่มีงาน implementation ระบบจริงที่เสร็จตาม phase gates ด้านล่าง
+**ตอนนี้อยู่ Phase 0 — Grill & Documentation**: โมเดล/ข้อกำหนดหลักปิดแล้ว (resolved 20; active 19 API contract; open 20 Ops / 21 QA) กำลังปิด freeze API + ops/QA docs + Phase 0.3 drafts (architecture/data model, UX, test, ops, tasks); ยังไม่มีงาน implementation ระบบจริงที่เสร็จตาม phase gates ด้านล่าง
 
 แผนนี้แสดงภาพรวมตลอดโครงการ รายละเอียดก่อน coding ดู [pre-code plan](../.scratch/product-docs/pre-code-plan.md), ข้อกำหนดดู [requirements](requirements.md) และเรื่องรอตัดสินใจดู [open questions](open-questions.md) Phases หลัง Phase 0 เป็นลำดับงานเสนอสำหรับแตก implementation tickets ต่อ ไม่ใช่การยืนยันว่าเริ่มทำแล้วหรือกำหนดวันส่งมอบแล้ว
 
@@ -17,7 +17,7 @@
 | 2 — Foundation | Prisma schema/migrations/seed, Better Auth, User/Member linking, Family/Groups/roles/capabilities, invitations, R2/media pipeline, audit/privacy และโครงสร้าง jobs/backup | เข้าระบบและเริ่ม Family ได้จริง; upload/read ผ่านสิทธิ์; cross-Family/private denial และ foundation integration tests ผ่าน | ยังไม่เริ่ม |
 | 3 — Family Tree & Life Book | กราฟความสัมพันธ์, layout/ค้นหา/list view, Member Profile, Life Book, Memory/media references และ UI จัดการที่เกี่ยวข้อง | FT/PP acceptance ผ่านพร้อมขนาดผัง/อุปกรณ์ตามเกณฑ์ Phase 0; reload และกลับหน้ารักษาข้อมูล/viewport | ยังไม่เริ่ม |
 | 4 — Memory Boards & Realtime | Board objects/editor, persistence, multiplayer, merge/conflict, per-user undo/redo, presence และ reconnect/revoke | MB acceptance และหลาย client ผ่าน; ไม่มี overwrite/data loss เงียบ, Viewer read-only และบล็อก offline editing | ยังไม่เริ่ม |
-| 5 — Living Stories | Story/Scene editor, media playback, caption/transcript, preview/publish และ links | LS acceptance บน Android/iOS ตาม device matrix ผ่าน; draft/visibility และเสียงหลัง gesture ทำงานจริง | ยังไม่เริ่ม |
+| 5 — Memories (เดิม Living Stories) | Memories/Scene editor, media playback, album/photo-scene, preview/publish และ links | MM acceptance และ device/voice-after-gesture rules ผ่าน; draft/visibility ทำงานจริง; ไม่มี caption/transcript/narration บังคับ | ยังไม่เริ่ม |
 | 6 — MVP Release Readiness | รวม end-to-end, security/a11y/performance checks, staging, migration/rollback, restore drill, monitoring, คู่มือและ review | Must/Foundation ครบ; มีหลักฐานผ่าน release gates และผู้ดูแลพร้อมก่อนเปิดจริง | ยังไม่เริ่ม |
 | 7 — Should Features | On This Day บนเว็บและ Time Capsule หลังแผนผัง/บอร์ด/Memories เสร็จ; LINE ภายหลังแยกต่างหาก Legacy ตัดออก | AC-OD/TC และ release checks ของแต่ละโมดูลผ่านก่อนเปิดโมดูลนั้น ไม่ block main release/ไม่รอ LINE | ยังไม่เริ่ม |
 
@@ -27,7 +27,7 @@
 | --- | --- | --- |
 | 0.1 — Reconcile docs | รวมแหล่งอ้างอิงปัจจุบัน แยก baseline และข้อขัดแย้ง | เสร็จรอบแรก: requirements/open questions/docs index/map อยู่ใน commit `43831a5`; จะอัปเดตต่อเมื่อมี decisions ใหม่ |
 | 0.2 — Close decisions | คุยบัญชี/คำเชิญ, Memory/Media/Life Book, ผัง, บอร์ด/realtime, Stories/Should และ API/ops/QA | **กำลังทำ**: research/บัญชี/ผัง 12/บอร์ด 13/realtime 14/Story 15 resolved ในขอบเขตเอกสาร; 16 Legacyตัดออก; 17ปิดข้อกำหนดเว็บ/18/23ปิดโมเดลแล้ว active19APIcontract; API/ops/QAยังเปิด ไม่ผ่านPhase0 gate. API/media/limits/provider-fit/QA ยังเปิด และยังไม่ผ่าน Phase 0 gate |
-| 0.3 — Implementation handoff | รวม architecture/data model/API/UX/test/ops docs และ FR/AC → task → test → milestone | ยังไม่ครบ ต้องใช้คำตอบจาก 0.2; แตก tasks เป็นไฟล์แยกตาม tracker |
+| 0.3 — Implementation handoff | รวม architecture/data model/API/UX/test/ops docs และ FR/AC → task → test → milestone | ร่างแล้ว: [architecture/data model](architecture-data-model-draft.md), [UX flows](ux-flows-draft.md), [test plan](test-plan-draft.md), [ops/go-live](ops-go-live-draft.md), [IT tasks](implementation-tasks-draft.md), [FR/AC trace](fr-ac-task-test-trace-draft.md) — ยังต้อง review/freeze/sign-off และแตก tickets จริง |
 
 ลำดับเสนอใน 0.2 คือคุยบัญชี/คำเชิญก่อน เพราะ dependencies พร้อม; research ที่เหลือทำตามโหมดของ tickets ขณะคุยต้องแยกสิ่งที่ผู้ใช้ตัดสินใจออกจากข้อเท็จจริงที่ agent หาเอง และไม่เปิดถามข้อที่ตกลงแล้วซ้ำโดยไม่มีเหตุใหม่
 

@@ -206,7 +206,7 @@ node --test prototype/tests/board-space.test.cjs
 | API freeze checklist / sign-off | [.scratch/product-docs/api-freeze-checklist.md](.scratch/product-docs/api-freeze-checklist.md), [.scratch/product-docs/api-signoff-sheet.md](.scratch/product-docs/api-signoff-sheet.md) |
 | Research notes (ข้อมูลประกอบ ไม่ใช่ decision) | [.scratch/product-docs/research/](.scratch/product-docs/research/) |
 | Phase 0.3 drafts | [Architecture/data model](docs/architecture-data-model-draft.md), [UX flows](docs/ux-flows-draft.md), [Test plan](docs/test-plan-draft.md), [Ops/go-live plan](docs/ops-go-live-draft.md), [Implementation task breakdown](docs/implementation-tasks-draft.md), [FR/AC→Task→Test trace](docs/fr-ac-task-test-trace-draft.md) |
-| ER Diagram / Architecture data model | **ยังไม่มี** — รอ architecture/data model freeze ก่อน implementation |
+| ER Diagram / Architecture data model | **ร่าง:** [architecture-data-model-draft.md](docs/architecture-data-model-draft.md) (logical ER diagram §2.1 + entities/invariants; ยังไม่ freeze schema/DB) |
 | Swagger / OpenAPI | **ยังไม่มี** — รอ implementation/contract freeze |
 | Wayfinder map | [.scratch/product-docs/map.md](.scratch/product-docs/map.md) |
 | Pre-code plan | [.scratch/product-docs/pre-code-plan.md](.scratch/product-docs/pre-code-plan.md) |
