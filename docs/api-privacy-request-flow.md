@@ -82,7 +82,7 @@
 - **ผู้ขอ (User):** เห็นเฉพาะคำขอของตน (state/outcome ที่เปิดเผยได้/เวลา); ไม่เห็นคำขอผู้อื่น/internal notes; ถ้าไม่มีจริง/ไม่ใช่ของตน → 404 generic.
 - **FO/Editor:** เห็น/ส่งคำขอแทน Member ไม่มี User ใน Family/scope ที่ตนมีสิทธิ์ดูแล หรือตามที่ freeze; ไม่ได้สิทธิ์อ่านเนื้อหา/คำขอของ User อื่น; ข้อขัดแย้งส่ง SA.
 - **SA/Ops:** เห็นภาพรวม/จัดการ state/assignedRole ตาม scope (ไม่เห็น body/private เพิ่มจาก role); audit read ตาม ADR-0006 (SA ทั้งหมด/FO เฉพาะ Family ตน).
-- **Audit:** บันทึก creation/transition/resolution/withdraw/reject + actor/old-new state/requestId; เชื่อม audit ของ action ผลลัพธ์ (export/delete/hide/consent/blind restore) แยก; ไม่มี body/ไฟล์/อีเมลเต็ม/token/secret; เก็บ 1 ปีตาม ADR-0007; ดู [api-audit-events-draft.md](api-audit-events-draft.md) (proposal เพิ่ม event ตระกูล privacy_request)
+- **Audit:** บันทึก creation/transition/resolution/withdraw/reject + actor/old-new state/requestId; เชื่อม audit ของ action ผลลัพธ์ (export/delete/hide/consent/blind restore) แยก; ไม่มี body/ไฟล์/อีเมลเต็ม/token/secret; เก็บ 1 ปีตาม ADR-0007; ใช้ generic audit envelope และ `changeSummary` (state/outcomeCode?/assignedRole?; ไม่มี summary/body) ตาม [api-audit-events-draft.md](api-audit-events-draft.md) §2 (proposal เพิ่ม event ตระกูล privacy_request)
 - **SLA:** เป้าหมายตอบ 7 วันทำการ (ยืนยันแล้ว); คำนวณ/หยุดเมื่อ awaiting_requester อย่างไร/ปฏิทิน/timezone/alert ต้อง freeze กับ Ops20; ไม่มี automated email ใน v1 — User เห็นสถานะในแอป; Member/Ops ตอบผ่านช่องทางที่ประกาศ.
 - **Retention ของ request record:** ยังไม่ freeze (Ops20; ข้อเสนอ ≥ audit retention 1 ปี หรือตามนโยบาย); ลบ/ไม่เก็บข้อมูลส่วนเกินหลังปิด; purge ต้องเก็บ audit ที่เกี่ยวข้องตาม retention.
 

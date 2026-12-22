@@ -56,11 +56,13 @@
 - `expectedAuthorizationRevision` mismatch → 409 `REVISION_CONFLICT` พร้อม latest revision (ไม่คืน override ของคนอื่นถ้า actor ไม่มีสิทธิ์); concurrent PUT/DELETE/role change ใช้ transaction เดียวกัน.
 - สิทธิ์การอ่าน override: FO ควรเห็น non-FO เท่าที่จำเป็นต่อการบริหาร; SA เห็นทั้งหมด; target User เห็น effective capabilities ของตนผ่าน `/api/families/{familyId}`; รายละเอียด projection ต้อง freeze กับ UI/QA.
 
-## 5. Audit record (ข้อเสนอ)
+## 5. Audit record (ข้อเสนอ — ใช้ generic audit envelope + extension)
 
-`{ auditEventId, action: "capability_override", familyId, actorUserId, actorRoleSummary, targetUserId, capability, scope, groupId?, previousEffect: "allow"|"deny"|null, newEffect: "allow"|"deny"|null, reason?, authorizationRevisionBefore, authorizationRevisionAfter, occurredAt, requestId }` (ชื่อ field เป็นข้อเสนอ; `action` เดียวครอบ PUT/DELETE/no-op โดยดู previous/new effect — ต้อง freeze enum สุดท้าย)
+`{ ...auditEnvelopeFields, action: "capability_override", familyId, groupId?, targetType: "user", targetId: targetUserId, changeSummary: { capability, scope, groupId?, previousEffect: "allow"|"deny"|null, newEffect: "allow"|"deny"|null, authorizationRevisionBefore, authorizationRevisionAfter } }`
 
-- ทุก PUT/DELETE (รวม no-op ที่สำเร็จ) บันทึก audit; ไม่มี body/เนื้อหา/ไฟล์/secret; เก็บ 1 ปีตาม ADR-0007; FO อ่าน audit ของ Family ตน, SA ทั้งหมด; retention/immutable/log access ตาม Ops20.
+โดย `auditEnvelopeFields = { auditEventId, occurredAt, actorUserId, actorRoleSummary, outcome: "success"|"denied"|"failed", reason?, requestId }` ตาม [api-audit-events-draft.md](api-audit-events-draft.md) §2 (ชื่อ field เป็นข้อเสนอ; `action` เดียวครอบ PUT/DELETE/no-op โดยดู previous/new effect — ต้อง freeze enum สุดท้าย)
+
+- ทุก PUT/DELETE (รวม no-op ที่สำเร็จ) บันทึก audit; replay key เดิม/idempotent replay **ไม่ bump/ไม่ audit ซ้ำ**; ไม่มี body/เนื้อหา/ไฟล์/secret; เก็บ 1 ปีตาม ADR-0007; FO อ่าน audit ของ Family ตน, SA ทั้งหมด; retention/immutable/log access ตาม Ops20; การบันทึก denied/failed ตาม D3 policy.
 - การลบ override อัตโนมัติเมื่อพ้น membership ต้องบันทึก audit เหตุผล `membership_removed` และไม่คืนสิทธิ์เมื่อ reinvite.
 
 ## 6. Test scenarios (Planned; ยังไม่รัน)

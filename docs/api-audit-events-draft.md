@@ -22,7 +22,8 @@
 
 - `changeSummary` มีเฉพาะ field names/old-new แบบไม่ใช่เนื้อหา (เช่น role/ceiling/status/effect/revision) — ห้ามมี body/ข้อความ/URL/secret; ซ่อนรายละเอียดที่ผู้เรียกไม่มีสิทธิ์
 - `outcome` เป็นข้อเสนอ; ต้อง freeze ว่าจะบันทึกเฉพาะ success หรือ denied/failed ที่สำคัญ (เช่น export deny, blind restore fail) โดยไม่ทำให้ audit กลายเป็น enumeration channel
-- Capability override ใช้ record เฉพาะตาม [api-capability-contract.md](api-capability-contract.md) §5 (มี `action: "capability_override"`, previous/new effect, authorizationRevisionBefore/After)
+- Capability override ใช้ generic envelope §2 + `changeSummary` เฉพาะตาม [api-capability-contract.md](api-capability-contract.md) §5 (`targetType: "user"`, `targetId: targetUserId`, `capability`/`scope`/`groupId?`/`previousEffect`/`newEffect`/`authorizationRevisionBefore/After`; replay key เดิมไม่สร้าง audit ซ้ำ)
+- ตัวอย่าง `changeSummary` ต่อ event (ห้ามมี body/URL/secret): privacy request = `{ state, outcomeCode?, assignedRole? }` (ไม่มี summary/ไฟล์); export = `{ kind, outcome/expiresAt? }` (ไม่มี URL/ไฟล์); `capsule_open` = `{ recipientUserId, openedAt }`; `blind_restore` = `{ resourceType, deletedAt, originalOwner?, refCount? }` — ชื่อ field ต้อง freeze
 
 ## 3. Event catalog ร่าง (ชื่อ action เป็นข้อเสนอ)
 
