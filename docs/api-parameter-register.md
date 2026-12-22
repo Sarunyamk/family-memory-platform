@@ -89,7 +89,26 @@
 | PARAM-07 | Paging limit/cursor, body size, rate-limit bucket ใหม่, search/collation วัดกับ 10 editors/บอร์ด, 300/1,000 คน 10 รุ่น, Thai search; ตั้งค่าแล้วไม่ตัดงานปกติ | QA21/Ops20 |
 | PARAM-08 | Idempotency record cleanup TTL K1/K2, in-flight lease/timeout, storage footprint; cleanup/reservation reconciliation; backup capacity/key/operator | QA21/Ops20/OQ-11/OQ-12 |
 
-## 7. เอกสารที่เกี่ยวข้อง
+## 7. Recommended defaults proposal — สำหรับ D5 freeze review (ยังไม่ freeze)
+
+ค่าด้านล่างเป็น recommendation เพื่อให้ผู้ใช้/QA21/Ops20/library review ตัดสินครั้งเดียว; **ห้ามถือว่า frozen จนบันทึกใน sign-off/contract**.
+
+| หัวข้อ | ข้อเสนอ default | ต้องยืนยัน/หมายเหตุ |
+| --- | --- | --- |
+| Wire/JSON | UTF-8 JSON, field `camelCase`, IDs opaque string, Instant RFC3339 UTC, error code `UPPER_SNAKE`, enum wire lowercase snake_case | freeze ชื่อจริงหลัง schema review |
+| Routing/versioning | `/api` = v1; breaking change → `/api/v2`; unknown route 404 generic; wrong method 405 `METHOD_NOT_ALLOWED` (เพิ่มใน catalog); no trailing-slash redirect; unknown query/filter → 422 | QA/frontend review; ห้าม leak route/resource |
+| Idempotency | ใช้ header `Idempotency-Key` เท่านั้น; pattern `[A-Za-z0-9_-]{22,128}` (≥128-bit สุ่ม); K1 24 ชม., K2 7 วัน; minimal result; in-flight lease/timeout 60 วินาที (ข้อเสนอ) + `Retry-After`; cleanup daily/batch (Ops20) | Ops20/QA21 วัดพื้นที่/lease; replay ตรวจสิทธิ์ปัจจุบัน |
+| Paging | `limit` default 20, max 100; cursor opaque/server-bound; ไม่มี total count เว้นแต่ endpoint ระบุ | QA/UX freeze; cursor expiry เปิด |
+| Request body | JSON ปกติ max 64 KiB; payload ข้อความยาว/rich fields max 1 MiB; header รวม max 16 KiB (ข้อเสนอ) | ต้องไม่ตัดเคส Memories/Capsule/Profile จริง; freeze กับ QA |
+| Media access URL | default TTL **60 วินาที** (ไม่เกิน 5 นาที), `Cache-Control: private, no-store`; new URL ตรวจสิทธิ์ทุกครั้ง | Ops20/QA21 วัด clock skew/cache/CDN/egress; provider ยังไม่เลือก |
+| Export download | method `POST`; server-mediated auth ทุกครั้ง หรือ token/stream อายุ ≤60 วินาที one-time; artifact 7 วัน; ไม่มี static bearer 7 วัน | RF-03/Ops20/QA21 พิสูจน์ range/retry/invalidation |
+| Rate limits (ข้อเสนอตัวเลขเริ่มต้น) | login: กฎ 5 ผิด/15 นาที/account ยืนยันแล้ว + per-IP/device 30 ครั้ง/15 นาที; invite/recovery per-IP 30/15 นาที + 5 wrong/token ยืนยันแล้ว; reauth/passphrase 5 ผิด/15 นาที; mutation ทั่วไป 120 req/min/user; media access URL 300 req/min/user (burst 30/10s); upload initiate 20/ชม./user + concurrent 3; export create 10/ชม./user + 1 active; realtime commands 30/วินาที/connection (burst 60); capsule/OD reads 60/min/user; 429 + `Retry-After` | ตัวเลขทั้งหมด **ยังไม่ freeze**; ต้องทดสอบ 10 editors/บอร์ด, viewers, gallery/OD และ upload จริงก่อน freeze; ไม่ใช้ rate limit แทน authorization/quota |
+| Session/CSRF | cookie `or_session` (HttpOnly, Secure, SameSite=Lax, Path=/), CSRF token double-submit + header `X-CSRF-Token`, ตรวจ Origin/Referer allowlist; rotate session ID หลัง login/เปลี่ยนรหัส/reauth; CSRF protect แม้ login/logout/invite/recovery | ชื่อ cookie/header/mechanism freeze หลัง security/library review; ไม่เก็บ secret ใน localStorage |
+| Revision/ETag | ใช้ `expected<Unit>Revision` fields + `REVISION_CONFLICT` เป็นหลัก; **ไม่ใช้ ETag/If-Match ใน v1** (ข้อเสนอ) | freeze กับ routing/field conventions; DELETE body per RF-07 |
+| Audit | retention 1 ปี; action `snake_case`; outcome `success\|denied\|failed`; generic envelope + changeSummary; FO Family only/SA all; ไม่มี body/secret/URL | D3 กำหนด tiers ที่ต้องบันทึก; Ops20 immutable/purge |
+| Units/date/search (ยังไม่ตัดสิน) | เก็บ bytes เป็น integer จริง; หน่วยแสดง MB/MiB/GB + ปี พ.ศ./C.E. ของ EventDate + search/collation ไทย ต้อง freeze กับ product/Ops/architecture/library | **ไม่เลือกค่าแทนในเอกสารนี้**; ดู §5 เปิด |
+
+## 8. เอกสารที่เกี่ยวข้อง
 
 - ค่าที่มาจากข้อกำหนด: [requirements](requirements.md), [authentication](authentication.md), [account-lifecycle](account-lifecycle.md), [quotas](quotas.md), [media](media.md), [board-collaboration](board-collaboration.md), [time-capsule](time-capsule.md), ADR-0007/0009/0019/0020/0027/0028/0029/0030/0031/0032/0033/0034
 - ข้อเสนอเทคนิค: [api-cross-cutting-contract.md](api-cross-cutting-contract.md), [api-reference-cleanup-contract.md](api-reference-cleanup-contract.md), [api-capability-contract.md](api-capability-contract.md), [api-access-export-contract.md](api-access-export-contract.md), [api-trace-matrix.md](api-trace-matrix.md)

@@ -35,7 +35,7 @@
 | Idempotency | header `Idempotency-Key` เท่านั้น; K1 24 ชม./K2 7 วัน (ข้อเสนอ); body ไม่มี key | cleanup/lease/TTL/storage รอ Ops20/QA21 | [ ] |
 | Unknown route/wrong method + versioning | 404 generic / 405 `METHOD_NOT_ALLOWED` (ข้อเสนอ); breaking → `/api/v2` | freeze กับ routing/QA | [ ] |
 | Paging/body/rate limits | paging default 20/max 100, body 64KiB/1MiB (ข้อเสนอ), rate buckets/numbers | ต้องทดสอบ 10 editors/บอร์ด, viewers, upload จริง | [ ] |
-| CSRF/CSP/cookie/session | synchronizer/double-submit + Origin check; cookie flags ตาม cross-cutting §2 | กลไก/header/CSP/session storage freeze หลัง security/library | [ ] |
+| Session/CSRF/CSP/cookie/session | draft defaults proposal: cookie `or_session`, CSRF header `X-CSRF-Token` + double-submit/Origin check, cookie flags ตาม cross-cutting §2 (ดู parameter register §7) | กลไก/header/CSP/session storage freeze หลัง security/library review | [ ] |
 | Realtime transport/lease/timeout | logical surface + REALTIME-01–06 drafts; transport/token/replay buffer เปิด | ต้องพิสูจน์ multi-client/reconnect/revoke/10 editors | [ ] |
 | Search/collation/Thai text | normalization/collation/search query limit ยังเปิด | freeze กับ architecture/QA | [ ] |
 | Serialization/date/units | RFC3339 UTC, EventDate precision, ปี พ.ศ./C.E., MB/MiB/GB/ปัดเศษ | freeze กับ architecture/UX/Ops/OQ-11 | [ ] |
