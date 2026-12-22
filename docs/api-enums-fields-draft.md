@@ -123,7 +123,7 @@
 
 ## 8. Field naming ที่ยังขัด/ต้อง freeze
 
-- `idempotencyKey` ใน body ของ beberapa action contract ซ้ำกับ header — ข้อเสนอใช้ header `Idempotency-Key` เดียว ไม่ส่งใน body.
+- `idempotencyKey` ใน body ของ action contract เดิมถูกถอดออกเพื่อใช้ header `Idempotency-Key` เดียวแล้ว (ข้อเสนอ; ชื่อ header ยัง freeze).
 - `Family.settingsRevision` vs `authorizationRevision` vs `treeRevision` แยกหน่วยตาม field conventions §3 ต้องยืนยันชื่อจริง.
 - `Capsule.revision` เป็น client revision; คำว่า `sealedRevision/content refs` ใน mechanism ร่างเป็น internal snapshot ต้องเปลี่ยนชื่อไม่ให้ชน.
 - `eventDate` ต้องระบุรูป tahun (พ.ศ./C.E.)/serialization ให้ชัดก่อน freeze; ชื่อ `eventDate` เป็นข้อเสนอ.

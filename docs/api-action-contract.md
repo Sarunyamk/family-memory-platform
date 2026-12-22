@@ -24,7 +24,7 @@
 
 ### 1.2 Command identity / idempotency (ข้อเสนอ)
 
-- Header ชั่วคราว `Idempotency-Key` (ชื่อ/รูปแบบ header ยังไม่ freeze): client สร้างค่าสุ่ม ≥128 bits ต่อคำสั่ง; server ผูกกับ authenticated actor + action/route + target/context + canonical payload — **หมายเหตุ naming:** action tables ที่เขียน `idempotencyKey` ใน body เป็นชื่อย่อเดิม; ข้อเสนอปัจจุบันใช้ header `Idempotency-Key` เท่านั้น (ดู [api-field-conventions.md](api-field-conventions.md) §4)
+- Header ชั่วคราว `Idempotency-Key` (ชื่อ/รูปแบบ header ยังไม่ freeze): client สร้างค่าสุ่ม ≥128 bits ต่อคำสั่ง; server ผูกกับ authenticated actor + action/route + target/context + canonical payload — **หมายเหตุ naming:** ใช้ header `Idempotency-Key` เท่านั้น ไม่ใส่ `idempotencyKey` ซ้ำใน body (ดู [api-field-conventions.md](api-field-conventions.md) §4; ชื่อ header ยังต้อง freeze)
 - ระหว่างประมวลผล key เดิม/payload เดิม → 409 `IDEMPOTENCY_IN_PROGRESS` (+ `retryAfterSeconds`); สำเร็จ/ล้มเหลวแล้ว replay ผลเดิมตามสิทธิ์ปัจจุบัน โดยไม่ทำ side effect ซ้ำ; key เดิม/payload ต่าง → 409 `IDEMPOTENCY_KEY_REUSED`
 - ก่อน replay ต้องตรวจสิทธิ์ปัจจุบันก่อน: ถ้าถูกถอนสิทธิ์อ่าน/แก้แล้ว ไม่คืน body/metadata เดิมและไม่ execute ใหม่; คืน 404/403 ตามกรณี
 - ผลลัพธ์ที่ replay ต้องรวม side-effect หลัก (สร้างรายการ/ใช้ grant/หักโควตา/ส่งแจ้งเตือน/audit ไม่ซ้ำ); destructive/unknown-result ห้าม client auto-retry โดยไม่ตรวจสถานะ

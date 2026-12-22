@@ -52,6 +52,7 @@
 | `Memory.publishedRevision` | ฉบับเผยแพร่ที่ผู้ชมเห็น | Modules §1 |
 | `Memory.statusRevision` | publish/unpublish/archive/delete state | Modules §1 |
 | `Media.revision` | source metadata + hidden/consent-hold state | Modules §1 |
+| `PrivacyRequest.revision` | state/assignedRole/outcome ของ privacy request | [api-privacy-request-flow.md](api-privacy-request-flow.md) §3–4 (`expectedRequestRevision`) |
 | `Capsule.revision` | title/content/recipients/openAt/status | Modules §1 (`sealedRevision` ใน mechanism ร่างเป็น internal snapshot concept ต้องตั้งชื่อแยกไม่ปนกับ client `Capsule.revision` ตอน freeze) |
 
 - `Reaction`/`Like`/`OnThisDayDismissal` ไม่มี revision: ใช้ unique key/state (natural idempotency) ตาม Modules.
@@ -62,7 +63,7 @@
 
 - Success: `{ "ok": true, "data": <object|array>, "requestId": "..." }`; list ใช้ `{ ok: true, data: [...], pageInfo: { nextCursor: string|null, hasMore?: bool }, requestId }` ตาม Foundation §1.1 (ชื่อ field เป็นข้อเสนอ).
 - Error: `{ "ok": false, "error": { "code": "UPPER_SNAKE", "message": "...", "fieldErrors"?: [{ "field": "path", "code": "..." }], "retryable"?: bool, "retryAfterSeconds"?: int }, "requestId": "..." }` — `fieldErrors` ไม่มีค่าที่ผู้ใช้ส่ง/ข้อมูลที่ไม่มีสิทธิ์; ข้อความ 403/404 ตาม ADR-0006.
-- Idempotency: header `Idempotency-Key` (ชื่อเป็นข้อเสนอ) + fingerprint actor/action/context/payload; replay minimal result; `K0`–`K3` และ TTL ตาม cross-cutting §1/parameter register; body ของ mutation ไม่ใส่ key ซ้ำใน payload (contract ร่างบางแถวยังมี `idempotencyKey` ใน body — ต้องเลือก single source ตอน freeze; ข้อเสนอ: ใช้ header เท่านั้น).
+- Idempotency: header `Idempotency-Key` (ชื่อเป็นข้อเสนอ) + fingerprint actor/action/context/payload; replay minimal result; `K0`–`K3` และ TTL ตาม cross-cutting §1/parameter register; **ไม่ใส่ `idempotencyKey` ซ้ำใน body** — ใช้ header เดียว (action rows เดิมถูก clean แล้ว; ชื่อ header ยังต้อง freeze).
 - Pagination: cursor opaque, ผูก actor/scope/filter/sort/round; `limit` default/max รอ freeze; ไม่มี total count เว้นแต่ผู้เรียกมีสิทธิ์เห็นจำนวนนั้น; ก่อนส่งทุกหน้าตรวจสิทธิ์ปัจจุบัน.
 - Query params ที่ยอมรับเป็น allowlist ต่อ endpoint; unknown/ไม่ถูกต้อง → 422 (ไม่ silent ignore); filter/sort/cursor validation ต้องไม่ leak แถวที่มองไม่เห็น.
 
