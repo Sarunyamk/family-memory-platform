@@ -109,17 +109,21 @@
 | Field/Enum | ค่าที่เสนอ/ยืนยัน | สถานะความหมาย | แหล่ง/หมายเหตุ |
 | --- | --- | --- | --- |
 | `Capsule.status` | `draft`, `sealed`, `cancelled`, `deleted` (+ preserved state ภายในสำหรับ OQ-08) | ข้อเสนอชื่อ wire (draft/sealed/cancelled/deleted ตาม Modules; preserved เป็นกลไก OQ-08 — ต้อง freeze ว่า public status คง `sealed` + internal marker หรือใช้ `preserved` แยก) | Modules I/OQ-08 |
+| `Capsule` fields | `capsuleId`, `title`, `content? { text?, mediaIds? }`, `recipients: userIds[]`, `openAt`, `status`, `revision`, `ownerUserId`/`creatorUserId` (immutable) | ข้อเสนอชื่อ field | Modules I/ADR-0027 |
 | `Capsule.openAt` | instant อนาคต | ยืนยัน | ADR-0027 |
 | `Capsule.recipients` | array ของ User ID (≥1 เมื่อ seal) | ยืนยัน | ADR-0027 |
 | `Capsule.openedAt` | ต่อ `(capsuleId, recipientUserId)` — ไม่ใช่ field เดียวบน capsule; ack response `{ capsuleId, recipientUserId, openedAt }` | ยืนยันแนวคิด opened per recipient | Modules I, RF-05 |
 | `CapsuleOpenAck` | `{ capsuleId, recipientUserId, openedAt }`; first successful content load sets openedAt; repeat/cross-device idempotent | ข้อเสนอชื่อ field (ความหมายยืนยัน) | Modules I, RF-05 |
 | `CapsuleContent` / `CapsulePreview` | `{ title, text?, media[] (variant/placeholder/access ตามสิทธิ์), archived? }` — `preview` owner-only pre-due/หลังถึงกำหนด read-only และ **ไม่ mark opened**; `content` recipient หลังถึงกำหนด; ไม่มี URL ใน projection ของ FO/SA | ข้อเสนอชื่อ field/projection | Modules I, RF-05 |
+| `CapsuleNotification` | `{ capsuleId, senderNickname, openAt, button/action?, unread/unopened }` — derived จาก sealed capsule + recipient openedAt; ไม่มี body/thumbnail | ข้อเสนอชื่อ field (ไม่ใช่ content projection) | Modules I/ADR-0028 |
 | `CapsulePreserved` (OQ-08) | `capsuleId`, `originalFamilyId`, `ownerUserId`, `state` (`sealed`/`preserved`), `openAt`, `frozenRecipients[]` (`userId`, `openedAt?`), `familyDeletedAt`, `preservationReason` | ข้อเสนอชื่อ field (ข้อมูลขั้นต่ำตาม mechanism §1) | api-capsule-restore-mechanism §1 |
 | `OnThisDayDismissal` | `memoryId`, `precision` (`day`/`month`), `roundKey?` | ข้อเสนอชื่อ wire (ความหมายซ่อนเฉพาะ User ในรอบวัน/เดือนยืนยัน) | Modules H/OD |
 | `OnThisDayRound` | `timezone`, `dayKey?`, `monthKey?`, `boundaryAt?` (+ `roundKey` opaque proposal) | ข้อเสนอชื่อ field | Modules H |
 | `Export` | `exportId`, `kind` (`user`/`family`/`tree_pdf`), `format` (`zip`/`pdf`), `status`, `actorUserId`, `familyId?`, `createdAt`, `expiresAt` (7 วัน), `fileSize?` | ยืนยัน ZIP/PDF แยกกัน, retention 7 วัน, 1 active export ต่อ User (ต้อง freeze ว่า tree PDF นับร่วม); tree PDF ใช้ route `/tree/exports` แยกและ download ตรวจสิทธิ์ทุกครั้ง (RF-03); ชื่อ field/enum ข้อเสนอ | ADR-0007/0014/0032, Modules J |
 | `Export.status` | `pending`, `processing`, `ready`, `failed`, `expired` | ข้อเสนอ | Modules J |
 | `Export.format` | `zip` (JSON+manifest+retained web primary) / `pdf` | ยืนยัน ZIP/PDF แยกกัน | ADR-0007/0014/0032 |
+| `TreePdfExport` request | `{ scope: "whole"\|"branch"\|"generationRange", rootContext?, options? }` → `{ exportId, status }`; scope/options ยังไม่ freeze | ข้อเสนอชื่อ field | Foundation C/RF-03/FT-08 |
+| `ExportDownload` | `{ url?, expiresAt?, headers? }` หรือ stream ผ่าน server-mediated auth; ต้องตรวจสิทธิ์/audit ทุก request (ไม่มี bearer 7 วัน) | ข้อเสนอชื่อ field/mechanism | access/export contract RF-03 |
 | `AuditEvent` fields | `auditEventId`, `occurredAt`, `action`, `actorUserId`, `actorRoleSummary`, `familyId?`, `groupId?`, `targetType`, `targetId`, `outcome` (`success`/`denied`/`failed`), `reason?`, `requestId`, `changeSummary?` | ข้อเสนอชื่อ field (sync กับ audit envelope §2) | ADR-0006/0007; action catalog ยังเปิด |
 | `AuditEvent.action` (ตัวอย่างข้อเสนอ) | `invite_create/redeem/revoke`, `role_change`, `membership_add/remove`, `group_create/delete`, `content_publish/unpublish/delete`, `export`, `family_delete`, `capsule_open`, `quota_change`, `capability_override`, `blind_restore` | ข้อเสนอชื่อ wire; เหตุการณ์สำคัญตาม ADR-0006 + contract ร่าง; ต้อง freeze รายการสมบูรณ์/ครอบคลุม side effect (ไม่ log การอ่านปกติ) | ADR-0006/0007 |
 | `CapabilityOverrideAudit` | generic audit envelope (`auditEventId`, `occurredAt`, `action: "capability_override"`, `actorUserId`, `actorRoleSummary`, `familyId`, `groupId?`, `targetType: "user"`, `targetId`, `outcome`, `reason?`, `requestId`) + `changeSummary` `{ capability, scope, groupId?, previousEffect, newEffect, authorizationRevisionBefore, authorizationRevisionAfter }` | ข้อเสนอ field ตาม capability contract §5 (action เดียวครอบ PUT/DELETE/no-op; replay ไม่ audit ซ้ำ; freeze enum) | [api-capability-contract.md](api-capability-contract.md) §5 |
@@ -129,6 +133,7 @@
 | `PrivacyRequest.channel` | `in_app_user`, `in_app_family`, `email`, `contact` | ข้อเสนอ | flow §2/§3 |
 | `PrivacyRequestTarget` | `{ resourceType, resourceId }` | ข้อเสนอ | flow §3 |
 | `PrivacyRequest` fields | `requestId`, `type`, `requesterKind`, `requesterUserId?`, `subjectMemberId?`, `familyId?`, `submittedByUserId?`, `channel`, `targetRefs[]`, `summary?`, `state`, `assignedRole?`, `createdAt`, `updatedAt`, `slaTargetAt?`, `firstResponseAt?`, `resolvedAt?`, `outcomeCode?`, `outcomeSummary?`, `requestRevision` | ข้อเสนอ (projection ผู้ขอไม่มี internal notes/staff/ข้อมูลผู้อื่น) | flow §3 |
+| `PrivacyRequestTransition` body | `{ expectedRequestRevision, outcomeCode?, outcomeSummary?, reason? }` | ข้อเสนอ; outcome fields ใช้กับ resolve/reject; transition routes เป็น action subresource | flow §2/§4 |
 | `Restore.blindProjection` | `resourceType`, `deletedAt`, `deletedBy?`, `originalOwner?`, `refCount` | ยืนยันเฉพาะ metadata ที่ไม่ใช่เนื้อหา (2026-12-22); ชื่อ field ข้อเสนอ | OQ-09/capsule-restore mechanism §4 |
 
 ## 8. Field naming ที่ยังขัด/ต้อง freeze

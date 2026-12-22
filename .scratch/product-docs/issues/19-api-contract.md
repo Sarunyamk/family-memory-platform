@@ -26,6 +26,8 @@ Created: 2026-12-17
 
 ## Progress
 
+- 2026-12-22 Owner OpenCode: Sync enum/field register กับ Capsule/Export/Privacy contracts: เพิ่ม `Capsule` fields, `CapsuleNotification`, `TreePdfExport` request, `ExportDownload`, `PrivacyRequestTransition` body; ตรวจกับ Modules/Foundation แล้วเป็นข้อเสนอชื่อ field ทั้งหมด. ยังไม่ freeze/ไม่ resolve19.
+
 - 2026-12-22 Owner OpenCode: เติม field register สำหรับ response/entity projections: `QuotaView` (usage/mediaCaps/storage/pendingRequests; bytes units เปิด OQ-11), `Relationship` endpoints (`fromMemberId/toMemberId`), `Board` fields, `Sheet` layout, `Memory` fields, `MediaAccess` response, `MediaUploadResponse` — ระบุชัดเป็นข้อเสนอชื่อ field ไม่ใช่ final schema; ยังไม่ freeze/ไม่ resolve19.
 
 - 2026-12-22 Owner OpenCode: Audit error codes ใน action contracts เทียบ canonical catalog: เพิ่ม `FAMILY_CREATION_NOT_ALLOWED` ใน 403; เพิ่ม `ACTIVE_EDITS_CONFIRM_REQUIRED`, `PUBLISH_CONFIRM_REQUIRED`, `AUDIENCE_SOURCE_NOT_ALLOWED`, `HIDE_REASON_CONFLICT`, `USERNAME_TAKEN`, `QUOTA_REQUEST_PENDING`, `STORAGE_CAP_EXCEEDED` ใน 409; แทน `MOOT` ด้วย `STATE_CONFLICT` ใน media metadata patch; rescan codes ใน Foundation/Modules/access/privacy/capability → not in catalog 0. ยังไม่ freeze enum/ไม่ resolve19.
