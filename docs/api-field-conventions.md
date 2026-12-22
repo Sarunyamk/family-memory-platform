@@ -87,5 +87,5 @@
 ## 7. ยังเปิดก่อน freeze
 
 - ชื่อ field/enum/route ทั้งหมด, ID generation, JSON serialization/library, string length limits ต่อ field, text normalization/collation/search, ตัวเลข units MB/MiB/GB/ปัดเศษ, ปี พ.ศ./C.E. representation, EventDate serialization, `idempotencyKey` body vs header, paging `limit` default/max, response field `hasMore`, error precedence edge cases.
-- Trace: [api-action-contract.md](api-action-contract.md) §1, [api-action-contract-modules.md](api-action-contract-modules.md) §1, [api-cross-cutting-contract.md](api-cross-cutting-contract.md), [api-parameter-register.md](api-parameter-register.md), [api-trace-matrix.md](api-trace-matrix.md), ticket 21.
+- Trace: [api-action-contract.md](api-action-contract.md) §1, [api-action-contract-modules.md](api-action-contract-modules.md) §1, [api-cross-cutting-contract.md](api-cross-cutting-contract.md), [api-routing-conventions.md](api-routing-conventions.md), [api-parameter-register.md](api-parameter-register.md), [api-trace-matrix.md](api-trace-matrix.md), ticket 21.
 - **ไม่มี product decision ใหม่; ไม่ freeze schema/field/library; ไม่ resolve ticket 19; ไม่เริ่ม code.**

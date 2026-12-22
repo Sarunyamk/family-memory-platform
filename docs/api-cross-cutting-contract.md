@@ -154,6 +154,7 @@
 | domain | `INVITE_INVALID`, `RECOVERY_INVALID`, `PUBLISH_NOT_READY`, `AUDIENCE_NOT_ALLOWED`, `DUPLICATE_NICKNAME_CONFIRM_REQUIRED`, `CONFIRM_REQUIRED`, `CAPSULE_NOT_READY`, `INVALID_OPEN_AT`, `MEMORY_ARCHIVED`, `STASHED` ตาม action | ใช้ 400/409/422 ตามที่ action กำหนด; ห้ามใช้ข้อความที่เปิดเผย existence/private |
 
 - Error envelope: `{ ok: false, error: { code, message, fieldErrors?, retryable?, retryAfterSeconds? }, requestId }` (ดู Foundation); `requestId` ใช้ trace ไม่ใช่ idempotency/authorization; stack trace/internal detail/DB error/secret ห้ามหลุด; error ต้องแยก `QUOTA_COUNT_FULL` กับ `STORAGE_FULL` กับ `INPUT_TOO_LARGE` กับ `SOURCE_NOT_READY` กับ `TIME_GATE_CLOSED` ตามที่ผู้ใช้ต้องแก้ต่างกัน
+- ยังไม่ freeze: unknown route/wrong method policy (ข้อเสนอ 404 generic/405 `METHOD_NOT_ALLOWED`), ชื่อ error enum/ข้อความ, `ETag`/`If-Match` vs revision — ดู [api-routing-conventions.md](api-routing-conventions.md)
 
 ## 5. Trace/ทดสอบที่ต้องทำต่อ
 
