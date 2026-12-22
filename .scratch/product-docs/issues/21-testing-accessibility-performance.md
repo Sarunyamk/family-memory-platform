@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-22 — Owner OpenCode: ร่าง [phase0-proof-plan-draft.md](../../../docs/phase0-proof-plan-draft.md) — PROOF-01–07 (OQ-13 auth compatibility, dependency/license/Windows, OQ-11 free-tier/capacity, OQ-12 backup/restore, media pipeline, realtime 10 editors/DO, jobs/DB/CI) + evidence log template; เป็นแผน/เกณฑ์ผ่าน **ยังไม่มี install/บัญชี/MCP/ผลทดสอบ; QA21 ยังเปิด.**
+
 - 2026-12-22 — Owner OpenCode: ผู้ใช้ sign-off D1–D4/RF-01–10/D5a–e/Theme A (ADR-0036–0040) — QA21 รับต่อ: Thai search/NFC (D5d), audit tiers (D3), privacy flow scenarios (D2), session/CSRF/rate-limit baseline/provisional, multi-client/free-tier/restore proofs; **ยังไม่มีผลรัน; ไม่ resolve 21.**
 
 - 2026-12-22 — Owner OpenCode: รอบ techstack/library/coding conventions/scaffold บันทึกผลแล้ว → [ADR-0035](../../../docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md)/[tech-stack](../../../docs/tech-stack.md)/[coding-conventions](../../../docs/coding-conventions.md): Vitest + Playwright + `@axe-core/playwright` + GitHub Actions + ESLint/Prettier + Neon branch (5B) + Cloudflare R2/DO + Sharp/FFmpeg. Sync [test-plan-draft.md](../../../docs/test-plan-draft.md)/trace/task drafts; ยังไม่มี implementation/config/ผลรัน/perf tools/device lab ที่ freeze; ไม่ resolve 21.

@@ -116,6 +116,7 @@ node --test prototype/tests/board-space.test.cjs
 | `docs/` | ข้อกำหนดปัจจุบัน, ADRs, สัญญา API ร่าง, แผน ops/QA และเอกสารประกอบ |
 | `docs/adr/` | Architecture/Product Decision Records (ADR-0001–0040) |
 | `docs/tech-stack.md` | Stack/บริการ/บัญชี/ข้อที่ต้องพิสูจน์ที่ยืนยันแล้ว (ยังไม่ install) |
+| `docs/phase0-proof-plan-draft.md` | แผนพิสูจน์ OQ-11/OQ-12/OQ-13/dependency/media/realtime (PROOF-01–07; ยังไม่มีผลรัน/บัญชี/MCP) |
 | `docs/coding-conventions.md` | Coding/scaffold conventions และโครงสร้างเป้าหมาย |
 | `docs/agents/` | กฎการทำงานของ agent, workflow, domain docs และ issue tracker |
 | `docs/INDEX.md` | ดัชนีเอกสารทั้งหมดและลำดับการอ่าน |
@@ -227,6 +228,7 @@ node --test prototype/tests/board-space.test.cjs
 | Glossary | [GLOSSARY.md](GLOSSARY.md) |
 | ADRs | [docs/adr/](docs/adr/) (รวม [ADR-0035](docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md)) |
 | Tech Stack ที่ยืนยัน (ยังไม่ install) | [docs/tech-stack.md](docs/tech-stack.md) |
+| แผนพิสูจน์ Phase 0 ร่าง (ยังไม่มีผลรัน) | [docs/phase0-proof-plan-draft.md](docs/phase0-proof-plan-draft.md) |
 | Coding conventions & scaffold | [docs/coding-conventions.md](docs/coding-conventions.md) |
 | Agent workflow / domain / issue tracker | [docs/agents/workflow.md](docs/agents/workflow.md), [docs/agents/domain.md](docs/agents/domain.md), [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md) |
 | Prototype + limitations | [prototype/README.md](prototype/README.md) |

@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-22 — Owner OpenCode: ร่าง [phase0-proof-plan-draft.md](../../../docs/phase0-proof-plan-draft.md) ครอบคลุม PROOF-03 (OQ-11 free-tier limits/capacity model), PROOF-04 (OQ-12 backup/restore/deletion ledger/key/drill), PROOF-05–07 (media, realtime, jobs/Vercel Schedules/Neon/Prisma/CI) + evidence template + รายการที่ต้องเป็น Ops20/ผู้ใช้ตัดสิน (ปฏิทิน-เขตเวลา, ผู้ดูแล/ผู้ถือคีย์, วันเปิดใช้). **เป็นแผน ยังไม่เริ่มพิสูจน์/ไม่มีบัญชี/resource/MCP/ผลรัน; ไม่ resolve 20.**
+
 - 2026-12-22 — Owner OpenCode: ผู้ใช้ sign-off D1–D4/RF-01–10/D5a–e/Theme A (ADR-0036–0040) — Ops20 รับต่อ: ปฏิทินวันหยุด/timezone ของ privacy SLA, capacity/key custody/operator/restore drill/OQ-11/OQ-12 proof, audit storage/purge/alert; **ยังไม่มี ops implementation/drill; ไม่ resolve 20.**
 
 - 2026-12-22 — Owner OpenCode: รอบ techstack/library/coding conventions/scaffold บันทึกผลแล้ว → [ADR-0035](../../../docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md)/[tech-stack](../../../docs/tech-stack.md): Vercel Hobby, Cloudflare R2 + DO/WebSocket, Neon/Prisma, Better Auth + ตารางเราเอง, Sharp/FFmpeg, Vercel Schedules+`waitUntil`; ผู้ใช้ถือบัญชี/คีย์, card Cloudflare 1A; sync [ops-go-live-draft.md](../../../docs/ops-go-live-draft.md) (env/local=Neon branch, scheduler, go-live checklist) และ INDEX/STATUS. **ไม่มี provisioning/ops runbook/capacity/key custody/restore drill/free-tier proof; MCP ยังไม่เชื่อม; ไม่ resolve 20.**

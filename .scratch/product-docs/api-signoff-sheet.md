@@ -54,6 +54,7 @@
 | Free-tier/GB/egress/provider limits (OQ-11) | Ops20 + research + ผู้ใช้ยืนยันผล | storage-planning, OQ-11 | [ ] |
 | Library/coding conventions/scaffold discussion + record | ผู้ใช้ + ทีม | roadmap/pre-code-plan | [x] 2026-12-22 (ADR-0035) |
 | UI/Theme direction selection | ผู้ใช้ | ui-theme-direction-draft | [x] A Modern Heritage 2.0 (ADR-0040) |
+| แผนพิสูจน์ OQ-11/OQ-12/OQ-13/dependency/media/realtime | agent + Ops20/QA21 | [phase0-proof-plan-draft.md](../../docs/phase0-proof-plan-draft.md) (PROOF-01–07, evidence template) | [ ] แผนมีแล้ว ยังไม่มีผลรัน/บัญชี/MCP |
 
 ## E. ใบลงนามเมื่อตัดสิน (template)
 

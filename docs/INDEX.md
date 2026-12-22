@@ -11,6 +11,7 @@ Agent ใหม่เริ่มที่ [STATUS — ทำต่อจาก�
 | [STATUS](STATUS.md) | Snapshot ล่าสุด: phase/ขั้น, งานเสร็จ, คำถามค้าง, next action และ checklist ความพร้อม |
 | [Agent workflow](agents/workflow.md) | ลำดับอ่าน, วิธี claim/ทำ/resolve งาน, skills ตามงาน และ checklist ก่อนส่งต่อ; ดู [Domain docs](agents/domain.md) และ [Issue tracker](agents/issue-tracker.md) |
 | [Tech Stack ที่ยืนยัน](tech-stack.md) | ผลรอบ techstack 2026-12-22: Next.js/TS full-stack, Vercel Hobby, Prisma/Neon, Cloudflare R2/DO+WebSocket, Better Auth + ตารางเราเอง, Sharp/FFmpeg, Vitest/Playwright/axe; บัญชี/คีย์ผู้ใช้ถือเอง; ยังไม่ install/มี proof §5 |
+| [แผนพิสูจน์ Phase 0 ร่าง](phase0-proof-plan-draft.md) | แผนพิสูจน์ OQ-13 Better Auth, dependency/license/Windows, OQ-11 free-tier/ความจุ, OQ-12 backup/restore, media, realtime, jobs/DB/CI + evidence template (PROOF-01–07; ยังไม่มี install/บัญชี/MCP/ผลรัน) |
 | [Coding Conventions & Scaffold](coding-conventions.md) | กฎโครงสร้างแบบ Feature-first + shared, SSOT/no-dup, component reuse, TypeScript/Zod, server authority/authz, UI/a11y, tests/CI/Git/Windows; scaffold ยังไม่เริ่ม |
 | [Implementation task breakdown ร่าง](implementation-tasks-draft.md) | Phase 0.3 draft: IT-001–025 แยก task ตาม Phase/Milestone พร้อม acceptance/trace และ dependencies — stack/tooling ยืนยันแนวทางแล้ว (ADR-0035) แต่ยังไม่เริ่ม/ไม่ estimate/รอ freeze+proof |
 | [FR/AC → Task → Test trace ร่าง](fr-ac-task-test-trace-draft.md) | Phase 0.3 draft: matrix FR/AC/spec → IT task → test/acceptance IDs → milestone (P1–P5) + Definition of Ready/Done — Planned ทั้งหมด |

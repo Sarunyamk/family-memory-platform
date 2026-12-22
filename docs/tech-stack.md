@@ -56,6 +56,8 @@
 
 ## 5. ข้อที่ยังต้องพิสูจน์/ปิดก่อน freeze หรือ implement
 
+รายการด้านล่างคือสิ่งที่ต้องมีหลักฐานก่อนถือว่าผ่าน; แผน/วิธีทดสอบ/เกณฑ์ผ่าน/evidence template อยู่ใน [phase0-proof-plan-draft.md](phase0-proof-plan-draft.md) (PROOF-01–07 — ยังเป็นแผน ไม่มีผลรัน/บัญชี/resource/MCP).
+
 - [ ] ตรวจ npm registry/peer dependencies/Windows install ของทุก package และ pin version/lockfile จริง (Phase 1/IT-001)
 - [ ] OQ-13: Better Auth + custom tables รองรับ local invite/activation/passphrase ไทย/Unicode/session 30d/remember/revocation/recovery codes/rate limits ตาม ADR-0009 หรือไม่ — ถ้าไม่ผ่านกลับมาคุย
 - [ ] Cloudflare DO free quota + 10 editors/บอร์ด + viewers + reconnect/revocation/snapshot catch-up (Ops20/QA21)

@@ -9,6 +9,7 @@
 | ข้อกำหนดปัจจุบัน | [requirements](../../docs/requirements.md), [open-questions](../../docs/open-questions.md), [GLOSSARY](../../GLOSSARY.md), ADRs, resolved tickets 20 รายการ |
 | API contract ร่าง | [api-contract](../../docs/api-contract.md) + action map/Foundation/Modules/cross-cutting/capability/cleanup/capsule-restore/access-export/field/routing/enums/audit/privacy + parameter register + trace matrix |
 | Freeze/sign-off | [api-freeze-checklist.md](api-freeze-checklist.md), [api-signoff-sheet.md](api-signoff-sheet.md), [api-freeze-decisions-brief.md](api-freeze-decisions-brief.md), [api-route-freeze-inventory.md](../../docs/api-route-freeze-inventory.md) |
+| แผนพิสูจน์ Phase 0 | [phase0-proof-plan-draft.md](../../docs/phase0-proof-plan-draft.md) — PROOF-01–07 (OQ-13 auth, dependency/license/Windows, OQ-11 free-tier/capacity, OQ-12 backup/restore, media, realtime, jobs/DB/CI) + evidence template; **เป็นแผน ยังไม่มีผลรัน/บัญชี/MCP** |
 | Phase 0.3 drafts | [architecture/data model](../../docs/architecture-data-model-draft.md), [UX flows](../../docs/ux-flows-draft.md), [test plan](../../docs/test-plan-draft.md), [ops/go-live](../../docs/ops-go-live-draft.md), [implementation tasks](../../docs/implementation-tasks-draft.md), [FR/AC→task→test trace](../../docs/fr-ac-task-test-trace-draft.md) |
 | Prototype | mock HTML/CSS/JS + 15 tests เดิม; ไม่ใช่ production/acceptance |
 | README/ดัชนี | [README](../../README.md), [docs/INDEX](../../docs/INDEX.md) |
