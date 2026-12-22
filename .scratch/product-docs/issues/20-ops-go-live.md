@@ -70,3 +70,7 @@ Created: 2026-12-17
 - **OQ-08 sealed Capsule หลังลบ Family:** retention/purge ต้องคง sealed Capsule + รายชื่อผู้รับเดิมจนถึงวันเปิด; ผู้รับ User เดิม active เปิดได้แม้ไม่มี membership ของ Family ที่ลบ; เจ้าของ active ยกเลิก/ลบก่อนกำหนดได้; ไม่มีผู้รับใช้ได้เหลืออยู่คงถึงกำหนดแล้ว purge; export/backup ต้องไม่เปิด body ก่อนเวลา; purge Family ต้องไม่ลบ Capsule ก่อนกำหนดและไม่คืน capsule ที่ผู้ใช้ลบถาวร (ADR-0007/0029, CAP-33/34).
 - **OQ-09 blind restore:** soft delete 30 วันโดย FO/SA เห็นเฉพาะ metadata ที่ไม่ใช่เนื้อหา ไม่มีชื่อ/preview/body/สื่อ; restore คืน visibility/เจ้าของ/สิทธิ์เดิมและไม่ให้ admin อ่านเพิ่ม; audit; purge หลัง 30 วัน; ต้องพิสูจน์ authorization/transaction/log redaction.
 - **Family invariant:** ระบบต้องบังคับ Active User ≥1 Family ตอนถอด membership/ลบ Family และก่อนเปิด Active กลับ; บัญชี pending/unactivated ยกเว้นจนกว่า accept/activate; ไม่มี auto-move. งานนี้ยัง open; ไม่เลือก provider/library.
+
+### 2026-12-22 — OQ-12 backup rotation
+
+ผู้ใช้ยืนยัน 2026-12-22: backup weekly 5 snapshots เก็บแต่ละชุด≥30 วัน และลบชุดเก่าสุดเฉพาะหลัง backup ใหม่สำเร็จและอายุครบ 30 วัน (ไม่ลด retention 30 วัน); RPO≤7 วัน/RTOเป้า24 ชม.; พื้นที่ประมาณ 5× (compressed dump + retained media) + temporary/drill. Ops20 ต้องพิสูจน์ capacity/free-tier/OQ-11, operator/runbook, backup สำเร็จ/ตรวจผลทุก 7 วัน, restore drill, encryption/key, alert และไม่คืน Board/Memories/Capsule ที่ยืนยันลบ. ยังไม่เลือก provider/library; งานนี้ยัง open ไม่ใช่ Phase0 ผ่าน.

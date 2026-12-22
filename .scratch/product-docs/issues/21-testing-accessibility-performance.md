@@ -129,6 +129,10 @@ Created: 2026-12-17
 - **Explicit deny authority:** ทดสอบว่า FO ตั้ง/ถอน deny ได้เฉพาะสมาชิกที่ไม่ใช่ Family Owner (รวม Group role); FO ไม่สามารถตั้ง/ถอน deny บน Family Owner หรือ capability ระดับ FO/platform; SA ทำได้ตาม scope; คง last-owner/last-SA safeguards; deny ไม่ตัด baseline/ไม่ข้าม privacy/time/ownership/consent/quota.
 - **URL/export (OQ-07):** ทดสอบ media/preview/thumbnail URL ที่ออกแล้วยังใช้ได้จนหมดอายุ ≤5 นาทีหลังถอนสิทธิ์/ซ่อน/ถอน consent, ไม่สามารถขอลิงก์ใหม่ได้; export download ตรวจสิทธิ์ปัจจุบันทุกครั้งและถูกตัดทันทีเมื่อสิทธิ์/เงื่อนไขไม่ผ่าน (ไม่ใช่ bearer link อยู่ได้ 7 วัน), ลิงก์/files หมดอายุ 7 วัน, ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้; cache/log redaction. ทั้งหมด Planned ไม่มี runtime test.
 
+### 2026-12-22 — OQ-12 backup rotation สำหรับตรวจรับ
+
+ผู้ใช้ยืนยัน: 5 weekly snapshots เก็บแต่ละชุดอย่างน้อย 30 วัน; ลบชุดเก่าสุดหลัง backup ใหม่สำเร็จและอายุครบ 30 วัน; RPO≤7 วัน/RTOเป้า24 ชม.; capacity≈5× snapshot + temporary/drill. Scenario ที่ต้องทดสอบ: หลังหมุนรอบมี≥5 restore points? (within 30 days), oldest อายุ≥30 วันก่อนลบ, backup ล้มเหลวไม่ลบชุดเก่า/ไม่ลดจำนวน, restore drill จากชุดเก่า/ใหม่, backup ไม่คืน container ที่ลบถาวร/sealed Capsule ก่อนกำหนด, key/rotate/alert; ทั้งหมด Planned ไม่มี runtime test.
+
 ### 2026-12-22 — OQ-02 catalog/break-glass สำหรับตรวจรับ
 
 - **OQ-02:** ทดสอบ allow/deny เฉพาะ catalog (`graph.manage`, `tree.root.manage`, `group.manage`, `board.manage_all`, `quota.manage`, `export.family`, `audit.read`) ตาม scope; FO ตั้ง/ถอน allow/deny เฉพาะ non-FO และไม่เกินระดับ/scope; ระดับ FO/platform/Family Owner SA เท่านั้น; role-only powers ไม่อยู่ใน override; ไม่มี content-edit/Profile/Capsule ของคนอื่น/time/privacy จาก allow; deny ไม่ตัด baseline/role-only; inheritance family→group (family deny ชนะ group allow); ถอน override/role/พ้น membership มีผลทันที API/realtime; audit old/new. ทั้งหมด Planned ไม่มี runtime test.
