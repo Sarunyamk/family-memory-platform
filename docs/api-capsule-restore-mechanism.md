@@ -24,6 +24,25 @@
 | recipient open/ack | 403/409 `TIME_GATE_CLOSED` ก่อนกำหนด; ack ไม่ mark | เปิด content สำเร็จ → openedAt ต่อ `(capsuleId, recipientUserId)`; partial load/auth fail ไม่ mark; idempotent/cross-device; opened record คงถาวรตามนโยบาย |
 | purge/no-recipient | ยังไม่ purge ก่อนกำหนด | ถ้าไม่มีผู้รับที่ใช้ได้เหลืออยู่ (Inactive/ไม่มีบัญชี/ถูกถอนทั้งหมด) คงถึงกำหนดแล้ว purge ตามนโยบาย; ถ้ามีผู้รับ active ใช้สิทธิ์ต่อจนกว่าจะเปิด/ลบ; purge ต้องเคารพ shared Media refs/audit/deletion ledger |
 
+### 2.1 Route ข้อเสนอสำหรับ Capsule หลังลบ Family (RF-11 — ยังไม่ freeze/ไม่ใช่ sign-off)
+
+> หลังลบ Family แล้ว route แบบ `/api/families/{familyId}/capsules/...` (RF-05) ตรวจ membership/scope ไม่ได้; เพื่อให้ D1 A1-editable และ OQ-08 ทำงานได้จริง ข้อเสนอคือ namespace ตาม actor `/api/me/capsules/...` สำหรับ **preserved capsules (`familyDeletedAt != null`) เท่านั้น** (Capsule ใน Family ปกติยังใช้ route เดิม). ชื่อ route/field/guard ต้อง freeze กับ API/QA21/Ops20.
+
+| Action (ข้อเสนอ) | Route ที่เสนอ | Actor/เงื่อนไข | หมายเหตุ |
+| --- | --- | --- | --- |
+| รายการ Capsule preserved ของฉัน | `GET /api/me/capsules` | actor Active; เห็นเฉพาะ Capsule ที่ตนเป็น owner หรือ frozenRecipient; projection ตาม role; cursor/limit; ไม่คืนข้าม actor/Family | ใช้แทน list ที่ผูก Family เดิม; recipients เห็น metadata/สถานะ; SA platform metadata/audit ตาม ADR-0028 แยก route admin (ไม่มี body/preview/URL) |
+| อ่าน metadata | `GET /api/me/capsules/{capsuleId}` | owner/frozenRecipient ตาม scope; ไม่มี body/preview/URL สำหรับคนอื่น | ตรวจ `familyDeletedAt != null`, สิทธิ์ปัจจุบัน, ไม่คืน existence ให้ผู้ไม่มีสิทธิ์ |
+| แก้ข้อความ/สื่อ (owner) | `PATCH /api/me/capsules/{capsuleId}` body `{ title?, text?, mediaIds?, expectedCapsuleRevision }` | เจ้าของเดิม Active; allowed สำหรับ preserved sealed ก่อนถึงกำหนด (ตามเงื่อนไข readiness เดิม) และ `cancelled` A1-editable; หลังถึงกำหนด reject; ห้ามเปลี่ยน openAt/ผู้รับ/seal/ฟื้น Family | ใช้ `expectedCapsuleRevision` + atomic check time/status; `K2`/`Idempotency-Key`; การเพิ่มสื่อใหม่ต้อง freeze upload context (§6) |
+| ยกเลิกก่อนกำหนด (owner) | `POST /api/me/capsules/{capsuleId}/cancel` body `{ expectedCapsuleRevision }` | เจ้าของเดิม Active + server time < openAt + state sealed; → `cancelled` owner-only A1-editable; กำหนดเดิมไม่แจ้ง/ไม่เปิด; ไม่ re-seal | atomic time/status/revision + cancel notification derivation/audit; `K2`; 409 `REVISION_CONFLICT`/`CAPSULE_LOCKED`/`STATE_CONFLICT` |
+| ลบถาวร (owner) | `DELETE /api/me/capsules/{capsuleId}` body `{ confirmPermanent: true, expectedCapsuleRevision }` | เจ้าของเดิม Active; preserved sealed ก่อนกำหนดหรือ `cancelled`; not found/ไม่มีสิทธิ์ generic; หลังถึงกำหนดตามสิทธิ์เดิมใน [time-capsule.md](time-capsule.md) | permanent/no restore/no resurrection จาก backup (deletion ledger); คืน count ตามกฎเดิม; `K2`; audit; รายละเอียดโควตาหลังลบ Family เปิดใน §6 |
+| Preview เนื้อหา (owner) | `GET /api/me/capsules/{capsuleId}/preview` | เจ้าของเดิม Active; ก่อนกำหนด owner preview ได้ ไม่ mark opened; หลังถึงกำหนดอ่านอย่างเดียว; ไม่คืน URL/body ให้ FO/SA | ใช้ projection เดียวกับ RF-05 preview; media ผ่าน access flow ปกติ |
+| เปิดอ่านเนื้อหา (recipient) | `GET /api/me/capsules/{capsuleId}/content` | frozenRecipient + User Active + sealed + server time ≥ openAt + สิทธิ์/media ปัจจุบัน; Family เดิมถูกลบไม่ต้องมี membership | ไม่ auto-mark; partial load/auth fail ไม่ mark; ไม่ให้สิทธิ์ source/audience เพิ่ม |
+| Acknowledgement opened | `POST /api/me/capsules/{capsuleId}/opened` | เรียกหลัง content โหลดสำเร็จเท่านั้น per recipient; idempotent/cross-device; ack ไม่ล้างของคนอื่น | response `{ capsuleId, recipientUserId, openedAt }`; ไม่มี read receipts |
+| แจ้งเตือน recipient | `GET /api/me/capsule-notifications` (มีอยู่แล้วตาม RF-08) | frozenRecipient Active + ถึงกำหนด + sealed; ไม่มี body/thumbnail | preserved capsule ใช้ notification route เดิมได้ |
+
+- **ยังไม่ตัดสิน/ต้อง freeze:** (1) การอัปโหลดสื่อใหม่เข้า preserved capsule (`POST /api/me/capsules/{capsuleId}/media-uploads` + lifecycle `/api/me/media-uploads/{uploadId}` เป็นข้อเสนอที่ยังไม่ freeze) และพื้นที่/โควตาที่ผูกเมื่อ Family เดิมถูกลบ (S4/S7); (2) การนับโควตา Capsule ของ cancelled draft/owner หลัง Family ถูกลบ (D1 ระบุ “นับโควตาจนลบ” — ต้อง freeze ขอบเขตกับ Quota/Usage ledger); (3) ชื่อ route/field, สิทธิ์ของ owner หลังถึงกำหนด และ admin metadata route.
+- **ไม่มี product decision ใหม่:** D1 A1-editable และ OQ-08 ยืนยันแล้ว; ตารางนี้เป็นข้อเสนอ route/guard ให้ freeze ก่อน implementation.
+
 ## 3. OQ-08 — Race/invariant และ cleanup
 
 - Family deletion ต้อง atomic: ตรวจ Active User ≥1 Family guard → บันทึก preserved Capsule/deletion ledger → ลบ/ซ่อน Family records โดย purge job ข้าม sealed Capsule ที่ไม่ถึงกำหนด; purge job ต้องตรวจ state/openAt/deletion ledger ซ้ำก่อนลบ ไม่ใช้เพียง snapshot ตอนเริ่ม
@@ -59,6 +78,6 @@
 
 ## 6. ยังเปิดก่อน freeze
 
-- OQ-08: รูปแบบ storage/table/deletion ledger, web notification derivation หลังลบ Family, purge timing/no-recipient detection, backup/restore proof, provider/library; owner cancel-after-family-delete draft location/visibility/edit ได้รับการยืนยันแล้ว 2026-12-22 (A1-editable, [ADR-0036](adr/0036-cancelled-capsule-after-family-deletion.md)); CAP-33/34 ยัง Planned.
+- OQ-08: รูปแบบ storage/table/deletion ledger, web notification derivation หลังลบ Family, purge timing/no-recipient detection, backup/restore proof, provider/library; owner cancel-after-family-delete draft location/visibility/edit ได้รับการยืนยันแล้ว 2026-12-22 (A1-editable, [ADR-0036](adr/0036-cancelled-capsule-after-family-deletion.md)); CAP-33/34 ยัง Planned; **route/field/guard ของ preserved capsule หลังลบ Family ข้อเสนอ RF-11 §2.1 + upload สื่อใหม่/ขอบเขตโควตาหลังลบ Family ยังต้อง freeze.**
 - OQ-09: รายชื่อ resource types ที่รองรับ + field metadata ที่ปลอดภัยต่อการเปิดเผย, retain/delete time anchor, UI trash/restore flow, authorization matrix สำหรับ owner/helper/admin, purge/restore races, audit schema; CLEAN-10/CAP-RS-07/08 Planned.
 - ไม่มี product decision ใหม่ในเอกสารนี้; ไม่ resolve ticket 19; ไม่เริ่ม code/library.

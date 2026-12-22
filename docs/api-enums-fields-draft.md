@@ -107,8 +107,8 @@
 
 | Field/Enum | ค่าที่เสนอ/ยืนยัน | สถานะความหมาย | แหล่ง/หมายเหตุ |
 | --- | --- | --- | --- |
-| `Capsule.status` | `draft`, `sealed`, `cancelled`, `deleted` (+ preserved state ภายในสำหรับ OQ-08) | ข้อเสนอชื่อ wire (draft/sealed/cancelled/deleted ตาม Modules; preserved เป็นกลไก OQ-08 — ต้อง freeze ว่า public status คง `sealed` + internal marker หรือใช้ `preserved` แยก) | Modules I/OQ-08 |
-| `Capsule` fields | `capsuleId`, `title`, `content? { text?, mediaIds? }`, `recipients: userIds[]`, `openAt`, `status`, `revision`, `ownerUserId`/`creatorUserId` (immutable) | ข้อเสนอชื่อ field | Modules I/ADR-0027 |
+| `Capsule.status` | `draft`, `sealed`, `cancelled`, `deleted` (+ internal marker `familyDeletedAt`/`originalFamilyId` สำหรับ preserved OQ-08) | ข้อเสนอชื่อ wire (draft/sealed/cancelled/deleted ตาม Modules; preserved ระหว่างรอถึงกำหนดคง `sealed` + internal marker ไม่ทำ public `preserved` status ตาม schema S7 ข้อเสนอ); **D1 2026-12-22:** หลัง Family ถูกลบ + owner cancel = `cancelled` owner-only cancelled draft (A1-editable แก้/ลบได้; RF-11 route ข้อเสนอ) — public enum ชื่อ string ยังต้อง freeze | Modules I/OQ-08; ADR-0036 |
+| `Capsule` fields | `capsuleId`, `title`, `content? { text?, mediaIds? }`, `recipients: userIds[]`, `openAt`, `status`, `revision`, `ownerUserId`/`creatorUserId` (immutable); internal `originalFamilyId`/`familyDeletedAt` (ห้ามหลุดใน projection ที่ไม่มีสิทธิ์) | ข้อเสนอชื่อ field | Modules I/ADR-0027/S7 |
 | `Capsule.openAt` | instant อนาคต | ยืนยัน | ADR-0027 |
 | `Capsule.recipients` | array ของ User ID (≥1 เมื่อ seal) | ยืนยัน | ADR-0027 |
 | `Capsule.openedAt` | ต่อ `(capsuleId, recipientUserId)` — ไม่ใช่ field เดียวบน capsule; ack response `{ capsuleId, recipientUserId, openedAt }` | ยืนยันแนวคิด opened per recipient | Modules I, RF-05 |

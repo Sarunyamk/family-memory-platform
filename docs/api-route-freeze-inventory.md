@@ -11,7 +11,7 @@
 
 ## 2. Route ที่ต้องตัดสิน/เติมชื่อจริง
 
-> **ผลยืนยัน 2026-12-22:** รับข้อเสนอ RF-01–10 ครบทั้ง 10 ข้อตามคอลัมน์ “ข้อเสนอ freeze” (RF-06: PATCH allowlist 4 รายการ; RF-07: DELETE JSON body `{ expectedAuthorizationRevision, reason? }`; RF-03: POST download + auth/audit ทุกครั้ง; RF-04: Member/Relationship per-type ไม่มี wildcard; RF-05: content/preview/opened แยก; RF-09: unified privacy routes ตาม ADR-0037). รายละเอียด field/error/trace/validation ยังต้อง sync ใน contract docs ก่อน final freeze/resolve 19.
+> **ผลยืนยัน 2026-12-22:** รับข้อเสนอ RF-01–10 ครบทั้ง 10 ข้อตามคอลัมน์ “ข้อเสนอ freeze” (RF-06: PATCH allowlist 4 รายการ; RF-07: DELETE JSON body `{ expectedAuthorizationRevision, reason? }`; RF-03: POST download + auth/audit ทุกครั้ง; RF-04: Member/Relationship per-type ไม่มี wildcard; RF-05: content/preview/opened แยก; RF-09: unified privacy routes ตาม ADR-0037). รายละเอียด field/error/trace/validation ยังต้อง sync ใน contract docs ก่อน final freeze/resolve 19. **RF-11 (Capsule หลังลบ Family ตาม D1/OQ-08) เพิ่มภายหลังเป็นข้อเสนอ ยังไม่ sign-off/ไม่ freeze.**
 
 | ID | เรื่อง | ร่างปัจจุบัน | ข้อเสนอ freeze | ทางเลือก/ผลกระทบ | เจ้าของ |
 | --- | --- | --- | --- | --- | --- |
@@ -25,6 +25,7 @@
 | RF-08 | Notifications/OD/tree routes | `GET /api/me/capsule-notifications`; `GET/POST /api/families/{familyId}/on-this-day` + `/dismissals`; `PUT .../tree/root`, `PUT .../groups/{groupId}/tree/root`; `POST .../tree/exports` | freeze ชื่อ/plural/action subresource สุดท้าย; ยืนยันไม่มี public LINE/webhook/cron/read-ack/unread endpoint; OD คำนวณตอน request ไม่มี job endpoint; tree root ใช้ PUT idempotent set | ต้องตรวจ path/parent-child/สิทธิ์/audit และไม่เปิด route สำหรับสิ่งที่ตัดออก | API freeze |
 | RF-09 | Privacy request routes | [api-privacy-request-flow.md](api-privacy-request-flow.md) §2: `/api/me/privacy-requests`, `/api/families/{familyId}/privacy-requests`, `/api/admin/privacy-requests` + `triage/await-requester/start/resolve/reject/withdraw` | freeze route/field/enum/owner/SLA ตาม D2 (`api-freeze-decisions-brief.md`); ยืนยันไม่มี public unauthenticated API | ขึ้นกับ D2 (unified vs per-module vs email-only) | ผู้ใช้/Ops20 + API freeze |
 | RF-10 | Internal jobs/ops/no public API | `POST/DELETE/GET` ต่าง ๆ ใน Modules J Ops row ไม่มี route สาธารณะ | freeze ว่า manual ops trigger ใช้ private runbook/CLI ไม่มี public endpoint; audit/log ตาม Ops20 | ไม่มี LINE/cron/webhook endpoint ใน v1 | Ops20 + API freeze |
+| RF-11 | Capsule หลังลบ Family (D1/OQ-08; ข้อเสนอใหม่หลัง sign-off 2026-12-22) | ยังไม่มี route สำหรับ preserved capsule หลัง Family ถูกลบ; route family-scoped ใช้ไม่ได้ | ข้อเสนอ actor-scoped `/api/me/capsules`: `GET /api/me/capsules`, `GET/PATCH/DELETE /api/me/capsules/{capsuleId}`, `POST /api/me/capsules/{capsuleId}/cancel`, `GET .../preview` (owner), `GET .../content` (recipient), `POST .../opened` (recipient) ตาม [api-capsule-restore-mechanism.md](api-capsule-restore-mechanism.md) §2.1; ใช้ `/api/me/capsule-notifications` เดิม | ยังไม่ sign-off/ยังไม่ freeze; ต้อง freeze upload สื่อใหม่ + โควตา/พื้นที่หลังลบ Family แยก; ห้ามเปิด route ข้าม actor/Family | agent + API freeze + Ops20/QA21 |
 
 ## 3. Route freeze completion checklist
 
@@ -48,6 +49,7 @@
 | RF-08 | ROUTE-01/02/04/06; OTD-01–13; CAP-01–34; LB-01–20; FIELD-04 | notifications/OD/tree routes, ไม่มี LINE/read-ack job |
 | RF-09 | ROUTE-01/02/06; PRIV-01–10; API-C-01/03/10; FIELD-06 | privacy routes/owner/SLA/projection/no public API |
 | RF-10 | ROUTE-03; JOB-01–04 | internal jobs/no public webhook-cron/ops runbook |
+| RF-11 | ROUTE-01/02/06; CAP-RS-01–06; CAP-33/34; PARAM-06; FIELD-04 | preserved capsule actor-scoped routes หลังลบ Family/owner A1-editable/recipient open-ack/no cross-actor (ข้อเสนอ ยังไม่ sign-off/freeze) |
 
 - ทุกแถวเป็น Planned ไม่มี runtime/security test; หลัง freeze route ให้เพิ่ม implementation test IDs/แทรกใน QA21. รายละเอียด RF อยู่ §2; scenario index อยู่ [api-trace-matrix.md](api-trace-matrix.md) §4.
 

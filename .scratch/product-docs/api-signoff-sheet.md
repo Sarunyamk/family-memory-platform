@@ -26,6 +26,8 @@
 | RF-09 | Privacy routes | ตาม unified flow D2; ไม่มี public unauth API | ผู้ใช้/Ops20 + API freeze | [x] 2026-12-22 |
 | RF-10 | Internal ops/jobs | ไม่มี public trigger; private runbook/CLI | Ops20 + API freeze | [x] 2026-12-22 |
 
+> **RF-11 (ข้อเสนอใหม่หลัง D1/OQ-08, ยังไม่ sign-off/ไม่ freeze):** preserved Capsule หลังลบ Family ใช้ actor-scoped `/api/me/capsules/...` (list/detail/edit/cancel/delete/preview/content/opened) — ดู [api-capsule-restore-mechanism.md](../../docs/api-capsule-restore-mechanism.md) §2.1 และ [api-route-freeze-inventory.md](../../docs/api-route-freeze-inventory.md); ต้อง freeze ชื่อ route/field/guard + upload สื่อใหม่/โควตาหลังลบ Family.
+
 ## C. Technical/mechanism sign-off (D5; QA21/technical + library cycle)
 
 | เรื่อง | ข้อเสนอ/ตัวเลือก | ต้องมีหลักฐาน/หมายเหตุ | สถานะ |
