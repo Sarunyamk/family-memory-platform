@@ -28,7 +28,7 @@ Agent ใหม่เริ่มที่ [STATUS — ทำต่อจาก�
 | [Media access URL + export download contract ร่าง](api-access-export-contract.md) | Active19 OQ-07: signed URL ≤5 นาที/ทางเลือก proxy/cache, export download ตรวจสิทธิ์ทุกครั้ง/ไม่ใช่ bearer 7 วัน/invalidations, tests URL-EXP-01–10; ไม่ freeze mechanism/provider/library |
 | [Parameter register ร่าง](api-parameter-register.md) | Active19: แยกค่ายืนยันแล้ว/ข้อเสนอ/เปิด (session/auth/quota/media/retention/TTL/limits/rate/GB) + tests PARAM-01–08; ไม่ freeze ค่าเทคนิค/GB/library |
 | [Field/ID/revision conventions ร่าง](api-field-conventions.md) | Active19: JSON/ID/null-omit/unknown fields/partial update/time-zone/EventDate/revision units/envelope/projection/error precedence + tests FIELD-01–06; ไม่ freeze schema/enum/library |
-| [แผนรวมสัญญาAPI](../.scratch/product-docs/api-contract-plan.md) | Active19: operation inventory/guards/auditOQ-02–03และลำดับร่างcontract ยังไม่มีfinal endpoints/schema/library |
+| [แผนรวมสัญญาAPI](../.scratch/product-docs/api-contract-plan.md) | Active19: operation inventory/guards/auditOQ-02–03และลำดับร่างcontract ยังไม่มีfinal endpoints/schema/library; [freeze checklist ร่าง](../.scratch/product-docs/api-freeze-checklist.md) สรุปช่องว่างก่อน freeze/เงื่อนไขปิด 19 |
 | [Roles / สิทธิ์ / actions](permissions.md) | ภาพรวม 7 roles, เจ้าของ/ผู้ช่วยรายโปรไฟล์, feature actions ที่ตรวจสิทธิ์ และประเด็นที่ยังเปิด |
 | [ผังต้นไม้ / แผนตรวจรับ](tree-layout.md) | รวมกฎผังที่ยืนยันแล้ว flows, review navigation/a11y และแผน TR-01–18 ที่ยังไม่รัน พร้อมงานส่งต่อ API/realtime/QA/media |
 | [บอร์ดความทรงจำ](boards.md) | ธีม/เครื่องมือ/mobile/crop/reaction/lifecycle/ข้อมูลวัตถุ สิทธิ์ตาม ADR-0017/0018 และ flows/งานส่งต่อ |
