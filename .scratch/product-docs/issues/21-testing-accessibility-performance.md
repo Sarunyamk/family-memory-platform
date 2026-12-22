@@ -129,6 +129,10 @@ Created: 2026-12-17
 - **Explicit deny authority:** ทดสอบว่า FO ตั้ง/ถอน deny ได้เฉพาะสมาชิกที่ไม่ใช่ Family Owner (รวม Group role); FO ไม่สามารถตั้ง/ถอน deny บน Family Owner หรือ capability ระดับ FO/platform; SA ทำได้ตาม scope; คง last-owner/last-SA safeguards; deny ไม่ตัด baseline/ไม่ข้าม privacy/time/ownership/consent/quota.
 - **URL/export (OQ-07):** ทดสอบ media/preview/thumbnail URL ที่ออกแล้วยังใช้ได้จนหมดอายุ ≤5 นาทีหลังถอนสิทธิ์/ซ่อน/ถอน consent, ไม่สามารถขอลิงก์ใหม่ได้; export download ตรวจสิทธิ์ปัจจุบันทุกครั้งและถูกตัดทันทีเมื่อสิทธิ์/เงื่อนไขไม่ผ่าน (ไม่ใช่ bearer link อยู่ได้ 7 วัน), ลิงก์/files หมดอายุ 7 วัน, ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้; cache/log redaction. ทั้งหมด Planned ไม่มี runtime test.
 
+### 2026-12-22 — Audit catalog review + decisions-by-owner checklist
+
+[api-audit-events-draft.md](../../../docs/api-audit-events-draft.md) แยก event ที่ ADR-0006/0007 บังคับ vs ข้อเสนอเพิ่ม (profile access, member/relationship, capsule lifecycle, quota, media/consent, export download/deny, denied/failed), ระบุ `allowlist_change` ไม่มี surface รุ่นแรก; [api-freeze-checklist.md](../api-freeze-checklist.md) §4 รวบ decisions ที่ต้องยืนยันแยกเจ้าของ (ผู้ใช้/Ops20/QA21/library) รวม OQ-08 cancel draft, privacy flow, audit expansion, guard audit CAP-OV-13/14, OQ-04/11/12 proofs, technical values/mechanism, library/scaffold. ทั้งหมดยัง Planned/no freeze.
+
 ### 2026-12-22 — Audit event catalog ร่าง + export/audit consistency สำหรับตรวจรับ
 
 [api-audit-events-draft.md](../../../docs/api-audit-events-draft.md) รวบข้อเสนอ audit event/fields/outcome ตาม ADR-0006/0007 (account/family/access/content/Capsule/quota/media/export/privacy/restore) + กติกา no body/secret/signed URL, FO เห็นเฉพาะ Family ตน/SA ทั้งหมด, retention 1 ปี, immutable, system job actor; scenarios ที่เกี่ยวข้อง API-C-10, FIELD-06, CAP-OV-10, URL-EXP-09, CLEAN-10/11 (Planned). Export/audit consistency: User export = ข้อมูลบัญชี/โปรไฟล์ + เนื้อหาที่ผู้ขอสร้างตาม ADR-0007; Family export ตามสิทธิ์ FO/SA; capability audit มี `action: "capability_override"`; scenario refs 75 รายการใน trace matrix unresolved 0; MB-01–08 owner = requirements.md. ไม่มี runtime test.
