@@ -129,6 +129,10 @@ Created: 2026-12-17
 - **Explicit deny authority:** ทดสอบว่า FO ตั้ง/ถอน deny ได้เฉพาะสมาชิกที่ไม่ใช่ Family Owner (รวม Group role); FO ไม่สามารถตั้ง/ถอน deny บน Family Owner หรือ capability ระดับ FO/platform; SA ทำได้ตาม scope; คง last-owner/last-SA safeguards; deny ไม่ตัด baseline/ไม่ข้าม privacy/time/ownership/consent/quota.
 - **URL/export (OQ-07):** ทดสอบ media/preview/thumbnail URL ที่ออกแล้วยังใช้ได้จนหมดอายุ ≤5 นาทีหลังถอนสิทธิ์/ซ่อน/ถอน consent, ไม่สามารถขอลิงก์ใหม่ได้; export download ตรวจสิทธิ์ปัจจุบันทุกครั้งและถูกตัดทันทีเมื่อสิทธิ์/เงื่อนไขไม่ผ่าน (ไม่ใช่ bearer link อยู่ได้ 7 วัน), ลิงก์/files หมดอายุ 7 วัน, ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้; cache/log redaction. ทั้งหมด Planned ไม่มี runtime test.
 
+### 2026-12-22 — Sign-off sheet + media/export/Capsule field alignment สำหรับตรวจรับ
+
+[api-signoff-sheet.md](../api-signoff-sheet.md) รวมรายการลงนาม D1–D4, RF-01–10, technical sign-off (URL/export/idempotency/routing/paging/CSRF/realtime/search/date/units/OQ-13), Ops/QA evidence และ decision log template; link จาก freeze checklist/brief/README/ticket 19/STATUS. Enum/parameter register sync: Media.purpose context mapping RF-01/02 + duplicateChoice, Export tree_pdf/download RF-03, tree PDF retention/limits. ไม่มี product decision/ไม่ freeze/ไม่มี runtime test.
+
 ### 2026-12-22 — Route freeze inventory (RF-01–10) สำหรับตรวจรับ
 
 [api-route-freeze-inventory.md](../../../docs/api-route-freeze-inventory.md) ระบุ route ที่ยังต้อง freeze: RF-01/02 media upload intake+lifecycle concrete/flat paths, RF-03 export/tree PDF download method+route (ทุก download ตรวจสิทธิ์), RF-04 blind restore per-type routes (Member/Relationship; ไม่มี wildcard), RF-05 Capsule content/preview/opened routes, RF-06 single-purpose PATCH exceptions, RF-07 DELETE body/header revision policy, RF-08 notifications/OD/tree routes, RF-09 privacy routes, RF-10 internal jobs/no public API; completion checklist + ROUTE-01–06. ทั้งหมด Planned/no route freeze; sync concrete paths RF-01–05 เข้า Modules/action map แล้ว (media upload flat lifecycle/Capsule preview/content/opened/blind restore Member/Relationship) แต่ยังไม่ freeze.

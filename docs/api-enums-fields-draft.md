@@ -92,7 +92,8 @@
 | `MediaUpload.status` | `pending`, `uploading`, `processing`, `ready`, `failed`, `cancelled`, `expired` | ข้อเสนอ | Modules F §1 |
 | `Media.variant` | `primary`, `thumbnail`, `preview`, `poster`, `download` | ข้อเสนอชื่อ wire | Modules F/access contract |
 | `Media.visibility/state` | `visible`, `hidden`, `consent_hold` | ข้อเสนอชื่อ wire (unhide ต้องผ่าน consent hold); **ห้ามใช้ transition/field เดียวกันข้าม consent hold** กับ hide ทั่วไป | ADR-0033/media; Modules F |
-| `Media.purpose` | `board_object_image`, `memory_cover`, `memory_scene_image`, `memory_scene_video`, `profile_portrait`, `profile_card_image`, `capsule_content` | ข้อเสนอชื่อ wire; upload path context ต้องตรง purpose (`board-detail`/`memory-draft`/`member-profile`/`capsule`) | Modules F; context path ยังต้อง freeze |
+| `Media.purpose` | `board_object_image`, `memory_cover`, `memory_scene_image`, `memory_scene_video`, `profile_portrait`, `profile_card_image`, `capsule_content` | ข้อเสนอชื่อ wire; upload path context ต้องตรง: `board_object_image`→boards; `memory_cover`/`memory_scene_image`/`memory_scene_video`→memories draft; `profile_portrait`/`profile_card_image`→members; `capsule_content`→capsules (RF-01) | Modules F; context path ยังต้อง freeze |
+| `MediaUpload.duplicateChoice` | `use_existing`, `upload_new` | ข้อเสนอชื่อ wire | Modules F; idempotency class ต้อง freeze |
 | `SourceMetadata` | `name?`, `photoDate?`, `tagMemberIds?` | ข้อเสนอชื่อ field | ADR-0033/media |
 | `consentAttestation` / `aiGenerated` | field/หลักฐาน consent+AI label | ยืนยันต้องมี consent/AI declaration | ADR-0007/0032; shape ข้อเสนอ |
 
@@ -107,7 +108,7 @@
 | `CapsulePreserved` (OQ-08) | `capsuleId`, `originalFamilyId`, `ownerUserId`, `state` (`sealed`/`preserved`), `openAt`, `frozenRecipients[]` (`userId`, `openedAt?`), `familyDeletedAt`, `preservationReason` | ข้อเสนอชื่อ field (ข้อมูลขั้นต่ำตาม mechanism §1) | api-capsule-restore-mechanism §1 |
 | `OnThisDayDismissal` | `memoryId`, `precision` (`day`/`month`), `roundKey?` | ข้อเสนอชื่อ wire (ความหมายซ่อนเฉพาะ User ในรอบวัน/เดือนยืนยัน) | Modules H/OD |
 | `OnThisDayRound` | `timezone`, `dayKey?`, `monthKey?`, `boundaryAt?` (+ `roundKey` opaque proposal) | ข้อเสนอชื่อ field | Modules H |
-| `Export` | `exportId`, `kind` (`user`/`family`/`tree_pdf`), `format` (`zip`/`pdf`), `status`, `actorUserId`, `familyId?`, `createdAt`, `expiresAt` (7 วัน), `fileSize?` | ยืนยัน ZIP/PDF แยกกัน, retention 7 วัน, 1 active export ต่อ User; ชื่อ field/enum ข้อเสนอ | ADR-0007/0014/0032, Modules J |
+| `Export` | `exportId`, `kind` (`user`/`family`/`tree_pdf`), `format` (`zip`/`pdf`), `status`, `actorUserId`, `familyId?`, `createdAt`, `expiresAt` (7 วัน), `fileSize?` | ยืนยัน ZIP/PDF แยกกัน, retention 7 วัน, 1 active export ต่อ User (ต้อง freeze ว่า tree PDF นับร่วม); tree PDF ใช้ route `/tree/exports` แยกและ download ตรวจสิทธิ์ทุกครั้ง (RF-03); ชื่อ field/enum ข้อเสนอ | ADR-0007/0014/0032, Modules J |
 | `Export.status` | `pending`, `processing`, `ready`, `failed`, `expired` | ข้อเสนอ | Modules J |
 | `Export.format` | `zip` (JSON+manifest+retained web primary) / `pdf` | ยืนยัน ZIP/PDF แยกกัน | ADR-0007/0014/0032 |
 | `AuditEvent` fields | `auditEventId`, `familyId`, `actorUserId`, `action`, `targetType`, `targetId`, `occurredAt`, `requestId` | ข้อเสนอชื่อ field | ADR-0006/0007; action catalog ยังเปิด |

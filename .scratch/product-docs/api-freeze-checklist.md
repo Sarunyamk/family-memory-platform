@@ -42,7 +42,7 @@
 
 ## 4. Decisions ที่ต้องขอความยืนยันก่อน freeze (แยกเจ้าของ; ณ 2026-12-22)
 
-> ทางเลือก/ข้อดีข้อเสียและคำถามสำหรับแต่ละเรื่องอยู่ใน [api-freeze-decisions-brief.md](api-freeze-decisions-brief.md) (D1 OQ-08 cancel, D2 privacy flow, D3 audit tiers, D4 guard audit, D5 technical mechanism/values, D6 proofs) — เป็นข้อเสนอ ไม่ตัดสินแทนผู้ใช้/Ops/QA.
+> ทางเลือก/ข้อดีข้อเสียและคำถามสำหรับแต่ละเรื่องอยู่ใน [api-freeze-decisions-brief.md](api-freeze-decisions-brief.md) (D1 OQ-08 cancel, D2 privacy flow, D3 audit tiers, D4 guard audit, D5 technical mechanism/values, D6 proofs) — เป็นข้อเสนอ ไม่ตัดสินแทนผู้ใช้/Ops/QA. ใบลงนามรวมทั้ง D1–D4, RF-01–10, technical sign-off และ evidence อยู่ที่ [api-signoff-sheet.md](api-signoff-sheet.md).
 
 | เจ้าของ | เรื่องที่ต้องยืนยัน | ข้อเสนอ/สถานะปัจจุบัน | ใช้เมื่อ |
 | --- | --- | --- | --- |

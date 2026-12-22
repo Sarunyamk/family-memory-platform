@@ -44,7 +44,7 @@
 | --- | --- | --- | --- |
 | Soft delete | 30 วันสำหรับชนิดที่ยังใช้ soft delete (Member/Relationship/ชนิดที่ระบุ); Board/Memories/Capsule รายตัวยืนยันลบถาวรไม่มี trash/restore | ยืนยันแล้ว | ADR-0007/0031, OQ-09 |
 | Audit log retention | 1 ปี | ยืนยันแล้ว | ADR-0007 |
-| Export artifact retention | 7 วัน; 1 active export ต่อ User; User export ตัวเอง / FO+SA Family export (reauth ≤10 นาที) | ยืนยันแล้ว | ADR-0007/OPS-01 |
+| Export artifact retention | 7 วัน; 1 active export ต่อ User (ต้อง freeze ว่า tree PDF นับร่วม); User export ตัวเอง / FO+SA Family export (reauth ≤10 นาที); tree PDF ตามสิทธิ์ดูผัง | ยืนยันแล้ว (ขอบเขต tree PDF/one-active รวมเป็นข้อเสนอ freeze) | ADR-0007/OPS-01, RF-03 |
 | Export download authorization | ตรวจสิทธิ์ปัจจุบันทุกครั้งที่โหลด/ตัดได้ทันทีเมื่อสิทธิ์หรือเงื่อนไขไม่ผ่าน; ไม่ใช่ 7-day bearer link; ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้ | ยืนยันแล้ว (ผลกระทบ) | ผู้ใช้ยืนยัน 2026-12-22, ADR-0007; กลไก/หลักฐานยังเปิด OQ-07 |
 | Media/preview/thumbnail signed URL | อายุ ≤5 นาที; URL ที่ออกแล้วใช้ได้จนหมดอายุแม้ถอนสิทธิ์/ซ่อน/ถอน consent; ขอใหม่ตรวจสิทธิ์ปัจจุบันทุกครั้ง | ยืนยันแล้ว (ผลกระทบ) | ผู้ใช้ยืนยัน 2026-12-22, SEC-02; กลไก/หลักฐานยังเปิด OQ-07 |
 | Backup rotation | 5 weekly snapshots, แต่ละชุดเก็บ ≥30 วัน, ลบชุดเก่าสุดหลัง backup ใหม่สำเร็จและอายุครบ 30 วัน; RPO ≤7 วัน, RTO เป้า 24 ชั่วโมง; พื้นที่ประมาณ 5× snapshot + temp/drill | ยืนยันแล้ว (นโยบาย) | ผู้ใช้ยืนยัน 2026-12-22, ADR-0007, OQ-12 |
@@ -67,7 +67,7 @@
 | Storage units/GB/free-tier | MB/MiB/GB ที่แสดง, เพดาน bytes ต่อ Family/ระบบ, allowance provider, egress | OQ-11, Ops20 (ห้าม agent ตั้ง GB เอง) |
 | Backup capacity/operator/drill/key | จำนวน/ตำแหน่ง snapshot, encryption key custody, restore drill, alert, ผู้ดูแล | OQ-12/Ops20/QA21 |
 | Export bulk size/time limit | ขนาด ZIP สูงสุด/เวลา generate/queue timeout/part handling | Ops20/QA21 |
-| Tree PDF limits | จำนวนหน้า/ขนาด/performance ที่ 300/1,000 คน 10 รุ่น | QA21/ADR-0014 |
+| Tree PDF limits | จำนวนหน้า/ขนาด/performance ที่ 300/1,000 คน 10 รุ่น; route download/one-active/reauth policy ตาม RF-03 | QA21/ADR-0014 |
 | Capsule opened record/notification | opened record retention ปลายทาง, popup duration, notification list retention | ADR-0027/0028, Ops20 |
 | Privacy request flow/SLA owner | ช่องทาง/state/owner/SLA 7 วันทำการ (เป้าหมายยืนยันแล้ว); route/fields เปิด | Ops20/API19 |
 | Cleanup/reservation algorithm | cleanup cadence/lease/batch/provider, reservation/reconciliation, deletion-ledger design | OQ-04/Ops20 |

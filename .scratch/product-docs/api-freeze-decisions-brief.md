@@ -86,5 +86,5 @@
 4. **QA21/tech + library cycle:** D5 technical values/mechanism, OQ-13, realtime/media/search/testing libraries
 5. **บังคับก่อน Phase 1:** รอบคุย library/coding conventions/scaffold กับผู้ใช้และบันทึกผล
 
-- Trace: [api-freeze-checklist.md](api-freeze-checklist.md) §4, [open-questions.md](../../docs/open-questions.md), [STATUS.md](../../docs/STATUS.md), tickets 19/20/21.
+- Trace: [api-freeze-checklist.md](api-freeze-checklist.md) §4, [api-signoff-sheet.md](api-signoff-sheet.md) (ใบลงนามรวม D1–D4/RF-01–10/technical/evidence), [open-questions.md](../../docs/open-questions.md), [STATUS.md](../../docs/STATUS.md), tickets 19/20/21.
 - **เอกสารนี้ไม่ปิดคำถามใดเอง; ไม่ freeze product/technical/library; ไม่ resolve ticket 19; ไม่เริ่ม code.**
