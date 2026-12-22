@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-22 — Owner OpenCode: ร่าง [test-plan-draft.md](../../../docs/test-plan-draft.md) (test layers, fixtures/env/browser matrix, a11y/perf เป้าหมาย, CI gates, DoD/evidence) + [ux-flows-draft.md](../../../docs/ux-flows-draft.md) + [architecture-data-model-draft.md](../../../docs/architecture-data-model-draft.md) + [implementation-tasks-draft.md](../../../docs/implementation-tasks-draft.md); ทั้งหมด Planned/ยังไม่มี runtime test และยังไม่ผูก tool/library.
+
 - 2026-12-20 — Ticket 15 ปิดรอบปรับ Memories: ใช้ stories/ADR-0024 และ MM-01–18 พร้อม ST-01–20 trace ที่แยกอัลบั้ม/ภาพเป็นฉาก. เพิ่มการตรวจหมวด/ธีม/default, เปลี่ยนผู้ชม/source consent/ลิงก์เก่า, Like ของผู้หมดสิทธิ์ซ่อนชื่อ-ไม่นับจนกลับมามีสิทธิ์, คลังดูผลแต่ Like/unlike ไม่ได้, unpublish/delete ซ่อนและกดไม่ได้, restore เป็นร่าง/คงคลัง/publish ใหม่คำนวณสิทธิ์. ต้องพิสูจน์ retry/race/revoke/counts-list-cache/multi-client/device/a11y จริง. ทั้งหมดยัง Planned ไม่ใช่ผลทดสอบ; no-caption/transcript exception เดิมไม่ใช้เป็นหลักฐานผ่านเป้า accessibility เต็ม.
 
 - 2026-12-20 — รับ 15 resolved และ [ST-01–20](../../../docs/stories.md) ที่ยัง Planned: สิทธิ์ Creator/Owner/publication/draft conflict/media/Player/lifecycle. User ปฏิเสธซับ/บทถอดเสียง Story ไม่กรอกเอง/ไม่อัตโนมัติ/ไม่บังคับ publish; trace ข้อยกเว้นจาก baseline caption/transcript และอย่าเพิ่มกลับหรืออ้างเป้า accessibility เต็มผ่าน. Alt/labels/focus/keyboard/reduced motion/contrast/readability/targets และ browser/device/media failure ยังต้องออกแบบ/ตรวจจริง ไม่มี runtime/a11y evidence จากการปิด ticket 15.

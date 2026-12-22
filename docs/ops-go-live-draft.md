@@ -1,0 +1,58 @@
+# Ops / Go-Live Plan — ร่างสำหรับ Phase 0.3 (ticket 20)
+
+อัปเดต 2026-12-22 — ร่างข้อเสนอสำหรับ [ticket 20](../.scratch/product-docs/issues/20-ops-go-live.md) ตาม ADR-0007, OQ-12 (5 weekly snapshots ≥30 วัน/RPO ≤7 วัน/RTO เป้า 24 ชม.), research เดิม และ [api-freeze-checklist.md](../.scratch/product-docs/api-freeze-checklist.md). **ยังไม่เลือก provider/library/ผู้ดูแลจริง; ตัวเลข capacity/GB ต้องพิสูจน์กับ OQ-11; ไม่มี ops/restore drill รันจริง.**
+
+## 1. Environments และ secrets
+
+| Environment | ข้อเสนอ |
+| --- | --- |
+| Local/dev | ข้อมูลสังเคราะห์เท่านั้น; DB/storage local หรือ free-tier dev แยกจาก production; ไม่ใช้ secret จริงร่วมกัน |
+| Staging | แยก DB/bucket/env/secrets จาก production; ใช้ทดสอบ migration/rollback, restore drill, E2E/perf; ห้าม seed ข้อมูลจริง |
+| Production | เข้าถึงจำกัด; secrets ใน secret manager/hosting env ไม่ใน repo/log; rotate ได้; audit access; deploy ผ่าน review |
+
+- แยก secret ต่อ environment; `.env` ถูก ignore; ไม่มี secret/URL ที่มี token ใน log; เก็บรายการ env/ค่าที่ต้องตั้งในเอกสาร deploy เมื่อ stack ถูกเลือก
+- ไม่มี paid plan/บริการเสียเงินอัตโนมัติ — ต้องยืนยันกับผู้ใช้/OQ-11 ก่อน
+
+## 2. Backup / Restore (ตาม OQ-12 ที่ยืนยันแล้ว + ข้อเสนอ)
+
+| หัวข้อ | ข้อกำหนด/ข้อเสนอ |
+| --- | --- |
+| สิ่งที่สำรอง | ฐานข้อมูลหลัก (logical dump/snapshot) + ไฟล์หลัก/media ที่เก็บจริง + manifest/config ที่จำเป็น; derived สร้างใหม่ได้แต่ต้องมีวิธี rebuild; audit/deletion ledger สำคัญต้องสำรอง |
+| Cadence/rotation | **ยืนยันแล้ว:** weekly 5 snapshots เก็บแต่ละชุด **≥30 วัน**; ลบชุดเก่าสุดหลัง backup ใหม่สำเร็จและอายุครบ 30 วัน; RPO ≤7 วัน; RTO เป้า 24 ชม. |
+| พื้นที่ | ประมาณ 5× (compressed dump + retained media) + temporary/drill; ต้องคำนวณจริงกับ OQ-11/free-tier |
+| Location/encryption/key | ข้อเสนอ: destination แยกผู้ให้บริการ/บัญชีจาก production; encryption at rest/in transit; key custody/rotation/break-glass runbook (Ops20 ต้องกำหนดผู้ถือ/ขั้นตอน) |
+| Integrity/alert | ตรวจผล backup ทุกครั้ง + ทดสอบ restore เป็นระยะ; แจ้งเตือนเมื่อ backup ล้มเหลว/ช้า/พื้นที่ใกล้เต็ม; ไม่ลบ snapshot เก่าก่อน backup ใหม่ผ่าน |
+| Deletion ledger | backup/restore ต้องอ่าน deletion ledger/tombstone และไม่คืน Board/Memories/Capsule ที่ยืนยันลบ; sealed Capsule/OQ-08 คงกฎก่อน/หลังถึงกำหนด; shared media/live refs ต้องไม่หาย |
+| Restore drill | ทดสอบ restore DB + media + auth/config + smoke tests (login, family context, สิทธิ์, media access, capsule time gate, export/delete ledger); ความถี่/ผู้รับผิดชอบ/หลักฐานต้อง freeze (ข้อเสนอ: ก่อน go-live และอย่างน้อยรายเดือน/ตาม release) |
+| Operator | ต้องมีผู้ดูแล/เจ้าของ runbook ชัดเจน; runbook ต้องทำได้โดยไม่ต้องใช้ break-glass ในแอป; offline infra recovery มี audit/แจ้งเจ้าของ |
+
+## 3. Retention / cleanup / jobs
+
+- Retention ที่ยืนยันแล้ว: soft delete 30 วัน (เฉพาะชนิดที่รองรับ), Board/Memories/Capsule ลบถาวรทันที/no restore, failed upload 24 ชม., export artifact 7 วัน, invite record 30 วัน, audit 1 ปี, unverified account 7 วัน, backup 5 weekly ≥30 วัน
+- Internal jobs (ไม่มี public trigger): cleanup orphan/temp/derived, export generation/cleanup, Capsule notification derivation, retention purge, quota/storage reconciliation, backup/verify, alerting
+- Job contract: idempotent, checkpoint/lease, retry-safe, ตรวจ state/refs/consent/time/retention ล่าสุด ณ รัน, log redacted, manual run ผ่าน private ops + audit
+- ยังเปิด/Ops20+OQ-04: cadence/batch/lease/provider, reservation/reconciliation algorithm, deletion-ledger implementation, audit immutable storage/purge
+
+## 4. Observability / Alerting / Incident
+
+- Structured logs: requestId/actorId (ถ้ามี)/route/outcome/latency; **ห้าม body/passphrase/token/media bytes/private content/signed URL full**; public invite/recovery ต้อง redact token/code
+- Error tracking/metrics: error rate, 5xx, latency, job failures, quota/storage usage, backup status, rate-limit spikes, auth failures (ไม่ log credential)
+- Uptime checks สำคัญ: login/API health, media access, Capsule due job, export job, backup; alert ช่องทาง/เกณฑ์/ผู้รับผิดชอบต้อง freeze
+- Incident/rollback: migration ที่ทำลายข้อมูลไม่ได้/ต้อง review; rollback code + DB migration strategy; incident communication/runbook; known issues log; post-incident record
+- Privacy/security ops: log retention/access ตาม ADR-0007/Ops20; ไม่มี break-glass feature; legal/emergency นอกระบบตาม ADR-0006
+
+## 5. Go-live checklist (ยังไม่ผ่าน)
+
+- [ ] Stack/provider/domains/DB/bucket/secrets เลือกและยืนยันแล้ว (หลังรอบ library + OQ-11)
+- [ ] Environments local/staging/prod แยกจริง + CI/CD gates ผ่าน + migration review/rollback
+- [ ] Security/a11y/performance/a11y tests และ E2E/realtime/restore drill มีหลักฐาน
+- [ ] Backup ทำงานตามรอบ, restore drill ผ่าน, deletion ledger/sealed Capsule/OQ-08 ผ่าน, key custody พร้อม
+- [ ] Monitoring/alert/runbook/incident plan/เจ้าของงานชัด; privacy/consent review และเอกสารนโยบายพร้อม
+- [ ] Free-tier/งบ 0 บาทพิสูจน์ได้; ไม่มี paid upgrade อัตโนมัติ; ความจุ/egress/GB ยืนยัน (OQ-11/12)
+- [ ] คู่มือผู้ใช้/ผู้ดูแล, known issues, rollback plan, go-live sign-off
+
+## 6. ยังเปิด/Owner decisions
+
+- Ops20: provider/ผู้ดูแล/capacity/key/operator/drill/alert/threshold, runbook จริง, environment setup, go-live owner/วันเปิด
+- OQ-11 storage/GB/free-tier/egress; OQ-12 capacity proof; OQ-04 cleanup/reservation; OQ-07 URL/export mechanism; OQ-08 purge scheduler/backup; OQ-09 blind restore UI/purge
+- **ไม่มี ops implementation/restore drill/ผลทดสอบจริงในเอกสารนี้; ไม่ resolve ticket 20; ไม่เลือก provider/paid service.**

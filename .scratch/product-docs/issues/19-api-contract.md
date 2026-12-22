@@ -26,6 +26,8 @@ Created: 2026-12-17
 
 ## Progress
 
+- 2026-12-22 Owner OpenCode: ร่าง Phase 0.3 ชุดแรก — [architecture-data-model-draft.md](../../../docs/architecture-data-model-draft.md) (logical layers/entities/relations/invariants), [ux-flows-draft.md](../../../docs/ux-flows-draft.md) (flows ที่ขาด + error/empty/loading/a11y), [test-plan-draft.md](../../../docs/test-plan-draft.md) (layers/matrix/CI gates/DoD), [ops-go-live-draft.md](../../../docs/ops-go-live-draft.md) (env/backup/restore/observability/go-live), [implementation-tasks-draft.md](../../../docs/implementation-tasks-draft.md) (IT-001–025); link INDEX/README/tickets 20/21/STATUS. ทั้งหมดเป็นข้อเสนอ/Planned ไม่ freeze product/technical/library/ไม่ resolve19.
+
 - 2026-12-22 Owner OpenCode: Sync enum/field register กับ Capsule/Export/Privacy contracts: เพิ่ม `Capsule` fields, `CapsuleNotification`, `TreePdfExport` request, `ExportDownload`, `PrivacyRequestTransition` body; ตรวจกับ Modules/Foundation แล้วเป็นข้อเสนอชื่อ field ทั้งหมด. ยังไม่ freeze/ไม่ resolve19.
 
 - 2026-12-22 Owner OpenCode: เติม field register สำหรับ response/entity projections: `QuotaView` (usage/mediaCaps/storage/pendingRequests; bytes units เปิด OQ-11), `Relationship` endpoints (`fromMemberId/toMemberId`), `Board` fields, `Sheet` layout, `Memory` fields, `MediaAccess` response, `MediaUploadResponse` — ระบุชัดเป็นข้อเสนอชื่อ field ไม่ใช่ final schema; ยังไม่ freeze/ไม่ resolve19.

@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-22 — Owner OpenCode: ร่าง [ops-go-live-draft.md](../../../docs/ops-go-live-draft.md) สำหรับ ticket 20 (env/secrets, backup 5 weekly ≥30 วัน + restore drill, retention/jobs, observability/incident, go-live checklist) — เป็น proposal; ยังต้องยืนยัน provider/capacity/operator/drill/OQ-11/OQ-12 ใน Ops20 และไม่เลือก paid service/library.
+
 - 2026-12-20 — รับ 15 resolved: [stories](../../../docs/stories.md) มี working draft/published edition/soft delete/restore-as-draft และต้องคงคลังเดิม ไม่เผยแพร่เก่าเอง. รับ revision/persistence/retention/recovery/quota/free-tier inputs และ private restore ไม่เปิด body ร่วม API 19/OQ-09. ไม่มีบริการถอดเสียง/งาน render/export วิดีโอใหม่หรือ Story duplicate เพิ่มจาก spec นี้; ยังไม่ claim/resolve ops/เลือกบริการ.
 
 - 2026-12-20 — รับ handoff 14 resolved ด้าน semantics/logical architecture: [logical contract](../../../docs/board-realtime-contract-draft.md)/ADR-0020 ให้ส่วนกลางรับรอง saved โดยแยก committed data จาก presence/active edit/draft/history. รับ persistence durability/revision-snapshot retention/recovery/expiry monitoring และหลักฐานไม่เก็บ cursor history ถาวร; command result/idempotency retention ประสาน 19. Free-tier fit ยังต้องประเมินกับยอดใช้งานจริง/ข้อจำกัดงบศูนย์และรอบคุย provider/library ไม่ถือว่า 14 ยืนยันบริการฟรีหรือ architecture deployment พร้อมแล้ว. ไม่ claim/resolve ops จาก input นี้.
