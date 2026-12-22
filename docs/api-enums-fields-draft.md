@@ -36,6 +36,7 @@
 | `QuotaFeature` | `boards`, `memories`, `capsules` | ยืนยัน 3 ฟีเจอร์นับจำนวน | quotas/ADR-0030; ชื่อ wire ข้อเสนอ |
 | `QuotaRequest.status` | `pending`, `approved`, `rejected`, `cancelled`, `received` | ข้อเสนอ (pending/approved/rejected/cancelled/closed-received) | quotas; ชื่อ/ชุดค่าต้อง freeze |
 | `QuotaRequest.requestedCeiling` / `grantedCeiling` | integer ≥0 | ยืนยัน requested/granted | Foundation G |
+| `QuotaView` fields | `usage: [{ feature, used, ceiling, remaining }]`, `mediaCaps { maxImages: 20, maxVideos: 2, maxVideoDurationSeconds: 600 }` (proposal names), `storage { usedBytes, ceilingBytes?, remainingBytes? }`, `pendingRequests?` | ข้อเสนอชื่อ field; bytes/GB units เปิด OQ-11 | Foundation G/quotas |
 | `Family.timezone` | IANA timezone string (เริ่ม `Asia/Bangkok`) | ยืนยันค่าเริ่มต้น | ADR-0026, boards/OD |
 | `FamilyInvariant` | Active User ≥1 Family | ยืนยัน 2026-12-22 | ADR-0013/requirements; ไม่ใช่ wire enum |
 
@@ -54,6 +55,7 @@
 | `Relationship.kind` | `parent_child`, `partner` | ข้อเสนอชื่อ field/enum string (ความหมาย parent-child/partner ยืนยัน; action contract ร่างใช้ชื่อ field `kind`) | ADR-0003/0014, Foundation C |
 | `Relationship.subtype` | parent_child: `biological`, `adoptive`, `step`, `foster`, `unknown`; partner: `married`, `partnered`, `former` | parent_child ยืนยันจาก ADR-0003; partner เป็นข้อเสนอจาก Foundation C | ADR-0003; Foundation C |
 | `Relationship.roleLabel` | string optional | ยืนยัน optional | ADR-0003 |
+| `Relationship` endpoints | `fromMemberId`, `toMemberId` (parent_child: from=parent, to=child) | ข้อเสนอชื่อ field | Foundation C/ADR-0003 |
 | `Relationship.startedYear` / `endedYear` | integer หรือ null | ข้อเสนอ | Foundation C |
 | `Generation.override` | integer หรือ null | ข้อเสนอ | ADR-0002/0014 |
 | `Tree.root` | Member ID | ข้อเสนอชื่อ field | ADR-0014 |
@@ -66,6 +68,8 @@
 | Field/Enum | ค่าที่เสนอ/ยืนยัน | สถานะความหมาย | แหล่ง/หมายเหตุ |
 | --- | --- | --- | --- |
 | `Board.theme` | `good_memories` (ค่าเริ่มต้น), `good_days`, `travel` | ยืนยัน 3 ธีม (ความทรงจำดีดี/วันดีดี/ไปเที่ยว); ชื่อ wire ข้อเสนอ | boards, ADR-0017 |
+| `Board` fields | `boardId`, `name`, `description?`, `theme`, `creatorUserId` (credit immutable), `createdAt`, `updatedAt` | ข้อเสนอชื่อ field | Modules D/ADR-0017 |
+| `Sheet` layout | `boardId`, `x`, `y`, `width`, `height` (+ `spaceRevision`) | ข้อเสนอชื่อ field; หน่วย/ขอบเขตเปิด | Modules D/ADR-0017 |
 | `BoardObject.type` | `image`, `text`, `sticky`, `member_tag`, `sticker` | ยืนยัน 5 ชนิด | boards, ADR-0017 |
 | `Image object payload` | `mediaId`, `crop?` | ข้อเสนอชื่อ field | boards/Modules |
 | `text/sticky payload` | `text`, `color`/`backgroundColor`, `textColor`, `fontSize` | ข้อเสนอชื่อ field | Modules D |
@@ -85,6 +89,7 @@
 | `Memory.theme` | `photo_book` (default), `polaroid`, `simple` | ยืนยัน 3 ธีม (สมุดภาพ/โพลารอยด์/เรียบง่าย); ชื่อ wire ข้อเสนอ | stories |
 | `Memory.format` | `album` (default), `scene` | ยืนยัน 2 รูปแบบ (อัลบั้ม/ภาพเป็นฉาก); ชื่อ wire ข้อเสนอ | stories |
 | `Memory.audience` | `"family"` หรือ `{ "type": "group", "groupId": "..." }` | ยืนยัน Family/หนึ่งกลุ่ม | ADR-0024; shape ข้อเสนอ |
+| `Memory` fields | `memoryId`, `title`, `description?`, `eventDate?`, `category`, `theme`, `format`, `audience`, `coverMediaId?`, `tagMemberIds?`, `creatorUserId` (credit immutable), `scenes[]` | ข้อเสนอชื่อ field | Modules E/stories |
 | `Memory.status` | `draft`, `published`, `archived` (working draft แยกจาก published edition) | ข้อเสนอชื่อ wire | stories/ADR-0021/0024 |
 | `Memory.scene` | 1 media (image/video) + `text?` + `position` | ยืนยันหนึ่งสื่อต่อฉาก | stories |
 | `Media.type` | `image`, `video` | ยืนยันภาพ/วิดีโอ | media |
@@ -95,6 +100,8 @@
 | `Media.purpose` | `board_object_image`, `memory_cover`, `memory_scene_image`, `memory_scene_video`, `profile_portrait`, `profile_card_image`, `capsule_content` | ข้อเสนอชื่อ wire; upload path context ต้องตรง: `board_object_image`→boards; `memory_cover`/`memory_scene_image`/`memory_scene_video`→memories draft; `profile_portrait`/`profile_card_image`→members; `capsule_content`→capsules (RF-01) | Modules F; context path ยังต้อง freeze |
 | `MediaUpload.duplicateChoice` | `use_existing`, `upload_new` | ข้อเสนอชื่อ wire | Modules F; idempotency class ต้อง freeze |
 | `SourceMetadata` | `name?`, `photoDate?`, `tagMemberIds?` | ข้อเสนอชื่อ field | ADR-0033/media |
+| `MediaAccess` | `{ url, expiresAt (≤5 นาที), headers? }` (variant ตาม request) | ข้อเสนอชื่อ field | Modules F/access contract/OQ-07 |
+| `MediaUploadResponse` | `{ uploadId, mediaId?, status, uploadAuthorization?: { url?, headers?, expiresAt? }, limits?, duplicateCandidates? }` | ข้อเสนอชื่อ field; provider/authorization ยังไม่เลือก | Modules F/RF-01–02 |
 | `consentAttestation` / `aiGenerated` | field/หลักฐาน consent+AI label | ยืนยันต้องมี consent/AI declaration | ADR-0007/0032; shape ข้อเสนอ |
 
 ## 7. Time Capsule / On This Day / Export / Audit / Capability audit
