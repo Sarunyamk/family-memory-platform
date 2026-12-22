@@ -11,6 +11,7 @@ Agent ใหม่เริ่มที่ [STATUS — ทำต่อจาก�
 | [STATUS](STATUS.md) | Snapshot ล่าสุด: phase/ขั้น, งานเสร็จ, คำถามค้าง, next action และ checklist ความพร้อม |
 | [Agent workflow](agents/workflow.md) | ลำดับอ่าน, วิธี claim/ทำ/resolve งาน, skills ตามงาน และ checklist ก่อนส่งต่อ; ดู [Domain docs](agents/domain.md) และ [Issue tracker](agents/issue-tracker.md) |
 | [Implementation task breakdown ร่าง](implementation-tasks-draft.md) | Phase 0.3 draft: IT-001–025 แยก task ตาม Phase/Milestone พร้อม acceptance/trace และ dependencies — ยังไม่เริ่ม/ไม่ estimate/ไม่ผูก stack/library |
+| [FR/AC → Task → Test trace ร่าง](fr-ac-task-test-trace-draft.md) | Phase 0.3 draft: matrix FR/AC/spec → IT task → test/acceptance IDs → milestone (P1–P5) + Definition of Ready/Done — Planned ทั้งหมด |
 | [Architecture & logical data model ร่าง](architecture-data-model-draft.md) | Phase 0.3 draft: logical layers, entity/relations/invariants (User/Member/Family/Group/Board/Memory/Media/Capsule/Privacy/Audit ฯลฯ), state machines — ยังไม่ freeze schema/DB/provider |
 | [UX flows ร่าง](ux-flows-draft.md) | Phase 0.3 draft: flows ที่ขาดใน prototype (login/invite/Family switch/Member/Group/roles/media/Memories/Boards/privacy/OD/Capsule) + loading/empty/error/a11y — ยังไม่ freeze UI |
 | [Test plan ร่าง](test-plan-draft.md) | Phase 0.3 draft สำหรับ ticket 21: test layers, fixtures/environments/browser matrix, a11y/perf เป้าหมาย, CI gates, DoD/evidence — Planned ไม่มีผลรัน |
