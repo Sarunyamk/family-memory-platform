@@ -91,8 +91,8 @@
 | `Media.status` | `uploading`, `processing`, `ready`, `failed`, `cancelled`, `expired` | ข้อเสนอชื่อ wire | Modules F |
 | `MediaUpload.status` | `pending`, `uploading`, `processing`, `ready`, `failed`, `cancelled`, `expired` | ข้อเสนอ | Modules F §1 |
 | `Media.variant` | `primary`, `thumbnail`, `preview`, `poster`, `download` | ข้อเสนอชื่อ wire | Modules F/access contract |
-| `Media.visibility/state` | `visible`, `hidden`, `consent_hold` | ข้อเสนอชื่อ wire (unhide ต้องผ่าน consent hold) | ADR-0033/media |
-| `Media.purpose` | `board_object_image`, `memory_cover`, `memory_scene_image`, `memory_scene_video`, `profile_portrait`, `profile_card_image`, `capsule_content` | ข้อเสนอชื่อ wire | Modules F; context path ยังต้อง freeze |
+| `Media.visibility/state` | `visible`, `hidden`, `consent_hold` | ข้อเสนอชื่อ wire (unhide ต้องผ่าน consent hold); **ห้ามใช้ transition/field เดียวกันข้าม consent hold** กับ hide ทั่วไป | ADR-0033/media; Modules F |
+| `Media.purpose` | `board_object_image`, `memory_cover`, `memory_scene_image`, `memory_scene_video`, `profile_portrait`, `profile_card_image`, `capsule_content` | ข้อเสนอชื่อ wire; upload path context ต้องตรง purpose (`board-detail`/`memory-draft`/`member-profile`/`capsule`) | Modules F; context path ยังต้อง freeze |
 | `SourceMetadata` | `name?`, `photoDate?`, `tagMemberIds?` | ข้อเสนอชื่อ field | ADR-0033/media |
 | `consentAttestation` / `aiGenerated` | field/หลักฐาน consent+AI label | ยืนยันต้องมี consent/AI declaration | ADR-0007/0032; shape ข้อเสนอ |
 
@@ -100,11 +100,11 @@
 
 | Field/Enum | ค่าที่เสนอ/ยืนยัน | สถานะความหมาย | แหล่ง/หมายเหตุ |
 | --- | --- | --- | --- |
-| `Capsule.status` | `draft`, `sealed`, `cancelled`, `deleted` (+ preserved state ภายในสำหรับ OQ-08) | ข้อเสนอชื่อ wire (draft/sealed/cancelled/deleted ตาม Modules; preserved เป็นกลไก OQ-08) | Modules I/OQ-08 |
+| `Capsule.status` | `draft`, `sealed`, `cancelled`, `deleted` (+ preserved state ภายในสำหรับ OQ-08) | ข้อเสนอชื่อ wire (draft/sealed/cancelled/deleted ตาม Modules; preserved เป็นกลไก OQ-08 — ต้อง freeze ว่า public status คง `sealed` + internal marker หรือใช้ `preserved` แยก) | Modules I/OQ-08 |
 | `Capsule.openAt` | instant อนาคต | ยืนยัน | ADR-0027 |
 | `Capsule.recipients` | array ของ User ID (≥1 เมื่อ seal) | ยืนยัน | ADR-0027 |
 | `Capsule.openedAt` | ต่อ `(capsuleId, recipientUserId)` | ยืนยัน | Modules I |
-| `CapsulePreserved` (OQ-08) | `originalFamilyId`, `ownerUserId`, `frozenRecipients`, `familyDeletedAt` | ข้อเสนอชื่อ field | api-capsule-restore-mechanism §1 |
+| `CapsulePreserved` (OQ-08) | `capsuleId`, `originalFamilyId`, `ownerUserId`, `state` (`sealed`/`preserved`), `openAt`, `frozenRecipients[]` (`userId`, `openedAt?`), `familyDeletedAt`, `preservationReason` | ข้อเสนอชื่อ field (ข้อมูลขั้นต่ำตาม mechanism §1) | api-capsule-restore-mechanism §1 |
 | `OnThisDayDismissal.precision` | `day`, `month` | ข้อเสนอชื่อ wire (ความหมายวัน/เดือนยืนยัน) | Modules H/OD |
 | `OnThisDayRound` | `timezone`, `dayKey?`, `monthKey?`, `boundaryAt?` | ข้อเสนอชื่อ field | Modules H |
 | `Export.kind` | `user`, `family`, `tree_pdf` | ข้อเสนอชื่อ wire (User/Family ZIP + PDF ผังแยก action) | ADR-0007/0014, Modules J |
@@ -121,6 +121,8 @@
 - `eventDate` ต้องระบุรูป tahun (พ.ศ./C.E.)/serialization ให้ชัดก่อน freeze; ชื่อ `eventDate` เป็นข้อเสนอ.
 - `theme` ของ Board กับ Memories คนละ enum (ห้ามใช้ค่าเดียวกันข้าม entity โดยไม่มี mapping).
 - `Media.visibility/state` ต้องแยก consent hold จากการซ่อนทั่วไป และไม่ให้ field นี้เปิด file/thumbnail แทน; ชื่อ enum/field ต้อง freeze กับ media/Ops.
+- `Capsule` หลัง Family ถูกลบ: ห้ามใช้ public status ปนกับ internal preservation marker โดยไม่ freeze; `frozenRecipients` ต้องเก็บ `openedAt` ต่อผู้รับแยกจาก capsule record ตาม CAP-RS; `originalFamilyId`/`ownerUserId`/`preservationReason` ต้องไม่หลุดใน projection ที่ผู้เรียกไม่มีสิทธิ์.
+- `Board.command.action` ต้อง freeze ชุดค่าจริง (รวม `unlock`/`sheet_move`) และ payload ต่อ action; ต้องไม่ให้ client ส่ง action นอก allowlist หรือใช้ command ข้าม guard.
 - ชื่อ field ของ request/response ทั้งหมดใน Foundation/Modules ยังเป็นร่าง; เอกสารนี้เป็น **register สำหรับ review** ไม่ใช่ final schema.
 
 ## 9. Trace
