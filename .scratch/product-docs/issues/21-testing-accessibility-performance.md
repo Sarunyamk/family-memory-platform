@@ -129,6 +129,10 @@ Created: 2026-12-17
 - **Explicit deny authority:** ทดสอบว่า FO ตั้ง/ถอน deny ได้เฉพาะสมาชิกที่ไม่ใช่ Family Owner (รวม Group role); FO ไม่สามารถตั้ง/ถอน deny บน Family Owner หรือ capability ระดับ FO/platform; SA ทำได้ตาม scope; คง last-owner/last-SA safeguards; deny ไม่ตัด baseline/ไม่ข้าม privacy/time/ownership/consent/quota.
 - **URL/export (OQ-07):** ทดสอบ media/preview/thumbnail URL ที่ออกแล้วยังใช้ได้จนหมดอายุ ≤5 นาทีหลังถอนสิทธิ์/ซ่อน/ถอน consent, ไม่สามารถขอลิงก์ใหม่ได้; export download ตรวจสิทธิ์ปัจจุบันทุกครั้งและถูกตัดทันทีเมื่อสิทธิ์/เงื่อนไขไม่ผ่าน (ไม่ใช่ bearer link อยู่ได้ 7 วัน), ลิงก์/files หมดอายุ 7 วัน, ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้; cache/log redaction. ทั้งหมด Planned ไม่มี runtime test.
 
+### 2026-12-22 — Media access URL + export download + parameter register สำหรับตรวจรับ
+
+[api-access-export-contract.md](../../../docs/api-access-export-contract.md) มี URL-EXP-01–10 Planned: media access URL ≤5 นาทีทุก variant/สิทธิ์/Capsule time/derived, revoke-hide-consent residual หมดจริงตาม TTL, ทางเลือก signed URL vs proxy (ยังไม่เลือก), export download ตรวจสิทธิ์ทุกครั้ง/ไม่ใช่ bearer 7 วัน/range-retry, เนื้อหาใน artifact ถูก revoke หลังสร้าง, cleanup 7 วัน, race/cache/CDN/clock skew/audit redaction/ข้อจำกัดไฟล์นอกระบบ. [api-parameter-register.md](../../../docs/api-parameter-register.md) แยกค่ายืนยันแล้ว/ข้อเสนอ/เปิด (auth/session/quota/media/retention/TTL/limits/rate/GB) + PARAM-01–08 Planned. ทั้งหมด Planned ไม่มี runtime/security/perf test.
+
 ### 2026-12-22 — Capsule หลังลบ Family + blind restore mechanism สำหรับตรวจรับ
 
 [api-capsule-restore-mechanism.md](../../../docs/api-capsule-restore-mechanism.md) มี CAP-RS-01–08 Planned: Family delete preserves sealed Capsule/frozen recipients, active recipients open without Family membership, owner active cancel/delete pre-due, FO/SA/SA platform no body/preview/URL before due, no eligible recipient due-then-purge, due-time/cancel/open/ack races, deletion ledger backup/restore/export no pre-open body/audit no body; blind restore metadata-only/no extra rights/owner restore/30d retention/races/idempotency/audit. ทั้งหมด Planned ไม่มี runtime/ops test.

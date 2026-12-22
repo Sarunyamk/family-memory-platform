@@ -1,6 +1,6 @@
 # Cross-cutting API contract — ร่าง (idempotency, security, paging, errors)
 
-อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. ต่อจาก [api-contract.md](api-contract.md), [api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md) และ [api-action-map.md](api-action-map.md). เอกสารนี้รวมข้อกำหนดร่วมที่ใช้ทุก action: **idempotency/result retention TTL, security/session/rate limits, paging/query/tie-breakers และ error code catalog**.
+อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. ต่อจาก [api-contract.md](api-contract.md), [api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md) และ [api-action-map.md](api-action-map.md). เอกสารนี้รวมข้อกำหนดร่วมที่ใช้ทุก action: **idempotency/result retention TTL, security/session/rate limits, paging/query/tie-breakers และ error code catalog**. ค่าตัวเลขที่ยืนยันแล้ว/ข้อเสนอ/ยังเปิดแยกไว้ที่ [api-parameter-register.md](api-parameter-register.md).
 
 **สถานะ:** เป็นข้อเสนอออกแบบทั้งหมด; ค่า TTL/รหัส error/ชื่อ header/rate numbers/กลไก CSRF ยังไม่ freeze ไม่เลือก library/framework/provider และไม่ใช่ผล runtime/QA. ข้อความ 403/404 และข้อกำหนด auth/session/reauth/URL/export/invite/recovery ที่อ้างว่า "ยืนยัน" มาจาก docs/ADR เดิม ไม่ใช่คำตอบใหม่ในเอกสารนี้.
 

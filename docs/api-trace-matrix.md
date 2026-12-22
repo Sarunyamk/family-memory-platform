@@ -1,6 +1,6 @@
 # API traceability matrix — ticket 19 (Planned)
 
-อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้ map ข้อกำหนด/acceptance เดิม → contract ร่าง ([api-contract.md](api-contract.md), [api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md), [api-cross-cutting-contract.md](api-cross-cutting-contract.md), [api-action-map.md](api-action-map.md)) → scenario ที่ต้องส่ง QA21/Ops20. **ทุกแถวเป็น Planned ยังไม่มี runtime/security/device/multi-client test ใดผ่าน; ไม่ใช่ Phase 0 exit.**
+อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้ map ข้อกำหนด/acceptance เดิม → contract ร่าง ([api-contract.md](api-contract.md), [api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md), [api-cross-cutting-contract.md](api-cross-cutting-contract.md), [api-capability-contract.md](api-capability-contract.md), [api-reference-cleanup-contract.md](api-reference-cleanup-contract.md), [api-capsule-restore-mechanism.md](api-capsule-restore-mechanism.md), [api-access-export-contract.md](api-access-export-contract.md), [api-parameter-register.md](api-parameter-register.md), [api-action-map.md](api-action-map.md)) → scenario ที่ต้องส่ง QA21/Ops20. **ทุกแถวเป็น Planned ยังไม่มี runtime/security/device/multi-client test ใดผ่าน; ไม่ใช่ Phase 0 exit.**
 
 ## 1. API-C กลาง → spec/ADR → evidence ที่ต้องมี
 
@@ -42,13 +42,13 @@
 | --- | --- | --- |
 | OQ-02 representation/inheritance/revocation/role-preset mapping/tests | ขอบเขต catalog+ผู้มีอำนาจยืนยัน 2026-12-22; รายละเอียดใน [api-capability-contract.md](api-capability-contract.md) (ร่าง) | ยืนยัน enum/role preset mapping/audit schema/implementation tests; API-C-02 |
 | OQ-04 refs lifecycle/retention/cleanup | [api-reference-cleanup-contract.md](api-reference-cleanup-contract.md) (ร่าง: refs/cleanup/accounting/retention/backup; CLEAN-01–12) | ยืนยัน schedule/reservation/derivation/export-backup policy และทดสอบจริง/Ops20 proof |
-| OQ-07 URL/export revocation mechanism | ผลกระทบยืนยัน 2026-12-22 | signed URL/cache/revocation/export download check/log redaction proof; Ops20/QA21 |
+| OQ-07 URL/export revocation mechanism | ผลกระทบยืนยัน 2026-12-22; [api-access-export-contract.md](api-access-export-contract.md) ร่าง (URL-EXP-01–10 + ทางเลือก signed URL/proxy) | เลือก/พิสูจน์กลไก cache/revocation/export invalidation + Ops20/QA21 |
 | OQ-08 Family-deleted sealed Capsule mechanism | [api-capsule-restore-mechanism.md](api-capsule-restore-mechanism.md) ร่าง (CAP-RS-01–06) | entitlement storage/purge/export/backup/no-recipient purge; Ops20/QA21 |
 | OQ-09 blind restore | [api-capsule-restore-mechanism.md](api-capsule-restore-mechanism.md) ร่าง (CAP-RS-07–08) | authorization/transaction/UI/no-leak tests; Ops20/QA21 |
 | OQ-11 storage/GB/free-tier | ยังเปิด | provider/free-tier/GB/bytes limits proof; Ops20/research/library cycle |
 | OQ-12 backup rotation | นโยบายยืนยัน 2026-12-22 (5 weekly ≥30d) | capacity/operator/drill/key/alert; Ops20/QA21 |
 | OQ-13 auth library compatibility | ยังเปิด (รอบ library) | no-email credential/session/rate-limit interop proof หลังรอบคุย library |
-| Technical values/TTL/rate numbers/search/collation/algorithm | ยังเปิด | freeze ใน contract หลัง owner/QA/Ops review; ห้ามถือ contract ร่างเป็น final |
+| Technical values/TTL/rate numbers/search/collation/algorithm | [api-parameter-register.md](api-parameter-register.md) ร่าง (แยกยืนยัน/ข้อเสนอ/เปิด; PARAM-01–08); ค่าข้อเสนอยังไม่ freeze | freeze ใน contract หลัง owner/QA/Ops review; ห้ามถือ contract ร่างเป็น final |
 
 ## 4. ข้อจำกัดของเมทริกซ์นี้
 
