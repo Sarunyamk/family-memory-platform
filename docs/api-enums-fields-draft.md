@@ -1,6 +1,6 @@
 # Enum และ field naming register — ร่าง (ticket 19)
 
-อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้รวม **ค่าที่ผู้ใช้/ADR/spec ยืนยันแล้ว** กับ **ชื่อ wire enum/field ที่ agent เสนอ** เพื่อเตรียม freeze ชื่อ field/enum ให้ตรงกันทุก contract ก่อนลงมือพัฒนา. **ชื่อ enum/field ทั้งหมดยังเป็นข้อเสนอร่างก่อน freeze**; ค่าที่อ้างว่า “ยืนยันแล้ว” คือความหมาย/จำนวนตัวเลือก/ป้ายไทยจาก spec/ADR เดิม ไม่ได้แปลว่าชื่อ wire string ถูก freeze. ไม่เพิ่มตัวเลือก/พฤติกรรมใหม่และไม่มี runtime test.
+อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้รวม **ค่าที่ผู้ใช้/ADR/spec ยืนยันแล้ว** กับ **ชื่อ wire enum/field ที่ agent เสนอ** เพื่อเตรียม freeze ชื่อ field/enum ให้ตรงกันทุก contract ก่อนลงมือพัฒนา. **สถานะ 2026-12-22:** sign-off D1–D4/RF-01–10/D5a–e ([ADR-0036–0039](adr/)) + ข้อเสนอ schema S1–S11 ([architecture §5.1](architecture-data-model-draft.md)) บันทึกแล้ว; D5a ยืนยัน lowercase snake_case enum/UPPER_SNAKE error, D5b decimal MB/GB + bytes, D5c ปี พ.ศ. บน wire, D5d NFC substring search, D4/D3 audit tiers — **ชื่อ field/enum/action string สุดท้ายยังเป็นข้อเสนอที่ต้อง freeze กับ API/schema**; ค่าที่อ้างว่า “ยืนยันแล้ว” คือความหมาย/จำนวนตัวเลือก/ป้ายไทยจาก spec/ADR เดิม; ไม่มี runtime test.
 
 ## 1. กติกา
 
@@ -20,8 +20,8 @@
 | `Invitation.roles` | array ของ `Role` (เฉพาะ role ใน Family/Group scope) | ยืนยัน role additive | ADR-0004/0006 |
 | `User.status`/`accountRevision` | integer | ข้อเสนอ | Foundation §1.3 |
 | `rememberDevice` | boolean | ยืนยันมีตัวเลือกจำเครื่อง/ไม่จำ | authentication |
-| `Idempotency-Key` header | opaque ≥128 bits (ข้อเสนอ `[A-Za-z0-9_-]{22,128}`) | ข้อเสนอ | cross-cutting §1 |
-| `IdempotencyClass` | `K0`, `K1`, `K2`, `K3` | ข้อเสนอ | cross-cutting §1 |
+| `Idempotency-Key` header | opaque ≥128 bits; **D5a 2026-12-22:** header `Idempotency-Key` เท่านั้น + `[A-Za-z0-9_-]{22,128}` accepted baseline | ยืนยัน 2026-12-22 (D5a) | cross-cutting §1; proof/field freeze pending |
+| `IdempotencyClass` | `K0`, `K1`, `K2`, `K3` | ข้อเสนอชื่อ class; D5a ยืนยัน K1 24 ชม./K2 7 วัน baseline | cross-cutting §1; cleanup/proof pending |
 
 ## 3. Family / Group / Membership / Capability / Quota
 
@@ -59,9 +59,8 @@
 | `Relationship.startedYear` / `endedYear` | integer หรือ null | ข้อเสนอ | Foundation C |
 | `Generation.override` | integer หรือ null | ข้อเสนอ | ADR-0002/0014 |
 | `Tree.root` | Member ID | ข้อเสนอชื่อ field | ADR-0014 |
-| `EventDate.precision` | `unknown`, `year`, `month`, `day` | ข้อเสนอชื่อ wire (ความหมาย 3 ระดับ + unknown ยืนยัน) | stories/life-book/OD, API Modules |
-| `EventDate.year/month/day` | integer ตาม precision; ไม่มี component ที่ไม่รู้ | ยืนยันหลักการ ไม่เดา | stories/life-book/OD |
-| `WorldCalendar` (ปี พ.ศ./C.E.) | ยังไม่ freeze | เปิด | architecture/UI freeze |
+| `WorldCalendar` (ปี พ.ศ./C.E.) | **D5c 2026-12-22:** birthYear/deathYear/EventDate year เก็บและส่ง wire เป็น พ.ศ. ตามที่กรอก; system timestamps RFC3339 UTC; UI แสดง พ.ศ. | ยืนยัน 2026-12-22 (D5c) | architecture §5.1 S1; field name final freeze |
+| `EventDate.precision` | `unknown`, `year`, `month`, `day` (month=เดือน+ปี, day=วัน+เดือน+ปี) | ยืนยันความหมาย 3 ระดับ + unknown; ชื่อ wire ยังเป็นข้อเสนอ | stories/life-book/OD, API Modules/D5c |
 
 ## 5. Boards / Objects / Reactions
 
@@ -116,10 +115,10 @@
 | `CapsuleOpenAck` | `{ capsuleId, recipientUserId, openedAt }`; first successful content load sets openedAt; repeat/cross-device idempotent | ข้อเสนอชื่อ field (ความหมายยืนยัน) | Modules I, RF-05 |
 | `CapsuleContent` / `CapsulePreview` | `{ title, text?, media[] (variant/placeholder/access ตามสิทธิ์), archived? }` — `preview` owner-only pre-due/หลังถึงกำหนด read-only และ **ไม่ mark opened**; `content` recipient หลังถึงกำหนด; ไม่มี URL ใน projection ของ FO/SA | ข้อเสนอชื่อ field/projection | Modules I, RF-05 |
 | `CapsuleNotification` | `{ capsuleId, senderNickname, openAt, button/action?, unread/unopened }` — derived จาก sealed capsule + recipient openedAt; ไม่มี body/thumbnail | ข้อเสนอชื่อ field (ไม่ใช่ content projection) | Modules I/ADR-0028 |
-| `CapsulePreserved` (OQ-08) | `capsuleId`, `originalFamilyId`, `ownerUserId`, `state` (`sealed`/`preserved`), `openAt`, `frozenRecipients[]` (`userId`, `openedAt?`), `familyDeletedAt`, `preservationReason` | ข้อเสนอชื่อ field (ข้อมูลขั้นต่ำตาม mechanism §1) | api-capsule-restore-mechanism §1 |
+| `CapsulePreserved` (OQ-08) | `capsuleId`, `originalFamilyId`, `ownerUserId`, `state` (`sealed`/`preserved`), `openAt`, `frozenRecipients[]` (`userId`, `openedAt?`), `familyDeletedAt`, `preservationReason` | ข้อเสนอชื่อ field; **D1 2026-12-22:** cancelled หลังลบ Family = owner-only cancelled draft (A1-editable; แก้/ลบได้ นับโควตาจนลบ เก็บจนกว่า owner ลบ); internal marker ไม่ปน public status (schema §5.1 S7) | api-capsule-restore-mechanism §1, ADR-0036 |
 | `OnThisDayDismissal` | `memoryId`, `precision` (`day`/`month`), `roundKey?` | ข้อเสนอชื่อ wire (ความหมายซ่อนเฉพาะ User ในรอบวัน/เดือนยืนยัน) | Modules H/OD |
 | `OnThisDayRound` | `timezone`, `dayKey?`, `monthKey?`, `boundaryAt?` (+ `roundKey` opaque proposal) | ข้อเสนอชื่อ field | Modules H |
-| `Export` | `exportId`, `kind` (`user`/`family`/`tree_pdf`), `format` (`zip`/`pdf`), `status`, `actorUserId`, `familyId?`, `createdAt`, `expiresAt` (7 วัน), `fileSize?` | ยืนยัน ZIP/PDF แยกกัน, retention 7 วัน, 1 active export ต่อ User (ต้อง freeze ว่า tree PDF นับร่วม); tree PDF ใช้ route `/tree/exports` แยกและ download ตรวจสิทธิ์ทุกครั้ง (RF-03); ชื่อ field/enum ข้อเสนอ | ADR-0007/0014/0032, Modules J |
+| `Export` | `exportId`, `kind` (`user`/`family`/`tree_pdf`), `format` (`zip`/`pdf`), `status`, `actorUserId`, `familyId?`, `createdAt`, `expiresAt` (7 วัน), `fileSize?` | ยืนยัน ZIP/PDF แยกกัน, retention 7 วัน, 1 active export ต่อ User — **schema S10 ข้อเสนอ:** ทุก kind รวม tree PDF ใช้ slot เดียวกัน (pending/processing/ready จนหมดอายุ; freeze กับ API/QA); tree PDF ใช้ route `/tree/exports` แยกและ download ตรวจสิทธิ์ทุกครั้ง (RF-03); ชื่อ field/enum ข้อเสนอ | ADR-0007/0014/0032, Modules J, ADR-0039 |
 | `Export.status` | `pending`, `processing`, `ready`, `failed`, `expired` | ข้อเสนอ | Modules J |
 | `Export.format` | `zip` (JSON+manifest+retained web primary) / `pdf` | ยืนยัน ZIP/PDF แยกกัน | ADR-0007/0014/0032 |
 | `TreePdfExport` request | `{ scope: "whole"\|"branch"\|"generationRange", rootContext?, options? }` → `{ exportId, status }`; scope/options ยังไม่ freeze | ข้อเสนอชื่อ field | Foundation C/RF-03/FT-08 |
@@ -138,17 +137,18 @@
 
 ## 8. Field naming ที่ยังขัด/ต้อง freeze
 
-- `idempotencyKey` ใน body ของ action contract เดิมถูกถอดออกเพื่อใช้ header `Idempotency-Key` เดียวแล้ว (ข้อเสนอ; ชื่อ header ยัง freeze).
+- `idempotencyKey` ใน body ของ action contract เดิมถูกถอดออกและ **D5a ยืนยัน header `Idempotency-Key` เท่านั้น 2026-12-22**.
 - `Family.settingsRevision` vs `authorizationRevision` vs `treeRevision` แยกหน่วยตาม field conventions §3 ต้องยืนยันชื่อจริง.
-- `Capsule.revision` เป็น client revision; คำว่า `sealedRevision/content refs` ใน mechanism ร่างเป็น internal snapshot ต้องเปลี่ยนชื่อไม่ให้ชน.
-- `eventDate` ต้องระบุรูป tahun (พ.ศ./C.E.)/serialization ให้ชัดก่อน freeze; ชื่อ `eventDate` เป็นข้อเสนอ.
+- `Capsule.revision` เป็น client revision; คำว่า `sealedRevision/content refs` ใน mechanism ร่างเป็น internal snapshot ต้องเปลี่ยนชื่อไม่ให้ชน; schema §5.1 S7 ใช้ state `draft`/`sealed`/`cancelled` + `familyDeletedAt` (ต้อง freeze กับ public enum).
+- `eventDate` **D5c ยืนยันปี พ.ศ. บน wire 2026-12-22**; ชื่อ field/`precision` string (`unknown`/`year`/`month`/`day`) ยังต้อง freeze กับ API/schema.
 - `theme` ของ Board กับ Memories คนละ enum (ห้ามใช้ค่าเดียวกันข้าม entity โดยไม่มี mapping).
 - `Media.visibility/state` ต้องแยก consent hold จากการซ่อนทั่วไป และไม่ให้ field นี้เปิด file/thumbnail แทน; ชื่อ enum/field ต้อง freeze กับ media/Ops.
-- `Capsule` หลัง Family ถูกลบ: ห้ามใช้ public status ปนกับ internal preservation marker โดยไม่ freeze; `frozenRecipients` ต้องเก็บ `openedAt` ต่อผู้รับแยกจาก capsule record ตาม CAP-RS; `originalFamilyId`/`ownerUserId`/`preservationReason` ต้องไม่หลุดใน projection ที่ผู้เรียกไม่มีสิทธิ์.
-- `Board.command.action` ต้อง freeze ชุดค่าจริง (รวม `unlock`/`sheet_move`) และ payload ต่อ action; ต้องไม่ให้ client ส่ง action นอก allowlist หรือใช้ command ข้าม guard.
-- ชื่อ field ของ request/response ทั้งหมดใน Foundation/Modules ยังเป็นร่าง; เอกสารนี้เป็น **register สำหรับ review** ไม่ใช่ final schema.
+- `Capsule` หลัง Family ถูกลบ: **D1 2026-12-22 ยืนยัน cancelled draft owner-only (A1-editable), ไม่ re-seal/ไม่เพิ่มผู้รับ/ไม่ฟื้น Family/ไม่เปิดตามกำหนดเดิม/นับโควตาจนลบ/เก็บจนกว่า owner ลบ**; public status กับ internal preservation marker ต้อง freeze; `frozenRecipients` เก็บ `openedAt` ต่อผู้รับแยกจาก capsule record; `originalFamilyId`/`ownerUserId`/`preservationReason` ต้องไม่หลุดใน projection ที่ผู้เรียกไม่มีสิทธิ์.
+- `Board.command.action` ต้อง freeze ชุดค่าจริง (รวม `unlock`/`sheet_move`) และ payload ต่อ action; ไม่ให้ client ส่ง action นอก allowlist หรือใช้ command ข้าม guard.
+- **D3 2026-12-22:** Tier 1+2 ครบ; Tier 3 เฉพาะ `export_deny`/`blind_restore_denied`; denied/failed security/privacy-sensitive เท่านั้น — `AuditEvent.action` catalog/ชื่อ event/field สุดท้ายยังต้อง freeze.
+- ชื่อ field ของ request/response ทั้งหมดใน Foundation/Modules ยังเป็นร่าง; เอกสารนี้เป็น **register สำหรับ review** ไม่ใช่ final schema; ต้อง sync กับ schema §5.1 S1–S11 และ final API freeze.
 
 ## 9. Trace
 
 - [api-field-conventions.md](api-field-conventions.md), [api-parameter-register.md](api-parameter-register.md), [api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md), [api-capability-contract.md](api-capability-contract.md), [api-trace-matrix.md](api-trace-matrix.md), [api-freeze-checklist.md](../.scratch/product-docs/api-freeze-checklist.md), ticket 21.
-- **ไม่มี product decision ใหม่; ไม่ freeze enum/field/library; ไม่ resolve ticket 19; ไม่เริ่ม code.**
+- **ไม่มี product decision ใหม่; sign-off D1–D5/schema proposal recorded 2026-12-22; enum/field string สุดท้ายยังไม่ final freeze; ไม่ resolve ticket 19; ไม่เริ่ม code.**

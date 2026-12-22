@@ -2,7 +2,7 @@
 
 อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้ต่อจาก [api-action-map.md](api-action-map.md) และ [api-contract.md](api-contract.md): ลงรายละเอียด request fields/validation → guards → revision/atomic boundary → idempotency/retention → response/error ของกลุ่ม **A บัญชี/session/เชิญ/Family creation, B Family/กลุ่ม/สิทธิ์, C Member/โปรไฟล์/ผัง/Life Book และ G Quotas** ก่อน; กลุ่ม Boards/Realtime, Memories, Media, On This Day, Time Capsule, Privacy/export จะทำรอบถัดไปโดยใช้ข้อกำหนดร่วมด้านล่าง.
 
-**สถานะ:** เป็นข้อเสนอออกแบบทั้งหมด ยกเว้นข้อที่อ้างคำยืนยันผู้ใช้/ADR/spec; ยังไม่ freeze ชื่อ field/route/header/ค่า TTL/ตัวเลข rate limit/mechanism. แนวทาง library/coding conventions บันทึกแล้ว 2026-12-22 ([ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md)) แต่ contract นี้ยังไม่ freeze รายละเอียด implementation. ตัวเลข TTL/รหัส error/field shapes ในเอกสารนี้เป็นข้อเสนอเริ่มต้นให้ review ไม่ใช่คำตอบผู้ใช้หรือผล runtime. Acceptance ทั้งหมดยัง Planned. รายละเอียดกลุ่ม D/E/F/H/I/J อยู่ที่ [api-action-contract-modules.md](api-action-contract-modules.md) (ร่าง) และใช้ข้อกำหนดร่วมหมวด 1 ของเอกสารนี้.
+**สถานะ:** เป็นข้อเสนอออกแบบที่มี sign-off decisions บางส่วน 2026-12-22 (D1–D4/RF-01–10/D5a–e/Theme A, [ADR-0036–0040](adr/)); **ยังต้อง freeze รายละเอียดชื่อ field/route/header/validation/mechanism, ค่า rate-limit provisional และ proofs**. แนวทาง library/coding conventions บันทึกแล้ว ([ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md)); acceptance ทั้งหมดยัง Planned และไม่ใช่ผลรันจริง. รายละเอียดกลุ่ม D/E/F/H/I/J อยู่ที่ [api-action-contract-modules.md](api-action-contract-modules.md) (ร่าง) และใช้ข้อกำหนดร่วมหมวด 1 ของเอกสารนี้.
 
 ## 1. ข้อกำหนดร่วมของทุก action
 
@@ -24,11 +24,11 @@
 
 ### 1.2 Command identity / idempotency (ข้อเสนอ)
 
-- Header ชั่วคราว `Idempotency-Key` (ชื่อ/รูปแบบ header ยังไม่ freeze): client สร้างค่าสุ่ม ≥128 bits ต่อคำสั่ง; server ผูกกับ authenticated actor + action/route + target/context + canonical payload — **หมายเหตุ naming:** ใช้ header `Idempotency-Key` เท่านั้น ไม่ใส่ `idempotencyKey` ซ้ำใน body (ดู [api-field-conventions.md](api-field-conventions.md) §4; ชื่อ header ยังต้อง freeze)
+- Header `Idempotency-Key` (**ยืนยัน 2026-12-22 D5a:** header เท่านั้น, pattern `[A-Za-z0-9_-]{22,128}` accepted baseline): client สร้างค่าสุ่ม ≥128 bits ต่อคำสั่ง; server ผูกกับ authenticated actor + action/route + target/context + canonical payload — **หมายเหตุ naming:** ใช้ header `Idempotency-Key` เท่านั้น ไม่ใส่ `idempotencyKey` ซ้ำใน body (ดู [api-field-conventions.md](api-field-conventions.md) §4; ชื่อ header ยังต้อง freeze)
 - ระหว่างประมวลผล key เดิม/payload เดิม → 409 `IDEMPOTENCY_IN_PROGRESS` (+ `retryAfterSeconds`); สำเร็จ/ล้มเหลวแล้ว replay ผลเดิมตามสิทธิ์ปัจจุบัน โดยไม่ทำ side effect ซ้ำ; key เดิม/payload ต่าง → 409 `IDEMPOTENCY_KEY_REUSED`
 - ก่อน replay ต้องตรวจสิทธิ์ปัจจุบันก่อน: ถ้าถูกถอนสิทธิ์อ่าน/แก้แล้ว ไม่คืน body/metadata เดิมและไม่ execute ใหม่; คืน 404/403 ตามกรณี
 - ผลลัพธ์ที่ replay ต้องรวม side-effect หลัก (สร้างรายการ/ใช้ grant/หักโควตา/ส่งแจ้งเตือน/audit ไม่ซ้ำ); destructive/unknown-result ห้าม client auto-retry โดยไม่ตรวจสถานะ
-- Retention class (ข้อเสนอ; ค่าตัวเลขยังไม่ freeze รอ Ops20 ประเมินพื้นที่/cleanup): `K0` ไม่ต้องมีผล replay (อาศัย domain unique/state; เช่น logout/revoke session); `K1` 24 ชั่วโมง (create/update/delete ทั่วไป); `K2` 7 วัน (one-time/grant/quota decision/ack/export/ลบ สำคัญ); `K3` ตามอายุโดเมน (invite 24 ชม., export link 7 วัน, capsule opened คงอยู่ถาวร)
+- Retention class (**D5a 2026-12-22:** `K1` 24 ชั่วโมง, `K2` 7 วัน accepted baseline; `K3` ตามอายุโดเมน; cleanup/lease/storage footprint proof ยังเปิด/รอ Ops20): `K0` ไม่ต้องมีผล replay (อาศัย domain unique/state; เช่น logout/revoke session); `K1` 24 ชั่วโมง (create/update/delete ทั่วไป); `K2` 7 วัน (one-time/grant/quota decision/ack/export/ลบ สำคัญ); `K3` ตามอายุโดเมน (invite 24 ชม., export link 7 วัน, capsule opened คงอยู่ถาวร)
 - เมื่อ key หมดอายุ/ไม่มี key: ต้องมี domain guard กันซ้ำ (unique constraint/state machine/expected revision) และมีวิธีตรวจสถานะที่ตรวจสิทธิ์; ไม่รับประกัน exactly-once สำหรับผลภายนอก
 
 ### 1.3 Revision units ที่เสนอ (Foundation)

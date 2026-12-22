@@ -1,6 +1,6 @@
 # Routing, URL, versioning และ bulk/field-selection conventions — ร่าง (ticket 19)
 
-อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้รวมข้อเสนอระดับ route/namespace/HTTP method/versioning/query/header/bulk/field-selection ให้สอดคล้องกับ [api-action-map.md](api-action-map.md), [api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md), [api-cross-cutting-contract.md](api-cross-cutting-contract.md) และ [api-field-conventions.md](api-field-conventions.md). **ทุกข้อเป็นข้อเสนอร่างก่อน freeze** ชื่อ route/method/header/code/library ยังไม่เลือกและไม่มี runtime test.
+อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้รวมข้อเสนอระดับ route/namespace/HTTP method/versioning/query/header/bulk/field-selection ให้สอดคล้องกับ [api-action-map.md](api-action-map.md), [api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md), [api-cross-cutting-contract.md](api-cross-cutting-contract.md) และ [api-field-conventions.md](api-field-conventions.md). **ผู้ใช้ sign-off 2026-12-22:** RF-01–10 และ D5a (unknown route 404 generic / wrong method 405 `METHOD_NOT_ALLOWED`, `/api` v1 + `/api/v2` breaking, query allowlist/unknown query 422, PATCH allowlist RF-06, DELETE JSON body RF-07, ไม่ใช้ ETag/If-Match v1) — routes หลักตาม RF ได้รับ sign-off; **ยังต้อง sync ชื่อ route/field/error สุดท้ายใน action map/contract และปิด proof/QA21**; ไม่มี runtime test.
 
 ## 1. Namespace และรูป URL
 
@@ -28,15 +28,16 @@
 | `DELETE` | ลบ/ถอน/ล้าง/ออก | ต้องยืนยันถาวร/confirm ตาม action; permanent delete ของ Board/Memories/Capsule ไม่มี restore; idempotency/status ตาม action |
 | Action subresource | `POST` หรือ `DELETE` ไปที่ `.../{id}/<action>` | ใช้กับ publish/unpublish/archive/unarchive/seal/cancel/restore/hide/unhide/retry/approve/reject/revoke/leave/change root/etc. ตาม action map; ไม่ทำ generic `PATCH { status }` ข้าม state machine; action path/ชื่อเป็นข้อเสนอ/*must freeze* |
 | Status สำเร็จ | 200 read/update สำเร็จ, 201 create (มี Location/resource), 202 async job (คืน jobId/status), 204 no-content (delete/logout/revoke สำเร็จ) | ไม่มี 3xx redirect สำหรับ API mutation; async job ต้องมีวิธีดูสถานะที่ตรวจสิทธิ์; response body/error ตาม envelope |
-| Unknown route/wrong method | **ยังไม่ freeze** | ข้อเสนอ: unknown route → 404 generic error envelope; รู้จัก path แต่ method ผิด → 405 `METHOD_NOT_ALLOWED` (เพิ่มใน error catalog) โดยไม่เผย resource existence/Allow beyond method; หลีกเลี่ยง redirect/405 ที่เปิดเผย route ภายในก่อน login |
+| Unknown route/wrong method | **ยืนยัน 2026-12-22 (D5a)** | unknown route → 404 generic error envelope; รู้จัก path แต่ method ผิด → 405 `METHOD_NOT_ALLOWED` (เพิ่มใน error catalog) โดยไม่เผย resource existence/Allow beyond method; หลีกเลี่ยง redirect/405 ที่เปิดเผย route ภายในก่อน login |
 
-- PATCH ที่เป็น single-purpose action (`/api/admin/users/{userId}/platform-role`, `/api/families/{familyId}/memberships/{userId}`, `.../members/{memberId}/generation`, `.../storage-cap`) ต้อง freeze ว่าเก็บเป็น PATCH allowlist แคบ ๆ หรือย้ายเป็น action subresource/PUT; ต้องมี role/scope/last-owner/last-SA/audit guards และห้าม generic PATCH ข้าม lifecycle/ownership/time.
+- PATCH single-purpose **RF-06 ยืนยัน 2026-12-22:** คง PATCH allowlist แคบ 4 รายการ (`/api/admin/users/{userId}/platform-role`, `/api/families/{familyId}/memberships/{userId}`, `.../members/{memberId}/generation`, `.../storage-cap`) พร้อม expected revision/role/scope/last-owner/last-SA/audit guards; ไม่มี generic PATCH ข้าม lifecycle/ownership/time.
+- DELETE revision **RF-07 ยืนยัน 2026-12-22:** ใช้ JSON body `{ expectedAuthorizationRevision, reason? }`; ห้ามย้าย mutation ไป query; ต้องมี client/proxy validation tests และ error/412/409 mapping ตาม contract.
 - Bulk/multi-action: **ไม่มี generic bulk/multi-item transaction ใน v1**; หนึ่งคำสั่งต่อหนึ่ง resource/command (Board command หนึ่ง gesture ต่อหนึ่ง command ตาม ADR-0019/0020; reorder scenes/capabilities ใช้ payload รายการที่ action กำหนดเท่านั้น). ถ้าภายหลังเพิ่ม bulk ต้องมี contract แยก: atomicity, per-item result/error, partial success policy, idempotency key scope, สิทธิ์/quota ต่อรายการ.
 - Field selection/expansion: **ไม่มี client-driven `fields=`/`include=`/`expand=` เพื่อข้าม projection ใน v1**; server คุม projection ตาม actor/action/สถานะ (§5 field conventions); filter/sort/paging ผ่าน query allowlist เท่านั้น; เพิ่ม expansion ภายหลังต้องมี contract/ADR และตรวจสิทธิ์ทุก field.
 
 ## 3. Versioning และ compatibility — ข้อเสนอ
 
-- Draft ปัจจุบันใช้ `/api` ไม่มีเลข version ใน path; ให้ถือเป็น **v1 contract ที่ยังไม่ freeze**. ก่อน implementation ต้อง freeze วิธีระบุ breaking change: ข้อเสนอคือ major version ใน path (`/api/v2/...`) สำหรับ breaking change เท่านั้น; additive field/endpoint ที่ไม่ทำให้ client เดิมพังทำได้โดยไม่ bump; ไม่ใช้ header version หรือ content negotiation ใน v1 เว้นแต่ frozen.
+- Draft ปัจจุบันใช้ `/api` ไม่มีเลข version ใน path = **v1 (ยืนยัน 2026-12-22 D5a)**. Breaking change → `/api/v2/...`; additive field/endpoint ที่ไม่ทำให้ client เดิมพังทำได้โดยไม่ bump; ไม่ใช้ header version หรือ content negotiation ใน v1 เว้นแต่ frozen ภายหลัง.
 - Response evolution: client ต้อง ignore field ใหม่ที่ไม่รู้จัก (field conventions §1); server ห้ามลบ/เปลี่ยนความหมาย field เดิมโดยไม่เพิ่ม major version; enum ใหม่ต้องมีค่า default/unknown handling ที่ไม่ทำให้ client พัง และไม่เปิดข้อมูลเกินสิทธิ์.
 - Deprecation: เมื่อ freeze แล้วต้องมี announce/deprecation window/เอกสาร migration/Ops monitoring; v1 ลบ endpoint โดยไม่แจ้งไม่ได้; endpoint ที่ไม่ทำ (break-glass, LINE, billing ฯลฯ) ไม่มี route.
 - Header/version อื่น: `requestId` คืนทั้ง body และ response header (ชื่อ header freeze ทีหลัง); `Idempotency-Key` ตาม action class; CSRF header/cookie ชื่อ freeze ทีหลัง; ไม่มี custom auth token header นอกเหนือ cookie/flow ที่ตัดสิน (realtime token transport แยก).
@@ -45,11 +46,11 @@
 
 | เรื่อง | ข้อเสนอ |
 | --- | --- |
-| Query allowlist | แต่ละ endpoint ระบุ allowed query/filter/sort/limit/cursor; unknown/ซ้ำ/ผิดรูป → 422 `VALIDATION_FAILED` (หรือ 400 ตาม frozen error map); ไม่ silent ignore; query ห้ามใส่ secret/body |
-| Mutation body | ใช้ JSON body; ไม่รับ mutation ผ่าน query แม้เป็น field เดียว; idempotency ผ่าน header (ไม่ซ้ำใน body; ดู field conventions §4) |
+| Query allowlist | แต่ละ endpoint ระบุ allowed query/filter/sort/limit/cursor; unknown/ซ้ำ/ผิดรูป → 422 (รหัส error ตาม catalog ที่ freeze); **ยืนยัน 2026-12-22 (D5a): unknown query/filter → 422**; ไม่ silent ignore; query ห้ามใส่ secret/body |
+| Mutation body | ใช้ JSON body; ไม่รับ mutation ผ่าน query แม้เป็น field เดียว; idempotency ผ่าน header `Idempotency-Key` เท่านั้น (ไม่ซ้ำใน body; D5a 2026-12-22) |
 | Content-Type | endpoint JSON ต้องเป็น `application/json`; อื่น → 415/400 ตาม frozen map; upload/processing แยก flow |
 | CORS/CSRF | same-origin เป็นค่าเริ่มต้น; ไม่มี wildcard origin กับ credential; CSRF ตาม cross-cutting §2.1 (กลไก freeze) |
-| Headers อ่าน | `Cache-Control`/`Vary`/`ETag`/`If-Match`/`Retry-After` เป็นข้อเสนอ/existing บางส่วน; `ETag`/`If-Match` ยังไม่ freeze ว่าจะใช้คู่กับ revision; `Retry-After` ใช้กับ 429/409 in-progress เมื่อทราบ; ห้ามเปิด stack/provider header |
+| Headers อ่าน | `Cache-Control`/`Vary`/`Retry-After` ตาม frozen policy; **D5a 2026-12-22: ไม่ใช้ `ETag`/`If-Match` ใน v1** — ใช้ expected revision fields + `REVISION_CONFLICT`; `Retry-After` ใช้กับ 429/409 in-progress เมื่อทราบ; cookie `or_session` + CSRF `X-CSRF-Token` ตาม D5a (security/Ops proof ยังเปิด); ห้ามเปิด stack/provider header |
 
 ## 5. Scenario ตรวจรับ (Planned; ยังไม่รัน)
 
@@ -65,5 +66,5 @@
 ## 6. Trace และยังเปิดก่อน freeze
 
 - Trace: [api-action-map.md](api-action-map.md), [api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md), [api-cross-cutting-contract.md](api-cross-cutting-contract.md) §2/§4, [api-field-conventions.md](api-field-conventions.md), [api-trace-matrix.md](api-trace-matrix.md), [api-freeze-checklist.md](../.scratch/product-docs/api-freeze-checklist.md), ticket 21.
-- ยังเปิด: ชื่อ route/method ต่อ action ทั้งหมด (action map ยังมีชื่อร่าง), unknown route/wrong method policy + เพิ่ม `METHOD_NOT_ALLOWED` ใน error catalog หรือไม่, versioning strategy (`/api` vs `/api/v1` vs `/api/v2` breaking), `ETag`/`If-Match` vs revision, bulk/field-selection future contract, query allowlist สุดท้ายต่อ endpoint, header names (`X-Request-Id`, CSRF, idempotency), trailing slash policy, permission for `OPTIONS`, provider/CDN behavior; media upload context path shorthand (`{board-detail}/{memory-draft}/{member-profile}/{capsule}`) และ blind restore `{soft-deletable-resource}` route catalog ต้อง freeze เป็น route จริงต่อชนิด — ดูรายการ/ข้อเสนอที่ [api-route-freeze-inventory.md](api-route-freeze-inventory.md) (RF-01–10).
-- ไม่มี product decision ใหม่; ไม่ freeze route/field/mechanism/library; ไม่ resolve ticket 19; ไม่เริ่ม code.
+- ยังเปิด: ชื่อ route/field/error สุดท้ายต่อ action (action map ยังมีชื่อร่าง/placeholder ต้อง sync), query allowlist/ตัวเลข limit ต่อ endpoint, ชื่อ header อื่น (`X-Request-Id`, CSRF/CSP ค่า), trailing slash/case/OPTIONS/provider/CDN policy; รายละเอียด route/media/RF sync ตาม [api-route-freeze-inventory.md](api-route-freeze-inventory.md) (RF-01–10 sign-off แล้ว 2026-12-22).
+- ไม่มี product decision ใหม่; RF/D5a sign-off บันทึกแล้วแต่ field/error/proof ยังไม่ final freeze; ไม่ resolve ticket 19; ไม่เริ่ม code.

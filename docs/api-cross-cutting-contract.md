@@ -2,7 +2,7 @@
 
 อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. ต่อจาก [api-contract.md](api-contract.md), [api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md) และ [api-action-map.md](api-action-map.md). เอกสารนี้รวมข้อกำหนดร่วมที่ใช้ทุก action: **idempotency/result retention TTL, security/session/rate limits, paging/query/tie-breakers และ error code catalog**. ค่าตัวเลขที่ยืนยันแล้ว/ข้อเสนอ/ยังเปิดแยกไว้ที่ [api-parameter-register.md](api-parameter-register.md).
 
-**สถานะ:** เป็นข้อเสนอออกแบบทั้งหมด; ค่า TTL/รหัส error/ชื่อ header/rate numbers/กลไก CSRF ยังไม่ freeze. แนวทาง stack/library บันทึกแล้ว 2026-12-22 (ADR-0035: Next.js/Vercel, Prisma/Neon, Better Auth + ตารางเราเอง, Cloudflare DO/R2) แต่ contract นี้ไม่ freeze ค่า/mechanism เพิ่มเติมและไม่ใช่ผล runtime/QA. ข้อความ 403/404 และข้อกำหนด auth/session/reauth/URL/export/invite/recovery ที่อ้างว่า "ยืนยัน" มาจาก docs/ADR เดิม ไม่ใช่คำตอบใหม่ในเอกสารนี้.
+**สถานะ:** ข้อเสนอออกแบบที่ผู้ใช้ sign-off บางส่วน 2026-12-22 — **D5a baseline/2026-12-22 ([ADR-0039](adr/0039-phase0-route-and-technical-defaults-signoff.md)):** header `Idempotency-Key` เท่านั้น, K1 24 ชม./K2 7 วัน, paging default 20/max 100, JSON body 64 KiB/1 MiB + header 16 KiB, media URL default 60 วินาที/no-store, export download POST + auth ทุกครั้ง, session cookie `or_session` + CSRF `X-CSRF-Token`/Origin, ไม่ใช้ ETag/If-Match v1, unknown route 404 generic / wrong method 405 `METHOD_NOT_ALLOWED`; **D5e:** ตัวเลข rate-limit เป็น provisional; **D5d:** NFC + substring ค้นหา; **ยังต้องปิด:** ชื่อ error enum/field/header/mechanism/CSP/session storage/final proof, rate-limit numbers หลัง Ops20/QA21 วัดจริง. แนวทาง stack/library บันทึกแล้ว 2026-12-22 (ADR-0035: Next.js/Vercel, Prisma/Neon, Better Auth + ตารางเราเอง, Cloudflare DO/R2) แต่ contract นี้ยังไม่ใช่ final freeze และไม่ใช่ผล runtime/QA. ข้อความ 403/404 และข้อกำหนด auth/session/reauth/URL/export/invite/recovery ที่อ้างว่า "ยืนยัน" มาจาก docs/ADR เดิม ไม่ใช่คำตอบใหม่ในเอกสารนี้.
 
 ## 1. Idempotency และ result retention
 
@@ -10,7 +10,7 @@
 
 | เรื่อง | ข้อเสนอ |
 | --- | --- |
-| Header | `Idempotency-Key` (ชื่อ/header ยังไม่ freeze); ค่า client สุ่ม ≥128 bits, รูปแบบแนะนำ `[A-Za-z0-9_-]{22,128}`; ค่าไม่ตรง → 400 `INVALID_IDEMPOTENCY_KEY` |
+| Header | **ยืนยัน 2026-12-22 (D5a):** `Idempotency-Key` เท่านั้น; ค่า client สุ่ม ≥128 bits, รูปแบบ `[A-Za-z0-9_-]{22,128}`; ค่าไม่ตรง → 400 `INVALID_IDEMPOTENCY_KEY` |
 | ขอบเขต key | fingerprint = `actorId` + action/route + `familyId`/target/context + hash ของ canonical payload (ไม่เก็บ payload/รหัสจริงใน idempotency record); key ของ actor หนึ่งใช้แทนคนอื่นไม่ได้ และใช้ข้าม action/target ไม่ได้ |
 | ต้องมี key | ข้อเสนอ: mutation ระดับ `K2`/`K3` ต้องมี (ขาด → 400 `IDEMPOTENCY_KEY_REQUIRED`); `K1` optional (แนะนำให้ส่ง; ถ้าไม่ส่งใช้ domain guards/unique constraint แทน); `K0` ไม่ต้องส่ง |
 | ระหว่างประมวลผล | key+fingerprint เดิมที่ยัง in_progress → 409 `IDEMPOTENCY_IN_PROGRESS` + `Retry-After` (ห้ามเริ่ม side effect ที่สอง) |
@@ -24,7 +24,7 @@
 
 ### 1.2 Retention class และการใช้งานต่อ action
 
-`K0` = natural idempotency/state ไม่ต้องเก็บผล; `K1` = 24 ชั่วโมง (ข้อเสนอ); `K2` = 7 วัน (ข้อเสนอ); `K3` = ตามอายุโดเมน/ถาวรเท่าที่โดเมนต้องใช้ (เช่น invite token 24 ชม., export file 7 วัน, Capsule opened record คงอยู่ตามนโยบาย). ตัวเลข TTL เป็นข้อเสนอ ยังไม่ freeze.
+`K0` = natural idempotency/state ไม่ต้องเก็บผล; `K1` = 24 ชั่วโมง, `K2` = 7 วัน (**D5a baseline 2026-12-22 — cleanup/lease/storage proof ยังเปิด**); `K3` = ตามอายุโดเมน/ถาวรเท่าที่โดเมนต้องใช้ (เช่น invite token 24 ชม., export file 7 วัน, Capsule opened record คงอยู่ตามนโยบาย).
 
 | กลุ่ม action | Class | ต้องมี key? | หมายเหตุ replay/guard |
 | --- | --- | --- | --- |
@@ -44,17 +44,17 @@
 | Memories create draft/edit draft/scenes | `K1` | optional | draftRevision conflict; quota quota create |
 | Memories publish/unpublish/archive/delete | `K2` | required | readiness/audience/source rights; delete permanent/no restore/quota count ครั้งเดียว; Like preserve ตามกฎ |
 | Memories Like/Unlike, self-untag, tag consent | Like `K0`; untag/consent `K1` | Like ไม่; untag/consent optional | Like unique; consent guard; stale draft/publish ต้องไม่ทำให้แท็กกลับ |
-| Media upload initiate/retry/cancel/metadata patch/replace point | `K1` | optional | upload state/unique owner; route concrete/flat ตาม RF-01/02 (ยังไม่ freeze); replace failed คงของเดิม |
-| Media upload complete | `K2` | required | server ตรวจไฟล์จริง; ล้มเหลวไม่ mark ready/ไม่ทับ valid; temp cleanup; route `POST /api/families/{familyId}/media-uploads/{uploadId}/complete` (RF-02) |
+| Media upload initiate/retry/cancel/metadata patch/replace point | `K1` | optional | upload state/unique owner; route concrete/flat RF-01/02 accepted 2026-12-22 (ADR-0039); replace failed คงของเดิม |
+| Media upload complete | `K2` | required | server ตรวจไฟล์จริง; ล้มเหลวไม่ mark ready/ไม่ทับ valid; temp cleanup; route `POST /api/families/{familyId}/media-uploads/{uploadId}/complete` accepted (RF-02 2026-12-22) |
 | Media duplicate-choice (use_existing/upload_new) | `K1`/`K2` ตาม choice (ต้อง freeze) | ต้อง freeze | ตรวจ source/target/consent/readiness ซ้ำ; ไม่เพิ่มสำเนา primary; ไม่เผยไฟล์ที่ไม่มีสิทธิ์ |
 | Media hide/unhide | `K2` | required | consent hold/เหตุผล hide; ตรวจสิทธิ์/สถานะซ้ำ; ไม่คืน count/bytes |
-| Media access URL/variant | `K0` | ไม่ | read-like; ตรวจสิทธิ์ทุกครั้ง; signed URL ออกใหม่ไม่ replay ข้าม actor |
+| Media access URL/variant | `K0` | ไม่ | read-like; ตรวจสิทธิ์ทุกครั้ง; signed URL ใหม่ไม่ replay ข้าม actor; **D5a: default TTL 60 วินาที (≤5 นาที), private/no-store; mechanism/proof ยังเปิด** |
 | On This Day read/dismissal | `K0` | ไม่ | dismissal unique ต่อ User+Memory+precision+roundKey; round เปลี่ยนตรวจใหม่ |
 | Capsule create/edit draft | `K1` | optional | draftRevision/readiness; quota count |
 | Capsule edit sealed/recipients/open-at/seal/cancel/delete | `K2` | required | server time/ownership/readiness/source rights; delete permanent/no restore/quota count ครั้งเดียว |
 | Capsule open acknowledgement | `K3` | required | unique `(capsuleId,recipientUserId)`; first successful open sets openedAt; repeated idempotent; opened record คงตามนโยบาย |
-| Consent/privacy requests | `K1` create/triage; `K2` terminal resolve/reject/withdraw (ข้อเสนอ) | required เมื่อ terminal mutation; create/triage optional key | route/state ตาม [api-privacy-request-flow.md](api-privacy-request-flow.md) (PRIV-01–10) ยังไม่ freeze; ต้อง audit/ไม่ auto-delete เกินนโยบาย; duplicate open → 409 `PRIVACY_REQUEST_OPEN` (ข้อเสนอ) |
-| Export User/Family/tree PDF create | `K2` | required | 1 active export ต่อ User (ต้อง freeze ว่า tree PDF นับร่วมกับ User/Family export); replay ไม่สร้าง job ซ้ำ; download `K0`/no key แต่ตรวจสิทธิ์/audit ทุกครั้ง (ไม่ใช่ bearer 7 วัน); file retention 7 วัน |
+| Consent/privacy requests | `K1` create/triage; `K2` terminal resolve/reject/withdraw (ข้อเสนอ) | required เมื่อ terminal mutation; create/triage optional key | route/state ตาม [api-privacy-request-flow.md](api-privacy-request-flow.md) — **D2 unified + defaults ยืนยัน 2026-12-22 (ADR-0037); routes RF-09 accepted**; ต้อง audit/ไม่ auto-delete เกินนโยบาย; duplicate open → 409 `PRIVACY_REQUEST_OPEN`; field/route/calendar details ยังต้อง freeze/QA |
+| Export User/Family/tree PDF create | `K2` | required | 1 active export ต่อ User — **ข้อเสนอ schema S10 2026-12-22: ทุก kind รวม tree PDF ใช้ slot เดียวกันและ active รวม pending/processing/ready จนหมดอายุ (ต้องยืนยันกับ API freeze/QA)**; replay ไม่สร้าง job ซ้ำ; download `K0`/no key แต่ตรวจสิทธิ์/audit ทุกครั้ง (ไม่ใช่ bearer 7 วัน); file retention 7 วัน; routes RF-03 accepted |
 | Audit/reads/cursor pages | `K0` | ไม่ | no-store ตาม scope; cursor validation ตามข้อ 3 |
 
 ### 1.3 Result retention/cleanup
@@ -103,7 +103,7 @@
 | Export/tree PDF | actor + Family | **ยืนยันแล้ว 1 active export ต่อ User**; ต้องมี rate/queue ต่อ actor/Family; ค่ารอ Ops20/QA |
 | Capsule due/open/ack, OD, notification fan-out | recipient/capsule/round | derived jobs ต้อง idempotent; client GET/open ต้องไม่ทำให้เกิด spam/notification ซ้ำ; per-recipient ack unique; rate limit ตาม endpoint |
 
-- **ยังไม่ freeze ตัวเลข:** bucket/endpoint ใหม่ ค่าตัวเลข/time window, header names, distributed rate-limit storage, retry/backoff, shared-IP policy; ต้องทดสอบกับ 10 editors/board, viewers, upload จริง และ free-tier/ops ก่อน freeze. Rate limits ไม่แทน authorization/quota/validation.
+- **D5e 2026-12-22:** ตัวเลข rate-limit ใน [api-parameter-register.md](api-parameter-register.md) §7 ใช้เป็นค่าเริ่มต้น/ชั่วคราว; bucket/endpoint ใหม่/time window/header names/distributed storage/retry-backoff/shared-IP policy ยังต้อง freeze/พิสูจน์กับ 10 editors/board, viewers, upload จริง, free-tier/Ops20/QA21; ปรับได้หลังวัดจริงโดยไม่ลด safeguards. Rate limits ไม่แทน authorization/quota/validation.
 
 ## 3. Paging, query และ tie-breakers — ข้อเสนอ
 
@@ -114,7 +114,7 @@
 - `pageInfo: { nextCursor: string หรือ null, hasMore?: boolean }` (ชื่อ field ยังเป็นร่าง); ไม่มี total count เว้นแต่ endpoint ระบุและผู้เรียกมีสิทธิ์เห็นตัวเลขนั้น; ไม่มี `nextCursor` ที่บ่งชี้การมีอยู่ของแถวที่ผู้เรียกมองไม่เห็น
 - keyset pagination: sort key + immutable unique tie-breaker (ID) เป็นตัวสุดท้าย; ห้าม offset ที่ข้ามข้อมูลเมื่อมี insert/delete; รายการที่เพิ่มระหว่างดูอาจไม่ปรากฏจน refresh; รายการที่ถูกลบ/ซ่อนระหว่างหน้าจะถูกตัดออก
 - สิทธิ์/สถานะ/visibility เปลี่ยนระหว่างหน้า: ตรวจ per page; hidden/revoked rows ไม่ถูกส่ง; cursor ยังทำงานได้แต่ไม่เปิดเผยจำนวน/ชื่อ/next page hint ของรายการที่ซ่อน
-- `limit`: default/max ต่อ endpoint ยังไม่ freeze; ต้องมี cap กัน abuse และต้องไม่ตัดข้อมูลเงียบ (ถ้าเกิน max → 422 `VALIDATION_FAILED` หรือ reject ตาม contract)
+- `limit`: **D5a 2026-12-22:** default 20, max 100 (general); endpoint-specific limits ต้อง freeze/ตรวจกับ QA/UX; เกิน max → 422 `VALIDATION_FAILED`; cursor expiry ยังเปิด.
 
 ### 3.2 Collections/filters/sort/tie-breaker ที่เสนอ
 
@@ -133,7 +133,7 @@
 | Quota requests/audit lists | `cursor`, `limit`, status/feature/user filters ตาม role | `createdAt desc, id desc` | pending unique; requester เห็นของตน/FO-SA ตาม scope |
 
 - Date comparator: เก็บเฉพาะ component ที่รู้; ห้ามเติมเดือน/วัน/upload date; Life Book/OD ใช้ Family timezone เฉพาะการตีความรอบ/แสดงผล ไม่เปลี่ยนค่า Event Date; comparator ต้องไม่ leak ข้อมูลที่ผู้ชมไม่มีสิทธิ์; tie-breaker `createdAt/id` เป็นข้อเสนอให้ freeze กับ designer/QA
-- Search: `query` ของ Members เป็น substring/normalized ตาม architecture ที่จะเลือก (ยังไม่ freeze วิธี/ collation); ต้องจำกัดความยาว/escape อักขระ wildcard; ไม่มี global User search; Invite ใช้ exact username เท่านั้น; OD/ Life Book filters ต้องกรองสิทธิ์ก่อน aggregate/count
+- Search: `query` ของ Members เป็น substring/normalized ตาม **D5d 2026-12-22:** normalize NFC; ค้นหา substring ไทย/อังกฤษ (Latin case-insensitive), escape wildcard, ไม่ตัดวรรณยุกต์/สระไทย; เรียง deterministic + id tie-breaker; ยังไม่ทำ Thai dictionary collation (QA21 ทดสอบ Thai search/ผลจริง); ต้องจำกัดความยาว; ไม่มี global User search; Invite ใช้ exact username เท่านั้น; OD/ Life Book filters ต้องกรองสิทธิ์ก่อน aggregate/count
 - OD roundKey/dismissal: roundKey เป็น opaque/server-issued ต่อ Family timezone (day/month); client ใช้ roundKey ขอรอบใหม่เมื่อข้ามวัน/เดือน; dismissal unique ต่อ `(userId, memoryId, precision, roundKey)`; หน้าเปิดค้างตรวจ roundKey/เวลา server เมื่อกลับมา
 - Cursor/cache invalidation: cache key ต้องรวม actor/scope/rights/roundKey; ห้ามใช้ cache กลางของ private/groups ข้าม actor; เมื่อสิทธิ์เปลี่ยน/ซ่อน/ถอน consent/archive/delete ต้อง invalidate หรือ recheck ก่อนส่ง
 
@@ -156,7 +156,7 @@
 | domain | `INVITE_INVALID`, `RECOVERY_INVALID`, `PUBLISH_NOT_READY`, `AUDIENCE_NOT_ALLOWED`, `DUPLICATE_NICKNAME_CONFIRM_REQUIRED`, `CONFIRM_REQUIRED`, `CAPSULE_NOT_READY`, `INVALID_OPEN_AT`, `MEMORY_ARCHIVED`, `STASHED` ตาม action | ใช้ 400/409/422 ตามที่ action กำหนด; ห้ามใช้ข้อความที่เปิดเผย existence/private |
 
 - Error envelope: `{ ok: false, error: { code, message, fieldErrors?, retryable?, retryAfterSeconds? }, requestId }` (ดู Foundation); `requestId` ใช้ trace ไม่ใช่ idempotency/authorization; stack trace/internal detail/DB error/secret ห้ามหลุด; error ต้องแยก `QUOTA_COUNT_FULL` กับ `STORAGE_FULL` กับ `INPUT_TOO_LARGE` กับ `SOURCE_NOT_READY` กับ `TIME_GATE_CLOSED` ตามที่ผู้ใช้ต้องแก้ต่างกัน
-- ยังไม่ freeze: unknown route/wrong method policy (ข้อเสนอ 404 generic/405 `METHOD_NOT_ALLOWED`), ชื่อ error enum/ข้อความ, `ETag`/`If-Match` vs revision — ดู [api-routing-conventions.md](api-routing-conventions.md)
+- **D5a 2026-12-22 accepted:** unknown route → 404 generic / wrong method → 405 `METHOD_NOT_ALLOWED`; `/api` = v1, breaking → `/api/v2`; ไม่ใช้ `ETag`/`If-Match` ใน v1 (ใช้ revision fields + `REVISION_CONFLICT`). **ยังไม่ freeze:** ชื่อ error enum/ข้อความสุดท้าย, field/header/query names, รายละเอียดที่เหลือใน [api-routing-conventions.md](api-routing-conventions.md)/[api-field-conventions.md](api-field-conventions.md).
 
 ## 5. Trace/ทดสอบที่ต้องทำต่อ
 
@@ -165,7 +165,7 @@
 - Paging: cursor ปลอม/ข้าม scope/ข้าม actor, insert/delete ระหว่างหน้า, สิทธิ์เปลี่ยน/ซ่อน/ถอน consent, OD round ข้ามวัน/เดือน, Life Book comparator precision/unknown/archived, no total/count leak, cache invalidation
 - Errors: mapping 400/401/403/404/409/413/415/422/429/5xx, ข้อความ 404/403 หลัง login, fieldErrors/no-leak, retryable/unknown result
 - Trace specs: [authentication](authentication.md), [permissions](permissions.md), [requirements](requirements.md), [on-this-day](on-this-day.md), [life-book](life-book.md), [media](media.md), [quotas](quotas.md), [time-capsule](time-capsule.md), ADR-0006/0007/0009/0012/0013/0030/0031/0032/0033/0034; acceptance IDs API-C-01–12, OTD-01–13, LB-01–20, MED-01–50, QT-01–26, CAP-01–34 ยัง Planned.
-- **ยังไม่ freeze:** TTL numbers, header/field/cursor/roundKey names, error enum names, rate numbers/headers/storage, CSRF mechanism/header list/CSP values, session storage/provider, search algorithm/collation, comparator tie-breaker, cleanup/ops proof, library/framework/coding conventions. ต้องผ่าน security/load/free-tier proof และรอบคุย library ก่อน implementation.
+- **ยังต้องปิด/พิสูจน์ก่อน implement:** field/error enum/cursor/roundKey/header names สุดท้าย, TTL/retention/rate numbers ที่ยัง provisional, CSRF/CSP/session storage/provider proof, search algorithm edge cases, comparator tie-breaker, cleanup/ops proof; D5a–e บันทึก baseline แล้ว 2026-12-22 ([ADR-0039](adr/0039-phase0-route-and-technical-defaults-signoff.md)) แต่ยังไม่ใช่ final freeze/ผลรันจริง.
 - ## 6. Webhook/cron และ internal jobs — ขอบเขต v1 (ข้อเสนอ)
 
 - **ไม่มี public webhook/inbound integration ใน v1:** LINE อยู่ภายหลัง/นอก scope รุ่นแรกตาม ADR-0026, ไม่มี payment/billing, ไม่มี email/LINE/social login ตาม ADR-0009; **ไม่มี** endpoint webhook หรือ cron สาธารณะที่เรียกด้วย query secret/API key เดียว. ถ้าจะเพิ่มภายหลังต้องมี ADR/contract แยก: ตรวจ signature, timestamp/replay window, event idempotency, secret rotation, allowlist, validation payload, ไม่เชื่อ userId ใน payload, audit/log redaction, rate/abuse limit.
