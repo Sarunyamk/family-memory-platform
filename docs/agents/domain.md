@@ -4,7 +4,7 @@ How the engineering skills should consume this repo's domain documentation when 
 
 ## Before exploring, read these
 
-- **`docs/requirements.md`** for current requirements and the explicit supersession of baseline SRS text; **`docs/open-questions.md`** for unresolved conflicts. See `docs/README.md` for document roles. Do not resolve an open conflict by silently choosing one source.
+- **`docs/requirements.md`** for current requirements and the explicit supersession of baseline SRS text; **`docs/open-questions.md`** for unresolved conflicts. See `docs/INDEX.md` for document roles. Do not resolve an open conflict by silently choosing one source.
 - **`GLOSSARY.md`** at the repo root, or
 - **`GLOSSARY-MAP.md`** at the repo root if it exists: it points at one `GLOSSARY.md` per context. Read each one relevant to the topic.
 - **`docs/adr/`**: read ADRs that touch the area you're about to work in. In multi-context repos, also check `src/<context>/docs/adr/` for context-scoped decisions.

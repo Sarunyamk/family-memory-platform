@@ -5,7 +5,7 @@
 ## 1. อ่านก่อนเริ่ม
 
 1. อ่าน [AGENTS.md](../../AGENTS.md) และ [STATUS](../STATUS.md) เพื่อทราบ phase, งานล่าสุด, คำถามค้างและ next action
-2. ใช้ [สารบัญ](../README.md) เลือกเอกสารที่เกี่ยวข้อง อ่าน [requirements](../requirements.md), [open questions](../open-questions.md), [Glossary](../../GLOSSARY.md) และ ADR ที่เกี่ยวข้องตาม [domain rules](domain.md)
+2. ใช้ [สารบัญ](../INDEX.md) เลือกเอกสารที่เกี่ยวข้อง อ่าน [requirements](../requirements.md), [open questions](../open-questions.md), [Glossary](../../GLOSSARY.md) และ ADR ที่เกี่ยวข้องตาม [domain rules](domain.md)
 3. ถ้างานเกี่ยวกับการวางแผน อ่าน [map](../../.scratch/product-docs/map.md) และ [pre-code plan](../../.scratch/product-docs/pre-code-plan.md); อ่าน [roadmap](../roadmap.md) เพื่อดู phase gate ไม่ต้องโหลดทุก ticket ทุกครั้ง
 4. ตรวจ `git status --short`, `git log -1` และ diff ที่ทับกับงาน อย่าลบ/เขียนทับการเปลี่ยนแปลงที่มีอยู่
 5. อ่าน ticket ที่จะทำ พร้อม `Type`, `Status`, `Blocked by` และ `## Answer` ของ dependencies ที่จำเป็น ตรวจ metadata จริง อย่าเลือกจาก snapshot อย่างเดียว

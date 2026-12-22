@@ -6,7 +6,7 @@ Use ONLY `opencode/deepseek-v4.1-flash-free`. Never switch provider/model or pai
 
 ## Workspace and authority
 
-Work only in your isolated worktree for family-memory-book. Read AGENTS.md, docs/STATUS.md, docs/agents/workflow.md, docs/README.md, docs/requirements.md, GLOSSARY.md, relevant docs/adr and current tickets first. Do not read secrets, .env, auth stores, private OS files, or credentials. Do not edit outside this worktree. Do not modify AGENTS.md, approved requirements/ADRs, ticket statuses, prototype/application code, or main STATUS. Do not claim/resolve HITL tickets: this task is preparation for human decisions, not resolving those decisions. No git commits, merges, branch switching, destructive commands or package installation. Coordinator will review/import/commit separately.
+Work only in your isolated worktree for family-memory-book. Read AGENTS.md, docs/STATUS.md, docs/agents/workflow.md, docs/INDEX.md, docs/requirements.md, GLOSSARY.md, relevant docs/adr and current tickets first. Do not read secrets, .env, auth stores, private OS files, or credentials. Do not edit outside this worktree. Do not modify AGENTS.md, approved requirements/ADRs, ticket statuses, prototype/application code, or main STATUS. Do not claim/resolve HITL tickets: this task is preparation for human decisions, not resolving those decisions. No git commits, merges, branch switching, destructive commands or package installation. Coordinator will review/import/commit separately.
 
 Read-only shell diagnostics and document creation are allowed. Use apply_patch for file edits. Limit output files to `.scratch/product-docs/opencode-prep/` in YOUR worktree.
 

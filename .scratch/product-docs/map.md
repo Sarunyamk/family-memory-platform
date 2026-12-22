@@ -16,7 +16,7 @@ Tracker: local markdown (`.scratch/product-docs/`)
 ## Notes
 
 ### แหล่งอ้างอิงและรูปแบบเอกสาร
-- จุดเริ่มต้นปัจจุบัน: [ดัชนีเอกสาร](../../docs/README.md) → [requirements](../../docs/requirements.md); [open questions](../../docs/open-questions.md) แยกเรื่องที่ยังไม่ตัดสินใจและชี้กลับไป ticket ที่รับคำตอบ; ดู [แผนก่อน coding](pre-code-plan.md) สำหรับลำดับการคุย
+- จุดเริ่มต้นปัจจุบัน: [ดัชนีเอกสาร](../../docs/INDEX.md) → [requirements](../../docs/requirements.md); [open questions](../../docs/open-questions.md) แยกเรื่องที่ยังไม่ตัดสินใจและชี้กลับไป ticket ที่รับคำตอบ; ดู [แผนก่อน coding](pre-code-plan.md) สำหรับลำดับการคุย
 - Baseline: `Our_Roots_SRS.md` (ไม่เขียนทับ) และ `prototype/` (mock UI ที่ทดสอบแล้วสำหรับ Must-have); เพิ่มข้อกำหนดใหม่จากบทสนทนาและ ticket ที่ปิดแล้ว — หากผู้ใช้ยืนยันต่างจาก SRS (เช่น ชื่อเล่นแทนชื่อจริง/นามสกุล, ปีเกิด-เสียชีวิตเก็บเฉพาะปี พ.ศ., กลุ่มย่อยใน Family, realtime multiplayer) ให้ยึดคำยืนยันล่าสุดและบันทึกเป็น ADR เมื่อ ticket ปิด
 - เอกสาร final จะอยู่ใต้ `docs/` (requirements, architecture, data model, API contract, UX/UI, security/privacy, realtime, media, operations, test plan, delivery/traceability) + `GLOSSARY.md` + `docs/adr/` ตาม `docs/agents/domain.md`
 - ภาษาไทยเป็นหลัก; ศัพท์เทคนิค ชื่อ field/API/code identifier และชื่อ entity เป็นภาษาอังกฤษ

@@ -1,4 +1,6 @@
-# เอกสาร Our Roots
+# ดัชนีเอกสาร Our Roots (Documentation Index)
+
+> ภาพรวมโปรเจกต์และวิธีเริ่มต้นสำหรับคนทั่วไปดูที่ [README หลักของโปรเจกต์](../README.md)
 
 Agent ใหม่เริ่มที่ [STATUS — ทำต่อจากตรงไหน](STATUS.md) → [กฎการทำงานและส่งต่อ](agents/workflow.md) → [ข้อกำหนดปัจจุบัน](requirements.md) และ [คำถามที่ยังเปิด](open-questions.md) แล้วเปิดเฉพาะ ticket/ADR ที่เกี่ยวข้อง ก่อนลงมือให้ตรวจสถานะ Git/tickets จริงเสมอ
 
