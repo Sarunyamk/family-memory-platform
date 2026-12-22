@@ -29,7 +29,7 @@
 - [ ] ทุก action ใน action map/Foundation/Modules/Privacy flow มี method + concrete path ไม่มี `...` หรือ placeholder (`{board-detail}`, `{soft-deletable-resource}` ฯลฯ)
 - [ ] ไม่มี route สำหรับ Board/Memories/Capsule restore, direct source-delete/audience change ในคลัง, public guest link, private/group Board, private Memories, Legacy, break-glass, billing, LINE job/read-ack
 - [ ] Mutation สำคัญไม่ผ่าน GET/HEAD/query; DELETE body/header policy ถูก freeze (RF-07); unknown route/wrong method policy + versioning ถูก freeze
-- [ ] Request/response field, projection, errors, idempotency class, revision unit และ trace scenario ของทุก route เชื่อมกัน (ROUTE-01–05 + module scenarios)
+- [ ] Request/response field, projection, errors, idempotency class, revision unit และ trace scenario ของทุก route เชื่อมกัน (ROUTE-01–06 + module scenarios)
 - [ ] Media upload/complete/retry/cancel/duplicate + export/tree-PDF download + Capsule preview/open/ack + blind restore + privacy request routes ถูก freeze พร้อม owner sign-off
 - [ ] Traces/implementation test IDs ถูกเพิ่มหลัง freeze; ไม่มีข้อใดอ้างว่า runtime/security test ผ่าน
 

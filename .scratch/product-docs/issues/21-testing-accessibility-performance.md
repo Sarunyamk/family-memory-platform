@@ -131,7 +131,7 @@ Created: 2026-12-17
 
 ### 2026-12-22 — Route freeze inventory (RF-01–10) สำหรับตรวจรับ
 
-[api-route-freeze-inventory.md](../../../docs/api-route-freeze-inventory.md) ระบุ route ที่ยังต้อง freeze: RF-01/02 media upload intake+lifecycle concrete/flat paths, RF-03 export/tree PDF download method+route (ทุก download ตรวจสิทธิ์), RF-04 blind restore per-type routes (Member/Relationship; ไม่มี wildcard), RF-05 Capsule content/preview/opened routes, RF-06 single-purpose PATCH exceptions, RF-07 DELETE body/header revision policy, RF-08 notifications/OD/tree routes, RF-09 privacy routes, RF-10 internal jobs/no public API; completion checklist + ROUTE-01–05. ทั้งหมด Planned/no route freeze.
+[api-route-freeze-inventory.md](../../../docs/api-route-freeze-inventory.md) ระบุ route ที่ยังต้อง freeze: RF-01/02 media upload intake+lifecycle concrete/flat paths, RF-03 export/tree PDF download method+route (ทุก download ตรวจสิทธิ์), RF-04 blind restore per-type routes (Member/Relationship; ไม่มี wildcard), RF-05 Capsule content/preview/opened routes, RF-06 single-purpose PATCH exceptions, RF-07 DELETE body/header revision policy, RF-08 notifications/OD/tree routes, RF-09 privacy routes, RF-10 internal jobs/no public API; completion checklist + ROUTE-01–06. ทั้งหมด Planned/no route freeze; sync concrete paths RF-01–05 เข้า Modules/action map แล้ว (media upload flat lifecycle/Capsule preview/content/opened/blind restore Member/Relationship) แต่ยังไม่ freeze.
 
 ### 2026-12-22 — Privacy/consent request flow draft สำหรับตรวจรับ
 
@@ -163,7 +163,7 @@ Created: 2026-12-17
 
 ### 2026-12-22 — Routing/versioning conventions + freeze checklist สำหรับตรวจรับ
 
-[api-routing-conventions.md](../../../docs/api-routing-conventions.md) มี ROUTE-01–05 Planned: namespace `/api/me`/`/api/admin`/`/api/families` scope+parent-child, URL ไม่ใช่ authorization; lifecycle action subresource/HTTP method/status 200/201/202/204/async job/no redirect; unknown route/wrong method policy ที่ freeze; query allowlist/no client fields-include/no bulk v1/one gesture-one command; versioning/compat/requestId/headers/CORS/CSRF/secret-in-URL. [api-freeze-checklist.md](../api-freeze-checklist.md) รวบ deliverables→ร่าง→ช่องว่างก่อน freeze→เจ้าของ/เกต + เงื่อนไขปิด 19/Phase 0. ทั้งหมด Planned ไม่มี runtime/security test.
+[api-routing-conventions.md](../../../docs/api-routing-conventions.md) มี ROUTE-01–06 Planned: namespace `/api/me`/`/api/admin`/`/api/families` scope+parent-child, URL ไม่ใช่ authorization; lifecycle action subresource/HTTP method/status 200/201/202/204/async job/no redirect; unknown route/wrong method policy ที่ freeze; query allowlist/no client fields-include/no bulk v1/one gesture-one command; versioning/compat/requestId/headers/CORS/CSRF/secret-in-URL. [api-freeze-checklist.md](../api-freeze-checklist.md) รวบ deliverables→ร่าง→ช่องว่างก่อน freeze→เจ้าของ/เกต + เงื่อนไขปิด 19/Phase 0. ทั้งหมด Planned ไม่มี runtime/security test.
 
 ### 2026-12-22 — Field/ID/revision conventions + parameter register สำหรับตรวจรับ
 

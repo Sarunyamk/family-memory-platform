@@ -60,6 +60,7 @@
 | ROUTE-03 | Status/async/edge: 200/201/202/204 ตรง semantics; async job ตรวจสิทธิ์ทุกครั้งที่ดูสถานะ; 204 ไม่มี body; ไม่มี 3xx redirect ของ API mutation; unknown route/wrong method ตาม policy ที่ freeze และไม่ leak route/resource ภายใน; trailing slash/case ผิดปฏิเสธ/ไม่ redirect |
 | ROUTE-04 | Query/bulk/fields: unknown/ซ้ำ/ผิดรูป query → 422/400 ตาม map; ไม่มี client `fields=`/`include=` ข้ามสิทธิ์; ไม่มี bulk/multi-item endpoint ใน v1; Board command หนึ่ง gesture ต่อหนึ่ง command; payload รายการที่อนุญาตตรวจสิทธิ์/quota ต่อรายการ |
 | ROUTE-05 | Version/headers/compat: client ignore field ใหม่; ไม่มี breaking change ปิดบัง; requestId คืน trace ได้; ไม่มี secret ใน URL/query/log; CORS/CSRF/header ตาม frozen policy; error envelope/enum mapping สม่ำเสมอทุก namespace |
+| ROUTE-06 | Concrete routes/RF freeze: media upload intake/lifecycle ใช้ concrete/flat paths ตาม RF-01/02; export/tree PDF download ใช้ route ตรวจสิทธิ์ทุกครั้งตาม RF-03; blind restore มีเฉพาะ Member/Relationship per-type ไม่มี wildcard ตาม RF-04; Capsule ใช้ content/preview/opened แยกกันตาม RF-05; privacy routes/RF-09 ตาม flow; PATCH exceptions/RF-06 และ DELETE body/header/RF-07 ทดสอบตาม policy ที่ freeze; ไม่มี `...`/placeholder หลงเหลือใน route table สุดท้าย |
 
 ## 6. Trace และยังเปิดก่อน freeze
 
