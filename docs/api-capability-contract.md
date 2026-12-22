@@ -6,15 +6,17 @@
 
 | Capability | Scope ที่อนุญาต | Actions ที่ให้ (ยังต้องผ่าน module guards) | ไม่ให้/ข้อห้าม |
 | --- | --- | --- | --- |
-| `graph.manage` | `family` | สร้าง/ลบ/กู้คืน Member record; เพิ่ม/แก้/ลบ/กู้คืน relationship; sibling order; generation override | ไม่รวมแก้ข้อมูล Profile fields (Owner/Custodian/Helper ตาม ADR-0016), ไม่แก้ role/บัญชี/ผู้ช่วยโปรไฟล์, ไม่ตั้ง tree root (ใช้ `tree.root.manage`), ไม่ข้าม graph invariants/root deletion guard |
+| `graph.manage` | `family` | สร้าง/แก้/ลบ Member graph record; เพิ่ม/แก้/ลบ relationship; sibling order; generation override (การกู้คืน/blind restore **ไม่อยู่ใน capability นี้**: ต้องเป็น FO/SA ตาม ADR-0007/OQ-09 หรือเจ้าของ/ผู้มีสิทธิ์เดิมกู้คืนของตนตามสิทธิ์ปกติ) | ไม่รวมแก้ข้อมูล Profile fields (Owner/Custodian/Helper ตาม ADR-0016), ไม่แก้ role/บัญชี/ผู้ช่วยโปรไฟล์, ไม่ตั้ง tree root (ใช้ `tree.root.manage`), ไม่ข้าม graph invariants/root deletion guard, ไม่ให้สิทธิ์ blind restore/อ่านเนื้อหา private |
 | `tree.root.manage` | `family` (ผังใหญ่) หรือ `group` (ผังสาขา) | ตั้ง/เปลี่ยน tree root ตาม scope | ไม่แก้ graph/relationships/สิทธิ์/สมาชิกกลุ่ม; Member ต้องอยู่ใน Family เดียวกัน; root replacement guard ก่อนลบ |
 | `group.manage` | `family` (ทุกกลุ่ม) หรือ `group` (กลุ่มเดียว) | family: สร้าง/แก้/ลบกลุ่ม, assign GO, จัดการสมาชิก/role/metadata ทุกกลุ่ม; group: จัดการ metadata/สมาชิก/role/โอน GO ในกลุ่มนั้น | กลุ่มแบนใน Family เดียว; เพิ่มเฉพาะคนใน Family; GO 1 คน/กลุ่มต้องเป็น Member ที่ผูก User; ลบกลุ่มที่ถูกอ้างอิงไม่ได้; ไม่ข้าม membership ของ actor ในกลุ่มนั้น |
-| `board.manage_all` | `family` | จัดการ metadata/ธีม/แผ่น/ทุกวัตถุ/lock/layer/archive/delete ของทุกบอร์ดใน Family โดยไม่ต้องเป็นผู้สร้าง | บอร์ด Family-wide ไม่มี private/group; เครดิตเดิมคงอยู่; archived/busy/lock/current rights/quota/storage/Undo/lifecycle guards คงเดิม; ไม่แก้ Media ต้นฉบับ |
+| `board.manage_all` | `family` | จัดการ metadata/ธีม/แผ่น/ทุกวัตถุ/lock/layer/archive/delete ของทุกบอร์ดใน Family โดยไม่ต้องเป็นผู้สร้าง | บอร์ด Family-wide ไม่มี private/group; เครดิตเดิมคงอยู่; archived/busy/lock/current rights/quota/storage/Undo/lifecycle guards คงเดิม; ไม่แก้ Media ต้นฉบับ; **ไม่ตัดสิทธิ์ creator/object owner ตาม ADR-0017/0018** — allow/deny ของ capability นี้มีผลเฉพาะเส้นทางจัดการข้ามบอร์ด/ทุกบอร์ด ไม่ลบหรือแทนที่ ownership/creator rights |
 | `quota.manage` | `family` | ปรับเพดานจำนวน Board/Memories/Capsule ต่อ User; อนุมัติ/ปฏิเสธ/ปรับตรงคำขอโควตาใน Family | ไม่รวม media caps, GB/storage cap, paid/billing; scope Family รวมกลุ่มย่อย; ไม่เปลี่ยนสิทธิ์เนื้อหา/ผู้ชม/เวลา Capsule; audit |
 | `export.family` | `family` | เริ่ม Family export ตาม ADR-0007 (ต้อง reauth ≤10 นาที) | กรองตามสิทธิ์ผู้ขอ; ไม่รวม private/body/ก่อนเวลา Capsule ของคนอื่น; download ตรวจสิทธิ์ทุกครั้ง; ไม่ให้สิทธิ์อ่านเนื้อหาเพิ่ม |
 | `audit.read` | `family` | อ่าน audit log ของ Family (redacted) | ไม่มี body/secret/signed URL/รหัส; ไม่ให้สิทธิ์ดูเนื้อหา; retention 1 ปี/Ops20 |
 
 **Role-only ไม่อยู่ใน catalog:** ตั้งค่า Family (ชื่อ/timezone), membership/invite/role Family, แต่งตั้ง/ถอน Family Owner, creation grant, GB/storage cap, platform role, แก้ Memories/Profile/Capsule ของคนอื่น/time/consent/privacy/ความเป็นเจ้าของไฟล์ และสิทธิ์เนื้อหา/Profile/Capsule ตามโมดูล. สิทธิ์พื้นฐานสมาชิก Family ทุกคน (ดู Member Profile/ผัง, สร้าง Board/Memories/Capsule ของตนเอง, แก้โปรไฟล์ตัวเองตาม ADR-0008/0016) ไม่อยู่ใน deny. ห้ามเพิ่ม capability นอก catalog โดยไม่มีข้อตกลงใหม่.
+
+**Guard/ownership ที่ไม่ผ่าน capability (ตรวจตามโมดูลแยก):** ownership/creator rights ตาม ADR-0017/0018 (ผู้สร้างบอร์ด/เจ้าของวัตถุ), ADR-0016 (Profile Owner/Custodian/Helper), ADR-0022/0024 (Memories creator/FO), ADR-0027 (Capsule owner) และ media uploader/FO source guards ยังทำงานตามโมดูล; capability allow ไม่ได้ทำให้ข้ามและ deny ไม่ได้ถอดสิทธิ์เหล่านี้. Blind restore เป็นอำนาจตาม ADR-0007/OQ-09 (FO/SA หรือเจ้าของ/ผู้มีสิทธิ์เดิมตามสิทธิ์ปกติ) ไม่ใช่ผลของ `graph.manage` หรือ `family_editor` preset; การจำกัด creator-specific action ต้องอาศัยกฎ module/ownership แยกที่ยังไม่เปิดในรุ่นนี้ ห้ามใช้ capability deny อ้อม.
 
 ## 2. Role presets ↔ catalog
 
@@ -22,8 +24,8 @@
 | --- | --- | --- |
 | `platform_super_admin` | ไม่อยู่ใน Family catalog; ใช้ platform admin + ตั้ง/ถอน override ในทุก Family ตามกฎ | ไม่ได้สิทธิ์อ่าน private/body/Capsule ก่อนเวลาหรือแก้เนื้อหาจาก platform role |
 | `family_owner` | `graph.manage`, `tree.root.manage` (family), `group.manage` (family), `board.manage_all`, `quota.manage`, `export.family`, `audit.read` ที่ scope family | ครอบคลุม group scope ผ่าน family scope; role-only powers คงเป็นอำนาจ role |
-| `family_editor` | `graph.manage` (family) | ไม่ได้ `tree.root.manage`/`group.manage`/`board.manage_all`/`quota.manage`/`export.family`/`audit.read`; สิทธิ์เนื้อหา/Profile ใช้ module guards |
-| `group_owner` | `group.manage` (group), `tree.root.manage` (group) | ไม่ได้ family-scope capability; ไม่ได้แก้ graph ระดับ Family/oprofile/role นอกกลุ่ม |
+| `family_editor` | `graph.manage` (family) | ไม่ได้ `tree.root.manage`/`group.manage`/`board.manage_all`/`quota.manage`/`export.family`/`audit.read`; สิทธิ์เนื้อหา/Profile ใช้ module guards; `graph.manage` ไม่ให้ blind restore |
+| `group_owner` | `group.manage` (group), `tree.root.manage` (group) | ไม่ได้ family-scope capability; ไม่ได้แก้ graph ระดับ Family/profile/role นอกกลุ่ม |
 | `group_editor` | ไม่มีใน catalog | สิทธิ์เนื้อหาตาม module guards เดิม |
 | `family_viewer` / `group_viewer` | ไม่มีใน catalog | baseline/self exceptions ตามเดิม |
 
@@ -37,7 +39,7 @@
    - `scope=group` allow/deny มีผลเฉพาะ `groupId` นั้น; actor ต้องมี membership/role ใน scope; deny ที่ group บล็อกเฉพาะกลุ่มนั้น
    - deny ชนะ role preset/allow ของ capability เดียวกัน; deny capability หนึ่งไม่กระทบ capability อื่น/role/ownership/credit
 3. Module action ที่ต้องใช้ capability ถ้า deny/ไม่ถือ → 403 `ACTION_FORBIDDEN` ตามข้อความที่เปิดเผยได้; ถ้า actor อ่าน resource ไม่ได้ → 404 `NOT_FOUND_OR_NO_ACCESS` ตาม ADR-0006 (ไม่เผยการมีอยู่)
-4. Allow ไม่ให้สิทธิ์อ่าน/แก้ MoDule content ที่อยู่นอก catalog และไม่ข้าม privacy/time/consent/quota/last-owner/last-SA safeguards; role-only powers ยังตรวจจาก role/scope ปกติ
+4. Allow ไม่ให้สิทธิ์อ่าน/แก้ module content ที่อยู่นอก catalog และไม่ข้าม privacy/time/consent/quota/last-owner/last-SA safeguards; role-only powers ยังตรวจจาก role/scope ปกติ; ownership/creator/module guards ตาม §1 ยังตรวจแยกและไม่ถูก deny ตัดทิ้ง
 5. Override คงอยู่จนถอน; role เปลี่ยนไม่ล้าง override; ผู้ใช้พ้น membership ของ Family → ลบ override ของ Family นั้นพร้อม audit (กันสิทธิ์ค้างเมื่อกลับเข้าใหม่); ไม่มี auto-expire
 6. การเปลี่ยน override/role/ถอด membership มีผลทันทีกับ API/realtime; bump `Family.authorizationRevision`; realtime rooms re-evaluate สิทธิ์/คำสั่งถัดไป; in-flight command ตรวจ authorization ปัจจุบัน
 
@@ -77,10 +79,13 @@
 | CAP-OV-10 | FO พยายาม grant/deny capability นอก catalog/ให้ FO target/ให้ platform capability/แก้ role-only → 403/422; actor/route ปลอม/target ข้าม Family → 404/403 ไม่เปิดข้อมูล; slot audit ไม่มี body/secret |
 | CAP-OV-11 | effect ทันที: deny/allow/ถอน role/พ้น membership ระหว่าง API/realtime session → คำสั่งถัดไป/room ถูกประเมินใหม่; in-flight command เก่าที่ไม่ผ่าน authorization ถูกปฏิเสธ; ไม่มี cached capability เก่าต่อ |
 | CAP-OV-12 | idempotency K2: retry PUT/DELETE key เดิม → ผลเดิมไม่ bump/audit ซ้ำ; key เดิม payload ต่าง → 409; replay หลัง actor ถูกถอนสิทธิ์ → 403/404 ไม่คืนข้อมูล |
+| CAP-OV-13 | deny `board.manage_all`/`graph.manage` ไม่ตัดสิทธิ์พื้นฐาน (ดู Profile/ผัง, สร้าง Board/Memories/Capsule ของตน, แก้โปรไฟล์ตัวเอง) และไม่ตัด creator/object-owner/module ownership rights (ผู้สร้างบอร์ดจัดการบอร์ดตน/สมาชิกแก้เนื้อหาตนเอง); allow ไม่ข้าม ownership/module guards; ต้อง freeze ว่า deny ใดถูกออกแบบให้จำกัด ownership ได้หรือไม่ (ข้อเสนอ: ไม่ได้) |
+| CAP-OV-14 | `graph.manage`/`family_editor` holder ทำ blind restore ของ private ไม่ได้ (403/404 ตามกรณี); FO/SA ตาม scope restore ได้; เจ้าของ/ผู้มีสิทธิ์เดิม restore ของตนตามสิทธิ์ปกติ; root/relationship invariant ยังบังคับ; ไม่คืน visibility/owner เกินเดิม |
 
 - Trace: [api-action-contract.md](api-action-contract.md) §2, [api-trace-matrix.md](api-trace-matrix.md) (API-C-02/04), ticket 21 และ OQ-02. ต้องเพิ่ม test IDs/implementation tickets หลัง freeze; ทั้งหมดเป็น Planned ไม่มี runtime/security evidence.
 
 ## 7. ยังเปิดก่อน freeze
 
-- Exact enum/route/request-response field names, role-preset mapping audit, override projection (FO เห็น non-FO เท่าไหน), `DELETE` absent override behavior, audit schema/immutability/retention job, UI สำหรับจัดการ override, rate-limit/CSRF ของ endpoint นี้, tests/perf/free-tier proof.
+- Exact enum/route/request-response field names, role-preset mapping audit, **guard interaction ยืนยันแล้วหรือยัง**: `graph.manage`/`family_editor` กับ blind restore และ deny `board.manage_all`/`graph.manage` กับ creator/object-owner/module ownership rights (ดู CAP-OV-13/14), override projection (FO เห็น non-FO เท่าไหน), `DELETE` absent override behavior, audit schema/immutability/retention job, UI สำหรับจัดการ override, rate-limit/CSRF ของ endpoint นี้, tests/perf/free-tier proof.
+- Audit role presets เทียบ [permissions.md](permissions.md) 2026-12-22: FO/Editor/Group Owner/Group Editor/Viewer mapping สอดคล้องกับตาราง role เดิม; ข้อความ role table เก่าที่ขัด module rules (เช่น Memories creator/FO) ยังใช้ module guards ตามหมายเหตุ §2; ownership/restore guard ที่ระบุใน §1 เป็นข้อเสนอ freeze ไม่ใช่ product decision ใหม่.
 - ไม่มีผลต่อ OQ-04/07/08/09/11/12/13 หรือ break-glass; ไม่ resolve ticket 19 และไม่เริ่ม code/library.
