@@ -41,6 +41,8 @@
 
 ## 4. Decisions ที่ต้องขอความยืนยันก่อน freeze (แยกเจ้าของ; ณ 2026-12-22)
 
+> ทางเลือก/ข้อดีข้อเสียและคำถามสำหรับแต่ละเรื่องอยู่ใน [api-freeze-decisions-brief.md](api-freeze-decisions-brief.md) (D1 OQ-08 cancel, D2 privacy flow, D3 audit tiers, D4 guard audit, D5 technical mechanism/values, D6 proofs) — เป็นข้อเสนอ ไม่ตัดสินแทนผู้ใช้/Ops/QA.
+
 | เจ้าของ | เรื่องที่ต้องยืนยัน | ข้อเสนอ/สถานะปัจจุบัน | ใช้เมื่อ |
 | --- | --- | --- | --- |
 | ผู้ใช้/เจ้าของผลิตภัณฑ์ | OQ-08: sealed Capsule ที่ Family ถูกลบแล้ว เจ้าของ active กด cancel → draft/cancelled record อยู่ที่ไหน ใครเห็น | ข้อเสนอ: เก็บเป็น cancelled/draft record ของเจ้าของเท่านั้น ไม่ฟื้น Family/ไม่คืนสิทธิ์ผู้รับ/ไม่เปิดตามกำหนดเดิม; ทางเลือกคือ purge — ยังไม่ freeze | ก่อน freeze พฤติกรรม OQ-08 |
