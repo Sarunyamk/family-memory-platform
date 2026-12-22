@@ -1,0 +1,128 @@
+# Enum และ field naming register — ร่าง (ticket 19)
+
+อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้รวม **ค่าที่ผู้ใช้/ADR/spec ยืนยันแล้ว** กับ **ชื่อ wire enum/field ที่ agent เสนอ** เพื่อเตรียม freeze ชื่อ field/enum ให้ตรงกันทุก contract ก่อนลงมือพัฒนา. **ชื่อ enum/field ทั้งหมดยังเป็นข้อเสนอร่างก่อน freeze**; ค่าที่อ้างว่า “ยืนยันแล้ว” คือความหมาย/จำนวนตัวเลือก/ป้ายไทยจาก spec/ADR เดิม ไม่ได้แปลว่าชื่อ wire string ถูก freeze. ไม่เพิ่มตัวเลือก/พฤติกรรมใหม่และไม่มี runtime test.
+
+## 1. กติกา
+
+- ทุก wire enum ที่เสนอใช้ lowercase snake_case (เช่น `family_owner`, `in_progress`); error code ใช้ `UPPER_SNAKE`; ชื่อ field `camelCase` ตาม [api-field-conventions.md](api-field-conventions.md).
+- คอลัมน์ “สถานะความหมาย” = `ยืนยันแล้ว` (spec/ADR/user ระบุตัวเลือก/ความหมาย) หรือ `ข้อเสนอ` (โครงสร้าง/ชื่อ wire ยังต้อง freeze); แม้ยืนยันความหมาย ชื่อ string ก็ยัง freeze ไม่ได้จนกว่าจะตรวจ schema.
+- Enum ฝั่ง wire ต้องไม่เปลี่ยนความหมายเดิมแบบเงียบ; เพิ่มค่าใหม่ต้องมี default/unknown handling และไม่เปิดข้อมูลเกินสิทธิ์.
+
+## 2. Identity / account / session / invitation
+
+| Field/Enum | ค่าที่เสนอ/ยืนยัน | สถานะความหมาย | แหล่ง/หมายเหตุ |
+| --- | --- | --- | --- |
+| `User.status` | `active`, `inactive` | ยืนยันแนวคิด Active/Inactive | authentication, ADR-0010; ชื่อ wire เป็นข้อเสนอ |
+| `PlatformRole` | `platform_super_admin` | ยืนยันมี SA role เดียว/ป้องกันคนสุดท้าย | ADR-0012; ชื่อ wire ข้อเสนอ |
+| `Role` (7 roles) | `platform_super_admin`, `family_owner`, `family_editor`, `family_viewer`, `group_owner`, `group_editor`, `group_viewer` | ยืนยัน 7 roles ตาม permissions | permissions §1; ชื่อ wire ข้อเสนอ |
+| `User.platformRole` | null หรือ `platform_super_admin` | ยืนยันมี/ไม่มี | ADR-0012 |
+| `Invitation.status` | `pending`, `accepted`, `declined`, `revoked`, `expired` | ข้อเสนอ (แนวคิดมี pending/ใช้แล้ว/หมดอายุ/ถูกเพิกถอน/ปฏิเสธ) | authentication/account-lifecycle; ชื่อ/ชุดค่าต้อง freeze |
+| `Invitation.roles` | array ของ `Role` (เฉพาะ role ใน Family/Group scope) | ยืนยัน role additive | ADR-0004/0006 |
+| `User.status`/`accountRevision` | integer | ข้อเสนอ | Foundation §1.3 |
+| `rememberDevice` | boolean | ยืนยันมีตัวเลือกจำเครื่อง/ไม่จำ | authentication |
+| `Idempotency-Key` header | opaque ≥128 bits (ข้อเสนอ `[A-Za-z0-9_-]{22,128}`) | ข้อเสนอ | cross-cutting §1 |
+| `IdempotencyClass` | `K0`, `K1`, `K2`, `K3` | ข้อเสนอ | cross-cutting §1 |
+
+## 3. Family / Group / Membership / Capability / Quota
+
+| Field/Enum | ค่าที่เสนอ/ยืนยัน | สถานะความหมาย | แหล่ง/หมายเหตุ |
+| --- | --- | --- | --- |
+| `Capability` (7) | `graph.manage`, `tree.root.manage`, `group.manage`, `board.manage_all`, `quota.manage`, `export.family`, `audit.read` | ยืนยันชื่อ/semantics 2026-12-22 | ผู้ใช้ยืนยัน; [api-capability-contract.md](api-capability-contract.md) |
+| `CapabilityScope` | `family`, `group` | ข้อเสนอตามความหมาย scope | capability contract §3 |
+| `Override.effect` | `allow`, `deny` | ยืนยันแนวคิด allow/deny | ผู้ใช้ยืนยัน |
+| `Override.reason` | string optional | ข้อเสนอ | capability contract §4 |
+| `Membership.roles` | array ของ `Role` (Family/Group scope) | ยืนยัน role additive | permissions, ADR-0004 |
+| `Group.owner` | Member ที่ผูก User 1 คน | ยืนยัน 1 GO/กลุ่ม | account-lifecycle |
+| `QuotaFeature` | `boards`, `memories`, `capsules` | ยืนยัน 3 ฟีเจอร์นับจำนวน | quotas/ADR-0030; ชื่อ wire ข้อเสนอ |
+| `QuotaRequest.status` | `pending`, `approved`, `rejected`, `cancelled`, `received` | ข้อเสนอ (pending/approved/rejected/cancelled/closed-received) | quotas; ชื่อ/ชุดค่าต้อง freeze |
+| `QuotaRequest.requestedCeiling` / `grantedCeiling` | integer ≥0 | ยืนยัน requested/granted | Foundation G |
+| `Family.timezone` | IANA timezone string (เริ่ม `Asia/Bangkok`) | ยืนยันค่าเริ่มต้น | ADR-0026, boards/OD |
+| `FamilyInvariant` | Active User ≥1 Family | ยืนยัน 2026-12-22 | ADR-0013/requirements; ไม่ใช่ wire enum |
+
+## 4. Member / Profile / Relationship / Tree / Life Book
+
+| Field/Enum | ค่าที่เสนอ/ยืนยัน | สถานะความหมาย | แหล่ง/หมายเหตุ |
+| --- | --- | --- | --- |
+| `lifeStatus` | `living`, `deceased`, `unknown` (default `unknown`) | ยืนยันชื่อค่าจาก ADR-0002 | ADR-0002 |
+| `birthYear` | integer ปี พ.ศ. | ยืนยัน | ADR-0002/0015 |
+| `birthYearUnknown` | boolean (ต้องมี birthYear หรือ true อย่างใดอย่างหนึ่ง) | ยืนยัน | ADR-0015/Foundation C |
+| `deathYear` | integer ปี พ.ศ. หรือ null | ยืนยัน | ADR-0002 |
+| `Member` profile fields | `nickname`, `alias`, `birthYear`, `birthYearUnknown`, `deathYear`, `lifeStatus`, `occupation`, `hobbies`, `catchphrase`, `likes`, `dislikes`, `bio`, `portraitMediaId`, `cardImageMediaId` | ข้อเสนอชื่อ field (ความหมายตาม ADR-0001/0002/0016) | Foundation C; ไม่มีชื่อจริง/วันเกิดเต็ม |
+| `portraitMediaId` / `cardImageMediaId` | media ID หรือ null | ข้อเสนอ | Foundation C, ADR-0034; fallback `cardImage → portrait → placeholder` |
+| `ProfileHelper` / custodian fields | `helperUserIds`, `custodianUserId` | ข้อเสนอชื่อ field | Foundation C, ADR-0016 |
+| `ParentChild.subtype` | `biological`, `adoptive`, `step`, `foster`, `unknown` | ยืนยันจาก ADR-0003 | ADR-0003 |
+| `Relationship.type` | `parent_child`, `partner` | ข้อเสนอชื่อ wire (ความหมาย parent-child/partner ยืนยัน) | ADR-0003/0014 |
+| `Relationship.roleLabel` | string optional | ยืนยัน optional | ADR-0003 |
+| `Relationship.startedYear` / `endedYear` | integer หรือ null | ข้อเสนอ | Foundation C |
+| `Generation.override` | integer หรือ null | ข้อเสนอ | ADR-0002/0014 |
+| `Tree.root` | Member ID | ข้อเสนอชื่อ field | ADR-0014 |
+| `EventDate.precision` | `unknown`, `year`, `month`, `day` | ข้อเสนอชื่อ wire (ความหมาย 3 ระดับ + unknown ยืนยัน) | stories/life-book/OD, API Modules |
+| `EventDate.year/month/day` | integer ตาม precision; ไม่มี component ที่ไม่รู้ | ยืนยันหลักการ ไม่เดา | stories/life-book/OD |
+| `WorldCalendar` (ปี พ.ศ./C.E.) | ยังไม่ freeze | เปิด | architecture/UI freeze |
+
+## 5. Boards / Objects / Reactions
+
+| Field/Enum | ค่าที่เสนอ/ยืนยัน | สถานะความหมาย | แหล่ง/หมายเหตุ |
+| --- | --- | --- | --- |
+| `Board.theme` | `good_memories` (ค่าเริ่มต้น), `good_days`, `travel` | ยืนยัน 3 ธีม (ความทรงจำดีดี/วันดีดี/ไปเที่ยว); ชื่อ wire ข้อเสนอ | boards, ADR-0017 |
+| `BoardObject.type` | `image`, `text`, `sticky`, `member_tag`, `sticker` | ยืนยัน 5 ชนิด | boards, ADR-0017 |
+| `Image object payload` | `mediaId`, `crop?` | ข้อเสนอชื่อ field | boards/Modules |
+| `text/sticky payload` | `text`, `color`/`backgroundColor`, `textColor`, `fontSize` | ข้อเสนอชื่อ field | Modules D |
+| `member_tag payload` | `memberId` | ข้อเสนอ | Modules D |
+| `sticker payload` | `stickerAssetId` | ข้อเสนอ | Modules D |
+| `Transform` | `x`, `y`, `width`, `height`, `rotation` | ข้อเสนอหน่วย/ช่วงค่า | Modules D; หน่วยพิกัดยังเปิด |
+| `BoardObject.layer` | integer ลำดับชั้น | ข้อเสนอ | Modules D |
+| `Board.command.action` | `create`, `update`, `delete`, `lock`, `unlock`, `layer`, `move`, `transform`, `crop`, `sheet_move` | ข้อเสนอชื่อ wire | Modules D/ADR-0019/0020 |
+| `Reaction.value` | `like`, `dislike` | ยืนยัน like/dislike | boards; ชื่อ field ข้อเสนอ |
+| `Board.status` | `active`, `archived` (delete แยก lifecycle) | ข้อเสนอ | boards/ADR-0031 |
+
+## 6. Memories / Media
+
+| Field/Enum | ค่าที่เสนอ/ยืนยัน | สถานะความหมาย | แหล่ง/หมายเหตุ |
+| --- | --- | --- | --- |
+| `Memory.category` | `family_activities`, `travel`, `special_occasions`, `daily_life`, `other` (default `family_activities`) | ยืนยัน 5 หมวด (กิจกรรมครอบครัว/ไปเที่ยว/วันสำคัญ/ชีวิตประจำวัน/อื่น ๆ); ชื่อ wire ข้อเสนอ | stories |
+| `Memory.theme` | `photo_book` (default), `polaroid`, `simple` | ยืนยัน 3 ธีม (สมุดภาพ/โพลารอยด์/เรียบง่าย); ชื่อ wire ข้อเสนอ | stories |
+| `Memory.format` | `album` (default), `scene` | ยืนยัน 2 รูปแบบ (อัลบั้ม/ภาพเป็นฉาก); ชื่อ wire ข้อเสนอ | stories |
+| `Memory.audience` | `"family"` หรือ `{ "type": "group", "groupId": "..." }` | ยืนยัน Family/หนึ่งกลุ่ม | ADR-0024; shape ข้อเสนอ |
+| `Memory.status` | `draft`, `published`, `archived` (working draft แยกจาก published edition) | ข้อเสนอชื่อ wire | stories/ADR-0021/0024 |
+| `Memory.scene` | 1 media (image/video) + `text?` + `position` | ยืนยันหนึ่งสื่อต่อฉาก | stories |
+| `Media.type` | `image`, `video` | ยืนยันภาพ/วิดีโอ | media |
+| `Media.status` | `uploading`, `processing`, `ready`, `failed`, `cancelled`, `expired` | ข้อเสนอชื่อ wire | Modules F |
+| `MediaUpload.status` | `pending`, `uploading`, `processing`, `ready`, `failed`, `cancelled`, `expired` | ข้อเสนอ | Modules F §1 |
+| `Media.variant` | `primary`, `thumbnail`, `preview`, `poster`, `download` | ข้อเสนอชื่อ wire | Modules F/access contract |
+| `Media.visibility/state` | `visible`, `hidden`, `consent_hold` | ข้อเสนอชื่อ wire (unhide ต้องผ่าน consent hold) | ADR-0033/media |
+| `Media.purpose` | `board_object_image`, `memory_cover`, `memory_scene_image`, `memory_scene_video`, `profile_portrait`, `profile_card_image`, `capsule_content` | ข้อเสนอชื่อ wire | Modules F; context path ยังต้อง freeze |
+| `SourceMetadata` | `name?`, `photoDate?`, `tagMemberIds?` | ข้อเสนอชื่อ field | ADR-0033/media |
+| `consentAttestation` / `aiGenerated` | field/หลักฐาน consent+AI label | ยืนยันต้องมี consent/AI declaration | ADR-0007/0032; shape ข้อเสนอ |
+
+## 7. Time Capsule / On This Day / Export / Audit / Capability audit
+
+| Field/Enum | ค่าที่เสนอ/ยืนยัน | สถานะความหมาย | แหล่ง/หมายเหตุ |
+| --- | --- | --- | --- |
+| `Capsule.status` | `draft`, `sealed`, `cancelled`, `deleted` (+ preserved state ภายในสำหรับ OQ-08) | ข้อเสนอชื่อ wire (draft/sealed/cancelled/deleted ตาม Modules; preserved เป็นกลไก OQ-08) | Modules I/OQ-08 |
+| `Capsule.openAt` | instant อนาคต | ยืนยัน | ADR-0027 |
+| `Capsule.recipients` | array ของ User ID (≥1 เมื่อ seal) | ยืนยัน | ADR-0027 |
+| `Capsule.openedAt` | ต่อ `(capsuleId, recipientUserId)` | ยืนยัน | Modules I |
+| `CapsulePreserved` (OQ-08) | `originalFamilyId`, `ownerUserId`, `frozenRecipients`, `familyDeletedAt` | ข้อเสนอชื่อ field | api-capsule-restore-mechanism §1 |
+| `OnThisDayDismissal.precision` | `day`, `month` | ข้อเสนอชื่อ wire (ความหมายวัน/เดือนยืนยัน) | Modules H/OD |
+| `OnThisDayRound` | `timezone`, `dayKey?`, `monthKey?`, `boundaryAt?` | ข้อเสนอชื่อ field | Modules H |
+| `Export.kind` | `user`, `family`, `tree_pdf` | ข้อเสนอชื่อ wire (User/Family ZIP + PDF ผังแยก action) | ADR-0007/0014, Modules J |
+| `Export.status` | `pending`, `processing`, `ready`, `failed`, `expired` | ข้อเสนอ | Modules J |
+| `Export.format` | `zip` (JSON+manifest+retained web primary) / `pdf` | ยืนยัน ZIP/PDF แยกกัน | ADR-0007/0014/0032 |
+| `AuditEvent` fields | `auditEventId`, `familyId`, `actorUserId`, `action`, `targetType`, `targetId`, `occurredAt`, `requestId` (+ capability override fields ตาม capability contract §5) | ข้อเสนอชื่อ field | ADR-0006/0007; action catalog ยังเปิด |
+| `Restore.blindProjection` | `resourceType`, `deletedAt`, `deletedBy?`, `originalOwner?`, `refCount` | ยืนยันเฉพาะ metadata ที่ไม่ใช่เนื้อหา (2026-12-22); ชื่อ field ข้อเสนอ | OQ-09/capsule-restore mechanism §4 |
+
+## 8. Field naming ที่ยังขัด/ต้อง freeze
+
+- `idempotencyKey` ใน body ของ beberapa action contract ซ้ำกับ header — ข้อเสนอใช้ header `Idempotency-Key` เดียว ไม่ส่งใน body.
+- `Family.settingsRevision` vs `authorizationRevision` vs `treeRevision` แยกหน่วยตาม field conventions §3 ต้องยืนยันชื่อจริง.
+- `Capsule.revision` เป็น client revision; คำว่า `sealedRevision/content refs` ใน mechanism ร่างเป็น internal snapshot ต้องเปลี่ยนชื่อไม่ให้ชน.
+- `eventDate` ต้องระบุรูป tahun (พ.ศ./C.E.)/serialization ให้ชัดก่อน freeze; ชื่อ `eventDate` เป็นข้อเสนอ.
+- `theme` ของ Board กับ Memories คนละ enum (ห้ามใช้ค่าเดียวกันข้าม entity โดยไม่มี mapping).
+- `Media.visibility/state` ต้องแยก consent hold จากการซ่อนทั่วไป และไม่ให้ field นี้เปิด file/thumbnail แทน; ชื่อ enum/field ต้อง freeze กับ media/Ops.
+- ชื่อ field ของ request/response ทั้งหมดใน Foundation/Modules ยังเป็นร่าง; เอกสารนี้เป็น **register สำหรับ review** ไม่ใช่ final schema.
+
+## 9. Trace
+
+- [api-field-conventions.md](api-field-conventions.md), [api-parameter-register.md](api-parameter-register.md), [api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md), [api-capability-contract.md](api-capability-contract.md), [api-trace-matrix.md](api-trace-matrix.md), [api-freeze-checklist.md](../.scratch/product-docs/api-freeze-checklist.md), ticket 21.
+- **ไม่มี product decision ใหม่; ไม่ freeze enum/field/library; ไม่ resolve ticket 19; ไม่เริ่ม code.**

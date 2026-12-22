@@ -129,6 +129,10 @@ Created: 2026-12-17
 - **Explicit deny authority:** ทดสอบว่า FO ตั้ง/ถอน deny ได้เฉพาะสมาชิกที่ไม่ใช่ Family Owner (รวม Group role); FO ไม่สามารถตั้ง/ถอน deny บน Family Owner หรือ capability ระดับ FO/platform; SA ทำได้ตาม scope; คง last-owner/last-SA safeguards; deny ไม่ตัด baseline/ไม่ข้าม privacy/time/ownership/consent/quota.
 - **URL/export (OQ-07):** ทดสอบ media/preview/thumbnail URL ที่ออกแล้วยังใช้ได้จนหมดอายุ ≤5 นาทีหลังถอนสิทธิ์/ซ่อน/ถอน consent, ไม่สามารถขอลิงก์ใหม่ได้; export download ตรวจสิทธิ์ปัจจุบันทุกครั้งและถูกตัดทันทีเมื่อสิทธิ์/เงื่อนไขไม่ผ่าน (ไม่ใช่ bearer link อยู่ได้ 7 วัน), ลิงก์/files หมดอายุ 7 วัน, ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้; cache/log redaction. ทั้งหมด Planned ไม่มี runtime test.
 
+### 2026-12-22 — Enum/field register + scenario index สำหรับตรวจรับ
+
+[api-enums-fields-draft.md](../../../docs/api-enums-fields-draft.md) รวบ enum/field wire ที่เสนอเทียบความหมายที่ยืนยันแล้ว (roles/capability/quota/Profile/relationship/Board themes/Memories category-theme-format/Media/Capsule/OD/export/audit) + จุดชน naming (`idempotencyKey` body-vs-header, `sealedRevision` vs `Capsule.revision`, `theme`/`eventDate`). [api-trace-matrix.md](../../../docs/api-trace-matrix.md) §4 เพิ่ม scenario ID index ทุกชุด (Planned; ยังไม่อ้างผลผ่าน). ไม่ freeze ชื่อ/enum/schema/library; ไม่มี runtime test.
+
 ### 2026-12-22 — Routing/versioning conventions + freeze checklist สำหรับตรวจรับ
 
 [api-routing-conventions.md](../../../docs/api-routing-conventions.md) มี ROUTE-01–05 Planned: namespace `/api/me`/`/api/admin`/`/api/families` scope+parent-child, URL ไม่ใช่ authorization; lifecycle action subresource/HTTP method/status 200/201/202/204/async job/no redirect; unknown route/wrong method policy ที่ freeze; query allowlist/no client fields-include/no bulk v1/one gesture-one command; versioning/compat/requestId/headers/CORS/CSRF/secret-in-URL. [api-freeze-checklist.md](../api-freeze-checklist.md) รวบ deliverables→ร่าง→ช่องว่างก่อน freeze→เจ้าของ/เกต + เงื่อนไขปิด 19/Phase 0. ทั้งหมด Planned ไม่มี runtime/security test.

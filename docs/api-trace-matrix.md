@@ -1,6 +1,6 @@
 # API traceability matrix — ticket 19 (Planned)
 
-อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้ map ข้อกำหนด/acceptance เดิม → contract ร่าง ([api-contract.md](api-contract.md), [api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md), [api-cross-cutting-contract.md](api-cross-cutting-contract.md), [api-capability-contract.md](api-capability-contract.md), [api-reference-cleanup-contract.md](api-reference-cleanup-contract.md), [api-capsule-restore-mechanism.md](api-capsule-restore-mechanism.md), [api-access-export-contract.md](api-access-export-contract.md), [api-parameter-register.md](api-parameter-register.md), [api-field-conventions.md](api-field-conventions.md), [api-routing-conventions.md](api-routing-conventions.md), [api-action-map.md](api-action-map.md)) → scenario ที่ต้องส่ง QA21/Ops20. **ทุกแถวเป็น Planned ยังไม่มี runtime/security/device/multi-client test ใดผ่าน; ไม่ใช่ Phase 0 exit.**
+อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้ map ข้อกำหนด/acceptance เดิม → contract ร่าง ([api-contract.md](api-contract.md), [api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md), [api-cross-cutting-contract.md](api-cross-cutting-contract.md), [api-capability-contract.md](api-capability-contract.md), [api-reference-cleanup-contract.md](api-reference-cleanup-contract.md), [api-capsule-restore-mechanism.md](api-capsule-restore-mechanism.md), [api-access-export-contract.md](api-access-export-contract.md), [api-parameter-register.md](api-parameter-register.md), [api-field-conventions.md](api-field-conventions.md), [api-routing-conventions.md](api-routing-conventions.md), [api-enums-fields-draft.md](api-enums-fields-draft.md), [api-action-map.md](api-action-map.md)) → scenario ที่ต้องส่ง QA21/Ops20. **ทุกแถวเป็น Planned ยังไม่มี runtime/security/device/multi-client test ใดผ่าน; ไม่ใช่ Phase 0 exit.**
 
 ## 1. API-C กลาง → spec/ADR → evidence ที่ต้องมี
 
@@ -50,7 +50,31 @@
 | OQ-13 auth library compatibility | ยังเปิด (รอบ library) | no-email credential/session/rate-limit interop proof หลังรอบคุย library |
 | Technical values/TTL/rate numbers/search/collation/algorithm/field names/route-versioning | [api-parameter-register.md](api-parameter-register.md) ร่าง (แยกยืนยัน/ข้อเสนอ/เปิด; PARAM-01–08) + [api-field-conventions.md](api-field-conventions.md) ร่าง (FIELD-01–06) + [api-routing-conventions.md](api-routing-conventions.md) ร่าง (ROUTE-01–05); ยังไม่ freeze | freeze ใน contract หลัง owner/QA/Ops review; ห้ามถือ contract ร่างเป็น final |
 
-## 4. ข้อจำกัดของเมทริกซ์นี้
+## 4. Scenario ID index (ทุกชุดเป็น Planned; ยังไม่รัน)
+
+| กลุ่ม ID | ช่วง | เอกสารเจ้าของ | ใช้ตรวจอะไร |
+| --- | --- | --- | --- |
+| `API-C` | API-C-01–12 | [api-contract.md](api-contract.md) | สัญญากลาง guards/error/revision/idempotency/atomic/quota/projection/current rights/permanent delete |
+| `TR` | TR-01–18 | [tree-layout.md](tree-layout.md) | ผัง/ความสัมพันธ์/root/layout/PDF/permission/conflict/performance |
+| `MB` / `MBT` | MB-01–08 / MBT-01–29 | [boards.md](boards.md) / [board-acceptance.md](board-acceptance.md) | บอร์ด/ธีม/แผ่น/วัตถุ/lifecycle/realtime/Undo/draft/สิทธิ์ |
+| `MM` / `ST` | MM-01–18 / ST-01–20 | [stories.md](stories.md) | Memories lifecycle/audience/media/Like/tags/format/theme |
+| `MED` | MED-01–50 | [media.md](media.md) | upload/input/output/consent/reuse/hide/placeholder/cleanup/access |
+| `OTD` | OTD-01–13 | [on-this-day.md](on-this-day.md) | OD เว็บ precision/round/timezone/sort/dismiss/empty-error/revoke |
+| `CAP` | CAP-01–34 | [time-capsule.md](time-capsule.md) | Capsule states/time/recipients/open-ack/notify/delete/Family-deleted |
+| `LB` | LB-01–20 | [life-book.md](life-book.md) | Life Book ordering/precision/rights/archive/tags |
+| `QT` | QT-01–26 | [quotas.md](quotas.md) | quota count/request/ceiling/storage full/reclaim/admin scope |
+| `CAP-OV` | CAP-OV-01–14 | [api-capability-contract.md](api-capability-contract.md) | capability allow/deny/authority/inheritance/audit/idempotency/immediate effect/ownership/restore guards |
+| `CLEAN` | CLEAN-01–12 | [api-reference-cleanup-contract.md](api-reference-cleanup-contract.md) | references/cleanup race/count vs bytes/reservation/retention/export/backup/restore ledger |
+| `CAP-RS` | CAP-RS-01–08 | [api-capsule-restore-mechanism.md](api-capsule-restore-mechanism.md) | Family-deleted sealed Capsule + blind restore |
+| `URL-EXP` | URL-EXP-01–10 | [api-access-export-contract.md](api-access-export-contract.md) | media access URL/export download/revocation/cache/audit |
+| `PARAM` | PARAM-01–08 | [api-parameter-register.md](api-parameter-register.md) | confirmed/proposed/open values enforcement + proof |
+| `FIELD` | FIELD-01–06 | [api-field-conventions.md](api-field-conventions.md) | IDs/null-omit/unknown fields/partial update/time/EventDate/revision/projection/error precedence |
+| `JOB` | JOB-01–04 | [api-cross-cutting-contract.md](api-cross-cutting-contract.md) §6 | no public cron/webhook; internal job idempotent/lease/latest-state/redaction/manual audit |
+| `ROUTE` | ROUTE-01–05 | [api-routing-conventions.md](api-routing-conventions.md) | namespaces/URL scope, methods/action subresource/status, versioning/query/bulk/fields/header |
+
+- กติกา: ID เหล่านี้เป็น **แผนตรวจรับ** ไม่ใช่ผลรัน; ห้ามนำไปอ้างว่าผ่านจนมี evidence/implementation test IDs จริง; เมื่อเพิ่ม scenario ใหม่ให้ลงทะเบียนในเอกสารเจ้าของและอัปเดตดัชนีนี้; หลัง freeze ค่อย map แต่ละ action → scenario/implementation test/milestone.
+
+## 5. ข้อจำกัดของเมทริกซ์นี้
 
 - เป็น **แผน/การ trace เอกสาร** เท่านั้น ไม่มี runtime, security, device, multi-client, performance, restore drill หรือ free-tier evidence
 - การมี scenario/trace ไม่เท่ากับ acceptance ผ่าน; ต้องเพิ่ม test IDs/implementation tasks หลังปิด contract และผ่านรอบคุย library/coding conventions ตามที่ผู้ใช้กำหนด
