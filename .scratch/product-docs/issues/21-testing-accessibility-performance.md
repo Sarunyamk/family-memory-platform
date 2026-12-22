@@ -129,6 +129,10 @@ Created: 2026-12-17
 - **Explicit deny authority:** ทดสอบว่า FO ตั้ง/ถอน deny ได้เฉพาะสมาชิกที่ไม่ใช่ Family Owner (รวม Group role); FO ไม่สามารถตั้ง/ถอน deny บน Family Owner หรือ capability ระดับ FO/platform; SA ทำได้ตาม scope; คง last-owner/last-SA safeguards; deny ไม่ตัด baseline/ไม่ข้าม privacy/time/ownership/consent/quota.
 - **URL/export (OQ-07):** ทดสอบ media/preview/thumbnail URL ที่ออกแล้วยังใช้ได้จนหมดอายุ ≤5 นาทีหลังถอนสิทธิ์/ซ่อน/ถอน consent, ไม่สามารถขอลิงก์ใหม่ได้; export download ตรวจสิทธิ์ปัจจุบันทุกครั้งและถูกตัดทันทีเมื่อสิทธิ์/เงื่อนไขไม่ผ่าน (ไม่ใช่ bearer link อยู่ได้ 7 วัน), ลิงก์/files หมดอายุ 7 วัน, ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้; cache/log redaction. ทั้งหมด Planned ไม่มี runtime test.
 
+### 2026-12-22 — Capability override + trace matrix
+
+[api-capability-contract.md](../../../docs/api-capability-contract.md) มี CAP-OV-01–12 Planned: FO/SA authority, catalog allow/deny, baseline/role-only unaffected, family→group inheritance, board/quota/export/audit capabilities, leave membership cleanup overrides, concurrent/atomic/idempotency, immediate realtime effect. [api-trace-matrix.md](../../../docs/api-trace-matrix.md) map API-C-01–12 + module acceptance → contract → QA/Ops scenarios และ open proofs; ทั้งหมด Planned ไม่มี runtime/security/device tests.
+
 ### 2026-12-22 — Cross-cutting contract สำหรับตรวจรับ
 
 [api-cross-cutting-contract.md](../../../docs/api-cross-cutting-contract.md) เพิ่ม scenarios ที่ Planned: idempotency retry/replay/in-flight/key reuse/expiry/revoked actor/LRU cleanup/ไม่ replay secret, cookie/CSRF/CORS/header redaction/session rotation+revoke/reauth ≤10 นาที/rate-limit bucket (login 5/15นาที, token 5 ครั้ง, IP/device), paging cursor ปลอม/ข้าม scope/actor, insert/delete ระหว่างหน้า, สิทธิ์เปลี่ยน/ซ่อน/ถอน consent, Life Book comparator precision/unknown, OD round/timezone/dismissal, error mapping 400/401/403/404/409/413/415/422/429/5xx และไม่ leak. ทั้งหมด Planned ไม่มี runtime/security test.

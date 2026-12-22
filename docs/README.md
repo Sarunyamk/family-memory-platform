@@ -21,6 +21,8 @@ Agent ใหม่เริ่มที่ [STATUS — ทำต่อจาก�
 | [สัญญาต่อ action ร่าง](api-action-contract.md) | Active19 Foundation: envelope/error/idempotency/revision/atomic/paging + per-action กลุ่มบัญชี/Family/สิทธิ์/Member/ผัง/Life Book read/โควตา; deny เฉพาะ adjustable capability ยืนยันแล้ว; ไม่ใช่final/library |
 | [สัญญาต่อ action รอบ Modules ร่าง](api-action-contract-modules.md) | Active19 Modules: per-action Boards/Realtime, Memories, Media, On This Day เว็บ, Time Capsule, Privacy/export/admin ops พร้อม revision/atomic/idempotency/error และ OQ ที่ยังเปิด; ไม่ใช่final/library |
 | [Cross-cutting contract ร่าง](api-cross-cutting-contract.md) | Active19: idempotency/result retention TTL ต่อ action (`K0–K3`), security/session/reauth/rate-limit buckets, paging/cursor/tie-breakers, canonical error catalog; ยังไม่ freeze ค่าตัวเลข/header/algorithm/library |
+| [Capability override contract ร่าง](api-capability-contract.md) | Active19 OQ-02: catalog 7 capabilities, role presets, evaluation/inheritance/deny precedence, endpoints/audit/K2, tests CAP-OV-01–12; ยังไม่ freeze enum/field/UI/library |
+| [API traceability matrix ร่าง](api-trace-matrix.md) | Active19: map API-C-01–12 + module acceptance → contract rows → QA/Ops scenarios และ open proofs; Planned ไม่มี runtime test |
 | [แผนรวมสัญญาAPI](../.scratch/product-docs/api-contract-plan.md) | Active19: operation inventory/guards/auditOQ-02–03และลำดับร่างcontract ยังไม่มีfinal endpoints/schema/library |
 | [Roles / สิทธิ์ / actions](permissions.md) | ภาพรวม 7 roles, เจ้าของ/ผู้ช่วยรายโปรไฟล์, feature actions ที่ตรวจสิทธิ์ และประเด็นที่ยังเปิด |
 | [ผังต้นไม้ / แผนตรวจรับ](tree-layout.md) | รวมกฎผังที่ยืนยันแล้ว flows, review navigation/a11y และแผน TR-01–18 ที่ยังไม่รัน พร้อมงานส่งต่อ API/realtime/QA/media |

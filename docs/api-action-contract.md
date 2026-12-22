@@ -59,7 +59,7 @@ Revision ไม่ใช่ authorization; ทุกคำสั่งตรว�
 ## 2. Explicit deny และ capability override — ยืนยันขอบเขต/ผู้มีอำนาจ 2026-12-22
 
 - **ขอบเขตที่ผู้ใช้ยืนยัน:** explicit deny ใช้เฉพาะ **capability ที่ปรับรายคนได้** และ **capability override ครอบคลุมเฉพาะงานบริหาร/จัดการที่เหนือ baseline**; **ไม่ตัดสิทธิ์พื้นฐานของสมาชิก Family** (ดู Member Profile/ผัง, สร้าง Board/Memories/Capsule ของตน, แก้โปรไฟล์ตัวเองตาม ADR-0008/0016) และไม่ข้าม privacy/visibility/time/ownership/consent/quota/last-owner-safety guards. ไม่มี capability ให้แก้ Memories/Profile/Capsule ของคนอื่น, time/consent/privacy หรือสิทธิ์เจ้าของไฟล์/media ผ่าน override รุ่นแรก
-- **Catalog ร่างจากขอบเขตที่ยืนยัน (enum ชื่อจริงยัง freeze ได้แต่ semantics ตามตาราง):**
+- **Catalog ร่างจากขอบเขตที่ยืนยัน (enum ชื่อจริงยัง freeze ได้แต่ semantics ตามตาราง):** รายละเอียดครบ (role presets, evaluation, endpoints/audit/tests) อยู่ที่ [api-capability-contract.md](api-capability-contract.md) (ร่าง)
 
 | Capability ID (ร่าง) | Scope | Actions ที่ได้/ถูกตัด | Role preset ที่ได้โดยตรง | Guards ที่ยังต้องผ่านเสมอ |
 | --- | --- | --- | --- | --- |
@@ -152,7 +152,7 @@ Revision ไม่ใช่ authorization; ทุกคำสั่งตรว�
 ## 7. Trace และงานถัดไป
 
 - Action ในเอกสารนี้ trace ไปยัง specs เดิม: [authentication](authentication.md), [account lifecycle](account-lifecycle.md), [permissions](permissions.md), [tree-layout](tree-layout.md), [life-book](life-book.md), [quotas](quotas.md) และ ADR-0006/0007/0008/0009/0010/0011/0012/0013/0014/0015/0016/0030/0031/0034; acceptance IDs เช่น API-C-01–12, TR-*, LB-*, QT-* ยัง Planned.
-- ต้องเพิ่มตารางทดสอบต่อ action: unknown-result/replay, revoked ระหว่างทำงาน, two-device/concurrent, before/after mutation, latest projection/404/403, audit redaction, quota/storage separation → ส่ง QA21/Ops20. Cross-cutting idempotency/security/paging/error อยู่ใน [api-cross-cutting-contract.md](api-cross-cutting-contract.md).
+- ต้องเพิ่มตารางทดสอบต่อ action: unknown-result/replay, revoked ระหว่างทำงาน, two-device/concurrent, before/after mutation, latest projection/404/403, audit redaction, quota/storage separation → ส่ง QA21/Ops20. Cross-cutting idempotency/security/paging/error อยู่ใน [api-cross-cutting-contract.md](api-cross-cutting-contract.md); trace/coverage อยู่ที่ [api-trace-matrix.md](api-trace-matrix.md).
 - รอบถัดไป: รายละเอียด per-action กลุ่ม D Boards/Realtime, E Memories, F Media, H On This Day, I Time Capsule, J Privacy/export/admin ops อยู่ใน [api-action-contract-modules.md](api-action-contract-modules.md); ข้อกำหนดร่วม idempotency/security/paging/error อยู่ใน [api-cross-cutting-contract.md](api-cross-cutting-contract.md); งานที่เหลือคือปิด OQ-02 representation/inheritance/role mapping, OQ-04/07/08/09/11/12/13 proofs, technical values/TTL/rate numbers, trace→QA21/Ops20. ต้องคงข้อกำหนดร่วมในหมวด 1 และไม่เพิ่ม endpoint สำหรับสิ่งที่ไม่ทำ.
 - ยังไม่ freeze: representation/inheritance/role-preset mapping/revocation ของ capability catalog (ขอบเขต catalog เฉพาะงานบริหาร/จัดการและผู้มีอำนาจ FO/SA ยืนยันแล้ว 2026-12-22), sibling-order representation, storage units/GB/cap, rate limit ตัวเลข, TTL/result retention, exact error codes/field names, library/provider/coding conventions.
 - เอกสารนี้ไม่ใช่ contract ที่ freeze, ไม่ใช่ Phase 0 exit และไม่ใช่หลักฐาน runtime/security/QA.
