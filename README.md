@@ -4,84 +4,208 @@
 
 > **สถานะโปรเจกต์:** อยู่ระหว่าง **Phase 0 — วางแผนและจัดทำข้อกำหนด** ยังไม่มีระบบ production และยังไม่เริ่มเขียนโค้ดจริง; เอกสาร contract หลายส่วนยังเป็นร่าง/รอ freeze; prototype ปัจจุบันเป็น mock เท่านั้น
 
-## โปรเจกต์นี้ทำอะไร
+## Project Overview
 
-- **ผังครอบครัวและ Member Profile** — เก็บโปรไฟล์สมาชิกแบบเรียบง่าย (ชื่อเล่น/ปีเกิด พ.ศ. หรือไม่ทราบปี) ความสัมพันธ์พ่อแม่–ลูก/คู่ และแสดงผังหลายรุ่น
-- **Life Book** — หน้ารวมโปรไฟล์ของสมาชิกกับความทรงจำที่ถูกแท็กถึง โดยเรียงตามวันที่เหตุการณ์และกรองตามสิทธิ์
-- **Memory Boards** — กระดานความทรงจำประจำครอบครัวที่สมาชิกร่วมกันวางรูป ข้อความ โน้ต แท็กสมาชิก และสติ๊กเกอร์ พร้อมแก้ไขร่วมกันแบบเรียลไทม์
-- **Memories** — เรื่องเล่าความทรงจำในรูปแบบอัลบั้มหรือภาพเป็นฉาก รองรับรูปภาพและวิดีโอสั้น พร้อมผู้ชมระดับครอบครัวหรือกลุ่มย่อย
-- **On This Day และ Time Capsule** — ฟีเจอร์เพิ่มเติมในภายหลัง: ย้อนดูความทรงจำในวัน/เดือนเดียวกัน และส่งข้อความ/สื่อไปยังวันในอนาคต
-- **สิทธิ์และความเป็นส่วนตัว** — แยกขอบเขต Family/Group ด้วย roles 7 แบบ, consent, การขอ export/ลบ/แก้ไขข้อมูล และการป้องกันข้อมูลส่วนตัว
-- **เป้าหมายการใช้งาน** — ใช้งานได้ฟรีในระดับบริการตั้งต้น (งบ 0 บาท), เริ่มต้นสำหรับครอบครัวใหญ่ 1 ตระกูลและอาจมีกลุ่มย่อย, รองรับผู้แก้บอร์ดพร้อมกันอย่างน้อย 10 คนในบอร์ดเดียว
-- **ขอบเขตที่ตัดออก/เลื่อน** — Legacy ไม่อยู่ในผลิตภัณฑ์; LINE วางแผนภายหลัง; ไม่มี break-glass ให้ผู้ดูแลอ่านข้อมูลส่วนตัวในแอปรุ่นแรก
+**ปัญหา:** เรื่องราวและความสัมพันธ์ของครอบครัวใหญ่หลายรุ่นมักกระจัดกระจายอยู่ตามแชต โทรศัพท์ และความจำของแต่ละคน ทำให้คนรุ่นหลังค้นหา/สานต่อประวัติครอบครัวได้ยาก และแอปทั่วไปมักบังคับสมัครผ่านอีเมล/LINE หรือมีค่าใช้จ่ายรายเดือน
 
-## สถานะปัจจุบัน
+**แนวทางของ Our Roots:**
+- รวมผังครอบครัว โปรไฟล์สมาชิก และความทรงจำไว้ในพื้นที่เดียวของครอบครัว
+- ให้สมาชิกทุกคนรวมผู้สูงอายุ/ผู้ใช้ทั่วไปสร้างและร่วมเพิ่มเนื้อหาได้ โดยมีสิทธิ์และ consent ที่ชัดเจน
+- ใช้บัญชีที่ผู้ดูแลออกให้ (invite + passphrase + session) ไม่ต้องมีอีเมล/LINE
+- ตั้งเป้าใช้งานฟรีในระดับบริการตั้งต้น (งบ 0 บาท) และออกแบบสำหรับครอบครัวใหญ่ 1 ตระกูล/กลุ่มย่อย โดยรองรับผู้แก้บอร์ดพร้อมกัน 10 คนในบอร์ดเดียว
+- วางแผนทั้งเว็บและมือถือผ่านเบราว์เซอร์; ยังไม่เลือก technology stack หรือ provider ในขั้นเอกสาร
 
-- **Phase 0.2** — กำลังปิดเอกสาร/สัญญา API: ticket ที่ยังทำงานหลักคือ API contract (19) ส่วน operations/go-live (20) และ QA/testing (21) ยังเปิดอยู่ใน tracker ภายใน
-- **ยังไม่เลือก library/framework/provider** และยังไม่เริ่ม setup หรือ implementation — จะต้องคุยเรื่อง library, coding conventions และ scaffolding กับเจ้าของโปรเจกต์ก่อนเริ่มเขียนโค้ด
-- **Prototype** เป็น HTML/CSS/JavaScript mock ที่เก็บข้อมูลใน `localStorage` ของเบราว์เซอร์ ใช้ดูแนวทาง UI และทดสอบแนวคิดเท่านั้น ไม่ใช่ระบบจริงและไม่ใช่หลักฐานว่า acceptance ผ่าน
-- **สิ่งที่ยังต้องพิสูจน์/ตัดสิน** เช่น free-tier/พื้นที่เก็บข้อมูล, backup/restore, transport ของ realtime, auth library และรายละเอียด contract ที่ยังเป็นร่าง — ดู [open questions](docs/open-questions.md) และ [STATUS](docs/STATUS.md)
+**สถานะปัจจุบัน:**
+- Phase 0.2 — กำลังปิดข้อกำหนด/สัญญา API (ticket ภายใน repo: 19 API contract เป็นงานหลัก; Ops20 และ QA21 ยังเปิด)
+- ยังไม่เลือก library/framework/provider และยังไม่เริ่ม setup หรือ implementation — ต้องมีรอบคุยและบันทึกข้อตกลงเรื่อง library, coding conventions และ scaffolding กับเจ้าของโปรเจกต์ก่อนเขียนโค้ด
+- Prototype ปัจจุบันเป็น HTML/CSS/JavaScript mock ที่เก็บข้อมูลใน `localStorage` ของเบราว์เซอร์ ใช้ดูแนวทาง UI เท่านั้น ไม่ใช่ระบบจริง
 
-## ลำดับแผนงาน (Roadmap)
+## Features
 
-| Phase | ขอบเขต |
+สถานะ: **planned/ออกแบบในเอกสาร** ทั้งหมด ยังไม่มี implementation จริง
+
+| หมวด | ความสามารถที่วางแผน |
 | --- | --- |
-| 0 — Grill & Documentation | เก็บข้อกำหนด/สิทธิ์/UX/สถาปัตยกรรม/API/ops/QA ให้พร้อมก่อนเขียนโค้ด |
-| 1 — Project Setup | scaffold โปรเจกต์, dependencies, env, CI และเครื่องมือพื้นฐาน |
-| 2 — Foundation | บัญชี/คำเชิญ/session, Family/Group/roles, Member, media pipeline, audit และ jobs |
-| 3 — Family Tree & Life Book | ผังครอบครัว, โปรไฟล์, Life Book |
-| 4 — Memory Boards & Realtime | บอร์ดความทรงจำและการแก้ไขร่วมกัน |
-| 5 — Memories | เรื่องเล่า/อัลบั้ม/ภาพเป็นฉาก |
-| 6 — MVP Release Readiness | ทดสอบ security/a11y/performance/staging/restore drill และเตรียมเปิดใช้ |
-| 7 — Should Features | On This Day เว็บ และ Time Capsule (LINE แยกภายหลัง) |
+| ผังครอบครัว | Member Profile แบบเรียบง่าย, ความสัมพันธ์พ่อแม่–ลูก/คู่, sibling order, generation override, tree root ระดับ Family/Group, แสดงผังหลายรุ่น |
+| Life Book | หน้ารวมโปรไฟล์สมาชิก + Memories ที่แท็กอัตโนมัติ เรียงตาม Event Date และกรองตามสิทธิ์ |
+| Memory Boards | กระดานความทรงจำประจำ Family, ธีม 3 แบบ, วัตถุ 5 ชนิด (รูป/ข้อความ/โน้ต/แท็กสมาชิก/สติ๊กเกอร์), reaction, archive/delete, Undo/Redo และการแก้ร่วมกันแบบ realtime |
+| Memories | เรื่องเล่าแบบอัลบั้มหรือภาพเป็นฉาก, รูป/วิดีโอ, หมวด 3 ธีม/2 รูปแบบ, ผู้ชม Family หรือกลุ่มย่อย, publish/unpublish/archive/delete, Like, self-untag และ consent |
+| Media | อัปโหลดตาม context, รองรับภาพนิ่ง JPEG/PNG/WebP/HEIF-HEIC และวิดีโอ MP4 H.264/AAC ตามข้อจำกัด, processing/readiness, คลังที่กรองสิทธิ์ปัจจุบัน, reuse, hide/unhide, consent hold |
+| On This Day (เว็บ) | ย้อนดูความทรงจำในวัน/เดือนเดียวกันตาม timezone ของ Family พร้อมซ่อนเฉพาะตัว; LINE อยู่นอก scope รุ่นแรก |
+| Time Capsule | เก็บข้อความ/รูป/วิดีโอส่งถึงผู้รับในอนาคต, ผู้รับต้องเป็น User ใน Family, ล็อกหลังถึงกำหนด, แจ้งเตือนบนเว็บและ acknowledgement ต่อผู้รับ |
+| บัญชี/Session | Invite รายคน + activation code + passphrase, จำเครื่อง/ไม่จำเครื่อง, recovery codes, ระงับ/เปิดใช้บัญชี, หลาย Family ผ่าน creation grant |
+| สิทธิ์/ความเป็นส่วนตัว | Roles 7 แบบตาม scope, capability override/deny เฉพาะงานบริหาร, consent, export/ลบ/ซ่อน/แก้ข้อมูล, blind restore, retention/audit |
 
-รายละเอียดทั้งหมดอยู่ใน [roadmap](docs/roadmap.md)
+รายละเอียดข้อกำหนด: [Requirements](docs/requirements.md) · [Glossary](GLOSSARY.md) · [ADRs](docs/adr/)
 
-## เริ่มอ่านจากไหน
+## Tech Stack
 
-| เอกสาร | เนื้อหา |
+> **ยังไม่กำหนด / ยังไม่เลือก** — repo นี้อยู่ในขั้นเอกสารและ prototype จึงยังไม่มี production code, framework, database หรือ hosting decision
+
+| ชั้น | สถานะปัจจุบัน |
 | --- | --- |
-| [ดัชนีเอกสาร](docs/INDEX.md) | รายการเอกสารทั้งหมดของโปรเจกต์และลำดับการอ่าน |
-| [STATUS](docs/STATUS.md) | สถานะงานล่าสุด จุดเริ่มทำงานต่อ และสิ่งที่ยังค้าง |
-| [Requirements](docs/requirements.md) | ข้อกำหนดปัจจุบันและตารางแทนที่ข้อความเก่า |
-| [Open questions](docs/open-questions.md) | ประเด็นที่ยังไม่ตัดสินใจ/รอวิจัย |
-| [Glossary](GLOSSARY.md) | คำศัพท์โดเมนกลางของโปรเจกต์ |
-| [ADRs](docs/adr/) | บันทึกการตัดสินใจเชิงสถาปัตยกรรม/ผลิตภัณฑ์ |
-| [Roadmap](docs/roadmap.md) | ขอบเขตและเกณฑ์ผ่านของแต่ละ Phase |
-| [Prototype](prototype/README.md) | วิธีดู mock และข้อจำกัดของ prototype |
-| [Agent workflow](docs/agents/workflow.md) | วิธีทำงาน/ส่งต่อสำหรับ agent หรือผู้ร่วมพัฒนา |
+| ภาษา/Framework ฝั่งระบบจริง | ยังไม่ยืนยัน — ต้องคุยในรอบ library/coding conventions ก่อน Phase 1 |
+| Database | ยังไม่มี — prototype ใช้ `localStorage` ของเบราว์เซอร์เท่านั้น |
+| Auth/Media/Realtime/Hosting | ยังไม่เลือก; research เดิมใน `.scratch/product-docs/research/` เป็นข้อมูลประกอบ ไม่ใช่การตัดสินใจ |
+| Prototype | HTML + CSS + JavaScript (Vanilla) แบบ static ไม่มี build step |
 
-> `Our_Roots_SRS.md` เก็บไว้เป็น baseline เดิม ไม่ใช่ข้อกำหนดล่าสุดเพียงลำพัง — ให้ยึด [requirements](docs/requirements.md) และ ADR/คำตอบที่ยืนยันแล้ว
+แนวทางที่วางไว้ใน [Roadmap](docs/roadmap.md) เป็นเพียงขอบเขต Phase ไม่ใช่การยืนยัน stack; รายการที่ต้องตัดสินก่อนเริ่มโค้ดอยู่ใน [open questions](docs/open-questions.md) และ [STATUS](docs/STATUS.md)
 
-## ลองดู Prototype
+## Prerequisites
 
-Prototype เป็นไฟล์ static อยู่ในโฟลเดอร์ [`prototype/`](prototype/README.md):
+**สำหรับอ่าน/พัฒนาเอกสารรอบนี้:**
+- Git
+- Text editor หรือ Markdown viewer ใดก็ได้ (ไม่บังคับ)
 
-- เปิด `prototype/index.html` ด้วยเบราว์เซอร์ หรือเสิร์ฟโฟลเดอร์นี้ด้วย static file server แล้วเข้าเส้นทาง `#/boards` เป็นต้น
-- ข้อมูลถูกเก็บใน `localStorage` ของเบราว์เซอร์เครื่องนั้น ไม่มี backend/ฐานข้อมูล/ระบบ auth จริง
-- ยังไม่มีคำสั่ง install/build/run ของตัวระบบจริงใน repo เพราะยังไม่เริ่ม implementation
-- ผลทดสอบและข้อจำกัดของ mock อยู่ใน [prototype/README.md](prototype/README.md); ไม่ใช่ผลทดสอบระบบ production
+**สำหรับลอง Prototype:**
+- เบราว์เซอร์รุ่นใหม่ (Chrome, Edge, Firefox หรือ Safari) รองรับ JavaScript และ `localStorage`
+- Node.js (ถ้าต้องการรัน prototype tests) — ใช้ `node --test` ที่มีในตัว ไม่ต้องติดตั้ง dependency เพิ่ม
 
-## โครงสร้าง Repository
+**สำหรับตัวระบบจริงในอนาคต:**
+- ยังไม่กำหนด version ของ Node.js, package manager, database หรือ environment variables — จะระบุใน README/เอกสาร setup เมื่อตัดสิน stack ใน Phase 1
 
-| ตำแหน่ง | หน้าที่ |
+## Installation
+
+**Clone repository:**
+```bash
+git clone https://github.com/Sarunyamk/family-memory-platform.git
+cd family-memory-platform
+```
+
+**ติดตั้ง dependencies:**
+- ปัจจุบัน **ไม่มี** `package.json`/dependency ของตัวระบบจริง จึงไม่ต้องรัน `npm install` หรือคำสั่งติดตั้งใด ๆ
+- Prototype และ tests ใช้ไฟล์ static/Node built-in เท่านั้น เปิดใช้ได้ทันทีหลัง clone
+
+> หมายเหตุ: ข้อความนี้จะอัปเดตเมื่อเริ่ม Phase 1 (setup project จริง)
+
+## Configuration
+
+- **Environment variables / secrets:** ยังไม่มีรายการ `.env` หรือค่าที่ต้องตั้งสำหรับรอบเอกสาร; repo ตั้ง `.gitignore` ให้ไม่ commit `.env`, `.env.*` และ `node_modules/` โดยมีไว้เผื่อการตั้งค่าในอนาคต
+- **Database:** ยังไม่มี database จริงให้ตั้งค่า; prototype เก็บข้อมูลใน `localStorage` ของเบราว์เซอร์เครื่องนั้น
+- **External APIs:** ยังไม่มีการเชื่อมต่อ API ภายนอก; provider/credential ทั้งหมดจะตัดสินหลังรอบ library/ops และต้องไม่ commit secret ลง repo
+- **Prototype:** ไม่ต้องตั้งค่าใด ๆ; ถ้าต้องการรีเซ็ตข้อมูล mock ให้ล้าง site data/localStorage ของเบราว์เซอร์ใน origin ที่เปิด (ระบบไม่ auto reset ข้อมูลผู้ใช้)
+
+## Running the Project
+
+**ตัวระบบจริง:** ยังไม่มีคำสั่ง run เพราะยังไม่เริ่ม implementation; จะเพิ่ม scripts/คำสั่ง development ใน Phase 1
+
+**Prototype (mock ที่มีอยู่):**
+- เปิดไฟล์ [`prototype/index.html`](prototype/index.html) ด้วยเบราว์เซอร์โดยตรง (ใช้ hash route เช่น `prototype/index.html#/boards`) หรือเสิร์ฟโฟลเดอร์ repo/prototype ด้วย static file server ที่มีอยู่
+- Prototype ไม่มี backend, auth จริง หรือ realtime multi-client; ข้อมูลเก็บใน `localStorage` ของเบราว์เซอร์
+- วิธีลองและข้อจำกัดโดยละเอียด: [prototype/README.md](prototype/README.md)
+
+**รัน Prototype tests (ไม่ต้องติดตั้ง dependency):**
+```bash
+node --test prototype/tests/board-space.test.cjs
+```
+
+## Project Structure
+
+| Path | หน้าที่ |
 | --- | --- |
-| `docs/` | ข้อกำหนด, ADRs, สัญญา API ร่าง, แผน ops/QA และเอกสารประกอบ |
-| `docs/adr/` | Architecture/Product Decision Records |
-| `prototype/` | HTML/CSS/JS mock และ tests ของ prototype |
-| `.scratch/product-docs/` | tickets, research, review, handoff และแผนทำงานภายใน (ไม่ใช่เอกสาร canonical ทั้งหมด) |
-| `GLOSSARY.md` | คำศัพท์โดเมน |
-| `Our_Roots_SRS.md` | SRS baseline เดิม (มีส่วนที่ถูกแทนที่แล้ว) |
-| `AGENTS.md` | กฎการทำงานของ agent ใน repo นี้ |
+| `docs/` | ข้อกำหนดปัจจุบัน, ADRs, สัญญา API ร่าง, แผน ops/QA และเอกสารประกอบ |
+| `docs/adr/` | Architecture/Product Decision Records (ADR-0001–0034) |
+| `docs/agents/` | กฎการทำงานของ agent, workflow, domain docs และ issue tracker |
+| `docs/INDEX.md` | ดัชนีเอกสารทั้งหมดและลำดับการอ่าน |
+| `prototype/` | HTML/CSS/JavaScript mock และ tests ของ prototype |
+| `prototype/tests/` | ชุดทดสอบ mock (Node built-in test runner) |
+| `.scratch/product-docs/` | tickets, research, review, handoff, freeze/sign-off artifacts ภายใน (ไม่ใช่ canonical ทั้งหมด) |
 | `asset/` | ไฟล์ภาพประกอบเดิมของเอกสาร/prototype |
+| `README.md` | หน้าแรกของโปรเจกต์สำหรับผู้เข้ามาดู repo |
+| `AGENTS.md` | กฎการทำงานของ coding agent ใน repo นี้ |
+| `GLOSSARY.md` | คำศัพท์โดเมนกลาง |
+| `Our_Roots_SRS.md` | SRS baseline เดิม (มีข้อความที่ถูกแทนที่แล้ว; ไม่ใช่ข้อกำหนดล่าสุดเพียงลำพัง) |
+| `.gitignore` | กฎไม่ commit dependencies, build output, env และไฟล์ชั่วคราว |
 
-## แนวทางการทำงานต่อ
+## Build & Deployment
 
-- เริ่มที่ [STATUS](docs/STATUS.md) → [Agent workflow](docs/agents/workflow.md) → [Requirements](docs/requirements.md) และ [Open questions](docs/open-questions.md); ตรวจ `git status` และ ticket ล่าสุดก่อนแก้เอกสารเสมอ
-- เอกสารและ comment ใน tracker เขียนภาษาไทยเป็นหลัก; ข้อกำหนดที่ขัดกันให้ดู ADR/คำตอบที่ยืนยันแล้ว/open questions ห้ามใช้ prototype หรือ research เก่าตัดสินผลิตภัณฑ์แทน
-- ก่อนเริ่มเขียนโค้ดจริง ต้องมีรอบคุยและบันทึกข้อตกลงเรื่อง library, coding conventions และ project scaffolding กับเจ้าของโปรเจกต์ก่อน
-- อย่าเพิ่มบริการเสียเงิน/paid plan หรือสมมติ provider/library จากเอกสาร research เดิมโดยไม่มีการยืนยัน
+- **Build ของตัวระบบจริง:** ยังไม่มี pipeline/build script และยังไม่เลือก stack — จะเพิ่มใน Phase 1/6 ตาม [Roadmap](docs/roadmap.md)
+- **Deployment:** ยังไม่มีการ deploy ขึ้น server ใด; ยังไม่มี production URL หรือขั้นตอน release
+- **Prototype:** เป็น static files ไม่ต้อง build/deploy — เปิดดูในเครื่องได้ทันที
+- **Ops/Go-live:** แผน backup/restore, monitoring, incident, staging/production และ go-live checklist อยู่ใน ticket 20/Ops (ยังเปิด) และ [STATUS](docs/STATUS.md)
 
-## สถานะการเผยแพร่
+## Git Workflow
 
-Repo นี้เป็นชุดเอกสารและ prototype สำหรับเตรียมพัฒนา ยังไม่พร้อมใช้งานจริงและยังไม่มี production deployment; รายละเอียดงานที่ค้าง/ถัดไปดูได้จาก [STATUS](docs/STATUS.md)
+**ปัจจุบัน (ช่วงเอกสาร):**
+- Branch หลัก: `main`; remote: `origin` → `https://github.com/Sarunyamk/family-memory-platform.git`
+- ทำงานเป็น commit ย่อยบน `main` และ push ขึ้น `origin/main` ตามที่เจ้าของโปรเจกต์อนุญาต
+- Commit message ที่ใช้อยู่ใน repo: `docs: ...` (อธิบายสิ่งที่เปลี่ยนแบบสั้นชัด); แนะนำ conventional prefixes ในอนาคต เช่น `feat:`, `fix:`, `test:`, `chore:`
+- ก่อน commit: ตรวจ `git status`, ตรวจลิงก์/ตาราง/ whitespace (`git diff --check`) และอัปเดต `docs/STATUS.md`/ticket ตาม workflow
+- ห้าม commit secret, `.env`, ไฟล์ build หรือ dependency โดยไม่ตั้งใจ
+
+**Pull Request / Branch (อนาคต):**
+- ยังไม่มี branch protection หรือข้อตกลง PR flow เป็นทางการ; เมื่อเริ่ม implementation แนะนำใช้ branch ตามงาน เช่น `feat/<scope>`, `fix/<scope>`, `docs/<scope>` และเปิด PR พร้อมสรุปการทดสอบ/เอกสารอัปเดต
+- รายละเอียด workflow ของ agent/ผู้ร่วมพัฒนา: [docs/agents/workflow.md](docs/agents/workflow.md), [AGENTS.md](AGENTS.md)
+
+## Testing
+
+- **Prototype tests (มีอยู่):** `node --test prototype/tests/board-space.test.cjs` — ชุดทดสอบ mock รุ่นก่อนหน้า (ผลล่าสุดที่บันทึกไว้ 15/15) ตรวจ model ของบอร์ดใน VM แยก ไม่ใช่ acceptance ของระบบจริง; ดู [prototype/tests/README.md](prototype/tests/README.md) และ [prototype/README.md](prototype/README.md)
+- **Prototype syntax check:** `node --check <file.js>` สำหรับไฟล์ JavaScript ของ prototype (ดูรายละเอียดใน prototype README)
+- **ตัวระบบจริง:** ยังไม่มี unit/integration/E2E/security/a11y/performance tests เพราะยังไม่เริ่ม implementation; แผนทดสอบและเกณฑ์ตรวจรับอยู่ใน [ticket 21 (.scratch)](.scratch/product-docs/issues/21-testing-accessibility-performance.md) และ [trace matrix ร่าง](docs/api-trace-matrix.md)
+- ทุก scenario ในเอกสารเป็น **Planned** จนกว่าจะมี implementation และผลรันจริง
+
+## System Architecture
+
+**สถานะ:** ยังไม่มี architecture/schema ที่ implement จริง — ภาพรวมด้านล่างเป็นขอบเขตเชิงแนวคิดจากเอกสาร requirements/ADRs/contracts ที่ต้อง freeze ก่อนเขียนโค้ด
+
+- **Prototype ปัจจุบัน:** static client (HTML/CSS/JS) + `localStorage`; ไม่มี backend, database, auth หรือ realtime server
+- **ระบบที่วางแผน (conceptual):**
+  - Web client สำหรับ Member/Family/Boards/Memories/Should features
+  - Application/API layer ที่ตรวจ session, roles, consent, ownership, quota และ revision ทุกคำสั่ง (ดู [API contract ร่าง](docs/api-contract.md) และ [action map](docs/api-action-map.md))
+  - Data/storage layer สำหรับข้อมูลครอบครัวและไฟล์สื่อ พร้อม retention/cleanup/backup (ยังไม่เลือก database/storage/provider)
+  - Auth/session layer แบบ local invite + passphrase + session (ดู [authentication](docs/authentication.md), [ADR-0009](docs/adr/0009-local-invite-login-and-device-sessions.md))
+  - Realtime collaboration สำหรับ Board (transport/provider ยังไม่เลือก; logical contract ที่ [board-realtime-contract-draft.md](docs/board-realtime-contract-draft.md))
+  - Ops layer: backup/restore, monitoring, cleanup jobs (ยังเป็น Planned; ดู ticket 20 และ [STATUS](docs/STATUS.md))
+- **ข้อมูล/ความสัมพันธ์:** concepts หลักอยู่ใน [requirements](docs/requirements.md), [permissions](docs/permissions.md), [GLOSSARY](GLOSSARY.md) และ ADRs; ER Diagram/architecture data model ยังไม่จัดทำจนกว่า stack/architecture จะ freeze
+
+## API Documentation
+
+- **API ของระบบจริง:** ยังไม่มี backend/API ที่ implement และยังไม่มี Swagger/OpenAPI endpoint ให้เปิดใช้
+- **สัญญา API ร่าง (สำหรับ review/freeze):**
+  - [api-contract.md](docs/api-contract.md) — หลักการกลาง guards/error/revision/idempotency
+  - [api-action-map.md](docs/api-action-map.md) — route/action map ร่าง
+  - [api-action-contract.md](docs/api-action-contract.md) + [api-action-contract-modules.md](docs/api-action-contract-modules.md) — รายละเอียดต่อ action
+  - [api-cross-cutting-contract.md](docs/api-cross-cutting-contract.md), [api-routing-conventions.md](docs/api-routing-conventions.md), [api-field-conventions.md](docs/api-field-conventions.md), [api-parameter-register.md](docs/api-parameter-register.md)
+  - [api-freeze-checklist.md (.scratch)](.scratch/product-docs/api-freeze-checklist.md) และ [api-signoff-sheet.md (.scratch)](.scratch/product-docs/api-signoff-sheet.md) — สิ่งที่ยังต้องตัดสิน/ลงนามก่อน freeze
+- **Swagger/OpenAPI ทางการ:** จะเพิ่มเมื่อเริ่ม implementation/contract freeze; ปัจจุบันให้ใช้เอกสารร่างข้างต้น
+
+## Troubleshooting
+
+**Prototype:**
+- เปิดแล้วไม่พบบอร์ด: ต้องใช้ hash route เช่น `prototype/index.html#/boards` และเปิดผ่านเบราว์เซอร์ที่มี JavaScript เปิดอยู่
+- ข้อมูล mock ไม่ตรง/ต้องการเริ่มใหม่: ล้าง site data หรือ `localStorage` ของ origin ที่เปิด (ระบบไม่ auto reset ข้อมูลผู้ใช้)
+- `node --test prototype/tests/board-space.test.cjs` รันไม่ได้: ตรวจว่าได้ติดตั้ง Node.js และรันจาก repository root
+- รูปภาพ/ฟีเจอร์บางส่วนใน prototype เป็นตัวอย่าง mock ไม่ใช่ media pipeline/realtime จริง — ดู [prototype limitations](prototype/README.md)
+
+**เอกสาร:**
+- หากเอกสารขัดกัน ให้ยึด [requirements](docs/requirements.md) + ADR/คำตอบที่ยืนยันแล้ว + [open questions](docs/open-questions.md); prototype/research ไม่ใช่ข้อกำหนดสุดท้าย
+- ลิงก์เอกสารภายในใช้ relative path; หากย้ายไฟล์ต้องอัปเดตลิงก์และตรวจ `git diff --check`
+
+**ระบบจริง:** ยังไม่มีระบบให้ troubleshoot เพราะยังไม่เริ่ม implementation
+
+## Maintainers
+
+- **Project owner / repository owner:** Sarunyamk (GitHub: [@Sarunyamk](https://github.com/Sarunyamk))
+- **Documentation/planning assistant:** OpenCode (AI coding agent ที่ช่วยร่างและตรวจเอกสารตาม workflow ใน repo นี้)
+- การเปลี่ยนแปลงสำคัญควรอัปเดต ticket/ADR/STATUS และผ่านการยืนยันจากเจ้าของโปรเจกต์ตามขอบเขตงาน; ยังไม่มีทีม maintainer หลายคนหรือช่องทางติดต่ออย่างเป็นทางการอื่น
+
+## Related Documents
+
+| เอกสาร | ลิงก์ |
+| --- | --- |
+| ดัชนีเอกสารทั้งหมด | [docs/INDEX.md](docs/INDEX.md) |
+| SRS baseline เดิม | [Our_Roots_SRS.md](Our_Roots_SRS.md) |
+| Requirements ปัจจุบัน | [docs/requirements.md](docs/requirements.md) |
+| Open questions | [docs/open-questions.md](docs/open-questions.md) |
+| STATUS (งานล่าสุด/จุดเริ่มต่อ) | [docs/STATUS.md](docs/STATUS.md) |
+| Roadmap | [docs/roadmap.md](docs/roadmap.md) |
+| Glossary | [GLOSSARY.md](GLOSSARY.md) |
+| ADRs | [docs/adr/](docs/adr/) |
+| Agent workflow / domain / issue tracker | [docs/agents/workflow.md](docs/agents/workflow.md), [docs/agents/domain.md](docs/agents/domain.md), [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md) |
+| Prototype + limitations | [prototype/README.md](prototype/README.md) |
+| API freeze checklist / sign-off | [.scratch/product-docs/api-freeze-checklist.md](.scratch/product-docs/api-freeze-checklist.md), [.scratch/product-docs/api-signoff-sheet.md](.scratch/product-docs/api-signoff-sheet.md) |
+| Research notes (ข้อมูลประกอบ ไม่ใช่ decision) | [.scratch/product-docs/research/](.scratch/product-docs/research/) |
+| ER Diagram / Architecture data model | **ยังไม่มี** — รอ architecture/data model freeze ก่อน implementation |
+| Swagger / OpenAPI | **ยังไม่มี** — รอ implementation/contract freeze |
+| Wayfinder map | [.scratch/product-docs/map.md](.scratch/product-docs/map.md) |
+| Pre-code plan | [.scratch/product-docs/pre-code-plan.md](.scratch/product-docs/pre-code-plan.md) |
