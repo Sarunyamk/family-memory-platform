@@ -139,7 +139,7 @@
 
 ## 4. Error code catalog (ข้อเสนอ consolidated)
 
-รหัสด้านล่างเป็น canonical proposal ให้ action tables ใช้ร่วมกัน; บางรหัสปรากฏในเอกสาร action แล้ว; ยังไม่ freeze ชื่อสุดท้าย.
+รหัสด้านล่างเป็น **v1 freeze candidate (agent-decided 2026-12-22)** ให้ action tables ใช้ร่วมกัน; บางรหัสปรากฏในเอกสาร action แล้ว; ยังต้องผ่าน proof/QA21 แต่ต้องไม่เพิ่ม/เปลี่ยนชื่อโดยไม่ sync. **การแมป 400/422:** JSON ผิดรูป `MALFORMED_REQUEST` 400; unknown field/query/condition ทางธุรกิจ `VALIDATION_FAILED` 422; เนื้อหา/ชนิด request ไม่รองรับ 415 `UNSUPPORTED_MEDIA_TYPE`; route ไม่รู้ 404 generic; path รู้จักแต่ method ผิด 405 `METHOD_NOT_ALLOWED`.
 
 | HTTP | Code | เมื่อใช้/หมายเหตุ |
 | --- | --- | --- |
@@ -147,6 +147,7 @@
 | 401 | `UNAUTHENTICATED`, `INVALID_CREDENTIALS` | ยังไม่ login/session หมด; credential ผิดต้อง generic ไม่แยกบัญชีมีจริงหรือไม่ |
 | 403 | `ACTION_FORBIDDEN`, `REAUTH_REQUIRED`, `ACCOUNT_INACTIVE`, `FAMILY_CREATION_NOT_ALLOWED` | login แล้วแต่ไม่มีสิทธิ์ action/ต้อง reauth/บัญชีถูกระงับ; ข้อความ 403/404 ตาม ADR-0006 (อ่านได้แต่แก้ไม่ได้ → “ไม่มีสิทธิ์แก้ไข”) |
 | 404 | `NOT_FOUND_OR_NO_ACCESS` | ไม่มีจริง/ต่าง Family/ถูกซ่อนด้วย visibility; ข้อความ “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง”; ไม่มี metadata/fieldErrors ที่บอกการมีอยู่ |
+| 405 | `METHOD_NOT_ALLOWED` | path รู้จักแต่ method ไม่รองรับ (D5a 2026-12-22); ไม่เผยรายละเอียด route/Allow เกินจำเป็น; ไม่ redirect ไปหน้า leak |
 | 409 | `REVISION_CONFLICT`, `STATE_CONFLICT`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `ACTIVE_EDIT_BUSY`, `EDIT_SESSION_EXPIRED`, `OBJECT_LOCKED`, `BOARD_ARCHIVED`, `MEMBER_IS_TREE_ROOT`, `LAST_FAMILY_OWNER`, `LAST_FAMILY_MEMBERSHIP`, `LAST_ACTIVE_SUPER_ADMIN`, `LAST_GROUP_OWNER`, `CAPSULE_LOCKED`, `TIME_GATE_CLOSED`, `GROUP_IN_USE`, `QUOTA_COUNT_FULL`, `STORAGE_FULL`, `MEDIA_CAP_REACHED`, `SOURCE_NOT_READY`, `CONSENT_HOLD`, `EXPORT_ALREADY_ACTIVE`, `ROUND_CHANGED`, `SNAPSHOT_EXPIRED`, `REACTION_NOT_ALLOWED`, `LIKE_NOT_ALLOWED`, `PRIVACY_REQUEST_OPEN`, `ACTIVE_EDITS_CONFIRM_REQUIRED`, `PUBLISH_CONFIRM_REQUIRED`, `AUDIENCE_SOURCE_NOT_ALLOWED`, `HIDE_REASON_CONFLICT`, `USERNAME_TAKEN`, `QUOTA_REQUEST_PENDING`, `STORAGE_CAP_EXCEEDED` | conflict/state guard; ส่ง latest projection เฉพาะผู้มีสิทธิ์อ่าน; สาเหตุ count/bytes/source/time/สิทธิ์ แยกให้ผู้ใช้เข้าใจ |
 | 413 | `INPUT_TOO_LARGE` | ไฟล์ input เกินขนาด (แยกจาก storage/quota เต็ม); ไม่รับ extension/client MIME เป็นหลักฐาน |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | ชนิดไฟล์/รูปแบบ ไม่อยู่ในรายการรับ (JPEG/JPG/PNG/WebP/HEIF-HEIC ภาพนิ่ง; MP4 H.264/AAC video; no SVG/HTML/executable/animated/RAW) |
@@ -156,7 +157,7 @@
 | domain | `INVITE_INVALID`, `RECOVERY_INVALID`, `PUBLISH_NOT_READY`, `AUDIENCE_NOT_ALLOWED`, `DUPLICATE_NICKNAME_CONFIRM_REQUIRED`, `CONFIRM_REQUIRED`, `CAPSULE_NOT_READY`, `INVALID_OPEN_AT`, `MEMORY_ARCHIVED`, `STASHED` ตาม action | ใช้ 400/409/422 ตามที่ action กำหนด; ห้ามใช้ข้อความที่เปิดเผย existence/private |
 
 - Error envelope: `{ ok: false, error: { code, message, fieldErrors?, retryable?, retryAfterSeconds? }, requestId }` (ดู Foundation); `requestId` ใช้ trace ไม่ใช่ idempotency/authorization; stack trace/internal detail/DB error/secret ห้ามหลุด; error ต้องแยก `QUOTA_COUNT_FULL` กับ `STORAGE_FULL` กับ `INPUT_TOO_LARGE` กับ `SOURCE_NOT_READY` กับ `TIME_GATE_CLOSED` ตามที่ผู้ใช้ต้องแก้ต่างกัน
-- **D5a 2026-12-22 accepted:** unknown route → 404 generic / wrong method → 405 `METHOD_NOT_ALLOWED`; `/api` = v1, breaking → `/api/v2`; ไม่ใช้ `ETag`/`If-Match` ใน v1 (ใช้ revision fields + `REVISION_CONFLICT`). **ยังไม่ freeze:** ชื่อ error enum/ข้อความสุดท้าย, field/header/query names, รายละเอียดที่เหลือใน [api-routing-conventions.md](api-routing-conventions.md)/[api-field-conventions.md](api-field-conventions.md).
+- **D5a 2026-12-22 accepted + v1 freeze candidate 2026-12-22:** unknown route → 404 generic / wrong method → 405 `METHOD_NOT_ALLOWED`; `/api` = v1, breaking → `/api/v2`; ไม่ใช้ `ETag`/`If-Match` ใน v1 (ใช้ revision fields + `REVISION_CONFLICT`); ชื่อ field/header/cookie/error ตาม [api-field-conventions.md](api-field-conventions.md)/[api-enums-fields-draft.md](api-enums-fields-draft.md) เป็น v1 candidate (ดู [api-routing-conventions.md](api-routing-conventions.md) สำหรับรายละเอียดที่เหลือ).
 
 ## 5. Trace/ทดสอบที่ต้องทำต่อ
 
@@ -165,7 +166,7 @@
 - Paging: cursor ปลอม/ข้าม scope/ข้าม actor, insert/delete ระหว่างหน้า, สิทธิ์เปลี่ยน/ซ่อน/ถอน consent, OD round ข้ามวัน/เดือน, Life Book comparator precision/unknown/archived, no total/count leak, cache invalidation
 - Errors: mapping 400/401/403/404/409/413/415/422/429/5xx, ข้อความ 404/403 หลัง login, fieldErrors/no-leak, retryable/unknown result
 - Trace specs: [authentication](authentication.md), [permissions](permissions.md), [requirements](requirements.md), [on-this-day](on-this-day.md), [life-book](life-book.md), [media](media.md), [quotas](quotas.md), [time-capsule](time-capsule.md), ADR-0006/0007/0009/0012/0013/0030/0031/0032/0033/0034; acceptance IDs API-C-01–12, OTD-01–13, LB-01–20, MED-01–50, QT-01–26, CAP-01–34 ยัง Planned.
-- **ยังต้องปิด/พิสูจน์ก่อน implement:** field/error enum/cursor/roundKey/header names สุดท้าย, TTL/retention/rate numbers ที่ยัง provisional, CSRF/CSP/session storage/provider proof, search algorithm edge cases, comparator tie-breaker, cleanup/ops proof; D5a–e บันทึก baseline แล้ว 2026-12-22 ([ADR-0039](adr/0039-phase0-route-and-technical-defaults-signoff.md)) แต่ยังไม่ใช่ final freeze/ผลรันจริง.
+- **ยังต้องปิด/พิสูจน์ก่อน implement:** mechanism/cursor expiry/roundKey/string limits, TTL/retention/rate numbers ที่ยัง provisional, CSRF/CSP/session storage/provider proof, search algorithm edge cases, cleanup/ops proof; D5a–e และ v1 freeze candidate ด้านชื่อ/field/header/enum/error (2026-12-22) บันทึกแล้ว ([ADR-0039](adr/0039-phase0-route-and-technical-defaults-signoff.md), [api-enums-fields-draft.md](api-enums-fields-draft.md)) แต่ยังไม่ใช่ final freeze/ผลรันจริง.
 - ## 6. Webhook/cron และ internal jobs — ขอบเขต v1 (ข้อเสนอ)
 
 - **ไม่มี public webhook/inbound integration ใน v1:** LINE อยู่ภายหลัง/นอก scope รุ่นแรกตาม ADR-0026, ไม่มี payment/billing, ไม่มี email/LINE/social login ตาม ADR-0009; **ไม่มี** endpoint webhook หรือ cron สาธารณะที่เรียกด้วย query secret/API key เดียว. ถ้าจะเพิ่มภายหลังต้องมี ADR/contract แยก: ตรวจ signature, timestamp/replay window, event idempotency, secret rotation, allowlist, validation payload, ไม่เชื่อ userId ใน payload, audit/log redaction, rate/abuse limit.

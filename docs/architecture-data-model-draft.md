@@ -53,7 +53,7 @@ flowchart LR
 | MemoryPublishedEdition | memoryId, publishedRevision, snapshot fields/scenes[] | คงฉบับผู้ชมจน publish ใหม่; unpublish/archive/delete มีผลกับ live edition |
 | MemoryTagGuard | memoryId, memberId, tagged?, selfUntaggedAt?, reconsentAt? | หลัง self-untag ห้าม tag กลับจนเจ้าตัวกดยินยอมใหม่; ไม่ข้าม draft เก่า/retry/publish |
 | Like | memoryId, userId, createdAt | unique (memoryId,userId); current rights กำหนดการแสดง/นับ; ไม่มี dislike |
-| Media | id, familyId?, uploaderId, type image/video, purpose, status, primaryKey/bytes/dimensions/duration, sourceMetadata{name?,photoDate?,tagMemberIds?}, revision, hiddenState/consentState, createdAt | ไฟล์หลักเว็บหนึ่งไฟล์ (JPEG/PNG หรือ MP4 ที่เก็บ); ไม่เก็บ raw original ถาวร; source metadata ไม่เปลี่ยน audience/owner |
+| Media | id, familyId?, uploaderId, type image/video, purpose, status, primaryKey/bytes/dimensions/duration, sourceMetadata{name?,photoDate?,tagMemberIds?}, revision, visibility/consentHold, createdAt | ไฟล์หลักเว็บหนึ่งไฟล์ (JPEG/PNG หรือ MP4 ที่เก็บ); ไม่เก็บ raw original ถาวร; source metadata ไม่เปลี่ยน audience/owner |
 | MediaUpload | id, uploaderId, familyId, contextType/contextId, purpose, status, tempKeys[], expiresAt, declared metadata?, duplicateCandidates? | pending→uploading→processing→ready/failed/cancelled/expired; failed cleanup 24 ชม.; ไม่มี upload ลอยเข้าคลังกลาง |
 | MediaVariant | id, mediaId, kind primary/thumbnail/preview/poster, storageKey, bytes, dimensions? | derived จาก primary ที่ยังเก็บ; access ตรวจสิทธิ์เดียวกับ primary |
 | MediaReference | id, mediaId, ownerType/ownerId, placement?, sortOrder? | คงไฟล์เมื่อมี ref; hide/consent hold ไม่ลบ refs; cleanup ตรวจ ref ปัจจุบันทุกแหล่ง |

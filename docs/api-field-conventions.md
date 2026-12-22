@@ -1,6 +1,6 @@
 # Field, ID, revision และ validation conventions — ร่าง (ticket 19)
 
-อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้รวมข้อเสนอ convention ระดับ field ที่ใช้ร่วมทุก action ต่อจาก [api-action-contract.md](api-action-contract.md) หมวด 1 และ [api-action-contract-modules.md](api-action-contract-modules.md) เพื่อปิดช่องว่าง “field/schema/IDs/revisions/date precision/unknown fields/partial update/projection”. **ผู้ใช้ sign-off 2026-12-22 (D5a–d) + schema S1 proposal:** UUIDv4 opaque ID, Instant UTC ms, `Idempotency-Key` header เท่านั้น, paging 20/100, body 64KiB/1MiB, decimal MB/GB + bytes integer, ปี พ.ศ. บน wire, NFC substring search; **ชื่อ field/enum/string limits/error names สุดท้ายยังเป็นข้อเสนอที่ต้อง freeze กับ contract/schema และไม่มี runtime test**.
+อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้รวม convention ระดับ field ที่ใช้ร่วมทุก action ต่อจาก [api-action-contract.md](api-action-contract.md) หมวด 1 และ [api-action-contract-modules.md](api-action-contract-modules.md) เพื่อปิดช่องว่าง “field/schema/IDs/revisions/date precision/unknown fields/partial update/projection”. **สถานะ 2026-12-22: v1 freeze candidate (technical, agent-decided) — ผู้ใช้ sign-off D5a–d + schema S1:** UUIDv4 opaque ID, Instant RFC3339 UTC ms, `Idempotency-Key` header เท่านั้น, paging 20/100, body 64 KiB/1 MiB, decimal MB/GB + bytes integer, ปี พ.ศ. บน wire, NFC substring search; **ชื่อ field/ค่า enum ตาม [api-enums-fields-draft.md](api-enums-fields-draft.md) เป็น v1 candidate; string limits/error enum/proof ยังต้องปิด และไม่มี runtime test.**
 
 ## 1. JSON และ identifier
 
@@ -85,8 +85,8 @@
 | FIELD-05 | Revision/Idempotency contract: `expected<Unit>` ผิด → 409 latest เฉพาะผู้มีสิทธิ์อ่าน; `expectedRevision` ไม่แทน authorization; header key เดิม/payload ต่าง/in-flight ทำงานตาม cross-cutting; body ไม่มี key ซ้ำสองที่จนกำกวม |
 | FIELD-06 | Projection/error precedence: ผู้ไม่มีสิทธิ์อ่าน target ได้ 404 ก่อนเผย fieldErrors/validation; error envelope ไม่มี secret/stack/internal; fieldErrors ไม่มีค่าที่ส่ง/ข้อมูลซ่อน; blind restore/Capsule/export projection ไม่มี field เนื้อหา/ชื่อ/preview/URL |
 
-## 7. ยังเปิดก่อน freeze
+## 7. ยังเปิดก่อน final freeze/proof
 
-- ชื่อ field/enum/route/error code ทั้งหมด (register ยังเป็นร่าง), string length limits ต่อ field/query limit, text normalization edge case/collation เพิ่มเติม, duration หน่วย/ตัวเลข TTL บางส่วน, EventDate field name/serialization, paging `pageInfo.hasMore`/cursor representation, error precedence edge cases; Ops20/QA21 proof ยังไม่มี.
+- v1 freeze candidate ของชื่อ field/enum/precision/units/search/serialization อยู่ใน [api-enums-fields-draft.md](api-enums-fields-draft.md) (agent-decided 2026-12-22) — ต้อง sync กับ schema/implementation และผ่าน proof; ที่ยังเปิด: string max length ต่อ field, query length limit, cursor expiry/`pageInfo` representation, duration หน่วย/timeout realtime, TTL/rate numbers, error precedence edge cases; Ops20/QA21 proof ยังไม่มี.
 - Trace: [api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md), [api-cross-cutting-contract.md](api-cross-cutting-contract.md), [api-routing-conventions.md](api-routing-conventions.md), [api-enums-fields-draft.md](api-enums-fields-draft.md), [api-audit-events-draft.md](api-audit-events-draft.md), [api-parameter-register.md](api-parameter-register.md), [api-trace-matrix.md](api-trace-matrix.md), ticket 21.
-- **ไม่มี product decision ใหม่; D5a–d sign-off 2026-12-22 แล้วแต่ชื่อ field/enum/mechanism/proof ยังไม่ final freeze; ไม่ resolve ticket 19; ไม่เริ่ม code.**
+- **ไม่มี product decision ใหม่; D5a–d sign-off + v1 freeze candidate 2026-12-22; mechanism/proof ยังไม่ final freeze; ไม่ resolve ticket 19; ไม่เริ่ม code.**

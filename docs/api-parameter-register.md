@@ -114,4 +114,4 @@
 
 - ค่าที่มาจากข้อกำหนด: [requirements](requirements.md), [authentication](authentication.md), [account-lifecycle](account-lifecycle.md), [quotas](quotas.md), [media](media.md), [board-collaboration](board-collaboration.md), [time-capsule](time-capsule.md), ADR-0007/0009/0019/0020/0027/0028/0029/0030/0031/0032/0033/0034
 - ข้อเสนอเทคนิค: [api-cross-cutting-contract.md](api-cross-cutting-contract.md), [api-reference-cleanup-contract.md](api-reference-cleanup-contract.md), [api-capability-contract.md](api-capability-contract.md), [api-access-export-contract.md](api-access-export-contract.md), [api-trace-matrix.md](api-trace-matrix.md)
-- **ไม่มี product decision ใหม่ในเอกสารนี้; ไม่ freeze contract/library; ไม่ resolve ticket 19; ไม่ใช่ Phase 0 exit.**
+- **ไม่มี product decision ใหม่ในเอกสารนี้; v1 freeze candidate ด้านชื่อ/field/enum ตาม register/D5a–e 2026-12-22; ค่า mechanism/rate/GB/backup ยังต้องพิสูจน์; ไม่ resolve ticket 19; ไม่ใช่ Phase 0 exit.**

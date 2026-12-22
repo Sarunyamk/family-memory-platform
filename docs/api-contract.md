@@ -65,6 +65,8 @@
 
 ## งานที่ยังเปิดก่อน freeze
 
+> **สถานะ v1 freeze candidate (agent-decided 2026-12-22):** ชื่อ/ค่า wire ตาม [api-enums-fields-draft.md](api-enums-fields-draft.md), mapping 400/422/415/404/405 ตาม [api-cross-cutting-contract.md](api-cross-cutting-contract.md) และ revision/idempotency/paging/security baseline ตาม D5a–e ถือเป็น v1 candidate ให้ implement หลังผ่าน proof; ตารางด้านล่างเป็นบันทึกช่องว่างเดิม — รายการที่ยังเปิดจริงคือ proof/mechanism/ตัวเลขที่ทดสอบจริง (OQ-11/OQ-12/OQ-13, CSRF/CSP/session storage, URL/export mechanism, cleanup/rate numbers, realtime TTL/buffer) และรายการที่ระบุ “ยังเปิด” ใน register.
+
 | งาน | ผลลัพธ์ที่ต้องเพิ่ม |
 | --- | --- |
 | Routes/action table | ร่างแล้ว: [api-action-map.md](api-action-map.md), [api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md), [api-routing-conventions.md](api-routing-conventions.md) (ROUTE-01–06). เหลือ freeze ชื่อ route/method/field สุดท้าย; privacy request flow/route/owner (Ops20); unknown route/wrong method/versioning strategy; query allowlist/header names; bulk/field-selection ไม่มีใน v1 |

@@ -58,7 +58,7 @@ Diagram อธิบายลำดับเชิงเหตุผลตาม
 
 ## ข้อเสนอ logical API surface สำหรับ ticket 19 (แนวทาง transport เลือกแล้ว; schema/token/expiry ยังไม่ freeze)
 
-ส่วนนี้แปลงข้อกำหนดจากตารางด้านบนเป็น logical surface ให้ API contract ใช้ต่อ; แนวทาง transport ที่ผู้ใช้ยืนยัน 2026-12-22 คือ Cloudflare Durable Objects + WebSocket (ADR-0035) แต่ยังไม่ freeze numeric expiry/rate/cursor representation และรายละเอียด token/replay buffer:
+ส่วนนี้แปลงข้อกำหนดจากตารางด้านบนเป็น logical surface ให้ API contract ใช้ต่อ; แนวทาง transport ที่ผู้ใช้ยืนยัน 2026-12-22 คือ Cloudflare Durable Objects + WebSocket (ADR-0035); baseline ตัวเลข/ชื่อ field ด้านล่างเป็น v1 candidate (agent-decided 2026-12-22) แต่ numeric/mechanism ต้องผ่าน Ops20/QA21 proof ก่อน final freeze
 
 | เรื่อง | ข้อเสนอ logical contract |
 | --- | --- |
@@ -73,6 +73,20 @@ Diagram อธิบายลำดับเชิงเหตุผลตาม
 | Reconnect/revoked | reconnect ต้องขอ snapshot/resume ใหม่และตรวจสิทธิ์/สถานะบอร์ดปัจจุบัน; ถ้าถูกถอด membership/role/logout/บัญชี Inactive/บอร์ดถูกลบ → ปิด/ปฏิเสธ room และคำสั่งทันที; replay ต้องไม่คืน body/metadata/event ที่ actor ไม่มีสิทธิ์แล้ว |
 | Errors/idempotency | ใช้ canonical error envelope: 409 `ACTIVE_EDIT_BUSY`/`EDIT_SESSION_EXPIRED`/`OBJECT_LOCKED`/`BOARD_ARCHIVED`/`REVISION_CONFLICT`/`IDEMPOTENCY_IN_PROGRESS`/`IDEMPOTENCY_KEY_REUSED`/`SNAPSHOT_EXPIRED` (ข้อเสนอ), 403/404/401/429 ตามนโยบาย; command/unknown-result ต้องตรวจผลเดิมก่อน retry; numeric timeout/expiry/rate limit คงใน [api-parameter-register.md](api-parameter-register.md) ยังไม่ freeze |
 
+### v1 freeze candidate baseline (agent-decided 2026-12-22; numeric/mechanism proof ยังเปิด)
+
+> ค่าด้านล่างเป็น baseline ให้ implement/ทดสอบหลังผ่าน Phase 0; ปรับได้หลังผล Ops20/QA21 โดยไม่ลด safeguards (เช่น rate/lease/timeout) และต้อง sync เอกสาร/contract.
+
+| เรื่อง | v1 candidate baseline |
+| --- | --- |
+| State read | `GET /api/families/{familyId}/boards/{boardId}/state` → `{ stateCursor, snapshotVersion, board, objects[], reactions[], activeEditSummary[] }`; `stateCursor` เป็น opaque string ผูก board+sequence+epoch; `snapshotVersion` เป็น opaque commit token คู่กับ state; ไม่มี draft/presence history |
+| Event envelope | `{ boardId, sequence, boardRevision, eventType, emittedAt, payload }`; `eventType` (v1 candidate): `object_created`, `object_updated`, `object_deleted`, `reaction_changed`, `edit_session_changed`, `board_archived`, `board_unarchived`, `board_deleted`, `access_changed`; `sequence` เรียงต่อบอร์ดจาก server เท่านั้น; ไม่มี draft/unsaved payload |
+| Cursor/buffer | DO เก็บ event buffer ล่าสุดไม่เกิน 500 events หรือ 10 นาที (แล้วแต่ถึงก่อน; เทียบเท่า 1 ห้องบอร์ด); cursor เก่ากว่า buffer/คนละ epoch → 409 `SNAPSHOT_EXPIRED` แล้ว client ต้องโหลด state ใหม่; ไม่ replay ข้ามสิทธิ์ |
+| Command result | `commandId` (UUID v4 จาก client) เป็น domain identity; `GET /api/families/{familyId}/boards/{boardId}/commands/{commandId}` ตรวจสิทธิ์ปัจจุบันและคืนผลเดิม/404 generic ถ้าไม่มีหรือหมดอายุ; result เก็บ `K1` 24 ชม. (BoardCommand.expiresAt); หลังหมดอายุให้โหลด state ล่าสุดก่อนตัดสินใจใหม่ |
+| Active edit session | `POST .../objects/{objectId}/edit-session` → `{ editSessionId, objectRevision, expiresAt }`; lease TTL 30 วินาที, client renew ทุก 10 วินาที (endpoint renew ตาม transport); save/cancel/disconnect/release ปล่อยทันที; หมดอายุ/ถูกปล่อย/ถูกถอนสิทธิ์ → คำสั่งต่อ 409 `EDIT_SESSION_EXPIRED`/403/404; หนึ่ง active session ต่อ object (`WHERE released_at IS NULL`) |
+| Presence | ephemeral เท่านั้น; ส่งไม่เกิน 10 updates/วินาที/connection (รวมในโควตาประ provisional ของ cross-cutting; ยังปรับได้หลังวัด); coalesce ตำแหน่ง/การเลือกก่อนส่ง; ล้างเมื่อออก/หลุด/ถูกถอน; ไม่มี audit/persistence |
+| Auth re-check | ทุก connection ตรวจ session/บัญชี/Family membership/Board status ตอน handshake และทุกคำสั่ง; ตรวจซ้ำอย่างน้อยทุก 30 วินาทีระหว่างเชื่อมต่อ; revoke/logout/Inactive/archive/delete → ปิด room/ตัด event และปฏิเสธคำสั่งทันที; reconnect ต้อง handshake ใหม่ |
+
 ### Realtime scenarios (Planned; ยังไม่รัน)
 
 | ID (ข้อเสนอ) | Scenario/expected |
@@ -86,4 +100,4 @@ Diagram อธิบายลำดับเชิงเหตุผลตาม
 
 ## งานที่ต้องตัดสินใจต่อและผู้รับช่วง
 
-Ticket 14 ปิดพฤติกรรม/ทิศทางส่วนกลางและหน่วย Undo; 19 รับ API/schema/version/idempotency/errors/expiry/คำสั่งและการโหลดห้อง; 20 รับ persistence/revision/snapshot retention/monitoring/backup; 21 รับ device/a11y/multi-client/expiry evidence/performance; 23 รับ media processing/consent/reference lifecycle. จำนวน viewers/User/Family รวมและงบศูนย์ต้องใช้ประเมินบริการจริง; แนวทาง provider/library เลือกแล้ว 2026-12-22 (Cloudflare DO + WebSocket — ADR-0035) แต่ยังไม่รับรอง free-tier capacity/revoke/lease/timeout/replay กับ 10 editors + viewers และไม่ใช้ผล research เก่าแทนหลักฐาน. แผน [MBT-25–29](board-acceptance.md) ยังไม่รันระบบจริง และรายละเอียดงานปลายทางเป็นเงื่อนไขก่อน implementation ไม่ถูกยกเลิกเพราะปิด ticket 14
+Ticket 14 ปิดพฤติกรรม/ทิศทางส่วนกลางและหน่วย Undo; 19 รับ API/schema/version/idempotency/errors/expiry/คำสั่งและการโหลดห้อง (v1 candidate baseline ด้านบน) — ยังต้องพิสูจน์กับ DO/WebSocket จริง; 20 รับ persistence/revision/snapshot retention/monitoring/backup; 21 รับ device/a11y/multi-client/expiry evidence/performance; 23 รับ media processing/consent/reference lifecycle. จำนวน viewers/User/Family รวมและงบศูนย์ต้องใช้ประเมินบริการจริง; แนวทาง provider/library เลือกแล้ว 2026-12-22 (Cloudflare DO + WebSocket — ADR-0035) แต่ยังไม่รับรอง free-tier capacity/revoke/lease/timeout/replay กับ 10 editors + viewers และไม่ใช้ผล research เก่าแทนหลักฐาน. แผน [MBT-25–29](board-acceptance.md) ยังไม่รันระบบจริง และรายละเอียดงานปลายทางเป็นเงื่อนไขก่อน implementation ไม่ถูกยกเลิกเพราะปิด ticket 14

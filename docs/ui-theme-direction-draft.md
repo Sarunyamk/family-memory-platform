@@ -224,6 +224,7 @@
 | **โพลารอยด์** | backdrop `#F8EFE5`; frame/card `#FFFDF8`; tape `#E7BFAE`/`#D8C9A8` | ink `#2C2A28`; ink2 `#594F45`; muted `#6B5F53`; accent `#A64B2E`; heading Noto Serif Thai; accent caption ได้ Mali เฉพาะข้อความสั้น | กรอบขาวโพลารอยด์, เทปวาชิ/มุมภาพ decorative, เอียงกรอบได้เล็กน้อยเฉพาะ decorative; ข้อความ/content ตรง; contrast: ink/card 14.06:1 · muted/card 6.10:1 · accent/bg 5.04:1 |
 | **เรียบง่าย** | bg `#FAF9F5`; surface `#FFFFFF`; border `#E7E5DF` | ink `#1F2523`; ink2 `#4F5955`; muted `#5B6561`; accent `#2F5D57`; Noto Sans Thai (หัวเรื่อง 600) | single column, whitespace มาก, รูปเต็มความกว้าง, ไม่มี texture/กรอบตกแต่ง, เส้นคั่นบาง; contrast: ink/bg 14.80:1 · ink2/bg 6.89:1 · muted/bg 5.73:1 · accent/bg 7.06:1 |
 
+- ตรวจ contrast ซ้ำ 2026-12-22 ด้วยสูตร WCAG: คู่สีที่ระบุใน §5–§6 ตรงตามตัวเลขทั้งหมด (เช่น วันดีดี ink/stage 13.08:1, ไปเที่ยว ink/stage 10.89:1, sticky 7.94–10.31:1, Memories themes 4.75–14.80:1); ยังต้องทดสอบ token จริงใน Phase 1/QA21.
 - ธีม Memories ต้องไม่เปลี่ยนสิทธิ์/ผู้ชม/เนื้อหา/Like; การเปลี่ยนธีมไม่ทำให้ภาพหรือข้อความถูกลบ/ย้ายลำดับ; ต้องทดสอบกับทั้งโหมดอัลบั้มและภาพเป็นฉาก.
 - หลีกเลี่ยงการหมุนข้อความ/frame ที่ทำให้อ่านไม่ได้; `Mali` ใช้เฉพาะ caption สั้น/ป้าย decorative; body ยังเป็น Noto Sans Thai ≥16–17px.
 
