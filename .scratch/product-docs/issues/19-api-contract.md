@@ -26,6 +26,8 @@ Created: 2026-12-17
 
 ## Progress
 
+- 2026-12-22 Owner OpenCode: Audit error codes ใน action contracts เทียบ canonical catalog: เพิ่ม `FAMILY_CREATION_NOT_ALLOWED` ใน 403; เพิ่ม `ACTIVE_EDITS_CONFIRM_REQUIRED`, `PUBLISH_CONFIRM_REQUIRED`, `AUDIENCE_SOURCE_NOT_ALLOWED`, `HIDE_REASON_CONFLICT`, `USERNAME_TAKEN`, `QUOTA_REQUEST_PENDING`, `STORAGE_CAP_EXCEEDED` ใน 409; แทน `MOOT` ด้วย `STATE_CONFLICT` ใน media metadata patch; rescan codes ใน Foundation/Modules/access/privacy/capability → not in catalog 0. ยังไม่ freeze enum/ไม่ resolve19.
+
 - 2026-12-22 Owner OpenCode: Reconcile idempotency class ระหว่าง Foundation/Modules กับ cross-cutting: Board archive/unarchive = K2, Board commands = K1+commandId, Memories unpublish/archive/unarchive = K2, media upload initiate = K1/hide-unhide = K2; Foundation group update K1/delete K2, group membership/role/owner = K2; cross-cutting เพิ่ม group membership/role/owner/delete K2 + group create/update K1 + Member/Relationship delete/restore K2. ยังไม่ freeze TTL/ไม่ resolve19.
 
 - 2026-12-22 Owner OpenCode: Sync audit records กับ generic envelope: capability contract §5 ใช้ `{ ...auditEnvelopeFields, action: "capability_override", targetType:"user", targetId, changeSummary:{capability,scope,groupId?,previousEffect,newEffect,authorizationRevisionBefore/After} }`; replay key เดิมไม่ bump/audit ซ้ำ; enum register `CapabilityOverrideAudit` sync; audit catalog §2 เพิ่มตัวอย่าง changeSummary ต่อ event (privacy/export/capsule_open/blind_restore; ไม่มี body/URL/secret); privacy flow audit bullet sync generic envelope. ยังไม่ freeze/ไม่ resolve19.
