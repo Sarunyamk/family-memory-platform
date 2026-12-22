@@ -51,7 +51,7 @@
 | Capsule create/edit draft | `K1` | optional | draftRevision/readiness; quota count |
 | Capsule edit sealed/recipients/open-at/seal/cancel/delete | `K2` | required | server time/ownership/readiness/source rights; delete permanent/no restore/quota count ครั้งเดียว |
 | Capsule open acknowledgement | `K3` | required | unique `(capsuleId,recipientUserId)`; first successful open sets openedAt; repeated idempotent; opened record คงตามนโยบาย |
-| Consent/privacy requests | ตาม action ที่ freeze | required เมื่อเป็น terminal mutation | ยังไม่ freeze flow/owner; ต้อง audit/ไม่ auto-delete เกินนโยบาย |
+| Consent/privacy requests | `K1` create/triage; `K2` terminal resolve/reject/withdraw (ข้อเสนอ) | required เมื่อ terminal mutation; create/triage optional key | route/state ตาม [api-privacy-request-flow.md](api-privacy-request-flow.md) (PRIV-01–10) ยังไม่ freeze; ต้อง audit/ไม่ auto-delete เกินนโยบาย; duplicate open → 409 `PRIVACY_REQUEST_OPEN` (ข้อเสนอ) |
 | Export User/Family create | `K2` | required | 1 active export ต่อ User; replay ไม่สร้าง job ซ้ำ; link download ตรวจสิทธิ์ทุกครั้ง; file retention 7 วัน |
 | Audit/reads/cursor pages | `K0` | ไม่ | no-store ตาม scope; cursor validation ตามข้อ 3 |
 
@@ -145,7 +145,7 @@
 | 401 | `UNAUTHENTICATED`, `INVALID_CREDENTIALS` | ยังไม่ login/session หมด; credential ผิดต้อง generic ไม่แยกบัญชีมีจริงหรือไม่ |
 | 403 | `ACTION_FORBIDDEN`, `REAUTH_REQUIRED`, `ACCOUNT_INACTIVE` | login แล้วแต่ไม่มีสิทธิ์ action/ต้อง reauth/บัญชีถูกระงับ; ข้อความ 403/404 ตาม ADR-0006 (อ่านได้แต่แก้ไม่ได้ → “ไม่มีสิทธิ์แก้ไข”) |
 | 404 | `NOT_FOUND_OR_NO_ACCESS` | ไม่มีจริง/ต่าง Family/ถูกซ่อนด้วย visibility; ข้อความ “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง”; ไม่มี metadata/fieldErrors ที่บอกการมีอยู่ |
-| 409 | `REVISION_CONFLICT`, `STATE_CONFLICT`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `ACTIVE_EDIT_BUSY`, `EDIT_SESSION_EXPIRED`, `OBJECT_LOCKED`, `BOARD_ARCHIVED`, `MEMBER_IS_TREE_ROOT`, `LAST_FAMILY_OWNER`, `LAST_FAMILY_MEMBERSHIP`, `LAST_ACTIVE_SUPER_ADMIN`, `LAST_GROUP_OWNER`, `CAPSULE_LOCKED`, `TIME_GATE_CLOSED`, `GROUP_IN_USE`, `QUOTA_COUNT_FULL`, `STORAGE_FULL`, `MEDIA_CAP_REACHED`, `SOURCE_NOT_READY`, `CONSENT_HOLD`, `EXPORT_ALREADY_ACTIVE`, `ROUND_CHANGED`, `SNAPSHOT_EXPIRED`, `REACTION_NOT_ALLOWED`, `LIKE_NOT_ALLOWED` | conflict/state guard; ส่ง latest projection เฉพาะผู้มีสิทธิ์อ่าน; สาเหตุ count/bytes/source/time/สิทธิ์ แยกให้ผู้ใช้เข้าใจ |
+| 409 | `REVISION_CONFLICT`, `STATE_CONFLICT`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `ACTIVE_EDIT_BUSY`, `EDIT_SESSION_EXPIRED`, `OBJECT_LOCKED`, `BOARD_ARCHIVED`, `MEMBER_IS_TREE_ROOT`, `LAST_FAMILY_OWNER`, `LAST_FAMILY_MEMBERSHIP`, `LAST_ACTIVE_SUPER_ADMIN`, `LAST_GROUP_OWNER`, `CAPSULE_LOCKED`, `TIME_GATE_CLOSED`, `GROUP_IN_USE`, `QUOTA_COUNT_FULL`, `STORAGE_FULL`, `MEDIA_CAP_REACHED`, `SOURCE_NOT_READY`, `CONSENT_HOLD`, `EXPORT_ALREADY_ACTIVE`, `ROUND_CHANGED`, `SNAPSHOT_EXPIRED`, `REACTION_NOT_ALLOWED`, `LIKE_NOT_ALLOWED`, `PRIVACY_REQUEST_OPEN` | conflict/state guard; ส่ง latest projection เฉพาะผู้มีสิทธิ์อ่าน; สาเหตุ count/bytes/source/time/สิทธิ์ แยกให้ผู้ใช้เข้าใจ |
 | 413 | `INPUT_TOO_LARGE` | ไฟล์ input เกินขนาด (แยกจาก storage/quota เต็ม); ไม่รับ extension/client MIME เป็นหลักฐาน |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | ชนิดไฟล์/รูปแบบ ไม่อยู่ในรายการรับ (JPEG/JPG/PNG/WebP/HEIF-HEIC ภาพนิ่ง; MP4 H.264/AAC video; no SVG/HTML/executable/animated/RAW) |
 | 422 | `VALIDATION_FAILED` | field/เงื่อนไขทางธุรกิจผิด; `fieldErrors` เฉพาะที่เปิดเผยได้; ไม่คืนข้อมูลที่ผู้ใช้ไม่มีสิทธิ์รู้ |

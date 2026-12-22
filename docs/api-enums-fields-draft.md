@@ -113,6 +113,12 @@
 | `AuditEvent` fields | `auditEventId`, `familyId`, `actorUserId`, `action`, `targetType`, `targetId`, `occurredAt`, `requestId` | ข้อเสนอชื่อ field | ADR-0006/0007; action catalog ยังเปิด |
 | `AuditEvent.action` (ตัวอย่างข้อเสนอ) | `invite_create/redeem/revoke`, `role_change`, `membership_add/remove`, `group_create/delete`, `content_publish/unpublish/delete`, `export`, `family_delete`, `capsule_open`, `quota_change`, `capability_override`, `blind_restore` | ข้อเสนอชื่อ wire; เหตุการณ์สำคัญตาม ADR-0006 + contract ร่าง; ต้อง freeze รายการสมบูรณ์/ครอบคลุม side effect (ไม่ log การอ่านปกติ) | ADR-0006/0007 |
 | `CapabilityOverrideAudit` | `auditEventId`, `action` (`capability_override`), `familyId`, `actorUserId`, `actorRoleSummary`, `targetUserId`, `capability`, `scope`, `groupId?`, `previousEffect`, `newEffect`, `reason?`, `authorizationRevisionBefore/After`, `occurredAt`, `requestId` | ข้อเสนอ field ตาม capability contract §5 (action เดียวครอบ PUT/DELETE/no-op; freeze enum) | [api-capability-contract.md](api-capability-contract.md) §5 |
+| `PrivacyRequest.type` | `access_export`, `correction`, `deletion`, `hide`, `consent_withdraw`, `other` | ข้อเสนอ | [api-privacy-request-flow.md](api-privacy-request-flow.md) §3 |
+| `PrivacyRequest.state` | `received`, `triage`, `awaiting_requester`, `in_progress`, `resolved`, `rejected`, `withdrawn` | ข้อเสนอ | flow §4 |
+| `PrivacyRequest.requesterKind` | `user`, `member_without_user`, `contact` | ข้อเสนอ | flow §3 |
+| `PrivacyRequest.channel` | `in_app_user`, `in_app_family`, `email`, `contact` | ข้อเสนอ | flow §2/§3 |
+| `PrivacyRequestTarget` | `{ resourceType, resourceId }` | ข้อเสนอ | flow §3 |
+| `PrivacyRequest` fields | `requestId`, `type`, `requesterKind`, `requesterUserId?`, `subjectMemberId?`, `familyId?`, `submittedByUserId?`, `channel`, `targetRefs[]`, `summary?`, `state`, `assignedRole?`, `createdAt`, `updatedAt`, `slaTargetAt?`, `firstResponseAt?`, `resolvedAt?`, `outcomeCode?`, `outcomeSummary?`, `requestRevision` | ข้อเสนอ (projection ผู้ขอไม่มี internal notes/staff/ข้อมูลผู้อื่น) | flow §3 |
 | `Restore.blindProjection` | `resourceType`, `deletedAt`, `deletedBy?`, `originalOwner?`, `refCount` | ยืนยันเฉพาะ metadata ที่ไม่ใช่เนื้อหา (2026-12-22); ชื่อ field ข้อเสนอ | OQ-09/capsule-restore mechanism §4 |
 
 ## 8. Field naming ที่ยังขัด/ต้อง freeze

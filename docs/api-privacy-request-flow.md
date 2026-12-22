@@ -15,8 +15,8 @@
 | ช่องทาง | Actor | Route (ข้อเสนอ) | ข้อกำหนด |
 | --- | --- | --- | --- |
 | User ในแอป | User active | `POST /api/me/privacy-requests`; `GET /api/me/privacy-requests(/{requestId})`; `POST .../{requestId}/withdraw` | เฉพาะคำขอของตน; ไม่เห็นคำขอ/ข้อมูลผู้อื่น; ไม่ต้องมี reauth (แต่การดำเนินการภายในเช่น export ใช้ reauth ตาม action นั้น) |
-| Member ไม่มี User ผ่าน FO/Editor | FO/Family Editor ตาม scope | `POST /api/families/{familyId}/privacy-requests` (ระบุ `memberId`); `GET .../privacy-requests/{requestId}` | ส่งแทน Member ในscope ได้เท่านั้น; ไม่สร้าง User/ไม่ให้สิทธิ์เข้าถึงข้อมูล Member เกินกว่า role มี; verify ตัวตนตาม Ops process |
-| ช่องทางติดต่อ/Ops (อีเมล/ฟอร์มนอกระบบ) | SA/Ops ที่รับเรื่อง | `POST /api/admin/privacy-requests` (source=`email`/`contact`) + `GET/PATCH state` ตาม role | บันทึกเฉพาะ metadata/สรุปคำขอ ไม่เก็บอีเมลทั้งฉบับ/เอกสารแนบในระบบ; ตรวจสอบตัวตน/ช่องทางตอบกลับนอกระบบ |
+| Member ไม่มี User ผ่าน FO/Editor | FO/Family Editor ตาม scope | `POST /api/families/{familyId}/privacy-requests` (ระบุ `memberId`); `GET .../privacy-requests/{requestId}`; `POST .../privacy-requests/{requestId}/triage` (ตามที่ freeze ว่า FO/Editor ทำได้หรือส่งต่อ SA) | ส่งแทน Member ในscope ได้เท่านั้น; ไม่สร้าง User/ไม่ให้สิทธิ์เข้าถึงข้อมูล Member เกินกว่า role มี; verify ตัวตนตาม Ops process |
+| ช่องทางติดต่อ/Ops (อีเมล/ฟอร์มนอกระบบ) | SA/Ops ที่รับเรื่อง | `POST /api/admin/privacy-requests` (source=`email`/`contact`); `GET /api/admin/privacy-requests(/{requestId})`; action subresource `POST .../{requestId}/triage`, `.../await-requester`, `.../start`, `.../resolve`, `.../reject` (ชื่อ/ชุด action เป็นข้อเสนอ) | บันทึกเฉพาะ metadata/สรุปคำขอ ไม่เก็บอีเมลทั้งฉบับ/เอกสารแนบในระบบ; ตรวจสอบตัวตน/ช่องทางตอบกลับนอกระบบ; **ไม่มี generic `PATCH { state }`** ตาม routing conventions |
 | สาธารณะ (ไม่ล็อกอิน) | — | **ไม่มี public API** | หน้าเว็บประกาศอีเมล/ช่องทางติดต่อเป็นข้อความ; ไม่มี public form endpoint ที่สร้างข้อมูลก่อนยืนยันตัวตนใน v1 |
 
 - Route/ชื่อ field ทั้งหมดเป็นข้อเสนอ; ต้อง freeze กับ routing/field conventions. Form ในแอปสำหรับ Member ไม่มี User ใช้ route Family scope หรือ admin ตามที่ freeze; ผู้ยื่นต้องไม่เห็นเนื้อหาที่ตนไม่มีสิทธิ์.
@@ -44,7 +44,9 @@
 | `triage/awaiting/in_progress → rejected` | ผู้มีอำนาจตัดสิน (ข้อขัดแย้ง = SA) | ต้องมี reason code/summary ที่เปิดเผยได้; ไม่เปลี่ยนข้อมูล; ผู้ขอเห็นผลตามช่องทาง | transition |
 | `received/triage/awaiting_requester → withdrawn` | ผู้ขอ/ผู้ส่งแทน (ตามสิทธิ์) | ปิดก่อนเริ่ม/ระหว่างรอ; ถ้าอยู่ `in_progress` ต้อง freeze ว่ายกเลิกได้หรือไม่ (ข้อเสนอ: ได้จนกว่าจะมี irreversible action เช่น permanent delete) | transition |
 
-- การเปลี่ยน state ต้อง atomic + ตรวจ `requestRevision`/สิทธิ์ actor + audit; ล้มเหลวไม่เปลี่ยน state; concurrent transition มีผู้ชนะเดียว → 409 `REVISION_CONFLICT`/`STATE_CONFLICT`.
+- การเปลี่ยน state ต้อง atomic + ตรวจ `requestRevision`/สิทธิ์ actor + audit; ล้มเหลวไม่เปลี่ยน state; concurrent transition มีผู้ชนะเดียว → 409 `REVISION_CONFLICT`/`STATE_CONFLICT`; route ต่อ action เป็นข้อเสนอ: `POST .../triage`, `.../await-requester`, `.../start`, `.../resolve`, `.../reject`, `.../withdraw` (action subresource; ไม่มี generic `PATCH state`).
+- Idempotency class (ข้อเสนอตาม [api-cross-cutting-contract.md](api-cross-cutting-contract.md) §1): create `K1` (optional key), non-terminal transitions (`triage`/`await-requester`/`start`) `K1`, terminal mutation (`resolve`/`reject`/`withdraw`) `K2` + `Idempotency-Key` required; retry/replay ตรวจสิทธิ์ปัจจุบันและไม่เปลี่ยน state ซ้ำ.
+- Duplicate open request: ข้อเสนอ `PRIVACY_REQUEST_OPEN` (409) เมื่อมีคำขอเปิดอยู่แล้วสำหรับ `(subject, type, targetRef)` ที่ผู้เรียกมีสิทธิ์เห็น; ไม่เปิดเผย requestId ของผู้อื่น.
 - ห้ามเปลี่ยน `resolved`/`rejected`/`withdrawn` กลับโดยไม่มี flow ใหม่ (เปิดคำขอใหม่แทน; ต้อง freeze).
 
 ### 4.1 Race/edge กับ delete, consent, capability และ export
