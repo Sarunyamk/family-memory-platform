@@ -129,6 +129,10 @@ Created: 2026-12-17
 - **Explicit deny authority:** ทดสอบว่า FO ตั้ง/ถอน deny ได้เฉพาะสมาชิกที่ไม่ใช่ Family Owner (รวม Group role); FO ไม่สามารถตั้ง/ถอน deny บน Family Owner หรือ capability ระดับ FO/platform; SA ทำได้ตาม scope; คง last-owner/last-SA safeguards; deny ไม่ตัด baseline/ไม่ข้าม privacy/time/ownership/consent/quota.
 - **URL/export (OQ-07):** ทดสอบ media/preview/thumbnail URL ที่ออกแล้วยังใช้ได้จนหมดอายุ ≤5 นาทีหลังถอนสิทธิ์/ซ่อน/ถอน consent, ไม่สามารถขอลิงก์ใหม่ได้; export download ตรวจสิทธิ์ปัจจุบันทุกครั้งและถูกตัดทันทีเมื่อสิทธิ์/เงื่อนไขไม่ผ่าน (ไม่ใช่ bearer link อยู่ได้ 7 วัน), ลิงก์/files หมดอายุ 7 วัน, ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้; cache/log redaction. ทั้งหมด Planned ไม่มี runtime test.
 
+### 2026-12-22 — Privacy/consent request flow draft สำหรับตรวจรับ
+
+[api-privacy-request-flow.md](../../../docs/api-privacy-request-flow.md) มี PRIV-01–08 Planned: User/Member-no-User/contact intake (ไม่มี public API), state machine/requestRevision/audit transitions, mapping ไป action เดิม (User/Family export, profile/member edit, permanent delete/soft delete 30 วัน, hide/unhide consent hold, consent withdrawal), projection ผู้ขอ/Ops/SA, SLA 7 วันทำการ, race/rate; ยังไม่ freeze owner/state/SLA pause/route/retention/ผู้ดำเนินการ; ไม่มี runtime test.
+
 ### 2026-12-22 — Freeze decision brief (D1–D6) สำหรับขอความยืนยัน
 
 [api-freeze-decisions-brief.md](../api-freeze-decisions-brief.md) รวบทางเลือก/ข้อดีข้อเสีย/คำถามแยกเจ้าของ: D1 OQ-08 owner cancel หลังลบ Family (A1 owner-only draft/A2 read-only/A3 purge), D2 privacy/consent request flow + state machine, D3 audit tiers 1–3 + denied/failed, D4 guard audit CAP-OV-13/14 sign-off, D5 technical choices/mechanism (URL/export/idempotency/routing/rate/realtime/OQ-11–13), D6 Ops/QA proof list. เป็นข้อเสนอเท่านั้น ยังไม่ freeze; freeze checklist §4 link brief. ไม่มี runtime test.

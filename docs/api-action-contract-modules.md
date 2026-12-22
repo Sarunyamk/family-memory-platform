@@ -102,7 +102,7 @@
 
 ## 7. กลุ่ม J — Privacy, export, admin/ops และข้อจำกัดที่ยังเปิด
 
-- field/enum ของ export/audit/blind restore เป็นข้อเสนอ; ดู [api-enums-fields-draft.md](api-enums-fields-draft.md) §7 — AuditEvent.action ต้อง freeze รายการสมบูรณ์รวม capability override/blind restore.
+- field/enum ของ export/audit/blind restore เป็นข้อเสนอ; ดู [api-enums-fields-draft.md](api-enums-fields-draft.md) §7 — AuditEvent.action ต้อง freeze รายการสมบูรณ์รวม capability override/blind restore; privacy/consent request flow ร่าง/PRIV-01–08 อยู่ที่ [api-privacy-request-flow.md](api-privacy-request-flow.md).
 
 | Action (route ร่าง) | Request → response (ข้อเสนอ) | Guards/validation | Revision/atomic/concurrency | Idempotency/error & open (ข้อเสนอ) |
 | --- | --- | --- | --- | --- |

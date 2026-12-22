@@ -1,0 +1,90 @@
+# Privacy / consent request flow — ร่างสำหรับ ticket 19
+
+อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้แปลง [api-freeze-decisions-brief.md](../.scratch/product-docs/api-freeze-decisions-brief.md) D2 เป็น contract ร่างสำหรับคำขอ privacy/consent (รับคำขอ → ตรวจสอบ → ดำเนินการผ่าน action เดิมของโมดูล → ปิดคำขอ). ยึด [ADR-0007](adr/0007-privacy-consent-retention-export-deletion.md)/[ADR-0006](adr/0006-authorization-permission-matrix-and-audit.md) และ consent/media rules. **ทุกอย่างเป็นข้อเสนอร่างก่อน freeze**; flow/owner/state/SLA/retention ยังต้องยืนยันกับผู้ใช้/Ops20; ไม่มี runtime test.
+
+## 1. หลักที่ยืนยันแล้ว (ADR-0007/0006/media/ADR-0033)
+
+- User ทุกคนยื่นคำขอ **export / ลบ / ซ่อน / แก้ไขข้อมูลของตน** ได้; Member ที่ไม่มี User ทำคำขอผ่าน Family Owner/Family Editor หรือช่องทางติดต่อ; ช่องทาง = ฟอร์มในแอป + อีเมลที่ประกาศ; เป้าหมายตอบกลับภายใน **7 วันทำการ**; ข้อขัดแย้งให้ **Platform Super Admin** ตัดสิน; ทุกคำขอบันทึก/มี audit (ADR-0007)
+- คำขอ privacy/consent **ไม่ใช่สิทธิ์หรือ bypass ใหม่**: การ export/แก้/ลบ/ซ่อน/ถอน consent ต้องทำผ่าน action/สิทธิ์ของโมดูลนั้นตามปกติ; ผู้จัดการคำขอไม่มีสิทธิ์อ่าน private/body/Capsule ก่อนเวลาหรือแก้แทนเจ้าของจาก role; ไม่มี break-glass ในแอปรุ่นแรก
+- **ถอน consent → ซ่อนเนื้อหาชั่วคราวจนตรวจสอบ; unhide ต้องผ่าน consent hold/คำขอที่จำเป็น** ไม่มี role/ปุ่มข้าม; hide/unhide source ทำโดย uploader/FO ที่มีสิทธิ์ตาม ADR-0033; คำขอไม่มีผล auto-delete/unhide เอง
+- Board/Memories/Capsule รายตัวยืนยันลบถาวรไม่มี trash/restore (ADR-0031); Member/Relationship soft delete 30 วัน + restore/ purge ตาม ADR-0007 (ยกเว้นการลบถาวรตาม module rules); privacy deletion ต้องไม่ bypass retention/ownership/last-owner guards
+- v1 ไม่มี automated email/SMS/LINE sending สำหรับ auth/invite/recovery (ADR-0009) และไม่มี public guest link/ฟอร์มไม่ล็อกอินที่เปิดเผยข้อมูล; การตอบ Member ไม่มี User ผ่านช่องทางที่ประกาศ/เจ้าหน้าที่/Ops
+
+## 2. Intake channels และ route ร่าง
+
+| ช่องทาง | Actor | Route (ข้อเสนอ) | ข้อกำหนด |
+| --- | --- | --- | --- |
+| User ในแอป | User active | `POST /api/me/privacy-requests`; `GET /api/me/privacy-requests(/{requestId})`; `POST .../{requestId}/withdraw` | เฉพาะคำขอของตน; ไม่เห็นคำขอ/ข้อมูลผู้อื่น; ไม่ต้องมี reauth (แต่การดำเนินการภายในเช่น export ใช้ reauth ตาม action นั้น) |
+| Member ไม่มี User ผ่าน FO/Editor | FO/Family Editor ตาม scope | `POST /api/families/{familyId}/privacy-requests` (ระบุ `memberId`); `GET .../privacy-requests/{requestId}` | ส่งแทน Member ในscope ได้เท่านั้น; ไม่สร้าง User/ไม่ให้สิทธิ์เข้าถึงข้อมูล Member เกินกว่า role มี; verify ตัวตนตาม Ops process |
+| ช่องทางติดต่อ/Ops (อีเมล/ฟอร์มนอกระบบ) | SA/Ops ที่รับเรื่อง | `POST /api/admin/privacy-requests` (source=`email`/`contact`) + `GET/PATCH state` ตาม role | บันทึกเฉพาะ metadata/สรุปคำขอ ไม่เก็บอีเมลทั้งฉบับ/เอกสารแนบในระบบ; ตรวจสอบตัวตน/ช่องทางตอบกลับนอกระบบ |
+| สาธารณะ (ไม่ล็อกอิน) | — | **ไม่มี public API** | หน้าเว็บประกาศอีเมล/ช่องทางติดต่อเป็นข้อความ; ไม่มี public form endpoint ที่สร้างข้อมูลก่อนยืนยันตัวตนใน v1 |
+
+- Route/ชื่อ field ทั้งหมดเป็นข้อเสนอ; ต้อง freeze กับ routing/field conventions. Form ในแอปสำหรับ Member ไม่มี User ใช้ route Family scope หรือ admin ตามที่ freeze; ผู้ยื่นต้องไม่เห็นเนื้อหาที่ตนไม่มีสิทธิ์.
+- Intake validation: ประเภทคำขอ, target ref (resourceType/resourceId หรือ memberId), ช่องทาง, ผู้ยื่น, วันที่; ข้อความอธิบาย optional แบบ plain text จำกัดความยาวและห้ามใส่ข้อมูลอ่อนไหวเกินจำเป็น; unknown fields reject; rate limit ต่อ actor/IP; duplicates รวม/ไม่รวมเป็นข้อเสนอ (ห้าม auto merge ข้ามคน).
+
+## 3. Schema ร่างของ PrivacyRequest
+
+`{ requestId, type, requesterKind ("user"|"member_without_user"|"contact"), requesterUserId?, subjectMemberId?, familyId?, submittedByUserId?, channel ("in_app_user"|"in_app_family"|"email"|"contact"), targetRefs: [{ resourceType, resourceId }], summary?, state, assignedRole?, createdAt, updatedAt, slaTargetAt?, firstResponseAt?, resolvedAt?, outcomeCode?, outcomeSummary?, requestRevision }`
+
+- `type` (ข้อเสนอ): `access_export`, `correction`, `deletion`, `hide`, `consent_withdraw`, `other`.
+- `summary` เป็น plain text สั้นสำหรับเจ้าหน้าที่ ไม่ใช่ที่เก็บเนื้อหา/ไฟล์/users' secrets; projection ต่อผู้ขอไม่มี internal notes/assigned staff/ข้อมูลผู้อื่น; ผู้ขอเห็น state/outcomeSummary ที่เปิดเผยได้เท่านั้น.
+- `slaTargetAt` คำนวณจาก 7 วันทำการตามปฏิทิน/timezone ที่ Ops กำหนด (ข้อเสนอ; ยังไม่ freeze); `requestRevision` กัน stale transition และ bump ทุกครั้งที่ state เปลี่ยน.
+
+## 4. State machine ร่าง
+
+`received → triage → awaiting_requester? → in_progress → resolved | rejected | withdrawn`
+
+| State/transition | Actor ที่ทำได้ (ข้อเสนอ) | Guard/ผลข้างเคียง | Audit (ข้อเสนอ) |
+| --- | --- | --- | --- |
+| `received` (สร้าง) | User เอง / FO-Editor ในscope (Member ไม่มี User) / SA (contact) | validation/intake; ยังไม่เปลี่ยนข้อมูล/สิทธิ์ใด; ต้องไม่ auto-delete/auto-unhide | `privacy_request_created` |
+| `received → triage` | SA/Ops ผู้รับผิดชอบ (หรือ FO/Editor สำหรับ Member ตามที่ freeze) | ยืนยันประเภท/ขอบเขต/ช่องทางตอบ; ไม่ให้สิทธิ์อ่าน private เพิ่ม | `privacy_request_transition` |
+| `triage → awaiting_requester` | ผู้รับผิดชอบ | รอข้อมูล/ยืนยันตัวตนเพิ่มผ่านช่องทางที่ตกลง; SLA pause หรือไม่ pause ต้อง freeze; ไม่เปิดเผยข้อมูลคนอื่น | transition |
+| `triage/awaiting_requester → in_progress` | ผู้รับผิดชอบ | เริ่มดำเนินการผ่าน action ของโมดูล; ตรวจสิทธิ์/สถานะปัจจุบัน ณ เวลาทำจริง | transition |
+| `in_progress → resolved` | ผู้รับผิดชอบตามประเภท/scope | บันทึก outcome/หลักฐานที่เปิดเผยได้; ต้องมี action ผลลัพธ์จริง (export job/แก้/ลบ/ซ่อน/consent hold) หรือเหตุผลว่าไม่ต้องเปลี่ยน; ปิดคำขอแล้วแก้ไม่ได้ (เพิ่ม note? freeze) | `privacy_request_transition` + audit ของ action นั้น |
+| `triage/awaiting/in_progress → rejected` | ผู้มีอำนาจตัดสิน (ข้อขัดแย้ง = SA) | ต้องมี reason code/summary ที่เปิดเผยได้; ไม่เปลี่ยนข้อมูล; ผู้ขอเห็นผลตามช่องทาง | transition |
+| `received/triage/awaiting_requester → withdrawn` | ผู้ขอ/ผู้ส่งแทน (ตามสิทธิ์) | ปิดก่อนเริ่ม/ระหว่างรอ; ถ้าอยู่ `in_progress` ต้อง freeze ว่ายกเลิกได้หรือไม่ (ข้อเสนอ: ได้จนกว่าจะมี irreversible action เช่น permanent delete) | transition |
+
+- การเปลี่ยน state ต้อง atomic + ตรวจ `requestRevision`/สิทธิ์ actor + audit; ล้มเหลวไม่เปลี่ยน state; concurrent transition มีผู้ชนะเดียว → 409 `REVISION_CONFLICT`/`STATE_CONFLICT`.
+- ห้ามเปลี่ยน `resolved`/`rejected`/`withdrawn` กลับโดยไม่มี flow ใหม่ (เปิดคำขอใหม่แทน; ต้อง freeze).
+
+## 5. การเชื่อมกับ action เดิมของโมดูล (ห้าม bypass)
+
+| ประเภทคำขอ | ดำเนินการผ่าน action เดิม | ข้อจำกัด/guard ที่คงอยู่ |
+| --- | --- | --- |
+| `access_export` | User export (`POST /api/me/exports`) หรือ Family export (`POST /api/families/{familyId}/exports` FO/SA + reauth) | ขอบเขต ADR-0007: User export = ข้อมูลบัญชี/โปรไฟล์ + เนื้อหาที่ผู้ขอสร้าง; Family export กรองสิทธิ์ FO/SA; download ตรวจสิทธิ์ทุกครั้ง; 7 วัน/1 active; Member ไม่มี User ต้องตกลงวิธีส่งมอบกับ Ops (ไม่สร้าง User อัตโนมัติ) |
+| `correction` | Profile edit (ADR-0008/0016), Member edit, account fields ตามสิทธิ์ | คำขอไม่ให้สิทธิ์แก้เกิน role; helper/custodian/FO แก้แทนได้เฉพาะที่กฎอนุญาต; conflict latest+คง input |
+| `deletion` | Board/Memories/Capsule permanent delete (ADR-0031/no restore) หรือ Member/Relationship soft delete+restore 30 วัน/purge ตาม ADR-0007 | ไม่ bypass retention/ownership/root/last-owner/Family invariant; ไม่ลบ shared Media ที่ยังมี ref; privacy request ไม่คืนข้อมูลที่ลบถาวร/backup |
+| `hide` | Media hide/unhide ตาม ADR-0033 (uploader/FO มีสิทธิ์) หรือซ่อนเนื้อหาตาม action ของโมดูล | ซ่อนชั่วคราว/placeholder; ไม่ลบไฟล์/refs; ไม่คืน count/bytes; unhide ต้องผ่าน consent hold |
+| `consent_withdraw` | consent/ซ่อน source + consent hold | ซ่อนชั่วคราวจนตรวจ; unhide ต้องตรวจ consent; ไม่ auto-delete/auto-restore; ผู้ถอน/เจ้าของเนื้อหา/Ops ตรวจสอบตาม flow; ไม่ให้ role ข้าม consent |
+| `other` | ติดต่อ/Ops ตัดสิน; ไม่มี side effect อัตโนมัติ | บันทึก/ตอบผ่านช่องทางที่ประกาศ |
+
+- การกระทำจริงทุกครั้งใช้ revision/idempotency/quota/current rights ของ action นั้น; ถ้าผู้ดำเนินการไม่มีสิทธิ์ตาม action นั้น → ทำแทนไม่ได้ (403/404) และต้องมอบหมายให้ผู้มีสิทธิ์/Ops ตาม flow ที่ freeze.
+- `Member` ไม่มี User: การลบ/แก้โปรไฟล์ต้องผ่าน FO/Editor/SA ตาม ADR-0007 โดยไม่สร้าง User; export/คำขอที่เกี่ยวกับข้อมูล Member ต้อง freeze วิธีส่งมอบ (ในแอปผ่าน FO/Editor หรือช่องทางติดต่อ).
+
+## 6. Authorization / projection / audit / SLA
+
+- **ผู้ขอ (User):** เห็นเฉพาะคำขอของตน (state/outcome ที่เปิดเผยได้/เวลา); ไม่เห็นคำขอผู้อื่น/internal notes; ถ้าไม่มีจริง/ไม่ใช่ของตน → 404 generic.
+- **FO/Editor:** เห็น/ส่งคำขอแทน Member ไม่มี User ใน Family/scope ที่ตนมีสิทธิ์ดูแล หรือตามที่ freeze; ไม่ได้สิทธิ์อ่านเนื้อหา/คำขอของ User อื่น; ข้อขัดแย้งส่ง SA.
+- **SA/Ops:** เห็นภาพรวม/จัดการ state/assignedRole ตาม scope (ไม่เห็น body/private เพิ่มจาก role); audit read ตาม ADR-0006 (SA ทั้งหมด/FO เฉพาะ Family ตน).
+- **Audit:** บันทึก creation/transition/resolution/withdraw/reject + actor/old-new state/requestId; เชื่อม audit ของ action ผลลัพธ์ (export/delete/hide/consent/blind restore) แยก; ไม่มี body/ไฟล์/อีเมลเต็ม/token/secret; เก็บ 1 ปีตาม ADR-0007; ดู [api-audit-events-draft.md](api-audit-events-draft.md) (proposal เพิ่ม event ตระกูล privacy_request)
+- **SLA:** เป้าหมายตอบ 7 วันทำการ (ยืนยันแล้ว); คำนวณ/หยุดเมื่อ awaiting_requester อย่างไร/ปฏิทิน/timezone/alert ต้อง freeze กับ Ops20; ไม่มี automated email ใน v1 — User เห็นสถานะในแอป; Member/Ops ตอบผ่านช่องทางที่ประกาศ.
+- **Retention ของ request record:** ยังไม่ freeze (Ops20; ข้อเสนอ ≥ audit retention 1 ปี หรือตามนโยบาย); ลบ/ไม่เก็บข้อมูลส่วนเกินหลังปิด; purge ต้องเก็บ audit ที่เกี่ยวข้องตาม retention.
+
+## 7. Test scenarios (Planned; ยังไม่รัน)
+
+| ID (ข้อเสนอ) | Scenario/expected |
+| --- | --- |
+| PRIV-01 | User ยื่น/ดู/ถอนคำขอของตนได้; เห็นเฉพาะของตน; requestId ของคนอื่น/ปลอม/ข้าม Family → 404 generic ไม่มีข้อมูล; intake validation/unknown fields/rate limit ทำงาน |
+| PRIV-02 | Member ไม่มี User: FO/Editor ในscope ส่งคำขอแทนได้; ไม่สร้าง User/ไม่ให้สิทธิ์เข้าใช้/ไม่เห็นเนื้อหาเกินrole; ผู้ไม่มีสิทธิ์ส่งแทน → 403/404; contact channel บันทึกโดย SA/Ops โดยไม่เก็บอีเมลเต็ม/เอกสารแนบ |
+| PRIV-03 | ทุก transition ตรวจ actor/state/requestRevision; concurrent transition → 409 ผู้ชนะเดียว; closed state แก้ไม่ได้; audit creation/transition/resolution ครบ; ไม่มี body/secret ใน audit/error |
+| PRIV-04 | `access_export` ใช้ export flow เดิม: User export = ข้อมูลบัญชี/โปรไฟล์ + เนื้อหาที่ผู้ขอสร้าง; Family export FO/SA + reauth; download ตรวจสิทธิ์ทุกครั้ง; Member ไม่มี User ไม่ได้ไฟล์ข้ามสิทธิ์ |
+| PRIV-05 | `deletion`: Board/Memories/Capsule ลบถาวร/no restore ตาม ADR-0031; Member/Relationship soft delete 30 วัน/purge ตาม ADR-0007; ไม่ข้าม root/last-owner/Family invariant; shared Media/refs/backup ตามกฎ |
+| PRIV-06 | `hide`/`consent_withdraw`: ซ่อนชั่วคราว/placeholder; ไม่ลบไฟล์/คืน count/bytes; unhide ต้องผ่าน consent hold/คำขอ; role/admin ข้ามไม่ได้; ไม่ auto-delete/unhide; media/role เดิมบังคับ |
+| PRIV-07 | Projection/SLA: ผู้ขอเห็น summary/outcome ที่เปิดเผยได้ ไม่เห็น internal note/staff/ข้อมูลผู้อื่น; SLA 7 วันทำการ/ปฏิทิน/Ops alert ทำงานตามที่ freeze; ไม่มี automated email claims |
+| PRIV-08 | Race/abuse: สิทธิ์ถูกถอน/บัญชี Inactive/เนื้อหาถูกลบ/consent เปลี่ยนระหว่างคำขอ → ตรวจ state/สิทธิ์ปัจจุบันก่อนทำ; action ไม่สำเร็จไม่ปิด resolved หลอก; retry/duplicate/intake rate ทำงาน |
+
+## 8. ยังเปิดก่อน freeze
+
+- เจ้าของ process/state/SLA (pause/resume rules, business-day calendar/timezone), route/field/enum สุดท้าย, สิทธิ์ FO/Editor vs SA ในการ submit/triage/resolve, วิธีส่งมอบให้ Member ไม่มี User, retention ของ request record, การรวม/ไม่รวม duplicate, การยกเลิกหลัง in_progress, UI flow/status messages, audit event names/outcome codes, automated notification (ไม่มีใน v1 ตาม ADR-0009; จะเพิ่มภายหลังต้องมี ADR/ops แยก).
+- Trace: [api-freeze-decisions-brief.md](../.scratch/product-docs/api-freeze-decisions-brief.md) D2, [api-freeze-checklist.md](../.scratch/product-docs/api-freeze-checklist.md) §4, [api-audit-events-draft.md](api-audit-events-draft.md), [api-trace-matrix.md](api-trace-matrix.md), [permissions.md](permissions.md), ADR-0006/0007/0008/0016/0031/0033, ticket 21.
+- **ไม่มี product decision ใหม่; ไม่ freeze flow/fields/ownership; ไม่ resolve ticket 19; ไม่เริ่ม code.**

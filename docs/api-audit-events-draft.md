@@ -45,7 +45,7 @@
 | Export | `export_create` | ยืนยันตาม ADR-0007 (“ทุก export มี audit”) | exportId, kind, actor, scope | OPS-01 |
 | Export | `export_download`, `export_deny`, `export_expire`, `export_invalidate` | ข้อเสนอเพิ่ม | exportId, outcome, kind | [api-access-export-contract.md](api-access-export-contract.md); ไม่เก็บ URL/ไฟล์ |
 | Privacy/restore | `blind_restore` | ยืนยันตาม ADR-0007/OQ-09 | resourceType/resourceId/deletedAt/originalOwner/refCount/outcome | response ต้องไม่มีเนื้อหา |
-| Privacy/restore | `blind_restore_denied`, `restore_request`, `privacy_request` | ข้อเสนอเพิ่ม (flow privacy ยังเปิด) | resourceType/id, outcome, requestId | flow/owner/SLA ยังเปิด Ops20; ห้ามเก็บข้อความคำขอที่มีข้อมูลส่วนตัวเกินจำเป็น |
+| Privacy/restore | `blind_restore_denied`, `restore_request`, `privacy_request_created`, `privacy_request_transition` | ข้อเสนอเพิ่ม (flow privacy ยังเปิด) | resourceType/id, old/new state, outcome, requestId | ร่าง flow ที่ [api-privacy-request-flow.md](api-privacy-request-flow.md); flow/owner/SLA ยังเปิด Ops20; ห้ามเก็บข้อความคำขอที่มีข้อมูลส่วนตัวเกินจำเป็น |
 
 ## 4. Trace/ตรวจรับ
 
