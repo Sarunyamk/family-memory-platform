@@ -18,7 +18,7 @@
 
 ## 2. D2 — Privacy/consent request flow (User + Member ไม่มี User)
 
-**สิ่งที่ยืนยันแล้ว (ADR-0007):** User ขอ export/ลบ/ซ่อน/แก้ข้อมูลของตน; Member ไม่มี User ขอผ่าน Family Owner/Family Editor หรือช่องทางติดต่อ; มีฟอร์มในแอป + อีเมลที่ประกาศ; เป้าหมายตอบ 7 วันทำการ; ข้อขัดแย้งให้ SA ตัดสิน; ทุกคำขอมี audit; ถอน consent → ซ่อนชั่วคราวจนตรวจ; unhide ต้องผ่าน consent hold; ห้าม auto-delete เกินนโยบายและห้าม admin อ่าน private เพิ่ม; audit retention 1 ปี.
+**สิ่งที่ยืนยันแล้ว (ADR-0007):** User ขอ export/ลบ/ซ่อน/แก้ข้อมูลของตน; Member ไม่มี User ขอผ่าน Family Owner/Family Editor หรือช่องทางติดต่อ; มีฟอร์มในแอป + อีเมลที่ประกาศ; เป้าหมายตอบ 7 วันตามปฏิทิน; ข้อขัดแย้งให้ SA ตัดสิน; ทุกคำขอมี audit; ถอน consent → ซ่อนชั่วคราวจนตรวจ; unhide ต้องผ่าน consent hold; ห้าม auto-delete เกินนโยบายและห้าม admin อ่าน private เพิ่ม; audit retention 1 ปี.
 
 **ข้อเสนอ state machine ขั้นต่ำ (ยังไม่ freeze):**
 
@@ -32,7 +32,7 @@
 | `in_progress` | ดำเนินการตามประเภท (export ผ่าน flow ปกติ, แก้/ลบ/ซ่อนผ่าน action ปกติ, consent ผ่าน flow consent hold) | ทุก action ใช้สิทธิ์/validation ของโมดูลนั้น ไม่ bypass; ไม่ให้สิทธิ์ admin อ่าน private |
 | `resolved` / `rejected` / `withdrawn` | ปิดคำขอพร้อมเหตุผล/audit; `rejected` ต้องมีผู้มีอำนาจตัดสิน (ข้อขัดแย้ง SA) | ผู้ขอเห็นผลผ่านในแอป (User) หรือช่องทางติดต่อ (Member ไม่มี User); ไม่มี automated email/SMS/LINE ใน v1 — ตอบผ่านช่องทางที่ประกาศ/ในแอป |
 
-**ผลยืนยัน 2026-12-22:** ใช้ **A) unified request record + manual Ops workflow** และรับ default ชุด D2b: SA เป็นเจ้าของภาพรวม/ข้อขัดแย้ง; FO/Editor ใน scope ส่งคำขอแทน Member ไม่มี User; SLA 7 วันทำการจาก `received` หยุดนับเมื่อ `awaiting_requester` ครั้งเดียวพร้อมเหตุผล; duplicate 409; retention metadata/audit 1 ปีหลังปิด + redact summary; Member ไม่มี User ส่งมอบผ่าน SA/Ops runbook+audit (ไม่สร้าง User/ไม่ใช้ User export API); cancel ได้จนกว่า irreversible action; คำขอลบ Member ที่ผูก User ไม่ลบ/ปิด User/membership อัตโนมัติ; ไม่มี automated email/SMS/LINE v1. ปฏิทินวันหยุด/timezone/alert เป็น Ops20 detail ([ADR-0037](../../docs/adr/0037-privacy-consent-request-flow.md)); รายละเอียด route/field/guard อยู่ใน [api-privacy-request-flow.md](../../docs/api-privacy-request-flow.md) (routes accepted RF-09).
+**ผลยืนยัน 2026-12-22:** ใช้ **A) unified request record + manual Ops workflow** และรับ default ชุด D2b: SA เป็นเจ้าของภาพรวม/ข้อขัดแย้ง; FO/Editor ใน scope ส่งคำขอแทน Member ไม่มี User; SLA 7 วันตามปฏิทินจาก `received` หยุดนับเมื่อ `awaiting_requester` ครั้งเดียวพร้อมเหตุผล; duplicate 409; retention metadata/audit 1 ปีหลังปิด + redact summary; Member ไม่มี User ส่งมอบผ่าน SA/Ops runbook+audit (ไม่สร้าง User/ไม่ใช้ User export API); cancel ได้จนกว่า irreversible action; คำขอลบ Member ที่ผูก User ไม่ลบ/ปิด User/membership อัตโนมัติ; ไม่มี automated email/SMS/LINE v1. ปฏิทินวันหยุด/timezone/alert เป็น Ops20 detail ([ADR-0037](../../docs/adr/0037-privacy-consent-request-flow.md)); รายละเอียด route/field/guard อยู่ใน [api-privacy-request-flow.md](../../docs/api-privacy-request-flow.md) (routes accepted RF-09).
 
 ## 3. D3 — Audit event tiers (ADR ขั้นต่ำ vs ข้อเสนอเพิ่ม)
 
@@ -89,7 +89,7 @@
 
 **ผลยืนยัน 2026-12-22 (sign-off):**
 - **D1 (A1-editable):** cancelled Capsule หลัง Family ถูกลบเป็น cancelled draft ของเจ้าของเดิมที่ active เท่านั้น; แก้/ลบถาวรได้; ไม่ re-seal/เพิ่มผู้รับ/ฟื้น Family/เปิดหรือแจ้งเตือนตามกำหนดเดิม; นับโควตาจนลบ; เก็บจนกว่า owner ลบ — [ADR-0036](../../docs/adr/0036-cancelled-capsule-after-family-deletion.md)
-- **D2:** unified request record + manual Ops workflow + defaults (SA owner, SLA 7 วันทำการ pause awaiting once, duplicate 409, retention audit 1y, Member-no-User runbook, cancel until irreversible, no auto User delete) — [ADR-0037](../../docs/adr/0037-privacy-consent-request-flow.md)
+- **D2:** unified request record + manual Ops workflow + defaults (SA owner, SLA 7 วันตามปฏิทิน pause awaiting once, duplicate 409, retention audit 1y, Member-no-User runbook, cancel until irreversible, no auto User delete) — [ADR-0037](../../docs/adr/0037-privacy-consent-request-flow.md)
 - **D3/D4:** Tier 1+2 ครบ; Tier 3 เฉพาะ `export_deny`/`blind_restore_denied`; denied/failed security/privacy-sensitive; guard audit A (ไม่ตัด baseline/creator/ownership; graph.manage/family_editor ไม่ให้ blind restore) — [ADR-0038](../../docs/adr/0038-audit-tiers-and-capability-guard-boundaries.md)
 - **D5a–e:** รับ baseline §7 ([api-parameter-register](../../docs/api-parameter-register.md) §7), หน่วย decimal MB/GB, ปี พ.ศ. บน wire, NFC/substring search, rate-limit provisional — [ADR-0039](../../docs/adr/0039-phase0-route-and-technical-defaults-signoff.md)
 - **Theme:** A Modern Heritage 2.0 — [ADR-0040](../../docs/adr/0040-ui-theme-modern-heritage-2.md)

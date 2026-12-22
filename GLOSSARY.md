@@ -319,7 +319,7 @@ _Avoid_: bug, outage
 _Avoid_: private allowlist, role ใหม่, admin bypass
 
 **Privacy Request (คำขอความเป็นส่วนตัว/consent)**:
-คำขอจาก User หรือผ่าน FO/Editor/ช่องทางติดต่อสำหรับ Member ไม่มี User เพื่อ export/แก้/ลบ/ซ่อน/ถอน consent; เป็น flow ติดตาม/ตรวจสอบที่ดำเนินการผ่าน action เดิมของโมดูล ไม่ใช่สิทธิ์ bypass ใหม่; เป้าหมายตอบ 7 วันทำการ และมี audit
+คำขอจาก User หรือผ่าน FO/Editor/ช่องทางติดต่อสำหรับ Member ไม่มี User เพื่อ export/แก้/ลบ/ซ่อน/ถอน consent; เป็น flow ติดตาม/ตรวจสอบที่ดำเนินการผ่าน action เดิมของโมดูล ไม่ใช่สิทธิ์ bypass ใหม่; เป้าหมายตอบ 7 วันตามปฏิทิน และมี audit
 _Avoid_: break-glass, auto-delete, support override
 
 **Blind Restore (การกู้คืนโดยไม่เห็นเนื้อหา)**:

@@ -2,6 +2,8 @@
 
 อัปเดต 2026-12-22 — เอกสารวางแผนสำหรับ [ticket 19](../.scratch/product-docs/issues/19-api-contract.md), [ticket 20](../.scratch/product-docs/issues/20-ops-go-live.md) และ [ticket 21](../.scratch/product-docs/issues/21-testing-accessibility-performance.md) ใช้คู่กับ [tech-stack](tech-stack.md) §5, [api-signoff-sheet.md](../.scratch/product-docs/api-signoff-sheet.md), [phase0-exit-checklist.md](../.scratch/product-docs/phase0-exit-checklist.md), [ops-go-live-draft.md](ops-go-live-draft.md) และ [test-plan-draft.md](test-plan-draft.md). **สถานะ: ยังเป็นแผน ยังไม่เริ่มพิสูจน์ ไม่มี install/บัญชี/resource/MCP/runtime test และไม่ใช่ Phase 0 exit.**
 
+> **หลักฐานที่เริ่มบันทึก:** [proof-evidence-log.md](proof-evidence-log.md) (EV-001 สภาพเครื่อง: Node v24.21.0/pnpm 12.25.1; EV-002 registry metadata: pin typescript 6.0.3 ไม่ใช่ 7.1.2, prisma 7.10.1 ไม่ใช่ 8 rc, license elkjs/axe ต้อง review; ยังไม่ install/ไม่มีผล runtime).
+
 > **Desk check เอกสารทางการ 2026-12-22:** [desk-check-official-2026-12-22.md](desk-check-official-2026-12-22.md) — Better Auth username plugin เอกสารยังระบุ email required; Vercel Hobby function body 4.5 MB/duration 300s → upload ต้องตรงไป R2; Schedules beta มี private function target + jitter 1–15 นาที (Hobby ทุก 15 นาที); DO Free 100k req/day, 13k GB-s/day, 5M reads/day, 100k writes/day, 5 GB; R2 Free 10 GB-month, 1M Class A, 10M Class B; Neon Free 1 GB DB, 5 GB egress/project, restore history 6 ชม., snapshot manual 1, ไม่มี automated backup schedule. **เป็นข้อมูลเตรียม proof ไม่ใช่ผลรัน/บัญชีจริง; ต้องยืนยันใน console ณ วันพิสูจน์.**
 
 ## 1. หลักการและกติกาหลักฐาน
@@ -98,8 +100,8 @@
 
 ## 9. สิ่งที่ยังต้องเป็นการตัดสินของเจ้าของ/Ops20 (ไม่ใช่ proof ของ agent)
 
-- ปฏิทินวันหยุด/เขตเวลา/เวลาทำการของ SLA คำขอความเป็นส่วนตัว 7 วันทำการ และเกณฑ์แจ้งเตือน/ช่องทาง alert.
-- ผู้ดูแลระบบ/ผู้ถือคีย์/ผู้รับผิดชอบ runbook และผู้รับแจ้งเหตุ.
+- เขตเวลา/รูปแบบการแสดงวันครบกำหนด/เวลาทำการของ alert ภายในองค์กร และช่องทาง/เกณฑ์ alert (SLA นับ 7 วันตามปฏิทิน 168 ชั่วโมง ไม่หักเสาร์-อาทิตย์/วันหยุด ตาม ADR-0041 แล้ว).
+- **ผู้ถือบัญชี/กุญแจยืนยันแล้ว:** Project Owner คนเดียวถือบัญชี/คีย์ทั้งหมด; agent เตรียม runbook/checklist/โค้ดอ่าน env ([ADR-0043](adr/0043-single-owner-custody-and-operator.md)); ยังต้องกำหนดช่องทาง/เกณฑ์แจ้งเตือนและรายละเอียด runbook/restore drill.
 - วันเปิดใช้ (go-live), ขอบเขต pilot และการยอมรับข้อจำกัดที่เหลือหลัง proof.
 - ผล OQ-11 (เพดาน GB/bytes) และทางเลือกถ้าฟรีไม่พอ; การเปลี่ยน library/บริการ ถ้า OQ-13/proof ไม่ผ่าน.
 - เรื่องเหล่านี้จะถูกถามเป็นตัวเลือกสั้น ๆ ภาษาง่ายเมื่อมีข้อเท็จจริงจาก proof แล้ว.

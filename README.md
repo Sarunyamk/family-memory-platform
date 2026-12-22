@@ -114,10 +114,11 @@ node --test prototype/tests/board-space.test.cjs
 | Path | หน้าที่ |
 | --- | --- |
 | `docs/` | ข้อกำหนดปัจจุบัน, ADRs, สัญญา API ร่าง, แผน ops/QA และเอกสารประกอบ |
-| `docs/adr/` | Architecture/Product Decision Records (ADR-0001–0040) |
+| `docs/adr/` | Architecture/Product Decision Records (ADR-0001–0043) |
 | `docs/tech-stack.md` | Stack/บริการ/บัญชี/ข้อที่ต้องพิสูจน์ที่ยืนยันแล้ว (ยังไม่ install) |
 | `docs/phase0-proof-plan-draft.md` | แผนพิสูจน์ OQ-11/OQ-12/OQ-13/dependency/media/realtime (PROOF-01–07; ยังไม่มีผลรัน/บัญชี/MCP) |
 | `docs/desk-check-official-2026-12-22.md` | ข้อเท็จจริงจากเอกสารทางการสำหรับเตรียม proof (ไม่ใช่ผลรัน/บัญชีจริง) |
+| `docs/proof-evidence-log.md` | บันทึกหลักฐาน proof ที่เริ่มเก็บ (EV-001/EV-002 partial; ยังไม่มี install/runtime) |
 | `docs/coding-conventions.md` | Coding/scaffold conventions และโครงสร้างเป้าหมาย |
 | `docs/agents/` | กฎการทำงานของ agent, workflow, domain docs และ issue tracker |
 | `docs/INDEX.md` | ดัชนีเอกสารทั้งหมดและลำดับการอ่าน |

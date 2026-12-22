@@ -7,7 +7,7 @@
 | ID | เรื่อง | ตัวเลือก/ข้อเสนอ | คำแนะนำใน brief | ต้องยืนยันเมื่อ | สถานะ |
 | --- | --- | --- | --- | --- | --- |
 | D1 | OQ-08 เจ้าของ active cancel sealed Capsule หลัง Family ถูกลบ | A1 owner-only cancelled draft (แก้/ลบได้) / A2 owner-only read-only / A3 purge; นับโควตาจนลบ; เก็บจนกว่า owner ลบ | A1-editable | ก่อน freeze OQ-08 | [x] A1-editable — [ADR-0036](../../docs/adr/0036-cancelled-capsule-after-family-deletion.md) |
-| D2 | Privacy/consent request flow | unified request record + manual Ops workflow / per-module / email-only; เจ้าของ/state/SLA pause/retention/duplicate/Member-no-User | unified + manual Ops workflow (defaults) | ก่อน freeze/implement privacy flow | [x] unified + D2b defaults — [ADR-0037](../../docs/adr/0037-privacy-consent-request-flow.md); ปฏิทิน/timezone Ops20 detail |
+| D2 | Privacy/consent request flow | unified request record + manual Ops workflow / per-module / email-only; เจ้าของ/state/SLA pause/retention/duplicate/Member-no-User | unified + manual Ops workflow (defaults) | ก่อน freeze/implement privacy flow | [x] unified + D2b defaults — [ADR-0037](../../docs/adr/0037-privacy-consent-request-flow.md); SLA 7 วันตามปฏิทิน [ADR-0041](../../docs/adr/0041-privacy-sla-calendar-days.md); เขตเวลา/รูปแบบแสดงผล/alert Ops20 detail |
 | D3 | Audit event tiers | Tier 1 ADR บังคับ / Tier 2 แนะนำทำเพิ่ม / Tier 3 Ops เลือก; denied/failed | Tier 1+2 + Tier 3 เฉพาะ export_deny/blind_restore_denied; denied/failed security/privacy-sensitive | ก่อน freeze audit catalog | [x] D3-A — [ADR-0038](../../docs/adr/0038-audit-tiers-and-capability-guard-boundaries.md) |
 | D4 | Guard audit OQ-02 `CAP-OV-13/14` | A: capability allow/deny ไม่ตัด baseline/creator/ownership; `graph.manage`/family_editor ไม่ให้ blind restore / B: deny จำกัด creator/ownership ได้ | A | ก่อน freeze OQ-02 | [x] D4-A — [ADR-0038](../../docs/adr/0038-audit-tiers-and-capability-guard-boundaries.md) |
 
@@ -26,7 +26,7 @@
 | RF-09 | Privacy routes | ตาม unified flow D2; ไม่มี public unauth API | ผู้ใช้/Ops20 + API freeze | [x] 2026-12-22 |
 | RF-10 | Internal ops/jobs | ไม่มี public trigger; private runbook/CLI | Ops20 + API freeze | [x] 2026-12-22 |
 
-> **RF-11 (ข้อเสนอใหม่หลัง D1/OQ-08, ยังไม่ sign-off/ไม่ freeze):** preserved Capsule หลังลบ Family ใช้ actor-scoped `/api/me/capsules/...` (list/detail/edit/cancel/delete/preview/content/opened) — ดู [api-capsule-restore-mechanism.md](../../docs/api-capsule-restore-mechanism.md) §2.1 และ [api-route-freeze-inventory.md](../../docs/api-route-freeze-inventory.md); ต้อง freeze ชื่อ route/field/guard + upload สื่อใหม่/โควตาหลังลบ Family.
+> **RF-11 (ข้อเสนอใหม่หลัง D1/OQ-08, ยังไม่ sign-off/ไม่ freeze):** preserved Capsule หลังลบ Family ใช้ actor-scoped `/api/me/capsules/...` (list/detail/edit/cancel/delete/preview/content/opened) — ดู [api-capsule-restore-mechanism.md](../../docs/api-capsule-restore-mechanism.md) §2.1 และ [api-route-freeze-inventory.md](../../docs/api-route-freeze-inventory.md); ต้อง freeze ชื่อ route/field/guard + **ไม่รับอัปโหลดสื่อใหม่ v1 ตาม [ADR-0042](../../docs/adr/0042-cancelled-capsule-no-new-media-v1.md); เหลือโควตาหลังลบ Family.**
 
 ## C. Technical/mechanism sign-off (D5; QA21/technical + library cycle)
 
@@ -63,5 +63,6 @@
 | วันที่ | ID/เรื่อง | ผู้ตัดสิน | Decision/ทางเลือกที่เลือก | อัปเดตเอกสาร/commit |
 | --- | --- | --- | --- | --- |
 | 2026-12-22 | D1–D4, RF-01–10, D5a–e, Theme A | ผู้ใช้ (Project Owner) | A1-editable; unified privacy flow + defaults; Tier 1+2 + Tier3 deny เฉพาะ; D4-A; RF ครบ 10 ข้อ (RF-06 PATCH allowlist 4 รายการ, RF-07 DELETE JSON body); D5a baseline, D5b decimal, D5c พ.ศ. wire, D5d NFC substring, D5e rate provisional; Theme A | [ADR-0036–0040](../../docs/adr/), เอกสาร contract/sign-off; commit ล่าสุด main |
+| 2026-12-22 | SLA/สื่อ/Ops เพิ่มเติม + เริ่มพิสูจน์ | ผู้ใช้ (Project Owner) | SLA privacy request = 7 วันตามปฏิทิน (168 ชม. ไม่หักเสาร์-อาทิตย์/วันหยุด; pause awaiting_requester ครั้งเดียวคงเดิม); cancelled draft หลังลบ Family ไม่อัปโหลด/เพิ่มสื่อใหม่ v1 (แก้ข้อความ/ลบ-เรียงสื่อเดิม); Project Owner ถือบัญชี/กุญแจคนเดียว v1 (agent เตรียม runbook/โค้ดอ่าน env); เริ่มขั้นพิสูจน์ได้ | [ADR-0041–0043](../../docs/adr/), [STATUS](../../docs/STATUS.md) |
 
 - กติกา: decision ที่ยืนยันแล้วต้องอัปเดตเอกสารต้นทาง (requirements/ADR/contract/freeze checklist/ticket) และ commit; รายการที่ยังไม่ยืนยันคง `[ ]`; ห้ามติ๊กผ่านแทนผู้มีอำนาจ; **เอกสารนี้ไม่ใช่หลักฐาน runtime/QA/Ops และไม่ใช่ Phase 0 exit.**

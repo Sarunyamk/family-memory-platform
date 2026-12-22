@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-22 — Owner OpenCode: ผู้ใช้ยืนยันเริ่มขั้นพิสูจน์; SLA privacy request = 7 วันตามปฏิทิน ([ADR-0041](../../../docs/adr/0041-privacy-sla-calendar-days.md)); cancelled draft หลังลบ Family ไม่รับอัปโหลดสื่อใหม่ v1 ([ADR-0042](../../../docs/adr/0042-cancelled-capsule-no-new-media-v1.md)); Project Owner ถือบัญชี/กุญแจคนเดียว v1 ([ADR-0043](../../../docs/adr/0043-single-owner-custody-and-operator.md)) → sync ops-go-live (§2 Operator/§6) + proof plan §9; ขั้นต่อไปของ Ops20: ยืนยัน/quota/runbook/restore drill จริงเมื่อมีบัญชี. **ยังไม่มีบัญชี/MCP/ops proof; ไม่ resolve 20.**
+
 - 2026-12-22 — Owner OpenCode: Desk check เอกสารทางการ → [desk-check-official-2026-12-22.md](../../../docs/desk-check-official-2026-12-22.md): Vercel Schedules beta/private function target + jitter 1–15 นาที (Hobby ทุก 15 นาที); Neon Free ไม่มี automated backup schedule, manual snapshot 1, restore history 6 ชม., DB 1 GB, egress 5 GB/project; R2 Free 10 GB-month; DO Free 100k req/day, 13k GB-s/day, 5k reads, 100k writes, 5 GB. ต้องยืนยัน/quota จริงใน PROOF-03/04/07; **ไม่ใช่ผลรัน/บัญชีจริง; OQ-11/12 ยังเปิด; ไม่ resolve 20.**
 
 - 2026-12-22 — Owner OpenCode: ร่าง [phase0-proof-plan-draft.md](../../../docs/phase0-proof-plan-draft.md) ครอบคลุม PROOF-03 (OQ-11 free-tier limits/capacity model), PROOF-04 (OQ-12 backup/restore/deletion ledger/key/drill), PROOF-05–07 (media, realtime, jobs/Vercel Schedules/Neon/Prisma/CI) + evidence template + รายการที่ต้องเป็น Ops20/ผู้ใช้ตัดสิน (ปฏิทิน-เขตเวลา, ผู้ดูแล/ผู้ถือคีย์, วันเปิดใช้). **เป็นแผน ยังไม่เริ่มพิสูจน์/ไม่มีบัญชี/resource/MCP/ผลรัน; ไม่ resolve 20.**

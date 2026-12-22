@@ -24,7 +24,7 @@
 | Integrity/alert | ตรวจผล backup ทุกครั้ง + ทดสอบ restore เป็นระยะ; แจ้งเตือนเมื่อ backup ล้มเหลว/ช้า/พื้นที่ใกล้เต็ม; ไม่ลบ snapshot เก่าก่อน backup ใหม่ผ่าน |
 | Deletion ledger | backup/restore ต้องอ่าน deletion ledger/tombstone และไม่คืน Board/Memories/Capsule ที่ยืนยันลบ; sealed Capsule/OQ-08 คงกฎก่อน/หลังถึงกำหนด; shared media/live refs ต้องไม่หาย |
 | Restore drill | ทดสอบ restore DB + media + auth/config + smoke tests (login, family context, สิทธิ์, media access, capsule time gate, export/delete ledger); ความถี่/ผู้รับผิดชอบ/หลักฐานต้อง freeze (ข้อเสนอ: ก่อน go-live และอย่างน้อยรายเดือน/ตาม release) |
-| Operator | ต้องมีผู้ดูแล/เจ้าของ runbook ชัดเจน; runbook ต้องทำได้โดยไม่ต้องใช้ break-glass ในแอป; offline infra recovery มี audit/แจ้งเจ้าของ |
+| Operator | **ยืนยัน 2026-12-22 ([ADR-0043](adr/0043-single-owner-custody-and-operator.md)):** Project Owner (ผู้ใช้) เป็นผู้ถือบัญชี/กุญแจแต่เพียงผู้เดียวใน v1; agent เตรียม runbook/checklist และโค้ดที่อ่านค่าจาก env; ไม่มีผู้ถือกุญแจสำรองคนที่สอง; runbook ต้องทำได้โดยไม่ต้องใช้ break-glass ในแอป; offline infra recovery มี audit/แจ้งเจ้าของ |
 
 ## 3. Retention / cleanup / jobs
 
@@ -57,6 +57,6 @@
 
 ## 6. ยังเปิด/Owner decisions
 
-- Ops20: provider/ผู้ดูแล/capacity/key/operator/drill/alert/threshold, runbook จริง, environment setup, go-live owner/วันเปิด
+- Ops20: provider/capacity/key custody (owner เดียวตาม ADR-0043)/restore drill/alert/threshold, runbook จริง, environment setup, go-live owner/วันเปิด (operator model ยืนยันแล้ว)
 - OQ-11 storage/GB/free-tier/egress; OQ-12 capacity proof; OQ-04 cleanup/reservation; OQ-07 URL/export mechanism; OQ-08 purge scheduler/backup; OQ-09 blind restore UI/purge
 - **ไม่มี ops implementation/restore drill/ผลทดสอบจริงในเอกสารนี้; stack/provider เลือกแนวทางแล้ว (ADR-0035) แต่ยังไม่มี provisioning/capacity proof; ไม่ resolve ticket 20; ไม่มี paid service.**

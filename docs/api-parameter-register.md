@@ -69,7 +69,7 @@
 | Export bulk size/time limit | ขนาด ZIP สูงสุด/เวลา generate/queue timeout/part handling | Ops20/QA21 |
 | Tree PDF limits | จำนวนหน้า/ขนาด/performance ที่ 300/1,000 คน 10 รุ่น; route download/one-active/reauth policy ตาม RF-03 | QA21/ADR-0014 |
 | Capsule opened record/notification | opened record retention ปลายทาง, popup duration, notification list retention | ADR-0027/0028, Ops20 |
-| Privacy request flow/SLA owner | **D2 2026-12-22:** unified request record + manual workflow; SA owner/7 business-day SLA pause awaiting once/duplicate 409/retention audit 1y/Member-no-User runbook/cancel until irreversible/no auto User delete; field/route/calendar-timezone/Ops alert ยังต้อง freeze | Ops20/API19; ADR-0037 |
+| Privacy request flow/SLA owner | **D2 2026-12-22:** unified request record + manual workflow; SA owner/7 calendar-day (168 ชม., ไม่หักเสาร์-อาทิตย์/วันหยุด — ADR-0041) SLA pause awaiting once/duplicate 409/retention audit 1y/Member-no-User runbook/cancel until irreversible/no auto User delete; field/route เป็น v1 candidate; เขตเวลา/รูปแบบแสดงผล/Ops alert ยังเป็น Ops20 detail | Ops20/API19; ADR-0037 |
 | Cleanup/reservation algorithm | cleanup cadence/lease/batch/provider, reservation/reconciliation, deletion-ledger design | OQ-04/Ops20 |
 | Password hashing/CSRF/cookie/security libs | algorithm/params/CSRF mechanism/header/CSP/session storage; auth library แนวทาง Better Auth + ตารางเราเอง (ADR-0035) | ต้อง freeze/พิสูจน์ OQ-13 + security review ก่อน implement |
 | Date/sibling/storage representation | **D5c 2026-12-22:** birthYear/deathYear/EventDate year เก็บและส่ง wire เป็น พ.ศ. ตามที่กรอก; system timestamps RFC3339 UTC; UI แสดง พ.ศ.; sibling order storage ยังเปิด | architecture contract, API freeze |

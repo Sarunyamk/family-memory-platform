@@ -19,7 +19,7 @@
 
 ### A. Decisions / sign-off (ต้องมีผู้ยืนยัน)
 - [x] D1 — OQ-08: owner active cancel sealed Capsule หลัง Family ถูกลบ — **ยืนยัน 2026-12-22: A1-editable** ([ADR-0036](../../docs/adr/0036-cancelled-capsule-after-family-deletion.md))
-- [x] D2 — Privacy/consent request flow: owner/process, state/SLA pause, delivery Member ไม่มี User, retention/duplicate — **ยืนยัน 2026-12-22: unified + defaults** ([ADR-0037](../../docs/adr/0037-privacy-consent-request-flow.md)); calendar/timezone Ops detail
+- [x] D2 — Privacy/consent request flow: owner/process, state/SLA pause, delivery Member ไม่มี User, retention/duplicate — **ยืนยัน 2026-12-22: unified + defaults** ([ADR-0037](../../docs/adr/0037-privacy-consent-request-flow.md)); SLA 7 วันตามปฏิทิน ([ADR-0041](../../docs/adr/0041-privacy-sla-calendar-days.md)); เขตเวลา/รูปแบบแสดงผล/alert เป็น Ops detail
 - [x] D3 — Audit event tiers (Tier 1+2; Tier 3 เฉพาะ export_deny/blind_restore_denied; denied/failed security/privacy-sensitive) — **ยืนยัน 2026-12-22** ([ADR-0038](../../docs/adr/0038-audit-tiers-and-capability-guard-boundaries.md))
 - [x] D4 — Guard audit `CAP-OV-13/14` sign-off — **ยืนยัน 2026-12-22: ข้อเสนอ A** ([ADR-0038](../../docs/adr/0038-audit-tiers-and-capability-guard-boundaries.md))
 - [x] RF-01–10 route freeze (media upload/lifecycle, export/tree PDF download, blind restore, Capsule preview/content/opened, PATCH allowlist, DELETE body, notifications/OD/tree, privacy, internal jobs) — **ยืนยัน 2026-12-22** ([ADR-0039](../../docs/adr/0039-phase0-route-and-technical-defaults-signoff.md))
