@@ -65,9 +65,9 @@
 - [ ] ปิด API/พารามิเตอร์/หลักฐาน free-tier fit ของ realtime และคุย provider/library ตามรอบก่อน implementation ที่ผู้ใช้กำหนด
 - [x] ปิดโมเดล/พฤติกรรม Capsule พร้อม ADR-0027/0028/0029/CAP-01–34 และ TC-AC trace; ยังไม่ใช่ runtime/contract freeze
 - [x] ปิดข้อกำหนด/โมเดล OD บนเว็บใน ticket 17 (resolved; ดู docs/on-this-day.md); พัฒนาหลัง main features; LINE ภายหลังตาม ADR-0026
-- [ ] ปิด API, ops และ QA/delivery พร้อมแก้ข้อขัดแย้ง authorization ข้ามโมดูล
-- [ ] มี architecture/data model/API/UX/media/realtime/ops/test specs ตาม decisions ที่ยืนยัน
-- [ ] แตก implementation tasks พร้อม FR/AC → task → test → milestone
+- [ ] ปิด API, ops และ QA/delivery พร้อมแก้ข้อขัดแย้ง authorization ข้ามโมดูล (ตอนนี้มีcontract/แผนร่าง + Phase 0.3 drafts; ยังรอ freeze/sign-off/หลักฐาน)
+- [ ] มี architecture/data model/API/UX/media/realtime/ops/test specs ตาม decisions ที่ยืนยัน (มีร่าง: [architecture/data model](architecture-data-model-draft.md), [UX flows](ux-flows-draft.md), [test plan](test-plan-draft.md), [ops/go-live](ops-go-live-draft.md), API drafts; ยังไม่ review/freeze)
+- [ ] แตก implementation tasks พร้อม FR/AC → task → test → milestone (มีร่าง [IT-001–025](implementation-tasks-draft.md) + [trace draft](fr-ac-task-test-trace-draft.md); ยังไม่ยืนยัน/ไม่ estimate)
 - [ ] เมื่อเอกสารพร้อม กลับมาคุย library/แนวทางเขียนโค้ดกับผู้ใช้ และบันทึกข้อสรุปที่ยืนยันก่อน setup/scaffold หรือเขียน implementation
 - [ ] ตรวจ phase gate และบันทึกความพร้อมก่อนเริ่ม Phase 1
 
@@ -75,6 +75,7 @@
 
 ## บันทึกส่งต่อรอบล่าสุด
 
+- เพิ่ม [phase0-exit-checklist.md](../.scratch/product-docs/phase0-exit-checklist.md) รวมสถานะและเงื่อนไขปิด Phase 0: §1 เอกสาร/ร่างที่มี, §2 checklist A–E (D1–D4/RF-01–10/D5/OQ-11/13, Ops20, QA21, review/freeze Phase 0.3, รอบคุย library/scaffold), §3 สิ่งที่ทำหลัง implementation, §4 เกณฑ์จบ Phase 0 — link ใน STATUS checklist/INDEX.
 - ร่าง Phase 0.3 ชุดแรก (2026-12-22): [Architecture & logical data model](architecture-data-model-draft.md), [UX flows](ux-flows-draft.md), [Test plan](test-plan-draft.md), [Ops/go-live plan](ops-go-live-draft.md), [Implementation task breakdown](implementation-tasks-draft.md), [FR/AC→Task→Test trace](fr-ac-task-test-trace-draft.md) — ข้อเสนอ/Planned ทั้งหมด ยังไม่ freeze schema/UI/test/library/provider; link จาก docs/INDEX, README, tickets 19/20/21; sync STATUS checklist OD เป็น [x] เพราะ ticket 17 resolved แล้ว.
 - Enum/field register เพิ่ม Capsule fields/CapsuleNotification/TreePdfExport/ExportDownload/PrivacyRequestTransition — ข้อเสนอชื่อ field ทั้งหมด sync กับ Modules/Foundation; ยังไม่ freeze schema.
 - Field register เติม response/entity projections (QuotaView, Relationship endpoints, Board fields, Sheet layout, Memory fields, MediaAccess/MediaUploadResponse) — ข้อเสนอชื่อ field ทั้งหมด; ยังไม่ freeze schema.
@@ -97,7 +98,7 @@
 - ทำแล้ว: ปรับ [HTML prototype](../prototype/README.md) บอร์ดเป็นพื้นที่เลื่อน/ซูมและแผ่นบอร์ด มีขอบวัตถุ/เครื่องมือ/สิทธิ์ผู้สร้างกับผู้เพิ่ม ตาม [ADR-0017](adr/0017-family-board-space-and-object-ownership.md); ทุกสมาชิกรวม Viewer สร้างบอร์ดได้ ผู้สร้างและ Family Owner จัดแผ่นได้.
 - ทดลอง: [เปิดบอร์ด](http://127.0.0.1:5501/prototype/index.html#/boards) เมื่อ local preview server ยังทำงาน; ไฟล์เปิดตรงได้ด้วย. ไม่ reset ข้อมูล localStorage ของผู้ใช้.
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
-- ตรวจเอกสารรอบล่าสุด (FR/AC→Task→Test trace draft): 6 ไฟล์ links 269ผ่าน, tables consistent, foreign-char/trailing whitespace 0, `git diff --check` ผ่าน; เป็นแผน/ร่าง ไม่มีruntime/security/device/QAจริง.
+- ตรวจเอกสารรอบล่าสุด (Phase 0 exit checklist + STATUS draft evidence): 3 ไฟล์ links 164ผ่าน, tables consistent, foreign-char/trailing whitespace 0, `git diff --check` ผ่าน; เป็นแผน/ร่าง ไม่มีruntime/security/device/QAจริง.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
 - Active/ถัดไป: 19claimed owner OpenCode รับช่วงจาก Codex. อ่าน [APIกลาง](api-contract.md)/[route-action map ร่าง](api-action-map.md)/[สัญญาต่อ action ร่าง Foundation](api-action-contract.md)/[สัญญาต่อ action รอบ Modules ร่าง](api-action-contract-modules.md)/[Cross-cutting ร่าง](api-cross-cutting-contract.md)/[แผนaction inventory](../.scratch/product-docs/api-contract-plan.md). ยืนยัน 2026-12-22: 404/อ่านไม่ได้→“ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง”โดยไม่เผยชื่อ/รูป/preview/การมีอยู่; 403/อ่านได้แต่แก้ไม่ได้→“ไม่มีสิทธิ์แก้ไข”; Owner เชิญ User เดิมด้วย username ตรงตัวไม่มี directory/search และ generic เมื่อไม่พบ/Inactive/ไม่มีสิทธิ์; explicit deny เฉพาะ adjustable capability ไม่ตัด baseline/ไม่ข้าม safeguards และ FO ตั้ง/ถอนได้เฉพาะสมาชิกที่ไม่ใช่ FO (ระดับ FO/platform เป็นของ SA); media/preview/thumbnail URL ออกแล้วใช้ได้จนหมดอายุ ≤5 นาที, export download ตรวจสิทธิ์/ตัดทันทีทุกครั้งที่โหลด; OQ-08 sealed Capsule หลังลบ Family + CAP-33/34; Active User ต้องมี ≥1 Family; OQ-09 blind restore โดย FO/SA; OQ-02 catalog เฉพาะงานบริหาร/จัดการที่เหนือ baseline (ไม่แก้ Memories/Profile/Capsule ของคนอื่น/time/privacy; role-only powers ไม่อยู่ใน override); ไม่ทำ break-glass ในแอปรุ่นแรก; OQ-12 backup rotation = 5 weekly snapshots เก็บแต่ละชุด≥30 วัน ลบชุดเก่าสุดหลัง backup ใหม่สำเร็จและอายุครบ 30 วัน. ต่อไปปิด OQ/product gaps ที่ค้างก่อน freeze (OQ-02 representation/inheritance/role mapping/revocation, OQ-04 cleanup/retention, OQ-07/08/09 mechanism/proof, OQ-11 storage/GB, OQ-12 capacity/operator/drill proof, OQ-13 auth library), technical values/TTL/limits/rate-limit/sibling-order/storage units/URL/cleanup, per-action test trace→Ops20/QA21; ไม่เริ่มcodeหรือคุยlibraryก่อนเอกสารพร้อม.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
