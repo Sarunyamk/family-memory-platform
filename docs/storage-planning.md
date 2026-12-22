@@ -1,6 +1,6 @@
-# กรอบวางแผนพื้นที่ไฟล์ — ยังไม่เลือกบริการหรือกำหนด GB
+# กรอบวางแผนพื้นที่ไฟล์ — ยังไม่กำหนด GB/พิสูจน์ความจุ (แนวทาง Cloudflare R2 ตาม ADR-0035)
 
-อัปเดต 2026-12-21; งานของ [ticket23](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, Phase 0.2. ใช้ [requirements](requirements.md), [quotas](quotas.md), [media](media.md) และ ADR-0030/0032/0033.
+อัปเดต 2026-12-21; งานของ [ticket23](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, Phase 0.2. ใช้ [requirements](requirements.md), [quotas](quotas.md), [media](media.md) และ ADR-0030/0032/0033. แนวทาง object storage ที่ผู้ใช้ยืนยัน 2026-12-22 คือ Cloudflare R2 (ADR-0035) แต่ยังไม่ยืนยัน allowance/egress/GB/งบฟรี.
 
 ## ข้อมูลผู้ใช้ที่ได้รับ
 
@@ -33,7 +33,7 @@ Capsule พัฒนาหลัง main features ตัวเลขรวมเ
 - รูปบน Board: ไม่จำกัดจำนวนวัตถุ/รูปตามคำตอบผู้ใช้ จึงคำนวณเพดานพื้นที่ทั้งระบบจากเพดาน 5 Boardsต่อคนไม่ได้
 - portrait/card image ของ Members รวมคนไม่มีบัญชี ตลอดจนไฟล์ย่อย/poster/temporary/รอcleanup/backupและข้อมูลประกอบตามพื้นที่จริง
 - การใช้ไฟล์เดิมซ้ำช่วยไม่สำเนาไฟล์หลัก แต่ยังมีสิทธิ์/เพดานปลายทางและอาจมีไฟล์ย่อยใหม่ ไม่สมมติอัตราreuseเพื่อรับรองความจุ
-- เพดาน Family/system GB ปริมาณอัปโหลดจริง growth/traffic/egress และ current free allowances ต้องตรวจเมื่อวางแผนความเป็นไปได้ โดยไม่เลือก provider/library ก่อนรอบที่ผู้ใช้กำหนด
+- เพดาน Family/system GB ปริมาณอัปโหลดจริง growth/traffic/egress และ current free allowances ต้องตรวจเมื่อวางแผนความเป็นไปได้; แนวทาง Cloudflare R2 ตาม ADR-0035 ยังต้องพิสูจน์ allowance/egress/พื้นที่/งบฟรีก่อนยืนยัน
 
 ข้อสรุปของกรอบนี้: จำนวนรายการต่อคนกับพื้นที่ไฟล์เป็นคนละข้อจำกัด; การมี 30 บัญชี/12 คนใช้งานจริงยังไม่พิสูจน์ว่างบฟรีเพียงพอหรือไม่เพียงพอ. ไม่เปลี่ยนเพดานจำนวน/ขนาดไฟล์ ไม่เพิ่ม billing และไม่ผ่าน Phase 0 gate จากตารางนี้.
 

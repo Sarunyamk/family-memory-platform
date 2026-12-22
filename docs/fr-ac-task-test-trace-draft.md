@@ -1,6 +1,6 @@
 # FR/AC → Task → Test → Milestone Traceability — ร่างสำหรับ Phase 0.3
 
-อัปเดต 2026-12-22 — ร่างสำหรับ [ticket 21](../.scratch/product-docs/issues/21-testing-accessibility-performance.md)/Phase 0.3 ต่อยอดจาก [implementation-tasks-draft.md](implementation-tasks-draft.md) และ [api-trace-matrix.md](api-trace-matrix.md). **ทุกแถวเป็น Planned ยังไม่มี implementation หรือผลทดสอบจริง**; ยังไม่ผูก stack/library/owner/วันส่งมอบ.
+อัปเดต 2026-12-22 — ร่างสำหรับ [ticket 21](../.scratch/product-docs/issues/21-testing-accessibility-performance.md)/Phase 0.3 ต่อยอดจาก [implementation-tasks-draft.md](implementation-tasks-draft.md) และ [api-trace-matrix.md](api-trace-matrix.md). **ทุกแถวเป็น Planned ยังไม่มี implementation หรือผลทดสอบจริง**; stack/tooling เลือกแนวทางแล้ว (ADR-0035) แต่ยังไม่ freeze owner/วันส่งมอบ/รายละเอียด test matrix.
 
 ## 1. Traceability matrix (FR/AC → IT task → test IDs → milestone)
 
@@ -37,6 +37,6 @@
 
 ## 3. ยังเปิด/ข้อจำกัด
 
-- ยังไม่มี implementation tasks แยกไฟล์ต่อ ticket จริง, ไม่ estimate เวลา/คน/ราคา, ไม่ผูก stack/library/CI provider
+- ยังไม่มี implementation tasks แยกไฟล์ต่อ ticket จริง, ไม่ estimate เวลา/คน/ราคา; stack/tooling เลือกแนวทางแล้ว (ADR-0035) แต่ยังไม่ freeze owner/วันส่งมอบ/CI matrix/เครื่องมือวัดประสิทธิภาพ
 - Draft IT IDs/แถวในเอกสารนี้เป็นการ propose mapping; ต้อง review กับ owner/QA/Ops หลัง freeze contract/sign-off (D1–D4/RF-01–10/technical/OQ-11–13)
 - **ไม่มีผลทดสอบใดผ่าน; ไม่ resolve ticket 19/20/21; ไม่เริ่ม code.**

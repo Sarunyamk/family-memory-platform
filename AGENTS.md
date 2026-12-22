@@ -10,7 +10,7 @@ Start with `docs/INDEX.md` and `docs/requirements.md`. Track unresolved decision
 
 ### Before implementation
 
-The user explicitly requires a separate discussion of library choices and coding conventions after the documentation is ready and before coding starts, including project scaffolding/setup. Do not ask for these choices during the current documentation work. At the Phase 0 exit, ask the user, record their confirmed guidance in the project docs, and only then proceed with implementation. Existing stack directions and research are inputs, not a substitute for this discussion. See `docs/STATUS.md` and `docs/agents/workflow.md`.
+The user explicitly requires a separate discussion of library choices and coding conventions after the documentation is ready and before coding starts, including project scaffolding/setup. Do not ask for these choices during the current documentation work. At the Phase 0 exit, ask the user, record their confirmed guidance in the project docs, and only then proceed with implementation. Existing stack directions and research are inputs, not a substitute for this discussion. See `docs/STATUS.md` and `docs/agents/workflow.md`. The user-confirmed outcome of the 2026-12-22 discussion is recorded in `docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md`, `docs/tech-stack.md`, and `docs/coding-conventions.md`; Phase 0 gate/sign-off/proofs still apply before any scaffold/implementation.
 
 ### Continuous work and commits
 

@@ -1,6 +1,6 @@
 # Architecture และ Logical Data Model — ร่างสำหรับ Phase 0.3
 
-อัปเดต 2026-12-22 — เอกสารประกอบ [ticket 19](../.scratch/product-docs/issues/19-api-contract.md)/Phase 0.3 ตาม [requirements](requirements.md), [permissions](permissions.md), ADRs และ contract ร่าง. **ทุกอย่างเป็นข้อเสนอเชิง logic ก่อนเลือก stack/database/library**; ไม่ใช่ schema จริง ไม่มี migration/runtime test.
+อัปเดต 2026-12-22 — เอกสารประกอบ [ticket 19](../.scratch/product-docs/issues/19-api-contract.md)/Phase 0.3 ตาม [requirements](requirements.md), [permissions](permissions.md), ADRs และ contract ร่าง. **stack/library เบื้องต้นยืนยันแล้ว (ADR-0035: Next.js/Vercel, Prisma/Neon, Cloudflare R2/DO, Better Auth — ยังรอ OQ-13/proof) แต่ entity/field/constraint ทั้งหมดยังเป็นข้อเสนอเชิง logic ยังไม่ freeze schema**; ไม่ใช่ schema จริง ไม่มี migration/runtime test.
 
 ## 1. ภาพรวมชั้นระบบ (logical)
 
@@ -17,7 +17,7 @@ flowchart LR
   JOBS --> OBJ
 ```
 
-- ทุก layer เลือก technology/provider ทีหลัง; object storage/realtime transport/auth library ยังไม่ยืนยัน — logical boundary นี้ใช้ตรวจ invariant/สิทธิ์ก่อน implementation
+- stack/บริการที่ยืนยัน 2026-12-22 (ADR-0035): Next.js full-stack บน Vercel Hobby, Prisma + Neon Postgres, Cloudflare R2 object storage, Cloudflare Durable Objects + WebSocket realtime, Better Auth (OQ-13 proof pending) — logical boundary นี้ยังใช้ตรวจ invariant/สิทธิ์ก่อน implementation/schema freeze
 - Client ไม่ถือเป็น source of truth ของสิทธิ์/saved state; Server ตรวจ session/account/membership/role/ownership/visibility/time/consent/quota ทุกคำสั่ง; realtime ต้อง re-evaluate ตาม [board-realtime-contract-draft.md](board-realtime-contract-draft.md)
 
 ## 2. Logical entities และ key relations
@@ -105,7 +105,7 @@ erDiagram
   USER ||--o{ IDEMPOTENCYRECORD : owns
 ```
 
-- แผนภาพนี้เป็น logical overview เท่านั้น; field/constraint/index/relation resolution ต้อง freeze ตาม §2/§5 (S1–S11) — ไม่มี DB/library/provider ถูกเลือก
+- แผนภาพนี้เป็น logical overview เท่านั้น; field/constraint/index/relation resolution ต้อง freeze ตาม §2/§5 (S1–S11) — stack/DB/provider เลือกแนวทางแล้ว (ADR-0035) แต่ schema/field/type/index ยังไม่ freeze
 
 ## 3. State machines สำคัญ (logical)
 
@@ -146,7 +146,7 @@ erDiagram
 
 ## 6. สิ่งที่ยังเปิดก่อน freeze schema/architecture
 
-- Stack/database/provider, object storage/realtime transport, auth library (OQ-13), ER diagram/field types/indexes/migration/seed — หลังรอบ library/coding conventions
+- Schema/field types/indexes/migration/seed + S1–S11 — stack ยืนยันแล้ว (ADR-0035) แต่ยังต้อง freeze schema; auth Better Auth + OQ-13 proof; realtime Cloudflare DO + WebSocket (lease/expiry/token/replay buffer ยังเปิด); media Sharp/FFmpeg proof; ER details
 - Media processing implementation/quality/decoded bounds, cleanup/reservation/reconciliation schedule (OQ-04), URL/export mechanism proof (OQ-07), storage/GB/free-tier (OQ-11), backup capacity/operator/drill (OQ-12)
 - Capsule preserved-state representation/cancel-after-Family-delete behavior (D1/OQ-08), privacy flow owner/SLA/retention (D2), audit event tiers (D3), guard audit (D4), threshold/rate/TTL final values
-- **ไม่มี product decision ใหม่ในเอกสารนี้; ไม่เลือก library/provider; ไม่ resolve ticket 19/20/21.**
+- **ไม่มี product decision ใหม่ในเอกสารนี้; stack/library เลือกตาม ADR-0035 แล้ว; schema/field/index ยังไม่ freeze; ไม่ resolve ticket 19/20/21.**

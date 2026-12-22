@@ -1,25 +1,25 @@
 # Test Plan และ Definition of Done — ร่างสำหรับ Phase 0.3 (ticket 21)
 
-อัปเดต 2026-12-22 — ร่างข้อเสนอสำหรับ [ticket 21](../.scratch/product-docs/issues/21-testing-accessibility-performance.md) และ [api-freeze-checklist.md](../.scratch/product-docs/api-freeze-checklist.md); ทุก scenario ยัง **Planned ไม่มีผลรันจริง** และยังไม่เลือก tool/library/CI provider. แผนนี้ใช้คู่กับ [api-trace-matrix.md](api-trace-matrix.md) และ [api-signoff-sheet.md](../.scratch/product-docs/api-signoff-sheet.md).
+อัปเดต 2026-12-22 — ร่างข้อเสนอสำหรับ [ticket 21](../.scratch/product-docs/issues/21-testing-accessibility-performance.md) และ [api-freeze-checklist.md](../.scratch/product-docs/api-freeze-checklist.md); ทุก scenario ยัง **Planned ไม่มีผลรันจริง**. แนวทาง stack/tooling ยืนยันแล้ว (ADR-0035: Vitest, Playwright, `@axe-core/playwright`, GitHub Actions, Neon branch, Sharp/FFmpeg) แต่ยังไม่มี config/implementation/ผลรัน และรายละเอียด coverage/CI matrix/perf tools ยังต้อง freeze. แผนนี้ใช้คู่กับ [api-trace-matrix.md](api-trace-matrix.md) และ [api-signoff-sheet.md](../.scratch/product-docs/api-signoff-sheet.md).
 
 ## 1. ชั้นการทดสอบ (test layers)
 
 | ชั้น | ขอบเขต | ตัวอย่าง/เครื่องมือ (ยังไม่เลือก) |
 | --- | --- | --- |
-| Unit | graph invariants, date/precision, quota/accounting, revision/state machine, media rules, validators, permission evaluation (allow/deny/inheritance) | test runner ของ stack ที่จะเลือก |
-| Integration/API | auth/session/revoke, invite/recovery, cross-Family IDOR, role/capability, CRUD/quota/storage, idempotency/replay, conflict/atomic, media pipeline, export download, privacy request, capsule time gate, audit redaction | test DB/object storage แยก; HTTP contract tests |
-| Contract | route/action fields, error codes, status mapping, projections ตาม `api-action-contract*.md`, `api-field-conventions.md`, `api-enums-fields-draft.md` | schema-based tests หลัง freeze contract |
-| Realtime multi-client | 2 clients + Viewer, 10 editors/board, active edit single editor, same-user multi-tab, reconnect/catch-up, revoke/logout mid-edit, offline block, presence no draft, unknown result/commandId | browser automation + multi-context harness (วิธี freeze) |
-| E2E/Browser | login → invite → member → tree → Life Book → board → memory → share destination; privacy request; Should flows | browser automation + device matrix |
-| Security | IDOR/cross-family, spoof actor/target, CSRF/Origin/CORS, session fixation/revocation, reauth, rate-limit, public generic errors, enumeration, URL/export revoke, audit/log redaction, no secret leak | security checklist + automated/manual tests |
-| Accessibility | WCAG 2.2 AA: keyboard only, focus visible/restore, modal trap, screen reader names, contrast, zoom 200%, reduced motion, touch target, canvas keyboard alternatives | automated (axe หรือเทียบเท่า) + manual checklist |
-| Performance/load | ผัง 300/1,000 คน 10 รุ่น; บอร์ด 200 objects + 10 editors; Memories 20 scenes; media upload/processing/access; export/cleanup jobs | dataset สังเคราะห์ + profiling/load test (ระบุภายหลัง) |
-| Ops/Resilience | cleanup/retention, purge, backup 5 weekly ≥30 วัน, restore drill, deletion ledger, sealed Capsule/OQ-08, monitoring/alert, free-tier capacity | Ops staging/runbook + QA verification |
+| Unit | graph invariants, date/precision, quota/accounting, revision/state machine, media rules, validators, permission evaluation (allow/deny/inheritance) | Vitest (ยังไม่ติดตั้ง/ยังไม่มี tests) |
+| Integration/API | auth/session/revoke, invite/recovery, cross-Family IDOR, role/capability, CRUD/quota/storage, idempotency/replay, conflict/atomic, media pipeline, export download, privacy request, capsule time gate, audit redaction | Vitest + Neon test branch/Prisma (แยก env; ข้อมูลสังเคราะห์); HTTP contract tests; Cloudflare R2/DO dev resource เมื่อพร้อม |
+| Contract | route/action fields, error codes, status mapping, projections ตาม `api-action-contract*.md`, `api-field-conventions.md`, `api-enums-fields-draft.md` | Zod schema-based tests + API contract checks หลัง freeze contract |
+| Realtime multi-client | 2 clients + Viewer, 10 editors/board, active edit single editor, same-user multi-tab, reconnect/catch-up, revoke/logout mid-edit, offline block, presence no draft, unknown result/commandId | Playwright multi-context + Cloudflare DO dev/staging harness (วิธี freeze; ต้องพิสูจน์ 10 editors + viewers/revoke) |
+| E2E/Browser | login → invite → member → tree → Life Book → board → memory → share destination; privacy request; Should flows | Playwright + device/browser matrix (ยังไม่ freeze devices) |
+| Security | IDOR/cross-family, spoof actor/target, CSRF/Origin/CORS, session fixation/revocation, reauth, rate-limit, public generic errors, enumeration, URL/export revoke, audit/log redaction, no secret leak | security checklist + automated Vitest/Playwright/manual tests |
+| Accessibility | WCAG 2.2 AA: keyboard only, focus visible/restore, modal trap, screen reader names, contrast, zoom 200%, reduced motion, touch target, canvas keyboard alternatives | `@axe-core/playwright` + manual checklist |
+| Performance/load | ผัง 300/1,000 คน 10 รุ่น; บอร์ด 200 objects + 10 editors; Memories 20 scenes; media upload/processing/access; export/cleanup jobs | dataset สังเคราะห์ + profiling/load tools (ยังต้องเลือก/ freeze; Vercel/Cloudflare/Neon metrics) |
+| Ops/Resilience | cleanup/retention, purge, backup 5 weekly ≥30 วัน, restore drill, deletion ledger, sealed Capsule/OQ-08, monitoring/alert, free-tier capacity | Ops20 staging/runbook + QA verification; backup/restore drill (Vercel/Cloudflare/Neon capability ยังต้องพิสูจน์) |
 
 ## 2. Test data / environments (ข้อเสนอ)
 
 - **Fixtures:** dataset สังเคราะห์ ≥3–4 รุ่น; หลาย Family เพื่อทดสอบ IDOR; หลาย Group/role/capability; ผู้ใช้ Active/Inactive/pending; Member ไม่มี User; เนื้อหาหลายสถานะ (draft/published/archived/deleted); Media หลายชนิด/ขนาด/สถานะ; Capsule draft/sealed/opened/ลบ/Family ถูกลบ; audit/idempotency records
-- **Environments:** local/dev, staging แยกจาก production; ห้ามใช้ข้อมูลจริง/secret จริงใน test; DB/storage แยกตาม environment; seed ต้อง deterministic และรีเซ็ตได้
+- **Environments:** local/dev, staging แยกจาก production; ห้ามใช้ข้อมูลจริง/secret จริงใน test; DB/storage แยกตาม environment; local/dev DB = **Neon branch (5B) ผ่าน MCP/connection string — ไม่ใช้ Docker**; CI ใช้ Neon test branch แยก; seed ต้อง deterministic และรีเซ็ตได้
 - **Performance datasets:** 300 และ 1,000 members/10 generations; 200 objects/board; 20 scenes/memory; 10 concurrent editors + viewers ตามที่ระบุ (จำนวน viewers เพิ่ม/ข้อมูลจริงยังไม่ทราบ)
 - **Browser/device matrix (ข้อเสนอ):** Chrome Android, Safari iOS, Chrome/Firefox/Safari desktop (เท่าที่มีจริง), viewport 360/390/768/1440, touch + keyboard + zoom 200%
 
@@ -38,6 +38,8 @@
 | E2E/Realtime/A11y smoke | ก่อน merge release branch/ nightly | flow สำคัญ, multi-client realtime (ถ้ามี environment), axe scan + manual checklist ที่กำหนด |
 | Pre-release | ก่อน staging/production | full E2E/security/a11y/perf smoke, backup/restore drill, migration review/rollback, go-live checklist (Ops20) |
 | Evidence | ทุก gate | บันทึกผล/artifact/commit/version/วันที่ พร้อม link ticket; ไม่มีผลรัน = ยังไม่ผ่าน |
+
+- CI provider ที่ยืนยันแนวทาง: GitHub Actions (ตรวจ free minutes/สิทธิ์/secret และประสิทธิภาพ runner; ใช้ Neon test branch แยก; ห้าม secret ใน logs/artifacts); รายละเอียด workflow/matrix/credentials freeze ใน IT-001/IT-020
 
 ## 5. Trace matrix (ระดับสูง)
 
@@ -62,7 +64,7 @@
 
 ## 7. ยังเปิด/งานต่อ
 
-- ยังไม่เลือก test framework/runner/browser automation/CI provider/perf tools; รอ stack/library discussion
+- แนวทาง tooling ยืนยันแล้ว (Vitest, Playwright, `@axe-core/playwright`, GitHub Actions, Neon branch) แต่ config/coverage/CI matrix/perf tools/device lab ยังต้อง freeze และยังไม่มีผลรันจริง
 - ยังไม่มี implementation จึงยังไม่มี unit/integration/E2E/realtime/a11y/perf/restore evidence; prototype tests เดิมเป็นเพียง mock
 - ต้อง freeze เกณฑ์ performance/a11y/timeouts/device matrix/owner ของ environment และ QA/Ops sign-off ใน ticket 21/20
-- **ไม่มีผลทดสอบใดผ่านในเอกสารนี้; ไม่ resolve ticket 21; ไม่เริ่ม code/library.**
+- **ไม่มีผลทดสอบใดผ่านในเอกสารนี้; ไม่ resolve ticket 21; ไม่เริ่ม code/install — stack/tooling เลือกแนวทางตาม ADR-0035 แล้ว แต่ยังไม่มีผลพิสูจน์.**

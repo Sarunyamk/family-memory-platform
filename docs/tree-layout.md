@@ -84,7 +84,7 @@
 - แยกวัดโหลดข้อมูล/layout/render/media และกิจกรรม search/pan/zoom/fold เพื่อไม่เอาแค่เปิดหน้าได้มาอ้างว่าผังลื่น; ทดสอบภาพ/ฟอนต์โหลดช้าและรายชื่อด้วย.
 - เป้าเดิม NFR-01: LCP ≤3s p75 simulated mobile 4G, metadata API p95 ≤800ms, interaction ≥30fps. ต้องกำหนด sample count, hardware/browser/throttling และวิธีเก็บ frame/latency ใน ticket 21 ก่อนตัดสินผ่าน ไม่ลดตัวเลขเองเมื่อไม่ผ่าน.
 - ตรวจบน viewport 360px และชุดอุปกรณ์ Android/iOS/desktop ที่ QA ยืนยัน; ระบุข้อมูล/commit/เครื่อง/การตั้งค่าและผลดิบทุกครั้ง. ห้ามใช้ผล prototype หรือแค่ FPS desktop แทนมือถือจริง.
-- เลข node ที่ render/load, culling/virtualization, ที่คำนวณ layout server/client และ cache เป็นการตัดสินใจทางเทคนิคที่ต้องพิสูจน์ภายหลังการคุย library/coding conventions ตาม pre-implementation gate; ไม่เลือก library จาก skill หรือ research แทนผู้ใช้.
+- เลข node ที่ render/load, culling/virtualization, ที่คำนวณ layout server/client และ cache เป็นการตัดสินใจทางเทคนิคที่ต้องพิสูจน์; แนวทาง library ที่ผู้ใช้ยืนยัน 2026-12-22 คือ React Flow/ELK (ADR-0035) แต่ยังต้องพิสูจน์ performance/implementation ใน API19/QA21 และไม่ถือว่าผ่านจาก research หรือ prototype.
 
 ## 6. งานส่งต่อจาก ticket 12
 

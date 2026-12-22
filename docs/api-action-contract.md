@@ -2,7 +2,7 @@
 
 อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้ต่อจาก [api-action-map.md](api-action-map.md) และ [api-contract.md](api-contract.md): ลงรายละเอียด request fields/validation → guards → revision/atomic boundary → idempotency/retention → response/error ของกลุ่ม **A บัญชี/session/เชิญ/Family creation, B Family/กลุ่ม/สิทธิ์, C Member/โปรไฟล์/ผัง/Life Book และ G Quotas** ก่อน; กลุ่ม Boards/Realtime, Memories, Media, On This Day, Time Capsule, Privacy/export จะทำรอบถัดไปโดยใช้ข้อกำหนดร่วมด้านล่าง.
 
-**สถานะ:** เป็นข้อเสนอออกแบบทั้งหมด ยกเว้นข้อที่อ้างคำยืนยันผู้ใช้/ADR/spec; ยังไม่ freeze ชื่อ field/route/header/ค่า TTL/ตัวเลข rate limit/library/coding conventions. ตัวเลข TTL/รหัส error/field shapes ในเอกสารนี้เป็นข้อเสนอเริ่มต้นให้ review ไม่ใช่คำตอบผู้ใช้หรือผล runtime. Acceptance ทั้งหมดยัง Planned. รายละเอียดกลุ่ม D/E/F/H/I/J อยู่ที่ [api-action-contract-modules.md](api-action-contract-modules.md) (ร่าง) และใช้ข้อกำหนดร่วมหมวด 1 ของเอกสารนี้.
+**สถานะ:** เป็นข้อเสนอออกแบบทั้งหมด ยกเว้นข้อที่อ้างคำยืนยันผู้ใช้/ADR/spec; ยังไม่ freeze ชื่อ field/route/header/ค่า TTL/ตัวเลข rate limit/mechanism. แนวทาง library/coding conventions บันทึกแล้ว 2026-12-22 ([ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md)) แต่ contract นี้ยังไม่ freeze รายละเอียด implementation. ตัวเลข TTL/รหัส error/field shapes ในเอกสารนี้เป็นข้อเสนอเริ่มต้นให้ review ไม่ใช่คำตอบผู้ใช้หรือผล runtime. Acceptance ทั้งหมดยัง Planned. รายละเอียดกลุ่ม D/E/F/H/I/J อยู่ที่ [api-action-contract-modules.md](api-action-contract-modules.md) (ร่าง) และใช้ข้อกำหนดร่วมหมวด 1 ของเอกสารนี้.
 
 ## 1. ข้อกำหนดร่วมของทุก action
 

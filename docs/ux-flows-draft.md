@@ -1,6 +1,6 @@
 # UX Flows — ร่างสำหรับ Phase 0.3
 
-อัปเดต 2026-12-22 — ร่างข้อกำหนด UX flow ที่ยังขาดใน prototype ตาม [requirements](requirements.md), [permissions](permissions.md), ADRs และ contract ร่าง; **ยังไม่ freeze/ยังไม่ทำ UI implementation** และไม่เลือก library/design tooling. ทุก flow ต้องมี loading/empty/error/conflict/no-permission, focus management และ a11y ตาม ticket 21.
+อัปเดต 2026-12-22 — ร่างข้อกำหนด UX flow ที่ยังขาดใน prototype ตาม [requirements](requirements.md), [permissions](permissions.md), ADRs และ contract ร่าง; **ยังไม่ freeze/ยังไม่ทำ UI implementation**; แนวทาง UI library เลือกแล้ว 2026-12-22 (Tailwind 4 + shadcn/ui Base UI + Motion + RHF/Zod + TanStack Query + Zustand — [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md)) แต่หน้าจอ/flow/ข้อความยังไม่ freeze. ทุก flow ต้องมี loading/empty/error/conflict/no-permission, focus management และ a11y ตาม ticket 21.
 
 ## 1. เข้าใช้ครั้งแรก / Login / Session
 
@@ -105,6 +105,6 @@
 
 ## 13. ยังเปิด/อ้างอิง
 
-- ยังไม่ freeze รายละเอียด UI/ข้อความ/component/library; flow เหล่านี้เป็น baseline ให้ออกแบบหน้าจอจริงและทดสอบใน QA21 (`MBT-25–29`, `OTD-01–13`, `CAP-01–34`, `PRIV-01–10`, `MED-01–50`, `ROUTE-01–06`)
+- UI library เลือกแนวทางแล้ว 2026-12-22 (Tailwind 4 + shadcn/ui Base UI + Motion + RHF/Zod + TanStack Query + Zustand + React Flow/ELK + react-konva/Konva — ADR-0035); ยังไม่ freeze รายละเอียด UI/ข้อความ/component/หน้าจอจริง; flow เหล่านี้เป็น baseline ให้ออกแบบหน้าจอจริงและทดสอบใน QA21 (`MBT-25–29`, `OTD-01–13`, `CAP-01–34`, `PRIV-01–10`, `MED-01–50`, `ROUTE-01–06`)
 - อ้างอิง: [requirements](requirements.md), [permissions](permissions.md), [authentication](authentication.md), [media](media.md), [stories](stories.md), [boards](boards.md), [time-capsule](time-capsule.md), [on-this-day](on-this-day.md), [api-privacy-request-flow](api-privacy-request-flow.md), [api-route-freeze-inventory](api-route-freeze-inventory.md), ticket 21
 - **ไม่มี product decision ใหม่; ไม่ resolve ticket; ไม่เริ่ม code.**

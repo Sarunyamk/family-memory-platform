@@ -52,6 +52,6 @@
 ## ข้อจำกัดและสถานะ
 
 - ยังไม่มี contract ราย endpoint, final field schema, rate-limit numbers, URL lifetimes หรือผล security/interoperability/runtime tests. ห้ามอ้างว่า implement-ready จาก inventory นี้.
-- ยังไม่กำหนด realtime transport/provider/processing library/encoder จากคำว่า contract. เก็บรายละเอียดที่รอรอบ library ตามผู้ใช้ไว้ให้ชัด ไม่ถามตอนเอกสารนี้.
+- แนวทาง stack/transport/library เลือกแล้ว 2026-12-22 (ADR-0035: Cloudflare DO + WebSocket, Sharp/FFmpeg, Next.js/Prisma/Neon/Vercel) แต่ยังไม่ freeze schema/field/params/encoder settings/token/expiry/proofs จาก contract นี้.
 - LINE/Legacy ไม่ขยายเข้ามาจาก baseline: LINE ภายหลังแยก scope; Legacy ตัดออก. ชื่อ Story/Memory ที่เก่าต้อง map ไป Memories ไม่สร้าง module ซ้ำ.
 - ก่อน handoff อัปเดต Progress/STATUS และลิงก์ contract drafts ที่เกิดจริง. ก่อน resolve19 ต้องมีตาราง/trace/คำตอบครบตาม scope ไม่ใช่เพียงแผนนี้.

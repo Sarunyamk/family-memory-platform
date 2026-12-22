@@ -1,17 +1,17 @@
 # Ops / Go-Live Plan — ร่างสำหรับ Phase 0.3 (ticket 20)
 
-อัปเดต 2026-12-22 — ร่างข้อเสนอสำหรับ [ticket 20](../.scratch/product-docs/issues/20-ops-go-live.md) ตาม ADR-0007, OQ-12 (5 weekly snapshots ≥30 วัน/RPO ≤7 วัน/RTO เป้า 24 ชม.), research เดิม และ [api-freeze-checklist.md](../.scratch/product-docs/api-freeze-checklist.md). **ยังไม่เลือก provider/library/ผู้ดูแลจริง; ตัวเลข capacity/GB ต้องพิสูจน์กับ OQ-11; ไม่มี ops/restore drill รันจริง.**
+อัปเดต 2026-12-22 — ร่างข้อเสนอสำหรับ [ticket 20](../.scratch/product-docs/issues/20-ops-go-live.md) ตาม ADR-0007, OQ-12 (5 weekly snapshots ≥30 วัน/RPO ≤7 วัน/RTO เป้า 24 ชม.), research เดิม และ [api-freeze-checklist.md](../.scratch/product-docs/api-freeze-checklist.md). **stack/provider แนวทางยืนยันแล้ว 2026-12-22 (ADR-0035: Vercel Hobby, Cloudflare R2/DO, Neon, Prisma; ผู้ใช้ถือบัญชี/คีย์; MCP ยังไม่เชื่อม) แต่ผู้ดูแลจริง/runbook/capacity/key custody/restore drill ยังเปิด; ตัวเลข capacity/GB ต้องพิสูจน์กับ OQ-11; ไม่มี ops/restore drill รันจริง.**
 
 ## 1. Environments และ secrets
 
 | Environment | ข้อเสนอ |
 | --- | --- |
-| Local/dev | ข้อมูลสังเคราะห์เท่านั้น; DB/storage local หรือ free-tier dev แยกจาก production; ไม่ใช้ secret จริงร่วมกัน |
+| Local/dev | ข้อมูลสังเคราะห์เท่านั้น; DB = Neon branch (5B) แยกจาก production ผ่าน MCP/connection string; storage = Cloudflare R2 dev bucket/credential แยกเมื่อพร้อม; ไม่ใช้ secret จริงร่วมกัน; ไม่ต้องใช้ Docker |
 | Staging | แยก DB/bucket/env/secrets จาก production; ใช้ทดสอบ migration/rollback, restore drill, E2E/perf; ห้าม seed ข้อมูลจริง |
 | Production | เข้าถึงจำกัด; secrets ใน secret manager/hosting env ไม่ใน repo/log; rotate ได้; audit access; deploy ผ่าน review |
 
-- แยก secret ต่อ environment; `.env` ถูก ignore; ไม่มี secret/URL ที่มี token ใน log; เก็บรายการ env/ค่าที่ต้องตั้งในเอกสาร deploy เมื่อ stack ถูกเลือก
-- ไม่มี paid plan/บริการเสียเงินอัตโนมัติ — ต้องยืนยันกับผู้ใช้/OQ-11 ก่อน
+- แยก secret ต่อ environment; `.env` ถูก ignore; ไม่มี secret/URL ที่มี token ใน log; เก็บรายการ env/ค่าที่ต้องตั้งในเอกสาร deploy เมื่อ stack ถูกเลือก (stack เลือกแนวทางแล้ว — ชื่อ env/checklist จะสร้างใน IT-001/IT-002); ผู้ใช้ถือบัญชี/คีย์และ agent เตรียม checklist/โค้ดที่อ่านจาก env; MCP Cloudflare/Neon จะเชื่อมเมื่อผู้ใช้อนุญาต
+- ไม่มี paid plan/บริการเสียเงินอัตโนมัติ — ต้องยืนยันกับผู้ใช้/OQ-11 ก่อน; Cloudflare card policy 1A = ผูกบัตรได้ถ้าไม่ถูกเรียกเก็บ + guard/แจ้งเตือน (ห้ามเปิด paid plan/auto-upgrade)
 
 ## 2. Backup / Restore (ตาม OQ-12 ที่ยืนยันแล้ว + ข้อเสนอ)
 
@@ -31,7 +31,8 @@
 - Retention ที่ยืนยันแล้ว: soft delete 30 วัน (เฉพาะชนิดที่รองรับ), Board/Memories/Capsule ลบถาวรทันที/no restore, failed upload 24 ชม., export artifact 7 วัน, invite record 30 วัน, audit 1 ปี, unverified account 7 วัน, backup 5 weekly ≥30 วัน
 - Internal jobs (ไม่มี public trigger): cleanup orphan/temp/derived, export generation/cleanup, Capsule notification derivation, retention purge, quota/storage reconciliation, backup/verify, alerting
 - Job contract: idempotent, checkpoint/lease, retry-safe, ตรวจ state/refs/consent/time/retention ล่าสุด ณ รัน, log redacted, manual run ผ่าน private ops + audit
-- ยังเปิด/Ops20+OQ-04: cadence/batch/lease/provider, reservation/reconciliation algorithm, deletion-ledger implementation, audit immutable storage/purge
+- แนวทาง scheduler ที่ยืนยัน (ADR-0035): Vercel Schedules (public beta) + `waitUntil`; ต้องยืนยันโควตา/jitter 15 นาที/Hobby limits, ตั้ง endpoint ภายในที่ auth/secret และไม่ public (RF-10), ป้องกัน overlap/duplicate; ทางเลือก/ภาระยืนยันใน Ops20/IT-019
+- ยังเปิด/Ops20+OQ-04: cadence/batch/lease/provider, reservation/reconciliation algorithm, deletion-ledger implementation, audit immutable storage/purge, backup storage/rotation capacity
 
 ## 4. Observability / Alerting / Incident
 
@@ -43,7 +44,8 @@
 
 ## 5. Go-live checklist (ยังไม่ผ่าน)
 
-- [ ] Stack/provider/domains/DB/bucket/secrets เลือกและยืนยันแล้ว (หลังรอบ library + OQ-11)
+- [x] Stack/provider direction เลือกและยืนยันแล้ว 2026-12-22 (ADR-0035: Vercel Hobby, Cloudflare R2/DO, Neon/Prisma, Better Auth, Sharp/FFmpeg, Vercel Schedules; งบ 0 บาท; ผู้ใช้ถือบัญชี/คีย์)
+- [ ] Domains/DB/bucket/secrets/env provisioning จริง + Ops20/OQ-11 capacity/free-tier proof (ยังไม่สร้าง resource/ยังไม่เชื่อม MCP)
 - [ ] Environments local/staging/prod แยกจริง + CI/CD gates ผ่าน + migration review/rollback
 - [ ] Security/a11y/performance/a11y tests และ E2E/realtime/restore drill มีหลักฐาน
 - [ ] Backup ทำงานตามรอบ, restore drill ผ่าน, deletion ledger/sealed Capsule/OQ-08 ผ่าน, key custody พร้อม
@@ -55,4 +57,4 @@
 
 - Ops20: provider/ผู้ดูแล/capacity/key/operator/drill/alert/threshold, runbook จริง, environment setup, go-live owner/วันเปิด
 - OQ-11 storage/GB/free-tier/egress; OQ-12 capacity proof; OQ-04 cleanup/reservation; OQ-07 URL/export mechanism; OQ-08 purge scheduler/backup; OQ-09 blind restore UI/purge
-- **ไม่มี ops implementation/restore drill/ผลทดสอบจริงในเอกสารนี้; ไม่ resolve ticket 20; ไม่เลือก provider/paid service.**
+- **ไม่มี ops implementation/restore drill/ผลทดสอบจริงในเอกสารนี้; stack/provider เลือกแนวทางแล้ว (ADR-0035) แต่ยังไม่มี provisioning/capacity proof; ไม่ resolve ticket 20; ไม่มี paid service.**

@@ -1,6 +1,6 @@
 # การเข้าใช้แบบบัญชีครอบครัว ไม่ผูกบริการภายนอก
 
-สถานะ: ข้อตัดสินใจ login ใน Phase 0.2 วันที่ 2026-12-18 ผู้ใช้ยืนยันแนวทางลิงก์รายคน/รหัสส่วนตัว/จำเครื่อง และมอบหมายให้เลือกค่าเริ่มต้นที่ใช้ง่ายและปลอดภัย ดูเหตุผลใน [ADR-0009](adr/0009-local-invite-login-and-device-sessions.md) ยังไม่เลือก library หรือเริ่ม implementation
+สถานะ: ข้อตัดสินใจ login ใน Phase 0.2 วันที่ 2026-12-18 ผู้ใช้ยืนยันแนวทางลิงก์รายคน/รหัสส่วนตัว/จำเครื่อง และมอบหมายให้เลือกค่าเริ่มต้นที่ใช้ง่ายและปลอดภัย ดูเหตุผลใน [ADR-0009](adr/0009-local-invite-login-and-device-sessions.md) — แนวทาง library ที่ยืนยัน 2026-12-22 คือ **Better Auth + ตาราง invite/activation/recovery ของเราเอง** ([ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md)); ยังต้องพิสูจน์ OQ-13 compatibility และยังไม่เริ่ม implementation
 
 ## เป้าหมายและขอบเขต
 
@@ -8,7 +8,7 @@
 - มีบัญชีรายคนเพื่อแยกสิทธิ์ เจ้าของข้อมูลและผู้แก้; ไม่ใช้รหัสเดียวทั้งครอบครัว ไม่เปิดสมัครเอง และไม่เปิด dropdown รายชื่อทุก User บน public login
 - Super Admin เท่านั้นสร้าง User ใหม่ตาม ADR-0006; Owner เพิ่ม/เชิญ User เดิมเข้า Family ได้ตาม scope ไม่ได้สิทธิ์สร้างบัญชีใหม่หรือ reset รหัสทุกคนจาก spec นี้. **ยืนยัน 2026-12-22:** Owner ระบุชื่อเข้าใช้ (username) ของ User เดิมแบบตรงตัวที่รู้เอง; ไม่มี list/search/directory/partial match ข้าม Family; ไม่พบ/Inactive/ไม่มีสิทธิ์ตอบ generic “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง”; คำเชิญผูก Member/role และผู้รับใช้บัญชีเดิมยอมรับโดยไม่ตั้ง/รีเซ็ตรหัส
 - ห้าม public URL/ข้อมูล Family ก่อนผ่าน authentication + membership/visibility; การมีคำเชิญไม่เท่ากับเข้าถึง Family แล้ว
-- คำว่าไม่เก็บรหัสผ่านหมายถึงไม่เก็บรหัสจริงแบบอ่านกลับได้ เก็บเฉพาะ hash ใน auth storage แยกจาก Member Profile ไม่อยู่ใน URL/log/export; รายละเอียดวิธี hash/implementation รอคุย library/แนวทางโค้ดหลังเอกสารพร้อม
+- คำว่าไม่เก็บรหัสผ่านหมายถึงไม่เก็บรหัสจริงแบบอ่านกลับได้ เก็บเฉพาะ hash ใน auth storage แยกจาก Member Profile ไม่อยู่ใน URL/log/export; รายละเอียดวิธี hash/implementation จะกำหนดใน scaffold/IT-004 หลังผ่าน OQ-13 compatibility proof (แนวทาง Better Auth ตาม ADR-0035)
 
 ## ครั้งแรก: ผู้ดูแลช่วยเริ่มใช้งาน
 
@@ -68,6 +68,6 @@ User ขอความช่วยเหลือจากผู้ดูแล
 - Session ครบ absolute/idle timeout ต้องหมดจริงฝั่ง server; logout/reset/suspend/revoke มีผลทั้ง API และ realtime; ชื่อบัญชีที่จำในเครื่องไม่แทน credential
 - Viewer self-profile exception ทำงานกับ Member ที่ผูก User ถูกคน; ไม่แก้คนอื่น/กราฟ/roles และไม่ข้าม private/media visibility
 - ทดสอบไทย/ช่องว่าง/ยาว/คัดลอกวาง, ไม่มี password truncation, การช่วยผู้สูงอายุบนมือถือและเครื่องร่วม; ไม่อ้างว่า session cookie พิสูจน์คนที่ถือเครื่องได้
-- ตรวจ baseline auth ว่าทำ no-email credentials ได้โดยไม่บังคับกรอกอีเมล/เก็บอีเมลจริง; หากไม่ผ่านให้เสนอ integration ทางเลือกหลังเอกสารพร้อม ไม่เลือก library/ปลอม email เป็น decision โดยอัตโนมัติ
+- ตรวจ Better Auth (แนวทาง ADR-0035) ว่าทำ no-email credentials ได้โดยไม่บังคับกรอกอีเมล/เก็บอีเมลจริง รวมถึง passphrase ไทย/Unicode, session/remember-device, revoke, recovery codes และ rate-limit; หากไม่ผ่านต้องเสนอทางเลือกและกลับมาคุยผู้ใช้ก่อนเปลี่ยนแนวทาง ไม่ปลอม email เป็น decision โดยอัตโนมัติ
 
 หลักฐานที่ใช้กำหนดค่าเริ่มต้น: [OWASP Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) สำหรับ passphrase/throttling/enumeration, [Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) สำหรับ expiry/revocation/reauth และ [Recovery tokens](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) สำหรับ token แบบสุ่ม/ใช้ครั้งเดียว/หมดอายุ; ตัวเลขอายุ invite/session และ attempts บางรายการเป็นค่าที่ agent เลือกตามอำนาจที่ผู้ใช้มอบหมาย ไม่ใช่การอ้างว่า OWASP บังคับตัวเลขเหล่านี้ทุกเว็บ

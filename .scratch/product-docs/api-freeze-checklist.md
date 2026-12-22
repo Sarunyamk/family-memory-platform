@@ -29,15 +29,15 @@
 - ยังไม่มีคำถามผลิตภัณฑ์ใหม่ที่ต้องตอบทันทีในรอบ freeze เอกสาร: ข้อกำหนดที่ผู้ใช้ยืนยัน 2026-12-22 ถูกบันทึกใน requirements/ADR/contract แล้ว.
 - เมื่อทำ mechanism OQ-08 ต่อ: ต้องยืนยันว่า sealed Capsule ที่ Family ถูกลบแล้วเจ้าของ active กด cancel ควรกลับเป็น draft ที่ไหน/มองเห็นอย่างไร (ข้อเสนอใน mechanism คือคงเป็น cancelled/draft record ของเจ้าของโดยไม่ฟื้น Family) — ยังไม่ถามล่วงหน้าเพราะยังไม่ถึงจุด freeze พฤติกรรมนั้น.
 - Privacy request flow/owner/state และ SLA อาจต้องถาม/Ops20 เมื่อเริ่มออกแบบ flow จริง; เป้าหมายตอบ 7 วันทำการยืนยันแล้ว.
-- OQ-11 storage/GB/free-tier และ OQ-13 auth library เป็นเรื่องรอข้อเท็จจริง/รอบ library ตามข้อตกลงผู้ใช้ ไม่ใช่คำถามให้ agent เดา.
+- OQ-11 storage/GB/free-tier และ OQ-13 auth library: แนวทางที่ผู้ใช้ยืนยัน 2026-12-22 อยู่ใน [ADR-0035](../../docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md)/[tech-stack](../../docs/tech-stack.md); ยังต้องพิสูจน์ allowance/capacity/free-tier และ Better Auth compatibility (OQ-13) ก่อน freeze/implement; ไม่ใช่คำถามให้ agent เดา.
 
 ## 3. เงื่อนไขปิด ticket 19 / Phase 0 (ยังไม่ผ่าน)
 
 - [ ] ทุกแถวใน §1 ที่เป็น technical freeze ถูกตัดสิน/บันทึกเป็น contract version ที่ freeze แล้ว (ไม่ใช่ร่าง)
-- [ ] ผู้ใช้ยืนยันผลิตภัณฑ์ที่ยังเปิด (ถ้ามีเมื่อถึง mechanism) และไม่มีการตัดสิน library/coding conventions แทนในรอบเอกสาร
+- [ ] ผู้ใช้ยืนยันผลิตภัณฑ์ที่ยังเปิด (ถ้ามีเมื่อถึง mechanism) และไม่มีการตัดสิน product/technical values แทนในรอบเอกสาร; แนวทาง library/coding conventions ที่ผู้ใช้ยืนยันบันทึกแล้วใน [ADR-0035](../../docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md)
 - [ ] Trace per-action → implementation task/test → milestone ครบ (ยังไม่มี)
 - [ ] Runtime/security/device/multi-client/performance/accessibility/restore drill/free-tier evidence ตาม QA21/Ops20 (ยังไม่มี)
-- [ ] รอบคุย library และ coding conventions/scaffolding กับผู้ใช้ก่อนเริ่ม code (ยังไม่เริ่ม)
+- [x] รอบคุย library และ coding conventions/scaffolding กับผู้ใช้ก่อนเริ่ม code (บันทึกผล 2026-12-22 → ADR-0035/tech-stack/coding-conventions; ยังไม่ install/scaffold)
 - [ ] ตรวจ phase gate และบันทึก readiness ใน STATUS/roadmap ตาม workflow
 
 ## 4. Decisions ที่ต้องขอความยืนยันก่อน freeze (แยกเจ้าของ; ณ 2026-12-22)
@@ -54,7 +54,7 @@
 | Ops20 | OQ-12 backup capacity/key custody/operator/restore drill/alert (นโยบาย 5 weekly ≥30 วัน/RPO-RTO ยืนยันแล้ว) | ต้องพิสูจน์/ออกแบบใน Ops20 + QA21 | ก่อน backup implementation |
 | Ops20/ผู้ใช้ | OQ-11 storage/GB/free-tier/provider allowance/egress — งบ 0 บาท ไม่เลือก paid plan | ยังเปิด รอข้อเท็จจริงแล้วผู้ใช้ยืนยันผล | ก่อนเลือกบริการ/Phase 0 gate |
 | QA21/technical + library cycle | Technical values/mechanism: K1/K2 TTL, cursor limits, JSON body limits, rate-limit numbers/IP-device, CSRF mechanism/header/CSP/cookie, session storage, URL default TTL/cache/revocation, export token/range, realtime transport/token/lease/timeout/replay buffer, search/collation, serialization/ปี พ.ศ.-C.E./units, exact enum/field/header/route names, unknown route/405, ETag vs revision, idempotency header-vs-body | ข้อเสนอรวม/ค่า default สำหรับ review อยู่ที่ [api-parameter-register.md](../../docs/api-parameter-register.md) §7 (เช่น media URL default 60s, paging 20/100, body 64KiB/1MiB, rate-limit ตัวเลขเริ่มต้น) + [api-enums-fields-draft.md](../../docs/api-enums-fields-draft.md)/[api-routing-conventions.md](../../docs/api-routing-conventions.md) — **ยังไม่ freeze** | ก่อน freeze/implementation |
-| รอบ library (ผู้ใช้+ทีม) | framework/auth library/media processing/realtime transport/storage/search/testing/CI/coding conventions/scaffold | ยังไม่เลือกตามคำสั่งผู้ใช้; ต้องคุย/บันทึกก่อน Phase 1 | Phase 0 exit (บังคับ) |
+| รอบ library (ผู้ใช้+ทีม) | framework/auth library/media processing/realtime transport/storage/search/testing/CI/coding conventions/scaffold | **บันทึกผลแล้ว 2026-12-22:** [ADR-0035](../../docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md) + [tech-stack](../../docs/tech-stack.md) + [coding-conventions](../../docs/coding-conventions.md) (Next.js/Vercel, Prisma/Neon, Better Auth + ตารางเราเอง, Cloudflare R2/DO+WebSocket, Sharp/FFmpeg, Vitest/Playwright/axe/GitHub Actions); OQ-13/free-tier/license proofs ยังเปิด; ยังไม่ install | Phase 0 exit (บันทึกผลแล้ว; proof ยังต้องปิด) |
 | QA21 | Runtime proofs ทั้งหมด: security/IDOR/CSRF/session/revoke, multi-client/realtime 10 editors, device/browser/a11y/perf (ผัง 300/1,000 คน 10 รุ่น; 200 objects), restore drill/cleanup/Capsule/export URL, free-tier capacity | Planned only ไม่มีผลรันจริง | ก่อน release/milestone gates |
 
 ## 5. เอกสารอ้างอิง

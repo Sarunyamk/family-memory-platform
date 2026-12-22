@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-22 — Owner OpenCode: รอบ techstack/library/coding conventions/scaffold บันทึกผลแล้ว → [ADR-0035](../../../docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md)/[tech-stack](../../../docs/tech-stack.md): Vercel Hobby, Cloudflare R2 + DO/WebSocket, Neon/Prisma, Better Auth + ตารางเราเอง, Sharp/FFmpeg, Vercel Schedules+`waitUntil`; ผู้ใช้ถือบัญชี/คีย์, card Cloudflare 1A; sync [ops-go-live-draft.md](../../../docs/ops-go-live-draft.md) (env/local=Neon branch, scheduler, go-live checklist) และ INDEX/STATUS. **ไม่มี provisioning/ops runbook/capacity/key custody/restore drill/free-tier proof; MCP ยังไม่เชื่อม; ไม่ resolve 20.**
+
 - 2026-12-22 — Owner OpenCode: ร่าง [ops-go-live-draft.md](../../../docs/ops-go-live-draft.md) สำหรับ ticket 20 (env/secrets, backup 5 weekly ≥30 วัน + restore drill, retention/jobs, observability/incident, go-live checklist) — เป็น proposal; ยังต้องยืนยัน provider/capacity/operator/drill/OQ-11/OQ-12 ใน Ops20 และไม่เลือก paid service/library.
 
 - 2026-12-20 — รับ 15 resolved: [stories](../../../docs/stories.md) มี working draft/published edition/soft delete/restore-as-draft และต้องคงคลังเดิม ไม่เผยแพร่เก่าเอง. รับ revision/persistence/retention/recovery/quota/free-tier inputs และ private restore ไม่เปิด body ร่วม API 19/OQ-09. ไม่มีบริการถอดเสียง/งาน render/export วิดีโอใหม่หรือ Story duplicate เพิ่มจาก spec นี้; ยังไม่ claim/resolve ops/เลือกบริการ.

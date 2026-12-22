@@ -1,6 +1,6 @@
 # API freeze sign-off sheet — รายการที่ต้องยืนยันก่อน freeze (ticket 19)
 
-อัปเดต 2026-12-22 — [19](issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้เป็น **ใบลงนาม/ตรวจรับรวม** สำหรับผู้ใช้/Ops20/QA21/library review เพื่อดูทุกเรื่องที่ต้องตัดสินในที่เดียว; รายละเอียด/ทางเลือกอยู่ใน [api-freeze-decisions-brief.md](api-freeze-decisions-brief.md) และ [api-route-freeze-inventory.md](../../docs/api-route-freeze-inventory.md). **ทุกข้อเป็นข้อเสนอ ยังไม่ freeze**; การติ๊ก/บันทึก decision ต้องอัปเดตเอกสารต้นทาง + commit ก่อนถือว่าปิด.
+อัปเดต 2026-12-22 — [19](issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้เป็น **ใบลงนาม/ตรวจรับรวม** สำหรับผู้ใช้/Ops20/QA21/library review เพื่อดูทุกเรื่องที่ต้องตัดสินในที่เดียว; รายละเอียด/ทางเลือกอยู่ใน [api-freeze-decisions-brief.md](api-freeze-decisions-brief.md) และ [api-route-freeze-inventory.md](../../docs/api-route-freeze-inventory.md). **ทุกข้อเป็นข้อเสนอ ยังไม่ freeze**; รอบ techstack/library/coding/scaffold บันทึกผลแล้ว 2026-12-22 ([ADR-0035](../../docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md)) แต่ **ไม่ได้ทำให้ D1–D4/RF/technical/OQ-13/proofs ผ่าน** — การติ๊ก/บันทึก decision ต้องอัปเดตเอกสารต้นทาง + commit ก่อนถือว่าปิด.
 
 ## A. ผลิตภัณฑ์/พฤติกรรม (ผู้ใช้/เจ้าของผลิตภัณฑ์)
 
@@ -36,10 +36,10 @@
 | Unknown route/wrong method + versioning | 404 generic / 405 `METHOD_NOT_ALLOWED` (ข้อเสนอ); breaking → `/api/v2` | freeze กับ routing/QA | [ ] |
 | Paging/body/rate limits | paging default 20/max 100, body 64KiB/1MiB (ข้อเสนอ), rate buckets/numbers | ต้องทดสอบ 10 editors/บอร์ด, viewers, upload จริง | [ ] |
 | Session/CSRF/CSP/cookie/session | draft defaults proposal: cookie `or_session`, CSRF header `X-CSRF-Token` + double-submit/Origin check, cookie flags ตาม cross-cutting §2 (ดู parameter register §7) | กลไก/header/CSP/session storage freeze หลัง security/library review | [ ] |
-| Realtime transport/lease/timeout | logical surface + REALTIME-01–06 drafts; transport/token/replay buffer เปิด | ต้องพิสูจน์ multi-client/reconnect/revoke/10 editors | [ ] |
+| Realtime transport/lease/timeout | แนวทาง transport เลือกแล้ว 2026-12-22: Cloudflare DO + WebSocket (ADR-0035); logical surface + REALTIME-01–06 drafts; token/lease/timeout/replay buffer/rate ยังเปิด | ต้องพิสูจน์ multi-client/reconnect/revoke/free-tier/10 editors + viewers | [ ] |
 | Search/collation/Thai text | normalization/collation/search query limit ยังเปิด | freeze กับ architecture/QA | [ ] |
 | Serialization/date/units | RFC3339 UTC, EventDate precision, ปี พ.ศ./C.E., MB/MiB/GB/ปัดเศษ | freeze กับ architecture/UX/Ops/OQ-11 | [ ] |
-| Auth library compatibility (OQ-13) | no-email credential/session/revocation/rate-limit interop | รอบ library หลังเอกสารพร้อม | [ ] |
+| Auth library compatibility (OQ-13) | แนวทางที่เลือก: Better Auth + ตาราง invite/activation/recovery ของเราเอง (ADR-0035); no-email credential/passphrase/session/remember-device/revocation/recovery/rate-limit interop | ต้องพิสูจน์ OQ-13; ถ้าไม่ผ่านกลับมาคุยผู้ใช้ | [ ] |
 
 ## D. Ops/QA evidence sign-off (D6; ยังไม่มีผลรัน; Planned)
 

@@ -1,6 +1,6 @@
 # สื่อและไฟล์หลักสำหรับเว็บ (กำลังปิดคำถาม)
 
-สถานะ: งานของ [ticket23](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex, Phase0.2. ใช้ [requirements](requirements.md), [quotas](quotas.md) และ [ADR-0032](adr/0032-web-image-primary-and-video-admission.md) ไม่ใช่schema/APIหรือlibraryที่เลือกแล้ว.
+สถานะ: งานของ [ticket23](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex, Phase0.2. ใช้ [requirements](requirements.md), [quotas](quotas.md) และ [ADR-0032](adr/0032-web-image-primary-and-video-admission.md). แนวทาง processing library ที่ผู้ใช้ยืนยัน 2026-12-22 คือ **Sharp + FFmpeg/ffprobe** ([ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md)) — ยังต้องพิสูจน์ HEIC/decoded bounds/free-tier/Windows/license และยังไม่ freeze schema/API.
 
 ## เก็บรูปและวิดีโอ — ผู้ใช้ยืนยัน
 
@@ -8,7 +8,7 @@
 - คำว่าoriginal/sourceในสเปกBoard crop/reuseหมายถึงไฟล์หลักที่ระบบเก็บ ไม่ใช่สัญญาว่าจะเก็บภาพความละเอียดเดิม. การวาง/หมุน/cropวัตถุไม่เปลี่ยนไฟล์หลักที่ใช้ที่อื่น.
 - Inputภาพชั่วคราว/ไฟล์ย่อยที่จำเป็นต้องนับพื้นที่และcleanupตามprocessing/retention ไม่เก็บrawไว้เป็นคลังแอบแฝงหรือแสดงเป็นfallbackเมื่อแปลงภาพไม่สำเร็จ. ขนาด/จำนวนไฟล์ย่อยยังต้องตกลงจากQA ไม่รับbaseline400/1200เป็นผลทดสอบแล้ว.
 - วิดีโอรับตามรูปแบบ/bytes/ระยะเวลาที่กำหนด หากไม่ผ่านแจ้งเหตุและให้ส่งไฟล์ที่ผ่าน ไม่แปลงวิดีโอใหญ่ให้อัตโนมัติในรุ่นแรก. สื่อMemories/Capsuleยังคลิปละไม่เกิน10นาที/ไม่เกิน2คลิปต่อรายการ. ไม่trimคลิปหรือเพิ่มเสียงบรรยายจากงานแปลงไฟล์.
-- ตรวจไฟล์และprocessingที่จำเป็นก่อนready ไม่ถือว่าextensionหรือข้อมูลที่clientส่งมาคือผลตรวจจริง. ไม่เลือกเครื่องมือแปลง/codec/serverจากคำตอบผู้ใช้.
+- ตรวจไฟล์และprocessingที่จำเป็นก่อนready ไม่ถือว่าextensionหรือข้อมูลที่clientส่งมาคือผลตรวจจริง. แนวทาง library ที่ยืนยัน 2026-12-22: Sharp + FFmpeg/ffprobe (ADR-0035) แต่ยังไม่ใช่ผลพิสูจน์ HEIC/codec/resource/ฟรี; ไม่เปลี่ยนเครื่องมือ/codec/server เองจนกว่าจะพิสูจน์/คุยกับผู้ใช้.
 
 ## ความเป็นส่วนตัวและการอ้างอิง
 
@@ -143,11 +143,11 @@ optionalเฉพาะข้อมูลที่ผู้ใช้กรอก
 
 ## เป้าหมายภาพนิ่ง HEIF/HEIC — ผู้ใช้ยืนยัน
 
-ผู้ใช้ยืนยันเป้าหมายรับภาพนิ่งHEIF/HEICจากiPhoneแล้วแปลงเป็นไฟล์หลักฉบับเว็บให้ระบบจัดการ เพื่อดูได้ทั้งiPhone/Androidโดยญาติไม่ต้องแปลงก่อนตามflowปกติ. ยังคงinput≤20MB/mainขอบยาว≤2048px/≤2MB รักษาสัดส่วนไม่crop/upscale ไม่เก็บraworiginalซ้ำถาวร และสิทธิ์/consent/พื้นที่/readinessเดิม. เป็นข้อกำหนดเป้าหมาย ยังไม่ใช่ผลพิสูจน์pipelineหรือเลือกlibrary/provider.
+ผู้ใช้ยืนยันเป้าหมายรับภาพนิ่งHEIF/HEICจากiPhoneแล้วแปลงเป็นไฟล์หลักฉบับเว็บให้ระบบจัดการ เพื่อดูได้ทั้งiPhone/Androidโดยญาติไม่ต้องแปลงก่อนตามflowปกติ. ยังคงinput≤20MB/mainขอบยาว≤2048px/≤2MB รักษาสัดส่วนไม่crop/upscale ไม่เก็บraworiginalซ้ำถาวร และสิทธิ์/consent/พื้นที่/readinessเดิม. เป็นข้อกำหนดเป้าหมาย แนวทาง library ที่ยืนยัน 2026-12-22 คือ Sharp + FFmpeg/ffprobe (ADR-0035) แต่ยังไม่ใช่ผลพิสูจน์ pipeline/HEIC/decoded bounds/free-tier.
 
 ต้องตรวจdecode/ประมวลผล/แสดงผลข้ามเครื่องจริง รวมorientation/สัดส่วน/คุณภาพตามเป้าข้อจำกัดเดิม และไม่ปล่อยinputดิบเป็นfallback. ถ้าแปลงล้มเหลว/ไฟล์เสีย/เกินขนาดหรือทรัพยากร ให้เหตุที่เข้าใจได้ คงข้อมูลและรูปvalidเดิม ไม่mark readyก่อนผ่าน. ไฟล์inputชั่วคราว/derived/cleanupยังนับพื้นที่ตามจริง และไม่เปลี่ยนวัน/แท็ก/ownership/ผู้ชม/เวลาCapsuleจากการแปลง.
 
-ไม่รวมการรับanimation/RAW/Live Photo motionหรือแปลงวิดีโอHEVCจากเป้าหมายภาพนิ่งนี้. ถ้าเป้าหมายยังทำไม่ได้ภายใต้งบ/ทรัพยากร ต้องนำข้อจำกัดมาคุยก่อนลดscope/เพิ่มบริการเสียเงิน/บอกว่ารองรับแล้ว. รุ่นเครื่อง/OSขั้นต่ำ decoded bounds/format variants/output format/qualityและวิธีทำต้องปิดต่อโดยไม่เลือกlibraryก่อนรอบที่ตกลง.
+ไม่รวมการรับanimation/RAW/Live Photo motionหรือแปลงวิดีโอHEVCจากเป้าหมายภาพนิ่งนี้. ถ้าเป้าหมายยังทำไม่ได้ภายใต้งบ/ทรัพยากร ต้องนำข้อจำกัดมาคุยก่อนลดscope/เพิ่มบริการเสียเงิน/บอกว่ารองรับแล้ว. รุ่นเครื่อง/OSขั้นต่ำ decoded bounds/format variants/output format/qualityและวิธีทำต้องปิดต่อโดยใช้แนวทาง Sharp + FFmpeg/ffprobe (ADR-0035) และพิสูจน์ก่อนรับรอง; ถ้าไม่ผ่านให้กลับมาคุยผู้ใช้ก่อนลด scope.
 
 ## รายการภาพนิ่งที่รับ — ผู้ใช้ยืนยัน
 
@@ -161,7 +161,7 @@ optionalเฉพาะข้อมูลที่ผู้ใช้กรอก
 | HEIF/HEIC | ภาพนิ่งตามเป้าหมายแปลงwebmainทั้งสองแพลตฟอร์มที่ผู้ใช้ยืนยัน ไม่รวมRAW/Live Photo motion/animation |
 | ชนิดภาพอื่น | แจ้งไม่รองรับ ไม่ตีความภาพที่browserเปิดได้ทุกformatว่าappรับแล้ว |
 
-รายการรับเป็นข้อกำหนดinput ไม่ได้เลือกformatของไฟล์หลัก/quality/decoder/libraryหรือรับรองvariantsทุกชนิดและงบฟรี. ความเข้ากันได้/decoded bounds/orientation/qualityและข้อผิดพลาดต้องพิสูจน์ตามแผนก่อนready/เปิดใช้. ค่าที่เกินหรือไฟล์เสียยังต้องแจ้งเหตุและคงรูปvalidเดิม ไม่ใช้การเปลี่ยนนามสกุลแก้ชนิดไฟล์.
+รายการรับเป็นข้อกำหนดinput; output format ยืนยัน JPEG/PNG ตาม ADR-0032 แต่ quality/decoder/library (แนวทาง Sharp + FFmpeg/ffprobe ตาม ADR-0035) และ variants/งบฟรียังต้องพิสูจน์ก่อนรับรอง. ความเข้ากันได้/decoded bounds/orientation/qualityและข้อผิดพลาดต้องพิสูจน์ตามแผนก่อนready/เปิดใช้. ค่าที่เกินหรือไฟล์เสียยังต้องแจ้งเหตุและคงรูปvalidเดิม ไม่ใช้การเปลี่ยนนามสกุลแก้ชนิดไฟล์.
 
 ## รายการวิดีโอรุ่นแรก — ผู้ใช้ยืนยัน
 
@@ -177,7 +177,7 @@ optionalเฉพาะข้อมูลที่ผู้ใช้กรอก
 
 ## รูปแบบไฟล์หลักฉบับเว็บ — ผู้ใช้ยืนยัน
 
-ไฟล์หลักฉบับเว็บใช้ JPEG สำหรับภาพทั่วไป และ PNG เมื่อจำเป็นต้องรักษาพื้นหลังโปร่งใส เก็บไฟล์หลักเพียงหนึ่งรูปแบบต่อภาพ ดาวน์โหลดได้ฉบับที่เก็บตามสิทธิ์. ยังคงขอบยาว≤2048px/≤2MB รักษาสัดส่วนไม่crop/upscale ไม่เก็บraworiginalหรือJPEG+PNGคู่ถาวร. ต้องพิสูจน์quality/alpha/orientation/resource/readinessจริง ไม่เลือกlibrary/providerจากคำตอบนี้.
+ไฟล์หลักฉบับเว็บใช้ JPEG สำหรับภาพทั่วไป และ PNG เมื่อจำเป็นต้องรักษาพื้นหลังโปร่งใส เก็บไฟล์หลักเพียงหนึ่งรูปแบบต่อภาพ ดาวน์โหลดได้ฉบับที่เก็บตามสิทธิ์. ยังคงขอบยาว≤2048px/≤2MB รักษาสัดส่วนไม่crop/upscale ไม่เก็บraworiginalหรือJPEG+PNGคู่ถาวร. ต้องพิสูจน์quality/alpha/orientation/resource/readinessจริง; แนวทาง Sharp + FFmpeg/ffprobe (ADR-0035) ยังไม่ใช่ผลพิสูจน์และไม่เปลี่ยน library/provider เองโดยไม่ผ่านการพิสูจน์/ผู้ใช้.
 
 ## แผนตรวจรับตั้งต้น — Planned ไม่ใช่ผลทดสอบ
 
@@ -227,7 +227,7 @@ optionalเฉพาะข้อมูลที่ผู้ใช้กรอก
 | MED-42 | ตรวจactual type/still-image/container+codecกับplayback/readyตามเป้าหมาย ไม่เชื่อextension/acceptหรือสมมติpickerแปลงเสมอ ไฟล์ไม่ผ่านแจ้งเหตุไม่raw fallback/auto large-video convert |
 | MED-43 | เป้าหมายภาพนิ่งHEIF/HEICจากiPhone≤20MBต้องแปลงเป็นmain≤2048px/2MBรักษาสัดส่วนไม่crop/upscale แสดงบนiPhone+Androidตามสิทธิ์ ไม่เก็บrawซ้ำถาวร |
 | MED-44 | HEIFdecode/processingล้มเหลว/เกินresourceไม่readyหรือrawfallback คงvalidเดิม/ข้อความ และcleanup+bytesจริง ไม่เปลี่ยนวันที่/metadata/consentหรือรับmotion/video conversionจากgoalนี้ |
-| MED-45 | inputภาพนิ่งJPEG/JPG/PNG/WebP/HEIF-HEICตามรายการและcaps/rights/consentผ่านpipelineเป้าหมายได้ ไม่เลือกoutputformat/libraryหรืออ้างผ่านจริงจากการมีextension |
+| MED-45 | inputภาพนิ่งJPEG/JPG/PNG/WebP/HEIF-HEICตามรายการและcaps/rights/consentผ่านpipelineเป้าหมายได้; แนวทาง Sharp/FFmpeg (ADR-0035) ต้องพิสูจน์ outputformat/quality/library ก่อนผ่าน; ห้ามอ้างผ่านจริงจากการมีextension |
 | MED-46 | ภาพชนิดอื่น/RAW/animation/APNG/animatedWebPหรือinputปลอมต้องไม่ready แจ้งเหตุไม่ตัดframe/เปลี่ยนนามสกุลให้ผ่าน ไม่ทำหายvalidเดิม |
 | MED-47 | MP4/H.264พร้อมAACเมื่อมีเสียงหรือไม่มีเสียง ตามsize≤100MB/duration≤10นาที/rights/consent/target caps ผ่านvalidation/processingเป้าหมาย ต้องทดสอบข้ามเครื่องไม่รับจากextensionอย่างเดียว |
 | MED-48 | MOV/HEVC/codecหรือcontainerนอกlist/MP4ปลอม/เกินsize-duration/เสียแจ้งเหตุไม่readyหรือauto-convert/trim/rename ไม่เปลี่ยนvalidเดิม/เครื่องผู้ใช้ และcleanup/bytesตามจริง |

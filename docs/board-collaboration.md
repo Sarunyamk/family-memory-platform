@@ -2,7 +2,7 @@
 
 > นโยบายลบทั้ง Board/Memories/Capsule เปลี่ยนเป็นยืนยันแล้วถาวรไม่มี trash/restore ตาม [ADR-0031](adr/0031-confirmed-permanent-container-deletion.md). ไม่เปลี่ยน Undo ของวัตถุภายใน Board หรือ metadata/สิทธิ์อ่าน.
 
-สถานะ: ปิดพฤติกรรม realtime และทิศทางส่วนกลางใน [ticket 14](../.scratch/product-docs/issues/14-realtime-collaboration-semantics.md), Phase 0.2 ยังดำเนินต่อ. ใช้ ADR-0019/[ADR-0020](adr/0020-server-authoritative-board-commands.md); schema/API/expiry/provider/library และหลักฐานจริงยังเป็นงานปลายทาง ไม่ใช่ Phase 0 exit
+สถานะ: ปิดพฤติกรรม realtime และทิศทางส่วนกลางใน [ticket 14](../.scratch/product-docs/issues/14-realtime-collaboration-semantics.md), Phase 0.2 ยังดำเนินต่อ. ใช้ ADR-0019/[ADR-0020](adr/0020-server-authoritative-board-commands.md); แนวทาง transport/provider เลือกแล้ว 2026-12-22 (Cloudflare DO + WebSocket — [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md)) แต่ schema/API/expiry/mechanism และหลักฐานจริงยังเป็นงานปลายทาง ไม่ใช่ Phase 0 exit
 
 ## ฐานที่ยืนยันแล้ว
 
@@ -117,7 +117,7 @@
 3. Undo coverage/skip/redo/lifetime/หน่วย gesture ยืนยันแล้ว; API 19 กำหนดรูปแบบคำสั่ง/version/precondition/undo-delete เทียบ trash restore และ QA 21 ต้องพิสูจน์ว่า redo ไม่ทับงานคนอื่นหรือข้ามสิทธิ์
 4. เครือข่ายขาด/กลับมา: draft อุปกรณ์/บัญชีเดิมไม่เกิน 24 ชั่วโมง ล้างตามเหตุการณ์และตรวจสิทธิ์ก่อนคืน/ส่งยืนยันแล้ว; ยังต้องปิด storage cleanup/คำสั่งที่ส่งไปแล้ว/retry/ผลไม่ทราบ ไม่ให้สร้างวัตถุหรือ reaction ซ้ำ
 5. Presence ชื่อเล่น/รูปโปรไฟล์/บอร์ด/selection/active edit/ตำแหน่งปัจจุบันยืนยันแล้ว ไม่เปิดข้อความร่างหรือเก็บ cursor history ถาวร; ยังต้องปิดวิธี/เวลาล้างสถานะค้างและ layout บนมือถือ ไม่ใช้ภาพ cursor จำลองเป็นข้อพิสูจน์
-6. งาน API/ops/QA ใช้ข้อกำหนดนี้ร่วมผล research เดิมประเมิน free-tier fit กับยอดใช้งานที่เหลือ; การเลือก library/provider ยังต้องคุยตาม pre-implementation gate ไม่ใช้การ resolved 14 แทนความพร้อมบริการหรือเลือกตามหน้าตา FigJam
+6. งาน API/ops/QA ใช้ข้อกำหนดนี้ร่วมผล research เดิมประเมิน free-tier fit กับยอดใช้งานที่เหลือ; แนวทาง library/provider เลือกแล้ว 2026-12-22 (Cloudflare DO + WebSocket — ADR-0035) แต่ยังต้องพิสูจน์ capacity/revoke/lease/timeout/replay กับ 10 editors + viewers; ไม่ใช้การ resolved 14 แทนความพร้อมบริการหรือเลือกตามหน้าตา FigJam
 
 รายละเอียด logical guarantees และผู้รับแต่ละพารามิเตอร์อยู่ใน [realtime contract](board-realtime-contract-draft.md). ทุกข้อด้านบนยังเป็นเงื่อนไขก่อน implementation ไม่ลบทิ้งหรือเปลี่ยนเป็น implicit default จาก prototype เพียงเพราะปิด ticket 14
 

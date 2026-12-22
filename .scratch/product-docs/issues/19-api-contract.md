@@ -26,6 +26,8 @@ Created: 2026-12-17
 
 ## Progress
 
+- 2026-12-22 Owner OpenCode: บันทึกผลรอบ techstack/library/coding conventions/scaffold ของผู้ใช้ → [ADR-0035](../../../docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md), [tech-stack](../../../docs/tech-stack.md), [coding-conventions](../../../docs/coding-conventions.md); sync contract/plan drafts ที่เกี่ยวข้องกับ stack/proofs. ไม่ได้ freeze API/route/schema/technical values/D1–D6 และไม่ resolve 19; OQ-13/free-tier/license proof ยังเปิด.
+
 - 2026-12-22 Owner OpenCode: Sync action map/Modules export routes กับ RF-03: เพิ่ม `POST .../tree/exports/{exportId}/download`, `POST /api/me/exports/{exportId}/download`, `POST /api/families/{familyId}/exports/{exportId}/download` (ข้อเสนอ RF-03) + ระบุขอบเขต User export = ข้อมูลบัญชี/โปรไฟล์ + เนื้อหาที่ผู้ขอสร้างตาม ADR-0007. ยังไม่ freeze route/ไม่ resolve19.
 
 - 2026-12-22 Owner OpenCode: เพิ่ม [architecture-data-model-draft.md](../../../docs/architecture-data-model-draft.md) §5 schema-level questions (S1–S11: ID/revision, published edition retention, MediaReference table, quota/reservation ledger, group role/override uniqueness, audit/idempotency storage, Capsule preserved marker, privacy fields, board command log, export invalidation, deletion ledger) ให้พร้อมตัดสินก่อน ER/migration; ยังไม่ freeze/ไม่เลือก library.

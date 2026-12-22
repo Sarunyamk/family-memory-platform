@@ -4,7 +4,7 @@
 
 ## ขอบเขตและแหล่งอ้างอิง
 
-อ่าน [operation inventory/ผล audit](../.scratch/product-docs/api-contract-plan.md), [OD review](../.scratch/product-docs/on-this-day-review.md), [Media/Life Book review](../.scratch/product-docs/media-life-book-review.md) และ specs ของแต่ละโมดูล. ใช้ local invite/passphrase/session ตาม [authentication](authentication.md); baseline email OTP/ชื่อ library ไม่ใช่สิ่งที่เลือกแล้ว. Legacy ตัดออก LINE ภายหลัง. รอบ library/coding conventions หลังเอกสารพร้อมยังเป็นเงื่อนไขก่อน setup/code.
+อ่าน [operation inventory/ผล audit](../.scratch/product-docs/api-contract-plan.md), [OD review](../.scratch/product-docs/on-this-day-review.md), [Media/Life Book review](../.scratch/product-docs/media-life-book-review.md) และ specs ของแต่ละโมดูล. ใช้ local invite/passphrase/session ตาม [authentication](authentication.md); baseline email OTP/ชื่อ library ไม่ใช่สิ่งที่เลือกแล้ว. Legacy ตัดออก LINE ภายหลัง. รอบ library/coding conventions บันทึกแนวทางแล้ว 2026-12-22 ([ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md)); ยังต้องผ่าน Phase 0 gate/sign-off/proof ก่อน setup/code.
 
 ## กฎที่ contract ต้องรักษาจากข้อกำหนดเดิม
 

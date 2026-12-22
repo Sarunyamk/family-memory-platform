@@ -2,7 +2,7 @@
 
 > นโยบายลบทั้ง Board/Memories/Capsule เปลี่ยนเป็นยืนยันแล้วถาวรไม่มี trash/restore ตาม [ADR-0031](adr/0031-confirmed-permanent-container-deletion.md). ไม่เปลี่ยน Undo ของวัตถุภายใน Board หรือ metadata/สิทธิ์อ่าน.
 
-สถานะ: ทิศทางส่วนกลางรับรองข้อมูลและหน่วย Undo ยืนยันแล้วใน [ticket 14](../.scratch/product-docs/issues/14-realtime-collaboration-semantics.md)/[ADR-0020](adr/0020-server-authoritative-board-commands.md). เอกสารนี้ระบุ logical guarantees เพื่อส่งต่อ ไม่ใช่ schema/route/transport ที่ freeze; ชื่อไฟล์ draft คงไว้ให้ลิงก์เดิมใช้ได้. รายละเอียดวิธีในคอลัมน์ที่สามยังให้ API/architecture ออกแบบ ไม่ถือว่าผู้ใช้เลือก library/provider/setup แล้ว
+สถานะ: ทิศทางส่วนกลางรับรองข้อมูลและหน่วย Undo ยืนยันแล้วใน [ticket 14](../.scratch/product-docs/issues/14-realtime-collaboration-semantics.md)/[ADR-0020](adr/0020-server-authoritative-board-commands.md). เอกสารนี้ระบุ logical guarantees เพื่อส่งต่อ ไม่ใช่ schema/route/token/expiry ที่ freeze; ชื่อไฟล์ draft คงไว้ให้ลิงก์เดิมใช้ได้. **แนวทาง transport ที่ผู้ใช้ยืนยัน 2026-12-22: Cloudflare Durable Objects + WebSocket (self-built server-authoritative room — [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md))**; รายละเอียด mechanism/field/expiry/rate/replay buffer ยังให้ API/architecture ออกแบบและพิสูจน์ free-tier capacity/revoke ก่อน freeze
 
 ## ทิศทางที่ยืนยัน: ส่วนกลางรับรองข้อมูลที่บันทึก
 
@@ -56,9 +56,9 @@ Diagram อธิบายลำดับเชิงเหตุผลตาม
 - Archive/delete/revoke มีผลก่อนรับ save: ปฏิเสธการแก้ที่ขัดสถานะใหม่; การยืนยันที่เกิดก่อนหน้านั้นต้องมีผลที่อธิบายได้ตามลำดับกลาง
 - Draft อยู่แต่ target ไม่พร้อม/เสียสิทธิ์: ไม่คืนข้อมูลหรือส่งร่างจาก cache เป็นทางข้ามสิทธิ์; logout/เปลี่ยนบัญชีในหลายหน้าต้องไม่แสดงร่างผู้ใช้ก่อนหน้า
 
-## ข้อเสนอ logical API surface สำหรับ ticket 19 (ยังไม่ freeze transport/provider/schema)
+## ข้อเสนอ logical API surface สำหรับ ticket 19 (แนวทาง transport เลือกแล้ว; schema/token/expiry ยังไม่ freeze)
 
-ส่วนนี้แปลงข้อกำหนดจากตารางด้านบนเป็น logical surface ให้ API contract ใช้ต่อ โดยไม่เลือก WebSocket/SSE/library/provider และไม่ freeze numeric expiry/rate/cursor representation:
+ส่วนนี้แปลงข้อกำหนดจากตารางด้านบนเป็น logical surface ให้ API contract ใช้ต่อ; แนวทาง transport ที่ผู้ใช้ยืนยัน 2026-12-22 คือ Cloudflare Durable Objects + WebSocket (ADR-0035) แต่ยังไม่ freeze numeric expiry/rate/cursor representation และรายละเอียด token/replay buffer:
 
 | เรื่อง | ข้อเสนอ logical contract |
 | --- | --- |
@@ -86,4 +86,4 @@ Diagram อธิบายลำดับเชิงเหตุผลตาม
 
 ## งานที่ต้องตัดสินใจต่อและผู้รับช่วง
 
-Ticket 14 ปิดพฤติกรรม/ทิศทางส่วนกลางและหน่วย Undo; 19 รับ API/schema/version/idempotency/errors/expiry/คำสั่งและการโหลดห้อง; 20 รับ persistence/revision/snapshot retention/monitoring/backup; 21 รับ device/a11y/multi-client/expiry evidence/performance; 23 รับ media processing/consent/reference lifecycle. จำนวน viewers/User/Family รวมและงบศูนย์ต้องใช้ประเมินบริการจริง ไม่รับรอง free-tier จาก research เก่าและไม่เลือก provider/library ก่อนรอบที่ผู้ใช้กำหนด. แผน [MBT-25–29](board-acceptance.md) ยังไม่รันระบบจริง และรายละเอียดงานปลายทางเป็นเงื่อนไขก่อน implementation ไม่ถูกยกเลิกเพราะปิด ticket 14
+Ticket 14 ปิดพฤติกรรม/ทิศทางส่วนกลางและหน่วย Undo; 19 รับ API/schema/version/idempotency/errors/expiry/คำสั่งและการโหลดห้อง; 20 รับ persistence/revision/snapshot retention/monitoring/backup; 21 รับ device/a11y/multi-client/expiry evidence/performance; 23 รับ media processing/consent/reference lifecycle. จำนวน viewers/User/Family รวมและงบศูนย์ต้องใช้ประเมินบริการจริง; แนวทาง provider/library เลือกแล้ว 2026-12-22 (Cloudflare DO + WebSocket — ADR-0035) แต่ยังไม่รับรอง free-tier capacity/revoke/lease/timeout/replay กับ 10 editors + viewers และไม่ใช้ผล research เก่าแทนหลักฐาน. แผน [MBT-25–29](board-acceptance.md) ยังไม่รันระบบจริง และรายละเอียดงานปลายทางเป็นเงื่อนไขก่อน implementation ไม่ถูกยกเลิกเพราะปิด ticket 14

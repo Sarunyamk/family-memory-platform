@@ -71,7 +71,7 @@
 | Capsule opened record/notification | opened record retention ปลายทาง, popup duration, notification list retention | ADR-0027/0028, Ops20 |
 | Privacy request flow/SLA owner | ช่องทาง/state/owner/SLA 7 วันทำการ (เป้าหมายยืนยันแล้ว); route/fields เปิด | Ops20/API19 |
 | Cleanup/reservation algorithm | cleanup cadence/lease/batch/provider, reservation/reconciliation, deletion-ledger design | OQ-04/Ops20 |
-| Password hashing/CSRF/cookie/security libs | algorithm/params/CSRF mechanism/header/CSP/session storage | รอบ library/security หลังเอกสารพร้อม (OQ-13) |
+| Password hashing/CSRF/cookie/security libs | algorithm/params/CSRF mechanism/header/CSP/session storage; auth library แนวทาง Better Auth + ตารางเราเอง (ADR-0035) | ต้อง freeze/พิสูจน์ OQ-13 + security review ก่อน implement |
 | Date/sibling/storage representation | ปี พ.ศ./C.E., sibling order storage, EventDate representation/serialization | architecture contract, API freeze |
 | Field/enum names | route/field/error enum ทั้งหมดยังเป็นข้อเสนอ (ดูแต่ละ contract) | API freeze หลัง review |
 | MB/GB display vs exact bytes | เก็บ bytes จริง; หน่วยแสดง/ปัดเศษต้อง freeze กับ Ops20/OQ-11 | OQ-11/Ops20 |

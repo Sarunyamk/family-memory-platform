@@ -1,6 +1,6 @@
 # API freeze decisions brief — ข้อเสนอ/ทางเลือกก่อนยืนยัน (ticket 19)
 
-อัปเดต 2026-12-22 — [19](issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้ประกอบ [api-freeze-checklist.md](api-freeze-checklist.md) §4: รวบ **ทางเลือก ข้อดี/ข้อเสีย และคำถามที่ต้องให้ผู้ใช้/Ops20/QA21/library ยืนยัน** สำหรับ decisions สำคัญก่อน freeze. **ไม่ตัดสินแทนผู้ใช้**; ข้อเสนอที่ระบุ “แนะนำ” เป็นเพียงคำแนะนำเชิงเอกสาร ไม่ใช่ product decision; ไม่เลือก library/provider และไม่มี runtime test.
+อัปเดต 2026-12-22 — [19](issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้ประกอบ [api-freeze-checklist.md](api-freeze-checklist.md) §4: รวบ **ทางเลือก ข้อดี/ข้อเสีย และคำถามที่ต้องให้ผู้ใช้/Ops20/QA21/library ยืนยัน** สำหรับ decisions สำคัญก่อน freeze. **ไม่ตัดสินแทนผู้ใช้**; ข้อเสนอที่ระบุ “แนะนำ” เป็นเพียงคำแนะนำเชิงเอกสาร ไม่ใช่ product decision; รอบ techstack/library/coding/scaffold บันทึกผลแล้ว 2026-12-22 ([ADR-0035](../../docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md)) แต่ไม่ได้ freeze API/schema/technical values/OQ-13/Ops-QA proofs และไม่มี runtime test.
 
 ## 1. D1 — OQ-08: เจ้าของ active cancel sealed Capsule หลัง Family ถูกลบ
 
@@ -83,8 +83,8 @@
 1. **ผู้ใช้:** D1 (A1/A2/A3 + แก้เนื้อหาได้ไหม) และ D4 (sign-off guard audit A/B)
 2. **ผู้ใช้ + Ops20:** D2 (privacy flow owner/state/SLA/retention) และ D3 (audit Tier 2/3 + denied logging)
 3. **Ops20:** OQ-04/07/08/11/12 mechanism/หลักฐาน/ตัวเลขที่วัด; D5 ที่เกี่ยวกับ capacity/egress/purge
-4. **QA21/tech + library cycle:** D5 technical values/mechanism, OQ-13, realtime/media/search/testing libraries
-5. **บังคับก่อน Phase 1:** รอบคุย library/coding conventions/scaffold กับผู้ใช้และบันทึกผล
+4. **QA21/tech + library cycle:** D5 technical values/mechanism, OQ-13 Better Auth proof, realtime/media/search/testing mechanisms/values
+5. **บังคับก่อน Phase 1 (บันทึกผลแล้ว 2026-12-22):** รอบคุย library/coding conventions/scaffold กับผู้ใช้ → [ADR-0035](../../docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md), [tech-stack](../../docs/tech-stack.md), [coding-conventions](../../docs/coding-conventions.md); ยังต้องปิด dependency/free-tier/OQ-13 proofs และ sign-off ก่อน install/scaffold
 
 - Trace: [api-freeze-checklist.md](api-freeze-checklist.md) §4, [api-signoff-sheet.md](api-signoff-sheet.md) (ใบลงนามรวม D1–D4/RF-01–10/technical/evidence), [open-questions.md](../../docs/open-questions.md), [STATUS.md](../../docs/STATUS.md), tickets 19/20/21.
-- **เอกสารนี้ไม่ปิดคำถามใดเอง; ไม่ freeze product/technical/library; ไม่ resolve ticket 19; ไม่เริ่ม code.**
+- **เอกสารนี้ไม่ปิดคำถามใดเอง; แนวทาง library/coding conventions บันทึกแล้ว 2026-12-22 (ADR-0035) แต่ไม่ freeze product/technical; ไม่ resolve ticket 19; ไม่เริ่ม code/install.**
