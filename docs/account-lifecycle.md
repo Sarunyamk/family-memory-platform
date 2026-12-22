@@ -44,9 +44,10 @@
 - แสดง Family ปัจจุบันชัดเจนและเลือกได้เฉพาะที่มี membership; request/deep link ตรวจ Family ทุกครั้ง เมื่อสลับต้องไม่แสดงข้อมูล/cache/drafts ของ Family เก่าใน Family ใหม่
 - ไม่รวม notification ข้าม Family โดยเลี่ยง visibility; deep link ไป Family อื่นเปิดได้เฉพาะผู้ที่มีสิทธิ์และแสดง context ที่ถูกต้อง
 - User ไม่ออก Family ใหญ่เอง; Family Owner/Super Admin ถอดสิทธิ์เฉพาะ Family ได้ตาม scope โดย Member/รูป/ประวัติ/เนื้อหา/เครดิตยังอยู่ และไม่ปิดบัญชีทั้งระบบหรือถอด Family อื่น
-- ถ้าไม่มี Family ที่เข้าได้ แสดงสถานะรอติดต่อผู้ดูแลและไม่เผยผัง/เนื้อหาที่เคยเข้าถึง; ไม่ใช้ User login หรือ bookmark เก่าเป็นสิทธิ์กลับเข้าเอง
+- **Active User ต้องมี Family ใหญ่อย่างน้อยหนึ่ง Family (ยืนยัน 2026-12-22):** การถอด membership หรือการลบ Family ต้องถูกบล็อกถ้าจะทำให้ Active User เหลือศูนย์ Family; ต้องเพิ่ม/ย้าย User เข้า Family อื่นก่อนโดยผ่านสิทธิ์/การยอมรับของ Family ปลายทาง (ไม่มี auto-move) — ไม่มีหน้า “ไม่มี Family” เป็นสถานะปกติของ Active User อีกต่อไป. บัญชีที่ยังรับคำเชิญไม่สำเร็จ/ยังไม่เปิดใช้ยกเว้นได้จนกว่าจะ accept/activate; Inactive คง membership ตาม ADR-0010 และก่อนเปิด Active กลับต้องมีอย่างน้อยหนึ่ง Family; ไม่ใช้ User login หรือ bookmark เก่าเป็นสิทธิ์กลับเข้าเอง
 - ออกจาก Family Group ได้ตามสิทธิ์ โดยไม่ออก Family ใหญ่; สิทธิ์จากกลุ่มที่ออกหาย แต่สิทธิ์ทั้งตระกูล/กลุ่มอื่น/private allowlist ที่ถูกต้องยังประเมินแยกตามกฎ union
 - รักษา Family Owner อย่างน้อยหนึ่งคนและ Group Owner หนึ่งคนตามกฎเดิม: โอน/assign ผู้แทนก่อน removal/leave ที่ทำให้ขาด Owner ไม่ลบ role หรือข้อมูลเพื่อแก้ทางลัด
+- ตรวจ invariant ของ Active User: ถอด membership/Family deletion ต้องเช็กทุก User ที่จะได้ผลกระทบ; ถ้ามี Active User เหลือศูนย์ Family ให้ปฏิเสธพร้อมระบุว่าต้องเพิ่มเข้า Family อื่นก่อน ไม่มี auto-create/auto-move Family ให้เอง; Pending/unactivated account ไม่นับ membership จนกว่าจะ accept/activate
 
 ## ระงับ เปิดใช้ใหม่ และป้องกันขาดผู้ดูแล
 

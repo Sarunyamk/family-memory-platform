@@ -36,7 +36,7 @@ Created: 2026-12-17
 
 - 2026-12-19 — รับ [tree-layout แผน TR-01–18](../../../docs/tree-layout.md) จาก ticket 12 พร้อมเป้า 100/300/1,000 คน/10 รุ่น, multi-path/fallback/list/PDF/permission/conflict และ a11y. ทุกแถวยังไม่รัน; รับช่วง device/network/sample methodology, FR/AC mapping และหลักฐานก่อน release ไม่ใช้ prototype test report หรือการปิด ticket เอกสารเป็นผล benchmark ผ่าน.
 
-- 2026-12-21 — Capsule 18 ปิดรอบโมเดลแล้ว ใช้ CAP-01–32/TC-AC trace ใน time-capsule และ ADR-0027/0028/0029. ทั้งหมดยัง Planned ต้องรัน role/recipient/time boundaries, cancel/restore stale jobs, last-valid sealed edits, per-account open/notifications/cross-device/revoke, self-recipient preview, metadata/body separation, source Media/cache/partial-load และ device/a11y จริง. ไม่มีผลทดสอบจากเอกสารนี้หรือ mock UI และต้องกำหนด limits/performance matrix ก่อนใช้งาน.
+- 2026-12-21 — Capsule 18 ปิดรอบโมเดลแล้ว ใช้ CAP-01–34/TC-AC trace ใน time-capsule และ ADR-0027/0028/0029. ทั้งหมดยัง Planned ต้องรัน role/recipient/time boundaries, cancel/restore stale jobs, last-valid sealed edits, per-account open/notifications/cross-device/revoke, self-recipient preview, metadata/body separation, source Media/cache/partial-load และ device/a11y จริง. ไม่มีผลทดสอบจากเอกสารนี้หรือ mock UI และต้องกำหนด limits/performance matrix ก่อนใช้งาน.
 
 - 2026-12-21 — ADR-0031 ยืนยันquotaUser/FamilyรวมDraftและMemoriesผสม20รูป+2คลิปคลิปละ10นาที ลบทั้งBoard/Memories/Capsuleถามยืนยันถาวรไม่มีtrash/restore. MBT-22/MM-17–18/ST-13/CAP-22/25/26/29ถูกแก้แทนrestorecasesเดิม และQT-01–07Planned. ต้องตรวจcancel-confirm/failure/retry/quota-release/immutableactor/no resurrect/retainedsharedMedia/cleanupbytesจริง/ลดค่าและoverrideหลังปิดคำตอบ. ObjectUndoบนBoardไม่ถูกตัด. Mockเก่าที่กู้30วันไม่ใช่acceptanceล่าสุด ไม่มีruntimeevidenceรอบนี้.
 
@@ -128,6 +128,12 @@ Created: 2026-12-17
 
 - **Explicit deny authority:** ทดสอบว่า FO ตั้ง/ถอน deny ได้เฉพาะสมาชิกที่ไม่ใช่ Family Owner (รวม Group role); FO ไม่สามารถตั้ง/ถอน deny บน Family Owner หรือ capability ระดับ FO/platform; SA ทำได้ตาม scope; คง last-owner/last-SA safeguards; deny ไม่ตัด baseline/ไม่ข้าม privacy/time/ownership/consent/quota.
 - **URL/export (OQ-07):** ทดสอบ media/preview/thumbnail URL ที่ออกแล้วยังใช้ได้จนหมดอายุ ≤5 นาทีหลังถอนสิทธิ์/ซ่อน/ถอน consent, ไม่สามารถขอลิงก์ใหม่ได้; export download ตรวจสิทธิ์ปัจจุบันทุกครั้งและถูกตัดทันทีเมื่อสิทธิ์/เงื่อนไขไม่ผ่าน (ไม่ใช่ bearer link อยู่ได้ 7 วัน), ลิงก์/files หมดอายุ 7 วัน, ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้; cache/log redaction. ทั้งหมด Planned ไม่มี runtime test.
+
+### 2026-12-22 — OQ-08/OQ-09/Family invariant สำหรับตรวจรับ
+
+- **OQ-08 (CAP-33/34):** Family ถูกลบแต่ sealed Capsule ยังไม่ถึงกำหนด → เก็บ Capsule+รายชื่อผู้รับเดิม; ผู้รับ User เดิม Active login เปิดได้เมื่อถึงกำหนดแม้ไม่มี membership ของ Family ที่ลบ; เจ้าของ Active ยกเลิก/ลบก่อนกำหนดได้; FO/SA ไม่ได้ body/preview/URL ก่อนเวลา; ไม่เพิ่มผู้รับ/ไม่ฟื้น Family; attacker/คนนอกเปิดไม่ได้; ไม่มีผู้รับที่ใช้ได้เหลืออยู่ → คงถึงกำหนดแล้ว purge; export/backup ไม่เปิด body ก่อนเวลา; ยัง Planned ไม่มี runtime test.
+- **OQ-09 (blind restore):** FO/SA เห็นเฉพาะ metadata ที่ไม่ใช่เนื้อหา (ชนิด/วันที่ลบ/เจ้าของ/จำนวน refs) ไม่มีชื่อ/preview/body/URL/สื่อทั้งก่อนและหลัง restore; restore คืน visibility/ผู้ชม/เจ้าของ/สิทธิ์เดิม ไม่เพิ่มสิทธิ์อ่าน/admin; audit; เจ้าของกู้คืนของตนได้; purge หลัง 30 วัน; ยัง Planned.
+- **Family invariant:** Active User ≥1 Family; ถอด membership/ลบ Family ที่ทำให้เหลือศูนย์ถูกปฏิเสธ; ต้องเพิ่มเข้า Family อื่นก่อน; pending/unactivated exempt; Inactive ก่อนเปิด Active ต้องมี ≥1 Family; concurrent/last-owner/last-SA races; ยัง Planned.
 
 ### 2026-12-22 — รายละเอียดต่อ action รอบ Modules สำหรับตรวจรับ
 

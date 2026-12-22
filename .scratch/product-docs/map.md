@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด2026-12-22: active19APIclaimed owner OpenCodeรับช่วงจากCodex มี [APIกลางdraft](../../docs/api-contract.md)/[route-action map ร่าง](../../docs/api-action-map.md)/[สัญญาต่อ action ร่าง Foundation](../../docs/api-action-contract.md)/[รอบ Modules ร่าง](../../docs/api-action-contract-modules.md)/API-C-01–12Planned. ผู้ใช้ยืนยันUX403/404หลังlogin, OwnerเชิญUserเดิมด้วยusernameตรงตัวไม่มีdirectory/search, explicit denyเฉพาะadjustable capabilityไม่ตัดbaseline/ไม่ข้ามsafeguards+FOตัดได้เฉพาะnon-FO/ระดับFO-platformเป็นของSA, และOQ-07ผลกระทบURL/export (media URL≤5นาที residual; exportตัดทันทีทุกdownload)แล้ว 2026-12-22; OQ-02 representation/catalog/inheritance, OQ-04, OQ-07 mechanism/proof, OQ-08/09/11/12/13 + technical values/TTL/limits/rate-limit ยังเปิดตาม [แผนAPI](api-contract-plan.md). 17เว็บ/23โมเดลปิดแล้ว Tracker20resolved/1claimed/2open; Phase0.2 ไม่เลือกlibrary/codeหรืออ้างruntime/free-tier fit.
+> ล่าสุด2026-12-22: active19APIclaimed owner OpenCodeรับช่วงจากCodex มี [APIกลางdraft](../../docs/api-contract.md)/[route-action map ร่าง](../../docs/api-action-map.md)/[สัญญาต่อ action ร่าง Foundation](../../docs/api-action-contract.md)/[รอบ Modules ร่าง](../../docs/api-action-contract-modules.md)/API-C-01–12Planned. ผู้ใช้ยืนยันUX403/404หลังlogin, OwnerเชิญUserเดิมด้วยusernameตรงตัวไม่มีdirectory/search, explicit denyเฉพาะadjustable capabilityไม่ตัดbaseline/ไม่ข้ามsafeguards+FOตัดได้เฉพาะnon-FO/ระดับFO-platformเป็นของSA, OQ-07ผลกระทบURL/export (media URL≤5นาที residual; exportตัดทันทีทุกdownload), OQ-08 sealed Capsule หลังลบ Family (CAP-33/34), Family invariant Active User≥1 Family และ OQ-09 blind restore โดย FO/SA แล้ว 2026-12-22; OQ-02 representation/catalog/inheritance, OQ-04, OQ-07/08/09 mechanism/proof, OQ-11/12/13, break-glass + technical values/TTL/limits/rate-limit ยังเปิดตาม [แผนAPI](api-contract-plan.md). 17เว็บ/23โมเดลปิดแล้ว Tracker20resolved/1claimed/2open; Phase0.2 ไม่เลือกlibrary/codeหรืออ้างruntime/free-tier fit.
 
 Type: map
 Status: open
@@ -61,7 +61,7 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ## Decisions so far
 
-- [18 — Time Capsule](issues/18-time-capsule.md): ปิดโมเดล/พฤติกรรมใน [สเปก](../../docs/time-capsule.md), ADR-0027/0028/0029 และ CAP-01–32/TC-AC trace. รวมสิทธิ์/ผู้รับ/วันเวลา/แจ้งเตือนต่อบัญชี/cancel/delete/restore/validation คงฉบับพร้อมส่ง; ยังไม่รันจริงและไม่ปิด API/Media/ops/QA หรือผ่าน Phase 0.
+- [18 — Time Capsule](issues/18-time-capsule.md): ปิดโมเดล/พฤติกรรมใน [สเปก](../../docs/time-capsule.md), ADR-0027/0028/0029 และ CAP-01–34/TC-AC trace. รวมสิทธิ์/ผู้รับ/วันเวลา/แจ้งเตือนต่อบัญชี/cancel/delete/restore/validation คงฉบับพร้อมส่ง; ยังไม่รันจริงและไม่ปิด API/Media/ops/QA หรือผ่าน Phase 0.
 
 - [17 — On This Day บนเว็บหลัง main features](issues/17-on-this-day-line.md): open / Delivery: after-main-features ตาม ADR-0026 ฉบับชี้แจงล่าสุด ไม่ deferred ทั้งโมดูล. คุยเอกสารและคืน API dependency สำหรับเว็บ; LINE ทีหลัง. ประวัติพัก/ถอน dependency รอบก่อนถูกแทนแล้ว.
 
@@ -273,3 +273,10 @@ Ticket 14 ยัง claimed: ผู้ใช้ยืนยัน save/cancel �
 
 - Explicit deny authority: FO ตั้ง/ถอน deny ได้เฉพาะสมาชิกที่ไม่ใช่ Family Owner (รวม Group role); capability ระดับ FO/platform เป็นของ SA เท่านั้น; คง last-owner/last-SA safeguards. Representation/catalog/inheritance/revocation ยังเปิด OQ-02. บันทึก ADR-0006/permissions/requirements/open-questions/api-action-contract.
 - OQ-07: ผู้ใช้ยืนยันผลกระทบ — media/preview/thumbnail URL ที่ออกแล้วใช้ได้จนหมดอายุ ≤5 นาทีหลังถอนสิทธิ์/ซ่อน/ถอน consent; export download ตรวจสิทธิ์/ตัดทันทีทุกครั้งที่โหลด (ไม่พึ่ง signed bearer link 7 วัน); ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้. เหลือ mechanism/cache/artifact proof ใน API19/Ops20/QA21. บันทึก ADR-0007/0010/requirements/open-questions/api-action-contract-modules. ยังไม่resolve19/ไม่เริ่ม code/library.
+
+### 2026-12-22 — OQ-08/OQ-09 และ Family invariant
+
+- OQ-08: Family ถูกลบแต่ sealed Capsule ยังไม่ถึงกำหนด → เก็บ Capsule+รายชื่อผู้รับเดิมจนถึงวันเปิด; ผู้รับ User เดิม active login เปิดได้แม้ไม่มี membership ของ Family ที่ลบ; เจ้าของ active ยกเลิก/ลบก่อนกำหนด; FO/SA ไม่อ่าน body/preview/URL; ไม่เพิ่มผู้รับ/ไม่ฟื้น Family; ไม่มีผู้รับที่ใช้ได้เหลืออยู่คงถึงกำหนดแล้ว purge; CAP-33/34. เหลือกลไก/หลักฐานใน API19/Ops20/QA21.
+- Family invariant: Active User ต้องมี Family ใหญ่ ≥1 Family เสมอ; ถอด membership/ลบ Family ที่ทำให้เหลือศูนย์ถูกบล็อกจนกว่าจะเพิ่มเข้า Family อื่น (ไม่มี auto-move); บัญชีรอรับคำเชิญ/ยังไม่เปิดใช้ยกเว้นจนกว่า accept/activate; Inactive ก่อนเปิด Active ต้องมี ≥1 Family.
+- OQ-09: Blind restore โดย FO/SA ใน 30 วัน เห็นเฉพาะ metadata ที่ไม่ใช่เนื้อหา (ชนิด/วันที่ลบ/เจ้าของ/จำนวน refs) ไม่มีชื่อ/preview/body/สื่อ; restore คืน visibility/ผู้ชม/เจ้าของ/สิทธิ์เดิม ไม่เพิ่มสิทธิ์อ่าน/admin; audit; เจ้าของกู้คืนของตนได้. เหลือ authorization/transaction/หลักฐาน Ops/QA.
+- บันทึก ADR-0007/0013/0027/0029, requirements, permissions, account-lifecycle, open-questions, time-capsule, API docs, tickets 18/19/20/21. ยังไม่resolve19/ไม่เริ่ม code/library.

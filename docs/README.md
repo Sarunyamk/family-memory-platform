@@ -33,7 +33,7 @@ Agent ใหม่เริ่มที่ [STATUS — ทำต่อจาก�
 | [Account lifecycle](account-lifecycle.md) | วงจรบัญชี/คำเชิญ/หลาย Family/กลุ่ม, creation grants, Inactive และป้องกันขาดผู้ดูแล |
 | [Phases / Roadmap](roadmap.md) | ขอบเขตและเกณฑ์ผ่าน Phase 0–7; สถานะล่าสุดดู STATUS |
 | [On This Day บนเว็บ](on-this-day.md) | 17ปิดข้อกำหนดเว็บแล้ว date precision/รายเดือน/ซ่อนเฉพาะตัว/คลัง/empty-error/ข้ามรอบ; OTD-01–13Planned [review/งานรับช่วง](../.scratch/product-docs/on-this-day-review.md) หลังmainfeatures LINEภายหลัง |
-| [Time Capsule](time-capsule.md) | ticket 18 resolved เฉพาะโมเดล/พฤติกรรม; ADR-0027/0028/0029/CAP-01–32/TC-AC trace ยัง Planned; API/Media/ops/QA รับรายละเอียดและหลักฐานต่อ |
+| [Time Capsule](time-capsule.md) | ticket 18 resolved เฉพาะโมเดล/พฤติกรรม; ADR-0027/0028/0029/CAP-01–34/TC-AC trace ยัง Planned; API/Media/ops/QA รับรายละเอียดและหลักฐานต่อ |
 | [Open questions](open-questions.md) | ดัชนีประเด็นที่ยังต้องคุย/วิจัย พร้อมเจ้าของการตัดสินใจและ ticket ที่ต้องรับคำตอบ |
 | [Glossary](../GLOSSARY.md) | คำศัพท์โดเมนกลาง |
 | [ADRs](adr/) | ข้อตัดสินใจและเหตุผลที่ตกลงแล้ว; ใช้ร่วมกับ requirements |

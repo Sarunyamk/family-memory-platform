@@ -93,7 +93,7 @@ Family Legacy ถูกตัดออกตามคำสั่งผู้ใ
 | --- | --- |
 | บัญชี/คำเชิญ | สร้าง User/เชิญใหม่โดย Super Admin; Owner เชิญ User เดิมด้วย username แบบตรงตัว ไม่มี directory/search ข้าม Family และตอบ generic เมื่อไม่พบ/ไม่มีสิทธิ์ (ยืนยัน 2026-12-22); login/recovery/session ตรวจบัญชีและการเข้า Family; Inactive ตัดการเข้าใช้แต่คงข้อมูล/roles/เครดิต |
 | สร้าง Family | User ใหม่ที่ยังไม่เคยสร้าง/เข้าร่วมสร้าง Family แรกได้; ถ้าเคยเข้าร่วมหรือจะสร้างเพิ่ม ต้องได้รับอนุญาตจาก Family Owner/Super Admin หนึ่งครั้งต่อหนึ่ง Family ไม่หมดอายุเองก่อนใช้/ถอน |
-| สมาชิกและ roles | เพิ่ม/ถอดสิทธิ์เข้า Family, แต่งตั้ง/โอน Owner และ roles โดยผู้มีอำนาจตาม scope; ไม่มี self-leave Family ใหญ่; คง Member/เนื้อหาเมื่อถอดสิทธิ์เข้า |
+| สมาชิกและ roles | เพิ่ม/ถอดสิทธิ์เข้า Family, แต่งตั้ง/โอน Owner และ roles โดยผู้มีอำนาจตาม scope; ไม่มี self-leave Family ใหญ่; คง Member/เนื้อหาเมื่อถอดสิทธิ์เข้า; **Active User ต้องมี Family ใหญ่ ≥1 (ยืนยัน 2026-12-22):** การถอด membership/ลบ Family ที่ทำให้ Active User เหลือศูนย์ Family ถูกบล็อกจนกว่าจะเพิ่มเข้า Family อื่น (pending/unactivated exempt; Inactive ก่อนเปิด Active ต้องมี ≥1 Family; ไม่มี auto-move) |
 | Family Group | สร้าง/ตั้งผู้ดูแลกลุ่มโดยผู้บริหาร Family; Group Owner จัดสมาชิก/roles/metadata ในกลุ่ม; ออกกลุ่มไม่กระทบ Family/กลุ่มอื่น; ลบกลุ่มที่มีเนื้อหาอ้างอิงไม่ได้ |
 | Member Profile | เพิ่ม Member ตามสิทธิ์ Family เดิม; แก้ชื่อเล่น/ปีเกิด/รูป/ประวัติตามเจ้าของ/ผู้ดูแลแทน/ผู้ช่วย ไม่ใช่ทุก Editor; ชื่อเล่นบังคับ ปีเกิดต้องกรอกปี พ.ศ. หรือเลือกไม่ทราบ |
 | ผู้ช่วยโปรไฟล์ | ให้/ถอนสิทธิ์รายโปรไฟล์โดยเจ้าของ/ผู้ดูแลแทน หรือ Super Admin ช่วยจัดการพร้อม audit; ตรวจบัญชีและ Family membership ทุกครั้ง; ผู้ช่วยมอบต่อไม่ได้ |
@@ -109,7 +109,7 @@ Family Legacy ถูกตัดออกตามคำสั่งผู้ใ
 | On This Day บนเว็บ | หลัง main features; ดึง Memories ตามผู้ชมต้นทาง Family/กลุ่มย่อย ไม่เพิ่มสิทธิ์จากรายการย้อนหลัง. Ticket 17 open ต้องปิดวัน/UX/QA ก่อนพัฒนาฟีเจอร์นี้; LINE ทีหลังตาม ADR-0026 ไม่ขวางเว็บ |
 | Capsule | สิทธิ์อ่าน/แก้/วัน/ผู้รับตาม ADR-0027/0028; เจ้าของที่มีสิทธิ์และ FOในscope/SA ลบได้เมื่อจำเป็นพร้อมประวัติ ต้องถามยืนยันถาวร ไม่มีtrash/restoreแม้ผู้ดูแล ตาม ADR-0031. ไม่เปิด body คนอื่นก่อนเวลา/แก้เนื้อหาเพราะได้โควตาหรือสิทธิ์ลบ |
 | Export ข้อมูล ZIP | User export ข้อมูลตัวเองได้; Family Owner/Super Admin export Family ตามสิทธิ์ดู ไม่รวม private ผู้อื่น; ไม่ใช่สิทธิ์เดียวกับ PDF ผัง |
-| ลบ/restore/consent | แยกการลบข้อมูลจาก Inactive/ออกกลุ่ม; soft delete/restore/purge และถอน consent ตามนโยบาย; แต่ละ action ยังต้องตรวจ scope/ownership/reference และกฎ root |
+| ลบ/restore/consent | แยกการลบข้อมูลจาก Inactive/ออกกลุ่ม; soft delete/restore/purge และถอน consent ตามนโยบาย; **Blind restore (OQ-09 ยืนยัน 2026-12-22):** FO/SA กู้คืนข้อมูล private ภายใน 30 วันโดยเห็นเฉพาะ non-content metadata (ชนิด/วันที่ลบ/เจ้าของ/จำนวน refs) ไม่มีชื่อ/preview/body/สื่อ; restore คืน visibility/เจ้าของ/สิทธิ์เดิม ไม่เพิ่มสิทธิ์อ่าน/admin; audit; เจ้าของกู้คืนของตนได้; แต่ละ action ยังต้องตรวจ scope/ownership/reference และกฎ root |
 | Audit/บริหารสิทธิ์ | บันทึกเปลี่ยน role/capability/สมาชิก/กลุ่ม/allowlist/ผู้ช่วย/publish/delete/export และเหตุการณ์สำคัญ; Super Admin ดูทั้งหมด Family Owner ดูเฉพาะ Family ตน |
 
 อ้างอิง [requirements](requirements.md), [authentication](authentication.md), [account lifecycle](account-lifecycle.md), [ADR-0007](adr/0007-privacy-consent-retention-export-deletion.md), [กฎผัง/PDF](adr/0014-shared-tree-layout-and-personal-view.md), [กฎปีเกิด](adr/0015-required-member-birth-year.md), [กฎโปรไฟล์](adr/0016-profile-ownership-and-delegated-editing.md).

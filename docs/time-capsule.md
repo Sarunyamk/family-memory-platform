@@ -96,6 +96,14 @@
 - ไม่ลบ Media ต้นฉบับที่ยังใช้ในที่อื่น. Cleanupไฟล์ที่ไม่มีreference/derived/search/cache/notificationต้องติดตามผลจริงและ bytes จริงตาม Media/ops.
 - ไม่ได้ตัดสิทธิ์ดูแล metadata หรือ audit แต่ไม่เก็บสำเนา body เพื่อกู้ผ่านเว็บ/ให้ผู้ดูแลอ่านก่อนเวลา. Disaster recovery ของระบบต้องไม่คืนรายการที่ลบแล้วให้ผู้รับ.
 
+## เมื่อ Family ถูกลบ — ยืนยันแล้ว 2026-12-22
+
+- sealed Capsule ที่ยังไม่ถึงวันเปิดต้องถูกเก็บพร้อมรายชื่อผู้รับเดิมแยกจาก Family จนถึงวันเปิด; ไม่ purge ทิ้งตอนลบ Family
+- ผู้รับที่เป็น User เดิมยัง login เปิด Capsule ได้เมื่อถึงกำหนดแม้ไม่มี membership ของ Family ที่ลบ (ต้องเป็นบัญชีที่ยังใช้ได้/ผ่านสิทธิ์ปัจจุบันตามกฎ); เจ้าของ (ถ้ายัง active) ยังยกเลิก/ลบก่อนกำหนดได้; FO/SA ไม่อ่าน body/preview/URL ก่อนเวลา
+- ไม่เพิ่มผู้รับใหม่/ไม่ฟื้น Family/ไม่เปิดเนื้อหาก่อนกำหนด; ถ้าไม่มีผู้รับที่ใช้ได้เหลืออยู่ ให้คง Capsule ไว้ถึงกำหนดแล้วจึง purge ตามนโยบาย
+- export/backup ต้องไม่เปิดเผย body ก่อนเวลา; กลไก entitlement/purge/cache และหลักฐานตรวจรับอยู่ใน API19/Ops20/QA21
+- กฎนี้ไม่กระทบการลบ Capsule รายตัวที่ยังเป็นถาวร/no-restore ตาม ADR-0031
+
 ## เปลี่ยนเขตเวลา — ยืนยันแล้ว
 
 Capsule เดิมคงเวลาเปิดจริงเมื่อเปลี่ยน timezone Family ไม่เลื่อนอัตโนมัติ แสดงเวลาในเขตเวลาใหม่ และรายการใหม่ใช้ timezone ใหม่. ถ้าจะเลื่อนเวลาจริงให้ใช้ action แก้วันก่อนกำหนดตามสิทธิ์/ข้อจำกัดเดิม ครบกำหนดยังล็อก ไม่คืนสิทธิ์แก้จากการเปลี่ยน timezone.
@@ -153,6 +161,8 @@ Popup/กระดิ่ง/การ์ดยังตรวจผู้รั�
 | CAP-30 | ผู้สร้างเลือกตนเองเป็นผู้รับคนเดียวหรือร่วมผู้อื่นได้ preview ก่อนเวลาไม่ mark opened; ถึงกำหนดมีแจ้งเตือนจนเปิดสำเร็จตามสิทธิ์ของผู้รับ |
 | CAP-31 | Popup/รายการแจ้งเตือนมีชื่อเล่นผู้ส่ง/วันเปิด/ปุ่ม ไม่มีข้อความด้านในหรือ thumbnail สื่อ ตรวจ recipient/status ล่าสุดก่อนแสดง |
 | CAP-32 | แก้ sealed ไม่ผ่าน readiness/สิทธิ์/เวลา คงฉบับพร้อมส่งและ input ให้แก้ ไม่ทับด้วยสื่อไม่พร้อม; เมื่อถึงกำหนดไม่รับคำสั่งเขียนจากหน้าค้าง |
+| CAP-33 | Family ถูกลบแต่มี sealed Capsule ที่ไม่ถึงกำหนด: เก็บ Capsule+รายชื่อผู้รับเดิมแยกจาก Family; ผู้รับ User เดิมยัง login เปิดได้เมื่อถึงกำหนดแม้ไม่มี membership ของ Family เดิม; เจ้าของ active ยกเลิก/ลบก่อนกำหนดได้; FO/SA ไม่มี body/preview/URL ก่อนเวลา; ไม่เพิ่มผู้รับ/ไม่ฟื้น Family; export/backup ไม่เปิด body ก่อนเวลา |
+| CAP-34 | ถ้าไม่มีผู้รับที่ใช้ได้เหลืออยู่ ให้คง Capsule ไว้จนถึงวันเปิดแล้วจึง purge; ไม่โอน/ไม่เปิดให้ผู้ดูแล/ไม่ลบก่อนกำหนดเอง |
 
 ## สรุปสถานะและ trace
 
@@ -161,11 +171,11 @@ Popup/กระดิ่ง/การ์ดยังตรวจผู้รั�
 | Trace | ข้อกำหนดและแผนรับช่วง |
 | --- | --- |
 | TC-01 | เนื้อหา/ผู้สร้าง/ผู้รับรวมตนเอง/metadata/วันเวลา/seal readiness: CAP-01/02/09/10/12/13/27/28/30/32 |
-| TC-02 | Owner/FO/SA, เวลาอ่าน, readonly/recipient-date freeze, cancel/permanent-delete/no-restore/revoke และ notification: CAP-03–08/11/14–26/29/31 |
-| TC-03 / AC-TC | Server time ไม่ขึ้นกับ cron, recipient/scope/time guards, clocks/timezone/cross-device notifications/permanent-delete/validation: CAP-01–32 ร่วม API/Media/ops/QA |
-| API 19 | Actor/state/time/last-valid revision/atomic seal-edit-cancel-permanent-delete/revoke/open acknowledgement/retry/idempotency/error mapping และค่า validation |
+| TC-02 | Owner/FO/SA, เวลาอ่าน, readonly/recipient-date freeze, cancel/permanent-delete/no-restore/revoke และ notification: CAP-03–08/11/14–26/29/31/33/34 |
+| TC-03 / AC-TC | Server time ไม่ขึ้นกับ cron, recipient/scope/time guards, clocks/timezone/cross-device notifications/permanent-delete/validation: CAP-01–34 ร่วม API/Media/ops/QA |
+| API 19 | Actor/state/time/last-valid revision/atomic seal-edit-cancel-permanent-delete/revoke/open acknowledgement/retry/idempotency/error mapping และค่า validation; รวม CAP-33/34 Family-deleted entitlement/metadata-no-body projections |
 | Media 23 | Upload/processing/readiness/codec/duration/limits/source audience/consent/reference และ fallback/partial-load policy ก่อนใช้งานจริง |
-| Ops 20 | Persistence/backup/ระบบกู้ภัยต้องไม่คืนรายการที่ยืนยันลบ, reference-safe cleanup/bytesจริง, กรณีลบ Family ตาม ADR-0007 ที่แยกจากลบ Capsule รายตัวใน ADR-0031 และพิสูจน์งบฟรี |
-| QA 21 | CAP-01–32 เป็นแผน ต้องรัน multi-client/boundary-time/race/revoke/partial-load/cache/device/a11y/performance ก่อนรับจริง |
+| Ops 20 | Persistence/backup/ระบบกู้ภัยต้องไม่คืนรายการที่ยืนยันลบ, reference-safe cleanup/bytesจริง, กรณีลบ Family ตาม ADR-0007/0029/CAP-33/34 (คง Capsule+ผู้รับเดิมจนถึงกำหนด/ไม่มีผู้รับเหลือคงถึงกำหนดแล้ว purge; export/backup ไม่เปิด body ก่อนเวลา) ที่แยกจากลบ Capsule รายตัวใน ADR-0031 และพิสูจน์งบฟรี |
+| QA 21 | CAP-01–34 เป็นแผน ต้องรัน multi-client/boundary-time/race/revoke/partial-load/cache/device/a11y/performance ก่อนรับจริง |
 
 ไม่เลือก provider/library/schema/routes จากการปิด ticket; จำนวน/ขนาด/codec/ค่า limits ไม่ใช่ unlimited และต้องปิดในผู้รับช่วง. ไม่เพิ่ม manual ownership transfer/duplicate/read-receipt dashboard/mark-unread/LINE จากฟีเจอร์ที่ไม่ได้ขอ. ข้อความรอยืนยันในประวัติ ticket ไม่ใช่คำถามใหม่ที่ต้องถามซ้ำเมื่อมีคำตอบล่าสุดแล้ว.

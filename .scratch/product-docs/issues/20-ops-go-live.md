@@ -64,3 +64,9 @@ Created: 2026-12-17
 
 - **URL/export (OQ-07):** ผู้ใช้ยืนยันผลกระทบ 2026-12-22 — media/preview/thumbnail signed URL ที่ออกแล้วใช้ได้จนหมดอายุ ≤5 นาทีหลังถอนสิทธิ์/ซ่อน/ถอน consent; export download ต้องตรวจสิทธิ์ปัจจุบันทุกครั้งและตัดได้ทันทีเมื่อสิทธิ์/เงื่อนไขไม่ผ่าน (ไม่ใช่ signed bearer link อายุ 7 วันที่โหลดเองได้); ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้. Ops20 ต้องออกแบบ/พิสูจน์กลไก cache/URL TTL/revocation, export download authorization/artifact cleanup/audit, log redaction และงบ/ภาระจริง; ยังไม่เลือก provider/library.
 - **Explicit deny authority:** FO ตั้ง/ถอน deny เฉพาะสมาชิกที่ไม่ใช่ Family Owner (รวม Group role); ระดับ FO/platform เป็นของ SA; audit/observability ของ override/deny ต้องตรวจได้. ดู [ADR-0006](../../../docs/adr/0006-authorization-permission-matrix-and-audit.md)/[ADR-0007](../../../docs/adr/0007-privacy-consent-retention-export-deletion.md)/[api-action-contract-modules](../../../docs/api-action-contract-modules.md). งานนี้ยัง open ไม่ใช่ Phase0 ผ่าน.
+
+### 2026-12-22 — OQ-08/OQ-09/Family invariant: งาน ops ที่ต้องพิสูจน์
+
+- **OQ-08 sealed Capsule หลังลบ Family:** retention/purge ต้องคง sealed Capsule + รายชื่อผู้รับเดิมจนถึงวันเปิด; ผู้รับ User เดิม active เปิดได้แม้ไม่มี membership ของ Family ที่ลบ; เจ้าของ active ยกเลิก/ลบก่อนกำหนดได้; ไม่มีผู้รับใช้ได้เหลืออยู่คงถึงกำหนดแล้ว purge; export/backup ต้องไม่เปิด body ก่อนเวลา; purge Family ต้องไม่ลบ Capsule ก่อนกำหนดและไม่คืน capsule ที่ผู้ใช้ลบถาวร (ADR-0007/0029, CAP-33/34).
+- **OQ-09 blind restore:** soft delete 30 วันโดย FO/SA เห็นเฉพาะ metadata ที่ไม่ใช่เนื้อหา ไม่มีชื่อ/preview/body/สื่อ; restore คืน visibility/เจ้าของ/สิทธิ์เดิมและไม่ให้ admin อ่านเพิ่ม; audit; purge หลัง 30 วัน; ต้องพิสูจน์ authorization/transaction/log redaction.
+- **Family invariant:** ระบบต้องบังคับ Active User ≥1 Family ตอนถอด membership/ลบ Family และก่อนเปิด Active กลับ; บัญชี pending/unactivated ยกเว้นจนกว่า accept/activate; ไม่มี auto-move. งานนี้ยัง open; ไม่เลือก provider/library.

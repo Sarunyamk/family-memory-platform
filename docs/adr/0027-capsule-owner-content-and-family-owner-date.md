@@ -60,6 +60,6 @@ Q1/Q2 ยืนยันแล้ว: Family Owner ที่ไม่ได้�
 
 ## งานส่งต่อและขอบเขตการปิด
 
-โมเดล/พฤติกรรมรวมข้อความแจ้งเตือนและ sealed edit ยืนยันครบตามรอบ ticket 18 แล้ว. CAP-01–32 ยังเป็น Planned ไม่ใช่ผลรันจริง. ค่า limits/codec/error mapping/source Media/revisions/races เป็นงาน API/Media/ops/QA ก่อน implementation ไม่เลือกจากเอกสารรอบนี้และไม่ผ่าน Phase 0 อัตโนมัติ.
+โมเดล/พฤติกรรมรวมข้อความแจ้งเตือนและ sealed edit ยืนยันครบตามรอบ ticket 18 แล้ว. CAP-01–34 ยังเป็น Planned ไม่ใช่ผลรันจริง. ค่า limits/codec/error mapping/source Media/revisions/races เป็นงาน API/Media/ops/QA ก่อน implementation ไม่เลือกจากเอกสารรอบนี้และไม่ผ่าน Phase 0 อัตโนมัติ.
 
 เจ้าของแก้เนื้อหา/ผู้รับ/วันและยกเลิกก่อนกำหนดได้; ครบกำหนดล็อกแล้ว ลบ/restore/ผู้ดูแลตาม ADR-0029. ไม่เพิ่ม manual ownership transfer จากการแก้วัน/ลบหรือดู metadata; กรณี Family ถูกลบตาม ADR-0007 แยกจากเจ้าของสั่งลบ Capsule เอง. [time-capsule](../time-capsule.md) ยังไม่ freeze contract หรือผ่าน runtime.

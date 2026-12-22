@@ -28,11 +28,11 @@ Resolved 2026-12-21 — ปิดโมเดล/พฤติกรรมแล�
 - Soft delete 30 วันโดยเจ้าของหรือผู้ดูแลเมื่อจำเป็น/มี audit; restore ลบก่อนกำหนดคืนร่าง ลบหลังคืน readonly วัน/ผู้รับ/opened เดิม; timezone เปลี่ยนไม่เลื่อน instant เดิม.
 - Popup ปิดชั่วคราวได้รายการยังค้างจนเนื้อหาโหลดสำเร็จต่อ recipient ทุกอุปกรณ์ ไม่ต้องดูคลิปครบ ไม่ mark จากคลิก/preview ก่อนเวลา. ข้อความเฉพาะชื่อเล่นผู้ส่ง/วันเปิด/ปุ่ม ไม่โชว์เนื้อหาใน popup.
 - Seal/แก้ sealed ต้องพร้อมและมีสิทธิ์ครบ แก้ไม่ผ่านคงฉบับพร้อมส่งกับ input เดิม; เส้นแบ่งเวลาตรวจจริงที่ commit.
-- CAP-01–32/trace เป็น Planned ไม่มี runtime evidence. ส่ง 19/23/20/21 ปิด contract/source/limits/retention/Family-delete exception/device/a11y/races/free-tier fit ไม่เลือก library/setup/code; พัฒนาหลัง main features ตาม ADR-0026.
+- CAP-01–34/trace เป็น Planned ไม่มี runtime evidence. ส่ง 19/23/20/21 ปิด contract/source/limits/retention/Family-delete exception/device/a11y/races/free-tier fit ไม่เลือก library/setup/code; พัฒนาหลัง main features ตาม ADR-0026.
 
 ## Progress
 
-- ปิดรอบ 2026-12-21 หลัง Q1/Q2 ข้อความแจ้งเตือน/คงฉบับพร้อมส่งผ่าน validation. รวม actor/state/time/notification/deletion/restore และ TC-AC→CAP trace พร้อม CAP-01–32 Planned. อ่านคำตอบล่าสุดก่อน Progress เก่า ไม่ถามซ้ำ. งาน contract/Media/ops/QA ยังรับช่วง 19/23/20/21.
+- ปิดรอบ 2026-12-21 หลัง Q1/Q2 ข้อความแจ้งเตือน/คงฉบับพร้อมส่งผ่าน validation. รวม actor/state/time/notification/deletion/restore และ TC-AC→CAP trace พร้อม CAP-01–34 Planned. อ่านคำตอบล่าสุดก่อน Progress เก่า ไม่ถามซ้ำ. งาน contract/Media/ops/QA ยังรับช่วง 19/23/20/21.
 - ถัดไปกลับ 17 OD บนเว็บ (05/07/09 resolved) ตาม frontier คุยเอกสารได้ แต่พัฒนาหลัง main features และ LINE ทีหลัง. ไม่เปิดหลาย decision ticket พร้อมกัน.
 
 - ล่าสุด Q1/Q2 yes: ก่อนปิดกล่องต้องมีชื่อ เนื้อหาอย่างน้อยหนึ่งข้อความ/รูป/คลิป ผู้รับ User Family เดียว ≥1 เวลาอนาคต และสื่อทุกชิ้นพร้อม/มีสิทธิ์ครบ ร่างเก็บงานไม่เสร็จได้. Family Owner/Super Admin ย้าย Capsule เข้าถังขยะได้เมื่อจำเป็นรวมกรณีเจ้าของเข้าใช้ไม่ได้ บันทึกประวัติ โดยไม่อ่านก่อนเวลาหรือแก้เนื้อหา/ผู้รับ/เจ้าของ และกู้ตามกฎก่อน-หลังถึงกำหนดเดิม. ผู้ใช้ถามเลือกตัวเองเป็นผู้รับได้ไหม ตอบว่าได้ตามข้อตกลงเดิม เพิ่ม self-recipient/owner preview ใน CAP-30 เพื่อความชัดเจน. CAP-01–30 Planned ยังไม่รันจริง.
@@ -138,4 +138,8 @@ Resolved 2026-12-21 — ปิดโมเดล/พฤติกรรมแล�
 
 ผู้ใช้ตอบ “Q1 yes,Q2 yes ทำเอกสารต่อได้เลย”. ข้อความแจ้งเตือนแสดงชื่อเล่นผู้ส่ง/วันเปิด/ปุ่มเปิดกล่อง ไม่แสดงข้อความหรือ thumbnail รูป/คลิปภายใน. บันทึกแก้ sealed Capsule ก่อนกำหนดต้องผ่านเงื่อนไขเนื้อหา/ผู้รับ/อนาคต/สื่อพร้อมและสิทธิ์ครบเช่น seal; ถ้าไม่ผ่านคงฉบับพร้อมส่งเดิมและงานที่กรอกให้แก้ต่อ ไม่ทับด้วยฉบับไม่พร้อม.
 
-ปิดรอบโมเดล/พฤติกรรม 18 พร้อม CAP-01–32/TC-AC trace ที่ยังไม่รันจริง ส่งต่อ API/Media/ops/QA และกลับไป OD บนเว็บ ไม่เริ่ม code หรือเลือก library.
+ปิดรอบโมเดล/พฤติกรรม 18 พร้อม CAP-01–34/TC-AC trace ที่ยังไม่รันจริง ส่งต่อ API/Media/ops/QA และกลับไป OD บนเว็บ ไม่เริ่ม code หรือเลือก library.
+
+### 2026-12-22 — OQ-08: Family ถูกลบแต่ยังมี sealed Capsule
+
+ผู้ใช้ยืนยัน: sealed Capsule ที่ยังไม่ถึงวันเปิดต้องเก็บพร้อมรายชื่อผู้รับเดิมแยกจาก Family จนถึงวันเปิด; ผู้รับที่เป็น User เดิมยัง login เปิดได้เมื่อถึงกำหนดแม้ไม่มี membership ของ Family ที่ลบ; เจ้าของ (ถ้า active) ยกเลิก/ลบก่อนกำหนดได้; FO/SA ไม่อ่าน body/preview/URL ก่อนเวลา; ไม่เพิ่มผู้รับ/ไม่ฟื้น Family; ถ้าไม่มีผู้รับที่ใช้ได้เหลืออยู่คงถึงกำหนดแล้ว purge; export/backup ไม่เปิด body ก่อนเวลา. เพิ่ม CAP-33/34 Planned (ยังไม่รันจริง) และบันทึก ADR-0007/0029/time-capsule/API19. งานกลไก entitlement/purge/export/backup/ops proof ส่ง 19/20/21. ไม่ resolve ใหม่/ไม่เริ่ม code/library.
