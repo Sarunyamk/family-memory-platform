@@ -41,7 +41,7 @@
 | เรื่อง | สถานะ | ที่ต้องปิด/หลักฐาน |
 | --- | --- | --- |
 | OQ-02 representation/inheritance/revocation/role-preset mapping/tests | ขอบเขต catalog+ผู้มีอำนาจยืนยัน 2026-12-22; รายละเอียดใน [api-capability-contract.md](api-capability-contract.md) (ร่าง) | ยืนยัน enum/role preset mapping/audit schema/implementation tests; API-C-02 |
-| OQ-04 refs lifecycle/retention/cleanup | contract เบื้องต้นใน Media/Quotas/Modules; ยังไม่มี runtime proof | reference/caches/cleanup/bytes reconciliation ทดสอบจริง + Ops20 |
+| OQ-04 refs lifecycle/retention/cleanup | [api-reference-cleanup-contract.md](api-reference-cleanup-contract.md) (ร่าง: refs/cleanup/accounting/retention/backup; CLEAN-01–12) | ยืนยัน schedule/reservation/derivation/export-backup policy และทดสอบจริง/Ops20 proof |
 | OQ-07 URL/export revocation mechanism | ผลกระทบยืนยัน 2026-12-22 | signed URL/cache/revocation/export download check/log redaction proof; Ops20/QA21 |
 | OQ-08 Family-deleted sealed Capsule mechanism | ผลิตภัณฑ์ยืนยัน CAP-33/34 | entitlement storage/purge/export/backup/no-recipient purge; Ops20/QA21 |
 | OQ-09 blind restore | ผลิตภัณฑ์ยืนยัน metadata-only | authorization/transaction/UI/no-leak tests; Ops20/QA21 |
