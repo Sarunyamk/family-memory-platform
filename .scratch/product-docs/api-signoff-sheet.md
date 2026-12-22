@@ -26,7 +26,7 @@
 | RF-09 | Privacy routes | ตาม flow D2; ไม่มี public unauth API | ผู้ใช้/Ops20 + API freeze | [ ] |
 | RF-10 | Internal ops/jobs | ไม่มี public trigger; private runbook/CLI | Ops20 + API freeze | [ ] |
 
-## C. Technical/mechanism sign-off (QA21/technical + library cycle)
+## C. Technical/mechanism sign-off (D5; QA21/technical + library cycle)
 
 | เรื่อง | ข้อเสนอ/ตัวเลือก | ต้องมีหลักฐาน/หมายเหตุ | สถานะ |
 | --- | --- | --- | --- |
@@ -41,7 +41,7 @@
 | Serialization/date/units | RFC3339 UTC, EventDate precision, ปี พ.ศ./C.E., MB/MiB/GB/ปัดเศษ | freeze กับ architecture/UX/Ops/OQ-11 | [ ] |
 | Auth library compatibility (OQ-13) | no-email credential/session/revocation/rate-limit interop | รอบ library หลังเอกสารพร้อม | [ ] |
 
-## D. Ops/QA evidence sign-off (ยังไม่มีผลรัน; Planned)
+## D. Ops/QA evidence sign-off (D6; ยังไม่มีผลรัน; Planned)
 
 | หลักฐาน | Owner | อ้างอิง | สถานะ |
 | --- | --- | --- | --- |
