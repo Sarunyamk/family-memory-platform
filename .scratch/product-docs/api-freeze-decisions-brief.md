@@ -32,7 +32,7 @@
 | `in_progress` | ดำเนินการตามประเภท (export ผ่าน flow ปกติ, แก้/ลบ/ซ่อนผ่าน action ปกติ, consent ผ่าน flow consent hold) | ทุก action ใช้สิทธิ์/validation ของโมดูลนั้น ไม่ bypass; ไม่ให้สิทธิ์ admin อ่าน private |
 | `resolved` / `rejected` / `withdrawn` | ปิดคำขอพร้อมเหตุผล/audit; `rejected` ต้องมีผู้มีอำนาจตัดสิน (ข้อขัดแย้ง SA) | ผู้ขอเห็นผลผ่านในแอป (User) หรือช่องทางติดต่อ (Member ไม่มี User); ไม่มี automated email/SMS/LINE ใน v1 — ตอบผ่านช่องทางที่ประกาศ/ในแอป |
 
-**ทางเลือกเชิงขอบเขต:** A) unified request record + manual ops workflow (แนะนำสำหรับ v1; audit ครบ, เสี่ยงน้อยสุด) / B) แยก flow ต่อโมดูล (ซับซ้อน/เสี่ยง inconsistency) / C) รับเฉพาะอีเมล/ติดต่อนอกระบบ (auditability ต่ำสุด ไม่แนะนำ). รายละเอียด route/state/guard/PRIV-01–08 อยู่ในร่าง [api-privacy-request-flow.md](../../docs/api-privacy-request-flow.md) (ยังไม่ freeze).
+**ทางเลือกเชิงขอบเขต:** A) unified request record + manual ops workflow (แนะนำสำหรับ v1; audit ครบ, เสี่ยงน้อยสุด) / B) แยก flow ต่อโมดูล (ซับซ้อน/เสี่ยง inconsistency) / C) รับเฉพาะอีเมล/ติดต่อนอกระบบ (auditability ต่ำสุด ไม่แนะนำ). รายละเอียด route/state/guard/PRIV-01–10 อยู่ในร่าง [api-privacy-request-flow.md](../../docs/api-privacy-request-flow.md) (ยังไม่ freeze).
 **ต้องยืนยันกับ Ops20/ผู้ใช้:** เจ้าของ process/role, state/SLA business-day/timezone, ช่องทางตอบ Member ไม่มี User, retention ของ request record/หลักฐาน, ใครเห็นคำขอ (SA/FO/Editor scope), การผูกกับ consent hold/unhide.
 
 ## 3. D3 — Audit event tiers (ADR ขั้นต่ำ vs ข้อเสนอเพิ่ม)

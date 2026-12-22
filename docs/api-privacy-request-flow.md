@@ -47,6 +47,19 @@
 - การเปลี่ยน state ต้อง atomic + ตรวจ `requestRevision`/สิทธิ์ actor + audit; ล้มเหลวไม่เปลี่ยน state; concurrent transition มีผู้ชนะเดียว → 409 `REVISION_CONFLICT`/`STATE_CONFLICT`.
 - ห้ามเปลี่ยน `resolved`/`rejected`/`withdrawn` กลับโดยไม่มี flow ใหม่ (เปิดคำขอใหม่แทน; ต้อง freeze).
 
+### 4.1 Race/edge กับ delete, consent, capability และ export
+
+| กรณี | ข้อเสนอ/ข้อกำหนด |
+| --- | --- |
+| Privacy deletion vs retention ของ Member/Relationship | ใช้ retention เดิม (soft delete 30 วัน + restore/purge) ไม่ purge ก่อน 30 วันเอง เว้นแต่มีข้อกำหนด/Ops นโยบายที่ freeze; การขอลบไม่ยกเลิกสิทธิ์ restore ตามกฎเดิม/ไม่ข้าม root/last-owner/Family invariant; ถ้าต้องการให้คำขอลบเร่ง purge ก่อนกำหนดเป็น **ประเด็นให้ผู้ใช้/Ops ยืนยัน** |
+| Privacy deletion vs Board/Memories/Capsule | ใช้ permanent delete/no restore ตาม ADR-0031; คืน count เมื่อสำเร็จครั้งเดียว; bytes คืนหลัง cleanup จริง; shared Media/refs คงอยู่; ไม่คืนผ่าน backup/deletion ledger; คำขอไม่ auto ลบ Family ทั้งก้อนจากผู้ใช้คนเดียว (Family delete เป็น action ของ FO/SA + guard) |
+| Privacy deletion vs Member ที่ผูก User | การลบ Member/profile ตาม flow ไม่ลบ/ปิด User/membership/role หรือบัญชีอัตโนมัติ (ยึดข้อเสนอเดิม Foundation C ที่ต้อง freeze กับ account/QA); คำขอ privacy ของ User ไม่ลบเนื้อหาผู้อื่น/Family |
+| Correction vs concurrent edit/conflict | ต้องแก้ผ่าน action เดิมที่มี expected revision; ถ้าข้อมูลเปลี่ยนระหว่างคำขอ/ผู้ขอแก้เอง ใช้ latest + คง input ไม่ทับเงียบ; คำขอไม่ bypass ownership/Profile helper/custodian guards |
+| Consent withdraw/hide vs unhide/access URL | ตรวจ state ล่าสุดใน transaction/cleanup; ถอน consent → ซ่อนชั่วคราว/placeholder; unhide ต้องผ่าน consent hold; URL ที่ออกแล้วหมดอายุ ≤5 นาทีตาม OQ-07 ไม่ต่ออายุ; cleanup ต้องไม่ลบไฟล์ที่ยังมี ref/consent hold |
+| Export request vs deletion/permission | Export สร้าง/ดาวน์โหลดผ่าน flow เดิม ตรวจสิทธิ์ปัจจุบันทุกครั้ง; ถ้าผู้ขอถูกลบ/ถอนสิทธิ์/ปิดบัญชีก่อน download → ตัดทันที; ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้; request resolved ไม่ได้แปลว่าไฟล์นอกระบบถูกลบ |
+| Capability override กับ privacy requests | `capability.manage`/catalog ไม่ครอบคลุม privacy request handling; override ไม่ให้สิทธิ์ดูคำขอ/เนื้อหาของ Family อื่นหรือข้าม consent/time/privacy; การจัดการคำขอใช้ platform role/scope (SA) + FO/Editor เฉพาะ Member ไม่มี User ตามที่ freeze |
+| Request ปิดแล้ว/ทรัพยากรถูกลบไปก่อน | ถ้า target ถูกลบถาวร/ไม่มีสิทธิ์แล้วระหว่างดำเนินการ → ตรวจ state ล่าสุด; ปิดเป็น resolved (ดำเนินการแล้ว/ไม่มีอะไรต้องทำ) หรือ rejected ตามเหตุ โดยไม่คืนข้อมูล/ไม่ปิดหลอก; audit เหตุผล |
+
 ## 5. การเชื่อมกับ action เดิมของโมดูล (ห้าม bypass)
 
 | ประเภทคำขอ | ดำเนินการผ่าน action เดิม | ข้อจำกัด/guard ที่คงอยู่ |
@@ -82,8 +95,24 @@
 | PRIV-06 | `hide`/`consent_withdraw`: ซ่อนชั่วคราว/placeholder; ไม่ลบไฟล์/คืน count/bytes; unhide ต้องผ่าน consent hold/คำขอ; role/admin ข้ามไม่ได้; ไม่ auto-delete/unhide; media/role เดิมบังคับ |
 | PRIV-07 | Projection/SLA: ผู้ขอเห็น summary/outcome ที่เปิดเผยได้ ไม่เห็น internal note/staff/ข้อมูลผู้อื่น; SLA 7 วันทำการ/ปฏิทิน/Ops alert ทำงานตามที่ freeze; ไม่มี automated email claims |
 | PRIV-08 | Race/abuse: สิทธิ์ถูกถอน/บัญชี Inactive/เนื้อหาถูกลบ/consent เปลี่ยนระหว่างคำขอ → ตรวจ state/สิทธิ์ปัจจุบันก่อนทำ; action ไม่สำเร็จไม่ปิด resolved หลอก; retry/duplicate/intake rate ทำงาน |
+| PRIV-09 | Deletion races: คำขอ deletion กับ soft delete 30 วัน/purge/permanent delete/quota cleanup; Member ที่ผูก User ไม่ลบ User/membership อัตโนมัติ; Family ไม่ถูกลบจากคำขอของ User คนเดียว; target ถูกลบไปก่อนไม่ปิดหลอก/ไม่คืนข้อมูล |
+| PRIV-10 | Export/consent/capability races: export ระหว่าง deletion/สิทธิ์เปลี่ยนตัดตาม flow เดิม; consent withdrawal/unhide race ใช้ state ล่าสุดและ URL ≤5 นาที; capability override ไม่ให้สิทธิ์ดูคำขอ/เนื้อหา/ข้าม consent; duplicate open request/409 ไม่เปิดข้อมูลคนอื่น |
 
-## 8. ยังเปิดก่อน freeze
+## 8. ข้อเสนอ default ให้ผู้ใช้/Ops20 ยืนยัน (ยังไม่ freeze)
+
+| หัวข้อ | ข้อเสนอ default | ทางเลือก/ต้องยืนยัน |
+| --- | --- | --- |
+| เจ้าของ process | SA เป็นเจ้าของภาพรวม/ผู้ตัดสินข้อขัดแย้ง; FO/Editor ในscope ส่งคำขอแทน Member ไม่มี User ได้; ไม่สร้าง role ใหม่ใน v1 | ถ้าต้องการ Ops role แยก ต้องเพิ่ม role/scope ใน ADR/permissions (ไม่ทำเงียบ) |
+| ผู้ทำ triage/resolve | SA (หรือผู้ที่ SA มอบหมายผ่านบัญชี/runbook ที่ audit ได้) | FO/Editor ช่วยเฉพาะคำขอของ Member ที่ตนส่งหรือในscope; ไม่เห็นคำขอ/เนื้อหาของ User คนอื่น |
+| SLA | 7 วันทำการนับจาก `received` (ยืนยันเป้าหมายแล้ว); หยุดนับเมื่อ `awaiting_requester` ได้ครั้งเดียวพร้อม reason/audit | ปฏิทินวันหยุด/timezone ของ Family/Ops; จะ pause/resume หรือไม่; ต้อง freeze |
+| การตอบกลับ | User เห็นสถานะ/outcome ในแอป; Member ไม่มี User/Ops ตอบผ่านช่องทางที่ประกาศ; **ไม่มี automated email/SMS/LINE ใน v1** | ถ้าเพิ่มอัตโนมัติภายหลังต้องมี ADR/ops แยก |
+| Duplicate | ข้อเสนอ: หนึ่งคำขอเปิดอยู่ต่อ `(subject, type, targetRef)` — ซ้ำ → 409 `PRIVACY_REQUEST_OPEN` เฉพาะผู้มีสิทธิ์เห็นคำขอเดิม | หรือรวมเป็น note ในคำขอเดิม/Ops triage; ห้าม auto merge ข้ามคน |
+| Retention ของคำขอ | ข้อเสนอ: เก็บ metadata/audit ตาม audit 1 ปีหลังปิดคำขอ; summary ที่อาจมีข้อมูลส่วนตัวลบ/redact ตาม Ops20 | ระยะเก็บจริง/ผู้ลบ/purge job ต้อง freeze กับ Ops20 |
+| Member ไม่มี User: การส่งมอบข้อมูล/export | ข้อเสนอ v1: SA/Ops จัดทำ/ส่งมอบผ่านช่องทางที่ยืนยันตัวตนแล้วตาม runbook + audit (ไม่ใช้ User export API/ไม่สร้าง User อัตโนมัติ) | ทางเลือก: เพิ่ม export job สำหรับ subjectMemberId + ช่องทางส่งมอบ (ต้อง freeze/extend contract) |
+| การยกเลิกหลัง in_progress | ข้อเสนอยกเลิกได้จนกว่าจะเริ่ม irreversible action (เช่น permanent delete); หลังจากนั้นปฏิเสธด้วย state/audit | freeze กับ UX/Ops |
+| Member ที่ผูก User ถูกขอลบ | คงข้อเสนอเดิม: ไม่ลบ/ปิด User/membership อัตโนมัติ; ทำตาม privacy ของ User/profile แยก | ต้องยืนยันผลกับ account/QA ตาม Foundation C |
+
+## 9. ยังเปิดก่อน freeze
 
 - เจ้าของ process/state/SLA (pause/resume rules, business-day calendar/timezone), route/field/enum สุดท้าย, สิทธิ์ FO/Editor vs SA ในการ submit/triage/resolve, วิธีส่งมอบให้ Member ไม่มี User, retention ของ request record, การรวม/ไม่รวม duplicate, การยกเลิกหลัง in_progress, UI flow/status messages, audit event names/outcome codes, automated notification (ไม่มีใน v1 ตาม ADR-0009; จะเพิ่มภายหลังต้องมี ADR/ops แยก).
 - Trace: [api-freeze-decisions-brief.md](../.scratch/product-docs/api-freeze-decisions-brief.md) D2, [api-freeze-checklist.md](../.scratch/product-docs/api-freeze-checklist.md) §4, [api-audit-events-draft.md](api-audit-events-draft.md), [api-trace-matrix.md](api-trace-matrix.md), [permissions.md](permissions.md), ADR-0006/0007/0008/0016/0031/0033, ticket 21.

@@ -131,7 +131,7 @@ Created: 2026-12-17
 
 ### 2026-12-22 — Privacy/consent request flow draft สำหรับตรวจรับ
 
-[api-privacy-request-flow.md](../../../docs/api-privacy-request-flow.md) มี PRIV-01–08 Planned: User/Member-no-User/contact intake (ไม่มี public API), state machine/requestRevision/audit transitions, mapping ไป action เดิม (User/Family export, profile/member edit, permanent delete/soft delete 30 วัน, hide/unhide consent hold, consent withdrawal), projection ผู้ขอ/Ops/SA, SLA 7 วันทำการ, race/rate; ยังไม่ freeze owner/state/SLA pause/route/retention/ผู้ดำเนินการ; ไม่มี runtime test.
+[api-privacy-request-flow.md](../../../docs/api-privacy-request-flow.md) มี PRIV-01–10 Planned: User/Member-no-User/contact intake (ไม่มี public API), state machine/requestRevision/audit transitions, mapping ไป action เดิม (User/Family export, profile/member edit, permanent delete/soft delete 30 วัน, hide/unhide consent hold, consent withdrawal), projection ผู้ขอ/Ops/SA, SLA 7 วันทำการ, race/rate; ยังไม่ freeze owner/state/SLA pause/route/retention/ผู้ดำเนินการ; ไม่มี runtime test.
 
 ### 2026-12-22 — Freeze decision brief (D1–D6) สำหรับขอความยืนยัน
 

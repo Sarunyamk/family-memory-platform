@@ -54,7 +54,7 @@
 | G Quotas/storage | Foundation G | API-C-05/07/08/12; PARAM-03/05/08; CLEAN-05/06; FIELD-05; ROUTE-02 | QT-01–26; ADR-0030/0031 |
 | H On This Day เว็บ | Modules H | API-C-03/10; FIELD-04; ROUTE-04; URL-EXP-03/04; JOB-01/03 | OTD-01–13; ADR-0026 |
 | I Time Capsule draft/seal/recipient/open-at/cancel/delete/open-ack/notify | Modules I | API-C-01/02/03/04/05/07/11/12; CAP-RS-01–06; CLEAN-04/10; URL-EXP-04/08; FIELD-04; PARAM-05/06; ROUTE-02 | CAP-01–34; ADR-0027/0028/0029/0031 |
-| J Privacy/export/Family delete/blind restore/privacy request/audit/ops jobs | Modules J + cross-cutting §6 + [api-privacy-request-flow.md](api-privacy-request-flow.md) | API-C-01/03/05/06/10/12; URL-EXP-05–10; CAP-RS-01–08; CLEAN-09–12; PARAM-05/06/08; JOB-01–04; CAP-OV-03/07/10; PRIV-01–08 | OPS-01–02; SEC-01–03; tickets 20/21 |
+| J Privacy/export/Family delete/blind restore/privacy request/audit/ops jobs | Modules J + cross-cutting §6 + [api-privacy-request-flow.md](api-privacy-request-flow.md) | API-C-01/03/05/06/10/12; URL-EXP-05–10; CAP-RS-01–08; CLEAN-09–12; PARAM-05/06/08; JOB-01–04; CAP-OV-03/07/10; PRIV-01–10 | OPS-01–02; SEC-01–03; tickets 20/21 |
 | Cross-cutting (ทุก action) | Foundation §1 + cross-cutting + field/route | API-C-01–12; FIELD-01–06; JOB-01–04; ROUTE-01–05; PARAM-01–08 | QA21/Ops20; security/perf/restore/free-tier proof ยังไม่มี |
 
 - ตารางนี้เป็น **cross-reference** ไม่ใช่การอ้างผลผ่าน; รายละเอียด scenario อยู่ในเอกสารเจ้าของแต่ละชุด (ดู §4) และยังต้อง map ต่อเป็น implementation test IDs หลัง freeze; `?` หมายถึงยังไม่ตัดสินว่า scenario นั้นครอบ action หรือไม่.
@@ -65,7 +65,7 @@
 | --- | --- | --- |
 | OQ-02 representation/inheritance/revocation/role-preset mapping/guard interaction | ขอบเขต catalog+ผู้มีอำนาจยืนยัน 2026-12-22; รายละเอียดใน [api-capability-contract.md](api-capability-contract.md) ร่าง (CAP-OV-01–14 + guard audit role presets/ownership/blind restore) | ยืนยัน enum/role preset mapping/guard interaction (CAP-OV-13/14)/audit schema/implementation tests; API-C-02 |
 | OQ-04 refs lifecycle/retention/cleanup | [api-reference-cleanup-contract.md](api-reference-cleanup-contract.md) (ร่าง: refs/cleanup/accounting/retention/backup; CLEAN-01–12) | ยืนยัน schedule/reservation/derivation/export-backup policy และทดสอบจริง/Ops20 proof |
-| Privacy/request flow/owner | ร่าง [api-privacy-request-flow.md](api-privacy-request-flow.md) (PRIV-01–08; state machine/intake/mapping to module actions/SLA/audit) | freeze owner/state/SLA pause/calendar/route/enum/retention/Member-no-User delivery; Ops20 + ผู้ใช้ยืนยัน |
+| Privacy/request flow/owner | ร่าง [api-privacy-request-flow.md](api-privacy-request-flow.md) (PRIV-01–10; state machine/intake/mapping to module actions/SLA/audit) | freeze owner/state/SLA pause/calendar/route/enum/retention/Member-no-User delivery; Ops20 + ผู้ใช้ยืนยัน |
 | OQ-07 URL/export revocation mechanism | ผลกระทบยืนยัน 2026-12-22; [api-access-export-contract.md](api-access-export-contract.md) ร่าง (URL-EXP-01–10 + ทางเลือก signed URL/proxy) | เลือก/พิสูจน์กลไก cache/revocation/export invalidation + Ops20/QA21 |
 | OQ-08 Family-deleted sealed Capsule mechanism | [api-capsule-restore-mechanism.md](api-capsule-restore-mechanism.md) ร่าง (CAP-RS-01–06) | entitlement storage/purge/export/backup/no-recipient purge; Ops20/QA21 |
 | OQ-09 blind restore | [api-capsule-restore-mechanism.md](api-capsule-restore-mechanism.md) ร่าง (CAP-RS-07–08) | authorization/transaction/UI/no-leak tests; Ops20/QA21 |
@@ -96,7 +96,7 @@
 | `JOB` | JOB-01–04 | [api-cross-cutting-contract.md](api-cross-cutting-contract.md) §6 | no public cron/webhook; internal job idempotent/lease/latest-state/redaction/manual audit |
 | `ROUTE` | ROUTE-01–05 | [api-routing-conventions.md](api-routing-conventions.md) | namespaces/URL scope, methods/action subresource/status, versioning/query/bulk/fields/header |
 | `REALTIME` | REALTIME-01–06 | [board-realtime-contract-draft.md](board-realtime-contract-draft.md) | snapshot/handshake/reconnect no gaps, active edit single editor, unknown-result/commandId, archive/delete/revoke races, presence/draft, 10 editors capacity |
-| `PRIV` | PRIV-01–08 | [api-privacy-request-flow.md](api-privacy-request-flow.md) | intake channels/projection/state machine, Member-no-User, mapping to existing module actions/no bypass, export/delete/consent rules, SLA, races/rate |
+| `PRIV` | PRIV-01–10 | [api-privacy-request-flow.md](api-privacy-request-flow.md) | intake channels/projection/state machine, Member-no-User, mapping to existing module actions/no bypass, export/delete/consent rules, SLA, races/rate |
 
 - กติกา: ID เหล่านี้เป็น **แผนตรวจรับ** ไม่ใช่ผลรัน; ห้ามนำไปอ้างว่าผ่านจนมี evidence/implementation test IDs จริง; เมื่อเพิ่ม scenario ใหม่ให้ลงทะเบียนในเอกสารเจ้าของและอัปเดตดัชนีนี้; หลัง freeze ค่อย map แต่ละ action → scenario/implementation test/milestone.
 
