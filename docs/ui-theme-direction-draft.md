@@ -72,6 +72,7 @@
 | `--or-success` / `--or-warning` / `--or-danger` | `#2E6B4E` / `#7A5518` / `#9E342B` | สถานะ (ใช้คู่พื้น soft `#DDEBE0`/`#F6E8C9`/`#F5DFDB`) |
 
 - **Contrast ที่ตรวจแล้ว:** ink/paper 11.04:1 · ink-2/paper 5.98:1 · muted/paper 5.27:1 · muted/backdrop 4.75:1 · white/primary 8.72:1 · white/accent 6.59:1 · gold/paper 5.80:1 · input/surface 4.75:1 · focus/paper 6.92:1 · success/paper 5.69:1 · warning/paper 6.04:1 · danger/paper 6.36:1.
+- **ตรวจซ้ำ 2026-12-22 (สูตร WCAG):** ink/surface 11.94:1 · ink-2/surface 6.46:1 · muted/surface 5.70:1 · primary/paper 7.87:1 · accent/paper 5.95:1 · gold/surface 6.27:1 · focus/surface 7.48:1 · primary on primary-soft 7.30:1 · accent on accent-soft 5.18:1 · ink on gold-pale 9.72:1 · success on success-soft 5.12:1 · warning on warning-soft 5.51:1 · danger on danger-soft 5.52:1. **ข้อควรระวัง:** `--or-input-border` บน paper ได้ 4.40:1 (ต่ำกว่า 4.5) — ใช้ขอบช่องบน surface (4.75:1) หรือเปลี่ยนเป็นสีขอบเข้มเมื่อวางบน paper; `gold-decor`/paper 3.46:1 เป็น decorative เท่านั้น; ขอบการ์ด `--or-border` เป็นเส้นตกแต่ง ไม่ใช่ตัวบ่งชี้สถานะเดียว.
 - **ระวัง:** `gold-decor`/gold อ่อนเป็น decorative; อย่าใช้เป็นข้อความตัวเล็กบนกระดาษ; ใช้ gold เข้ม `#775A20` แทน; หลีกเลี่ยงพื้นหลังทองอร่ามหรือ gradient หลายชั้น.
 
 ### B. Indigo Loom — “ครามทอมือ × ดินเผา”
@@ -236,13 +237,13 @@
 - **Assets:** สร้าง illustration/pattern เป็น inline SVG/CSS; ถ้าใช้ชุด icon ภายนอกต้องเป็น license permissive และบันทึกใน dependency list; ห้ามใช้ภาพ/ฟอนต์ที่ไม่มี license.
 - **Tests ที่ต้องมีภายหลัง:** script ตรวจ contrast ของ token pairs ต่อธีม; Playwright/axe ตรวจทุกธีมหลัก+ธีมบอร์ด/Memories; ตรวจ zoom 200%, viewport 360/390/768/1440, reduced-motion, keyboard focus; visual regression; performance (LCP/CLS) ตาม [test-plan-draft](test-plan-draft.md)/QA21.
 
-## 8. ข้อที่ต้องให้ผู้ใช้ตัดสิน
+## 8. สถานะการตัดสินและข้อที่ยังต้อง finalize
 
-1. **เลือกแนวทางหลัก:** A (แนะนำ) / B / C / D หรือผสม เช่น ใช้ A เป็น core แต่ได้แรงบันดาลใจสีจาก B.
-2. **ฟอนต์:** ยืนยัน Noto Serif Thai + Noto Sans Thai (A) หรือต้องการ body แบบมีหัว (IBM Plex Sans Thai Looped) / ฟอนต์อื่น.
-3. ** motifs:** ระดับลวดลาย/ภาพประกอบที่ชอบ — น้อยมาก (A), ลายทอ (B), scrapbook/เทป (C), ใบไม้ (D).
-4. **ยืนยันธีมบอร์ด/Memories:** ใช้ palette ที่เสนอใน §5–§6 หรือปรับชื่อ/โทน; ค่าเริ่มต้นยังเป็น `ความทรงจำดีดี` และ `สมุดภาพ` ตาม requirement เดิม.
-5. **Dark mode:** ยังไม่ทำในรุ่นแรก — ยืนยันหรือขอเพิ่มเป็น phased ภายหลัง.
+1. **แนวทางหลัก — ตัดสินแล้ว 2026-12-22:** ผู้ใช้เลือก **A — Modern Heritage 2.0** ([ADR-0040](adr/0040-ui-theme-modern-heritage-2.md)); B/C/D ไม่ได้เลือกเป็น theme หลัก (เก็บเป็นทางเลือกในเอกสาร).
+2. **ฟอนต์ — baseline ที่บันทึกใน ADR-0040:** Noto Serif Thai (หัวเรื่อง) + Noto Sans Thai (เนื้อหา/UI); ตัวเลือก `IBM Plex Sans Thai Looped` เป็นข้อเสนอสำรองสำหรับทดสอบกับผู้สูงอายุใน Phase 1/QA21 — ยังไม่เปลี่ยน decision.
+3. **ธีมบอร์ด/Memories — ยังต้อง review/freeze ก่อน implement:** ชื่อ/ค่าเริ่มต้นคงตาม [boards](boards.md)/[stories](stories.md) และ requirements (`ความทรงจำดีดี`, `สมุดภาพ`); รายละเอียด palette/ของตกแต่ง/sticky palette ใน §5–§6 เป็นข้อเสนอที่ต้องผ่านการตรวจ contrast ของคู่สีจริงและ freeze.
+4. **Dark mode:** เอกสารนี้เสนอ light-first และยังไม่ทำ dark mode ในรุ่นแรก — ยังไม่ใช่คำตอบผู้ใช้; หากจะเพิ่มต้องออกแบบ/ตรวจ contrast/ทดสอบแยกก่อน implement.
+5. **รายการที่ต้อง freeze ก่อน implement:** semantic token mapping → Tailwind 4/shadcn, สคริปต์ตรวจ contrast ของ token จริงทุกธีม (รวม sticky/สถานะ/ขอบช่อง), OFL/asset license, การทดสอบ a11y/visual/performance ตาม [test-plan-draft](test-plan-draft.md); ดูข้อจำกัดใน ADR-0040.
 
 ## 9. อ้างอิง
 
