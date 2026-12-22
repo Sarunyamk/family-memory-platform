@@ -33,8 +33,9 @@
 | เปลี่ยน passphrase | `K1` | optional | ตรวจ current passphrase/reauth; revoke sessions; ไม่ log ค่า |
 | SA create User, invite issue/revoke/reissue | `K2` | required | unique username/token; replay ไม่สร้าง User/invite ซ้ำ; ไม่คืน secret invite ซ้ำ (ต้องออกใหม่/revoke) |
 | สร้าง Family, creation grant, ลบ Family | `K2` (`K3` สำหรับ purge/ops ตามนโยบาย) | required | grant consume atomic; Family deletion guard Active User ≥1 Family; replay ไม่คืน quota/grant ซ้ำ |
-| เปลี่ยน status/platform role, membership role/remove, owner, capability override | `K2` | required | guard last-owner/last-SA/Family invariant; bump authorizationRevision; audit old/new |
-| Member/Profile/relationship/sibling/generation/tree root | `K1` (restore `K2`) | K1 optional; restore required | expected revision/invariants; restore ตรวจ retention 30 วัน |
+| เปลี่ยน status/platform role, Family membership role/remove, owner, group membership/role/owner/delete, capability override | `K2` | required | guard last-owner/last-SA/last-GO/Family invariant; bump authorizationRevision/Group.revision; audit old/new |
+| Group create/update metadata | `K1` | optional | unique/expected revision; delete group อยู่ใน row membership/delete `K2` |
+| Member/Profile/relationship/sibling/generation/tree root | `K1` (Member/Relationship delete/restore `K2`) | K1 optional; Member/Relationship delete/restore required | expected revision/invariants; soft delete/restore ตรวจ retention 30 วัน/root refs |
 | Blind restore ข้อมูล private | `K2` | required | FO/SA metadata-only response; restore คืน visibility/owner เดิม; audit; ห้ามคืนชื่อ/preview/body |
 | Quota request create/cancel/approve/reject/direct adjust/storage cap | `K2` | required | unique pending request; approve/direct adjust ตรวจ ceiling/คำขอล่าสุด; storage cap SA only |
 | Board create/metadata/sheet/object create/edit/delete/layer/commands | `K1` | optional (commands ใช้ commandId ของโมดูลด้วย) | object revision/edit session/busy/lock/archive guards; replay ไม่สร้าง/ลบซ้ำ |
