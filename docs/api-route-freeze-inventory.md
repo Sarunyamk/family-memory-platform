@@ -1,6 +1,6 @@
 # Route freeze inventory — ticket 19 (ร่าง)
 
-อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้รวบ **route ที่ยังเป็น placeholder/ทางเลือก และข้อเสนอชื่อจริงก่อน freeze** จาก [api-action-map.md](api-action-map.md), [api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md), [api-access-export-contract.md](api-access-export-contract.md), [api-privacy-request-flow.md](api-privacy-request-flow.md) และ [api-routing-conventions.md](api-routing-conventions.md). **ทุกข้อเสนอเป็นร่างก่อน freeze**; ไม่เลือก framework/library/provider; ไม่มี runtime test.
+อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้รวบ **route ที่ยังเป็น placeholder/ทางเลือก และข้อเสนอชื่อจริงก่อน freeze** จาก [api-action-map.md](api-action-map.md), [api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md), [api-access-export-contract.md](api-access-export-contract.md), [api-privacy-request-flow.md](api-privacy-request-flow.md) และ [api-routing-conventions.md](api-routing-conventions.md). **ผู้ใช้ยืนยันข้อเสนอ RF-01–10 2026-12-22 ([ADR-0039](adr/0039-phase0-route-and-technical-defaults-signoff.md), [sign-off sheet](../.scratch/product-docs/api-signoff-sheet.md)):** routes ตามข้อเสนอใน §2 ได้รับ sign-off (RF-06 คง PATCH allowlist 4 รายการ; RF-07 DELETE JSON body; RF-09 unified privacy routes); **ยังต้อง sync contract/field/error/trace และ freeze ชื่อ field/route/validation สุดท้าย**; ไม่เลือก framework/library/provider; ไม่มี runtime test.
 
 ## 1. หลักการ freeze route
 
@@ -10,6 +10,8 @@
 - การ freeze route ต้องไม่เพิ่ม endpoint สำหรับสิ่งที่ตัดออกแล้ว: ไม่มี break-glass, restore Board/Memories/Capsule, direct source-delete/audience change ในคลัง, public guest link, private/group Board, published private Memories, Legacy, billing/paid, LINE job.
 
 ## 2. Route ที่ต้องตัดสิน/เติมชื่อจริง
+
+> **ผลยืนยัน 2026-12-22:** รับข้อเสนอ RF-01–10 ครบทั้ง 10 ข้อตามคอลัมน์ “ข้อเสนอ freeze” (RF-06: PATCH allowlist 4 รายการ; RF-07: DELETE JSON body `{ expectedAuthorizationRevision, reason? }`; RF-03: POST download + auth/audit ทุกครั้ง; RF-04: Member/Relationship per-type ไม่มี wildcard; RF-05: content/preview/opened แยก; RF-09: unified privacy routes ตาม ADR-0037). รายละเอียด field/error/trace/validation ยังต้อง sync ใน contract docs ก่อน final freeze/resolve 19.
 
 | ID | เรื่อง | ร่างปัจจุบัน | ข้อเสนอ freeze | ทางเลือก/ผลกระทบ | เจ้าของ |
 | --- | --- | --- | --- | --- | --- |
@@ -53,4 +55,4 @@
 
 [api-action-map.md](api-action-map.md), [api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md), [api-routing-conventions.md](api-routing-conventions.md), [api-access-export-contract.md](api-access-export-contract.md), [api-capsule-restore-mechanism.md](api-capsule-restore-mechanism.md), [api-privacy-request-flow.md](api-privacy-request-flow.md), [api-freeze-checklist.md](../.scratch/product-docs/api-freeze-checklist.md), [api-freeze-decisions-brief.md](../.scratch/product-docs/api-freeze-decisions-brief.md), ticket 19/21.
 
-**สถานะเอกสารนี้:** เป็น inventory สำหรับ freeze route เท่านั้น ไม่ใช่ final route table; ไม่ freeze/ไม่ resolve ticket 19; ไม่เริ่ม code.
+**สถานะเอกสารนี้:** inventory/ข้อเสนอ route ที่ผู้ใช้ sign-off แล้ว 2026-12-22; **ยังไม่ใช่ final route table/field freeze** — ต้อง sync contract docs/field/error/trace และไม่ resolve ticket 19; ไม่เริ่ม code.

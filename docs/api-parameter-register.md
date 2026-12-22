@@ -1,6 +1,6 @@
 # Parameter register — ค่าที่ยืนยันแล้ว / ข้อเสนอ / ยังเปิด (ticket 19)
 
-อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้รวบ **ตัวเลข เวลา TTL/retention ขีดจำกัด และหน่วย** ที่กระจายอยู่ใน [requirements](requirements.md)/ADR/spec/contract ร่าง เพื่อแยกชัดว่าอันใดผู้ใช้/ADR ยืนยันแล้ว อันใดเป็นข้อเสนอออกแบบของ agent และอันใดยังต้องพิสูจน์/ตัดสินใน Ops20/QA21/OQ-11/OQ-13/รอบ library. **ไม่เปลี่ยนพฤติกรรมผลิตภัณฑ์และไม่ freeze ค่าใดเพิ่ม:** แถว “ข้อเสนอ” ไม่ใช่คำตอบผู้ใช้; แถว “เปิด” ห้าม agent เติมเอง.
+อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้รวบ **ตัวเลข เวลา TTL/retention ขีดจำกัด และหน่วย** ที่กระจายอยู่ใน [requirements](requirements.md)/ADR/spec/contract ร่าง เพื่อแยกชัดว่าอันใดผู้ใช้/ADR ยืนยันแล้ว อันใดเป็นข้อเสนอออกแบบของ agent และอันใดยังต้องพิสูจน์/ตัดสินใน Ops20/QA21/OQ-11/OQ-13/รอบ library. **ผล sign-off D5a–e 2026-12-22 ([ADR-0039](adr/0039-phase0-route-and-technical-defaults-signoff.md)):** baseline §7 (wire/routing/idempotency/paging/body/media URL/export download/session+CSRF/revision/audit), หน่วยพื้นที่ decimal MB/GB (D5b), ปี พ.ศ. บน wire (D5c), ค้นหา NFC/substring (D5d), rate-limit ตัวเลข provisional (D5e). mechanism/field/enum สุดท้ายและ proofs ยังต้องปิดก่อน final freeze. แถว “ข้อเสนอ”/“เปิด” ด้านล่างคงบันทึกสถานะเดิมก่อน sign-off; ห้าม agent เติมค่านอกเหนือจากที่ยืนยัน.
 
 ## 1. กติกาการอ่าน
 
@@ -55,26 +55,26 @@
 
 | เรื่อง | ข้อเสนอ/สถานะ | ต้องปิดที่ |
 | --- | --- | --- |
-| Idempotency retention | `K0` ไม่เก็บผล; `K1` 24 ชม. (ข้อเสนอ); `K2` 7 วัน (ข้อเสนอ); `K3` ตามอายุโดเมน | cross-cutting §1; freeze หลัง Ops20/QA21 ประเมินพื้นที่ |
-| Idempotency key | ≥128 bits, รูปแบบ `[A-Za-z0-9_-]{22,128}`, header `Idempotency-Key` (ชื่อยังไม่ freeze); in-flight → 409 + Retry-After; cleanup job cadence เปิด | cross-cutting §1; library/security |
-| Signed URL default TTL | ช่วงที่อนุญาต ≤5 นาที (ยืนยันแล้ว); ค่า default จริง/กลไก signing/cache/revocation เปิด | OQ-07, Ops20, QA21 |
-| Export download link lifetime | authorization/record 7 วัน (ยืนยันแล้ว); กลไก download ตรวจสิทธิ์ทุกครั้ง/ไม่มี bearer link 7 วัน; storage token ถ้ามีต้องสั้น/หนึ่งครั้งหรือ proxy — ข้อเสนอ ยังไม่ freeze | OQ-07, Ops20, QA21 |
-| List paging limit | ข้อเสนอเริ่มต้น `limit` default 20, max 100 (ยังไม่ freeze); ต้องทดสอบกับ Members/Boards/Media/Audit/Quota | QA21/Ops20 |
-| JSON body size limit | ข้อเสนอเริ่มต้น 64 KiB สำหรับ JSON ทั่วไป และ 1 MiB สำหรับ payload ข้อความยาว (Memories/Capsule/Profile fields) — ยังไม่ freeze; upload แยกตามชนิดไฟล์ | QA21/API contract |
-| Search query length/normalization | ข้อเสนอจำกัดความยาว/escape wildcard; วิธี normalize/collation/Thai search เปิด | architecture/library cycle, QA21 |
-| Rate-limit buckets (ใหม่) | ต้องมี bucket ต่อ endpoint กลุ่ม, upload, URL/thumbnail, export/tree PDF, realtime; ตัวเลข/time window/header/storage เปิดทั้งหมด; ต้องไม่ตัด 10 editors/board | cross-cutting §2.3, QA21/Ops20 |
+| Idempotency retention | **D5a baseline 2026-12-22:** `K0` ไม่เก็บผล; `K1` 24 ชม.; `K2` 7 วัน; `K3` ตามอายุโดเมน — accepted baseline; cleanup/storage footprint ต้องพิสูจน์ | cross-cutting §1; Ops20/QA21 วัดพื้นที่/lease |
+| Idempotency key | **D5a baseline:** ≥128 bits, `[A-Za-z0-9_-]{22,128}`, header `Idempotency-Key` เท่านั้น; in-flight → 409 + `Retry-After` + lease 60 วินาที (ข้อเสนอ); cleanup job cadence เปิด | cross-cutting §1; security/Ops20/QA21 proof |
+| Signed URL default TTL | ช่วงที่อนุญาต ≤5 นาที (ยืนยันแล้ว); **D5a baseline:** default 60 วินาที, `Cache-Control: private, no-store`, ออก URL ใหม่ตรวจสิทธิ์ทุกครั้ง; signing/mechanism/provider proof เปิด | OQ-07, Ops20, QA21 |
+| Export download link lifetime | **D5a baseline:** method `POST`, server-mediated auth ตรวจสิทธิ์ทุกครั้ง/audit; token/stream อายุ ≤60 วินาทีหรือ one-time ถ้าใช้; artifact 7 วัน; ไม่มี static bearer 7 วัน | OQ-07, Ops20, QA21 range/retry/invalidation proof |
+| List paging limit | **D5a baseline:** `limit` default 20, max 100; cursor opaque/server-bound; ไม่มี total count เว้นแต่ endpoint ระบุ | QA21/Ops20 วัดกับ Members/Boards/Media/Audit/Quota |
+| JSON body size limit | **D5a baseline:** JSON ปกติ ≤64 KiB; payload ข้อความยาว/rich ≤1 MiB; header รวม ≤16 KiB; upload แยกตามชนิดไฟล์ | QA21/API contract ต้องไม่ตัดเคส Memories/Capsule/Profile จริง |
+| Search query length/normalization | **D5d 2026-12-22:** normalize NFC; ค้นหา substring ไทย/อังกฤษ (Latin case-insensitive), escape wildcard, ไม่ตัดวรรณยุกต์/สระ; เรียง deterministic + id tie-breaker; ไม่ทำ Thai dictionary collation; query length ยังเปิด | architecture/QA21; ทดสอบ Thai search/ผลจริง |
+| Rate-limit buckets (ใหม่) | **D5e provisional 2026-12-22:** ใช้ตัวเลขข้อเสนอ §7 เป็นค่าเริ่มต้น; bucket ต่อ endpoint กลุ่ม/upload/URL/thumbnail/export/tree PDF/realtime; ตัวเลข/time window/header/storage ยังเป็นข้อเสนอ/ชั่วคราว ปรับได้หลังวัดจริงโดยไม่ลด safeguards | cross-cutting §2.3, QA21/Ops20; ต้องทดสอบ 10 editors/board |
 | Board realtime timeout/lease/order | transport/lease/timeout/backoff/queue persistence ไม่ได้ freeze จาก mock | ADR-0019/0020, ticket 14 → library/QA |
-| Storage units/GB/free-tier | MB/MiB/GB ที่แสดง, เพดาน bytes ต่อ Family/ระบบ, allowance provider, egress | OQ-11, Ops20 (ห้าม agent ตั้ง GB เอง) |
+| Storage units/GB/free-tier | **D5b 2026-12-22:** เก็บ bytes เป็น integer จริง; แสดง/ระบุ MB/GB แบบ decimal (1 MB = 1,000,000 bytes; 1 GB = 1,000,000,000 bytes); เพดาน bytes ต่อ Family/ระบบ, allowance provider, egress ยังต้องพิสูจน์ | OQ-11, Ops20 (ห้าม agent ตั้ง GB เอง) |
 | Backup capacity/operator/drill/key | จำนวน/ตำแหน่ง snapshot, encryption key custody, restore drill, alert, ผู้ดูแล | OQ-12/Ops20/QA21 |
 | Export bulk size/time limit | ขนาด ZIP สูงสุด/เวลา generate/queue timeout/part handling | Ops20/QA21 |
 | Tree PDF limits | จำนวนหน้า/ขนาด/performance ที่ 300/1,000 คน 10 รุ่น; route download/one-active/reauth policy ตาม RF-03 | QA21/ADR-0014 |
 | Capsule opened record/notification | opened record retention ปลายทาง, popup duration, notification list retention | ADR-0027/0028, Ops20 |
-| Privacy request flow/SLA owner | ช่องทาง/state/owner/SLA 7 วันทำการ (เป้าหมายยืนยันแล้ว); route/fields เปิด | Ops20/API19 |
+| Privacy request flow/SLA owner | **D2 2026-12-22:** unified request record + manual workflow; SA owner/7 business-day SLA pause awaiting once/duplicate 409/retention audit 1y/Member-no-User runbook/cancel until irreversible/no auto User delete; field/route/calendar-timezone/Ops alert ยังต้อง freeze | Ops20/API19; ADR-0037 |
 | Cleanup/reservation algorithm | cleanup cadence/lease/batch/provider, reservation/reconciliation, deletion-ledger design | OQ-04/Ops20 |
 | Password hashing/CSRF/cookie/security libs | algorithm/params/CSRF mechanism/header/CSP/session storage; auth library แนวทาง Better Auth + ตารางเราเอง (ADR-0035) | ต้อง freeze/พิสูจน์ OQ-13 + security review ก่อน implement |
-| Date/sibling/storage representation | ปี พ.ศ./C.E., sibling order storage, EventDate representation/serialization | architecture contract, API freeze |
+| Date/sibling/storage representation | **D5c 2026-12-22:** birthYear/deathYear/EventDate year เก็บและส่ง wire เป็น พ.ศ. ตามที่กรอก; system timestamps RFC3339 UTC; UI แสดง พ.ศ.; sibling order storage ยังเปิด | architecture contract, API freeze |
 | Field/enum names | route/field/error enum ทั้งหมดยังเป็นข้อเสนอ (ดูแต่ละ contract) | API freeze หลัง review |
-| MB/GB display vs exact bytes | เก็บ bytes จริง; หน่วยแสดง/ปัดเศษต้อง freeze กับ Ops20/OQ-11 | OQ-11/Ops20 |
+| MB/GB display vs exact bytes | **D5b 2026-12-22:** เก็บ bytes เป็น integer; แสดง MB/GB แบบ decimal (1 MB = 1,000,000 bytes; 1 GB = 1,000,000,000 bytes); การปัดเศษ/เพดาน GB/OQ-11 ยังต้องพิสูจน์ | OQ-11/Ops20/QA21 |
 
 ## 6. Scenario ตรวจรับค่าพารามิเตอร์ (Planned; ยังไม่รัน)
 
@@ -89,9 +89,11 @@
 | PARAM-07 | Paging limit/cursor, body size, rate-limit bucket ใหม่, search/collation วัดกับ 10 editors/บอร์ด, 300/1,000 คน 10 รุ่น, Thai search; ตั้งค่าแล้วไม่ตัดงานปกติ | QA21/Ops20 |
 | PARAM-08 | Idempotency record cleanup TTL K1/K2, in-flight lease/timeout, storage footprint; cleanup/reservation reconciliation; backup capacity/key/operator | QA21/Ops20/OQ-11/OQ-12 |
 
-## 7. Recommended defaults proposal — สำหรับ D5 freeze review (ยังไม่ freeze)
+## 7. Recommended defaults proposal — ผล sign-off D5a–e 2026-12-22
 
-ค่าด้านล่างเป็น recommendation เพื่อให้ผู้ใช้/QA21/Ops20/library review ตัดสินครั้งเดียว; **ห้ามถือว่า frozen จนบันทึกใน sign-off/contract**.
+**ผู้ใช้ยืนยัน 2026-12-22 ([ADR-0039](adr/0039-phase0-route-and-technical-defaults-signoff.md)):** D5a รับ baseline ตามตาราง §7 (wire/JSON, routing/versioning, idempotency header/pattern/K1 24 ชม./K2 7 วัน/lease 60 วินาที, paging 20/100, body 64 KiB/1 MiB + header 16 KiB, media URL default 60 วินาที/no-store, export download POST, session cookie `or_session` + CSRF `X-CSRF-Token`/Origin, revision fields/ไม่มี ETag v1, audit outcome/envelope); D5b เก็บ bytes integer + แสดง MB/GB decimal; D5c ปีเกิด/เสียชีวิต/EventDate ส่ง wire เป็น พ.ศ. + system timestamps RFC3339 UTC; D5d NFC + ค้นหา substring ไทย/อังกฤษ + เรียง deterministic/id tie-breaker (ไม่ทำ Thai dictionary collation); D5e ตัวเลข rate-limit ข้อเสนอเป็นค่าเริ่มต้น/ชั่วคราว ปรับหลัง Ops20/QA21 วัดจริงโดยไม่ลด safeguards. **mechanism/field/enum/route names สุดท้ายและ proofs (security/Ops/QA) ยังต้องปิดก่อน final freeze**; OQ-11/OQ-12/OQ-13 ยังเปิด.
+
+ค่าด้านล่างเป็น recommendation ที่ผู้ใช้ยืนยันเป็น baseline/ข้อตกลงตาม D5a–e; **ห้ามถือว่า final frozen ทุกตัวจนกว่าจะปิด proof/field freeze**.
 
 | หัวข้อ | ข้อเสนอ default | ต้องยืนยัน/หมายเหตุ |
 | --- | --- | --- |
@@ -106,7 +108,7 @@
 | Session/CSRF | cookie `or_session` (HttpOnly, Secure, SameSite=Lax, Path=/), CSRF token double-submit + header `X-CSRF-Token`, ตรวจ Origin/Referer allowlist; rotate session ID หลัง login/เปลี่ยนรหัส/reauth; CSRF protect แม้ login/logout/invite/recovery | ชื่อ cookie/header/mechanism freeze หลัง security/library review; ไม่เก็บ secret ใน localStorage |
 | Revision/ETag | ใช้ `expected<Unit>Revision` fields + `REVISION_CONFLICT` เป็นหลัก; **ไม่ใช้ ETag/If-Match ใน v1** (ข้อเสนอ) | freeze กับ routing/field conventions; DELETE body per RF-07 |
 | Audit | retention 1 ปี; action `snake_case`; outcome `success\|denied\|failed`; generic envelope + changeSummary; FO Family only/SA all; ไม่มี body/secret/URL | D3 กำหนด tiers ที่ต้องบันทึก; Ops20 immutable/purge |
-| Units/date/search (ยังไม่ตัดสิน) | เก็บ bytes เป็น integer จริง; หน่วยแสดง MB/MiB/GB + ปี พ.ศ./C.E. ของ EventDate + search/collation ไทย ต้อง freeze กับ product/Ops/architecture/library | **ไม่เลือกค่าแทนในเอกสารนี้**; ดู §5 เปิด |
+| Units/date/search (ยืนยัน D5b–d 2026-12-22) | **D5b:** เก็บ bytes เป็น integer; แสดง MB/GB decimal (1 MB = 1,000,000 bytes; 1 GB = 1,000,000,000 bytes); **D5c:** birthYear/deathYear/EventDate year wire เป็น พ.ศ. ตามที่กรอก + system timestamps RFC3339 UTC; **D5d:** NFC + substring ไทย/อังกฤษ (Latin case-insensitive), escape wildcard, ไม่ตัดวรรณยุกต์/สระ, deterministic + id tie-breaker, ไม่ทำ Thai dictionary collation | accepted baseline 2026-12-22; cap/GB/OQ-11 + QA21 Thai search proof ยังเปิด |
 
 ## 8. เอกสารที่เกี่ยวข้อง
 

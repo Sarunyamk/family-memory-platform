@@ -2,7 +2,7 @@
 
 **Our Roots** (`family-memory-platform`) เป็นเว็บแอปสำหรับครอบครัวขนาดใหญ่หลายรุ่น ใช้บันทึกความสัมพันธ์ในครอบครัว ความทรงจำ รูปภาพ และวิดีโอ ให้ญาติทุกรุ่นดูและร่วมกันรักษาเรื่องราวของครอบครัวได้ โดยไม่ผูกบัญชีกับอีเมลหรือ LINE
 
-> **สถานะโปรเจกต์:** อยู่ระหว่าง **Phase 0 — วางแผนและจัดทำข้อกำหนด**; รอบ techstack/library/coding conventions/scaffold บันทึกผลแล้ว (2026-12-22) แต่ยังไม่มีระบบ production และยังไม่เริ่มเขียนโค้ด/scaffold จริง; เอกสาร contract หลายส่วนยังเป็นร่าง/รอ freeze; prototype ปัจจุบันเป็น mock เท่านั้น
+> **สถานะโปรเจกต์:** อยู่ระหว่าง **Phase 0 — วางแผนและจัดทำข้อกำหนด**; รอบ techstack/library/coding conventions/scaffold และ sign-off D1–D4/RF-01–10/D5a–e/Theme A บันทึกผลแล้ว (2026-12-22) แต่ยังไม่มีระบบ production และยังไม่เริ่มเขียนโค้ด/scaffold จริง; เอกสาร contract/mechanism/schema หลายส่วนยังเป็นร่าง/รอ final freeze และ proof; prototype ปัจจุบันเป็น mock เท่านั้น
 
 ## Project Overview
 
@@ -114,7 +114,7 @@ node --test prototype/tests/board-space.test.cjs
 | Path | หน้าที่ |
 | --- | --- |
 | `docs/` | ข้อกำหนดปัจจุบัน, ADRs, สัญญา API ร่าง, แผน ops/QA และเอกสารประกอบ |
-| `docs/adr/` | Architecture/Product Decision Records (ADR-0001–0035) |
+| `docs/adr/` | Architecture/Product Decision Records (ADR-0001–0040) |
 | `docs/tech-stack.md` | Stack/บริการ/บัญชี/ข้อที่ต้องพิสูจน์ที่ยืนยันแล้ว (ยังไม่ install) |
 | `docs/coding-conventions.md` | Coding/scaffold conventions และโครงสร้างเป้าหมาย |
 | `docs/agents/` | กฎการทำงานของ agent, workflow, domain docs และ issue tracker |

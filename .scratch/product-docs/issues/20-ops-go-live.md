@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-22 — Owner OpenCode: ผู้ใช้ sign-off D1–D4/RF-01–10/D5a–e/Theme A (ADR-0036–0040) — Ops20 รับต่อ: ปฏิทินวันหยุด/timezone ของ privacy SLA, capacity/key custody/operator/restore drill/OQ-11/OQ-12 proof, audit storage/purge/alert; **ยังไม่มี ops implementation/drill; ไม่ resolve 20.**
+
 - 2026-12-22 — Owner OpenCode: รอบ techstack/library/coding conventions/scaffold บันทึกผลแล้ว → [ADR-0035](../../../docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md)/[tech-stack](../../../docs/tech-stack.md): Vercel Hobby, Cloudflare R2 + DO/WebSocket, Neon/Prisma, Better Auth + ตารางเราเอง, Sharp/FFmpeg, Vercel Schedules+`waitUntil`; ผู้ใช้ถือบัญชี/คีย์, card Cloudflare 1A; sync [ops-go-live-draft.md](../../../docs/ops-go-live-draft.md) (env/local=Neon branch, scheduler, go-live checklist) และ INDEX/STATUS. **ไม่มี provisioning/ops runbook/capacity/key custody/restore drill/free-tier proof; MCP ยังไม่เชื่อม; ไม่ resolve 20.**
 
 - 2026-12-22 — Owner OpenCode: ร่าง [ops-go-live-draft.md](../../../docs/ops-go-live-draft.md) สำหรับ ticket 20 (env/secrets, backup 5 weekly ≥30 วัน + restore drill, retention/jobs, observability/incident, go-live checklist) — เป็น proposal; ยังต้องยืนยัน provider/capacity/operator/drill/OQ-11/OQ-12 ใน Ops20 และไม่เลือก paid service/library.

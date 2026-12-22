@@ -1,14 +1,14 @@
 # UI / Theme Direction — ข้อเสนอภาพจำสำหรับ Our Roots (Draft)
 
-สถานะ: **ข้อเสนอเพื่อทบทวน 2026-12-22 — ยังไม่ freeze และยังไม่เริ่ม UI implementation**; ต่อยอดจาก [requirements](requirements.md) (Modern Heritage เป็นทิศทางปัจจุบัน, UX-01–06), [prototype](../prototype/README.md), [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md) และ [ux-flows-draft](ux-flows-draft.md). สี/ฟอนต์/animation tokens ทั้งหมดในเอกสารนี้เป็นข้อเสนอออกแบบ ไม่ใช่ข้อกำหนดผลิตภัณฑ์ที่ยืนยันแล้ว.
+สถานะ: **ผู้ใช้เลือกแนวทาง A — Modern Heritage 2.0 เป็น theme หลักแล้ว 2026-12-22 ([ADR-0040](adr/0040-ui-theme-modern-heritage-2.md))**; รายละเอียด tokens/typography/contrast/component/Board themes/Memories themes ในเอกสารนี้ยังเป็นข้อเสนอ implementation baseline ที่ต้อง finalize/ทดสอบก่อน freeze และ**ยังไม่เริ่ม UI implementation**; ต่อยอดจาก [requirements](requirements.md) (Modern Heritage เป็นทิศทางปัจจุบัน, UX-01–06), [prototype](../prototype/README.md), [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md) และ [ux-flows-draft](ux-flows-draft.md). สี/ฟอนต์/animation tokens ทั้งหมดในเอกสารนี้เป็นข้อเสนอออกแบบ ไม่ใช่ข้อกำหนดผลิตภัณฑ์ที่ยืนยันแล้วทั้งหมด.
 
 ## 0. สรุปรวมสำหรับตัดสินใจ
 
-- **ขอเสนอหลัก (Recommended): A — Modern Heritage 2.0 (“สมุดครอบครัวไทย”)** — ต่อยอด Modern Heritage เดิมให้ชัดเรื่อง token/contrast/Thai typography: กระดาษครีมอุ่น เขียวป่าลึก ทองเหลือง และอิฐแดงเป็นจุดเน้น; อ่านง่ายสำหรับทุกวัยและยังดูทันสมัย.
-- **ทางเลือกภาพจำ 3 แนวทาง:** B — Indigo Loom (ครามทอมือ × ดินเผา), C — Sunlit Scrapbook (อัลบั้มแดดอุ่น), D — Botanical Calm (สวนพฤกษาเงียบ) — รายละเอียดใน §3.
+- **แนวทางหลักที่ผู้ใช้เลือก 2026-12-22: A — Modern Heritage 2.0 (“สมุดครอบครัวไทย”)** — ต่อยอด Modern Heritage เดิมให้ชัดเรื่อง token/contrast/Thai typography: กระดาษครีมอุ่น เขียวป่าลึก ทองเหลือง และอิฐแดงเป็นจุดเน้น; อ่านง่ายสำหรับทุกวัยและยังดูทันสมัย ([ADR-0040](adr/0040-ui-theme-modern-heritage-2.md)).
+- **ทางเลือกภาพจำ 3 แนวทางที่ไม่ได้เลือกเป็น theme หลัก (เก็บไว้เป็นทางเลือกในอนาคต):** B — Indigo Loom (ครามทอมือ × ดินเผา), C — Sunlit Scrapbook (อัลบั้มแดดอุ่น), D — Botanical Calm (สวนพฤกษาเงียบ) — รายละเอียดใน §3.
 - **ไม่เปลี่ยนสินค้า/ฟีเจอร์:** ธีมเป็นชั้นภาพ (visual layer) เท่านั้น; ธีมบอร์ด 3 แบบและธีม Memories 3 แบบยังใช้ชื่อ/ค่าเริ่มต้นตาม [boards](boards.md), [stories](stories.md) — รายละเอียดใน §5–§6.
 - **หลักที่ยึดทุกแนวทาง:** mobile-first 360–1440px, ภาษาไทย-first, เนื้อหา ≥17–18px (ไม่ต่ำกว่า 16px), touch target ≥48×48px, WCAG 2.2 AA, zoom 200%, reduced motion, ไม่มี autoplay เสียง, ไม่พึ่งสีอย่างเดียว, ไม่มี horizontal overflow, ทุก flow มี loading/empty/error/conflict/no-permission.
-- **สิ่งที่ต้องให้ผู้ใช้เลือกก่อน freeze:** แนวทางหลัก A/B/C/D (หรือผสม) และอารมณ์ที่ต้องการ; ข้อเสนอเริ่มต้นถ้าเลือก A คือใช้ A เป็น core theme, `ความทรงจำดีดี` เป็น board default, `สมุดภาพ` เป็น Memories default ตาม requirement เดิม.
+- **สิ่งที่ผู้ใช้เลือกแล้ว:** Theme หลัก A — Modern Heritage 2.0 (2026-12-22, [ADR-0040](adr/0040-ui-theme-modern-heritage-2.md)); **สิ่งที่ยังต้อง finalize/ยืนยันก่อน implement:** รายละเอียด token/typography ที่ผ่านการทดสอบจริง, ฟอนต์/น้ำหนักที่ใช้, ระดับลวดลาย/ภาพประกอบ, ธีมบอร์ด 3 แบบและ Memories 3 แบบ (คงชื่อ/ค่าเริ่มต้นเดิม), dark mode ยังไม่ทำในรุ่นแรก (ต้องยืนยันหรือขอเพิ่มเป็น phased ภายหลัง).
 
 ## 1. เป้าหมาย ข้อจำกัด และหลักการออกแบบ
 

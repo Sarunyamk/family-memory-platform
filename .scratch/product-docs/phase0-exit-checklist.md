@@ -1,6 +1,6 @@
 # Phase 0 Exit Checklist — สถานะปิด Phase 0 ก่อนเริ่ม Phase 1
 
-อัปเดต 2026-12-22 — เอกสารติดตามรวมสำหรับ Phase 0.2/0.3; อ้างอิง [STATUS](../../docs/STATUS.md), [roadmap](../../docs/roadmap.md), [api-freeze-checklist.md](api-freeze-checklist.md), [api-signoff-sheet.md](api-signoff-sheet.md) และ Phase 0.3 drafts. **ยังไม่ผ่าน Phase 0 gate; รอบ techstack/library/coding/scaffold บันทึกผลแล้ว (ADR-0035) แต่ยังไม่เริ่ม install/scaffold/code และยังต้องปิด sign-off/proof.**
+อัปเดต 2026-12-22 — เอกสารติดตามรวมสำหรับ Phase 0.2/0.3; อ้างอิง [STATUS](../../docs/STATUS.md), [roadmap](../../docs/roadmap.md), [api-freeze-checklist.md](api-freeze-checklist.md), [api-signoff-sheet.md](api-signoff-sheet.md) และ Phase 0.3 drafts. **ยังไม่ผ่าน Phase 0 gate; รอบ techstack/library/coding/scaffold + sign-off D1–D4/RF-01–10/D5a–e/Theme A บันทึกผลแล้ว (ADR-0035–0040) แต่ยังไม่เริ่ม install/scaffold/code และยังต้องปิด contract/mechanism/proof/sign-off ที่เหลือ.**
 
 ## 1. หลักฐาน/เอกสารที่มีแล้ว (draft)
 
@@ -17,12 +17,13 @@
 ## 2. สิ่งที่ยังต้องปิดก่อนถือว่า Phase 0 ผ่าน
 
 ### A. Decisions / sign-off (ต้องมีผู้ยืนยัน)
-- [ ] D1 — OQ-08: owner active cancel sealed Capsule หลัง Family ถูกลบ (A1/A2/A3 + แก้เนื้อหา/retention)
-- [ ] D2 — Privacy/consent request flow: owner/process, state/SLA pause/calendar, delivery Member ไม่มี User, retention/duplicate
-- [ ] D3 — Audit event tiers (Tier 1/2/3 + denied/failed policy)
-- [ ] D4 — Guard audit `CAP-OV-13/14` sign-off
-- [ ] RF-01–10 route freeze (media upload/lifecycle, export/tree PDF download, blind restore, Capsule preview/content/opened, PATCH exceptions, DELETE body/header, notifications/OD/tree, privacy, internal jobs)
-- [ ] D5 technical sign-off: enum/field/header/route names, TTL/limits/rate numbers/search/collation/units/year epoch/serialization, CSRF/CSP/cookie/session, URL/export mechanism, idempotency single-source, unknown route/versioning, realtime transport/lease/replay
+- [x] D1 — OQ-08: owner active cancel sealed Capsule หลัง Family ถูกลบ — **ยืนยัน 2026-12-22: A1-editable** ([ADR-0036](../../docs/adr/0036-cancelled-capsule-after-family-deletion.md))
+- [x] D2 — Privacy/consent request flow: owner/process, state/SLA pause, delivery Member ไม่มี User, retention/duplicate — **ยืนยัน 2026-12-22: unified + defaults** ([ADR-0037](../../docs/adr/0037-privacy-consent-request-flow.md)); calendar/timezone Ops detail
+- [x] D3 — Audit event tiers (Tier 1+2; Tier 3 เฉพาะ export_deny/blind_restore_denied; denied/failed security/privacy-sensitive) — **ยืนยัน 2026-12-22** ([ADR-0038](../../docs/adr/0038-audit-tiers-and-capability-guard-boundaries.md))
+- [x] D4 — Guard audit `CAP-OV-13/14` sign-off — **ยืนยัน 2026-12-22: ข้อเสนอ A** ([ADR-0038](../../docs/adr/0038-audit-tiers-and-capability-guard-boundaries.md))
+- [x] RF-01–10 route freeze (media upload/lifecycle, export/tree PDF download, blind restore, Capsule preview/content/opened, PATCH allowlist, DELETE body, notifications/OD/tree, privacy, internal jobs) — **ยืนยัน 2026-12-22** ([ADR-0039](../../docs/adr/0039-phase0-route-and-technical-defaults-signoff.md))
+- [x] D5a–e technical defaults — **ยืนยัน 2026-12-22** ([ADR-0039](../../docs/adr/0039-phase0-route-and-technical-defaults-signoff.md)): baseline/wire, decimal MB/GB, พ.ศ. wire, NFC substring search, rate limits provisional
+- [ ] Final freeze รายละเอียด contract/mechanism: exact enum/field/header/route names, proof ของ mechanisms/TTL/limits, rate-limit numbers หลัง Ops20/QA21 วัดจริง, calendar/timezone ของ Ops20
 - [ ] OQ-11 storage/GB/free-tier/provider allowance/egress — ต้องมีข้อเท็จจริง + ผู้ใช้ยืนยันผล (ยังไม่เลือก paid)
 - [ ] OQ-13 auth library compatibility (no-email/invite/session/revocation/rate-limit) — แนวทางที่เลือก: Better Auth + ตารางของเราเอง (ADR-0035); ยังต้องพิสูจน์ compatibility/no-email credential/passphrase/session/revoke/rate-limit; ถ้าไม่ผ่านกลับมาคุย
 
@@ -60,4 +61,4 @@
 3. รอบคุย library/coding conventions/scaffold บันทึกผลแล้ว
 4. ตรวจ phase gate ใน `STATUS.md`/`roadmap.md` และเปลี่ยนเป็น Phase 1 ได้โดยไม่ข้ามข้อกำหนดที่ยังเปิด
 
-**สถานะล่าสุด:** ยังไม่ผ่าน — เหลือ decisions/sign-off (A), Ops20/QA21 proof-plan (B/C), review/finalize เอกสาร 0.3 (D); รอบคุย library/coding/scaffold (E) บันทึกผลแล้ว 2026-12-22 แต่ dependency/free-tier/OQ-13 proofs ยังไม่ปิด. Draft/เอกสารส่วนใหญ่มีแล้ว แต่ **ไม่ถือว่าผ่านจนกว่าจะยืนยันและ freeze**.
+**สถานะล่าสุด:** ยังไม่ผ่าน — sign-off หลัก (D1–D4, RF-01–10, D5a–e, Theme A) บันทึกแล้ว 2026-12-22 ([ADR-0036–0040](../../docs/adr/)) เหลือ final contract/mechanism freeze, OQ-11/OQ-12/OQ-13 proofs, Ops20/QA21 proof-plan+evidence (B/C), review/finalize เอกสาร 0.3 (D) และ dependency/free-tier/provider proofs (E). Draft/เอกสารส่วนใหญ่มีแล้ว แต่ **ไม่ถือว่าผ่านจนกว่าจะยืนยันและ freeze**.

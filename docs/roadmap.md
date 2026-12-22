@@ -4,7 +4,7 @@
 
 สถานะราย session, active ticket, checklist และจุดเริ่มต่ออยู่ที่ [STATUS](STATUS.md); กฎเริ่ม/จบงานอยู่ที่ [workflow](agents/workflow.md) ไฟล์นี้เป็นขอบเขตและเกณฑ์ผ่านของ phases เมื่อมีการเปลี่ยน phase ให้ sync ทั้งสองไฟล์
 
-**ตอนนี้อยู่ Phase 0 — Grill & Documentation**: โมเดล/ข้อกำหนดหลักปิดแล้ว (resolved 20; active 19 API contract; open 20 Ops / 21 QA) กำลังปิด freeze API + ops/QA docs + Phase 0.3 drafts (architecture/data model, UX, test, ops, tasks); รอบ techstack/library/coding conventions/scaffold บันทึกผลแล้ว 2026-12-22 ([ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md)) แต่ยังต้องปิด sign-off/proof และยังไม่มีงาน implementation ระบบจริงที่เสร็จตาม phase gates ด้านล่าง
+**ตอนนี้อยู่ Phase 0 — Grill & Documentation**: โมเดล/ข้อกำหนดหลักปิดแล้ว (resolved 20; active 19 API contract; open 20 Ops / 21 QA) กำลังปิด freeze API + ops/QA docs + Phase 0.3 drafts (architecture/data model, UX, test, ops, tasks); รอบ techstack/library/coding conventions/scaffold ([ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md)) และ sign-off D1–D4/RF-01–10/D5a–e/Theme A ([ADR-0036–0040](adr/)) บันทึกผลแล้ว 2026-12-22 แต่ยังต้อง final freeze contract/mechanism/schema และปิด proof/Ops20/QA21; ยังไม่มีงาน implementation ระบบจริงที่เสร็จตาม phase gates ด้านล่าง
 
 แผนนี้แสดงภาพรวมตลอดโครงการ รายละเอียดก่อน coding ดู [pre-code plan](../.scratch/product-docs/pre-code-plan.md), ข้อกำหนดดู [requirements](requirements.md) และเรื่องรอตัดสินใจดู [open questions](open-questions.md) Phases หลัง Phase 0 เป็นลำดับงานเสนอสำหรับแตก implementation tickets ต่อ ไม่ใช่การยืนยันว่าเริ่มทำแล้วหรือกำหนดวันส่งมอบแล้ว
 
@@ -26,7 +26,7 @@
 | ขั้น | งาน | สถานะ / หลักฐาน |
 | --- | --- | --- |
 | 0.1 — Reconcile docs | รวมแหล่งอ้างอิงปัจจุบัน แยก baseline และข้อขัดแย้ง | เสร็จรอบแรก: requirements/open questions/docs index/map อยู่ใน commit `43831a5`; จะอัปเดตต่อเมื่อมี decisions ใหม่ |
-| 0.2 — Close decisions | คุยบัญชี/คำเชิญ, Memory/Media/Life Book, ผัง, บอร์ด/realtime, Stories/Should และ API/ops/QA | **กำลังทำ**: research/บัญชี/ผัง 12/บอร์ด 13/realtime 14/Story 15 resolved ในขอบเขตเอกสาร; 16 Legacyตัดออก; 17ปิดข้อกำหนดเว็บ/18/23ปิดโมเดลแล้ว active19APIcontract; API/ops/QAยังเปิด ไม่ผ่านPhase0 gate. รอบ techstack/library/coding conventions/scaffold บันทึกแล้ว (ADR-0035); API/media/limits/provider-fit/OQ-13/QA proofs ยังเปิด |
+| 0.2 — Close decisions | คุยบัญชี/คำเชิญ, Memory/Media/Life Book, ผัง, บอร์ด/realtime, Stories/Should และ API/ops/QA | **กำลังทำ**: research/บัญชี/ผัง 12/บอร์ด 13/realtime 14/Story 15 resolved ในขอบเขตเอกสาร; 16 Legacyตัดออก; 17ปิดข้อกำหนดเว็บ/18/23ปิดโมเดลแล้ว active19APIcontract; API/ops/QAยังเปิด ไม่ผ่านPhase0 gate. รอบ techstack (ADR-0035) + sign-off D1–D4/RF-01–10/D5a–e/Theme A (ADR-0036–0040) บันทึกแล้ว; final contract/mechanism/field freeze และ OQ-11/12/13 proofs/Ops20/QA21 ยังเปิด |
 | 0.3 — Implementation handoff | รวม architecture/data model/API/UX/test/ops docs และ FR/AC → task → test → milestone | ร่างแล้ว: [architecture/data model](architecture-data-model-draft.md), [UX flows](ux-flows-draft.md), [test plan](test-plan-draft.md), [ops/go-live](ops-go-live-draft.md), [IT tasks](implementation-tasks-draft.md), [FR/AC trace](fr-ac-task-test-trace-draft.md); stack/conventions ยืนยันแนวทางแล้ว (ADR-0035) — ยังต้อง review/freeze/sign-off/พิสูจน์ และแตก tickets จริง |
 
 ลำดับเสนอใน 0.2 คือคุยบัญชี/คำเชิญก่อน เพราะ dependencies พร้อม; research ที่เหลือทำตามโหมดของ tickets ขณะคุยต้องแยกสิ่งที่ผู้ใช้ตัดสินใจออกจากข้อเท็จจริงที่ agent หาเอง และไม่เปิดถามข้อที่ตกลงแล้วซ้ำโดยไม่มีเหตุใหม่

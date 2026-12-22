@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-22 — Owner OpenCode: ผู้ใช้ sign-off D1–D4/RF-01–10/D5a–e/Theme A (ADR-0036–0040) — QA21 รับต่อ: Thai search/NFC (D5d), audit tiers (D3), privacy flow scenarios (D2), session/CSRF/rate-limit baseline/provisional, multi-client/free-tier/restore proofs; **ยังไม่มีผลรัน; ไม่ resolve 21.**
+
 - 2026-12-22 — Owner OpenCode: รอบ techstack/library/coding conventions/scaffold บันทึกผลแล้ว → [ADR-0035](../../../docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md)/[tech-stack](../../../docs/tech-stack.md)/[coding-conventions](../../../docs/coding-conventions.md): Vitest + Playwright + `@axe-core/playwright` + GitHub Actions + ESLint/Prettier + Neon branch (5B) + Cloudflare R2/DO + Sharp/FFmpeg. Sync [test-plan-draft.md](../../../docs/test-plan-draft.md)/trace/task drafts; ยังไม่มี implementation/config/ผลรัน/perf tools/device lab ที่ freeze; ไม่ resolve 21.
 
 - 2026-12-22 — Owner OpenCode: ร่าง [test-plan-draft.md](../../../docs/test-plan-draft.md) (test layers, fixtures/env/browser matrix, a11y/perf เป้าหมาย, CI gates, DoD/evidence) + [ux-flows-draft.md](../../../docs/ux-flows-draft.md) + [architecture-data-model-draft.md](../../../docs/architecture-data-model-draft.md) + [implementation-tasks-draft.md](../../../docs/implementation-tasks-draft.md) + [fr-ac-task-test-trace-draft.md](../../../docs/fr-ac-task-test-trace-draft.md); เพิ่มเติม: architecture RecoveryCode/AuthThrottleCounter + UX admin/account/quota/export/audit flows; ทั้งหมด Planned/ยังไม่มี runtime test และยังไม่ผูก tool/library.
