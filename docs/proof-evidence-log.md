@@ -45,11 +45,30 @@
 - **สรุป EV-002 (partial):** metadata ระดับ registry ผ่านการอ่านและพบข้อจำกัดที่ต้อง pin: `typescript@6.0.3` (ไม่ใช่ 7.1.2), `prisma@7.10.1` (ไม่ใช่ 8 rc), ต้องตัดสิน `@base-ui/react` 1.9.0 vs 1.10.0 หลังทดสอบ; license ที่ต้อง review: `elkjs` (EPL/GPL), `@axe-core/playwright` (MPL-2.0), FFmpeg build (ยังไม่ตรวจ).
 - **ยังไม่ผ่าน PROOF-02 เต็ม:** ยังไม่ได้ install/lockfile, ยังไม่ทดสอบ Windows native modules (sharp/Prisma/Playwright), ยังไม่ `npm audit`, ยังไม่ตรวจ license file จริง/FFmpeg binary.
 
+## EV-003 — ติดตั้ง/ตรวจ dependency บน Windows ในโฟลเดอร์ proof (PROOF-02 บางส่วน) — 2026-12-22
+
+- สถานที่: `C:/Users/Mink/AppData/Local/Temp/opencode/family-memory-proof-2026-12-22` (นอก repo; ไม่มีไฟล์ใน repo; ไม่ใช่ scaffold ของโปรเจกต์).
+- `pnpm install` (pnpm 12.25.1, Windows, Node 24.21.0) ครั้งแรกติด ERR_PNPM_IGNORED_BUILDS (`@prisma/engines@7.10.1`, `prisma@7.10.1`); แก้ด้วย `pnpm approve-builds --all` (บันทึก `allowBuilds` ใน `pnpm-workspace.yaml` ของโฟลเดอร์ proof) แล้ว Prisma postinstall สำเร็จ.
+- **Peer conflict ที่พบ:** `eslint@10.17.0` ใช้กับ `eslint-config-next@16.5.3` ไม่ได้เพราะ plugin ภายใน (`eslint-plugin-import`/`jsx-a11y`/`react`) ต้องการ eslint ≤9; เปลี่ยนเป็น `eslint@9.39.5` → `pnpm peers check` = "No peer dependency issues found" (eslint 9.39.5 มี deprecation notice; ติดตามการรองรับ ESLint 10 ของ Next).
+- คำสั่ง version ทำงานบน Windows: `tsc 6.0.3`, `next 16.5.3`, `vitest 5.1.2 win32-x64 node-v24.21.0`, `playwright 1.66.1`, `eslint v9.39.5`, `prisma 7.10.1` (`schema-engine-windows.exe` ถูกดาวน์โหลด/ตรวจเจอ), `@prisma/client 7.10.1`.
+- `better-auth@1.7.31` import ได้ใน Node; prisma client import ตรง ๆ ยัง error เพราะยังไม่ได้ `prisma generate` (คาดหมาย; ยังไม่มี schema).
+- **Security audit (pnpm audit):** ครั้งแรกพบ high 2 รายการ: `effect@3.20.0` (ReDoS; ผ่าน `@prisma/config` ของ Prisma CLI; patched ≥3.22.1) และ `mysql2@3.24.4` (SQL injection ใน NO_BACKSLASH_ESCAPES; ผ่าน better-auth/Prisma optional; patched ≥3.25.0). ทดลอง override ใน `pnpm-workspace.yaml` ของ proof (`effect: 3.22.1`, `mysql2: 3.27.0`): `pnpm install` ผ่าน, `pnpm peers check` ผ่าน, `prisma -v` ผ่าน, `pnpm audit` = **0 vulnerabilities**; ยังต้องยืนยันว่า override ไม่กระทบ Prisma CLI/Better Auth และบันทึก license/เวอร์ชันจริงก่อน pin.
+- **ยังไม่ทดสอบ:** Playwright browser download/รัน, Next build/route, Prisma generate/migrate กับ Neon, FFmpeg, license file ภายในทุกแพ็กเกจ; ยังไม่ผ่าน PROOF-02 เต็ม.
+
+## EV-004 — Sharp/HEIC และ FFmpeg (PROOF-05 บางส่วน) — 2026-12-22
+
+- `sharp@0.35.6` prebuilt บน Windows: decode/encode PNG, JPEG, WebP ทำงาน (สร้างภาพ PNG 32x24 ผ่าน); `sharp.versions` มี `heif 1.23.7`, `vips 8.18.8`, `webp 1.6.0`; `sharp.format.heif.input` buffer/file = true.
+- **ปัญหาที่พบ:** เปิด metadata ของไฟล์ HEIC ตัวอย่าง (`example.heic` จาก repo libheif, 1280x854, compression HEVC) อ่านได้ แต่เมื่อ decode/resize ถูกปฏิเสธ: `Support for this compression format has not been built in: HEVC (a suitable decoder plugin is libde265)`. **Sharp prebuilt อย่างเดียวไม่รองรับการ decode HEIC/HEVC ตามเป้าหมายผู้ใช้.**
+- **แนวทางที่ทดลองผ่าน (ยังไม่เลือก/freeze):** `heic-convert@2.1.0` (ISC; ดึง `libheif-js@1.23.7` license LGPL-3.0) แปลง `example.heic` → JPEG ได้ ~322 ms, รวม Sharp resize/encode ~356 ms, ไฟล์ JPEG ~319KB (1280x854 ขอบยาว 1600); `pnpm audit` ยัง 0. ต้อง review license LGPL-3.0 และทดสอบไฟล์ HEIC ใหญ่/จริง (สูงสุด 20MB) บน Vercel 2GB/300s + ตรวจ decoded bounds/คุณภาพ.
+- **FFmpeg/ffprobe:** เครื่องนี้ยังไม่มี (`which` ไม่พบ); ยังไม่ได้เลือก Windows build/package หรือตรวจ license/codec/bundle size — ต้องทำใน PROOF-05 ก่อนสรุปวิดีโอ.
+- **ผล:** PROOF-05 ยังไม่ผ่าน; มีข้อค้นพบสำคัญคือต้องมี HEIC decoder เพิ่ม/ทางเลือกอื่น หรือกลับมาคุยผู้ใช้ถ้าไม่ผ่าน license/เวลาประมวลผล.
+
 ## ยังไม่มีหลักฐานในรอบนี้
 
 - PROOF-01 (Better Auth runtime/no-email/session) — มีเพียง desk check เอกสาร;
 - PROOF-03 (บัญชี/console limits + capacity) — ยังไม่สร้าง/เชื่อมบัญชี;
 - PROOF-04 (backup/restore) — ยังไม่มี drill;
-- PROOF-05/06/07 (media/realtime/jobs/DB/CI) — ยังไม่เริ่ม.
+- PROOF-02 (ติดตั้ง/peer/audit) — มี EV-003 บางส่วน (ติดตั้งในโฟลเดอร์ proof บน Windows สำเร็จหลัง approve builds + override audit; ยังไม่ทดสอบ build/Playwright/Prisma generate/Neon);
+- PROOF-05 (media) — มี EV-004 บางส่วน (Sharp decode PNG/JPEG/WebP ได้ แต่ HEIC/HEVC decode ไม่ได้; `heic-convert`/`libheif-js` เป็นแนวทางที่ทดลองผ่านบางส่วน; FFmpeg ยังไม่มี);
 
-- **สถานะรวม:** เริ่ม PROOF-02 บางส่วน (EV-001/EV-002) — ยังไม่ใช่ Phase 0 exit; ไม่ resolve ticket 19/20/21; ไม่มี paid service/secret ใน log นี้.
+- **สถานะรวม:** PROOF-02/05 เริ่มแล้วบางส่วน (EV-001–EV-004) — ยังไม่ใช่ Phase 0 exit; ไม่ resolve ticket 19/20/21; ไม่มี paid service/secret ใน log นี้; โฟลเดอร์ proof อยู่นอก repo และไม่ได้ commit ไฟล์ที่ติดตั้ง.
