@@ -43,8 +43,9 @@
 | Memories create draft/edit draft/scenes | `K1` | optional | draftRevision conflict; quota quota create |
 | Memories publish/unpublish/archive/delete | `K2` | required | readiness/audience/source rights; delete permanent/no restore/quota count ครั้งเดียว; Like preserve ตามกฎ |
 | Memories Like/Unlike, self-untag, tag consent | Like `K0`; untag/consent `K1` | Like ไม่; untag/consent optional | Like unique; consent guard; stale draft/publish ต้องไม่ทำให้แท็กกลับ |
-| Media upload initiate/retry/cancel/metadata patch/replace point | `K1` | optional | upload state/unique owner; replace failed คงของเดิม |
-| Media upload complete | `K2` | required | server ตรวจไฟล์จริง; ล้มเหลวไม่ mark ready/ไม่ทับ valid; temp cleanup |
+| Media upload initiate/retry/cancel/metadata patch/replace point | `K1` | optional | upload state/unique owner; route concrete/flat ตาม RF-01/02 (ยังไม่ freeze); replace failed คงของเดิม |
+| Media upload complete | `K2` | required | server ตรวจไฟล์จริง; ล้มเหลวไม่ mark ready/ไม่ทับ valid; temp cleanup; route `POST /api/families/{familyId}/media-uploads/{uploadId}/complete` (RF-02) |
+| Media duplicate-choice (use_existing/upload_new) | `K1`/`K2` ตาม choice (ต้อง freeze) | ต้อง freeze | ตรวจ source/target/consent/readiness ซ้ำ; ไม่เพิ่มสำเนา primary; ไม่เผยไฟล์ที่ไม่มีสิทธิ์ |
 | Media hide/unhide | `K2` | required | consent hold/เหตุผล hide; ตรวจสิทธิ์/สถานะซ้ำ; ไม่คืน count/bytes |
 | Media access URL/variant | `K0` | ไม่ | read-like; ตรวจสิทธิ์ทุกครั้ง; signed URL ออกใหม่ไม่ replay ข้าม actor |
 | On This Day read/dismissal | `K0` | ไม่ | dismissal unique ต่อ User+Memory+precision+roundKey; round เปลี่ยนตรวจใหม่ |
@@ -52,7 +53,7 @@
 | Capsule edit sealed/recipients/open-at/seal/cancel/delete | `K2` | required | server time/ownership/readiness/source rights; delete permanent/no restore/quota count ครั้งเดียว |
 | Capsule open acknowledgement | `K3` | required | unique `(capsuleId,recipientUserId)`; first successful open sets openedAt; repeated idempotent; opened record คงตามนโยบาย |
 | Consent/privacy requests | `K1` create/triage; `K2` terminal resolve/reject/withdraw (ข้อเสนอ) | required เมื่อ terminal mutation; create/triage optional key | route/state ตาม [api-privacy-request-flow.md](api-privacy-request-flow.md) (PRIV-01–10) ยังไม่ freeze; ต้อง audit/ไม่ auto-delete เกินนโยบาย; duplicate open → 409 `PRIVACY_REQUEST_OPEN` (ข้อเสนอ) |
-| Export User/Family create | `K2` | required | 1 active export ต่อ User; replay ไม่สร้าง job ซ้ำ; link download ตรวจสิทธิ์ทุกครั้ง; file retention 7 วัน |
+| Export User/Family/tree PDF create | `K2` | required | 1 active export ต่อ User (ต้อง freeze ว่า tree PDF นับร่วมกับ User/Family export); replay ไม่สร้าง job ซ้ำ; download `K0`/no key แต่ตรวจสิทธิ์/audit ทุกครั้ง (ไม่ใช่ bearer 7 วัน); file retention 7 วัน |
 | Audit/reads/cursor pages | `K0` | ไม่ | no-store ตาม scope; cursor validation ตามข้อ 3 |
 
 ### 1.3 Result retention/cleanup
