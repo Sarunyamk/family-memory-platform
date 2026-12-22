@@ -93,7 +93,17 @@
 - Conflict: แสดงข้อมูลล่าสุด + คง input ที่ยังใช้ได้ ไม่ทับเงียบ; destructive action ต้องยืนยันและอธิบายผลกระทบ (archive/delete/ขยายผู้ชม)
 - A11y: focus visible/restore, modal trap, label/alt text, keyboard alternative สำหรับ drag/crop/reaction, reduced motion, contrast, เป้า 360/390/768/1440; ไม่ใช้สีอย่างเดียวบอกสถานะ
 
-## 12. ยังเปิด/อ้างอิง
+## 12. Admin / Account / Quota / Export / Audit flows (เพิ่มเติม)
+
+| Flow | ขั้นตอน/สถานะ | Error/guard สำคัญ |
+| --- | --- | --- |
+| Account & sessions | ดูข้อมูลบัญชี/รายการ session ของตน; ออกจาก session อื่น; logout; แสดง recovery codes ครั้งเดียวพร้อมคำเตือนเก็บปลอดภัย; เปลี่ยน passphrase ต้องยืนยันรหัสปัจจุบัน/reauth | session หมด/ถูกเพิกถอน → 401 กลับ login; ไม่เก็บรหัสผ่าน/recovery code ใน localStorage/log; revoke มีผลทั้ง API/realtime |
+| SA จัดการบัญชี | สร้าง User (username), ออก/เพิกถอน/ออกใหม่คำเชิญ, ระงับ/เปิดใช้, เปลี่ยน platform role; ต้อง reauth ≤10 นาที; แสดงผล audit/สถานะ | ห้ามทำให้ Active SA คนสุดท้ายหาย/ถูกระงับ (รวมตัวเอง/คำสั่งพร้อมกัน) → 409; เปิด Active กลับต้องมี Family ≥1; ไม่มี public sign-up/รายชื่อ User |
+| FO/SA จัดการคำขอโควตา | สมาชิกดูยอดใช้/remaining/คำขอของตน + ยื่น/ยกเลิก; FO/SA ดูคิวใน scope, อนุมัติด้วย grantedCeiling/ปฏิเสธ/ปรับตรง, SA ปรับ storage cap | pending เดียวต่อ user/family/feature (409); approve แทน ceiling ไม่บวกซ้อน; ลด ceiling ต่ำกว่า usage แจ้งว่าไม่ลบของเดิมแต่สร้างเพิ่มไม่ได้; storage/count/media cap แยกข้อความ; ไม่มีปุ่ม paid upgrade |
+| Export | User/Family เริ่ม export (Family ต้อง reauth); แสดงสถานะ pending/processing/ready/failed/expired + วันหมดอายุ 7 วัน; กด download ตรวจสิทธิ์ปัจจุบันใหม่ทุกครั้ง; 1 active export ต่อ User | 409 `EXPORT_ALREADY_ACTIVE`; สิทธิ์หมด/ไฟล์หมดอายุ → 403/404/409 ตามนโยบายไม่เปิดเผยไฟล์; ไม่แสดง URL ถาวร; ไฟล์นอกระบบเรียกคืนไม่ได้ (ข้อความแจ้งชัด) |
+| Audit viewer | FO เห็นเฉพาะ Family ตน, SA เห็นทั้งหมด; กรอง action/actor/ช่วงเวลา + cursor; แสดง field ที่ redacted แล้ว (action/target/actor/outcome/changeSummary) | ไม่มี body/ข้อความ/secret/URL; ไม่ log การอ่านปกติ; empty แยกจาก error; สิทธิ์เปลี่ยนระหว่างหน้า → ตัดรายการที่ไม่มีสิทธิ์ |
+
+## 13. ยังเปิด/อ้างอิง
 
 - ยังไม่ freeze รายละเอียด UI/ข้อความ/component/library; flow เหล่านี้เป็น baseline ให้ออกแบบหน้าจอจริงและทดสอบใน QA21 (`MBT-25–29`, `OTD-01–13`, `CAP-01–34`, `PRIV-01–10`, `MED-01–50`, `ROUTE-01–06`)
 - อ้างอิง: [requirements](requirements.md), [permissions](permissions.md), [authentication](authentication.md), [media](media.md), [stories](stories.md), [boards](boards.md), [time-capsule](time-capsule.md), [on-this-day](on-this-day.md), [api-privacy-request-flow](api-privacy-request-flow.md), [api-route-freeze-inventory](api-route-freeze-inventory.md), ticket 21

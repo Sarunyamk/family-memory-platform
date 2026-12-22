@@ -26,6 +26,8 @@ flowchart LR
 | --- | --- | --- |
 | User | id, username (unique), status active/inactive, platformRole?, accountRevision, recovery codes hash, createdAt | เป็นบัญชีเข้าใช้แยกจาก Member; Active ต้องมี Family ≥1 (ยกเว้น pending/unactivated); ห้าม Active SA คนสุดท้ายหาย/ถูกระงับ |
 | Session | id/hash, userId, rememberDevice, absoluteExpiresAt, idleExpiresAt, revokedAt | server-side revoke ได้ทันที; 30d+14d remembered / 12h+1h non-remembered; logout/reset/Inactive ตัดทันที |
+| RecoveryCode | id, userId, codeHash, batchId, usedAt?, createdAt | 10 รหัส/ชุด ใช้ครั้งเดียว ≥128 bits แสดงครั้งเดียว; ตั้งรหัสใหม่/ใช้แล้วเพิกถอนชุดเดิม; ไม่เก็บ plaintext |
+| AuthThrottleCounter (logical) | key (account/IP/token), windowStart, count, lockedUntil? | rate-limit login/invite/reauth/actions; ไม่ใช้ IP เป็นตัวแทน User/ไม่ล็อกทั้งครอบครัวจาก Wi-Fi เดียวกัน; ที่เก็บจริง/provider เปิด |
 | Invitation | id, tokenHash, activationCode hash/attempts, familyId, memberId?, targetUserId?, roles[], status, expiresAt, consumedAt/revokedAt, createdBy | token 24h single-use, ผิด 5 ครั้งเพิกถอน; Owner เชิญ User เดิมด้วย username exact; accepted/revoked/expired/declined; เก็บ record 30 วัน |
 | Family | id, name, timezone, settingsRevision, authorizationRevision, treeRevision, storage ceiling/revision?, createdAt | เป็นขอบเขตหลักของข้อมูลในระบบ; ลบ Family ต้องกัน Active User ≥1 Family; sealed Capsule คงตาม OQ-08 |
 | Group | id, familyId, name, description?, ownerMemberId?, revision | กลุ่มแบนใน Family เดียว; GO 1 คน/กลุ่มต้องเป็น Member ที่ผูก User; ไม่ใช่ tenant |
