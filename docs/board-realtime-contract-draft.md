@@ -56,6 +56,34 @@ Diagram อธิบายลำดับเชิงเหตุผลตาม
 - Archive/delete/revoke มีผลก่อนรับ save: ปฏิเสธการแก้ที่ขัดสถานะใหม่; การยืนยันที่เกิดก่อนหน้านั้นต้องมีผลที่อธิบายได้ตามลำดับกลาง
 - Draft อยู่แต่ target ไม่พร้อม/เสียสิทธิ์: ไม่คืนข้อมูลหรือส่งร่างจาก cache เป็นทางข้ามสิทธิ์; logout/เปลี่ยนบัญชีในหลายหน้าต้องไม่แสดงร่างผู้ใช้ก่อนหน้า
 
+## ข้อเสนอ logical API surface สำหรับ ticket 19 (ยังไม่ freeze transport/provider/schema)
+
+ส่วนนี้แปลงข้อกำหนดจากตารางด้านบนเป็น logical surface ให้ API contract ใช้ต่อ โดยไม่เลือก WebSocket/SSE/library/provider และไม่ freeze numeric expiry/rate/cursor representation:
+
+| เรื่อง | ข้อเสนอ logical contract |
+| --- | --- |
+| Room/connection auth | ตรวจ session cookie/บัญชี Active + Family membership + Board ว่ายังเข้าได้ + role/presence scope ทุก connection และทุกคำสั่ง; ไม่มี anonymous; ถ้าใช้ connection token ต้องสั้น ผูก session/room/บอร์ด, ไม่อยู่ใน URL ที่เก็บ log/history และไม่เก็บใน localStorage แบบถาวร (transport/token format เปิด) |
+| Snapshot/state read | ใช้ `GET /api/families/{familyId}/boards/{boardId}/state` (Modules D) → committed board/sheet/objects/reactions summary + `stateCursor`/`snapshotVersion` + active edit summary ที่ผู้เรียกมีสิทธิ์เห็น; **ไม่มี** draft ข้อความ/unsaved preview/presence history; archived อ่านได้; ลบ/ไม่มีสิทธิ์ → 404 generic; cursor/version ชื่อจริง/อายุยังเปิด |
+| Handshake ไม่มีช่วงว่าง | client ต้องได้ snapshot ที่ผูก `stateCursor` แล้วรับ event ที่มีลำดับมากกว่า cursor นั้นเท่านั้น; server ต้องให้ snapshot ณ จุดลำดับเดียวกันกับ event stream (atomic handshake) — ห้ามพึ่ง subscribe หลัง fetch แบบไม่มี sequence; ถ้า cursor เก่า/ไม่รู้/เกินช่วง buffer → `SNAPSHOT_EXPIRED` (ข้อเสนอ) ให้ client โหลด snapshot ใหม่ |
+| Event envelope | ข้อเสนอ `{ streamId, sequence, boardRevision, type, payload, emittedAt }`; sequence เรียงต่อบอร์ด; event มีเฉพาะ committed state (object create/update/delete/lock/layer, reaction summary/change ตามสิทธิ์, board archive/unarchive/delete, edit-session changed, permission/visibility changed); ไม่มี draft/unsaved payload; event เก่าที่ client ยังไม่ได้รับเมื่อ reconnect ต้อง replay จาก buffer หรือสั่ง snapshot ใหม่ ไม่ silently ข้าม |
+| Commands | ใช้ route/action ตาม Modules D (`edit-session`, object `PATCH`, `commands`, `sheet-layout`, `reaction`, archive/delete) โดย command endpoint มี `commandId` เป็น domain identity; ข้อเสนอ `GET /api/families/{familyId}/boards/{boardId}/commands/{commandId}` (หรือเทียบเท่า) สำหรับตรวจผลคำสั่งเดิมหลัง unknown result โดยตรวจสิทธิ์ปัจจุบันและไม่คืนข้อมูลที่ actor ไม่มีสิทธิ์แล้ว — ต้อง freeze ว่ามี route นี้หรือใช้ commandId ผ่าน endpoint อื่น |
+| Active edit session | acquire/renew/release ผูก actor + page/connection + board + object + `editSessionId`; server ตัดสินทีละคนต่อชิ้น; TTL/heartbeat/lease/ค่าตัวเลข **เปิด** (ห้าม freeze จาก mock); save/cancel/release/disconnect ต้องปล่อยหรือให้หมดอายุตาม server; user เดียวหลายหน้า/เครื่องยังรอ; stale/expired session และคำสั่งหลัง release/revoke/archive/delete ถูกปฏิเสธ |
+| Presence | ephemeral events: join/leave/selection/activeObject/cursor/current board; payload มี nickname/avatar ตามสิทธิ์/profile ปัจจุบัน + ตำแหน่ง/ชิ้น/สถานะแก้; **ไม่มีข้อความร่าง/unsaved**; ไม่เก็บ cursor history ถาวร; ล้างเมื่อออก/หลุด/ถูกถอน; coalesce/rate limit ตาม bucket ที่ freeze; ไม่มี audit/persistence |
+| Draft ข้อความในเครื่อง | local only ≤24 ชม. ผูกอุปกรณ์+บัญชี+target; server ไม่รับ sync draft; ตรวจสิทธิ์/สถานะก่อนคืนหรือส่งทุกครั้ง; ล้างเมื่อบันทึก/ยกเลิก/logout/เปลี่ยนบัญชี/หมดอายุ; storage implementation/cleanup เปิด |
+| Reconnect/revoked | reconnect ต้องขอ snapshot/resume ใหม่และตรวจสิทธิ์/สถานะบอร์ดปัจจุบัน; ถ้าถูกถอด membership/role/logout/บัญชี Inactive/บอร์ดถูกลบ → ปิด/ปฏิเสธ room และคำสั่งทันที; replay ต้องไม่คืน body/metadata/event ที่ actor ไม่มีสิทธิ์แล้ว |
+| Errors/idempotency | ใช้ canonical error envelope: 409 `ACTIVE_EDIT_BUSY`/`EDIT_SESSION_EXPIRED`/`OBJECT_LOCKED`/`BOARD_ARCHIVED`/`REVISION_CONFLICT`/`IDEMPOTENCY_IN_PROGRESS`/`IDEMPOTENCY_KEY_REUSED`/`SNAPSHOT_EXPIRED` (ข้อเสนอ), 403/404/401/429 ตามนโยบาย; command/unknown-result ต้องตรวจผลเดิมก่อน retry; numeric timeout/expiry/rate limit คงใน [api-parameter-register.md](api-parameter-register.md) ยังไม่ freeze |
+
+### Realtime scenarios (Planned; ยังไม่รัน)
+
+| ID (ข้อเสนอ) | Scenario/expected |
+| --- | --- |
+| REALTIME-01 | handshake + reconnect: snapshot/cursor ตรงกับ event stream ไม่มีช่วงว่าง/ไม่ข้าม event; cursor เก่า/หมดอายุ → `SNAPSHOT_EXPIRED` แล้วโหลด snapshot ใหม่; event เก่าไม่ทับ state ใหม่ |
+| REALTIME-02 | two clients + same user multi-tab เริ่มแก้ชิ้นเดียวกันได้สิทธิ์เดียว; อีก client แก้วัตถุอื่นได้; save/cancel/release/หลุดปล่อยชิ้น; stale session/คำสั่งหลัง release ไม่บันทึก |
+| REALTIME-03 | unknown result: บันทึกสำเร็จแต่ client ไม่ได้รับผล → retry/ตรวจ commandId ไม่สร้างวัตถุ/reaction ซ้ำ; payload ต่างกับ commandId เดิมถูกปฏิเสธ; query ผลไม่เปิดข้อมูลถ้าไม่มีสิทธิ์ |
+| REALTIME-04 | archive/delete/revoke/ปิดบัญชีชน save/edit-session: ตัดสินที่ server ตามลำดับ; หน้าค้าง/connection เก่าไม่บันทึก/ไม่รับ event ใหม่; ตัด room ทันที/คำสั่งถัดไป |
+| REALTIME-05 | presence/draft: presence ไม่มีข้อความร่าง/unsaved, ไม่เก็บ history ถาวร, ล้างเมื่อออก/หลุด/ถูกถอน, rate/coalesce ทำงาน; draft ในเครื่อง ≤24 ชม. ตรวจสิทธิ์ก่อนคืน/ส่ง ล้างตามเหตุการณ์ ไม่คืนให้บัญชีอื่น/เป้าหมายที่เสียสิทธิ์ |
+| REALTIME-06 | capacity/robustness: 10 editors + viewers บอร์ดเดียว 200 objects; reconnect หลายเครื่อง; packet/command ที่ผิดรูป/ปลอม/ไม่ได้รับสิทธิ์ถูกปฏิเสธ; rate limit ไม่ตัดงาน legitimate; ไม่มีข้อมูลเกินสิทธิ์ใน event/presence |
+
 ## งานที่ต้องตัดสินใจต่อและผู้รับช่วง
 
 Ticket 14 ปิดพฤติกรรม/ทิศทางส่วนกลางและหน่วย Undo; 19 รับ API/schema/version/idempotency/errors/expiry/คำสั่งและการโหลดห้อง; 20 รับ persistence/revision/snapshot retention/monitoring/backup; 21 รับ device/a11y/multi-client/expiry evidence/performance; 23 รับ media processing/consent/reference lifecycle. จำนวน viewers/User/Family รวมและงบศูนย์ต้องใช้ประเมินบริการจริง ไม่รับรอง free-tier จาก research เก่าและไม่เลือก provider/library ก่อนรอบที่ผู้ใช้กำหนด. แผน [MBT-25–29](board-acceptance.md) ยังไม่รันระบบจริง และรายละเอียดงานปลายทางเป็นเงื่อนไขก่อน implementation ไม่ถูกยกเลิกเพราะปิด ticket 14

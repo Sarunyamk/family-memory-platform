@@ -23,6 +23,8 @@
 
 ## 2. กลุ่ม D — Boards + Realtime
 
+- logical realtime surface (snapshot/handshake/event/reconnect/presence/draft) + REALTIME-01–06 อยู่ที่ [board-realtime-contract-draft.md](board-realtime-contract-draft.md); transport/token/lease/timeout ยังไม่ freeze.
+
 | Action (route ร่าง) | Request → response (ข้อเสนอ) | Guards/validation | Revision/atomic/concurrency | Idempotency/error (ข้อเสนอ) |
 | --- | --- | --- | --- | --- |
 | รายการ/อ่านบอร์ด `GET /api/families/{familyId}/boards`; `GET .../boards/{boardId}` | list → board summaries (id, name, theme, creator summary, archived flag, sheet rect, object/media counts เท่าที่เปิดเผย) + cursor; detail → metadata + objects/reactions projection หรือใช้ state endpoint; archived อ่านได้; ชื่อ/คำอธิบาย/ธีม; ไม่คืน signed URL/ไฟล์ | สมาชิก Family ที่ยัง active ทุกคนรวม Viewer; ทุกบอร์ด Family ไม่มี private/group; ไม่มีข้าม Family; archived read-only; สิทธิ์/สถานะเปลี่ยนระหว่างหน้าตรวจใหม่ | อ่าน latest; snapshot/state ใช้ token/cursor (ข้อ 2.1); ไม่ cache ข้าม actor; positions เป็นข้อมูลร่วม camera เป็น personal | 401/403/404; 422 cursor; no-store |

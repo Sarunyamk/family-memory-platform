@@ -129,6 +129,10 @@ Created: 2026-12-17
 - **Explicit deny authority:** ทดสอบว่า FO ตั้ง/ถอน deny ได้เฉพาะสมาชิกที่ไม่ใช่ Family Owner (รวม Group role); FO ไม่สามารถตั้ง/ถอน deny บน Family Owner หรือ capability ระดับ FO/platform; SA ทำได้ตาม scope; คง last-owner/last-SA safeguards; deny ไม่ตัด baseline/ไม่ข้าม privacy/time/ownership/consent/quota.
 - **URL/export (OQ-07):** ทดสอบ media/preview/thumbnail URL ที่ออกแล้วยังใช้ได้จนหมดอายุ ≤5 นาทีหลังถอนสิทธิ์/ซ่อน/ถอน consent, ไม่สามารถขอลิงก์ใหม่ได้; export download ตรวจสิทธิ์ปัจจุบันทุกครั้งและถูกตัดทันทีเมื่อสิทธิ์/เงื่อนไขไม่ผ่าน (ไม่ใช่ bearer link อยู่ได้ 7 วัน), ลิงก์/files หมดอายุ 7 วัน, ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้; cache/log redaction. ทั้งหมด Planned ไม่มี runtime test.
 
+### 2026-12-22 — Realtime logical API surface + OD/Export/Audit enum audit สำหรับตรวจรับ
+
+[board-realtime-contract-draft.md](../../../docs/board-realtime-contract-draft.md) เพิ่มข้อเสนอ logical API surface: snapshot/handshake+sequence ไม่มีช่วงว่าง, event envelope/replay/`SNAPSHOT_EXPIRED`, commandId/unknown-result lookup, active edit session lease/expiry, presence ไม่มี draft/ไม่ persist, reconnect/revocation, error/idempotency; พร้อม REALTIME-01–06 Planned (handshake/reconnect, two clients/same user multi-tab, unknown result retry, archive-delete-revoke race, presence/draft, 10 editors/200 objects). Transport/token/lease/TTL/provider ยังไม่ freeze. Enum audit รอบ 3 เติม OD/Export/Audit fields (`OnThisDayDismissal/Round`, `Export`, `AuditEvent.action` ตัวอย่าง, `CapabilityOverrideAudit`) และปรับ open-work table ของ api-contract. ไม่มี runtime test.
+
 ### 2026-12-22 — Action-group trace map + enum consistency audit สำหรับตรวจรับ
 
 [api-trace-matrix.md](../../../docs/api-trace-matrix.md) §2.1 เพิ่มตาราง action group A/B/C/D/E/F/G/H/I/J/cross-cutting → contract scenario IDs (API-C/FIELD/PARAM/ROUTE/JOB/URL-EXP/CLEAN/CAP-RS/CAP-OV) + module acceptance (TR/MBT/MM/ST/MED/OTD/CAP/LB/QT) โดยทุก ID เป็น Planned; §4 มี scenario index. Enum register ถูกตรวจกับ boards/stories/ADR-0002/0003/0004/0009/0012/0015/0024 แล้วความหมายที่อ้างว่ายืนยันตรงกัน; ชื่อ wire/enum ยังไม่ freeze. ไม่มี runtime test.

@@ -47,7 +47,7 @@
 | C Life Book read | Foundation C | API-C-03/10; FIELD-04; URL-EXP-03/04; CLEAN-03 | LB-01–20; ADR-0034 |
 | D Boards metadata/ธีม/แผ่น/archive/delete | Modules D | API-C-01/02/03/04/05/07/11/12; CAP-OV-04/13; CLEAN-01/02/05/09; FIELD-02/05; ROUTE-02 | MBT-01–06, MBT-20–24; ADR-0017/0018/0031 |
 | D Board objects/commands/Undo/reaction | Modules D | API-C-04/05/06/09/11; CAP-OV-04/13; FIELD-02/05; ROUTE-02/04; CLEAN-01/02/05 | MBT-07–19, MBT-23–24; ADR-0019/0020 |
-| D Realtime active edit/snapshot/presence | Modules D | API-C-03/04/06/11; FIELD-03/04; PARAM-07; ROUTE-01; JOB-01? (transport ไม่เลือก) | MBT-25–29; board-collaboration; ADR-0019/0020 |
+| D Realtime active edit/snapshot/presence | Modules D + [board-realtime-contract-draft.md](board-realtime-contract-draft.md) | API-C-03/04/06/11; FIELD-03/04; PARAM-07; ROUTE-01; REALTIME-01–06 | MBT-25–29; board-collaboration; ADR-0019/0020 |
 | E Memories draft/scenes/publish/archive/Like/tag consent | Modules E | API-C-02/03/04/05/07/08/09/12; CLEAN-01/02/05/12; FIELD-02/03/04; URL-EXP-03; CAP-OV-13/14 | MM-01–18; ST-01–20; LB-11–19; ADR-0021/0022/0024/0034 |
 | F Media upload/complete/retry/cancel/library/metadata/hide/replace | Modules F | API-C-03/07/08/09/12; CLEAN-01–03/06–08/12; FIELD-02/03; PARAM-04; URL-EXP-01–04/08/10 | MED-01–50; ADR-0032/0033 |
 | F Media access/download | Modules F + access/export | URL-EXP-01–04/08/10; PARAM-06; API-C-03/10/12; CLEAN-03/09/12 | MED access rows; ADR-0006/0007/0032/0033; SEC-02 |
@@ -94,6 +94,7 @@
 | `FIELD` | FIELD-01–06 | [api-field-conventions.md](api-field-conventions.md) | IDs/null-omit/unknown fields/partial update/time/EventDate/revision/projection/error precedence |
 | `JOB` | JOB-01–04 | [api-cross-cutting-contract.md](api-cross-cutting-contract.md) §6 | no public cron/webhook; internal job idempotent/lease/latest-state/redaction/manual audit |
 | `ROUTE` | ROUTE-01–05 | [api-routing-conventions.md](api-routing-conventions.md) | namespaces/URL scope, methods/action subresource/status, versioning/query/bulk/fields/header |
+| `REALTIME` | REALTIME-01–06 | [board-realtime-contract-draft.md](board-realtime-contract-draft.md) | snapshot/handshake/reconnect no gaps, active edit single editor, unknown-result/commandId, archive/delete/revoke races, presence/draft, 10 editors capacity |
 
 - กติกา: ID เหล่านี้เป็น **แผนตรวจรับ** ไม่ใช่ผลรัน; ห้ามนำไปอ้างว่าผ่านจนมี evidence/implementation test IDs จริง; เมื่อเพิ่ม scenario ใหม่ให้ลงทะเบียนในเอกสารเจ้าของและอัปเดตดัชนีนี้; หลัง freeze ค่อย map แต่ละ action → scenario/implementation test/milestone.
 
