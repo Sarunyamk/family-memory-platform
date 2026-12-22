@@ -26,6 +26,7 @@ Created: 2026-12-17
 
 ## Progress
 
+- 2026-12-22 Owner OpenCode: ร่างข้อเสนอ schema S1–S11 ใน [architecture-data-model-draft.md](../../../docs/architecture-data-model-draft.md) §5.1 (UUIDv4/timestamptz(3)/integer revisions; Memory published edition 1:1; MediaReference; Quota/StoragePool/StorageReservation; roles arrays + scopeKey override; Audit/Idempotency; Capsule preserved; PrivacyRequest; BoardCommand/ActiveEditSession + DO ephemeral buffer; ExportJob; DeletionLedger) — ยังไม่ freeze schema/ไม่ใช่ Prisma migration/ไม่มี runtime test/ไม่ resolve 19.
 - 2026-12-22 Owner OpenCode: ผู้ใช้ sign-off D1–D4, RF-01–10, D5a–e, Theme A → [ADR-0036–0040](../../../docs/adr/), sync sign-off sheet/brief/freeze checklist/parameter register/privacy flow/audit/capability/capsule/time-capsule/route inventory/theme/requirements/open-questions. ยังไม่ final freeze field/enum/route/mechanism, OQ-11/OQ-12/OQ-13 proofs, Ops20/QA21; ไม่ resolve 19.
 - 2026-12-22 Owner OpenCode: บันทึกผลรอบ techstack/library/coding conventions/scaffold ของผู้ใช้ → [ADR-0035](../../../docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md), [tech-stack](../../../docs/tech-stack.md), [coding-conventions](../../../docs/coding-conventions.md); sync contract/plan drafts ที่เกี่ยวข้องกับ stack/proofs. ไม่ได้ freeze API/route/schema/technical values/D1–D6 และไม่ resolve 19; OQ-13/free-tier/license proof ยังเปิด.
 

@@ -40,7 +40,7 @@
 - [ ] Evidence per milestone mapped FR/AC → task → test → result (Planned only until execution)
 
 ### D. Phase 0.3 review/finalize (agent ทำต่อได้ + review)
-- [ ] Review/freeze architecture + logical data model (entities/relations/invariants/ER) — stack/tooling ยืนยันแล้ว (ADR-0035) แต่ schema/field/index S1–S11 ยังต้อง review/freeze
+- [ ] Review/freeze architecture + logical data model (entities/relations/invariants/ER) — stack/tooling ยืนยันแล้ว (ADR-0035) + ข้อเสนอ schema S1–S11 §5.1 drafted 2026-12-22; ยังต้อง review/freeze schema/field/index + Ops/QA proof
 - [ ] Review UX flows กับผู้ใช้/ดีไซน์ และปิด flow ที่ยังขาด; sync `prototype/README` ข้อจำกัด
 - [ ] Review test plan/ops plan/task breakdown/trace กับ QA21/Ops20; แตก implementation tickets จริงต่อ task (`IT-*`) พร้อม owner/estimate หลัง stack decision (stack/tooling เลือกแล้ว; ยังต้อง freeze รายละเอียด/หลักฐาน)
 - [ ] Freeze contract ตำแหน่ง/ชื่อ field/enum/TTL/limits และอัปเดต ADR/requirements ที่เกี่ยวข้อง
