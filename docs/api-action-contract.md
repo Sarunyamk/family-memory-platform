@@ -2,7 +2,7 @@
 
 อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้ต่อจาก [api-action-map.md](api-action-map.md) และ [api-contract.md](api-contract.md): ลงรายละเอียด request fields/validation → guards → revision/atomic boundary → idempotency/retention → response/error ของกลุ่ม **A บัญชี/session/เชิญ/Family creation, B Family/กลุ่ม/สิทธิ์, C Member/โปรไฟล์/ผัง/Life Book และ G Quotas** ก่อน; กลุ่ม Boards/Realtime, Memories, Media, On This Day, Time Capsule, Privacy/export จะทำรอบถัดไปโดยใช้ข้อกำหนดร่วมด้านล่าง.
 
-**สถานะ:** เป็นข้อเสนอออกแบบทั้งหมด ยกเว้นข้อที่อ้างคำยืนยันผู้ใช้/ADR/spec; ยังไม่ freeze ชื่อ field/route/header/ค่า TTL/ตัวเลข rate limit/library/coding conventions. ตัวเลข TTL/รหัส error/field shapes ในเอกสารนี้เป็นข้อเสนอเริ่มต้นให้ review ไม่ใช่คำตอบผู้ใช้หรือผล runtime. Acceptance ทั้งหมดยัง Planned.
+**สถานะ:** เป็นข้อเสนอออกแบบทั้งหมด ยกเว้นข้อที่อ้างคำยืนยันผู้ใช้/ADR/spec; ยังไม่ freeze ชื่อ field/route/header/ค่า TTL/ตัวเลข rate limit/library/coding conventions. ตัวเลข TTL/รหัส error/field shapes ในเอกสารนี้เป็นข้อเสนอเริ่มต้นให้ review ไม่ใช่คำตอบผู้ใช้หรือผล runtime. Acceptance ทั้งหมดยัง Planned. รายละเอียดกลุ่ม D/E/F/H/I/J อยู่ที่ [api-action-contract-modules.md](api-action-contract-modules.md) (ร่าง) และใช้ข้อกำหนดร่วมหมวด 1 ของเอกสารนี้.
 
 ## 1. ข้อกำหนดร่วมของทุก action
 
@@ -135,7 +135,7 @@ Revision ไม่ใช่ authorization; ทุกคำสั่งตรว�
 ## 7. Trace และงานถัดไป
 
 - Action ในเอกสารนี้ trace ไปยัง specs เดิม: [authentication](authentication.md), [account lifecycle](account-lifecycle.md), [permissions](permissions.md), [tree-layout](tree-layout.md), [life-book](life-book.md), [quotas](quotas.md) และ ADR-0006/0007/0008/0009/0010/0011/0012/0013/0014/0015/0016/0030/0031/0034; acceptance IDs เช่น API-C-01–12, TR-*, LB-*, QT-* ยัง Planned.
-- ต้องเพิ่มตารางทดสอบต่อ action: unknown-result/replay, revoked ระหว่าง عمل, two-device/concurrent, before/after mutation, latest projection/404/403, audit redaction, quota/storage separation → ส่ง QA21/Ops20.
+- ต้องเพิ่มตารางทดสอบต่อ action: unknown-result/replay, revoked ระหว่างทำงาน, two-device/concurrent, before/after mutation, latest projection/404/403, audit redaction, quota/storage separation → ส่ง QA21/Ops20.
 - รอบถัดไป: กลุ่ม D Boards/Realtime, E Memories, F Media, H On This Day, I Time Capsule, J Privacy/export/admin ops + รายละเอียด media/quota cleanup/URL expiry/security limits; ต้องคงข้อกำหนดร่วมในหมวด 1 และไม่เพิ่ม endpoint สำหรับสิ่งที่ไม่ทำ.
 - ยังไม่ freeze: capability catalog/ผู้ตั้ง deny บน FO-SA, sibling-order representation, storage units/GB/cap, rate limit ตัวเลข, TTL/result retention, exact error codes/field names, library/provider/coding conventions.
 - เอกสารนี้ไม่ใช่ contract ที่ freeze, ไม่ใช่ Phase 0 exit และไม่ใช่หลักฐาน runtime/security/QA.
