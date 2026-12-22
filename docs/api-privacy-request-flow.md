@@ -1,6 +1,6 @@
 # Privacy / consent request flow — ร่างสำหรับ ticket 19
 
-อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้แปลง [api-freeze-decisions-brief.md](../.scratch/product-docs/api-freeze-decisions-brief.md) D2 เป็น contract ร่างสำหรับคำขอ privacy/consent (รับคำขอ → ตรวจสอบ → ดำเนินการผ่าน action เดิมของโมดูล → ปิดคำขอ). ยึด [ADR-0007](adr/0007-privacy-consent-retention-export-deletion.md)/[ADR-0006](adr/0006-authorization-permission-matrix-and-audit.md) และ consent/media rules. **ทุกอย่างเป็นข้อเสนอร่างก่อน freeze**; flow/owner/state/SLA/retention ยังต้องยืนยันกับผู้ใช้/Ops20; ไม่มี runtime test.
+อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้แปลง [api-freeze-decisions-brief.md](../.scratch/product-docs/api-freeze-decisions-brief.md) D2 เป็น contract ร่างสำหรับคำขอ privacy/consent (รับคำขอ → ตรวจสอบ → ดำเนินการผ่าน action เดิมของโมดูล → ปิดคำขอ). ยึด [ADR-0007](adr/0007-privacy-consent-retention-export-deletion.md)/[ADR-0006](adr/0006-authorization-permission-matrix-and-audit.md) และ consent/media rules. **ทุกอย่างเป็นข้อเสนอร่างก่อน freeze**; flow/owner/state/SLA/retention ยังต้องยืนยันกับผู้ใช้/Ops20; ไม่มี runtime test. Field/validation/null-omit/unknown fields/error precedence ใช้ [api-field-conventions.md](api-field-conventions.md) §4–5.
 
 ## 1. หลักที่ยืนยันแล้ว (ADR-0007/0006/media/ADR-0033)
 
@@ -20,6 +20,7 @@
 | สาธารณะ (ไม่ล็อกอิน) | — | **ไม่มี public API** | หน้าเว็บประกาศอีเมล/ช่องทางติดต่อเป็นข้อความ; ไม่มี public form endpoint ที่สร้างข้อมูลก่อนยืนยันตัวตนใน v1 |
 
 - Route/ชื่อ field ทั้งหมดเป็นข้อเสนอ; ต้อง freeze กับ routing/field conventions. Form ในแอปสำหรับ Member ไม่มี User ใช้ route Family scope หรือ admin ตามที่ freeze; ผู้ยื่นต้องไม่เห็นเนื้อหาที่ตนไม่มีสิทธิ์.
+- Transition request body (ข้อเสนอ): `{ expectedRequestRevision, outcomeCode?, outcomeSummary?, reason? }` — `outcomeCode/outcomeSummary` ใช้กับ resolve/reject; ทุก transition ต้องมี `expectedRequestRevision`; create ใช้ field ตาม §3; **unknown fields → 422**, invalid/foreign/ของผู้อื่น → **404 generic** ไม่มี fieldErrors ที่เปิดเผย existence; อ่านได้แต่ไม่มีสิทธิ์ทำ action → **403**; error precedence 401→400→404→403→422→409 ตาม field conventions §5.
 - Intake validation: ประเภทคำขอ, target ref (resourceType/resourceId หรือ memberId), ช่องทาง, ผู้ยื่น, วันที่; ข้อความอธิบาย optional แบบ plain text จำกัดความยาวและห้ามใส่ข้อมูลอ่อนไหวเกินจำเป็น; unknown fields reject; rate limit ต่อ actor/IP; duplicates รวม/ไม่รวมเป็นข้อเสนอ (ห้าม auto merge ข้ามคน).
 
 ## 3. Schema ร่างของ PrivacyRequest
