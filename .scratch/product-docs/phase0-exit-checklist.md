@@ -45,7 +45,7 @@
 - [ ] ตรวจ cross-document consistency รอบสุดท้าย (links/tables/IDs/guards/copy) และ sync `STATUS.md`/`roadmap.md`
 
 ### E. รอบคุยบังคับก่อน Phase 1
-- [ ] รอบคุย **library/framework/auth/media processing/realtime transport/storage/search/testing/CI + coding conventions + project scaffolding/setup** กับผู้ใช้ และบันทึกข้อตกลงในเอกสาร
+- [ ] รอบคุย **library/framework/auth/media processing/realtime transport/storage/search/testing/CI + coding conventions + project scaffolding/setup** กับผู้ใช้ และบันทึกข้อตกลงในเอกสาร — เตรียม agenda/คำถามไว้ที่ [techstack-discussion-agenda.md](techstack-discussion-agenda.md) (ยังไม่เลือก/ยังไม่เริ่มคุย)
 - [ ] ตรวจ dependency/provider จากแหล่งจริงก่อน pin (research เดิมไม่ใช่ผล install/build/test)
 - [ ] ยืนยันขอบเขต/go-live owner/วันเปิดและงบ 0 บาท (ไม่มี paid service อัตโนมัติ)
 
