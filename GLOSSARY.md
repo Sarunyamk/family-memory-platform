@@ -299,7 +299,7 @@ _Avoid_: hard delete, wipe
 _Avoid_: expiry, TTL
 
 **Data Export (การส่งออกข้อมูล)**:
-ชุดข้อมูลที่ส่งออกเป็น ZIP ประกอบด้วย JSON, media manifest และไฟล์ต้นฉบับ ส่งมอบผ่าน signed link อายุ 7 วัน
+ชุดข้อมูลที่ส่งออกเป็น ZIP ประกอบด้วย JSON, media manifest และไฟล์หลักฉบับเว็บที่เก็บจริงตามสิทธิ์ (ไม่ใช่ raw original) โดย authorization/access window 7 วัน แต่ทุกครั้งที่ดาวน์โหลดต้องตรวจสิทธิ์/เงื่อนไขปัจจุบันและตัดได้ทันที (ไม่ใช่ static bearer link); ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้
 _Avoid_: backup, download
 
 **AI Label (ป้ายภาพ AI)**:
@@ -309,3 +309,31 @@ _Avoid_: AI tag (เมื่อหมายถึงป้ายผู้ใช
 **Incident (เหตุขัดข้องด้านข้อมูล)**:
 เหตุการณ์ข้อมูลรั่วหรือเหตุขัดข้องด้านความปลอดภัยที่ต้องบันทึกใน incident register และแจ้งผู้ได้รับผลกระทบภายใน 72 ชั่วโมงหลังทราบเหตุ
 _Avoid_: bug, outage
+
+### คำศัพท์เพิ่มตาม decisions/contract ร่าง (2026-12-22)
+
+> คำนิยามด้านล่างสรุปจาก ADR/ข้อกำหนดที่ยืนยันแล้วและ contract ร่าง; รายละเอียด field/state/ชื่อ enum ยังเป็นข้อเสนอจนกว่า freeze
+
+**Capability Override (การให้/ถอด capability รายคน)**:
+การกำหนด allow หรือ deny เพิ่มจาก role preset สำหรับ capability ใน catalog งานบริหาร/จัดการ 7 รายการ (`graph.manage`, `tree.root.manage`, `group.manage`, `board.manage_all`, `quota.manage`, `export.family`, `audit.read`) โดย deny ชนะ grant/role, FO ปรับได้เฉพาะ non-FO ในระดับ/scope ตน และ SA ปรับได้ทุก target รวม FO; ไม่ตัดสิทธิ์พื้นฐาน/ownership/module guards และไม่ข้าม privacy/time/consent/quota/last-owner-safety
+_Avoid_: private allowlist, role ใหม่, admin bypass
+
+**Privacy Request (คำขอความเป็นส่วนตัว/consent)**:
+คำขอจาก User หรือผ่าน FO/Editor/ช่องทางติดต่อสำหรับ Member ไม่มี User เพื่อ export/แก้/ลบ/ซ่อน/ถอน consent; เป็น flow ติดตาม/ตรวจสอบที่ดำเนินการผ่าน action เดิมของโมดูล ไม่ใช่สิทธิ์ bypass ใหม่; เป้าหมายตอบ 7 วันทำการ และมี audit
+_Avoid_: break-glass, auto-delete, support override
+
+**Blind Restore (การกู้คืนโดยไม่เห็นเนื้อหา)**:
+การที่ FO/SA กู้คืนข้อมูล private ที่อยู่ใน soft delete ภายใน 30 วันโดยเห็นเพียง metadata ที่ไม่ใช่เนื้อหา (ชนิด/วันที่ลบ/เจ้าของ/จำนวน refs) — ไม่เห็นชื่อ/preview/body/สื่อ; restore คืน visibility/เจ้าของ/สิทธิ์เดิม ไม่เพิ่มสิทธิ์อ่าน/admin และมี audit
+_Avoid_: admin read, undelete preview, break-glass
+
+**Family Membership Invariant (กฎ Active User ต้องมี Family)**:
+Active User ต้องอยู่ใน Family ใหญ่ ≥1 Family เสมอ; การถอด membership หรือลบ Family ที่ทำให้เหลือศูนย์ถูกบล็อกจนกว่าจะเพิ่มเข้า Family อื่น (ไม่มี auto-move); บัญชี pending/unactivated ยกเว้นจนกว่า accept/activate; Inactive คง membership และก่อนกลับ Active ต้องมี ≥1 Family
+_Avoid_: auto-transfer, orphan account
+
+**Preserved Sealed Capsule (Capsule คงสภาพหลัง Family ถูกลบ)**:
+sealed Time Capsule ที่ยังไม่ถึงวันเปิดต้องถูกเก็บพร้อมรายชื่อผู้รับเดิม (frozen recipients) แยกจาก Family จนถึงกำหนด; ผู้รับที่เป็น User เดิม Active ยังเปิดได้เมื่อถึงวันแม้ไม่มี membership ของ Family เดิม; เจ้าของ Active ยกเลิก/ลบก่อนกำหนดได้; FO/SA ไม่อ่าน body/preview/URL; ไม่เพิ่มผู้รับ/ไม่ฟื้น Family; ถ้าไม่มีผู้รับใช้ได้เหลืออยู่คงถึงกำหนดแล้ว purge
+_Avoid_: orphan capsule, family restore
+
+**Consent Hold (การพักเนื้อหาเพราะความยินยอม/คำขอซ่อน)**:
+สถานะที่เนื้อหาถูกซ่อนชั่วคราวจนกว่าจะตรวจสอบ consent/คำขอ; unhide ต้องผ่าน consent hold และไม่มี role/ปุ่มข้าม; ไฟล์/refs ยังอยู่และแสดง placeholder ตามสิทธิ์ ไม่ auto-delete/คืน count หรือ bytes
+_Avoid_: hidden delete, admin unhide
