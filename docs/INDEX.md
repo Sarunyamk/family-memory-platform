@@ -9,7 +9,7 @@ Agent ใหม่เริ่มที่ [STATUS — ทำต่อจาก�
 | เอกสาร | หน้าที่ |
 | --- | --- |
 | [STATUS](STATUS.md) | Snapshot ล่าสุด: phase/ขั้น, งานเสร็จ, คำถามค้าง, next action และ checklist ความพร้อม |
-| [Agent workflow](agents/workflow.md) | ลำดับอ่าน, วิธี claim/ทำ/resolve งาน, skills ตามงาน และ checklist ก่อนส่งต่อ |
+| [Agent workflow](agents/workflow.md) | ลำดับอ่าน, วิธี claim/ทำ/resolve งาน, skills ตามงาน และ checklist ก่อนส่งต่อ; ดู [Domain docs](agents/domain.md) และ [Issue tracker](agents/issue-tracker.md) |
 | [Requirements](requirements.md) | รวม requirement ปัจจุบันและตารางแทนที่ข้อความเก่า; ยังไม่ใช่ schema/API ที่ freeze แล้ว |
 | [ผลทบทวน Media/Life Book](../.scratch/product-docs/media-life-book-review.md) | เทียบขอบเขตticket23กับคำตอบ/ข้อค้าง แยกproduct decisionsจากcontract/QA; ไม่resolveหรือผ่านgateแทนผู้ใช้ |
 | [หลักฐานไฟล์จากมือถือ](../.scratch/product-docs/research/23-mobile-media-input.md) | Apple/MDNและแผนทดสอบเลือกไฟล์/codec/แสดงข้ามiPhone-Android ยังไม่ใช่allowlist/libraryหรือruntimeที่ผ่าน |
