@@ -74,6 +74,8 @@
 
 ## 5. กลุ่ม H — On This Day บนเว็บ (develop หลัง main features; LINE ภายหลัง)
 
+- field/enum ของ round/dismissal เป็นข้อเสนอ; ดู [api-enums-fields-draft.md](api-enums-fields-draft.md) §7 — ไม่มี LINE job/read-ack.
+
 | Action (route ร่าง) | Request → response (ข้อเสนอ) | Guards/validation | Revision/atomic/concurrency | Idempotency/error (ข้อเสนอ) |
 | --- | --- | --- | --- | --- |
 | อ่านวันนี้/เดือนนี้ในความทรงจำ `GET /api/families/{familyId}/on-this-day?cursor=` | → `{ round: { timezone, dayKey?, monthKey?, boundaryAt? }, sections: { today: { items[], nextCursor? }, thisMonth: { items[], nextCursor? } } }`; item อ้าง Memory ต้นฉบับ + projection ตามสิทธิ์ (title, cover/media placeholder, eventDate precision/year, archived flag) ไม่สร้างสำเนา; ไม่มีรายการ → omit/ซ่อน section; error แยกจาก empty; ไม่มี popup/read-ack/LINE | สมาชิก Family active; derive จาก Memories published (รวม archived readonly) ตามสิทธิ์/สถานะ/consent/source ปัจจุบัน; Family timezone (เริ่ม Asia/Bangkok) ไม่ใช้เวลาเครื่อง; ปีเหตุการณ์ก่อนปีปัจจุบัน; วันครบตรงวันเดือน, เดือน+ปีแสดงตลอดเดือน; 29 ก.พ. เฉพาะวันจริง; ปี/unknown ไม่เข้า; sorting ปีเหตุการณ์ล่าสุดก่อน + tie-breaker/paging ยังเปิด (API/QA); source ถูกซ่อน→placeholder; ถ้าเข้า Memory ไม่ได้ → ไม่แสดงการ์ด/ชื่อ/preview; draft/unpublish/deleted/ไม่มีสิทธิ์ไม่แสดง | read computed ณ request; หน้าเปิดค้างข้ามวัน/เดือน client ใช้ `boundaryAt`/round key ตรวจ/refresh เมื่อกลับมา/ถึงขอบเขต; current rights ใหม่ทุกครั้ง; cursor ผูก actor/round/scope; ไม่ cache เก่าข้ามสิทธิ์/ข้ามรอบ; ไม่มี revision ถาวร | 401/403/404; 409 `ROUND_CHANGED` (proposal) ถ้าส่ง roundKey เก่า; 422 cursor/filter; no-store |
@@ -97,6 +99,8 @@
 | แจ้งเตือน Capsule บนเว็บ `GET /api/me/capsule-notifications` (ชื่อร่าง) | → list notifications ของ recipient ปัจจุบัน: `{ capsuleId, senderNickname, openAt, button/action, unread/unopened }`; รายการค้างจนกว่า recipient นั้นเปิดสำเร็จ; ไม่มีข้อความ/thumbnail ภายใน; ปิด popup ชั่วคราวเป็นการกระทำฝั่ง client ไม่ล้างรายการ/server state; ตรวจ recipient/status/time/สิทธิ์ปัจจุบันก่อนแสดง; revoked/Inactive ไม่แสดง/ไม่แจ้ง; ไม่มี LINE | ผู้รับ frozen ที่ยังมีสิทธิ์ปัจจุบัน (Active + ยังอยู่ Family หรือ Family ถูกลบตาม OQ-08: ผู้รับ User เดิม active) + sealed + ถึงกำหนด; current rights; sender nickname ตาม profile ปัจจุบัน (ไม่ใช่สำเนาเก่าที่ห้ามเห็น); notification เป็น derived/ack state ไม่ใช่ content projection; owner ไม่เห็น read receipts | derived จาก sealed capsules + recipient openedAt; ไม่มี revision ถาวร; ack open ล้างเฉพาะตน; ปิด popup ไม่ bump; cache/no-store ตามสิทธิ์; LINE ภายหลัง | 401/403/404; no-store; 409 ถ้ามี?; ไม่มี endpoint ทำเป็นยังไม่เปิด |
 
 ## 7. กลุ่ม J — Privacy, export, admin/ops และข้อจำกัดที่ยังเปิด
+
+- field/enum ของ export/audit/blind restore เป็นข้อเสนอ; ดู [api-enums-fields-draft.md](api-enums-fields-draft.md) §7 — AuditEvent.action ต้อง freeze รายการสมบูรณ์รวม capability override/blind restore.
 
 | Action (route ร่าง) | Request → response (ข้อเสนอ) | Guards/validation | Revision/atomic/concurrency | Idempotency/error & open (ข้อเสนอ) |
 | --- | --- | --- | --- | --- |
