@@ -88,7 +88,23 @@ flowchart LR
 9. **Privacy/export/audit/restore:** export/FO scope ตามสิทธิ์ผู้ขอ + download ตรวจสิทธิ์ทุกครั้ง (7 วันเป็น artifact); audit ไม่มี body/secret/URL, retention 1 ปี; blind restore metadata-only/no extra rights; privacy request ทำงานผ่าน action เดิม; permanent delete ไม่คืนผ่าน backup/restore ledger
 10. **Error/projection/race:** 404 generic ไม่เปิด existence; 403 copy ตาม ADR-0006; token/receipt fields ตาม field conventions; unknown fields reject; idempotency/revision/authorization/time check แยกกัน; in-flight/retry ต้อง re-evaluate latest state
 
-## 5. สิ่งที่ยังเปิดก่อน freeze schema/architecture
+## 5. Schema-level questions ที่ต้องตัดสินก่อนเขียน ER/migration
+
+| # | คำถาม | ทางเลือก/ข้อเสนอ | ต้อง freeze กับ |
+| --- | --- | --- | --- |
+| S1 | รูปแบบ ID/ timestamp/ revision | ID opaque (UUID/ULID ฯลฯ ตัดสินตาม stack); Instant เก็บ UTC; revision เป็น integer increment หรือ opaque token — ต้อง freeze | architecture/library |
+| S2 | Published edition ของ Memory | ข้อเสนอ: `Memory` เป็น container/working draft + แถว `MemoryPublishedEdition` immutable ต่อ revision; เก็บเฉพาะ edition ปัจจุบันหรือเก็บประวัติย้อนหลังต้อง freeze (audit/restore/rollback) | API/stories/QA |
+| S3 | MediaReference | ข้อเสนอ: ตาราง ref ชัดเจน (ownerType/ownerId) อัปเดต transactional กับ owner + cleanup claim/delete state + unique constraint; ทางเลือกคำนวณจาก owner tables (เสี่ยง race) | OQ-04/Ops20/QA |
+| S4 | Quota/storage accounting | ข้อเสนอ: count/usage ledger + reservation rows + pending cleanup bytes แยก; unique pending QuotaRequest; ต้อง freeze วิธี reconcile กับ entity rows | OQ-04/OQ-11/Ops20 |
+| S5 | GroupMembership/roles | ข้อเสนอ: membership + role assignment (array หรือ join table) แยก Family/Group scope; capability override unique `(familyId,userId,capability,scope,groupId-or-null)` — NULL uniqueness ต้องจัดการ | permissions/API freeze |
+| S6 | Audit/idempotency storage | ข้อเสนอ: append-only audit (immutable) + idempotency records minimal result/TTL cleanup index; partition/retention 1 ปี; ต้อง freeze immutability/keys | Ops20/QA/CAP-OV-10 |
+| S7 | Capsule preserved | ข้อเสนอ: เก็บ capsule + frozen recipient/openedAt แยกจาก Family membership โดยมี marker/ตาราง preservation + deletion ledger; public status representation ต้อง freeze (D1) | OQ-08/Ops20 |
+| S8 | PrivacyRequest fields | SLA pause/reason/outcome/staff assignment/internal note? ข้อเสนอ: ไม่เก็บ internal note ที่มีข้อมูลส่วนตัวเกินจำเป็น; SLA fields ตาม flow §8 ต้อง freeze | D2/Ops20 |
+| S9 | Board command/event log | ข้อเสนอ: command identity + committed result/sequence/retention (K1 + commandId) + snapshot version; ไม่เก็บ raw draft/preview | ADR-0019/0020/QA/Ops |
+| S10 | Export/invalidation | ข้อเสนอ: ExportJob + artifact metadata + invalidation/revocation watermark หรือ rebuild policy; download audit record; deletion ledger | OQ-07/RF-03/QA |
+| S11 | Deletion ledger/tombstone | ขอบเขต entity types/fields (permanent vs soft delete), retention/immutability, ใช้ purge/restore/backup filtering | OQ-04/07/08/09/Ops20 |
+
+## 6. สิ่งที่ยังเปิดก่อน freeze schema/architecture
 
 - Stack/database/provider, object storage/realtime transport, auth library (OQ-13), ER diagram/field types/indexes/migration/seed — หลังรอบ library/coding conventions
 - Media processing implementation/quality/decoded bounds, cleanup/reservation/reconciliation schedule (OQ-04), URL/export mechanism proof (OQ-07), storage/GB/free-tier (OQ-11), backup capacity/operator/drill (OQ-12)
