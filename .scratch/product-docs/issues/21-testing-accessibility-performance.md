@@ -24,6 +24,8 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-22 — Owner OpenCode: Desk check เอกสารทางการ → [desk-check-official-2026-12-22.md](../../../docs/desk-check-official-2026-12-22.md): ข้อจำกัด Vercel Hobby function body 4.5 MB/300s → upload ต้องตรงไป R2/export stream; Schedules beta private function target/jitter; DO Free 100k req/day/13k GB-s/day/5k reads/100k writes/5GB; R2 Free 10 GB-month; Neon Free DB 1GB/egress 5GB/no automated backup schedule. ใช้เตรียม PROOF-01/03–07; **ไม่ใช่ผลทดสอบ/บัญชีจริง; QA21 ยังเปิด.**
+
 - 2026-12-22 — Owner OpenCode: ร่าง [phase0-proof-plan-draft.md](../../../docs/phase0-proof-plan-draft.md) — PROOF-01–07 (OQ-13 auth compatibility, dependency/license/Windows, OQ-11 free-tier/capacity, OQ-12 backup/restore, media pipeline, realtime 10 editors/DO, jobs/DB/CI) + evidence log template; เป็นแผน/เกณฑ์ผ่าน **ยังไม่มี install/บัญชี/MCP/ผลทดสอบ; QA21 ยังเปิด.**
 
 - 2026-12-22 — Owner OpenCode: ผู้ใช้ sign-off D1–D4/RF-01–10/D5a–e/Theme A (ADR-0036–0040) — QA21 รับต่อ: Thai search/NFC (D5d), audit tiers (D3), privacy flow scenarios (D2), session/CSRF/rate-limit baseline/provisional, multi-client/free-tier/restore proofs; **ยังไม่มีผลรัน; ไม่ resolve 21.**

@@ -36,6 +36,8 @@
 
 ## 4. Observability / Alerting / Incident
 
+> **Desk check 2026-12-22:** [desk-check-official-2026-12-22.md](desk-check-official-2026-12-22.md) — Vercel Schedules (beta, all plans) ระบุ Hobby รันได้ทุก 15 นาที, jitter 1–15 นาที, static schedule เลือก private function target ที่ไม่มี public URL ได้; legacy Cron Jobs เป็นวันละครั้ง/UTC; Neon Free ไม่มี automated backup schedule (มี manual snapshot 1 รายการ, restore history 6 ชม.); R2 Free 10 GB-month; ต้องยืนยัน/quota/behavior จริงใน PROOF-03/04/07 ก่อน freeze.
+
 - Structured logs: requestId/actorId (ถ้ามี)/route/outcome/latency; **ห้าม body/passphrase/token/media bytes/private content/signed URL full**; public invite/recovery ต้อง redact token/code
 - Error tracking/metrics: error rate, 5xx, latency, job failures, quota/storage usage, backup status, rate-limit spikes, auth failures (ไม่ log credential)
 - Uptime checks สำคัญ: login/API health, media access, Capsule due job, export job, backup; alert ช่องทาง/เกณฑ์/ผู้รับผิดชอบต้อง freeze

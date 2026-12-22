@@ -2,6 +2,8 @@
 
 อัปเดต 2026-12-22 — เอกสารวางแผนสำหรับ [ticket 19](../.scratch/product-docs/issues/19-api-contract.md), [ticket 20](../.scratch/product-docs/issues/20-ops-go-live.md) และ [ticket 21](../.scratch/product-docs/issues/21-testing-accessibility-performance.md) ใช้คู่กับ [tech-stack](tech-stack.md) §5, [api-signoff-sheet.md](../.scratch/product-docs/api-signoff-sheet.md), [phase0-exit-checklist.md](../.scratch/product-docs/phase0-exit-checklist.md), [ops-go-live-draft.md](ops-go-live-draft.md) และ [test-plan-draft.md](test-plan-draft.md). **สถานะ: ยังเป็นแผน ยังไม่เริ่มพิสูจน์ ไม่มี install/บัญชี/resource/MCP/runtime test และไม่ใช่ Phase 0 exit.**
 
+> **Desk check เอกสารทางการ 2026-12-22:** [desk-check-official-2026-12-22.md](desk-check-official-2026-12-22.md) — Better Auth username plugin เอกสารยังระบุ email required; Vercel Hobby function body 4.5 MB/duration 300s → upload ต้องตรงไป R2; Schedules beta มี private function target + jitter 1–15 นาที (Hobby ทุก 15 นาที); DO Free 100k req/day, 13k GB-s/day, 5M reads/day, 100k writes/day, 5 GB; R2 Free 10 GB-month, 1M Class A, 10M Class B; Neon Free 1 GB DB, 5 GB egress/project, restore history 6 ชม., snapshot manual 1, ไม่มี automated backup schedule. **เป็นข้อมูลเตรียม proof ไม่ใช่ผลรัน/บัญชีจริง; ต้องยืนยันใน console ณ วันพิสูจน์.**
+
 ## 1. หลักการและกติกาหลักฐาน
 
 - **งบ 0 บาทและไม่เปิด paid plan:** แนวทาง stack ยืนยันแล้ว 2026-12-22 ([ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md)); ผู้ใช้เป็นเจ้าของบัญชี/คีย์; Cloudflare ผูกบัตรได้ตาม 1A ถ้าไม่ถูกเรียกเก็บ; ห้ามสมัคร paid/auto-upgrade เอง; ถ้าข้อจำกัดฟรีไม่พอต่อ requirement ต้องรายงานข้อเท็จจริงและกลับมาคุยผู้ใช้ก่อนลด scope หรือจ่ายเงิน.
