@@ -9,7 +9,7 @@
 - ผู้ใช้อื่นที่มีสิทธิ์เดิมยังเห็นข้อมูลตาม visibility เดิม; ไม่ขยายสิทธิ์ดู private หรือ sealed Capsule ให้ใครเพราะเจ้าของ Inactive และไม่เปิดไฟล์ที่ไม่มีสิทธิ์
 - Super Admin จัดการสถานะบัญชีตามอำนาจ User-management เดิม; เปิด Active อีกครั้งไม่คืน session เก่า ต้อง login ใหม่และตรวจสิทธิ์ที่ยังมีอยู่ในเวลานั้น ไม่คืนสิทธิ์ที่ถูกถอดระหว่าง Inactive
 - ข้อยกเว้นที่ผู้ใช้ยืนยันภายหลัง: ห้ามระงับ/ถอด Super Admin คนสุดท้ายตาม [ADR-0012](0012-last-active-super-admin-protection.md) ส่วน membership/กลุ่มใช้ [ADR-0013](0013-family-membership-and-group-exit.md) ไม่เปิด self-leave Family ใหญ่
-- Expiry/cleanup ของ session/token ชั่วคราวยังทำได้ตามกฎความปลอดภัย ไม่ถือเป็นการลบข้อมูลครอบครัว; access URL ที่ออกไปแล้วมีขอบเขตเพิกถอนตาม OQ-07 ไม่อ้างว่าปิดได้ทันทีโดยไม่มี gateway
+- Expiry/cleanup ของ session/token ชั่วคราวยังทำได้ตามกฎความปลอดภัย ไม่ถือเป็นการลบข้อมูลครอบครัว; media/preview/thumbnail URL ที่ออกไปแล้วใช้ได้จนหมดอายุ ≤5 นาทีหลังระงับ/ถอนสิทธิ์ (ยืนยัน 2026-12-22) และ export download ตรวจสิทธิ์/ตัดได้ทันทีทุกครั้งที่โหลด; ไม่ถือว่าลบข้อมูลครอบครัว
 - การออกจาก Family, ขอซ่อน/ถอน consent/ลบข้อมูล และ Soft Delete/Purge เป็นอีก action ตามกฎเดิม; ห้ามใช้ปุ่ม Inactive ทำงานลบเหล่านี้โดยอัตโนมัติ
 
 ## Supersession

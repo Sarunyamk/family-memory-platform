@@ -22,6 +22,7 @@
 - **Capsule ที่ยังไม่เปิด:** ไม่ถูก purge ก่อนวันเปิด; ถ้า **Family** ถูกลบ ให้เก็บแบบแยกจนถึงวันเปิดหรือจนกว่าผู้ส่งจะถอน (รายละเอียดใน ticket 18)
 - **Retention:** soft-deleted **30 วัน**; audit log **1 ปี**; LINE delivery log **90 วัน**; invitation **30 วัน**หลังหมดอายุ/ใช้แล้ว; ไฟล์ upload ที่ล้มเหลว **24 ชั่วโมง**; ไฟล์ export **7 วัน**; backup **30 วัน** (weekly ×4; RPO 7 วัน/RTO 24 ชม. ตาม SRS); บัญชียังไม่ยืนยันตัวตน **7 วัน**; บัญชีไม่ใช้งาน **ไม่ลบเนื้อหาครอบครัวอัตโนมัติ**
 - **Export:** **User** ทุกคน export ข้อมูลของตัวเองได้ (โปรไฟล์ + เนื้อหาที่ตัวเองสร้าง); **Family Owner** + **Platform Super Admin** export ทั้ง **Family** ได้โดยกรองตาม visibility ของผู้ขอ (private ของคนอื่นไม่ถูกรวม); รูปแบบ ZIP = JSON + media manifest + ไฟล์ต้นฉบับ; ส่งมอบผ่าน signed link อายุ **7 วัน**; 1 active export ต่อผู้ใช้; ทุก export มี audit
+- **คำชี้แจง 2026-12-22 (URL/export revocation):** signed access URL ของ media/preview/thumbnail อายุ≤5 นาที; URL ที่ออกแล้วใช้ได้จนหมดอายุถึงแม้สิทธิ์ถูกถอน/ซ่อน/ถอน consent (ผลกระทบที่ผู้ใช้ยอมรับ). Export download link/authorization อายุ 7 วันแต่ต้องตรวจสิทธิ์ปัจจุบันทุกครั้งที่โหลดและตัดได้ทันทีเมื่อสิทธิ์/เงื่อนไขไม่ผ่าน ไม่ใช้ bearer link ที่ดาวน์โหลดได้โดยไม่ตรวจสิทธิ์; ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้. กลไก/cache/export artifact ต้องพิสูจน์ใน API19/Ops20/QA21; ยังใช้ไฟล์หลักที่เก็บจริงตาม ADR-0032
 - **Incident response:** มี incident register (ใคร เมื่อไร ข้อมูลใด ผลกระทบ การแก้ไข); **Platform Super Admin** เป็นผู้ดูแล; แจ้ง **Family Owner** และผู้ใช้ที่ได้รับผลกระทบภายใน **72 ชั่วโมง**หลังทราบเหตุ (หรือเร็วที่สุด) พร้อมรายละเอียดและขั้นตอน; revoke session/signed URL, rotate secret, จำกัดการเข้าถึง
 
 ## Considered Options
@@ -36,7 +37,7 @@
 
 - ต้องมีโมเดล/ฟิลด์สำหรับ consent attestation, AI label, คำขอใช้สิทธิ์, soft-delete/purge job, retention policy, export job, incident register
 - Purge ต้องตรวจ reference ของสื่อและเนื้อหาข้ามโมดูล และลบไฟล์ derived ใน R2 ให้ครบ
-- Export ต้องกรองตาม visibility และไม่รวม private ของผู้อื่น; ต้องมี signed link อายุ 7 วันและ audit
+- Export ต้องกรองตาม visibility และไม่รวม private ของผู้อื่น; ลิงก์/การเข้าถึง export มีอายุ 7 วันแต่ต้องตรวจสิทธิ์ปัจจุบันทุกครั้งที่ดาวน์โหลดและตัดได้ทันที (คำชี้แจง 2026-12-22) + audit
 - ต้องมี test cases: soft delete/restore/purge, shared media, AI label, consent withdrawal, export scope, retention jobs, incident notification
 - ต้องให้ผู้เชี่ยวชาญด้านกฎหมาย/PDPA ตรวจข้อกำหนดก่อนเปิดใช้จริง
 - รายละเอียดบัญชี/invite อยู่ใน ticket 11; Time Capsule อยู่ใน ticket 18; audit retention ต้องสอดคล้อง ticket 09

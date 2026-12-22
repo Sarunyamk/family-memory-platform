@@ -40,7 +40,8 @@
 - CapsuleFO/SAไม่มีสิทธิ์อ่านbodyก่อนเวลาจากrole และFOแก้bodyคนอื่นไม่ได้; ใช้spec/ADRsเดิม
 - หลังเอกสารพร้อมต้องคุยlibrary/แนวทางโค้ดกับผู้ใช้แยกก่อนsetup/scaffold/code ห้ามถามเลือกlibraryในรอบเอกสารนี้
 - Owner เชิญ User เดิมเข้า Family ด้วย username แบบตรงตัวที่รู้เอง ไม่มี directory/search/partial match ข้าม Family; ไม่พบ/Inactive/ไม่มีสิทธิ์ตอบ generic (ยืนยัน 2026-12-22)
-- Explicit deny ใช้เฉพาะ adjustable capability เหนือ role/capability grant; ไม่ตัดสิทธิ์พื้นฐานสมาชิก Family (ดูโปรไฟล์/ผัง, สร้าง Board/Memories/Capsule ของตน, แก้โปรไฟล์ตัวเอง) และไม่ข้าม privacy/visibility/time/ownership/consent/quota/last-owner-safety (ยืนยัน 2026-12-22)
+- Explicit deny ใช้เฉพาะ adjustable capability เหนือ role/capability grant; ไม่ตัดสิทธิ์พื้นฐานสมาชิก Family (ดูโปรไฟล์/ผัง, สร้าง Board/Memories/Capsule ของตน, แก้โปรไฟล์ตัวเอง) และไม่ข้าม privacy/visibility/time/ownership/consent/quota/last-owner-safety; FO ตั้ง/ถอน deny ได้เฉพาะสมาชิกที่ไม่ใช่ Family Owner (รวม Group role), ระดับ FO/platform เป็นของ SA เท่านั้น (ยืนยัน 2026-12-22)
+- OQ-07 URL/export: media/preview/thumbnail URL ที่ออกแล้วใช้ได้จนหมดอายุ ≤5 นาทีหลังถอนสิทธิ์/ซ่อน/ถอน consent; export download ตรวจสิทธิ์/ตัดได้ทันทีทุกครั้งที่โหลด (ไม่พึ่ง signed bearer link 7 วัน); ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้ (ยืนยัน 2026-12-22; เหลือกลไก/หลักฐาน Ops/QA)
 - Local commitsอนุญาต: แจ้งงาน → ตรวจ → รายงานก่อนcommit → แจ้งhash/next; ไม่push/PR/ซื้อบริการ
 - OpenCodeหยุดแล้ว ไม่ส่งงานต่อ; baseline SRS/research/prototypeไม่ใช่current requirements/runtime evidence
 
@@ -52,4 +53,4 @@ MED50 / LB20 / QT26เป็นแผนตรวจรับ ยังไม่
 
 [ร่างAPIกลาง](../../docs/api-contract.md) มีguards/error proposals/revision/idempotency/API-C-01–12Planned, [route/action map ร่าง](../../docs/api-action-map.md), [สัญญาต่อ action ร่าง Foundation](../../docs/api-action-contract.md) และ [รอบ Modules ร่าง](../../docs/api-action-contract-modules.md). ข้อความ 404/403 หลังlogin ยืนยันแล้ว 2026-12-22: อ่านไม่ได้→“ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง”โดยไม่เผยชื่อ/รูป/preview/การมีอยู่; อ่านได้แต่แก้ไม่ได้→“ไม่มีสิทธิ์แก้ไข”; หน้าlogin/activation/คำเชิญคงgeneric. คำเชิญ User เดิมและขอบเขต explicit deny ยืนยันแล้ว 2026-12-22.
 
-19ยังclaimed ต้องปิด product gaps/OQ ที่ค้างก่อน freeze (OQ-02 catalog/ผู้ตั้ง deny, OQ-04 cleanup/retention, OQ-07 URL revoke, OQ-08 sealed Capsule หลังลบ Family, OQ-09 restore private, OQ-11 storage/GB, OQ-12 backup rotation, OQ-13 auth library), technical values/TTL/limits/rate-limit/capability catalog/sibling order/storage units/URL/cleanup, per-action test trace→Ops20/QA21 ต่อ ไม่freezecontractหรือเลือกlibraryจากdraft. 17เว็บปิดตามreview/OTD13; LINEภายหลัง.
+19ยังclaimed ต้องปิด product gaps/OQ ที่ค้างก่อน freeze (OQ-02 representation/catalog/inheritance, OQ-04 cleanup/retention, OQ-07 mechanism/proof URL/export, OQ-08 sealed Capsule หลังลบ Family, OQ-09 restore private, OQ-11 storage/GB, OQ-12 backup rotation, OQ-13 auth library), technical values/TTL/limits/rate-limit/capability catalog/sibling order/storage units/URL/cleanup, per-action test trace→Ops20/QA21 ต่อ ไม่freezecontractหรือเลือกlibraryจากdraft. 17เว็บปิดตามreview/OTD13; LINEภายหลัง.

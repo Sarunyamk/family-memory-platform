@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด2026-12-22: active19APIclaimed owner OpenCodeรับช่วงจากCodex มี [APIกลางdraft](../../docs/api-contract.md)/[route-action map ร่าง](../../docs/api-action-map.md)/[สัญญาต่อ action ร่าง Foundation](../../docs/api-action-contract.md)/[รอบ Modules ร่าง](../../docs/api-action-contract-modules.md)/API-C-01–12Planned. ผู้ใช้ยืนยันUX403/404หลังlogin, OwnerเชิญUserเดิมด้วยusernameตรงตัวไม่มีdirectory/search และ explicit denyเฉพาะadjustable capabilityไม่ตัดbaseline/ไม่ข้ามsafeguardsแล้ว 2026-12-22; OQ-02/04/07/08/09/11/12/13 + technical values/TTL/limits/rate-limit ยังเปิดตาม [แผนAPI](api-contract-plan.md). 17เว็บ/23โมเดลปิดแล้ว Tracker20resolved/1claimed/2open; Phase0.2 ไม่เลือกlibrary/codeหรืออ้างruntime/free-tier fit.
+> ล่าสุด2026-12-22: active19APIclaimed owner OpenCodeรับช่วงจากCodex มี [APIกลางdraft](../../docs/api-contract.md)/[route-action map ร่าง](../../docs/api-action-map.md)/[สัญญาต่อ action ร่าง Foundation](../../docs/api-action-contract.md)/[รอบ Modules ร่าง](../../docs/api-action-contract-modules.md)/API-C-01–12Planned. ผู้ใช้ยืนยันUX403/404หลังlogin, OwnerเชิญUserเดิมด้วยusernameตรงตัวไม่มีdirectory/search, explicit denyเฉพาะadjustable capabilityไม่ตัดbaseline/ไม่ข้ามsafeguards+FOตัดได้เฉพาะnon-FO/ระดับFO-platformเป็นของSA, และOQ-07ผลกระทบURL/export (media URL≤5นาที residual; exportตัดทันทีทุกdownload)แล้ว 2026-12-22; OQ-02 representation/catalog/inheritance, OQ-04, OQ-07 mechanism/proof, OQ-08/09/11/12/13 + technical values/TTL/limits/rate-limit ยังเปิดตาม [แผนAPI](api-contract-plan.md). 17เว็บ/23โมเดลปิดแล้ว Tracker20resolved/1claimed/2open; Phase0.2 ไม่เลือกlibrary/codeหรืออ้างruntime/free-tier fit.
 
 Type: map
 Status: open
@@ -268,3 +268,8 @@ Ticket 14 ยัง claimed: ผู้ใช้ยืนยัน save/cancel �
 ### 2026-12-22 — สัญญาต่อ action รอบ Modules
 
 ร่าง [api-action-contract-modules](../../docs/api-action-contract-modules.md): per-action Boards/Realtime, Memories, Media, On This Day เว็บ, Time Capsule, Privacy/export/admin ops พร้อม revision/state/validation/atomic/idempotency/errors และ OQ ที่ยังเปิด (OQ-02/04/07/08/09/11/12/13, break-glass, technical values). รอบนี้ไม่มีการตัดสินผลิตภัณฑ์ใหม่ ไม่resolve19/ไม่เริ่ม code/library.
+
+### 2026-12-22 — ผู้มีอำนาจ explicit deny และผลกระทบ URL/export
+
+- Explicit deny authority: FO ตั้ง/ถอน deny ได้เฉพาะสมาชิกที่ไม่ใช่ Family Owner (รวม Group role); capability ระดับ FO/platform เป็นของ SA เท่านั้น; คง last-owner/last-SA safeguards. Representation/catalog/inheritance/revocation ยังเปิด OQ-02. บันทึก ADR-0006/permissions/requirements/open-questions/api-action-contract.
+- OQ-07: ผู้ใช้ยืนยันผลกระทบ — media/preview/thumbnail URL ที่ออกแล้วใช้ได้จนหมดอายุ ≤5 นาทีหลังถอนสิทธิ์/ซ่อน/ถอน consent; export download ตรวจสิทธิ์/ตัดทันทีทุกครั้งที่โหลด (ไม่พึ่ง signed bearer link 7 วัน); ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้. เหลือ mechanism/cache/artifact proof ใน API19/Ops20/QA21. บันทึก ADR-0007/0010/requirements/open-questions/api-action-contract-modules. ยังไม่resolve19/ไม่เริ่ม code/library.

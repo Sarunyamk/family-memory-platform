@@ -122,7 +122,7 @@
 | ST-10 | คง error/retry/ข้ามด้วยผู้ชมและ fallback ตามสิทธิ์ทั้งสองรูปแบบ; การข้ามไม่ใช่ข้ามเงียบอัตโนมัติ |
 | ST-11, ST-12, ST-13 | คงคลัง/unpublish แต่ restore-as-draft เดิมถูกแทนด้วย permanent delete/no-restore ใน MM-17/18 ตาม ADR-0031; audience ตาม ADR-0024 |
 | ST-14, ST-15, ST-16 | คงไม่มี duplicate/Member tags ระดับรายการ/optimistic draft conflict; ไม่เพิ่มการร่วมเขียนแบบ Board |
-| ST-18 | เฉพาะผู้สร้าง/FOที่มีสิทธิ์ดูจัดการ ไม่ให้ Editor/tag หรือ FO ข้ามผู้ชม; ลบต้องยืนยันถาวร ไม่มีสิทธิ์กู้แม้ผู้ดูแลตาม ADR-0031 | ADR-0022/0031; authorization API |
+| ST-18 | เฉพาะผู้สร้าง/FOที่มีสิทธิ์ดูจัดการ ไม่ให้ Editor/tag หรือ FO ข้ามผู้ชม; ลบต้องยืนยันถาวร ไม่มีสิทธิ์กู้แม้ผู้ดูแลตาม ADR-0031; ADR-0022/0031; authorization API |
 | ST-20 | คงไม่มีซับ/transcript ไม่อ้างผ่านเป้า caption/transcript เดิม; ข้อความประกอบ optional และ a11y อื่นยังต้องตรวจ |
 
 MM-01–18 และ ST เดิมตาม trace ทั้งหมด Planned. API 19/Media 23/Ops 20/QA 21 ต้องปิด schema/routes/limits/atomicity/source consent/reference/retention และ runtime evidence. ปิด 15 เฉพาะขอบเขตโมเดล/พฤติกรรมที่ตกลง ไม่ใช่ผ่าน Phase 0 หรือเลือก library/provider.
@@ -165,7 +165,7 @@ Event Date ใช้ความละเอียดปี/เดือน/ว�
 - โหลดหรือเล่นไม่ได้ให้หยุดฉาก มีลองใหม่/ข้าม ไม่ข้ามเงียบ. ไม่ลบฉาก/ไฟล์จากเรื่องเพราะเครือข่ายผู้ชมล้มเหลว
 - Poster/ข้อความ fallback ต้องยังมีสิทธิ์ดู; เมื่อไม่มีสิทธิ์/ถอน consent ให้ placeholder ที่ไม่เปิดข้อมูลต้องห้าม. Retry ไม่ข้ามสิทธิ์ และ readiness ก่อน publish ไม่ได้รับประกันว่าเครือข่ายตอนดูจะไม่ล้มเหลว
 
-Codec/errors/retryable/processing และ URL ที่ออกแล้ว/การ revoke อยู่ใน 23/19/OQ-07. ยังไม่รับรองว่าเล่นได้ทุก browser หรือ immediate revocation จริงจากการเขียน flow นี้
+Codec/errors/retryable/processing และ URL ที่ออกแล้ว/การ revoke อยู่ใน 23/19/OQ-07. ผู้ใช้ยืนยันผลกระทบ 2026-12-22: media/preview/thumbnail URL ที่ออกแล้วใช้ได้จนหมดอายุ ≤5 นาทีหลังถอนสิทธิ์/ซ่อน/ถอน consent; เหลือพิสูจน์กลไก/cache/หลักฐาน. ยังไม่รับรองว่าเล่นได้ทุก browser หรือ immediate revocation จริงจากการเขียน flow นี้
 
 ## 4. สิทธิ์และการแก้ชน
 

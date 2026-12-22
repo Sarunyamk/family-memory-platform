@@ -59,3 +59,8 @@ Created: 2026-12-17
 ### 2026-12-21 — รับODเว็บที่ปิดข้อกำหนดแล้ว
 
 17resolvedเฉพาะพฤติกรรมเว็บ [review/trace/งานรับช่วง](../on-this-day-review.md). OTD-01–13Planned ไม่มีruntime evidence. รับงานตามreviewโดยไม่สร้างLINE job/เพิ่มscopeหรือถือว่าผ่านPhase0. API19claimedต่อแล้ว งานนี้ยังopen.
+
+### 2026-12-22 — ผลกระทบ URL/export และ explicit deny authority
+
+- **URL/export (OQ-07):** ผู้ใช้ยืนยันผลกระทบ 2026-12-22 — media/preview/thumbnail signed URL ที่ออกแล้วใช้ได้จนหมดอายุ ≤5 นาทีหลังถอนสิทธิ์/ซ่อน/ถอน consent; export download ต้องตรวจสิทธิ์ปัจจุบันทุกครั้งและตัดได้ทันทีเมื่อสิทธิ์/เงื่อนไขไม่ผ่าน (ไม่ใช่ signed bearer link อายุ 7 วันที่โหลดเองได้); ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้. Ops20 ต้องออกแบบ/พิสูจน์กลไก cache/URL TTL/revocation, export download authorization/artifact cleanup/audit, log redaction และงบ/ภาระจริง; ยังไม่เลือก provider/library.
+- **Explicit deny authority:** FO ตั้ง/ถอน deny เฉพาะสมาชิกที่ไม่ใช่ Family Owner (รวม Group role); ระดับ FO/platform เป็นของ SA; audit/observability ของ override/deny ต้องตรวจได้. ดู [ADR-0006](../../../docs/adr/0006-authorization-permission-matrix-and-audit.md)/[ADR-0007](../../../docs/adr/0007-privacy-consent-retention-export-deletion.md)/[api-action-contract-modules](../../../docs/api-action-contract-modules.md). งานนี้ยัง open ไม่ใช่ Phase0 ผ่าน.
