@@ -129,6 +129,10 @@ Created: 2026-12-17
 - **Explicit deny authority:** ทดสอบว่า FO ตั้ง/ถอน deny ได้เฉพาะสมาชิกที่ไม่ใช่ Family Owner (รวม Group role); FO ไม่สามารถตั้ง/ถอน deny บน Family Owner หรือ capability ระดับ FO/platform; SA ทำได้ตาม scope; คง last-owner/last-SA safeguards; deny ไม่ตัด baseline/ไม่ข้าม privacy/time/ownership/consent/quota.
 - **URL/export (OQ-07):** ทดสอบ media/preview/thumbnail URL ที่ออกแล้วยังใช้ได้จนหมดอายุ ≤5 นาทีหลังถอนสิทธิ์/ซ่อน/ถอน consent, ไม่สามารถขอลิงก์ใหม่ได้; export download ตรวจสิทธิ์ปัจจุบันทุกครั้งและถูกตัดทันทีเมื่อสิทธิ์/เงื่อนไขไม่ผ่าน (ไม่ใช่ bearer link อยู่ได้ 7 วัน), ลิงก์/files หมดอายุ 7 วัน, ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้; cache/log redaction. ทั้งหมด Planned ไม่มี runtime test.
 
+### 2026-12-22 — Capsule หลังลบ Family + blind restore mechanism สำหรับตรวจรับ
+
+[api-capsule-restore-mechanism.md](../../../docs/api-capsule-restore-mechanism.md) มี CAP-RS-01–08 Planned: Family delete preserves sealed Capsule/frozen recipients, active recipients open without Family membership, owner active cancel/delete pre-due, FO/SA/SA platform no body/preview/URL before due, no eligible recipient due-then-purge, due-time/cancel/open/ack races, deletion ledger backup/restore/export no pre-open body/audit no body; blind restore metadata-only/no extra rights/owner restore/30d retention/races/idempotency/audit. ทั้งหมด Planned ไม่มี runtime/ops test.
+
 ### 2026-12-22 — Reference/cleanup/storage contract สำหรับตรวจรับ
 
 [api-reference-cleanup-contract.md](../../../docs/api-reference-cleanup-contract.md) มี CLEAN-01–12 Planned: reference ต่อ Board/Memories/Profile/Capsule, cleanup eligibility/claim/concurrent attach, hide/consent/unhide, no direct source-delete/audience change, permanent delete count vs bytes, storage full vs count full/input size, failed/cancel upload 24h cleanup, export artifact 7d/revoke, 30d restore/purge blind, backup 5 weekly ≥30d + deletion ledger restore drill, cache/race/log redaction. ทั้งหมด Planned ไม่มี runtime/ops test.

@@ -24,6 +24,7 @@ Agent ใหม่เริ่มที่ [STATUS — ทำต่อจาก�
 | [Capability override contract ร่าง](api-capability-contract.md) | Active19 OQ-02: catalog 7 capabilities, role presets, evaluation/inheritance/deny precedence, endpoints/audit/K2, tests CAP-OV-01–12; ยังไม่ freeze enum/field/UI/library |
 | [API traceability matrix ร่าง](api-trace-matrix.md) | Active19: map API-C-01–12 + module acceptance → contract rows → QA/Ops scenarios และ open proofs; Planned ไม่มี runtime test |
 | [Reference/cleanup/storage contract ร่าง](api-reference-cleanup-contract.md) | Active19 OQ-04: reference graph, cleanup eligibility/races, count quota vs bytes/reservation, retention/export/backup/restore, tests CLEAN-01–12; ยังไม่ freeze schedule/provider/GB/library |
+| [Capsule หลังลบ Family + blind restore ร่าง](api-capsule-restore-mechanism.md) | Active19 OQ-08/OQ-09: preserved sealed Capsule/frozen recipients/owner cancel-delete/purge/no-recipient, blind restore metadata-only/no extra rights, tests CAP-RS-01–08; ไม่ freeze schema/scheduler/library |
 | [แผนรวมสัญญาAPI](../.scratch/product-docs/api-contract-plan.md) | Active19: operation inventory/guards/auditOQ-02–03และลำดับร่างcontract ยังไม่มีfinal endpoints/schema/library |
 | [Roles / สิทธิ์ / actions](permissions.md) | ภาพรวม 7 roles, เจ้าของ/ผู้ช่วยรายโปรไฟล์, feature actions ที่ตรวจสิทธิ์ และประเด็นที่ยังเปิด |
 | [ผังต้นไม้ / แผนตรวจรับ](tree-layout.md) | รวมกฎผังที่ยืนยันแล้ว flows, review navigation/a11y และแผน TR-01–18 ที่ยังไม่รัน พร้อมงานส่งต่อ API/realtime/QA/media |

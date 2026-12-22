@@ -43,8 +43,8 @@
 | OQ-02 representation/inheritance/revocation/role-preset mapping/tests | ขอบเขต catalog+ผู้มีอำนาจยืนยัน 2026-12-22; รายละเอียดใน [api-capability-contract.md](api-capability-contract.md) (ร่าง) | ยืนยัน enum/role preset mapping/audit schema/implementation tests; API-C-02 |
 | OQ-04 refs lifecycle/retention/cleanup | [api-reference-cleanup-contract.md](api-reference-cleanup-contract.md) (ร่าง: refs/cleanup/accounting/retention/backup; CLEAN-01–12) | ยืนยัน schedule/reservation/derivation/export-backup policy และทดสอบจริง/Ops20 proof |
 | OQ-07 URL/export revocation mechanism | ผลกระทบยืนยัน 2026-12-22 | signed URL/cache/revocation/export download check/log redaction proof; Ops20/QA21 |
-| OQ-08 Family-deleted sealed Capsule mechanism | ผลิตภัณฑ์ยืนยัน CAP-33/34 | entitlement storage/purge/export/backup/no-recipient purge; Ops20/QA21 |
-| OQ-09 blind restore | ผลิตภัณฑ์ยืนยัน metadata-only | authorization/transaction/UI/no-leak tests; Ops20/QA21 |
+| OQ-08 Family-deleted sealed Capsule mechanism | [api-capsule-restore-mechanism.md](api-capsule-restore-mechanism.md) ร่าง (CAP-RS-01–06) | entitlement storage/purge/export/backup/no-recipient purge; Ops20/QA21 |
+| OQ-09 blind restore | [api-capsule-restore-mechanism.md](api-capsule-restore-mechanism.md) ร่าง (CAP-RS-07–08) | authorization/transaction/UI/no-leak tests; Ops20/QA21 |
 | OQ-11 storage/GB/free-tier | ยังเปิด | provider/free-tier/GB/bytes limits proof; Ops20/research/library cycle |
 | OQ-12 backup rotation | นโยบายยืนยัน 2026-12-22 (5 weekly ≥30d) | capacity/operator/drill/key/alert; Ops20/QA21 |
 | OQ-13 auth library compatibility | ยังเปิด (รอบ library) | no-email credential/session/rate-limit interop proof หลังรอบคุย library |
