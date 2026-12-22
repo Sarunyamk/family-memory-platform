@@ -151,16 +151,16 @@ _Avoid_: family quota, invite
 _Avoid_: access table, ACL
 
 **Capability (ความสามารถ)**:
-สิทธิ์รายการหนึ่งที่ให้หรือถอดเป็นราย **User** ภายในขอบเขต **Family** หรือ **Family Group**; ให้เกินระดับหรือขอบเขตของผู้ให้ไม่ได้
-_Avoid_: permission flag, override role
+สิทธิ์งานบริหาร/จัดการที่ปรับรายคนได้เฉพาะใน catalog 7 รายการ (`graph.manage`, `tree.root.manage`, `group.manage`, `board.manage_all`, `quota.manage`, `export.family`, `audit.read`) ภายในขอบเขต **Family** หรือ **Family Group** — ไม่ใช่ private/allowlist หรือสิทธิ์แก้เนื้อหาผู้อื่นโดยอัตโนมัติ; ดู **Capability Override**
+_Avoid_: permission flag, private allowlist, override role
 
 **Audit Log (บันทึกการตรวจสอบ)**:
-บันทึกเหตุการณ์ด้านความปลอดภัยและการจัดการ เช่น เปลี่ยน role/สิทธิ์ ลบ/export เปิด Capsule หรือ break-glass พร้อมผู้กระทำ เวลา และรายละเอียดที่เกี่ยวข้อง
-_Avoid_: activity feed, history
+บันทึกเหตุการณ์ด้านความปลอดภัยและการจัดการ เช่น เปลี่ยน role/permission/สมาชิก, publish/unpublish/delete เนื้อหา, export/ลบ Family, เปิด Capsule, blind restore ตามนโยบาย พร้อมผู้กระทำ เวลา และรายละเอียดที่เกี่ยวข้อง (ไม่มี body/secret/URL); FO เห็นเฉพาะ Family ตน/SA เห็นทั้งหมด; เก็บ 1 ปี
+_Avoid_: activity feed, history, read log
 
-**Break-glass (การเข้าถึงฉุกเฉิน)**:
-การเข้าถึงเนื้อหา **Private** ของผู้อื่นในกรณีจำเป็นด้านความปลอดภัยหรือกฎหมาย โดยต้องมี **Audit Log** และแจ้งเจ้าของ
-_Avoid_: admin bypass, backdoor
+**Break-glass (การเข้าถึงฉุกเฉิน) — ไม่มีในแอปรุ่นแรก**:
+ไม่มี role/ปุ่ม/API ให้ SA/FO อ่านข้อมูล **Private** ของผู้อื่นในแอป; กรณีกฎหมาย/ฉุกเฉินเป็นกระบวนการนอกระบบ (ขอความยินยอมเจ้าของ/คำสั่งศาล) หรือ offline infrastructure runbook ที่มี **Audit Log** และแจ้งเจ้าของเท่านั้น
+_Avoid_: admin bypass, backdoor, in-app emergency read
 
 **User (บัญชีผู้ใช้)**:
 บัญชีที่ใช้เข้าสู่ระบบและถูกเชิญเข้า **Family** หนึ่ง **User** ผูกกับ **Member** ได้หนึ่งรายการต่อ **Family**
@@ -287,7 +287,7 @@ _Avoid_: birth date, upload date
 _Avoid_: consent checkbox, permission form
 
 **Soft Delete (การลบชั่วคราว)**:
-การซ่อนเนื้อหาหรือข้อมูลทันทีโดยยังกู้คืนได้ภายในระยะที่กำหนด ก่อนเข้าสู่ **Purge**
+การซ่อนเนื้อหาหรือข้อมูลทันทีโดยยังกู้คืนได้ภายในระยะที่กำหนด (30 วันสำหรับชนิดที่รองรับ เช่น Member/Relationship) ก่อนเข้าสู่ **Purge**; ไม่ใช้กับ Board/Memories/Capsule ที่ยืนยันลบถาวรทันที (ADR-0031)
 _Avoid_: archive, trash (เมื่อหมายถึงการลบ)
 
 **Purge (การลบถาวร)**:
