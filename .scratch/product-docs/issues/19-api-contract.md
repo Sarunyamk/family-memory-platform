@@ -26,6 +26,8 @@ Created: 2026-12-17
 
 ## Progress
 
+- 2026-12-22 Owner OpenCode: Sync Capsule fields กับ RF-05: enum register ระบุ `Capsule.openedAt` เป็น per `(capsuleId, recipientUserId)` ไม่ใช่ field เดียวบน capsule; เพิ่ม `CapsuleOpenAck` (`capsuleId/recipientUserId/openedAt`) และ `CapsuleContent/CapsulePreview` projection (preview owner-only ไม่ mark opened, content recipient หลังถึงกำหนด, ไม่มี URL สำหรับ FO/SA); ไม่ freeze/ไม่ resolve19.
+
 - 2026-12-22 Owner OpenCode: ร่าง [api-signoff-sheet.md](../api-signoff-sheet.md) (ใบลงนามรวม D1–D4 product, RF-01–10 route, technical sign-off, Ops/QA evidence, decision log template) + align media/export/Capsule fields กับ enum/parameter register: `Media.purpose` mapping ต่อ RF-01/02 context, `MediaUpload.duplicateChoice`, Export kind `tree_pdf`/download RF-03, parameter register export artifact/tree PDF. ยังไม่ freeze/ไม่ resolve19.
 
 - 2026-12-22 Owner OpenCode: Sync RF-01–10 กับ idempotency/error/Foundation: เพิ่มแถว Foundation C สำหรับ tree PDF export (`POST .../tree/exports`, GET status, `POST .../{exportId}/download` ตรวจสิทธิ์/audit; K2 create/download K0; reauth/one-active freeze), sync capability override DELETE row/representation เป็น `overrideId`+body (no query mutation), cross-cutting เพิ่ม Media duplicate-choice row + upload complete route + export/tree PDF create/download idempotency (K2; download no key) + `PRIVACY_REQUEST_OPEN` ก่อนหน้า. ยังไม่ freeze/ไม่ resolve19.

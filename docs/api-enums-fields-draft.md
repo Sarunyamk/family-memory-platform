@@ -104,7 +104,9 @@
 | `Capsule.status` | `draft`, `sealed`, `cancelled`, `deleted` (+ preserved state ภายในสำหรับ OQ-08) | ข้อเสนอชื่อ wire (draft/sealed/cancelled/deleted ตาม Modules; preserved เป็นกลไก OQ-08 — ต้อง freeze ว่า public status คง `sealed` + internal marker หรือใช้ `preserved` แยก) | Modules I/OQ-08 |
 | `Capsule.openAt` | instant อนาคต | ยืนยัน | ADR-0027 |
 | `Capsule.recipients` | array ของ User ID (≥1 เมื่อ seal) | ยืนยัน | ADR-0027 |
-| `Capsule.openedAt` | ต่อ `(capsuleId, recipientUserId)` | ยืนยัน | Modules I |
+| `Capsule.openedAt` | ต่อ `(capsuleId, recipientUserId)` — ไม่ใช่ field เดียวบน capsule; ack response `{ capsuleId, recipientUserId, openedAt }` | ยืนยันแนวคิด opened per recipient | Modules I, RF-05 |
+| `CapsuleOpenAck` | `{ capsuleId, recipientUserId, openedAt }`; first successful content load sets openedAt; repeat/cross-device idempotent | ข้อเสนอชื่อ field (ความหมายยืนยัน) | Modules I, RF-05 |
+| `CapsuleContent` / `CapsulePreview` | `{ title, text?, media[] (variant/placeholder/access ตามสิทธิ์), archived? }` — `preview` owner-only pre-due/หลังถึงกำหนด read-only และ **ไม่ mark opened**; `content` recipient หลังถึงกำหนด; ไม่มี URL ใน projection ของ FO/SA | ข้อเสนอชื่อ field/projection | Modules I, RF-05 |
 | `CapsulePreserved` (OQ-08) | `capsuleId`, `originalFamilyId`, `ownerUserId`, `state` (`sealed`/`preserved`), `openAt`, `frozenRecipients[]` (`userId`, `openedAt?`), `familyDeletedAt`, `preservationReason` | ข้อเสนอชื่อ field (ข้อมูลขั้นต่ำตาม mechanism §1) | api-capsule-restore-mechanism §1 |
 | `OnThisDayDismissal` | `memoryId`, `precision` (`day`/`month`), `roundKey?` | ข้อเสนอชื่อ wire (ความหมายซ่อนเฉพาะ User ในรอบวัน/เดือนยืนยัน) | Modules H/OD |
 | `OnThisDayRound` | `timezone`, `dayKey?`, `monthKey?`, `boundaryAt?` (+ `roundKey` opaque proposal) | ข้อเสนอชื่อ field | Modules H |
