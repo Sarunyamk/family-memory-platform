@@ -33,7 +33,23 @@
 - [ ] Media upload/complete/retry/cancel/duplicate + export/tree-PDF download + Capsule preview/open/ack + blind restore + privacy request routes ถูก freeze พร้อม owner sign-off
 - [ ] Traces/implementation test IDs ถูกเพิ่มหลัง freeze; ไม่มีข้อใดอ้างว่า runtime/security test ผ่าน
 
-## 4. เอกสารอ้างอิง
+## 4. Route acceptance trace (Planned; ยังไม่รัน)
+
+| RF | scenario IDs ที่ต้องอ้าง | หมายเหตุ |
+| --- | --- | --- |
+| RF-01–02 | ROUTE-01/02/06; MED-01–50; CLEAN-07/08/12; PARAM-04; PARAM-08; API-C-03/07/08/12 | upload context/สิทธิ์/flat lifecycle/complete-retry-cancel-duplicate/cleanup/idempotency |
+| RF-03 | ROUTE-02/06; URL-EXP-05–10; PARAM-06; CLEAN-09; FIELD-01/05 | export/tree PDF create-status-download ตรวจสิทธิ์ทุกครั้ง/audit/7 วัน/one-active |
+| RF-04 | ROUTE-01/02/06; CAP-RS-07/08; CLEAN-10; FIELD-01/02/06; CAP-OV-14 | blind restore Member/Relationship only/no wildcard/retention/blind projection |
+| RF-05 | ROUTE-01/02/06; CAP-17/30; CAP-RS-01–06; URL-EXP-04/08; PARAM-06; FIELD-04 | preview/content/opened แยกกัน, partial-load ไม่ mark, time gate, Family-deleted entitlement |
+| RF-06 | ROUTE-02; API-C-02/04/07; CAP-OV-03/09/10; PARAM-01 | single-purpose PATCH allowlist/guard/audit/last-owner-last-SA |
+| RF-07 | ROUTE-06; CAP-OV-09/12; API-C-04/05; FIELD-05 | DELETE body/header precondition/idempotency/revision conflict |
+| RF-08 | ROUTE-01/02/04/06; OTD-01–13; CAP-01–34; LB-01–20; FIELD-04 | notifications/OD/tree routes, ไม่มี LINE/read-ack job |
+| RF-09 | ROUTE-01/02/06; PRIV-01–10; API-C-01/03/10; FIELD-06 | privacy routes/owner/SLA/projection/no public API |
+| RF-10 | ROUTE-03; JOB-01–04 | internal jobs/no public webhook-cron/ops runbook |
+
+- ทุกแถวเป็น Planned ไม่มี runtime/security test; หลัง freeze route ให้เพิ่ม implementation test IDs/แทรกใน QA21. รายละเอียด RF อยู่ §2; scenario index อยู่ [api-trace-matrix.md](api-trace-matrix.md) §4.
+
+## 5. เอกสารอ้างอิง
 
 [api-action-map.md](api-action-map.md), [api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md), [api-routing-conventions.md](api-routing-conventions.md), [api-access-export-contract.md](api-access-export-contract.md), [api-capsule-restore-mechanism.md](api-capsule-restore-mechanism.md), [api-privacy-request-flow.md](api-privacy-request-flow.md), [api-freeze-checklist.md](../.scratch/product-docs/api-freeze-checklist.md), [api-freeze-decisions-brief.md](../.scratch/product-docs/api-freeze-decisions-brief.md), ticket 19/21.
 

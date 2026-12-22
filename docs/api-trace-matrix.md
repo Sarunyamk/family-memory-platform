@@ -98,7 +98,7 @@
 | `REALTIME` | REALTIME-01–06 | [board-realtime-contract-draft.md](board-realtime-contract-draft.md) | snapshot/handshake/reconnect no gaps, active edit single editor, unknown-result/commandId, archive/delete/revoke races, presence/draft, 10 editors capacity |
 | `PRIV` | PRIV-01–10 | [api-privacy-request-flow.md](api-privacy-request-flow.md) | intake channels/projection/state machine, Member-no-User, mapping to existing module actions/no bypass, export/delete/consent rules, SLA, races/rate |
 
-- กติกา: ID เหล่านี้เป็น **แผนตรวจรับ** ไม่ใช่ผลรัน; ห้ามนำไปอ้างว่าผ่านจนมี evidence/implementation test IDs จริง; เมื่อเพิ่ม scenario ใหม่ให้ลงทะเบียนในเอกสารเจ้าของและอัปเดตดัชนีนี้; หลัง freeze ค่อย map แต่ละ action → scenario/implementation test/milestone.
+- กติกา: ID เหล่านี้เป็น **แผนตรวจรับ** ไม่ใช่ผลรัน; ห้ามนำไปอ้างว่าผ่านจนมี evidence/implementation test IDs จริง; เมื่อเพิ่ม scenario ใหม่ให้ลงทะเบียนในเอกสารเจ้าของและอัปเดตดัชนีนี้; หลัง freeze ค่อย map แต่ละ action → scenario/implementation test/milestone; route RF-01–10 → scenario trace อยู่ใน [api-route-freeze-inventory.md](api-route-freeze-inventory.md) §4.
 
 ## 5. ข้อจำกัดของเมทริกซ์นี้
 

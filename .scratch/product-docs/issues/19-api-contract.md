@@ -26,6 +26,8 @@ Created: 2026-12-17
 
 ## Progress
 
+- 2026-12-22 Owner OpenCode: เพิ่ม Capsule partial-load/open-ack boundary ใน Modules I (preview/content GET ไม่ mark opened; ack success criteria/media/placeholder/open error mapping/pre-due 404 vs 409 ต้อง freeze/race multi-device/Family-deleted) + route acceptance trace RF-01–10 → scenario IDs ใน [api-route-freeze-inventory.md](../../../docs/api-route-freeze-inventory.md) §4; อัปเดต trace matrix/freeze checklist link. ยังไม่ freeze/ไม่ resolve19.
+
 - 2026-12-22 Owner OpenCode: Sync Capsule fields กับ RF-05: enum register ระบุ `Capsule.openedAt` เป็น per `(capsuleId, recipientUserId)` ไม่ใช่ field เดียวบน capsule; เพิ่ม `CapsuleOpenAck` (`capsuleId/recipientUserId/openedAt`) และ `CapsuleContent/CapsulePreview` projection (preview owner-only ไม่ mark opened, content recipient หลังถึงกำหนด, ไม่มี URL สำหรับ FO/SA); ไม่ freeze/ไม่ resolve19.
 
 - 2026-12-22 Owner OpenCode: ร่าง [api-signoff-sheet.md](../api-signoff-sheet.md) (ใบลงนามรวม D1–D4 product, RF-01–10 route, technical sign-off, Ops/QA evidence, decision log template) + align media/export/Capsule fields กับ enum/parameter register: `Media.purpose` mapping ต่อ RF-01/02 context, `MediaUpload.duplicateChoice`, Export kind `tree_pdf`/download RF-03, parameter register export artifact/tree PDF. ยังไม่ freeze/ไม่ resolve19.
