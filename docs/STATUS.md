@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [19 API contract](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner Codex. มี [ร่างAPIกลาง](api-contract.md) guards/errors/conflict/retry พร้อมAPI-C-01–12Planned; รอยืนยันข้อความเมื่อเปิดลิงก์ที่อ่านไม่ได้. Routes/schema/deny scope/limits/security/traceยังต้องขยาย. Tracker20resolved/1claimed/2open; Phase0.2 ไม่ผ่านruntime/free-tier fit. 17เว็บ/23โมเดลปิดแล้ว อ่านreviewในHANDOFF.
+- Active: [19 API contract](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode รับช่วงจาก Codex (2026-12-22). มี [ร่างAPIกลาง](api-contract.md) และ [route/action map ร่าง](api-action-map.md) ครบกลุ่มใน inventory พร้อม API-C-01–12Planned; ข้อความ 403/404 หลัง login ยืนยันแล้ว. Per-action fields/validation/revision/atomic/idempotency/TTL/limits/deny scope/security/trace และ explicit-deny OQ-02 ยังต้องทำต่อ. Tracker20resolved/1claimed/2open; Phase0.2 ไม่ผ่านruntime/free-tier fit. 17เว็บ/23โมเดลปิดแล้ว อ่านreviewในHANDOFF.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -16,15 +16,11 @@
 
 ## ทำต่อจากตรงไหน
 
-### งานเตรียมเอกสารที่มอบหมายให้ OpenCode (2026-12-19)
+### งาน OpenCode (อัปเดต 2026-12-22)
 
-- ผู้ใช้ขอใช้ OpenCode ฟรีทำงานที่ทำได้ต่อเนื่องและแจ้งเมื่อพบ usage limit จริง; ไม่เปลี่ยนขอบเขต Phase 0 หรืออนุมัติ implementation/library แทน
-- Model: `opencode/deepseek-v4.1-flash-free`; session: `ses_d7358f458ffe1VJqD8cfrLI9uP`
-- Worktree: `C:/Users/Mink/Desktop/works/family-memory-book-opencode-phase0`, branch `docs/opencode-phase0-prep` จาก commit `3c98358`; main ยังอยู่ repo เดิม
-- คำสั่งงาน: [delegation brief](../.scratch/product-docs/opencode-delegation.md); output เฉพาะ `.scratch/product-docs/opencode-prep/` ใน worktree นั้น เป็น proposals/คำถาม/ผลตรวจ ไม่ใช่ decisions ที่ยืนยัน
-- สถานะล่าสุด: ผู้ใช้สั่งหยุดและเลิกใช้ OpenCode; หยุด CLI และเรียก `session.interrupt` ได้ผล `interrupted: true` แล้ว ไม่มีงาน OpenCode ที่อนุญาตให้เดินต่อ และยังไม่พบ model quota error
-- รอบแรกมี 6 drafts + REVIEW/HANDOFF (8 ไฟล์) ใน worktree แยก; รอบแก้ตาม [coordinator review notes](../.scratch/product-docs/opencode-review-notes.md) ถูกหยุดระหว่างทำ จึงยังไม่ตรวจรับ/import/commit drafts เหล่านั้น และไม่ใช้ข้อค้นพบ provider เป็นผลยืนยันของโครงการ
-- OpenCode ห้าม commit/push/เปลี่ยน requirements/resolve HITL tickets; main ตรวจ/import/commit ภายหลัง ไม่ใช้ scope นี้ตอบคำถามแทนผู้ใช้หรือเผาโควตาด้วยงานที่ไม่มีประโยชน์
+- 2026-12-22: ผู้ใช้ขอให้ OpenCode รับช่วงจาก Codex บน repo เดิม main; active ticket 19 owner OpenCode; ไม่เปลี่ยนขอบเขต Phase 0 หรืออนุมัติ implementation/library แทน; อนุญาต local commit ใน scope ตาม AGENTS.md แต่ไม่ push/PR
+- งาน OpenCode รอบ 2026-12-19 (model `opencode/deepseek-v4.1-flash-free`, session `ses_d7358f458ffe1VJqD8cfrLI9uP`) อยู่ใน worktree แยก `C:/Users/Mink/Desktop/works/family-memory-book-opencode-phase0` branch `docs/opencode-phase0-prep` จาก `3c98358`; หยุด CLI แล้ว ไม่มีงานเดินต่อและไม่พบ model quota error; drafts 8 ไฟล์ตาม [delegation brief](../.scratch/product-docs/opencode-delegation.md) ยังไม่ตรวจรับ/import/commit ตาม [review notes](../.scratch/product-docs/opencode-review-notes.md) และไม่ใช้ข้อค้นพบ provider เป็นผลยืนยันของโครงการ
+- Main `C:/Users/Mink/Desktop/works/family-memory-book` เดินต่อ ticket 19; ห้ามใช้ scope นี้ตอบคำถามผลิตภัณฑ์แทนผู้ใช้หรือเริ่ม code/library ก่อนถึงรอบคุย
 
 ### ลำดับงานหลัก
 
@@ -32,7 +28,7 @@
 2. คำตอบ pilot/งบที่ได้รับบันทึกใน `## Comments` ของ [map](../.scratch/product-docs/map.md) แล้ว ส่วนที่ยังไม่ตอบคงไว้ด้านล่าง ไม่ถามซ้ำว่าต้องเผื่อ 10 editors/งบเท่าไร
 3. งานบัญชีปิดแล้ว อ่าน [account lifecycle](account-lifecycle.md)/[authentication](authentication.md) แทนเปิดถามซ้ำ: no self-leave Family, optional groups, Inactive คงข้อมูล, grant ครั้งเดียวไม่หมดอายุเอง และป้องกันผู้ดูแลคนสุดท้าย
 4. Research R2/media, LINE/cron และ ops resolved แล้ว อ่านรายงานที่ map อ้างก่อนใช้ข้อเท็จจริง ไม่ทำวิจัยซ้ำโดยไม่มีเหตุใหม่; หากเริ่ม ticket อื่นให้ตรวจ frontier สดและหลีกเลี่ยงการเปิด non-research decision หลายเรื่องพร้อมกัน
-5. 12/13/14/15/17/18/23ปิดโมเดล/พฤติกรรมแล้ว;16Legacyตัดออก. Active19APIcontract ตรวจสิทธิ์ข้ามโมดูลและรับงานreview17/23. Ops20/QA21ยังopen ไม่ผ่านPhase0หรือเริ่มcode.
+5. 12/13/14/15/17/18/23ปิดโมเดล/พฤติกรรมแล้ว;16Legacyตัดออก. Active19APIcontract (owner OpenCode รับช่วงจาก Codex): ยืนยัน 403/404 แล้ว; ร่าง action map ครบ inventory; ต่อด้วย per-action contract/explicit-deny/paging/security/trace. Ops20/QA21ยังopen ไม่ผ่านPhase0หรือเริ่มcode.
 
 ได้รับคำตอบครบ: ไม่เปิด self-leave Family ใหญ่แต่ผู้ดูแลถอดสิทธิ์ได้โดยข้อมูลคงอยู่; ออกกลุ่มย่อยไม่กระทบตระกูลใหญ่; grant รอใช้จนถูกถอน; ป้องกัน Active Super Admin คนสุดท้าย ดู account-lifecycle/ADR-0012/0013 ไม่ถามคำตอบเหล่านี้ซ้ำ
 
@@ -80,10 +76,10 @@
 - ทำแล้ว: ปรับ [HTML prototype](../prototype/README.md) บอร์ดเป็นพื้นที่เลื่อน/ซูมและแผ่นบอร์ด มีขอบวัตถุ/เครื่องมือ/สิทธิ์ผู้สร้างกับผู้เพิ่ม ตาม [ADR-0017](adr/0017-family-board-space-and-object-ownership.md); ทุกสมาชิกรวม Viewer สร้างบอร์ดได้ ผู้สร้างและ Family Owner จัดแผ่นได้.
 - ทดลอง: [เปิดบอร์ด](http://127.0.0.1:5501/prototype/index.html#/boards) เมื่อ local preview server ยังทำงาน; ไฟล์เปิดตรงได้ด้วย. ไม่ reset ข้อมูล localStorage ของผู้ใช้.
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
-- ตรวจเอกสารรอบล่าสุด: relative links345ผ่าน, tracker20resolved/1claimed/2open active19 depsทั้งหมดresolved, API-C-01–12ไม่ซ้ำ/ตารางต่อเนื่อง, Comments/baseline/research/diff whitespaceผ่าน. เป็นแผน/ร่าง ไม่มีruntime/security/device/QAจริง.
+- ตรวจเอกสารรอบล่าสุด: relative linksในไฟล์ที่แตะ399ผ่าน (ไม่รวมเทมเพลต HTML comment เดิมของ map 1 จุด), tracker20resolved/1claimed/2open active19 depsทั้งหมดresolved, API-C-01–12ไม่ซ้ำ/ตารางต่อเนื่อง, action map sections A–Jครบ/ตารางconsistent, Comments/baseline/research/diff whitespaceผ่าน. เป็นแผน/ร่าง ไม่มีruntime/security/device/QAจริง.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: 19claimed. อ่าน [APIกลาง](api-contract.md)/[แผนaction inventory](../.scratch/product-docs/api-contract-plan.md). รอยืนยัน: หากเปิดลิงก์ไปยังเนื้อหาที่ไม่มีสิทธิ์อ่าน ให้แสดง “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง” โดยไม่แสดงชื่อ/รูปหรือบอกว่ารายการนั้นยังอยู่จริง; ถ้ายังอ่านได้แต่แก้ไม่ได้ จึงบอกว่าไม่มีสิทธิ์แก้ไข. เป็นข้อเสนอUXสำหรับ403/404 ยังไม่ถือว่าผู้ใช้ตอบแล้ว. ต่อไปขยายroutes/fields/concurrency/trace และส่งOps20/QA21; ไม่เริ่มcodeหรือคุยlibraryก่อนเอกสารพร้อม.
+- Active/ถัดไป: 19claimed owner OpenCode รับช่วงจาก Codex. อ่าน [APIกลาง](api-contract.md)/[route-action map ร่าง](api-action-map.md)/[แผนaction inventory](../.scratch/product-docs/api-contract-plan.md). ยืนยัน 2026-12-22: 404/อ่านไม่ได้→“ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง”โดยไม่เผยชื่อ/รูป/preview/การมีอยู่; 403/อ่านได้แต่แก้ไม่ได้→“ไม่มีสิทธิ์แก้ไข”; หน้าlogin/activation/คำเชิญคงgeneric. ต่อไปทำ per-action field/validation/revision/atomic/idempotency/result retention/error code table, explicit-deny scope ตาม OQ-02, paging/security/rate limits, trace→Ops20/QA21; ไม่เริ่มcodeหรือคุยlibraryก่อนเอกสารพร้อม.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
-- Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
+- Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. งาน OpenCode รอบ 2026-12-19 ใน worktree แยกยังหยุดและ drafts ยังไม่ตรวจรับ; main เดิน ticket 19 ต่อ.
 
 หลังทำงานแต่ละรอบ ให้อัปเดตบล็อกนี้และ checklist ที่เกี่ยวข้องตาม [ขั้นตอนส่งต่อ](agents/workflow.md) เพื่อให้ agent ถัดไปเห็นงานล่าสุดและการกระทำถัดไปที่ชัดเจน

@@ -1,6 +1,6 @@
 # คำถามที่ยังเปิดก่อน implementation
 
-> **Active19 — API contract:** มี [ร่างสัญญากลาง](api-contract.md)/API-C-01–12Planned และ [inventory/audit](../.scratch/product-docs/api-contract-plan.md). รอคำตอบข้อความรวมเมื่อเปิดลิงก์ที่ไม่มีสิทธิ์อ่าน; routes/fields/deny scope/limits/TTL/traceยังเปิด ไม่เลือกlibrary/coding conventions. 17เว็บ/23โมเดลปิดแล้ว Ops20/QA21ยังรับช่วง.
+> **Active19 — API contract:** มี [ร่างสัญญากลาง](api-contract.md)/API-C-01–12Planned, [route/action map ร่าง](api-action-map.md) และ [inventory/audit](../.scratch/product-docs/api-contract-plan.md). ผู้ใช้ยืนยันข้อความ 404/403 หลัง login แล้ว 2026-12-22; fields/per-action revision/deny scope/limits/TTL/security/traceยังเปิด ไม่เลือกlibrary/coding conventions. 17เว็บ/23โมเดลปิดแล้ว Ops20/QA21ยังรับช่วง.
 
 > **Capsule ปิดรอบโมเดลแล้ว:** 18 resolved ตาม ADR-0027/0028/0029 และ [สเปก](time-capsule.md)/CAP-01–32/TC-AC trace ยังไม่รันจริง งาน contract/Media/ops/QA รับต่อ. 17ODเว็บปิดข้อกำหนดแล้ว Active19API; 23ปิดโมเดลแล้ว ไม่เปิดคำถาม Capsule เดิมซ้ำ.
 
@@ -8,13 +8,11 @@
 
 > **ข้อกำหนดปัจจุบัน 2026-12-20:** [ticket 15 Memories](../.scratch/product-docs/issues/15-living-stories-model.md) ปิดรอบโมเดล/พฤติกรรมแล้ว: 5 หมวด/3 ธีม/อัลบั้ม-ภาพเป็นฉาก, ผู้ชม Family/หนึ่งกลุ่ม, Like และ lifecycle ตาม [ADR-0024](adr/0024-memories-audience-and-likes.md). แผน MM-01–18 และ ST mapping อยู่ใน [สเปก](stories.md) ยังไม่รันจริง; API/Media/ops/QA ยังต้องปิดรายละเอียด ไม่ใช่ Phase 0 exit.
 
-ปรับปรุง: 2026-12-19 — ดัชนีนี้แยกข้อกำหนดที่ยังไม่ตัดสินใจออกจาก [requirements](requirements.md) ไม่ใช่คำตอบหรือการ reopen tickets ที่ resolved แล้ว สถานะงานจริงยังอยู่ใน tickets; `Question`/`Progress` เก่าใน resolved tickets เป็นประวัติ
+ปรับปรุง: 2026-12-22 — ดัชนีนี้แยกข้อกำหนดที่ยังไม่ตัดสินใจออกจาก [requirements](requirements.md) ไม่ใช่คำตอบหรือการ reopen tickets ที่ resolved แล้ว สถานะงานจริงยังอยู่ใน tickets; `Question`/`Progress` เก่าใน resolved tickets เป็นประวัติ
 
 คลังและreuseยืนยัน [ADR-0033](adr/0033-media-library-visibility-and-bounded-reuse.md): เห็นเฉพาะไฟล์ที่เข้าถึงได้ปัจจุบัน ผู้ชมปลายทางต้องไม่เกินต้นทาง; group-only→Family Boardปฏิเสธ ไม่ข้ามCapsuleเวลา. upload audienceตามพื้นที่/placeholderเมื่อถอนสิทธิ์ยืนยันแล้ว Profile sourceยืนยันADR-0034แล้ว คลังไม่เปิดเปลี่ยนaudienceโดยตรงยืนยันแล้ว ซ่อนsourceโดยuploader/FOที่เห็นหลังยืนยันยืนยันแล้ว แสดงกลับทั่วไปตามสิทธิ์/ไม่ข้ามconsent holdยืนยันแล้ว คลังไม่มีdirect source-deleteยืนยันแล้ว OQ-04เหลือcontract/cleanup/retention scheduleส่งAPI19/Ops20/QA21; โมเดลสิทธิ์ใน23ปิดแล้ว.
 
 ผู้เพิ่มไฟล์/FOที่มีสิทธิ์เห็นแก้ข้อมูลประกอบได้ และแทนรูปBoard/MemoriesเฉพาะจุดตามADR-0033ยืนยันแล้ว ไม่ขยายสิทธิ์ต้นทางจากreuse. upload audienceตามพื้นที่และplaceholderเมื่อถอนสิทธิ์ยืนยันแล้ว Profile source/LifeBookรวมอัตโนมัติยืนยัน [ADR-0034](adr/0034-profile-image-sources-and-derived-life-book.md) แล้ว ลำดับวันที่/ไม่ทราบวันที่ท้ายและรวมคลังยืนยันแล้ว ถอดแท็กตนยืนยันแล้ว ป้องกันแท็กกลับMemoriesเดิมยืนยันแล้ว กดอนุญาตโดยเจ้าตัวยืนยันแล้ว metadataแก้ชนแจ้งล่าสุด+คงinputยืนยันแล้ว เพิ่มไฟล์ผ่านพื้นที่ต้นทางเท่านั้นยืนยันแล้ว รูปซ้ำเลือกใช้เดิม/ใหม่ตามสิทธิ์ยืนยันแล้ว ได้30บัญชี/12คนคาดใช้งานจริงแล้ว เริ่มต้น1Familyใหญ่/อาจ3กลุ่มย่อยยืนยันแล้ว จำนวนรูป/วิดีโอเริ่มต้นผู้ใช้ยังไม่ทราบ ไม่บล็อกเอกสารอื่น/ไม่ตั้งforecastแทน. คลังไม่มีปุ่มเปลี่ยนsource audienceยืนยันแล้ว สิทธิ์ซ่อนsourceหลายจุดยืนยันแล้ว แสดงกลับทั่วไปตามสิทธิ์/consent holdยืนยันแล้ว คลังไม่มีdirect source-deleteยืนยันแล้ว วันที่ไฟล์แยกMemoriesEventDateยืนยันแล้ว ชื่อ/วันที่/แท็กsourceoptionalยืนยันแล้ว มือถือทั้งiPhone/Androidยืนยันแล้ว เป้าหมายHEIF/HEICแปลงwebmainยืนยันแล้ว รายการภาพนิ่งยืนยันแล้ว video inputตามADR-0032ยืนยันแล้ว outputJPEG/PNGยืนยันแล้ว งานprocessing/cleanupและAPI/QAรับช่วงอยู่ [ผลทบทวน23](../.scratch/product-docs/media-life-book-review.md).
-
-**คำถามUXปัจจุบันของ19:** รอยืนยัน: หากเปิดลิงก์ไปยังเนื้อหาที่ไม่มีสิทธิ์อ่าน ให้แสดง “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง” โดยไม่แสดงชื่อ/รูปหรือบอกว่ารายการนั้นยังอยู่จริง; ถ้ายังอ่านได้แต่แก้ไม่ได้ จึงบอกว่าไม่มีสิทธิ์แก้ไข. เป็นข้อเสนอUXสำหรับ403/404 ยังไม่ถือว่าผู้ใช้ตอบแล้ว. รายละเอียดอยู่ticket19; ไม่ให้ข้อความร่างในAPIแทนคำตอบผู้ใช้.
 
 ## 1. ข้อขัดแย้งและรายละเอียดข้ามโมดูล
 
@@ -36,6 +34,8 @@
 ### ประเด็นที่ยืนยันแล้ว
 
 Ticket 15 resolved รอบ [Memories](stories.md): 5 หมวด/3 ธีม/สองรูปแบบ, ผู้ชม/การเปลี่ยนผู้ชม, Like ตามสิทธิ์และ lifecycle ยืนยันแล้ว ตาม ADR-0021/0022/0024. MM-01–18/ST trace ครบ 20 กรณี Planned ไม่ใช่ผลรันหรือ Phase exit. API 19/Media 23/Ops 20/QA 21 ยังรับ contract/limits/source/retention/atomicity/a11y/runtime ต่อ. Ticket 16 resolved เพราะผู้ใช้ตัด Legacy ออกตาม ADR-0025 ไม่มีคำถามสูตรอาหาร/ผู้ถ่ายทอดค้างในผลิตภัณฑ์แล้ว.
+
+ข้อความ 404/403 หลัง login ของ ticket 19 ยืนยันแล้ว 2026-12-22: เปิดลิงก์เนื้อหาที่ไม่มีสิทธิ์อ่านเห็น “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง” โดยไม่เผยชื่อ/รูป/preview/การมีอยู่; อ่านได้แต่แก้ไม่ได้เห็น “ไม่มีสิทธิ์แก้ไข”; หน้า login/activation/คำเชิญคง generic errors. ตาม [ADR-0006](adr/0006-authorization-permission-matrix-and-audit.md)/[api-contract](api-contract.md); ไม่ใช่การปิด ticket 19.
 
 Ticket 14 resolved ด้านพฤติกรรมและ logical architecture: ส่วนกลางยืนยันสิทธิ์/saved, active edit ทีละคนต่อชิ้น, presence ชั่วคราว, draft ≤24 ชั่วโมง, Undo/Redo ตาม coverage/history/หน่วย gesture ที่ยืนยัน ใช้ [collaboration](board-collaboration.md)/ADR-0019/0020/[logical contract](board-realtime-contract-draft.md). 19/20/21 ยังต้องปิดค่าพารามิเตอร์/API/persistence/retention/expiry/free-tier inputs และพิสูจน์ multi-client; ไม่ถือว่าผ่าน Phase 0 gate หรือเลือก library/provider. ถัดไป ticket 15 Stories ไม่เปิดถาม semantics บอร์ดเดิมซ้ำ.
 

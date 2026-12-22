@@ -26,6 +26,8 @@ Created: 2026-12-17
 
 ## Progress
 
+- 2026-12-22 Owner OpenCode (รับช่วงจาก Codex ตามคำสั่งผู้ใช้): ผู้ใช้ยืนยันข้อความ 404/403 หลังlogin — อ่านไม่ได้แสดง “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง” โดยไม่เผยชื่อ/รูป/preview/การมีอยู่; อ่านได้แต่แก้ไม่ได้แสดง “ไม่มีสิทธิ์แก้ไข”; หน้าlogin/activation/คำเชิญคงgeneric. บันทึก ADR-0006/requirements/api-contract/open-questions แล้ว. ร่าง [route/action map](../../../docs/api-action-map.md) ครบทุกกลุ่มใน inventory พร้อม actor/guards/trace Planned และรายการที่ยังเปิด/ห้ามสมมติ endpoint. ยังไม่ freeze route/field/TTL/limits/library ไม่ resolve19. Next: ทำ per-action field/validation/revision/atomic/idempotency/result retention/error code table, explicit-deny scope ตาม OQ-02, paging/security/rate limits แล้วส่ง Ops20/QA21; ตรวจ links/metadata/diff รอบนี้ (ผลตรวจดูบันทึกส่งต่อ STATUS/HANDOFF).
+
 - ตรวจรอบAPIกลาง2026-12-22: links345ผ่าน, tracker20resolved/1claimed/2open active19 depsทั้งหมดresolved, API-C-01–12IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments/baseline/research/diff whitespaceผ่าน. ไม่มีruntime/security tests ไม่freezecontract.
 
 - 2026-12-22 Owner Codex: สร้าง [ร่างสัญญากลาง](../../../docs/api-contract.md): current authorization/source-target guards, response/error proposals, revision/idempotency/result replay/atomic boundaries และAPI-C-01–12Planned. ยังไม่freeze endpoints/schema/TTL/rate limits/libraryหรือresolve19.
@@ -183,3 +185,9 @@ Created: 2026-12-17
 ผู้ใช้ถามทำอะไรต่อและให้ทำต่อจากเดิม. จัดทำdraftที่ไม่ผูกlibraryในdocs/api-contract.mdตามข้อกำหนดปัจจุบัน ไม่ถามเลือกlibrary/coding conventionsหรือเริ่มcode. HTTP/fields/identity/revision/TTLเป็นdesign draftไม่ใช่คำตอบผู้ใช้.
 
 รอยืนยัน: หากเปิดลิงก์ไปยังเนื้อหาที่ไม่มีสิทธิ์อ่าน ให้แสดง “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง” โดยไม่แสดงชื่อ/รูปหรือบอกว่ารายการนั้นยังอยู่จริง; ถ้ายังอ่านได้แต่แก้ไม่ได้ จึงบอกว่าไม่มีสิทธิ์แก้ไข. เป็นข้อเสนอUXสำหรับ403/404 ยังไม่ถือว่าผู้ใช้ตอบแล้ว.
+
+### 2026-12-22 — ผู้ใช้ยืนยันข้อความ 403/404 และ OpenCode รับช่วงจาก Codex
+
+ผู้ใช้ยืนยันข้อเสนอ UX ทั้งหมดเมื่อ 2026-12-22: เปิดลิงก์เนื้อหาที่ไม่มีสิทธิ์อ่านแสดง “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง” (404) โดยไม่แสดงชื่อ/รูป/preview หรือบอกว่ามีอยู่จริง; อ่านได้แต่แก้ไม่ได้แสดง “ไม่มีสิทธิ์แก้ไข” (403); ใช้กับ resource หลัง login ส่วน login/activation/คำเชิญคง generic errors. บันทึกใน [ADR-0006](../../../docs/adr/0006-authorization-permission-matrix-and-audit.md)/[requirements](../../../docs/requirements.md)/[api-contract](../../../docs/api-contract.md)/[open-questions](../../../docs/open-questions.md); ยังไม่ resolve 19.
+
+ผู้ใช้ขอให้ OpenCode รับช่วงจาก Codex บน main. เริ่ม [route/action map ร่าง](../../../docs/api-action-map.md) จาก inventory ครบทุกกลุ่ม; route/field/TTL/limits/library ยังไม่ freeze และไม่เริ่ม code/library/coding conventions.

@@ -4,7 +4,7 @@
 
 ## จุดเริ่มต่อ
 
-- Phase 0.2 เอกสาร; active [19 API contract](issues/19-api-contract.md) claimed, owner Codex; 17ปิดข้อกำหนดเว็บ/23ปิดโมเดลแล้ว
+- Phase 0.2 เอกสาร; active [19 API contract](issues/19-api-contract.md) claimed, owner OpenCode รับช่วงจาก Codex; 17ปิดข้อกำหนดเว็บ/23ปิดโมเดลแล้ว
 - Tracker resolved20 / claimed1 / open2; อ่าน [review17](on-this-day-review.md)/[แผนAPI19](api-contract-plan.md). ยังไม่ผ่านPhase0/library discussion/runtime.
 - อ่าน [ผลทบทวน23และส่งต่อ](media-life-book-review.md): โมเดลปิดแล้ว API19/Ops20/QA21รับcontract/processing/cleanup/GB/ผลทดสอบจริง
 - ผู้ใช้ยังไม่ทราบจำนวนรูปและวิดีโอเริ่มต้น และให้เดินเอกสารต่อ. บันทึกปริมาณไฟล์เป็นunknown ไม่ใช้0หรือยอดเต็มquotaแทนforecast ไม่ถามตัวเลขเดิมซ้ำตอนนี้ ไม่กำหนดGBหรือรับรองfree-tier fitจากข้อมูลที่ยังไม่มี.
@@ -48,6 +48,6 @@ MED50 / LB20 / QT26เป็นแผนตรวจรับ ยังไม่
 
 ## จุดเริ่มต่อAPI
 
-[ร่างAPIกลาง](../../docs/api-contract.md) มีguards/error proposals/revision/idempotencyและAPI-C-01–12Planned. รอยืนยัน: หากเปิดลิงก์ไปยังเนื้อหาที่ไม่มีสิทธิ์อ่าน ให้แสดง “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง” โดยไม่แสดงชื่อ/รูปหรือบอกว่ารายการนั้นยังอยู่จริง; ถ้ายังอ่านได้แต่แก้ไม่ได้ จึงบอกว่าไม่มีสิทธิ์แก้ไข. เป็นข้อเสนอUXสำหรับ403/404 ยังไม่ถือว่าผู้ใช้ตอบแล้ว.
+[ร่างAPIกลาง](../../docs/api-contract.md) มีguards/error proposals/revision/idempotency/API-C-01–12Planned และ [route/action map ร่าง](../../docs/api-action-map.md). ข้อความ 404/403 หลังlogin ยืนยันแล้ว 2026-12-22: อ่านไม่ได้→“ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง”โดยไม่เผยชื่อ/รูป/preview/การมีอยู่; อ่านได้แต่แก้ไม่ได้→“ไม่มีสิทธิ์แก้ไข”; หน้าlogin/activation/คำเชิญคงgeneric.
 
-19ยังclaimed ต้องทำroutes/action/request-response/field schemas/limits/deny scope/security/traceต่อ ไม่freezecontractหรือเลือกlibraryจากdraft. 17เว็บปิดตามreview/OTD13; LINEภายหลัง.
+19ยังclaimed ต้องทำ per-action field/validation/revision/atomic/idempotency/result retention/error code table, explicit-deny scope ตาม OQ-02, paging/security/rate limits และ trace→Ops20/QA21 ต่อ ไม่freezecontractหรือเลือกlibraryจากdraft. 17เว็บปิดตามreview/OTD13; LINEภายหลัง.

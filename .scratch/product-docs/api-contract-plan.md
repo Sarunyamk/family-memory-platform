@@ -35,7 +35,9 @@
 
 ## ร่างที่มีแล้ว — 2026-12-22
 
-[API contractกลาง](../../docs/api-contract.md) มีguards/error mapping/revision/idempotencyและAPI-C-01–12Planned. ยังไม่มีaction table/endpoint schemasครบ ไม่ใช่การเลือกlibraryหรือfreezecontract. รอยืนยัน: หากเปิดลิงก์ไปยังเนื้อหาที่ไม่มีสิทธิ์อ่าน ให้แสดง “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง” โดยไม่แสดงชื่อ/รูปหรือบอกว่ารายการนั้นยังอยู่จริง; ถ้ายังอ่านได้แต่แก้ไม่ได้ จึงบอกว่าไม่มีสิทธิ์แก้ไข. เป็นข้อเสนอUXสำหรับ403/404 ยังไม่ถือว่าผู้ใช้ตอบแล้ว.
+[API contractกลาง](../../docs/api-contract.md) มีguards/error mapping/revision/idempotencyและAPI-C-01–12Planned. [Route/action map ร่าง](../../docs/api-action-map.md) ครอบคลุม operation inventory ทุกกลุ่มพร้อม actor/guards/trace Planned. ยังไม่มี field schema/endpoint contract/per-action atomicity/limits/TTL ครบ ไม่ใช่การเลือกlibraryหรือfreezecontract.
+
+ยืนยัน 2026-12-22: หลังloginหากเปิดลิงก์ไปยังเนื้อหาที่ไม่มีสิทธิ์อ่าน ให้แสดง “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง” (404) โดยไม่แสดงชื่อ/รูป/preview หรือบอกว่ารายการนั้นยังอยู่จริง; หากอ่านได้แต่แก้ไม่ได้ จึงบอกว่า “ไม่มีสิทธิ์แก้ไข” (403); หน้าlogin/activation/คำเชิญคงgeneric. ตาม ADR-0006/ticket19. งานถัดไป: per-action contract table (fields/validation/revision/atomic/idempotency/result retention/error code), explicit-deny scope ตาม OQ-02, paging/security/rate limits, trace→Ops20/QA21.
 
 ## ลำดับงานภายใน19
 

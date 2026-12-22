@@ -115,3 +115,7 @@ Created: 2026-12-17
 ### 2026-12-22 — ร่างกรณีตรวจรับAPIกลาง
 
 [API-C-01–12](../../../docs/api-contract.md) เป็นแผนของdraft19 ยังไม่มีruntime results และยังไม่แทนacceptanceแต่ละโมดูล. รับcross-scope/projection/current rights/revision/retry/atomicquota+grant+refs/byte-count separation/cache+replay/lifecycle tests; เพิ่มข้อมูลทดสอบหลังaction contractและUX403/404ได้คำตอบ.
+
+### 2026-12-22 — UX 403/404 ยืนยันแล้วสำหรับตรวจรับ
+
+ผู้ใช้ยืนยันหลัง login: 404/อ่านไม่ได้→“ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง”โดยไม่เผยชื่อ/รูป/preview/การมีอยู่; 403/อ่านได้แต่แก้ไม่ได้→“ไม่มีสิทธิ์แก้ไข”; หน้า login/activation/คำเชิญคง generic. [API-C-01](../../../docs/api-contract.md) และ [action map](../../../docs/api-action-map.md) มี trace; ยัง Planned ไม่มี runtime test.

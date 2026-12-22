@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด2026-12-22: active19APIclaimed มี [APIกลางdraft](../../docs/api-contract.md)/API-C-01–12Planned. รอUXข้อความสำหรับลิงก์ที่อ่านไม่ได้; action tables/fields/limits/TTL/deny scope/traceยังเปิด ตาม [แผนAPI](api-contract-plan.md). 17เว็บ/23โมเดลปิดแล้ว Tracker20resolved/1claimed/2open; Phase0.2 ไม่เลือกlibrary/codeหรืออ้างruntime/free-tier fit.
+> ล่าสุด2026-12-22: active19APIclaimed owner OpenCodeรับช่วงจากCodex มี [APIกลางdraft](../../docs/api-contract.md)/[route-action map ร่าง](../../docs/api-action-map.md)/API-C-01–12Planned. ผู้ใช้ยืนยันUX403/404หลังloginแล้ว; fields/limits/TTL/deny scope/security/traceยังเปิดตาม [แผนAPI](api-contract-plan.md). 17เว็บ/23โมเดลปิดแล้ว Tracker20resolved/1claimed/2open; Phase0.2 ไม่เลือกlibrary/codeหรืออ้างruntime/free-tier fit.
 
 Type: map
 Status: open
@@ -256,3 +256,7 @@ Ticket 14 ยัง claimed: ผู้ใช้ยืนยัน save/cancel �
 ### 2026-12-22 — ความคืบหน้าAPI19
 
 มีdraftสัญญากลางที่ไม่ผูกlibraryและAPI-C-01–12Planned; HTTP/error/fields/TTLไม่ใช่คำตอบที่ยืนยันแล้ว. รอยืนยัน: หากเปิดลิงก์ไปยังเนื้อหาที่ไม่มีสิทธิ์อ่าน ให้แสดง “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง” โดยไม่แสดงชื่อ/รูปหรือบอกว่ารายการนั้นยังอยู่จริง; ถ้ายังอ่านได้แต่แก้ไม่ได้ จึงบอกว่าไม่มีสิทธิ์แก้ไข. เป็นข้อเสนอUXสำหรับ403/404 ยังไม่ถือว่าผู้ใช้ตอบแล้ว. ยังไม่resolve19หรือผ่านPhase0.
+
+### 2026-12-22 — ยืนยัน 403/404 และเริ่ม action map
+
+19claimed owner OpenCodeรับช่วงจากCodex. ผู้ใช้ยืนยันข้อความ 404/403 หลัง login: อ่านไม่ได้→“ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง”โดยไม่เผยชื่อ/รูป/preview/การมีอยู่; อ่านได้แต่แก้ไม่ได้→“ไม่มีสิทธิ์แก้ไข”; login/activation/คำเชิญคงgeneric. บันทึก ADR-0006/requirements/api-contract/open-questions. ร่าง [route/action map](../../docs/api-action-map.md) ครบกลุ่มในinventory พร้อมactor/guards/trace Planned; fields/limits/TTL/deny scope/security ยังไม่freeze ไม่resolve19.
