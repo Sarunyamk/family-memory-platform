@@ -129,6 +129,11 @@ Created: 2026-12-17
 - **Explicit deny authority:** ทดสอบว่า FO ตั้ง/ถอน deny ได้เฉพาะสมาชิกที่ไม่ใช่ Family Owner (รวม Group role); FO ไม่สามารถตั้ง/ถอน deny บน Family Owner หรือ capability ระดับ FO/platform; SA ทำได้ตาม scope; คง last-owner/last-SA safeguards; deny ไม่ตัด baseline/ไม่ข้าม privacy/time/ownership/consent/quota.
 - **URL/export (OQ-07):** ทดสอบ media/preview/thumbnail URL ที่ออกแล้วยังใช้ได้จนหมดอายุ ≤5 นาทีหลังถอนสิทธิ์/ซ่อน/ถอน consent, ไม่สามารถขอลิงก์ใหม่ได้; export download ตรวจสิทธิ์ปัจจุบันทุกครั้งและถูกตัดทันทีเมื่อสิทธิ์/เงื่อนไขไม่ผ่าน (ไม่ใช่ bearer link อยู่ได้ 7 วัน), ลิงก์/files หมดอายุ 7 วัน, ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้; cache/log redaction. ทั้งหมด Planned ไม่มี runtime test.
 
+### 2026-12-22 — OQ-02 catalog/break-glass สำหรับตรวจรับ
+
+- **OQ-02:** ทดสอบ allow/deny เฉพาะ catalog (`graph.manage`, `tree.root.manage`, `group.manage`, `board.manage_all`, `quota.manage`, `export.family`, `audit.read`) ตาม scope; FO ตั้ง/ถอน allow/deny เฉพาะ non-FO และไม่เกินระดับ/scope; ระดับ FO/platform/Family Owner SA เท่านั้น; role-only powers ไม่อยู่ใน override; ไม่มี content-edit/Profile/Capsule ของคนอื่น/time/privacy จาก allow; deny ไม่ตัด baseline/role-only; inheritance family→group (family deny ชนะ group allow); ถอน override/role/พ้น membership มีผลทันที API/realtime; audit old/new. ทั้งหมด Planned ไม่มี runtime test.
+- **Break-glass:** ยืนยันไม่มี role/ปุ่ม/API/route ให้ SA/FO อ่าน private ของคนอื่น; ต้องไม่ปรากฏ endpoint/permission/wording ที่บอกเป็น break-glass; คำขอตามกฎหมาย/ฉุกเฉินอยู่นอกระบบ/offline runbook; ทดสอบว่า SA/FO ยังถูกปฏิเสธ private ที่ไม่มีสิทธิ์และ audit ไม่มี body อัตโนมัติ.
+
 ### 2026-12-22 — OQ-08/OQ-09/Family invariant สำหรับตรวจรับ
 
 - **OQ-08 (CAP-33/34):** Family ถูกลบแต่ sealed Capsule ยังไม่ถึงกำหนด → เก็บ Capsule+รายชื่อผู้รับเดิม; ผู้รับ User เดิม Active login เปิดได้เมื่อถึงกำหนดแม้ไม่มี membership ของ Family ที่ลบ; เจ้าของ Active ยกเลิก/ลบก่อนกำหนดได้; FO/SA ไม่ได้ body/preview/URL ก่อนเวลา; ไม่เพิ่มผู้รับ/ไม่ฟื้น Family; attacker/คนนอกเปิดไม่ได้; ไม่มีผู้รับที่ใช้ได้เหลืออยู่ → คงถึงกำหนดแล้ว purge; export/backup ไม่เปิด body ก่อนเวลา; ยัง Planned ไม่มี runtime test.
