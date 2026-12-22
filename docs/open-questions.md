@@ -1,6 +1,6 @@
 # คำถามที่ยังเปิดก่อน implementation
 
-> **Active19 — API contract:** 17ปิดข้อกำหนดODเว็บแล้วตาม [review/trace](../.scratch/product-docs/on-this-day-review.md) OTD-01–13Planned; LINEภายหลัง. 23ปิดโมเดลแล้ว API19/Ops20/QA21รับcontract/processing/GB/cleanup/QA. เริ่ม [แผนAPI](../.scratch/product-docs/api-contract-plan.md) auditสิทธิ์เดิมก่อนเปิดคำถามใหม่ ไม่เลือกlibrary/coding conventions.
+> **Active19 — API contract:** มี [ร่างสัญญากลาง](api-contract.md)/API-C-01–12Planned และ [inventory/audit](../.scratch/product-docs/api-contract-plan.md). รอคำตอบข้อความรวมเมื่อเปิดลิงก์ที่ไม่มีสิทธิ์อ่าน; routes/fields/deny scope/limits/TTL/traceยังเปิด ไม่เลือกlibrary/coding conventions. 17เว็บ/23โมเดลปิดแล้ว Ops20/QA21ยังรับช่วง.
 
 > **Capsule ปิดรอบโมเดลแล้ว:** 18 resolved ตาม ADR-0027/0028/0029 และ [สเปก](time-capsule.md)/CAP-01–32/TC-AC trace ยังไม่รันจริง งาน contract/Media/ops/QA รับต่อ. 17ODเว็บปิดข้อกำหนดแล้ว Active19API; 23ปิดโมเดลแล้ว ไม่เปิดคำถาม Capsule เดิมซ้ำ.
 
@@ -13,6 +13,8 @@
 คลังและreuseยืนยัน [ADR-0033](adr/0033-media-library-visibility-and-bounded-reuse.md): เห็นเฉพาะไฟล์ที่เข้าถึงได้ปัจจุบัน ผู้ชมปลายทางต้องไม่เกินต้นทาง; group-only→Family Boardปฏิเสธ ไม่ข้ามCapsuleเวลา. upload audienceตามพื้นที่/placeholderเมื่อถอนสิทธิ์ยืนยันแล้ว Profile sourceยืนยันADR-0034แล้ว คลังไม่เปิดเปลี่ยนaudienceโดยตรงยืนยันแล้ว ซ่อนsourceโดยuploader/FOที่เห็นหลังยืนยันยืนยันแล้ว แสดงกลับทั่วไปตามสิทธิ์/ไม่ข้ามconsent holdยืนยันแล้ว คลังไม่มีdirect source-deleteยืนยันแล้ว OQ-04เหลือcontract/cleanup/retention scheduleส่งAPI19/Ops20/QA21; โมเดลสิทธิ์ใน23ปิดแล้ว.
 
 ผู้เพิ่มไฟล์/FOที่มีสิทธิ์เห็นแก้ข้อมูลประกอบได้ และแทนรูปBoard/MemoriesเฉพาะจุดตามADR-0033ยืนยันแล้ว ไม่ขยายสิทธิ์ต้นทางจากreuse. upload audienceตามพื้นที่และplaceholderเมื่อถอนสิทธิ์ยืนยันแล้ว Profile source/LifeBookรวมอัตโนมัติยืนยัน [ADR-0034](adr/0034-profile-image-sources-and-derived-life-book.md) แล้ว ลำดับวันที่/ไม่ทราบวันที่ท้ายและรวมคลังยืนยันแล้ว ถอดแท็กตนยืนยันแล้ว ป้องกันแท็กกลับMemoriesเดิมยืนยันแล้ว กดอนุญาตโดยเจ้าตัวยืนยันแล้ว metadataแก้ชนแจ้งล่าสุด+คงinputยืนยันแล้ว เพิ่มไฟล์ผ่านพื้นที่ต้นทางเท่านั้นยืนยันแล้ว รูปซ้ำเลือกใช้เดิม/ใหม่ตามสิทธิ์ยืนยันแล้ว ได้30บัญชี/12คนคาดใช้งานจริงแล้ว เริ่มต้น1Familyใหญ่/อาจ3กลุ่มย่อยยืนยันแล้ว จำนวนรูป/วิดีโอเริ่มต้นผู้ใช้ยังไม่ทราบ ไม่บล็อกเอกสารอื่น/ไม่ตั้งforecastแทน. คลังไม่มีปุ่มเปลี่ยนsource audienceยืนยันแล้ว สิทธิ์ซ่อนsourceหลายจุดยืนยันแล้ว แสดงกลับทั่วไปตามสิทธิ์/consent holdยืนยันแล้ว คลังไม่มีdirect source-deleteยืนยันแล้ว วันที่ไฟล์แยกMemoriesEventDateยืนยันแล้ว ชื่อ/วันที่/แท็กsourceoptionalยืนยันแล้ว มือถือทั้งiPhone/Androidยืนยันแล้ว เป้าหมายHEIF/HEICแปลงwebmainยืนยันแล้ว รายการภาพนิ่งยืนยันแล้ว video inputตามADR-0032ยืนยันแล้ว outputJPEG/PNGยืนยันแล้ว งานprocessing/cleanupและAPI/QAรับช่วงอยู่ [ผลทบทวน23](../.scratch/product-docs/media-life-book-review.md).
+
+**คำถามUXปัจจุบันของ19:** รอยืนยัน: หากเปิดลิงก์ไปยังเนื้อหาที่ไม่มีสิทธิ์อ่าน ให้แสดง “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง” โดยไม่แสดงชื่อ/รูปหรือบอกว่ารายการนั้นยังอยู่จริง; ถ้ายังอ่านได้แต่แก้ไม่ได้ จึงบอกว่าไม่มีสิทธิ์แก้ไข. เป็นข้อเสนอUXสำหรับ403/404 ยังไม่ถือว่าผู้ใช้ตอบแล้ว. รายละเอียดอยู่ticket19; ไม่ให้ข้อความร่างในAPIแทนคำตอบผู้ใช้.
 
 ## 1. ข้อขัดแย้งและรายละเอียดข้ามโมดูล
 

@@ -1,6 +1,6 @@
 # สถานะปัจจุบัน / เริ่มทำงานต่อที่นี่
 
-อัปเดต: 2026-12-21
+อัปเดต: 2026-12-22
 
 ไฟล์นี้เป็น snapshot ส่งต่องาน ให้ตรวจ `git status` และสถานะ ticket จริงก่อนลงมือเสมอ; [roadmap](roadmap.md) กำหนดขอบเขต phases ส่วน ticket เป็นแหล่งสถานะงานย่อย
 
@@ -8,7 +8,7 @@
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - แหล่งข้อกำหนดหลัก: [requirements](requirements.md), [คำถามเปิด](open-questions.md), ADRs และ tickets; baseline SRS/prototype/research ไม่ใช่ข้อกำหนดล่าสุดหรือผลทดสอบระบบจริงเพียงลำพัง
-- Active: [19 API contract](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner Codex. [17 ODเว็บ](../.scratch/product-docs/issues/17-on-this-day-line.md) ปิดข้อกำหนดตาม [review/trace](../.scratch/product-docs/on-this-day-review.md) OTD-01–13Planned; LINEภายหลัง. 23ปิดโมเดลตามreviewเดิม งานcontract/processing/GB/QAยังรับต่อ. Tracker20resolved/1claimed/2open; ยังPhase0.2 ไม่ผ่านruntime/free-tier fit.
+- Active: [19 API contract](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner Codex. มี [ร่างAPIกลาง](api-contract.md) guards/errors/conflict/retry พร้อมAPI-C-01–12Planned; รอยืนยันข้อความเมื่อเปิดลิงก์ที่อ่านไม่ได้. Routes/schema/deny scope/limits/security/traceยังต้องขยาย. Tracker20resolved/1claimed/2open; Phase0.2 ไม่ผ่านruntime/free-tier fit. 17เว็บ/23โมเดลปิดแล้ว อ่านreviewในHANDOFF.
 - ยังไม่เริ่ม Phase 1 / setup ระบบจริง; prototype เป็น mock ไม่ใช่ระบบ production
 - การเพิ่ม checklist/workflow รอบนี้ไม่ใช่การ resolve คำถามผลิตภัณฑ์
 
@@ -80,9 +80,9 @@
 - ทำแล้ว: ปรับ [HTML prototype](../prototype/README.md) บอร์ดเป็นพื้นที่เลื่อน/ซูมและแผ่นบอร์ด มีขอบวัตถุ/เครื่องมือ/สิทธิ์ผู้สร้างกับผู้เพิ่ม ตาม [ADR-0017](adr/0017-family-board-space-and-object-ownership.md); ทุกสมาชิกรวม Viewer สร้างบอร์ดได้ ผู้สร้างและ Family Owner จัดแผ่นได้.
 - ทดลอง: [เปิดบอร์ด](http://127.0.0.1:5501/prototype/index.html#/boards) เมื่อ local preview server ยังทำงาน; ไฟล์เปิดตรงได้ด้วย. ไม่ reset ข้อมูล localStorage ของผู้ใช้.
 - หลักฐานรอบ prototype เดิม: [15 Node tests](../prototype/tests/README.md), JavaScript syntax และ Chrome visual smoke; เป็น mock ก่อนข้อกำหนดล่าสุด ไม่ใช่ mobile device/multi-client/production acceptance.
-- ตรวจเอกสารรอบล่าสุด: relative links400ผ่าน, tracker20resolved/1claimed/2open active19 depsทั้งหมดresolved, OTD-01–13ต่อเนื่องไม่ซ้ำ/ตารางต่อเนื่อง, Comments/baseline/research/diff whitespaceผ่าน. OTD/รายการรับช่วงยังPlanned ไม่มีruntime/device/QAจริง.
+- ตรวจเอกสารรอบล่าสุด: relative links345ผ่าน, tracker20resolved/1claimed/2open active19 depsทั้งหมดresolved, API-C-01–12ไม่ซ้ำ/ตารางต่อเนื่อง, Comments/baseline/research/diff whitespaceผ่าน. เป็นแผน/ร่าง ไม่มีruntime/security/device/QAจริง.
 - ล่าสุด: 13/14/15 ปิดเฉพาะโมเดล/พฤติกรรมแล้ว 15 ใช้ชื่อ Memories/สองรูปแบบ/หมวด-ธีม/Like ตาม ADR-0024 พร้อม MM-01–18/ST trace; ยังไม่รันจริง. API/media/limits/provider-fit/QA ยังรับช่วง ไม่เพิ่ม UI หรือเริ่ม implementation.
-- Active/ถัดไป: 19claimed เริ่ม [แผนAPI](../.scratch/product-docs/api-contract-plan.md): inventory operations/guards, auditOQ-02/OQ-03กับข้อกำหนดปัจจุบัน แล้วร่างcontractโดยไม่ผูกlibrary. ถ้าพบproduct gapใหม่ถามผู้ใช้ ไม่ถามโมเดลที่ปิดแล้วซ้ำหรือเริ่มcode.
+- Active/ถัดไป: 19claimed. อ่าน [APIกลาง](api-contract.md)/[แผนaction inventory](../.scratch/product-docs/api-contract-plan.md). รอยืนยัน: หากเปิดลิงก์ไปยังเนื้อหาที่ไม่มีสิทธิ์อ่าน ให้แสดง “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง” โดยไม่แสดงชื่อ/รูปหรือบอกว่ารายการนั้นยังอยู่จริง; ถ้ายังอ่านได้แต่แก้ไม่ได้ จึงบอกว่าไม่มีสิทธิ์แก้ไข. เป็นข้อเสนอUXสำหรับ403/404 ยังไม่ถือว่าผู้ใช้ตอบแล้ว. ต่อไปขยายroutes/fields/concurrency/trace และส่งOps20/QA21; ไม่เริ่มcodeหรือคุยlibraryก่อนเอกสารพร้อม.
 - Phase 0.2 คงเดิม; การแก้ prototype เป็นงาน UX ที่ผู้ใช้ระบุโดยตรง ไม่ผ่าน Phase 0 gate และไม่ยกเว้นรอบคุย library/coding ก่อน setup ระบบจริง.
 - Git: ตรวจ git status/log จริงก่อนรายงาน commit; snapshot นี้ไม่ยืนยัน working tree สะอาด. OpenCode ยังหยุดและ drafts ยังไม่ตรวจรับ.
 

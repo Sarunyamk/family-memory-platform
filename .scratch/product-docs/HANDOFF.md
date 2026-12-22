@@ -1,6 +1,6 @@
 # สรุปส่งต่อหลัง compact
 
-อัปเดต 2026-12-21 — เริ่มที่ [STATUS](../../docs/STATUS.md) แล้วตรวจ Git/tickets สด ใช้ [workflow](../../docs/agents/workflow.md), [requirements](../../docs/requirements.md) และ [คำถามเปิด](../../docs/open-questions.md)
+อัปเดต 2026-12-22 — เริ่มที่ [STATUS](../../docs/STATUS.md) ตรวจGit/ticketsสด แล้วใช้workflow/requirements/open questionsที่ลิงก์จากSTATUS
 
 ## จุดเริ่มต่อ
 
@@ -48,4 +48,6 @@ MED50 / LB20 / QT26เป็นแผนตรวจรับ ยังไม่
 
 ## จุดเริ่มต่อAPI
 
-19claimed ตรวจinventory/authorizationข้ามโมดูลและsupersessionของOQ-02/OQ-03ก่อนเปิดคำถาม. 17คำตอบเว็บครบตามreview/OTD-01–13Planned LINEยังไม่ทำ. งานroutes/validation/errors/idempotency/limits/security/pagingต้องร่างต่อ ไม่เลือกlibrary/coding conventionsจากbaseline.
+[ร่างAPIกลาง](../../docs/api-contract.md) มีguards/error proposals/revision/idempotencyและAPI-C-01–12Planned. รอยืนยัน: หากเปิดลิงก์ไปยังเนื้อหาที่ไม่มีสิทธิ์อ่าน ให้แสดง “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง” โดยไม่แสดงชื่อ/รูปหรือบอกว่ารายการนั้นยังอยู่จริง; ถ้ายังอ่านได้แต่แก้ไม่ได้ จึงบอกว่าไม่มีสิทธิ์แก้ไข. เป็นข้อเสนอUXสำหรับ403/404 ยังไม่ถือว่าผู้ใช้ตอบแล้ว.
+
+19ยังclaimed ต้องทำroutes/action/request-response/field schemas/limits/deny scope/security/traceต่อ ไม่freezecontractหรือเลือกlibraryจากdraft. 17เว็บปิดตามreview/OTD13; LINEภายหลัง.

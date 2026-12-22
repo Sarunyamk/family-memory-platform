@@ -16,6 +16,7 @@ Agent ใหม่เริ่มที่ [STATUS — ทำต่อจาก�
 | [สื่อและไฟล์หลัก](media.md) | Ticket23ปิดโมเดล: upload/สิทธิ์source/reuse/ซ่อน-แสดงกลับ/metadata/รูปซ้ำ/แก้ชน; inputตามADR-0032, outputJPEG/PNGหนึ่งรูปแบบต่อภาพ; MED-01–50 Planned. API19/Ops20/QA21รับcontract/processing/GB/ผลทดสอบต่อ |
 | [Life Book](life-book.md) | หน้ารวมโปรไฟล์+Memoriesที่แท็กMemberอัตโนมัติตามADR-0034 กรองสิทธิ์ต้นทาง; ลำดับEvent Dateล่าสุดก่อน/ไม่ทราบวันที่ท้ายและรวมคลังยืนยันแล้ว ถอดแท็กตนเฉพาะรายการที่เห็นและไม่อยู่คลังยืนยันแล้ว ป้องกันแท็กกลับรายการเดิมยืนยันแล้ว เจ้าตัวกดอนุญาตเอง/ไม่เพิ่มแท็กทันที/ไม่adminแทนยืนยันแล้ว วันที่sourceไม่เปลี่ยนEventDate/ลำดับLife Bookอัตโนมัติ รอรายละเอียดquery LB-01–20Planned |
 | [แท็กสมาชิก](member-tags.md) | อธิบายแท็กMemories/Board/ข้อมูลไฟล์ พร้อมถอดแท็กตนและป้องกันแท็กกลับในMemoriesรายการเดิม; ปุ่มอนุญาตโดยเจ้าตัวก่อนผู้จัดการเพิ่มแท็กใหม่ยืนยันแล้ว |
+| [ร่างสัญญาAPIกลาง](api-contract.md) | Active19: current guards/errors/revision/idempotency/result replay; API-C-01–12Planned รอUX403/404และaction tables ไม่ใช่finalcontract/library choice |
 | [แผนรวมสัญญาAPI](../.scratch/product-docs/api-contract-plan.md) | Active19: operation inventory/guards/auditOQ-02–03และลำดับร่างcontract ยังไม่มีfinal endpoints/schema/library |
 | [Roles / สิทธิ์ / actions](permissions.md) | ภาพรวม 7 roles, เจ้าของ/ผู้ช่วยรายโปรไฟล์, feature actions ที่ตรวจสิทธิ์ และประเด็นที่ยังเปิด |
 | [ผังต้นไม้ / แผนตรวจรับ](tree-layout.md) | รวมกฎผังที่ยืนยันแล้ว flows, review navigation/a11y และแผน TR-01–18 ที่ยังไม่รัน พร้อมงานส่งต่อ API/realtime/QA/media |

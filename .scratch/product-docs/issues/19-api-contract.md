@@ -26,6 +26,11 @@ Created: 2026-12-17
 
 ## Progress
 
+- ตรวจรอบAPIกลาง2026-12-22: links345ผ่าน, tracker20resolved/1claimed/2open active19 depsทั้งหมดresolved, API-C-01–12IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments/baseline/research/diff whitespaceผ่าน. ไม่มีruntime/security tests ไม่freezecontract.
+
+- 2026-12-22 Owner Codex: สร้าง [ร่างสัญญากลาง](../../../docs/api-contract.md): current authorization/source-target guards, response/error proposals, revision/idempotency/result replay/atomic boundaries และAPI-C-01–12Planned. ยังไม่freeze endpoints/schema/TTL/rate limits/libraryหรือresolve19.
+- Next: รอยืนยัน: หากเปิดลิงก์ไปยังเนื้อหาที่ไม่มีสิทธิ์อ่าน ให้แสดง “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง” โดยไม่แสดงชื่อ/รูปหรือบอกว่ารายการนั้นยังอยู่จริง; ถ้ายังอ่านได้แต่แก้ไม่ได้ จึงบอกว่าไม่มีสิทธิ์แก้ไข. เป็นข้อเสนอUXสำหรับ403/404 ยังไม่ถือว่าผู้ใช้ตอบแล้ว. จากนั้นขยายroute/action/request/response table และtraceตามinventory; explicit-deny scope/field contractsยังเปิด.
+
 - ตรวจรอบปิดOD/เริ่มAPI: links400ผ่าน, tracker20resolved/1claimed/2open active19 depsทั้งหมดresolved, OTD-01–13IDsไม่ซ้ำ/ตารางต่อเนื่อง, Comments/baseline/research/diff whitespaceผ่าน. ยังไม่มีruntime/QA/contract endpointพร้อมใช้.
 
 - ผลเริ่มaudit: OQ-03roleเฉพาะกลุ่มขัดFamily defaultถูกแทนด้วยADR-0017/0024แล้ว; OQ-02ไม่เปิดprivate/allowlistในBoard/Memoriesกลับมา สิทธิ์อ่านไม่ให้payload/source/profile-edit. explicit-deny scope/representation/contractยังเปิด. บันทึกinventory/auditในapi-contract-plan ไม่ใช่finalschemaหรือเลือกlibrary.
@@ -172,3 +177,9 @@ Created: 2026-12-17
 ### 2026-12-21 — รับODเว็บที่ปิดข้อกำหนดแล้ว
 
 [review17](../on-this-day-review.md)/[สเปก](../../../docs/on-this-day.md) และOTD-01–13Plannedส่งต่อquery/precision/paging/เวลาFamily/dismissal/rights/cache/error/refreshข้ามรอบ. LINEภายหลังไม่ใช้authOTP/emailเป็นข้อกำหนดปัจจุบันหรือถือว่าเลือกlibraryแล้ว.
+
+### 2026-12-22 — ร่างAPIกลางก่อนaction table
+
+ผู้ใช้ถามทำอะไรต่อและให้ทำต่อจากเดิม. จัดทำdraftที่ไม่ผูกlibraryในdocs/api-contract.mdตามข้อกำหนดปัจจุบัน ไม่ถามเลือกlibrary/coding conventionsหรือเริ่มcode. HTTP/fields/identity/revision/TTLเป็นdesign draftไม่ใช่คำตอบผู้ใช้.
+
+รอยืนยัน: หากเปิดลิงก์ไปยังเนื้อหาที่ไม่มีสิทธิ์อ่าน ให้แสดง “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง” โดยไม่แสดงชื่อ/รูปหรือบอกว่ารายการนั้นยังอยู่จริง; ถ้ายังอ่านได้แต่แก้ไม่ได้ จึงบอกว่าไม่มีสิทธิ์แก้ไข. เป็นข้อเสนอUXสำหรับ403/404 ยังไม่ถือว่าผู้ใช้ตอบแล้ว.

@@ -1,6 +1,6 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
-> ล่าสุด2026-12-21: active19APIclaimed หลัง17ปิดข้อกำหนดเว็บ [review/trace](on-this-day-review.md) OTD-01–13Planned LINEภายหลัง. 23ปิดโมเดลแล้วตามreview23. Tracker20resolved/1claimed/2open. เริ่ม [แผนAPI](api-contract-plan.md) auditสิทธิ์ข้ามโมดูล ไม่ถามเรื่องปิดแล้วซ้ำ; ยังPhase0.2ไม่ผ่านruntime/free-tier fitหรือเลือกlibrary/code.
+> ล่าสุด2026-12-22: active19APIclaimed มี [APIกลางdraft](../../docs/api-contract.md)/API-C-01–12Planned. รอUXข้อความสำหรับลิงก์ที่อ่านไม่ได้; action tables/fields/limits/TTL/deny scope/traceยังเปิด ตาม [แผนAPI](api-contract-plan.md). 17เว็บ/23โมเดลปิดแล้ว Tracker20resolved/1claimed/2open; Phase0.2 ไม่เลือกlibrary/codeหรืออ้างruntime/free-tier fit.
 
 Type: map
 Status: open
@@ -252,3 +252,7 @@ Ticket 14 ยัง claimed: ผู้ใช้ยืนยัน save/cancel �
 ### 2026-12-21 — จำนวนไฟล์ยังไม่ทราบ เดินเอกสารต่อ
 
 ผู้ใช้ตอบ “ยังไม่ทราบจำนวนรูปกับวิดีโอ ทำเอกสารต่อได้เลย”. บันทึกunknownไม่ใช้0/ยอดเต็มquotaแทนforecast ไม่ถามตัวเลขเดิมซ้ำเพื่อบล็อกdocs; 1Family/อาจ3กลุ่ม/30บัญชี/12คนใช้งานจริงและ10editorsเดิมคงอยู่. เพิ่ม [ผลทบทวนขอบเขต23](media-life-book-review.md) เป็นคิวproduct decisions+งานcontract/QA ไม่ใช่resolve23หรือเลือกGB/provider/library.
+
+### 2026-12-22 — ความคืบหน้าAPI19
+
+มีdraftสัญญากลางที่ไม่ผูกlibraryและAPI-C-01–12Planned; HTTP/error/fields/TTLไม่ใช่คำตอบที่ยืนยันแล้ว. รอยืนยัน: หากเปิดลิงก์ไปยังเนื้อหาที่ไม่มีสิทธิ์อ่าน ให้แสดง “ไม่พบรายการหรือคุณไม่มีสิทธิ์เข้าถึง” โดยไม่แสดงชื่อ/รูปหรือบอกว่ารายการนั้นยังอยู่จริง; ถ้ายังอ่านได้แต่แก้ไม่ได้ จึงบอกว่าไม่มีสิทธิ์แก้ไข. เป็นข้อเสนอUXสำหรับ403/404 ยังไม่ถือว่าผู้ใช้ตอบแล้ว. ยังไม่resolve19หรือผ่านPhase0.

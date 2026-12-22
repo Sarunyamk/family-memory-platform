@@ -111,3 +111,7 @@ Created: 2026-12-17
 ### 2026-12-21 — รับODเว็บที่ปิดข้อกำหนดแล้ว
 
 17resolvedเฉพาะพฤติกรรมเว็บ [review/trace/งานรับช่วง](../on-this-day-review.md). OTD-01–13Planned ไม่มีruntime evidence. รับงานตามreviewโดยไม่สร้างLINE job/เพิ่มscopeหรือถือว่าผ่านPhase0. API19claimedต่อแล้ว งานนี้ยังopen.
+
+### 2026-12-22 — ร่างกรณีตรวจรับAPIกลาง
+
+[API-C-01–12](../../../docs/api-contract.md) เป็นแผนของdraft19 ยังไม่มีruntime results และยังไม่แทนacceptanceแต่ละโมดูล. รับcross-scope/projection/current rights/revision/retry/atomicquota+grant+refs/byte-count separation/cache+replay/lifecycle tests; เพิ่มข้อมูลทดสอบหลังaction contractและUX403/404ได้คำตอบ.
