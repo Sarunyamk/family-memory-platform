@@ -10,11 +10,11 @@
 ## สถานะล่าสุด (2026-12-23)
 
 - **MCP เชื่อมแล้วทั้ง 3:** Cloudflare, Vercel, Neon ผ่าน Orca/OpenCode.
-- ตรวจแบบอ่านอย่างเดียว: Vercel team = **Hobby**; Neon org = **Free** แต่ `managed_by: vercel` (มี 2 โปรเจกต์เดิม มีข้อมูล ~31MB — ห้ามแตะ) → สร้างโปรเจกต์ใหม่ผ่าน MCP ไม่ได้; Cloudflare เปิด Worker เดิมไว้ 1 ตัว, **R2 ยังไม่เปิด**, DO namespace = 0 และ OAuth ยังไม่มีสิทธิ์ `billing:read`/เขียน.
-- **สิ่งที่คุณต้องทำต่อ (เร่งด่วน 2 ข้อ):**
-  1. **Neon:** ใน Vercel Dashboard → Storage (หรือ Integrations → Neon → Create/Add database) สร้าง database ใหม่ชื่อ **`family-memory-proof`** เลือก region **Singapore** และแผน **Free** (ข้าม connect project ได้); หรือถ้าใช้ Neon Console ให้สร้าง org ใหม่แบบ Neon-managed ก่อนแล้วสร้าง project ฟรีชื่อเดียวกัน.
-  2. **Cloudflare:** เปิด **R2** ใน Dashboard (ถ้าขอผูกบัตร ทำได้เฉพาะเงื่อนไข 1A/ไม่มีค่าใช้จ่าย; ห้ามสมัคร/อัปเกรด paid) แล้วแจ้งผม; ถ้าต้องการให้ผมสร้าง bucket/DO และอ่าน usage เอง ให้ reconnect Cloudflare MCP แล้วเลือกสิทธิ์ที่มากขึ้น (หรือให้ API token แบบจำกัดสิทธิ์ผ่าน env/secret — ห้ามส่งในแชท).
-- ยังไม่มีบัญชี/โปรเจกต์ proof ใหม่ถูกสร้าง; ยังไม่ผ่าน PROOF-03/01/04/06/07.
+- **Cloudflare:** bucket `family-memory-platform` สร้างแล้ว — private (`r2.dev` ปิด, custom domains 0, CORS ไม่มี), Standard/APAC, objects 0; subscription: Workers Free Active + R2 usage-based ("R2 Paid") — ตรวจ Invoices/Usage ให้เห็น $0 และเปิด Alerts; MCP อ่าน billing ไม่ได้จนกว่าจะ reconnect สิทธิ์.
+- **Neon:** โปรเจกต์ **`family-memory-platform`** (`plain-cherry-61906954`) สร้างแล้วใน org free — region US East (Ohio), PG18, 0.25 CU, usage 0; โปรเจกต์เดิมไม่ถูกแตะ (ต่างจาก Singapore ที่ตั้งใจ; ใช้ proof ได้ แต่ก่อน production ควรพิจารณา region).
+- **Vercel:** team = **Hobby** (4 โปรเจกต์เดิม ไม่แตะ).
+- **ขั้นต่อไปของผม (PROOF-01):** วางไฟล์ env นอก repo (`C:\Users\Mink\AppData\Local\Temp\opencode\family-memory-proof-2026-12-22\.env.proof`) แล้วให้คุณวาง **Direct connection string** ของ Neon ลงในไฟล์ (ห้ามส่งในแชท) → ผมสร้าง schema ทดสอบ Better Auth/Prisma บน Neon และรัน no-email/passphrase ไทย/session/revoke/rate-limit; ต่อด้วย PROOF-04 backup/restore และ PROOF-03 usage.
+- ยังไม่มีผลรัน PROOF-01/03/04; ยังไม่ผ่าน Phase 0 gate.
 
 ## สิ่งที่ต้องเตรียม (ทำเท่าที่พร้อม ทีละข้อ)
 

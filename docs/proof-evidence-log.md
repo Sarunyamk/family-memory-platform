@@ -79,6 +79,13 @@
 - **สิ่งที่ต้องให้เจ้าของบัญชีทำก่อนดำเนินการต่อ:** (1) สร้าง Neon database/project ฟรีแยกสำหรับ proof ผ่าน Vercel Dashboard (Storage/Neon) หรือ Neon-managed org ใหม่ (org เดิมสร้างผ่าน MCP ไม่ได้); (2) เปิด R2 ใน Cloudflare Dashboard (ผูกบัตรเฉพาะกรณี 1A/no charge; ห้าม paid) และสร้าง bucket สำหรับ proof หรือ reconnect MCP เป็นสิทธิ์ที่สร้าง resource ได้; (3) ถ้าต้องให้ agent อ่าน usage/billing และสร้าง DO namespace ต้อง reconnect Cloudflare MCP ให้มี scope นั้น (Full access ชั่วคราวหรือ API token แบบจำกัดสิทธิ์ผ่าน secret/env).
 - **ผล:** PROOF-03 ยังไม่ผ่าน; ได้ข้อเท็จจริงแผน/ข้อจำกัดจริงแล้วบางส่วน; ไม่มีการสร้าง/แก้/ลบ resource ใหม่บน cloud ในรอบนี้.
 
+## EV-007 — Neon project พร้อมใช้ + ตรวจ R2/บัญชีซ้ำ (PROOF-03/04 ต่อ) — 2026-12-23
+
+- **Neon:** ผู้ใช้สร้างโปรเจกต์ใหม่ผ่าน Vercel แล้ว; ตรวจผ่าน MCP พบ `plain-cherry-61906954` ชื่อ **`family-memory-platform`** ใน org free เดิม, region **`aws-us-east-2` (US East / Ohio)**, PostgreSQL 18, compute 0.25–0.25 CU, history retention 21,600 วินาที (6 ชม.), `creation_source: vercel_marketplace`, usage/create-time 0, synthetic storage 0; โปรเจกต์เดิม 2 ตัว (`transaction`/`todolist`) ไม่ถูกแก้ไข. **หมายเหตุ:** region ไม่ใช่ Singapore และชื่อไม่ตรงกับที่เสนอไว้ (`family-memory-proof`); ใช้ทำ proof ได้ แต่ก่อน production ควรพิจารณา region/ที่เก็บจริง (ยังไม่มีข้อมูล).
+- **Cloudflare R2 (ยืนยันซ้ำจาก MCP):** bucket เดียว `family-memory-platform`, สร้าง 2026-12-23, location `APAC`, storage class `Standard`, jurisdiction `default`, objects 0; managed `r2.dev` domain **disabled**, custom domains 0, CORS ไม่มี, lifecycle มีเฉพาะ default multipart abort 7 วัน, lock ไม่มีกฎ → **private ตามค่าเริ่มต้น**.
+- **Cloudflare Billing (จากภาพหน้าจอผู้ใช้):** Subscriptions แสดง **Workers Free — Active** (ไม่มี Workers Paid) และ **R2 Paid — Renews on Jan 23, 2027**; payment method มีบัตรหลัก 1 ใบ (ไม่ได้บันทึกรายละเอียดบัตรในเอกสารนี้). R2 เป็นบริการแบบ usage-based ที่ต้องมี subscription ตอนเปิดใช้; อยู่ในโควตาฟรี (10 GB-month, Class A 1M/เดือน, Class B 10M/เดือน, egress ฟรี) = $0; ยังไม่ได้ยืนยันใบแจ้งหนี้/usage ผ่าน API เพราะ MCP สิทธิ์ปัจจุบันไม่มี `billing:read` — ต้องให้ผู้ใช้ตรวจ Invoices/Usage ใน dashboard หรือ reconnect สิทธิ์.
+- **ผล:** PROOF-03 ยังไม่ผ่านเต็ม (ยังไม่วัดโควตาจริง/ยังไม่ยืนยัน billing ผ่าน API); พร้อมเริ่ม PROOF-01 บน Neon project ใหม่เมื่อมี connection string ในไฟล์ env นอก repo (ห้าม secret ในแชท/repo).
+
 ## ยังไม่มีหลักฐานในรอบนี้
 
 - PROOF-01 (Better Auth runtime/no-email/session) — มีเพียง desk check เอกสาร;
