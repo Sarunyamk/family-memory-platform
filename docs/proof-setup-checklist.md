@@ -14,7 +14,8 @@
 - **Neon:** โปรเจกต์ **`family-memory-platform`** (`plain-cherry-61906954`) สร้างแล้วใน org free — region US East (Ohio), PG18, 0.25 CU, usage 0; โปรเจกต์เดิมไม่ถูกแตะ (ต่างจาก Singapore ที่ตั้งใจ; ใช้ proof ได้ แต่ก่อน production ควรพิจารณา region).
 - **Vercel:** team = **Hobby** (4 โปรเจกต์เดิม ไม่แตะ).
 - **EV-009:** มี [proof-evidence-log.md](proof-evidence-log.md) EV-009 — ทดสอบ FFmpeg/ffprobe บน Windows สร้าง/ตรวจ H.264+AAC และดึง poster ได้ แต่ไบนารีปี 2018 + GPL ต้องเลือก build ใหม่/license review; HEIC ใช้ heic-convert ได้บางส่วน; ยังต้องทดสอบไฟล์จริง/ขนาด/เวลา/Vercel. **ยังไม่ผ่าน PROOF-05.**
-- **ขั้นต่อไปของผม (PROOF-01/03/04/06):** ต้องให้คุณ reconnect Cloudflare MCP เป็นสิทธิ์ที่เขียน/อ่าน billing ได้ (Full access ชั่วคราว) เพื่อให้ผมเช็กบิล/usage, อัปโหลดไฟล์ทดสอบเข้า R2, สร้าง DO namespace สำหรับทดสอบ 10 editors และทดสอบ backup/restore กับ R2; พร้อมกันผมทดสอบช่องว่าง PROOF-01 ที่เหลือ/FFmpeg build ต่อได้.
+- **EV-010:** มี [proof-evidence-log.md](proof-evidence-log.md) EV-010 — R2 smoke put/list/delete ผ่าน (bucket กลับ 0 objects); pg_dump custom 11,703 bytes/AES-GCM/restore ลงฐานข้อมูลแยก `proof_restore_034927` ผ่าน; ยังไม่ทดสอบ rotate 5 weekly ≥30 วัน/upload สำรองขึ้น R2/operator/key custody/restore drill. **PROOF-03/04 ยังไม่ผ่านเต็ม.**
+- **ขั้นต่อไปของผม (PROOF-01 gaps/03/04/06):** ต่อด้วย Origin middleware/login CSRF, shared rate-limit storage, recovery/invite tables, dual session policy; ทดสอบ DO realtime 10 editors; และเก็บหลักฐาน quota/usage/backup rotation ในขั้นถัดไป (Cloudflare Full access เปิดอยู่ชั่วคราว; billing ยังต้องดูหน้าเว็บ).
 - ยังไม่มีผลรัน PROOF-03/04/06/07; ยังไม่ผ่าน Phase 0 gate.
 
 ## สิ่งที่ต้องเตรียม (ทำเท่าที่พร้อม ทีละข้อ)

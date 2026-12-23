@@ -116,6 +116,20 @@
 - **HEIC ซ้ำจาก EV-004:** Sharp prebuilt decode HEVC ไม่ได้; `heic-convert@2.1.0` (`libheif-js` LGPL-3.0) แปลงไฟล์ตัวอย่าง 1280x854 ได้ ~356ms — ยังต้องทดสอบไฟล์ iPhone จริง/ใหญ่สุด 20MB/คุณภาพ/เวลาบน Vercel และ review license.
 - **ผล:** PROOF-05 ยังไม่ผ่าน; มีแนวทางทำงานได้แต่ยังต้องเลือก build/license และทดสอบจริงบนไฟล์มือถือ/Vercel.
 
+## EV-010 — R2 object smoke + PROOF-04 backup/encrypt/restore (partial) — 2026-12-23
+
+- **R2 smoke (Full access; ระหว่างนี้ผู้ใช้เปิด Cloudflare Full access ชั่วคราวโดยปิดเฉพาะ billing):**
+  - `whoami` เป็นบัญชีเดิม; bucket `family-memory-platform` (Standard/APAC/private) อ่านได้.
+  - อัปโหลดไฟล์ทดสอบ `proof-evidence/smoke-1797996616112.txt` (30 bytes) → สำเร็จ; list เห็น object (`size:30`, `last_modified: 2026-12-23T03:30:17.903Z`); ลบ object → สำเร็จ; list ปิดท้ายเป็น `[]` → bucket กลับมามี 0 objects.
+  - ยังอ่าน billing/subscription ผ่าน MCP ไม่ได้เพราะผู้ใช้ปิด billing permission ตามเจตนา; ใช้หลักฐานหน้าเว็บ/ภาพถ่ายแทน.
+- **PROOF-04 backup/restore (ทดสอบในโฟลเดอร์ proof):**
+  - เครื่องมี PostgreSQL client tools `C:\Program Files\PostgreSQL\18\bin` (pg_dump/pg_restore/psql 18.1) แต่ไม่ได้อยู่ใน PATH ปกติ; ใช้กับ Neon Postgres 18.7 ได้.
+  - สร้าง marker user สังเคราะห์ใน `auth_user`, รัน `pg_dump --format=custom --no-owner --no-privileges --file=... --dbname=<direct>` → สำเร็จ (24.3 วินาที รวม wake/cold; ไฟล์ **11,703 bytes**, sha256 `edd717...6ac4`, 20 TOC entries).
+  - เข้ารหัส AES-256-GCM (คีย์ทดสอบชั่วคราวนอก repo; ไฟล์ `.dump.enc` 11,731 bytes) → ถอดรหัสอัตโนมัติเทียบเท่าต้นฉบับ (`roundtripEqual: true`).
+  - ลบ marker ออกจาก DB หลัก; สร้างฐานข้อมูลแยก `proof_restore_034927` ใน project proof; `pg_restore` ไฟล์ dump ลงฐานข้อมูลนั้นสำเร็จ; query marker กลับมาได้ (id/email/username ตรง) → **restore สำเร็จในฐานข้อมูลแยก ไม่แตะข้อมูลหลัก**.
+  - **ยังไม่ผ่าน PROOF-04 เต็ม:** ยังไม่ได้ทดสอบ rotate 5 weekly snapshots เก็บ ≥30 วัน/ลบเก่าหลัง backup ใหม่, operator/key custody จริง, upload ไฟล์สำรองขึ้น R2 (แม้ทดสอบ R2 put/list/delete แยกแล้ว), restore drill ตามเวลา RTO 24 ชม. บน environment จริง/backup deletion ledger filter, encryption key management; ฐานข้อมูล `proof_restore_034927` ยังคงอยู่ใน project proof (จะลบ/ใช้ซ้ำตอน cleanup ตามขั้นตอน).
+- **ผล:** PROOF-03/04 มีหลักฐานบางส่วน; ยังไม่ใช่ Phase 0 exit; ไม่มี code ใน repo.
+
 ## ยังไม่มีหลักฐานในรอบนี้
 
 - PROOF-01 (Better Auth runtime/no-email/session) — มีเพียง desk check เอกสาร;
