@@ -47,7 +47,7 @@
 | Export artifact retention | 7 วัน; 1 active export ต่อ User (ต้อง freeze ว่า tree PDF นับร่วม); User export ตัวเอง / FO+SA Family export (reauth ≤10 นาที); tree PDF ตามสิทธิ์ดูผัง | ยืนยันแล้ว (ขอบเขต tree PDF/one-active รวมเป็นข้อเสนอ freeze) | ADR-0007/OPS-01, RF-03 |
 | Export download authorization | ตรวจสิทธิ์ปัจจุบันทุกครั้งที่โหลด/ตัดได้ทันทีเมื่อสิทธิ์หรือเงื่อนไขไม่ผ่าน; ไม่ใช่ 7-day bearer link; ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้ | ยืนยันแล้ว (ผลกระทบ) | ผู้ใช้ยืนยัน 2026-12-22, ADR-0007; กลไก/หลักฐานยังเปิด OQ-07 |
 | Media/preview/thumbnail signed URL | อายุ ≤5 นาที; URL ที่ออกแล้วใช้ได้จนหมดอายุแม้ถอนสิทธิ์/ซ่อน/ถอน consent; ขอใหม่ตรวจสิทธิ์ปัจจุบันทุกครั้ง | ยืนยันแล้ว (ผลกระทบ) | ผู้ใช้ยืนยัน 2026-12-22, SEC-02; กลไก/หลักฐานยังเปิด OQ-07 |
-| Backup rotation | 5 weekly snapshots, แต่ละชุดเก็บ ≥30 วัน, ลบชุดเก่าสุดหลัง backup ใหม่สำเร็จและอายุครบ 30 วัน; RPO ≤7 วัน, RTO เป้า 24 ชั่วโมง; พื้นที่ประมาณ 5× snapshot + temp/drill | ยืนยันแล้ว (นโยบาย) | ผู้ใช้ยืนยัน 2026-12-22, ADR-0007, OQ-12 |
+| Backup rotation | **อัปเดต 2026-12-23 ([ADR-0045](adr/0045-backup-policy-media-one-plus-one-db-two-weekly.md)):** media ของจริง 1 + สำเนาสำรอง 1 ชุด; ฐานข้อมูลสำรองรายสัปดาห์ 2 snapshots (เก็บ 2 ชุดล่าสุด; ลบชุดเก่าสุดเมื่อเกิน 2 หลัง backup ใหม่สำเร็จ); RPO ≤7 วัน, RTO เป้า 24 ชั่วโมง; พื้นที่ประมาณ 2× media + DB dumps + temp/drill | ยืนยันแล้ว (นโยบาย 2026-12-23) | ผู้ใช้ยืนยัน 2026-12-23, ADR-0045, OQ-12; capacity/operator/drill ยัง Ops20/QA21 |
 | Capsule sealed หลังลบ Family | เก็บถึงกำหนด + ผู้รับเดิม; ไม่มีผู้รับ eligible เหลือคงถึงกำหนดแล้ว purge; FO/SA ไม่อ่าน body/preview/URL ก่อนเวลา | ยืนยันแล้ว (ผลกระทบ) | ผู้ใช้ยืนยัน 2026-12-22, CAP-33/34, OQ-08 |
 | LINE delivery log | 90 วัน (LINE อยู่นอก scope รุ่นแรก) | ยืนยันแล้ว (อนาคต) | ADR-0007 |
 
@@ -84,7 +84,7 @@
 | PARAM-02 | Invite/recovery: 24 ชม., 5 wrong เพิกถอน, single-use, recovery 10 รหัส hash/ใช้ครั้งเดียว/ชุดเก่าใช้ไม่ได้, invitation record purge 30 วัน, unverified 7 วัน | QA21/Ops20 |
 | PARAM-03 | Count quota 5/5/5 รวม draft/archive; media caps 20+2/10 นาที; lowering ceiling ไม่ลบของเดิม; grant ใช้ครั้งเดียวไม่หมดอายุ; quota request pending เดียว | QA21; QT-01–26 |
 | PARAM-04 | ภาพ input 20MB/ชนิดที่ไม่อยู่ในรายการถูกปฏิเสธ; main ≤2048px/≤2MB JPEG/PNG; วิดีโอ ≤100MB และ ≤10 นาทีต้องผ่านทั้งคู่; strip GPS; failed upload cleanup 24 ชม.; ไม่ raw fallback | QA21/Ops20; MED-01–50 |
-| PARAM-05 | Soft delete purge 30 วัน; Board/Memories/Capsule permanent ไม่คืนผ่าน backup; audit 1 ปี; export artifact 7 วัน/1 active; backup 5 weekly ≥30 วัน/RPO-RTO/restore drill | QA21/Ops20; CLEAN-10/11 |
+| PARAM-05 | Soft delete purge 30 วัน; Board/Memories/Capsule permanent ไม่คืนผ่าน backup; audit 1 ปี; export artifact 7 วัน/1 active; backup media 1+1/DB 2 weekly snapshots (ADR-0045)/RPO-RTO/restore drill | QA21/Ops20; CLEAN-10/11 |
 | PARAM-06 | URL TTL ≤5 นาที/export download ตรวจสิทธิ์ทุกครั้ง; default TTL, cache/CDN, clock skew และ revocation residual วัดจริง; log redaction | QA21/Ops20; URL-EXP-01–10 |
 | PARAM-07 | Paging limit/cursor, body size, rate-limit bucket ใหม่, search/collation วัดกับ 10 editors/บอร์ด, 300/1,000 คน 10 รุ่น, Thai search; ตั้งค่าแล้วไม่ตัดงานปกติ | QA21/Ops20 |
 | PARAM-08 | Idempotency record cleanup TTL K1/K2, in-flight lease/timeout, storage footprint; cleanup/reservation reconciliation; backup capacity/key/operator | QA21/Ops20/OQ-11/OQ-12 |

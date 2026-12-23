@@ -138,6 +138,14 @@
 - **คำนวณกรณีสำรองเฉพาะ DB+manifest (ไม่สำเนา media 5 ชุด):** media หลักใช้ได้ถึง ~10 GB (หัก dump/export/margin) แต่ **ไม่ตรงนโยบายสำรอง media 5 ชุด** ตาม Ops plan/OQ-12 เดิม; ต้องแก้ ADR/OQ-12 หรือหาที่สำรองอื่น.
 - **ความเสี่ยงอื่นที่ยังไม่ปิด:** (1) DO Free 100,000 requests/day + 13k GB-s/day + 5M reads/100k writes/day — 10 editors+viewers อาจเกินได้หากใช้งานยาว/มี presence ถี่ ต้องวัดจริง/ออกแบบ coalesce/hibernation; (2) Neon Free 1 GB/project ต่อ DB — audit 1 ปี/idempotency/BoardCommand ต้องวัด; (3) Vercel Hobby function 300s/2GB/body 4.5 MB/log 1h/bandwidth — ต้องวัด; (4) ไฟล์ backup ที่เข้ารหัสแล้วยังต้องทดสอบ upload ขึ้น R2/rotation 5 ชุด/ลบชุดเก่าและ restore drill.
 - **สถานะ:** เป็นการวิเคราะห์ข้อจำกัด ไม่ใช่การเลือกนโยบาย; ต้องให้ผู้ใช้/Ops20 ตัดสินแนวทาง OQ-11/OQ-12 ก่อน freeze; ไม่มี paid plan/ไม่ลด quota เงียบ; ยังไม่มี capacity proof จาก workload จริง.
+- **อัปเดต 2026-12-23:** ผู้ใช้เลือกนโยบายใหม่ → [ADR-0045](adr/0045-backup-policy-media-one-plus-one-db-two-weekly.md) (media 1+1, DB weekly 2 snapshots); ตัวเลข 5 ชุดใน EV-011 เป็นข้อมูลประกอบประวัติ ไม่ใช่นโยบายปัจจุบัน; ดู EV-012.
+
+## EV-012 — นโยบาย backup ใหม่ (ADR-0045) + capacity ที่ปรับแล้ว — 2026-12-23
+
+- **ผู้ใช้ยืนยัน 2026-12-23:** media ของจริง 1 ชุด + สำเนาสำรอง 1 ชุด; ฐานข้อมูลสำรองรายสัปดาห์ **2 snapshots** (เก็บ 2 ชุดล่าสุด; ลบชุดเก่าสุดเมื่อเกิน 2 หลัง backup ใหม่สำเร็จ); RPO ≤7 วัน/RTO เป้า 24 ชม.; ไม่มี paid plan.
+- **คำนวณ capacity ใหม่:** primary + backup media = ~2× → R2 Free 10 GB-month เหลือ media หลักประมาณ **4.5–5 GB** (แนะนำ cap ปลอดภัย ~4.5 GB เผื่อ DB dumps/export/temp/margin; Ops20 ต้อง freeze เพดาน Family/system จริง); DB snapshots 2 ชุดมีขนาดเล็กมาก (ตัวอย่าง dump 11,703 bytes/ชุด จาก EV-010) → แทบไม่กระทบ 10 GB.
+- **สิ่งที่ต้องพิสูจน์ต่อ:** คัดลอก media สำรอง 1 ชุดขึ้น R2/ตรวจ checksum; rotate DB 2 weekly (ใหม่สำเร็จ→ลบเก่าเมื่อเกิน 2), restore drill ทั้ง media+DB, deletion ledger filtering ไม่คืนของลบถาวร, encryption/key custody/alert; ข้อจำกัดที่ยอมรับ: ไม่กันบัญชี R2 หายทั้งบัญชีและย้อน media เวอร์ชันเก่าไม่ได้.
+- **ผล:** PROOF-04 ยังไม่ผ่านเต็ม; policy เปลี่ยนแล้ว บันทึกใน ADR-0045 + sync เอกสาร/ops/parameter/cleanup/proof plan; ไม่มี paid service/code ใน repo.
 
 ## ยังไม่มีหลักฐานในรอบนี้
 

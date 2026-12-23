@@ -4,6 +4,8 @@
 
 > **ข้อยกเว้นล่าสุด 2026-12-21:** Board/Memories/Time Capsule รายการที่ผู้มีสิทธิ์ยืนยันลบเป็นถาวร ไม่มีถังขยะ30วัน/restore ตาม [ADR-0031](0031-confirmed-permanent-container-deletion.md). นโยบายอื่น เช่น Media/Profile/Family/backup/audit ยังไม่เปลี่ยนเป็น hard delete ทั้งหมดจากคำสั่งนี้.
 
+> **อัปเดต 2026-12-23 ([ADR-0045](0045-backup-policy-media-one-plus-one-db-two-weekly.md)):** backup rotation เปลี่ยนเป็น media ของจริง 1 + สำเนาสำรอง 1 ชุด และฐานข้อมูลสำรองรายสัปดาห์ 2 snapshots (RPO ≤7 วัน/RTO 24 ชม. คงเดิม); ไม่ใช้ 5 weekly ≥30 วันแบบเดิมแล้ว.
+
 > **อัปเดต 2026-12-22:** SLA คำขอ privacy/consent เปลี่ยนการนับเป็น 7 วันตามปฏิทิน (168 ชั่วโมง; ไม่หักเสาร์-อาทิตย์/วันหยุด) ตาม [ADR-0041](0041-privacy-sla-calendar-days.md); กฎ pause ครั้งเดียวที่ awaiting_requester คงเดิม.
 
 ## Context

@@ -13,7 +13,7 @@
 | Media derived/thumbnail/preview/poster | ไฟล์ย่อยที่สร้างจาก primary | ไม่ใช่ source of truth; สร้างใหม่ได้จาก primary ที่ยังเก็บ (ไม่ fallback raw input) | ลบ/cleanup ตาม primary/นโยบาย; ต้องไม่แสดงถ้า primary ถูกซ่อน/ถอน consent/ไม่มีสิทธิ์ |
 | Upload ชั่วคราว/input/processing | ไฟล์ input ชั่วคราว/derived ระหว่างประมวลผล | ไม่ใช่ ref ถาวร; ผูก uploadId/expiry/owner | failed/cancel 24 ชม. (ADR-0007) หรือตาม processing retention; ห้ามกลายเป็นคลัง/public/fallback; นับ bytes จน cleanup จริง |
 | Export artifact (ZIP manifest/media/PDF) | สำเนาที่สร้างใหม่ตาม export job | ผูก exportId/actor/Family; TTL 7 วัน (ADR-0007) | download ตรวจสิทธิ์ทุกครั้ง; หมดอายุ/ลบแล้วไม่นับ; ไม่คืน container ที่ลบถาวร/ไม่รวม private คนอื่น |
-| Backup snapshot | สำเนา DB+ไฟล์หลัก/สื่อที่เก็บจริง | snapshot weekly 5 ชุด ≥30 วัน (OQ-12) | แยกจาก live storage; restore ต้องกรอง permanent-delete ledger/sealed Capsule rules; ยังไม่พิสูจน์ capacity/operator |
+| Backup snapshot | สำเนา DB+ไฟล์หลัก/สื่อที่เก็บจริง | media สำเนาสำรอง 1 ชุด + DB weekly 2 snapshots ([ADR-0045](adr/0045-backup-policy-media-one-plus-one-db-two-weekly.md)) | แยกจาก live storage; restore ต้องกรอง permanent-delete ledger/sealed Capsule rules; ยังไม่พิสูจน์ capacity/operator |
 
 - “ไฟล์หลัก” = ฉบับเว็บที่เก็บจริง (รูป JPEG/PNG ตาม ADR-0032; วิดีโอที่ผ่านเกณฑ์) ไม่มี raw original ถาวร; การ reuse/crop/transform/วางซ้ำอ้าง primary เดิม ไม่คัดลอกไฟล์หลักเพิ่ม; ห้ามใช้การอ้างอิงข้าม Family/ข้ามเวลา Capsule.
 - Reference ที่ยังมีผลต่อการคงไฟล์: draft ทุกสถานะ, published, archived, unpublished (เก็บไว้ให้ publish ใหม่), hidden ทั่วไป (unhide ได้), consent hold/คำขอซ่อนที่ยังไม่ผ่าน, sealed Capsule ที่ยังไม่ถึงกำหนด/Family ถูกลบแต่ยังไม่ purge, soft-deleted entity ที่ยังอยู่ใน retention 30 วัน, export artifact ที่ยังไม่หมดอายุ. Permanent-deleted container ไม่นับ ref.
@@ -51,7 +51,7 @@
 | Export artifact | 7 วัน | link/authorization download ตรวจสิทธิ์ทุกครั้ง; หมดอายุ→ลบ; retention 7 วัน |
 | Invitation/token | token 24 ชม.; เก็บ record 30 วันหลังใช้/หมดอายุ; recovery/invite single-use | ไม่เก็บ plaintext token; audit |
 | Audit log | 1 ปี | ไม่เก็บ body/content/secret; ทุก export/restore/quota/admin/capability/delete สำคัญ |
-| Backup | weekly 5 snapshots แต่ละชุด ≥30 วัน (OQ-12) | ลบชุดเก่าสุดหลัง backup ใหม่สำเร็จและอายุครบ 30 วัน; capacity/operator/drill ยัง Ops20/QA21 |
+| Backup | media สำเนาสำรอง 1 ชุด + DB weekly 2 snapshots ([ADR-0045](adr/0045-backup-policy-media-one-plus-one-db-two-weekly.md)) | ลบ DB snapshot เก่าสุดเมื่อเกิน 2 ชุดหลัง backup ใหม่สำเร็จ; capacity/operator/drill ยัง Ops20/QA21 |
 | Sealed Capsule (OQ-08) | ก่อนถึงกำหนด/Family ถูกลบ: เก็บ+ผู้รับเดิมจนถึงกำหนด; ไม่มีผู้รับใช้ได้เหลืออยู่คงถึงกำหนดแล้ว purge; ลบรายตัวถาวรทันที | CAP-33/34; ไม่คืน container ที่ลบถาวรผ่าน backup |
 | Unverified account | 7 วัน | Ops20 retention schedule; ไม่ลบเนื้อหาครอบครัวจากบัญชีไม่ active อัตโนมัติ |
 | Ops cleanup job | ข้อเสนอ: job idempotent, checkpoint/retry, batch/limit, monitoring, audit event (ไม่ log body/URL); ตาราง/ความถี่/provider รอ Ops20 | ต้องไม่ใช้ client timer / localStorage เป็นหลักฐาน cleanup |
@@ -59,7 +59,7 @@
 ## 5. Export / backup / restore (ข้อเสนอและข้อห้าม)
 
 - Export: สร้าง ZIP/manifest/media เฉพาะไฟล์หลักที่เก็บจริงตามสิทธิ์ผู้ขอ (ADR-0032/0033/0034); exclude private/body/ก่อนเวลา Capsule/ไม่มีสิทธิ์; 1 active export ต่อ User; artifact retention 7 วัน; link/authorization download ตรวจสิทธิ์ปัจจุบันทุกครั้ง (OQ-07); ไฟล์ที่ผู้ใช้ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้; audit; ไม่นับเป็น ref ถาวรของ content ต้นทาง.
-- Backup: 5 weekly snapshots ≥30 วัน (OQ-12), RPO ≤7 วัน/RTO เป้า 24 ชม.; ต้องมี deletion ledger/tombstone แยกที่ restore pipeline อ่านได้ เพื่อไม่คืน Board/Memories/Capsule ที่ยืนยันลบ; shared media ที่ยัง live ref อยู่ต้องไม่หาย; sealed Capsule ต้องคงถึงกำหนดตาม OQ-08; provider/key/operator/drill/capacity ยังต้องพิสูจน์ Ops20/OQ-11.
+- Backup: media 1+1 และ DB weekly 2 snapshots ([ADR-0045](adr/0045-backup-policy-media-one-plus-one-db-two-weekly.md)), RPO ≤7 วัน/RTO เป้า 24 ชม.; ต้องมี deletion ledger/tombstone แยกที่ restore pipeline อ่านได้ เพื่อไม่คืน Board/Memories/Capsule ที่ยืนยันลบ; shared media ที่ยัง live ref อยู่ต้องไม่หาย; sealed Capsule ต้องคงถึงกำหนดตาม OQ-08; provider/key/operator/drill/capacity ยังต้องพิสูจน์ Ops20/OQ-11.
 - Restore: หลัง restore ต้อง revalidate current rights/status/consent/Capsule time/deletion ledger; replay/cleanup ต้อง idempotent; ห้ามคืน private body ที่ถูกลบ/หมดสิทธิ์; restore drill ต้องทดสอบทั้ง positive/negative (ไม่มี container deleted resurrection).
 - Caches/downloads: invalidate/recheck signed URL ตาม TTL OQ-07; export link revoke; CDN/edge cache ต้องไม่เก็บ private/consent hold ข้ามสิทธิ์; log redaction ตาม cross-cutting.
 
@@ -77,7 +77,7 @@
 | CLEAN-08 | Failed/cancel upload → cleanup temporary/input/derived 24 ชม.; ไม่มี raw fallback/public URL; area คืนจริงหลังลบ | MED-01–50 |
 | CLEAN-09 | Export artifact 7 วัน/download ตรวจสิทธิ์ทุกครั้ง; expired ลบ; restore/backup ไม่คืน container ที่ลบถาวร/deleted sealed capsule | OQ-07/08, OPS |
 | CLEAN-10 | Retention 30 วัน soft-delete/blind restore ภายใน window สำเร็จ/ก่อน purge; หลัง purge purge files/index/cache/notification; blind restore ไม่เห็น body | OQ-09/ADR-0007 |
-| CLEAN-11 | Backup 5 weekly ≥30 วัน; backup ใหม่ล้มเหลวไม่ลบชุดเก่า/ไม่ลดจำนวน; restore drill ใช้ deletion ledger/sealed rule; key/alert | OQ-12/Ops20/QA21 |
+| CLEAN-11 | Backup media 1+1 และ DB weekly 2 snapshots (ADR-0045); backup ใหม่ล้มเหลวไม่ลบชุดเก่า/ไม่ลดจำนวน; restore drill ใช้ deletion ledger/sealed rule; key/alert | OQ-12/Ops20/QA21 |
 | CLEAN-12 | Race: consent hold/hide/unhide/revoke ระหว่างรอ cleanup/access/export → ตรวจ latest state; no deleted/revoked content leak; cache/log redaction | API-C-03/10/12 |
 
 - Trace: [api-action-contract-modules.md](api-action-contract-modules.md) Media/Quotas/Privacy ops, [api-cross-cutting-contract.md](api-cross-cutting-contract.md), [api-trace-matrix.md](api-trace-matrix.md), media/quotas/ADR-0007/0029/0031/0032/0033/0034. ทั้งหมด Planned ไม่มี runtime/ops proof.

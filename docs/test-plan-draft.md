@@ -14,7 +14,7 @@
 | Security | IDOR/cross-family, spoof actor/target, CSRF/Origin/CORS, session fixation/revocation, reauth, rate-limit, public generic errors, enumeration, URL/export revoke, audit/log redaction, no secret leak | security checklist + automated Vitest/Playwright/manual tests |
 | Accessibility | WCAG 2.2 AA: keyboard only, focus visible/restore, modal trap, screen reader names, contrast, zoom 200%, reduced motion, touch target, canvas keyboard alternatives | `@axe-core/playwright` + manual checklist |
 | Performance/load | ผัง 300/1,000 คน 10 รุ่น; บอร์ด 200 objects + 10 editors; Memories 20 scenes; media upload/processing/access; export/cleanup jobs | dataset สังเคราะห์ + profiling/load tools (ยังต้องเลือก/ freeze; Vercel/Cloudflare/Neon metrics) |
-| Ops/Resilience | cleanup/retention, purge, backup 5 weekly ≥30 วัน, restore drill, deletion ledger, sealed Capsule/OQ-08, monitoring/alert, free-tier capacity | Ops20 staging/runbook + QA verification; backup/restore drill (Vercel/Cloudflare/Neon capability ยังต้องพิสูจน์) |
+| Ops/Resilience | cleanup/retention, purge, backup media 1+1/DB weekly 2 snapshots ([ADR-0045](adr/0045-backup-policy-media-one-plus-one-db-two-weekly.md)), restore drill, deletion ledger, sealed Capsule/OQ-08, monitoring/alert, free-tier capacity | Ops20 staging/runbook + QA verification; backup/restore drill (Vercel/Cloudflare/Neon capability ยังต้องพิสูจน์) |
 
 ## 2. Test data / environments (ข้อเสนอ)
 

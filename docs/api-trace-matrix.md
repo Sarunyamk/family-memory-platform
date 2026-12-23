@@ -70,7 +70,7 @@
 | OQ-08 Family-deleted sealed Capsule mechanism | [api-capsule-restore-mechanism.md](api-capsule-restore-mechanism.md) ร่าง (CAP-RS-01–06) | entitlement storage/purge/export/backup/no-recipient purge; Ops20/QA21 |
 | OQ-09 blind restore | [api-capsule-restore-mechanism.md](api-capsule-restore-mechanism.md) ร่าง (CAP-RS-07–08) | authorization/transaction/UI/no-leak tests; Ops20/QA21 |
 | OQ-11 storage/GB/free-tier | งบ 0 บาท + แนวทาง Cloudflare R2/Vercel/Neon ยืนยัน 2026-12-22 (ADR-0035; card 1A = ผูกบัตรได้ถ้าไม่ถูกเรียกเก็บ + guard) | ยังต้องพิสูจน์ allowance/egress/GB/bytes limits; Ops20/QA21/proofs |
-| OQ-12 backup rotation | นโยบายยืนยัน 2026-12-22 (5 weekly ≥30d) | capacity/operator/drill/key/alert; Ops20/QA21 |
+| OQ-12 backup rotation | นโยบายยืนยัน 2026-12-23 ([ADR-0045](adr/0045-backup-policy-media-one-plus-one-db-two-weekly.md): media 1+1, DB weekly 2 snapshots, RPO≤7/RTO24) | capacity/operator/drill/key/alert; Ops20/QA21 |
 | OQ-13 auth library compatibility | แนวทาง Better Auth + ตาราง invite/activation/recovery ของเราเอง (ADR-0035); ยังเปิด proof | no-email credential/passphrase/session/remember-device/revoke/recovery/rate-limit interop proof; ถ้าไม่ผ่านกลับมาคุยผู้ใช้ |
 | Technical values/TTL/rate numbers/search/collation/algorithm/field names/route-versioning | [api-parameter-register.md](api-parameter-register.md) ร่าง (แยกยืนยัน/ข้อเสนอ/เปิด; PARAM-01–08) + [api-field-conventions.md](api-field-conventions.md) ร่าง (FIELD-01–06) + [api-routing-conventions.md](api-routing-conventions.md) ร่าง (ROUTE-01–06); ยังไม่ freeze | freeze ใน contract หลัง owner/QA/Ops review; ห้ามถือ contract ร่างเป็น final |
 

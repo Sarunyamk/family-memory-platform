@@ -1,6 +1,6 @@
 # Ops / Go-Live Plan — ร่างสำหรับ Phase 0.3 (ticket 20)
 
-อัปเดต 2026-12-22 — ร่างข้อเสนอสำหรับ [ticket 20](../.scratch/product-docs/issues/20-ops-go-live.md) ตาม ADR-0007, OQ-12 (5 weekly snapshots ≥30 วัน/RPO ≤7 วัน/RTO เป้า 24 ชม.), research เดิม และ [api-freeze-checklist.md](../.scratch/product-docs/api-freeze-checklist.md). **stack/provider แนวทางยืนยันแล้ว 2026-12-22 (ADR-0035: Vercel Hobby, Cloudflare R2/DO, Neon, Prisma; ผู้ใช้ถือบัญชี/คีย์; MCP ยังไม่เชื่อม) แต่ผู้ดูแลจริง/runbook/capacity/key custody/restore drill ยังเปิด; ตัวเลข capacity/GB ต้องพิสูจน์กับ OQ-11; ไม่มี ops/restore drill รันจริง.**
+อัปเดต 2026-12-23 — ร่างข้อเสนอสำหรับ [ticket 20](../.scratch/product-docs/issues/20-ops-go-live.md) ตาม ADR-0007, OQ-12 ปรับปรุงโดย [ADR-0045](adr/0045-backup-policy-media-one-plus-one-db-two-weekly.md) (media 1+1, DB 2 weekly snapshots; RPO ≤7 วัน/RTO เป้า 24 ชม.), research เดิม และ [api-freeze-checklist.md](../.scratch/product-docs/api-freeze-checklist.md). **stack/provider แนวทางยืนยันแล้ว 2026-12-22 (ADR-0035: Vercel Hobby, Cloudflare R2/DO, Neon, Prisma; ผู้ใช้ถือบัญชี/คีย์; MCP ยังไม่เชื่อม) แต่ผู้ดูแลจริง/runbook/capacity/key custody/restore drill ยังเปิด; ตัวเลข capacity/GB ต้องพิสูจน์กับ OQ-11; ไม่มี ops/restore drill รันจริง.**
 
 ## 1. Environments และ secrets
 
@@ -18,9 +18,9 @@
 | หัวข้อ | ข้อกำหนด/ข้อเสนอ |
 | --- | --- |
 | สิ่งที่สำรอง | ฐานข้อมูลหลัก (logical dump/snapshot) + ไฟล์หลัก/media ที่เก็บจริง + manifest/config ที่จำเป็น; derived สร้างใหม่ได้แต่ต้องมีวิธี rebuild; audit/deletion ledger สำคัญต้องสำรอง |
-| Cadence/rotation | **ยืนยันแล้ว:** weekly 5 snapshots เก็บแต่ละชุด **≥30 วัน**; ลบชุดเก่าสุดหลัง backup ใหม่สำเร็จและอายุครบ 30 วัน; RPO ≤7 วัน; RTO เป้า 24 ชม. |
-| พื้นที่ | ประมาณ 5× (compressed dump + retained media) + temporary/drill; ต้องคำนวณจริงกับ OQ-11/free-tier |
-| Location/encryption/key | ข้อเสนอ: destination แยกผู้ให้บริการ/บัญชีจาก production; encryption at rest/in transit; key custody/rotation/break-glass runbook (Ops20 ต้องกำหนดผู้ถือ/ขั้นตอน) |
+| Cadence/rotation | **ยืนยัน 2026-12-23 ([ADR-0045](adr/0045-backup-policy-media-one-plus-one-db-two-weekly.md)):** media เก็บของจริง 1 + สำเนาสำรอง 1 ชุด; ฐานข้อมูลสำรองรายสัปดาห์ **2 snapshots** (เก็บ 2 ชุดล่าสุด; ลบชุดเก่าสุดเมื่อเกิน 2 หลัง backup ใหม่สำเร็จ); RPO ≤7 วัน; RTO เป้า 24 ชม.; ไม่มี 5 weekly ≥30 วันแล้ว |
+| พื้นที่ | ประมาณ 2× สำหรับ media (primary+backup) + DB 2 snapshots + temporary/drill; R2 ฟรี 10 GB-month → media หลักประมาณ ≤4.5 GB (เผื่อ margin); ต้องคำนวณ/ยืนยันจริงกับ OQ-11 |
+| Location/encryption/key | ข้อเสนอ: encryption at rest/in transit; key custody/rotation/break-glass runbook (Ops20 ต้องกำหนดผู้ถือ/ขั้นตอน); ADR-0045 ยอมรับว่าสำเนาเดียวอยู่ในบัญชี R2 เดียวกันอาจไม่กันบัญชีหายทั้งบัญชี — ต้องบันทึกข้อจำกัด/ทางเลือกใน Ops20 |
 | Integrity/alert | ตรวจผล backup ทุกครั้ง + ทดสอบ restore เป็นระยะ; แจ้งเตือนเมื่อ backup ล้มเหลว/ช้า/พื้นที่ใกล้เต็ม; ไม่ลบ snapshot เก่าก่อน backup ใหม่ผ่าน |
 | Deletion ledger | backup/restore ต้องอ่าน deletion ledger/tombstone และไม่คืน Board/Memories/Capsule ที่ยืนยันลบ; sealed Capsule/OQ-08 คงกฎก่อน/หลังถึงกำหนด; shared media/live refs ต้องไม่หาย |
 | Restore drill | ทดสอบ restore DB + media + auth/config + smoke tests (login, family context, สิทธิ์, media access, capsule time gate, export/delete ledger); ความถี่/ผู้รับผิดชอบ/หลักฐานต้อง freeze (ข้อเสนอ: ก่อน go-live และอย่างน้อยรายเดือน/ตาม release) |
@@ -28,7 +28,7 @@
 
 ## 3. Retention / cleanup / jobs
 
-- Retention ที่ยืนยันแล้ว: soft delete 30 วัน (เฉพาะชนิดที่รองรับ), Board/Memories/Capsule ลบถาวรทันที/no restore, failed upload 24 ชม., export artifact 7 วัน, invite record 30 วัน, audit 1 ปี, unverified account 7 วัน, backup 5 weekly ≥30 วัน
+- Retention ที่ยืนยันแล้ว: soft delete 30 วัน (เฉพาะชนิดที่รองรับ), Board/Memories/Capsule ลบถาวรทันที/no restore, failed upload 24 ชม., export artifact 7 วัน, invite record 30 วัน, audit 1 ปี, unverified account 7 วัน, backup media 1+1 / DB 2 weekly snapshots ([ADR-0045](adr/0045-backup-policy-media-one-plus-one-db-two-weekly.md))
 - Internal jobs (ไม่มี public trigger): cleanup orphan/temp/derived, export generation/cleanup, Capsule notification derivation, retention purge, quota/storage reconciliation, backup/verify, alerting
 - Job contract: idempotent, checkpoint/lease, retry-safe, ตรวจ state/refs/consent/time/retention ล่าสุด ณ รัน, log redacted, manual run ผ่าน private ops + audit
 - แนวทาง scheduler ที่ยืนยัน (ADR-0035): Vercel Schedules (public beta) + `waitUntil`; ต้องยืนยันโควตา/jitter 15 นาที/Hobby limits, ตั้ง endpoint ภายในที่ auth/secret และไม่ public (RF-10), ป้องกัน overlap/duplicate; ทางเลือก/ภาระยืนยันใน Ops20/IT-019
@@ -50,7 +50,7 @@
 - [ ] Domains/DB/bucket/secrets/env provisioning จริง + Ops20/OQ-11 capacity/free-tier proof (ยังไม่สร้าง resource/ยังไม่เชื่อม MCP)
 - [ ] Environments local/staging/prod แยกจริง + CI/CD gates ผ่าน + migration review/rollback
 - [ ] Security/a11y/performance/a11y tests และ E2E/realtime/restore drill มีหลักฐาน
-- [ ] Backup ทำงานตามรอบ, restore drill ผ่าน, deletion ledger/sealed Capsule/OQ-08 ผ่าน, key custody พร้อม
+- [ ] Backup ทำงานตามรอบ (media 1+1, DB 2 weekly snapshots; RPO≤7/RTO≤24), restore drill/deletion ledger/sealed Capsule/key custody/alert ผ่าน (OQ-12 proof ตาม ADR-0045)
 - [ ] Monitoring/alert/runbook/incident plan/เจ้าของงานชัด; privacy/consent review และเอกสารนโยบายพร้อม
 - [ ] Free-tier/งบ 0 บาทพิสูจน์ได้; ไม่มี paid upgrade อัตโนมัติ; ความจุ/egress/GB ยืนยัน (OQ-11/12)
 - [ ] คู่มือผู้ใช้/ผู้ดูแล, known issues, rollback plan, go-live sign-off

@@ -30,7 +30,7 @@
 
 ### B. Ops20 (open) — ต้องมีข้อกำหนด/หลักฐาน
 - [ ] Environment local/staging/prod + secret handling + CI/deploy/rollback/migration review
-- [ ] Backup 5 weekly snapshots ≥30 วัน + RPO≤7 วัน/RTO≤24 ชม. capacity/key custody/operator/drill/alert (OQ-12 proof)
+- [ ] Backup ทำงานตาม [ADR-0045](../../docs/adr/0045-backup-policy-media-one-plus-one-db-two-weekly.md) (media 1+1, DB weekly 2 snapshots) + RPO≤7 วัน/RTO≤24 ชม. capacity/key custody/operator/drill/alert (OQ-12 proof)
 - [ ] Retention/cleanup/purge jobs + deletion ledger + sealed Capsule/OQ-08 + audit immutable storage/purge
 - [ ] Observability/log redaction/monitoring/alerts/incident runbook + go-live checklist/owner
 
