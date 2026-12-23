@@ -220,6 +220,13 @@
 - **ผล:** `pg_dump` custom **8,008 bytes** (sha256 `de1fe29c...6d`, ใช้ 95.6 วิ รวม cold start) → `pg_restore` ลง DB แยกสำเร็จ (12.6 วิ). ก่อนกรองมี 5 entities / 4 ledger rows; หลังใช้ deletion ledger กรอง `permanent_delete`: เหลือ **3 entities** — board_object และ capsule ที่ลบถาวรหายไป (`0` แถว), preserved sealed Capsule ยังอยู่ (`state=sealed`, openAt ยังอนาคต, preserved=true), shared media ยังมี live ref 1 + soft-deleted ref 1, memory ที่ soft delete ยังเป็น soft-deleted (ไม่ถูกคืนเป็น live), ledger ยังครบ 4 rows; ลอง UPDATE/DELETE ledger ถูก trigger ปฏิเสธ (`ledger is append-only`) และจำนวน row ไม่เปลี่ยน.
 - **ยังไม่ผ่าน PROOF-04 เต็ม:** เป็น proof ของแนวคิดตาราง/trigger/ขั้นตอนกรองตอน restore เท่านั้น ไม่ใช่ schema/migration/Prisma หรือ pipeline จริง; ยังไม่มี scheduled backup job, ไม่ได้ทดสอบ key custody/alert, การ purge/cleanup จริง, OQ-08 capsule open/notify และ race ทั้งหมด; ไม่มี code/paid plan ใน repo; **ไม่ resolve 19/20/21.**
 
+## EV-021 — PROOF-02: Next.js production build + Playwright/Chromium + axe บน Windows (partial pass) — 2026-12-23
+
+- **สภาพแวดล้อม:** โฟลเดอร์ proof นอก repo (Next.js 16.5.3, React 19.3.1, TypeScript 6.0.3, Node 24.21.0, Windows); หน้าทดสอบเล็ก `app/page.tsx` + client button + `app/api/health/route.ts`.
+- **Next build:** `pnpm exec next build` (Turbopack) exit 0 ใช้เวลา **7,347 ms** — compiled 432 ms, TypeScript check 2.8 วิ, สร้าง 4 หน้าจบใน 277 ms; routes `/` (static), `/api/health` (dynamic), `/_not-found`. **ข้อค้นพบสำหรับ scaffold:** build แรก fail `TS6053` เพราะ TypeScript 6.0.3 ไม่มี `lib.esnext.d.ts`; เปลี่ยน `tsconfig.compilerOptions.lib` เป็น `["dom","dom.iterable","es2022"]` แล้วผ่าน; Next ปรับ `jsx` เป็น `react-jsx` และเพิ่ม `.next/dev/types/**/*.ts` ใน include ให้อัตโนมัติ.
+- **Playwright/axe:** ติดตั้ง Chromium ของ Playwright 1.66.1 (`chromium-1260`, Chrome for Testing 161.0.8219.4, ดาวน์โหลด 316.7 MiB + headless shell 138.9 MiB); `next start` พร้อมใน 1,488 ms; เปิดหน้า 390×844 locale th-TH: title/lang/heading ถูกต้อง, ปุ่มเพิ่มจำนวนคลิก 2 ครั้ง counter 0→2 (hydration ทำงาน), `/api/health` = 200 `{ok:true,runtime:"nodejs"}`, axe ตาม WCAG 2.0/2.1/2.2 A/AA = **0 violations, 17 passes, 0 incomplete**, console errors 0; browser run 1,585 ms.
+- **ยังไม่ผ่าน PROOF-02 เต็ม:** เป็นหน้า proof เล็ก ไม่ใช่ UI/หน้าจอจริง; ยังไม่ทดสอบ Next build บน Vercel/Linux, license file จริงของทุก dependency, CI/audit ตอน scaffold จริง; ไม่มี production code/paid plan ใน repo; **ไม่ resolve 19/20/21.**
+
 ## ยังไม่มีหลักฐานในรอบนี้
 
 - PROOF-01 (Better Auth runtime/no-email/session) — มีเพียง desk check เอกสาร;

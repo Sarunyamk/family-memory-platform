@@ -49,6 +49,7 @@ docs/                   # เอกสารโครงการและ ADRs
 - ใช้ ESLint + Prettier เป็นมาตรฐาน (flat config เมื่อ scaffold); ไม่ปิด rule โดยไม่มีเหตุผล/คอมเมนต์; จัด import และหลีกเลี่ยง circular dependency
 - ใช้ path alias กลาง (เช่น `@/`) ที่ตั้งใน `tsconfig`; หลีกเลี่ยง relative path ยาวข้าม feature
 - Comment/docstring ภาษาอังกฤษอธิบายเหตุผล/invariant/ข้อจำกัด ไม่บรรยายโค้ดซ้ำ; ข้อความ UI/error ที่ผู้ใช้เห็นเป็นภาษาไทยจากแหล่งกลาง
+- **ยืนยันจาก PROOF-02 (2026-12-23):** กับ TypeScript 6.0.3 ให้ระบุ `tsconfig.compilerOptions.lib` เป็นชุดเจาะจง เช่น `["dom","dom.iterable","es2022"]` — อย่าใส่ `"esnext"` เพราะ TS 6.0.3 ไม่มีไฟล์ `lib.esnext.d.ts` (Next build จะ fail `TS6053`); Next 16.5.3 จะปรับ `jsx` เป็น `react-jsx` และเพิ่ม `.next/dev/types/**/*.ts` ให้เองตอน build
 
 ## 5. Component, state และ data flow
 
