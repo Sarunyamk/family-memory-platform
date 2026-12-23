@@ -163,6 +163,15 @@
 - **ยังเปิดก่อนปิด PROOF-01:** recovery codes/invite/activation/re-auth/throttle ของเรายังไม่สร้าง/ทดสอบจริง; dual session policy (remembered 30d+idle14d / non-remembered 12h+idle1h) ยังต้อง wrapper/field; rate-limit TTL cleanup/สลับ bucket ยังไม่ทดสอบ; cookie name `__Secure-or_session` บน HTTPS ยังต้อง sync contract; password hash params/เวลาใน production ต้องวัด; login rate-limit per-account/device/per-IP ผสมยังต้องทดสอบครบ.
 - **ผล:** PROOF-01 partial pass เพิ่มขึ้น; ไม่มี code ใน repo; ไม่ resolve ticket 19/20/21.
 
+## EV-015 — Invite/Recovery tables + Dual session policy proof (partial pass) — 2026-12-23
+
+- ทดสอบในโฟลเดอร์ proof กับฐานข้อมูล Neon proof (ตารางทดสอบ `auth_invitation`, `auth_recovery_code`, `auth_session_policy`; ล้างข้อมูลทดสอบหลังจบ):
+- **Invitation/activation:** token สุ่ม 32 bytes + activation code 6 หลัก เก็บเฉพาะ sha256 hash; DB ไม่มี plaintext. ผิด code 5 ครั้ง → ครั้งที่ 5 เปลี่ยน status เป็น `revoked` และ attempts=5; ใช้ถูกครั้งแรก → `accepted` + consumed_at; ใช้ซ้ำ → `already_accepted` (ไม่รับซ้ำ); หมดอายุ 24 ชม. → `expired`; cleanup rows แล้ว.
+- **Recovery codes:** สร้าง 10 รหัส (128-bit random ก่อน encode) เก็บเฉพาะ hash; ใช้ครั้งแรก update ได้ 1 แถว ครั้งที่สอง 0 แถว; สร้างชุดใหม่ → เพิกถอน batch เก่า (old code update 0) และ new code ใช้ได้ 1; ไม่มี plaintext; cleanup แล้ว.
+- **Dual session policy (real Better Auth session + policy table/wrapper):** remembered absolute 30 วัน/idle 14 วัน: day13 allow, day20 after activity allow แต่ next idle ถูก cap ที่ absolute, day31 → reject `absolute_expired`; non-remembered absolute 12 ชม./idle 1 ชม.: 30min allow, 89min allow (idle เลื่อน), 149min+1s → reject `idle_expired`, 12h5m → reject `absolute_expired`.
+- **ข้อจำกัด:** นี่เป็น proof ของ logic/ตารางที่เสนอในโฟลเดอร์ทดสอบ ไม่ใช่ production code; ยังไม่ทดสอบ invite redemption ผ่าน HTTP/rate-limit/IP/CSRF, recovery flow กับหน้า UI/reauth, การผูก User-Member/Family invariant จริง, cleanup TTL/ผูกกับ Ops; ยังไม่ผ่าน PROOF-01 เต็ม.
+- **ผล:** ปิดช่องว่างเชิงความเป็นไปได้ของ invite/recovery/dual session ได้บางส่วน; ไม่มี code ใน repo; ไม่ resolve 19/20/21.
+
 ## ยังไม่มีหลักฐานในรอบนี้
 
 - PROOF-01 (Better Auth runtime/no-email/session) — มีเพียง desk check เอกสาร;
