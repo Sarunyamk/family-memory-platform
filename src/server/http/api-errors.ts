@@ -93,3 +93,53 @@ export function usernameTakenError(): ApiError {
     message: API_ERROR_MESSAGES.usernameTaken,
   });
 }
+
+function conflictError(code: string, message: string): ApiError {
+  return new ApiError({ status: 409, code, message });
+}
+
+export function revisionConflictError(): ApiError {
+  return conflictError(API_ERROR_CODES.revisionConflict, API_ERROR_MESSAGES.revisionConflict);
+}
+
+export function lastFamilyOwnerError(): ApiError {
+  return conflictError(API_ERROR_CODES.lastFamilyOwner, API_ERROR_MESSAGES.lastFamilyOwner);
+}
+
+export function lastFamilyMembershipError(): ApiError {
+  return conflictError(
+    API_ERROR_CODES.lastFamilyMembership,
+    API_ERROR_MESSAGES.lastFamilyMembership,
+  );
+}
+
+export function lastActiveSuperAdminError(): ApiError {
+  return conflictError(
+    API_ERROR_CODES.lastActiveSuperAdmin,
+    API_ERROR_MESSAGES.lastActiveSuperAdmin,
+  );
+}
+
+export function lastGroupOwnerError(): ApiError {
+  return conflictError(API_ERROR_CODES.lastGroupOwner, API_ERROR_MESSAGES.lastGroupOwner);
+}
+
+export function familyCreationNotAllowedError(): ApiError {
+  return new ApiError({
+    status: 403,
+    code: API_ERROR_CODES.familyCreationNotAllowed,
+    message: API_ERROR_MESSAGES.familyCreationNotAllowed,
+  });
+}
+
+export function groupInUseError(): ApiError {
+  return conflictError(API_ERROR_CODES.groupInUse, API_ERROR_MESSAGES.groupInUse);
+}
+
+export function invalidCursorError(): ApiError {
+  return new ApiError({
+    status: 400,
+    code: API_ERROR_CODES.invalidCursor,
+    message: API_ERROR_MESSAGES.invalidCursor,
+  });
+}
