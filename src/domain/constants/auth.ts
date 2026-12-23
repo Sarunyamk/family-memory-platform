@@ -6,6 +6,8 @@ export const AUTH_POLICY = {
   reauthWindowSeconds: 600,
   inviteTtlMs: 24 * 60 * 60 * 1000,
   inviteMaxAttempts: 5,
+  inviteTokenBytes: 32,
+  activationCodeDigits: 6,
   recoveryCodeCount: 10,
   recoveryCodeBytes: 16,
   // Better Auth creates a non-remembered session with a temporary 1-day expiry.
@@ -27,4 +29,5 @@ export const AUTH_SESSION_POLICY = {
 export const AUTH_RATE_LIMITS = {
   global: { windowSeconds: 60, max: 100 },
   loginUsername: { windowSeconds: 15 * 60, max: 5 },
+  invitePublicByIp: { windowSeconds: 15 * 60, max: 30 },
 } as const;

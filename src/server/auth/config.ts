@@ -23,7 +23,9 @@ export function createAuth(db: PrismaClient = getPrisma()) {
     emailAndPassword: {
       enabled: true,
       minPasswordLength: AUTH_POLICY.passphraseMinLength,
-      maxPasswordLength: AUTH_POLICY.passphraseMaxLength,
+      // Better Auth measures UTF-16 code units; domain validation enforces the
+      // 128 Unicode code point (NFC) limit and this leaves room for surrogates.
+      maxPasswordLength: AUTH_POLICY.passphraseMaxLength * 2,
       requireEmailVerification: false,
     },
     plugins: [

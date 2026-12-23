@@ -1,0 +1,95 @@
+import { API_ERROR_CODES, API_ERROR_MESSAGES } from "@/domain/constants/api-errors";
+import { ApiError, type ApiFieldError } from "./api-error";
+
+export function malformedRequestError(): ApiError {
+  return new ApiError({
+    status: 400,
+    code: API_ERROR_CODES.malformedRequest,
+    message: API_ERROR_MESSAGES.malformedRequest,
+  });
+}
+
+export function unsupportedMediaTypeError(): ApiError {
+  return new ApiError({
+    status: 415,
+    code: API_ERROR_CODES.unsupportedMediaType,
+    message: API_ERROR_MESSAGES.unsupportedMediaType,
+  });
+}
+
+export function unauthenticatedError(): ApiError {
+  return new ApiError({
+    status: 401,
+    code: API_ERROR_CODES.unauthenticated,
+    message: API_ERROR_MESSAGES.unauthenticated,
+  });
+}
+
+export function forbiddenError(): ApiError {
+  return new ApiError({
+    status: 403,
+    code: API_ERROR_CODES.actionForbidden,
+    message: API_ERROR_MESSAGES.actionForbidden,
+  });
+}
+
+export function reauthRequiredError(): ApiError {
+  return new ApiError({
+    status: 403,
+    code: API_ERROR_CODES.reauthRequired,
+    message: API_ERROR_MESSAGES.reauthRequired,
+  });
+}
+
+export function notFoundOrNoAccessError(): ApiError {
+  return new ApiError({
+    status: 404,
+    code: API_ERROR_CODES.notFoundOrNoAccess,
+    message: API_ERROR_MESSAGES.notFoundOrNoAccess,
+  });
+}
+
+export function invitationInvalidError(): ApiError {
+  return new ApiError({
+    status: 400,
+    code: API_ERROR_CODES.inviteInvalid,
+    message: API_ERROR_MESSAGES.inviteInvalid,
+  });
+}
+
+export function validationFailedError(
+  fieldErrors: ApiFieldError[],
+  message: string = API_ERROR_MESSAGES.validationFailed,
+): ApiError {
+  return new ApiError({
+    status: 422,
+    code: API_ERROR_CODES.validationFailed,
+    message,
+    fieldErrors,
+  });
+}
+
+export function rateLimitedError(retryAfterSeconds: number): ApiError {
+  return new ApiError({
+    status: 429,
+    code: API_ERROR_CODES.rateLimited,
+    message: API_ERROR_MESSAGES.rateLimited,
+    retryAfterSeconds,
+  });
+}
+
+export function stateConflictError(message: string = API_ERROR_MESSAGES.stateConflict): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.stateConflict,
+    message,
+  });
+}
+
+export function usernameTakenError(): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.usernameTaken,
+    message: API_ERROR_MESSAGES.usernameTaken,
+  });
+}
