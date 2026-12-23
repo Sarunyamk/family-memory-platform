@@ -97,12 +97,12 @@ cp .env.example .env.local   # Windows PowerShell: Copy-Item .env.example .env.l
 
 ## Configuration
 
-- **Environment variables / secrets:** ดูรายการ placeholder ทั้งหมดใน [`.env.example`](.env.example); คัดลอกเป็น `.env.local` แล้วกรอกค่าจริงในเครื่อง/ผู้ให้บริการเท่านั้น (ห้าม commit `.env*` ยกเว้น `.env.example`; ห้ามใส่ secret ใน client/log)
+- **Environment variables / secrets:** ดูรายการ placeholder ทั้งหมดใน [`.env.example`](.env.example); คัดลอกเป็น `.env.local` หรือ `.env` แล้วกรอกค่าจริงในเครื่อง/ผู้ให้บริการเท่านั้น (ห้าม commit `.env*` ยกเว้น `.env.example`; ห้ามใส่ secret ใน client/log) — `.env` ถูก ignore โดย `.gitignore`; Next.js และ `prisma.config.ts` อ่าน `.env.local` ก่อนแล้วจึงอ่าน `.env` โดยค่า env จากระบบปฏิบัติการยังมี precedence สูงสุด
   - `NEXT_PUBLIC_APP_URL`, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `R2_ACCOUNT_ID`, `R2_BUCKET_NAME`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BACKUP_PREFIX`, `BACKUP_ENCRYPTION_KEY_BASE64` (และ `FFMPEG_PATH`/`FFPROBE_PATH` ถ้าต้องการ override)
 - **Database (Phase 2 Foundation):**
   - Schema: [`prisma/schema.prisma`](prisma/schema.prisma) (generated client ที่ `src/generated/prisma` — ไม่ commit; `pnpm install`/`pnpm db:generate` สร้างให้)
   - Migration: `prisma/migrations/20261223000000_init_core` (มี check constraints + append-only triggers สำหรับ `audit_event`/`deletion_ledger` เพิ่มใน SQL)
-  - คำสั่ง (ต้องมี `DATABASE_URL` ของ dev branch/DB แยกใน `.env.local` หรือ env):
+  - คำสั่ง (ต้องมี `DATABASE_URL` ของ dev branch/DB แยกใน `.env.local`/`.env` หรือ env ระบบ; `prisma.config.ts` อ่าน `.env.local` แล้ว `.env`):
     ```bash
     pnpm db:generate     # prisma generate
     pnpm db:migrate      # prisma migrate deploy
