@@ -172,6 +172,16 @@
 - **ข้อจำกัด:** นี่เป็น proof ของ logic/ตารางที่เสนอในโฟลเดอร์ทดสอบ ไม่ใช่ production code; ยังไม่ทดสอบ invite redemption ผ่าน HTTP/rate-limit/IP/CSRF, recovery flow กับหน้า UI/reauth, การผูก User-Member/Family invariant จริง, cleanup TTL/ผูกกับ Ops; ยังไม่ผ่าน PROOF-01 เต็ม.
 - **ผล:** ปิดช่องว่างเชิงความเป็นไปได้ของ invite/recovery/dual session ได้บางส่วน; ไม่มี code ใน repo; ไม่ resolve 19/20/21.
 
+## EV-016 — PROOF-06 realtime smoke: Worker + Durable Object + WebSocket 10 clients — 2026-12-23
+
+- สร้าง Worker proof แยกชื่อ **`family-memory-proof-room`** ผ่าน Cloudflare API โดยไม่แตะ Worker เดิม (`design-system-studio-and-playground`): module Worker + Durable Object class `ProofRoom` (SQLite-backed migration `new_tag v1`, binding `ROOM`), เปิด workers.dev subdomain; URL `https://family-memory-proof-room.sarunya46mk.workers.dev/` ตอบ 200 ข้อความ `family-memory-proof-room`.
+- ทดสอบ WebSocket ที่ `wss://family-memory-proof-room.sarunya46mk.workers.dev/ws?room=proof-10-editors`:
+  - เปิด **10 clients พร้อมกัน** สำเร็จใน **548 ms**;
+  - แต่ละ client ส่ง 1 ข้อความ (`command`) รวม 10 ข้อความ → ทุก client ได้รับครบ **10/10** ข้อความใน **119 ms** (broadcast ผ่าน DO);
+  - ปิด connections เรียบร้อย.
+- **ผ่านเฉพาะ smoke ของ transport/DO + 10 clients:** ยังไม่ทดสอบ server-authoritative room contract (snapshot/handshake/cursor/commandId/active-edit/reconnect/revoke/presence/draft), Hibernation/duration/row read-write/storage quota จริง, multi-viewers, reconnect หลัง DO restart; Worker proof ยังคงอยู่ในบัญชี (ควรลบ/ปิดหลังจบ proof ตามการยืนยันของผู้ใช้); ไม่มี paid plan.
+- **ผล:** PROOF-06 partial pass (10 clients transport works); ยังไม่ปิด QA21/Ops20; ไม่มี code ใน repo.
+
 ## ยังไม่มีหลักฐานในรอบนี้
 
 - PROOF-01 (Better Auth runtime/no-email/session) — มีเพียง desk check เอกสาร;
