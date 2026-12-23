@@ -155,6 +155,7 @@ docs/shared-code-registry.md
 ## 10. Git workflow, review และเอกสาร
 
 - **ห้าม commit/push ก่อนผู้ใช้อนุมัติ** (กฎ 2026-12-23 แทนคำสั่งเดิม 2026-12-18): ทำงาน → ตรวจ/ทดสอบ → ส่งสรุปให้ผู้ใช้ตรวจ → รออนุมัติ → commit/push; ใช้กับงานเอกสารด้วย
+- **แยก commit ตามเรื่อง (คำสั่งผู้ใช้ 2026-12-23):** หนึ่ง commit = หนึ่งเรื่อง/หนึ่ง topic ที่ relate กัน (เช่น CI fix, convention/docs, feature slice เดียว) ห้ามรวมหลายเรื่องที่ไม่เกี่ยวข้องกันใน commit เดียว; ถ้ารอบงานเดียวมีหลาย topic ให้ระบุแผนแบ่ง commit ในสรุปส่งตรวจ และ commit แยกตามแผนหลังได้รับอนุมัติ; เอกสารประกอบของ topic นั้นให้อยู่กับ commit ของ topic นั้นหรือแยก docs commit ตามที่ระบุ
 - ใช้ prefix แบบ conventional: `docs:`, `feat:`, `fix:`, `test:`, `refactor:`, `chore:`; ข้อความสรุปสิ่งที่เปลี่ยนและเหตุผลสั้น
 - ก่อน commit: ตรวจ `git status`, tests/checks ตาม scope, `git diff --check`, อัปเดตเอกสาร/STATUS/ADR ที่เกี่ยวข้อง และได้รับการอนุมัติแล้ว
 - ห้าม commit `.env`, secret, build output, `node_modules`, `src/generated` หรือไฟล์ชั่วคราว; ไม่อ้าง commit/push ถ้ายังไม่ได้รันจริง

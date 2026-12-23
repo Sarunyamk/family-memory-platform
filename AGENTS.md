@@ -22,7 +22,7 @@ After every work item, before asking for review, update [docs/PROGRESS.md](docs/
 
 ### Continuous work, review and commits
 
-The user's instruction of 2026-12-23 overrides the earlier automatic local-commit authorization: continue in-scope work, complete proportionate verification, then stop and send the user a review summary (what changed, files, commands/results actually run, limitations/risks, `git diff --stat`). Do NOT `git commit` or `git push` until the user explicitly approves that change; this applies to documentation-only changes too. After approval, commit and push as approved, then report the commit and next item. Ask the user for missing product decisions while continuing independent work. Never use paid services or bypass phase gates/conventions.
+The user's instruction of 2026-12-23 overrides the earlier automatic local-commit authorization: continue in-scope work, complete proportionate verification, then stop and send the user a review summary (what changed, files, commands/results actually run, limitations/risks, `git diff --stat`). Do NOT `git commit` or `git push` until the user explicitly approves that change; this applies to documentation-only changes too. After approval, commit and push as approved, then report the commit and next item. The user also requires topic-based commits (2026-12-23): split work into separate commits by topic (for example CI fix, convention/docs, each feature slice) instead of bundling unrelated changes in one commit; when one review contains multiple topics, state the planned commit split explicitly. Ask the user for missing product decisions while continuing independent work. Never use paid services or bypass phase gates/conventions.
 
 ### Issue tracker
 
