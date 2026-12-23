@@ -63,6 +63,13 @@
 - **FFmpeg/ffprobe:** เครื่องนี้ยังไม่มี (`which` ไม่พบ); ยังไม่ได้เลือก Windows build/package หรือตรวจ license/codec/bundle size — ต้องทำใน PROOF-05 ก่อนสรุปวิดีโอ.
 - **ผล:** PROOF-05 ยังไม่ผ่าน; มีข้อค้นพบสำคัญคือต้องมี HEIC decoder เพิ่ม/ทางเลือกอื่น หรือกลับมาคุยผู้ใช้ถ้าไม่ผ่าน license/เวลาประมวลผล.
 
+## EV-005 — Better Auth 1.7.31 source check (PROOF-01 บางส่วน) — 2026-12-22
+
+- ตรวจไฟล์ใน `node_modules/better-auth/dist/` ของโฟลเดอร์ proof (ไม่มีการรัน DB):
+  - `dist/api/routes/sign-up.mjs`: schema ของ `POST /sign-up/email` มี `email: z.email()` เป็น field บังคับ (รูปแบบอีเมลต้องถูกต้อง) — endpoint สมัครสมาชิกมาตรฐานยังต้องมีอีเมล.
+  - `dist/plugins/username/index.mjs`: เป็น plugin เสริม email/password สำหรับ username login (ไม่พบ endpoint สมัครสมาชิกแบบไม่มีอีเมลในไฟล์นี้).
+- **ผล:** แนวทาง Better Auth + ตาราง/ขั้นตอน invite ของเราต้องทดสอบวิธีสร้าง User ฝั่ง server ผ่าน adapter (ไม่ผ่าน public sign-up) หรือใช้ field/plugin เสริม; ยังไม่ยืนยันว่า Better Auth ยอมให้ `email` ว่าง/ไม่มีจริงได้หรือไม่ และห้ามเก็บอีเมลจริง/ผูกบริการอีเมลตาม ADR-0009. ต้องทดสอบกับ DB จริงใน PROOF-01 (Neon branch) ก่อนสรุป; ถ้าต้องใช้ค่าอีเมลสังเคราะห์/internal เท่านั้น ให้ประเมินว่าเข้าข่าย “ไม่บังคับกรอกอีเมล/ไม่เก็บอีเมลจริง” หรือไม่ และบันทึกเป็น decision ก่อน freeze.
+
 ## ยังไม่มีหลักฐานในรอบนี้
 
 - PROOF-01 (Better Auth runtime/no-email/session) — มีเพียง desk check เอกสาร;
