@@ -213,6 +213,13 @@
 - **ทางเลือกที่ยังไม่ทดสอบ:** official FFmpeg-Builds (BtbN) มี `ffmpeg-n9.1-latest-win64-lgpl-9.1.zip` (HEAD 200, Content-Length 177,983,414 bytes) แต่ยังไม่ได้ดาวน์โหลด/ทดสอบ/แพ็กกับ Vercel. `node-av@7.1.0` (MIT wrapper + native optional packages) เป็นอีกแนวทางแต่ยังไม่ประเมิน/ไม่เปลี่ยน library ที่ผู้ใช้ยืนยัน.
 - **ยังไม่ผ่าน PROOF-05 เต็ม:** ยังต้องเลือก build/license (GPLv3 กับ LGPL build/วิธีแพ็กกับ Vercel Linux function/ขนาด/เวลา), ทดสอบไฟล์ iPhone จริง/HEIC ใหญ่สุด 20MB/วิดีโอ ≤100MB ≤10นาที, decoded bounds/คุณภาพ/เวลา 2GB RAM 300s; ยังไม่มี production code/paid plan; **ไม่ resolve 19/20/21.**
 
+## EV-020 — PROOF-04 deletion-ledger filtering แบบ append-only บน Postgres/Neon (partial pass) — 2026-12-23
+
+- **สภาพแวดล้อม:** สร้าง DB ทดสอบชั่วคราวนอก repo ใน project proof (`proof_ledger_*` + `proof_ledger_restore_*`), จำลองตาราง `media`, `entity` (board_object/memory/capsule), `deletion_ledger` (`soft_delete`/`restore`/`purge`/`permanent_delete` + metadata ids only) และ trigger ปฏิเสธ UPDATE/DELETE บน ledger; ลบ DB ทดสอบทิ้งหลังจบ (ตรวจแล้วเหลือเพียง `proof_restore_034927` เดิม).
+- **ข้อมูลทดสอบ:** board_object ที่เคย soft delete แล้ว permanent delete, capsule ที่ owner permanent delete หลังลบ Family, memory ปกติ 1 แถว, memory soft delete 1 แถว และ preserved sealed Capsule หลังลบ Family (family_id null, `family_deleted_at` มีค่า, `open_at` อนาคต, `preserved=true`) ที่ไม่มี tombstone; media 222 ถูกอ้างโดย memory ทั้ง live และ soft-deleted.
+- **ผล:** `pg_dump` custom **8,008 bytes** (sha256 `de1fe29c...6d`, ใช้ 95.6 วิ รวม cold start) → `pg_restore` ลง DB แยกสำเร็จ (12.6 วิ). ก่อนกรองมี 5 entities / 4 ledger rows; หลังใช้ deletion ledger กรอง `permanent_delete`: เหลือ **3 entities** — board_object และ capsule ที่ลบถาวรหายไป (`0` แถว), preserved sealed Capsule ยังอยู่ (`state=sealed`, openAt ยังอนาคต, preserved=true), shared media ยังมี live ref 1 + soft-deleted ref 1, memory ที่ soft delete ยังเป็น soft-deleted (ไม่ถูกคืนเป็น live), ledger ยังครบ 4 rows; ลอง UPDATE/DELETE ledger ถูก trigger ปฏิเสธ (`ledger is append-only`) และจำนวน row ไม่เปลี่ยน.
+- **ยังไม่ผ่าน PROOF-04 เต็ม:** เป็น proof ของแนวคิดตาราง/trigger/ขั้นตอนกรองตอน restore เท่านั้น ไม่ใช่ schema/migration/Prisma หรือ pipeline จริง; ยังไม่มี scheduled backup job, ไม่ได้ทดสอบ key custody/alert, การ purge/cleanup จริง, OQ-08 capsule open/notify และ race ทั้งหมด; ไม่มี code/paid plan ใน repo; **ไม่ resolve 19/20/21.**
+
 ## ยังไม่มีหลักฐานในรอบนี้
 
 - PROOF-01 (Better Auth runtime/no-email/session) — มีเพียง desk check เอกสาร;
