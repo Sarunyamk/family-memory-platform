@@ -1,111 +1,173 @@
 # Coding Conventions & Project Scaffold — Our Roots
 
-สถานะ: **ผู้ใช้ยืนยันแนวทาง 2026-12-22** (รอบ techstack/library/coding conventions/scaffold) ตาม [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md); เอกสารนี้เป็นกฎที่จะใช้เมื่อเริ่ม Phase 1 — **ยังไม่มี source code/scaffold/package.json ในรอบนี้**
+อัปเดต: 2026-12-23 — ข้อตกลง convention รอบ Phase 2 (ผู้ใช้ยืนยัน 2026-12-23) ใช้กับงานตั้งแต่นี้ไป; ยึดร่วมกับ [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md) และ [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md). สถานะ repo: Phase 0 gate ผ่าน, Phase 1 scaffold เสร็จ, Phase 2 core schema (IT-003) เสร็จ; งานถัดไป IT-004 เป็นต้นไป. ดู [STATUS](STATUS.md) และ [Shared code registry](shared-code-registry.md)
 
 ## 1. หลักการกลาง
 
 - **Single source of truth (SSOT):** กฎธุรกิจ ค่าคงที่ enum schema และข้อความ error กลางต้องประกาศที่เดียวและอ้างอิงร่วมกันทั้ง client/server; ห้ามนิยามซ้ำในหลายไฟล์
-- **No duplicate code:** หลีกเลี่ยงการ copy-paste logic/component; แยก reusable component/helper เมื่อมีใช้ซ้ำหรือมีความหมายเฉพาะทาง; ไม่สร้าง abstraction เกินจำเป็นก่อนมีกรณีใช้จริง
+- **No duplicate code:** ก่อนสร้างฟังก์ชัน/component ใหม่ ให้ค้นใน [shared-code-registry.md](shared-code-registry.md) ก่อน; ถ้าใช้ซ้ำหรือมีความหมายทั่วไป ให้ย้ายเป็น shared และลงทะเบียน
 - **Server เป็นผู้ตัดสิน:** สิทธิ์/visibility/consent/ownership/quota/saved state ตรวจที่ server ทุกคำสั่ง; client preview ไม่ถือเป็น saved และไม่เชื่อ validation ฝั่ง client
 - **Security/privacy by default:** ไม่มี secret ใน client/log/repo; generic 403/404 ตามที่ยืนยัน; log redaction; consent/time gate ไม่ถูกข้ามด้วย role หรือ UI
 - **ภาษา:** UI และเอกสารโครงการเป็นภาษาไทย; identifier/ชื่อ field/API/โค้ด/comment/docstring เป็นภาษาอังกฤษ; ใช้คำศัพท์ตาม [GLOSSARY](../GLOSSARY.md)
-- **เข้าถึงได้และมือถือก่อน:** เป็นไปตาม WCAG 2.2 AA/เป้าหมายใน [requirements](requirements.md) และ [test-plan-draft](test-plan-draft.md) (คีย์บอร์ด/focus/contrast/reduced motion/touch target/Thai typography)
+- **เข้าถึงได้และมือถือก่อน:** WCAG 2.2 AA ตาม [requirements](requirements.md) และ [test-plan-draft](test-plan-draft.md) (คีย์บอร์ด/focus/contrast/reduced motion/touch target/Thai typography)
+- **ไม่ hardcode โดยไม่จำเป็น:** ค่าที่ใช้ซ้ำหรือเป็นค่ากลางต้องอยู่ใน constants/config ตาม §4; ข้อความ UI ที่ใช้ครั้งเดียวอาจอยู่กับ component ได้ แต่ถ้าใช้ ≥2 ที่ให้ย้ายเข้า constants
 
 ## 2. Stack และเครื่องมือ (สรุป)
 
-รายละเอียดอยู่ที่ [tech-stack.md](tech-stack.md): TypeScript strict + Next.js App Router full-stack; pnpm; React 19 + Tailwind CSS 4 + shadcn/ui (Base UI) + Motion; React Hook Form + Zod + TanStack Query + Zustand; React Flow/ELK และ react-konva/Konva; Prisma 7 + Neon; Better Auth + ตารางโดเมน; Cloudflare R2 + Durable Objects/WebSocket; Vercel Hobby + Schedules/waitUntil; Sharp + FFmpeg/ffprobe; Vitest + Playwright + `@axe-core/playwright` + GitHub Actions + ESLint + Prettier
+รายละเอียดอยู่ที่ [tech-stack.md](tech-stack.md): TypeScript 6.0.3 strict + Next.js 16.5.3 App Router full-stack; pnpm 12.25.1; React 19.3.1 + Tailwind CSS 4.3.5 + shadcn/ui (Base UI) + Motion; React Hook Form + Zod + TanStack Query + Zustand; React Flow/ELK และ react-konva/Konva; Prisma 7.10.1 + Neon; Better Auth 1.7.31 + ตารางโดเมน; Cloudflare R2 + Durable Objects/WebSocket; Vercel Hobby + Schedules/`waitUntil`; Sharp + FFmpeg/ffprobe (`ffmpeg-static` 6.1.1 สำหรับ private family server); Vitest 5.1.2 + Playwright 1.66.1 + `@axe-core/playwright` + GitHub Actions + ESLint 9.39.5 + Prettier 3.10.3
 
-## 3. โครงสร้างโปรเจกต์ (Feature-first + shared)
+## 3. ลำดับทำงาน: ก่อนเขียน → หลังเขียน → ส่งตรวจ → commit
 
-โครงสร้างเป้าหมาย (จะสร้างจริงใน IT-001):
+### 3.1 ก่อนเริ่มเขียนโค้ดทุกครั้ง
+
+1. อ่าน [STATUS](STATUS.md) → [roadmap](roadmap.md) → ticket/งานที่ทำ → ADR และสเปกที่เกี่ยวข้อง (`requirements.md`, `GLOSSARY.md`, `api-*.md`, `architecture-data-model-draft.md`, spec ของโมดูลนั้น)
+2. อ่านไฟล์นี้ + [tech-stack.md](tech-stack.md) + [shared-code-registry.md](shared-code-registry.md)
+3. ตรวจ `git status` / `git log -1` ว่าไม่มีงานค้างหรือไฟล์ของคนอื่นปน; ตรวจไฟล์ที่จะแตะก่อนแก้
+4. สรุปขอบเขตงานสั้น ๆ ก่อนลงมือ: จะแก้อะไร/ไม่แก้อะไร, ไฟล์ที่จะเพิ่ม/แก้, acceptance/ทดสอบที่จะเขียน, dependency ใหม่ (ต้องตรวจเวอร์ชัน/license/audit ก่อน)
+5. ตรวจ secret: ห้ามอ่าน/พิมพ์ค่าใน `.env` หรือ `.env.local`, ห้าม commit `.env*` (ยกเว้น `.env.example`)
+
+### 3.2 หลังเขียนเสร็จ ต้องทดสอบอะไรบ้าง
+
+เลือกตามขอบเขตงาน แต่ค่าเริ่มต้นคือ:
+
+- **Unit (Vitest):** logic/domain/validation/invariant ที่แก้ — วางข้างไฟล์ `*.test.ts`
+- **Integration (Vitest + DB แยก):** ถ้าแตะ schema/auth/permission/idempotency/quota/media — รันใน transaction แล้ว rollback; ห้ามใช้ข้อมูลจริง; ใช้ `RUN_DB_TESTS=1` + `DATABASE_URL` ของ DB ทดสอบ
+- **E2E (Playwright):** ถ้าแตะหน้าเว็บ/flow สำคัญ + ตรวจ axe/WCAG ตาม scope — อยู่ `tests/e2e/`
+- **คำสั่งพื้นฐาน:**
+  - `pnpm lint`
+  - `pnpm typecheck`
+  - `pnpm test`
+  - `pnpm format:check`
+  - `pnpm build`
+  - `pnpm test:e2e` (ถ้าแตะ UI)
+  - `pnpm test:integration` (ถ้าแตะ DB)
+  - `pnpm audit` (ถ้าเพิ่ม/เปลี่ยน dependency)
+- ทดสอบทั้งเคสสำเร็จและเคสผิด: 400/401/403/404/409, validation, สิทธิ์ข้าม Family, secret leak; ต้องรันจริงก่อนรายงานว่าผ่าน
+- ห้ามอ้างว่าผ่าน runtime/free-tier/security/device/performance โดยไม่มีผลรันจริง
+
+### 3.3 ส่งให้ผู้ใช้ตรวจก่อน commit (กฎบังคับตั้งแต่ 2026-12-23)
+
+1. หลังเขียน+ทดสอบเสร็จ **อัปเดตเอกสารที่เกี่ยวข้องให้ครบก่อนส่ง** (STATUS, ADR/spec/README/shared-code-registry/ticket ตามผลกระทบ) และอัปเดต [PROGRESS.md](PROGRESS.md): ติ๊กงานที่เสร็จพร้อมหลักฐาน, ระบุงานถัดไป และรายการที่รอตรวจ/อนุมัติ; ห้ามติ๊กผ่านงานที่ไม่มีหลักฐาน
+2. **หยุด** แล้วส่งสรุปให้ผู้ใช้ตรวจ:
+   - สิ่งที่เปลี่ยน + เหตุผล
+   - รายการไฟล์ที่เพิ่ม/แก้
+   - ผลทดสอบจริง (คำสั่งไหนผ่าน/ไม่ผ่าน/ยังไม่ได้รัน)
+   - ข้อจำกัด/ความเสี่ยง/สิ่งที่ยังไม่ได้ทดสอบ
+   - `git diff --stat` และจุดสำคัญของ diff
+3. **รอผู้ใช้ตอบอนุมัติก่อน** — ห้าม `git commit` และห้าม `git push` (รวมถึงงานเอกสาร) จนได้รับอนุมัติ
+4. ถ้าผู้ใช้สั่งแก้ → แก้ → ทดสอบใหม่ → อัปเดตเอกสาร/PROGRESS → ส่งตรวจใหม่
+5. เมื่ออนุมัติแล้วจึง commit และ push ตามที่ผู้ใช้อนุมัติ
+
+## 4. โครงสร้างโปรเจกต์ ไฟล์ และ constants (Feature-first + shared)
 
 ```text
 src/
-  app/                  # Next.js App Router: routes/layouts/route handlers/server actions (orchestration บาง ๆ)
-  features/<feature>/   # feature-owned UI, hooks, schemas และ server services (เช่น boards, media, tree, memories, capsule, auth)
-  components/           # shared reusable components; components/ui สำหรับ primitives ที่ generate/ห่อ shadcn
-  domain/               # shared Zod schemas, domain types, enums, constants, invariants (SSOT) — ไม่ผูก framework/DB
-  server/               # db/Prisma client, auth/session, authorization, audit, jobs, adapters (Cloudflare/Neon/Vercel)
-  lib/                  # utilities/config ที่ไม่ผูก UI หรือ framework; browser-safe เท่านั้น
-prisma/                 # schema.prisma, migrations, seed
-e2e/                    # Playwright E2E และ multi-client scenarios
-public/                 # static assets
-docs/                   # เอกสารโครงการและ ADRs
+  app/                    # Next.js App Router: routes/layouts/route handlers/server actions (orchestration บาง ๆ)
+  features/<feature>/     # feature-owned code (เช่น auth, families, boards, media, tree, memories, capsule)
+    components/           # UI ของฟีเจอร์ (component หลัก 1 ไฟล์ 1 component)
+    hooks/                # client hooks ของฟีเจอร์
+    schemas/              # Zod schema + z.infer type ต่อไฟล์
+    server/               # service/authorization/repository ของฟีเจอร์
+    utils/                # helper เฉพาะฟีเจอร์
+    constants/            # ค่าคงที่เฉพาะฟีเจอร์ แยกไฟล์ตามเรื่อง
+  components/
+    ui/                   # reusable primitives (shadcn/Base UI wrappers)
+    ...                   # shared composite components
+  domain/
+    <domain>/
+      schemas/            # shared Zod schemas (ถ้าใช้ข้ามฟีเจอร์) + inferred types
+      types/              # shared pure types ที่ใช้ข้ามฟีเจอร์
+    constants/            # domain constants แยกไฟล์ตามเรื่อง (enums/status/limits/error codes)
+  server/                 # server-only: env.ts, db/, auth, authz, audit, jobs, adapters
+  lib/
+    constants/            # app-level constants แยกไฟล์ตามเรื่อง (routes, env names, UI copy กลาง)
+    ...                   # browser-safe utilities/config
+prisma/                   # schema.prisma, migrations, seed
+tests/e2e/                # Playwright E2E
+docs/shared-code-registry.md
 ```
 
-- `src/app` ทำ routing/layout/route handler/server action แบบบาง ๆ แล้วเรียก service ใน `src/features/<feature>/server` หรือ `src/server`; **ไม่เขียน business rule ยาวใน route component**
-- `src/features/<feature>/` แยก component/hook/schema/server service ของฟีเจอร์นั้น; import ข้าม feature ผ่าน public export ที่ตั้งใจเท่านั้น; shared UI ไปอยู่ `src/components`
-- `src/domain/` เป็นที่เดียวของ Zod schema/types/enums/constants/invariants ที่ client/server ใช้ร่วม; ห้าม import React/Next/Prisma/server-only secret
-- `src/server/` เป็น server-only (ใช้ `import 'server-only'`/แนวทางเทียบเท่า); ห้าม client import DB/env/secret/Prisma
-- `src/lib/` เป็น utility/config ที่ browser-safe; อ่าน env ผ่าน module กลางและ validate ตอนเริ่มระบบ
+### 4.1 การแยกไฟล์และชื่อไฟล์
+
+- **ชื่อไฟล์/โฟลเดอร์ทั้งหมดใช้ `kebab-case`** รวมไฟล์ component เช่น `custom-button.tsx` → export `CustomButton`; React component ใช้ `PascalCase`, hook ขึ้นต้น `use`, ตัวแปร/ฟังก์ชัน `camelCase`, ค่าคงที่ `UPPER_SNAKE_CASE`, field API `camelCase`
+- **แยกตามหน้าที่เสมอ:** util/function, types/Zod/data, component, constants, server service ไม่ปนกันในไฟล์เดียว
+- **Component:** component หลัก **1 ไฟล์ 1 component**; component ตระกูลเดียวกันที่คล้ายกัน (เช่น `CustomButton`, `SvgButton`, `VariantButton`) อยู่ในไฟล์เดียวได้; page/layout/feature component อื่นแยกไฟล์ชัดเจน
+- **Shared util/function:** **1 ไฟล์ต่อ 1 ฟังก์ชันที่แชร์** (เช่น `src/lib/date/format-thai-date.ts`); helper เล็ก ๆ ที่ใช้ภายในไฟล์เดียวอยู่กับเจ้าของได้; ทุก shared util/hook/component ต้องบันทึกใน [shared-code-registry.md](shared-code-registry.md) และอัปเดตทุกครั้งที่เพิ่ม/แก้
+- **Zod/types:** ไฟล์ schema มี Zod schema + `z.infer` type ในไฟล์เดียว; type กลางที่ใช้ข้ามฟีเจอร์แยกไว้ `types/`; ห้ามประกาศ type ซ้ำกับ `z.infer`
+- **Constants:** แยกโฟลเดอร์ `constants/` แล้วแยกไฟล์ตามเรื่อง (เช่น `routes.ts`, `errors.ts`, `limits.ts`, `enums.ts`) — ห้ามยัดรวมไฟล์เดียว; ตำแหน่ง:
+  - `src/domain/constants/<topic>.ts` → ค่า domain (enums/status/limits/error codes/invariants)
+  - `src/lib/constants/<topic>.ts` → ค่า app (route paths, env names, UI copy กลาง, design token config)
+  - `src/features/<feature>/constants/<topic>.ts` → ค่าที่ใช้เฉพาะฟีเจอร์
+- **Tests:** unit/integration วางข้างไฟล์ (`*.test.ts`), E2E อยู่ `tests/e2e/`
+- `src/features/<feature>` import ข้ามฟีเจอร์ผ่าน public export ที่ตั้งใจเท่านั้น; shared UI ไปอยู่ `src/components`; `src/app` ทำ routing/layout/route handler/server action บาง ๆ แล้วเรียก service ใน `src/features/<feature>/server` หรือ `src/server` — **ไม่เขียน business rule ยาวใน route component**
+- `src/domain` เป็นที่เดียวของ schema/types/enums/constants/invariants ที่ client/server ใช้ร่วม; ห้าม import React/Next/Prisma/server-only secret
 - `prisma/` เป็น SSOT ของโครงสร้างฐานข้อมูลและ migration; seed/fixtures ใช้ข้อมูลสังเคราะห์
-- `e2e/` สำหรับ Playwright; unit/integration tests วางใกล้โค้ดที่ทดสอบด้วยชื่อ `*.test.ts`/`*.spec.ts` (รายละเอียด test layout freeze ใน IT-001/IT-020)
 
-## 4. TypeScript และรูปแบบโค้ด
+### 4.2 Environment variables (Zod บังคับก่อนใช้)
 
-- เปิด `strict` และใช้ TypeScript อย่างเข้มงวด; หลีกเลี่ยง `any` (ใช้ `unknown` + narrow/parse); ห้าม non-null assertion โดยไม่มีเหตุผลรองรับ
+- **Server env:** `src/server/env.ts` — Zod schema + `getServerEnv()` (server-only; ห้าม client import); ตรวจแบบ **lazy ตอนเรียกใช้ครั้งแรก** และ error ทันทีถ้าขาด/ผิด โดยบอกเฉพาะชื่อ field ห้าม echo secret
+- **Public env:** `src/lib/env.ts` — Zod schema เฉพาะ `NEXT_PUBLIC_*` (prefixed variables) ที่ client ใช้ได้; ห้ามใส่ secret
+- ห้ามเรียก `process.env` กระจายในไฟล์อื่นโดยตรง; ต้องผ่าน module กลาง; `.env`/`.env.local` ถูก ignore และห้าม commit; `.env.example` เป็น placeholder เท่านั้น
+- Next.js/Prisma อ่าน `.env.local` ก่อน `.env`; ค่า env จากระบบปฏิบัติการมี precedence สูงสุด
+
+## 5. TypeScript และรูปแบบโค้ด
+
+- เปิด `strict` + `noUncheckedIndexedAccess`; หลีกเลี่ยง `any` (ใช้ `unknown` + narrow/parse); ห้าม non-null assertion โดยไม่มีเหตุผลรองรับ
 - ใช้ Zod เป็น SSOT ของ validation/types ที่ขอบเขต (form, route handler, server action, job, ข้อมูลจากระบบนอก) และ `z.infer` แทนการประกาศ type ซ้ำ
-- ตั้งชื่อไฟล์/โฟลเดอร์แบบ kebab-case; React component PascalCase; hook ขึ้นต้น `use`; ตัวแปร/ฟังก์ชัน camelCase; ค่าคงที่ UPPER_SNAKE_CASE; field ใน API ใช้ camelCase ตาม contract
-- ใช้ ESLint + Prettier เป็นมาตรฐาน (flat config เมื่อ scaffold); ไม่ปิด rule โดยไม่มีเหตุผล/คอมเมนต์; จัด import และหลีกเลี่ยง circular dependency
-- ใช้ path alias กลาง (เช่น `@/`) ที่ตั้งใน `tsconfig`; หลีกเลี่ยง relative path ยาวข้าม feature
+- ใช้ ESLint + Prettier (`printWidth 100`, double quotes, trailing comma, semi) เป็นมาตรฐาน; ไม่ปิด rule โดยไม่มีเหตุผล/คอมเมนต์; จัด import และหลีกเลี่ยง circular dependency
+- ใช้ path alias `@/` (`@/*` → `src/*`); หลีกเลี่ยง relative path ยาวข้าม feature
 - Comment/docstring ภาษาอังกฤษอธิบายเหตุผล/invariant/ข้อจำกัด ไม่บรรยายโค้ดซ้ำ; ข้อความ UI/error ที่ผู้ใช้เห็นเป็นภาษาไทยจากแหล่งกลาง
 - **ยืนยันจาก PROOF-02 (2026-12-23):** กับ TypeScript 6.0.3 ให้ระบุ `tsconfig.compilerOptions.lib` เป็นชุดเจาะจง เช่น `["dom","dom.iterable","es2022"]` — อย่าใส่ `"esnext"` เพราะ TS 6.0.3 ไม่มีไฟล์ `lib.esnext.d.ts` (Next build จะ fail `TS6053`); Next 16.5.3 จะปรับ `jsx` เป็น `react-jsx` และเพิ่ม `.next/dev/types/**/*.ts` ให้เองตอน build
 
-## 5. Component, state และ data flow
+## 6. Component, state และ data flow
 
+- **Server Components First:** component เป็น Server Component โดยค่าเริ่มต้น; ใช้ `'use client'` เฉพาะ leaf component ที่ต้องใช้ `useState`/`useEffect`/event handler/browser API/animation จริง ๆ และมีเหตุผล; ห้ามใส่ `'use client'` ใน `page`/`layout` หรือ component ใหญ่โดยไม่จำเป็น
+- **ข้อยกเว้น `'use client'`:** `error.tsx` ตามข้อกำหนด Next.js, client provider boundary (`src/app/providers.tsx` หรือเทียบเท่าที่มีเหตุผล), และ interactive leaf components (เช่น form/ปุ่ม/canvas/player); UI async ใช้ Suspense/`loading.tsx` ตามความเหมาะสม
 - **Reuse:** primitive ที่ใช้ซ้ำ (button/dialog/form field ฯลฯ) อยู่ใน `src/components/ui`; shared composite อยู่ใน `src/components`; component เฉพาะฟีเจอร์อยู่ใน `src/features/<feature>/components`; แยก component เมื่อช่วย reuse/อ่านง่าย ไม่แยกจนสื่อสารยาก
-- Server Components เป็นค่าเริ่มต้น; ใช้ Client Components เท่าที่จำเป็น (`'use client'`) และไม่ส่ง secret/ข้อมูลเกินสิทธิ์ลง client
 - จัดการ server state ด้วย TanStack Query (หรือ Next server data ตามความเหมาะสม); Zustand สำหรับ transient UI/editor state เท่านั้น; ห้ามเก็บสำเนา server state ซ้ำ; form ใช้ React Hook Form + `zodResolver` และ schema จาก `src/domain`/feature
 - Mutation ที่มี idempotency/conflict ต้องใช้ key/precondition ตาม API contract; แสดง `saved` หลัง server ยืนยันเท่านั้น; draft ข้อความในเครื่อง ≤24 ชม. ตาม [board-collaboration](board-collaboration.md) และตรวจสิทธิ์ก่อนคืน/ส่ง
 - Error/ผลลัพธ์ใช้ envelope และ error code กลางตาม [api-contract](api-contract.md)/[api-cross-cutting-contract](api-cross-cutting-contract.md); ข้อความ 403/404 กลางตาม ADR-0006 (ห้าม hardcode ข้อความกระจาย)
 
-## 6. Server, authorization, audit และ privacy
+## 7. Server, authorization, audit และ privacy
 
 - ทุก route handler/server action ต้อง authenticate → authorize (account Active/Family membership/role/ownership/visibility/time/consent/quota) → validate → service → repository; ห้ามเชื่อ actor/target จาก client โดยตรง
 - ใช้ helper กลางใน `src/server` สำหรับ session/authz/audit/idempotency/error mapping; ไม่กระจายการเช็ก role แบบ string ใน component
 - ใช้ transaction/constraint/serializable ตาม invariant ที่ต้อง atomic (invite accept, last-owner guard, quota/reservation, delete/restore, Capsule seal/open ฯลฯ); หลีกเลี่ยง race
-- Audit events ตาม [api-audit-events-draft](api-audit-events-draft.md) (tiers/fields ยังรอ D3/D4); audit ต้องไม่เก็บ body/secret/URL ที่มี token
+- Audit events ตาม [api-audit-events-draft](api-audit-events-draft.md) (Tier 1+2 + Tier 3 เฉพาะ deny สำคัญตาม ADR-0038); audit ต้องไม่เก็บ body/secret/URL ที่มี token
 - Media: ตรวจ bytes/ชนิด/content ไม่เชื่อ extension/MIME จาก client; ใช้ Sharp/FFmpeg ฝั่ง server/worker ตาม ADR-0032; ไม่เก็บ raw fallback; cleanup/temporary ตาม retention
-- Realtime: การเปลี่ยนแปลง state ต้องผ่าน server-authoritative command; presence/draft/preview แยกจาก committed state และไม่เก็บประวัติ cursor; ตัด connection/สิทธิ์เมื่อถูกถอน (กลไก Cloudflare DO ยังต้องพิสูจน์)
+- Realtime: การเปลี่ยนแปลง state ต้องผ่าน server-authoritative command; presence/draft/preview แยกจาก committed state และไม่เก็บประวัติ cursor; ตัด connection/สิทธิ์เมื่อถูกถอน
 
-## 7. UI, styling และ accessibility
+## 8. UI, styling และ accessibility
 
 - Tailwind CSS 4 แบบ CSS-first + design tokens; หลีกเลี่ยง inline style/CSS ซ้ำ; ใช้ component จาก `src/components/ui` (shadcn/Base UI) ก่อนสร้างใหม่
 - Mobile-first ตาม viewport 360/390/768/1440; ฟอนต์/ระยะอ่าน/ปุ่มแตะเป็นไปตาม requirements; รองรับภาษาไทย/ช่องว่าง/ข้อความยาว
 - ทุก flow ต้องมี loading/empty/error/conflict/no-permission; ใช้ focus management, keyboard, label, alt, reduced motion; หลีกเลี่ยงใช้สีอย่างเดียวสื่อความหมาย
 - Motion ใช้เท่าที่ช่วยให้เข้าใจและเคารพ `prefers-reduced-motion`; ไม่ blockers การใช้งานหลัก
 
-## 8. Testing, CI และ Definition of Done
+## 9. Testing, CI และ Definition of Done
 
 - **Unit:** Vitest สำหรับ domain/invariants/validators/authorization/quota/date/media rules
-- **Integration:** Vitest + Neon test branch (แยก/env; ข้อมูลสังเคราะห์) สำหรับ API/DB/auth/idempotency/media jobs; ห้ามใช้ข้อมูลจริง/secret จริง
-- **E2E/Browser:** Playwright สำหรับ flow สำคัญ, multi-client realtime (2 clients, 10 editors/board, reconnect/revoke ตามที่จะ implement), device/viewport matrix
-- **Accessibility:** `@axe-core/playwright` + manual checklist ตาม WCAG 2.2 AA
+- **Integration:** Vitest + Neon test branch/DB แยก (ข้อมูลสังเคราะห์) สำหรับ API/DB/auth/idempotency/media jobs; ห้ามใช้ข้อมูลจริง/secret จริง
+- **E2E/Browser:** Playwright สำหรับ flow สำคัญ, multi-client realtime, device/viewport matrix; `@axe-core/playwright` + manual checklist ตาม WCAG 2.2 AA
 - **CI:** GitHub Actions สำหรับ lint/typecheck/unit/integration/build/contract/schema checks และ E2E/a11y smoke ตามความเหมาะสม; ต้องบันทึกผล/artifact/commit; ไม่มี secret ใน log
-- **DoD:** งานเสร็จเมื่อ code + tests ตาม trace + security/a11y/perf checks ตาม scope + docs/ADR/STATUS/ticket อัปเดต + หลักฐานผลรัน; test เดิม 15 รายการของ prototype ไม่ใช่ acceptance ของระบบจริง
-- ห้ามอ้างว่าผ่าน runtime/free-tier/security/device/performance โดยไม่มีผลรันจริง
+- **DoD:** งานเสร็จเมื่อ code + tests ตาม trace + security/a11y/perf checks ตาม scope + docs/STATUS/ticket อัปเดต + หลักฐานผลรันจริง + ผ่านการตรวจของผู้ใช้ก่อน commit; test เดิม 15 รายการของ prototype ไม่ใช่ acceptance ของระบบจริง
 
-## 9. Git workflow และเอกสาร
+## 10. Git workflow, review และเอกสาร
 
-- คง workflow ปัจจุบัน: local commits บน `main` + push ขึ้น `origin/main` ตามที่ผู้ใช้อนุญาต; commit เล็กและตรง scope
+- **ห้าม commit/push ก่อนผู้ใช้อนุมัติ** (กฎ 2026-12-23 แทนคำสั่งเดิม 2026-12-18): ทำงาน → ตรวจ/ทดสอบ → ส่งสรุปให้ผู้ใช้ตรวจ → รออนุมัติ → commit/push; ใช้กับงานเอกสารด้วย
 - ใช้ prefix แบบ conventional: `docs:`, `feat:`, `fix:`, `test:`, `refactor:`, `chore:`; ข้อความสรุปสิ่งที่เปลี่ยนและเหตุผลสั้น
-- ก่อน commit: ตรวจ `git status`, tests/checks ตาม scope, `git diff --check`, และเอกสาร/STATUS/ADR ที่เกี่ยวข้อง
-- ห้าม commit `.env`, secret, build output, `node_modules` หรือไฟล์ชั่วคราว; ไม่อ้าง commit/push ถ้ายังไม่ได้รันจริง
+- ก่อน commit: ตรวจ `git status`, tests/checks ตาม scope, `git diff --check`, อัปเดตเอกสาร/STATUS/ADR ที่เกี่ยวข้อง และได้รับการอนุมัติแล้ว
+- ห้าม commit `.env`, secret, build output, `node_modules`, `src/generated` หรือไฟล์ชั่วคราว; ไม่อ้าง commit/push ถ้ายังไม่ได้รันจริง
 - การเปลี่ยน convention/architecture ให้บันทึก ADR หรืออัปเดตเอกสารนี้พร้อมเหตุผล; links ภายในใช้ relative path
 
-## 10. Windows-only development
+## 11. Windows-only development
 
 - เครื่องพัฒนาเป็น Windows ตามที่ผู้ใช้ยืนยัน; ใช้ pnpm/Node scripts ที่ cross-platform (หลีกเลี่ยง bash-only syntax/flags ใน package scripts)
-- Local DB ใช้ Neon branch (5B) ผ่าน env/connection string — ไม่ต้องติดตั้ง Docker; ต้องแยก branch/env และไม่ใช้ข้อมูลจริง
+- Local DB ใช้ Neon branch/DB แยก ผ่าน env/connection string — ไม่ต้องติดตั้ง Docker; ต้องแยก branch/env และไม่ใช้ข้อมูลจริง
 - คำสั่งใน README ต้องใช้ได้บน PowerShell/cmd (และ CI Linux); หลีกเลี่ยง path separator แบบ hardcode
 
-## 11. ลำดับ scaffold ที่เสนอ (ยังไม่เริ่ม)
+## 12. สถานะ scaffold ปัจจุบัน (2026-12-23)
 
-1. ตรวจ Phase 0 gate/sign-off + registry/versions/license; สร้าง `package.json`, `tsconfig` strict, ESLint/Prettier, pnpm lockfile, `.env.example` (placeholder)
-2. ตั้งโครง `src/app`, `src/features`, `src/components/ui`, `src/domain`, `src/server`, `src/lib`, `prisma/`, `e2e/`
-3. ตั้ง Tailwind 4 + shadcn/ui (Base UI) + token/theme + Motion เฉพาะที่ใช้
-4. ตั้ง Prisma + Neon dev branch (เมื่อผู้ใช้อนุญาต MCP/secret), migration/seed workflow
-5. ตั้ง Vitest/Playwright/axe + GitHub Actions; อัปเดต README ตอน setup/running/testing
-6. บันทึกผล/หลักฐานใน IT-001/STATUS; ยังไม่เริ่ม IT อื่นจน dependency/เงื่อนไขพร้อม
-
-> **สถานะปัจจุบัน:** เอกสารนี้เป็นข้อตกลง conventions/scaffold ล่วงหน้า ยังไม่ได้สร้างไฟล์หรือรันคำสั่งใดจาก §11.
+- Phase 1 scaffold เสร็จ: `package.json`, `pnpm-lock.yaml`, `tsconfig.json`, ESLint/Prettier, Tailwind 4, Vitest/Playwright, `.env.example`, CI workflow, `src/app` + `/api/health`
+- Phase 2 Foundation เริ่มแล้ว: `prisma/schema.prisma` + migration `20261223000000_init_core` + seed, `src/server/env.ts` (Zod), `src/server/db/prisma.ts`, shared registry [docs/shared-code-registry.md](shared-code-registry.md)
+- ขั้นถัดไป: IT-004/005/006 (Better Auth/session, invite/activation/recovery, Family/roles/capability) — ดู [STATUS](STATUS.md)

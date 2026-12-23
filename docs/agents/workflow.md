@@ -37,7 +37,7 @@
 - ติดตามคำถามข้ามโมดูลใน open questions; คำถามใหม่ที่ชัดและยังไม่มี ticket ให้แตกเป็นไฟล์แยกใต้ `.scratch/<feature>/issues/` ตาม conventions และผูก dependencies
 - ห้ามแก้ baseline SRS เพื่อลบประวัติ; อัปเดต requirements/ADR และตาราง supersession เมื่อมีคำตอบยืนยัน ถ้า ADR ขัดกันให้ชี้ข้อขัดแย้ง ไม่เลือกแทนผู้ใช้
 - ถ้าหยุดรอคำตอบ ให้บันทึกคำถามที่รอใน ticket/STATUS พร้อม next action; ถ้ายังรับผิดชอบงานให้คง claimed ถ้าคืนงานให้ frontier ให้บันทึกเหตุผลก่อนเปลี่ยนกลับ open
-- ไม่ขยับไป implementation ขณะ Phase 0 gate ยังไม่ผ่าน เว้นผู้ใช้เปลี่ยน scope อย่างชัดเจน แล้วบันทึกการเปลี่ยนแปลงนั้น
+- หลังผ่าน Phase 0 gate (2026-12-23) ให้ทำ implementation ตาม Phase 1–7 ตาม scope ที่ผู้ใช้สั่ง และยึด `docs/coding-conventions.md`/`docs/shared-code-registry.md`; ยังต้องบันทึกการเปลี่ยนแปลง scope/ข้อตกลงก่อนลงมือ
 
 ### จุดตรวจหลังเอกสารพร้อม ก่อนเริ่ม code
 
@@ -55,11 +55,14 @@
 ## 6. Checklist ก่อนจบรอบ / ส่งต่อ
 
 - [ ] อัปเดต ticket ที่ทำ: คำตอบยืนยัน, ความคืบหน้า, ข้อค้าง และ next action
-- [ ] Sync map/requirements/ADR/open questions ที่เกี่ยวข้อง โดยไม่ทำสำเนาคำตอบละเอียดหลายแห่ง
+- [ ] อัปเดต [PROGRESS.md](../PROGRESS.md) ก่อนส่งตรวจทุกครั้ง: ติ๊กงานที่เสร็จพร้อมหลักฐาน, ระบุงานถัดไป/สิ่งที่รออนุมัติ, ห้ามติ๊กผ่านงานที่ยังไม่มีหลักฐาน
+- [ ] อัปเดตเอกสารที่เกี่ยวข้องให้ครบ (STATUS, ADR/spec, README, shared-code-registry, ticket/checklist ตามผลกระทบ) ก่อนส่งให้ผู้ใช้ตรวจ
 - [ ] อัปเดต [STATUS](../STATUS.md): phase/ขั้น, active ticket, งานเสร็จล่าสุด, คำถามที่รอ, สิ่งที่ยังไม่ทำ และ next action
 - [ ] ติ๊ก phase checklist เฉพาะที่มีหลักฐาน; ถ้า phase เปลี่ยน sync [roadmap](../roadmap.md) และลิงก์หลักฐาน gate
 - [ ] ตรวจ diff/links หรือ tests ตามงาน และบันทึกผลกับข้อจำกัดจริง
-- [ ] ตรวจ git จริงก่อนรายงาน commit/working tree; ผู้ใช้อนุญาตให้ทำงานใน scope ต่อเนื่องและ local commit แล้ว (2026-12-18) ให้แจ้งงานถัดไป → ทำและตรวจ/ทบทวน → รายงานผลก่อน commit → แจ้ง commit และงานถัดไป; ไม่ต้องขออนุญาต local commit ซ้ำ และไม่ push/PR โดยไม่มีคำสั่ง
+- [ ] **ตรวจ/อนุมัติก่อน commit (กฎ 2026-12-23):** หลังเขียน+ทดสอบเสร็จ ให้ส่งสรุป (สิ่งที่เปลี่ยน, ไฟล์ที่แก้, ผลทดสอบจริง, ข้อจำกัด/ความเสี่ยง, `git diff --stat`) ให้ผู้ใช้ตรวจ และ **รออนุมัติก่อน `git commit`/`git push` ทุกครั้ง รวมเอกสาร**; ห้าม commit/push เองก่อนได้อนุมัติ (แทนคำสั่งเดิม 2026-12-18); เมื่ออนุมัติแล้วจึง commit/push และรายงาน commit + งานถัดไป
+- [ ] ตรวจ `git status`/`git diff --check`/links/tests ตาม scope ก่อนส่งตรวจ; อ้างผลเฉพาะที่รันจริง
+- [ ] ยึด [coding-conventions.md](../coding-conventions.md) + [shared-code-registry.md](../shared-code-registry.md): แยกไฟล์ตามหน้าที่, kebab-case, Server Components First, Zod env, constants แยกโฟลเดอร์/ไฟล์ตามเรื่อง, อัปเดต registry เมื่อเพิ่ม/แก้ shared code
 - [ ] สรุปให้ผู้ใช้เห็นผล งานค้าง และจุดเริ่มต่อ โดยไม่ต้องพึ่งประวัติ chat
 
 บล็อกส่งต่อใน STATUS ควรตอบได้ในหนึ่งหน้าจอ: ตอนนี้อยู่ไหน → ทำอะไรแล้ว → รออะไร → เปิด ticket ไหนและทำอะไรต่อ หลักฐานรายละเอียดให้อยู่ใน ticket/docs ที่ลิงก์ไว้

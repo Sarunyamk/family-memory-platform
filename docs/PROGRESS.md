@@ -1,0 +1,50 @@
+# Progress Checklist — Our Roots
+
+อัปเดต: 2026-12-23 — Checklist กลางสำหรับดูความคืบหน้าและงานถัดไป; รายละเอียดสถานะ/ประวัติอยู่ใน [STATUS.md](STATUS.md), งาน implement ใน [implementation-tasks-draft.md](implementation-tasks-draft.md)
+
+## สถานะตอนนี้ (ณ 2026-12-23)
+
+- **Phase ปัจจุบัน:** Phase 2 — Foundation (กำลังทำ)
+- **งานที่ทำล่าสุด:** IT-003 Core schema/migrations/seed (commit `2d8564d`)
+- **งานถัดไป:** IT-004 — Auth/session (Better Auth config, invite/activation/recovery tables integration, dual session policy, revoke, Origin/CSRF guard, shared rate-limit)
+- **สิ่งที่รอผู้ใช้ตรวจ/อนุมัติก่อน commit:** เอกสาร convention + progress checklist รอบ 2026-12-23 (ยังไม่ commit)
+
+## Checklist ภาพรวม Phase
+
+- [x] **Phase 0 — Grill & Documentation:** ผ่าน gate 2026-12-23 — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md), EV-001–EV-021 ใน [proof-evidence-log.md](proof-evidence-log.md)
+- [x] **Phase 1 — Project Setup:** scaffold/Next.js/TypeScript/Tailwind/Vitest/Playwright/CI/env — commit `792ec65`; CI workflow รอผลรันจริงบน GitHub; ยังไม่ deploy Vercel
+- [ ] **Phase 2 — Foundation:** กำลังทำ (IT-003 เสร็จ; IT-004 ถัดไป; ดู checklist ด้านล่าง)
+- [ ] **Phase 3 — Family Tree & Life Book:** ยังไม่เริ่ม (IT-008, IT-009, IT-011, IT-012 ส่วนที่เหลือ)
+- [ ] **Phase 4 — Memory Boards & Realtime:** ยังไม่เริ่ม (IT-013, IT-014)
+- [ ] **Phase 5 — Memories:** ยังไม่เริ่ม (IT-015, IT-016, IT-017, IT-018 บางส่วน)
+- [ ] **Phase 6 — MVP Release Readiness:** ยังไม่เริ่ม (IT-019, IT-020, IT-021, IT-024; runtime gates ตาม ADR-0046 §5)
+- [ ] **Phase 7 — Should Features:** ยังไม่เริ่ม (IT-022 On This Day เว็บ, IT-023 Time Capsule; LINE ยังไม่ทำ)
+
+## Checklist Phase 2 — Foundation (ละเอียด)
+
+- [x] **IT-001 / Phase 1:** Project scaffold + toolchain + lint/typecheck/test/build/CI + `.env.example` — commit `792ec65`
+- [x] **IT-002 (config/env ส่วนหลัก):** `.env.example` placeholder, `src/server/env.ts` Zod validation (lazy, ไม่ echo secret), `prisma.config.ts` อ่าน `.env.local`→`.env`, migration/seed workflow — commit `2d8564d` + `98212ee`; ยังไม่มี staging/production env provisioning
+- [x] **IT-003:** Core schema/migrations/seed — Better Auth tables + RecoveryCode/Invitation/SessionPolicy + Family/Group/Membership/GroupMembership/CapabilityOverride/CreationGrant + AuditEvent/IdempotencyRecord/DeletionLedger; check constraints + append-only triggers; migrate/seed + integration invariants 3/3 บน dev DB แยก `foundation_dev` — commit `2d8564d`
+- [ ] **IT-004 (ถัดไป):** Auth/session — Better Auth config + Prisma/Neon, public signup disabled, invite/activation/recovery custom tables, dual session policy, revoke/change-password, Origin/CSRF guard, shared DB rate-limit + tests
+- [ ] **IT-005:** Invite flow — SA create User/invite, Owner invite existing username (exact), inspect/redeem/reject/revoke/reissue, generic errors, single-use/attempts/expiry + tests
+- [ ] **IT-006:** Family/Group/roles/capability override/creation grant — FO/GO/last-owner/last-SA/Family invariant, capability evaluation/precedence, audit + tests
+- [ ] **IT-007:** Audit log core + idempotency record/cleanup + error envelope/requestId/redaction + tests
+- [ ] **IT-010:** Media foundation — upload context, readiness/limits/formats, variants, access URL (Sharp + FFmpeg/ffprobe + R2)
+- [ ] **IT-012:** Quotas/storage accounting/reservation/requests/approve-reject/direct adjust/storage cap
+- งาน Phase 2 อื่น ๆ ที่เกี่ยวข้อง: ดู [implementation-tasks-draft.md](implementation-tasks-draft.md) IT-004–IT-012
+
+## รอตรวจ/รออนุมัติ (ต้องรอผู้ใช้ก่อน commit/push)
+
+- [ ] เอกสาร convention + progress checklist รอบ 2026-12-23: [AGENTS.md](../AGENTS.md), [coding-conventions.md](coding-conventions.md), [shared-code-registry.md](shared-code-registry.md), [workflow.md](agents/workflow.md), [INDEX.md](INDEX.md), [README.md](../README.md), [STATUS.md](STATUS.md), [PROGRESS.md](PROGRESS.md) — รอตรวจ/อนุมัติก่อน commit
+- [ ] CI workflow `.github/workflows/ci.yml` ยังไม่ยืนยันผลรันจริงบน GitHub Actions
+- [ ] Vercel deploy / Cloudflare R2 / production-staging DB provisioning (Phase 2/6 runtime gates)
+
+## กติกาการอัปเดต checklist นี้
+
+- ทุกครั้งที่ทำงานเสร็จ **ก่อนส่งให้ผู้ใช้ตรวจ** ต้องอัปเดต:
+  1. ติ๊กงานที่เสร็จในไฟล์นี้ + ใส่หลักฐาน (commit/file/test/ผลรัน); งานที่ยังไม่มีหลักฐานคง `[ ]`
+  2. อัปเดตหัวข้อ “สถานะตอนนี้” (งานล่าสุด/งานถัดไป/สิ่งที่รอตรวจ)
+  3. อัปเดตเอกสารที่เกี่ยวข้อง (STATUS, ADR/spec/README/ticket/registry ถ้ามีผลกระทบ)
+  4. ระบุสิ่งที่ยังไม่ได้ทดสอบ/ข้อจำกัดอย่างตรงไปตรงมา
+- **ห้ามติ๊กผ่าน** งานที่ยังไม่ได้รัน/ยังไม่มีหลักฐาน; runtime gates ตาม ADR-0046 §5 ต้องคงสถานะเปิดจนกว่าจะผ่านจริง
+- Checklist นี้เป็นสรุปภาพรวม; รายละเอียดเชิงเทคนิคอยู่ใน [STATUS.md](STATUS.md), [proof-evidence-log.md](proof-evidence-log.md) และ ADRs

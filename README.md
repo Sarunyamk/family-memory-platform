@@ -173,12 +173,12 @@ node --test prototype/tests/board-space.test.cjs
 
 ## Git Workflow
 
-**ปัจจุบัน (Phase 1 — scaffold):**
+**กฎปัจจุบัน (2026-12-23):**
 - Branch หลัก: `main`; remote: `origin` → `https://github.com/Sarunyamk/family-memory-platform.git`
-- ทำงานเป็น commit ย่อยบน `main` และ push ขึ้น `origin/main` ตามที่เจ้าของโปรเจกต์อนุญาต
-- Commit message ที่ใช้อยู่ใน repo: `docs: ...` (อธิบายสิ่งที่เปลี่ยนแบบสั้นชัด); แนะนำ conventional prefixes ในอนาคต เช่น `feat:`, `fix:`, `test:`, `chore:`
-- ก่อน commit: ตรวจ `git status`, ตรวจลิงก์/ตาราง/ whitespace (`git diff --check`) และอัปเดต `docs/STATUS.md`/ticket ตาม workflow
-- ห้าม commit secret, `.env`, ไฟล์ build หรือ dependency โดยไม่ตั้งใจ
+- **ต้องส่งงานให้ผู้ใช้ตรวจและรออนุมัติก่อน `git commit` และ `git push` ทุกครั้ง (รวมงานเอกสาร):** สรุปสิ่งที่เปลี่ยน/ไฟล์ที่แก้/ผลทดสอบจริง/ข้อจำกัด/`git diff --stat` → รออนุมัติ → จึง commit/push
+- Commit message ใช้ conventional prefixes: `docs:`, `feat:`, `fix:`, `test:`, `refactor:`, `chore:`; ข้อความสั้นชัด
+- ก่อนส่งตรวจ: ตรวจ `git status`, tests/checks ตาม scope, `git diff --check` และอัปเดต `docs/STATUS.md`/ticket ตาม workflow
+- ห้าม commit `.env`, `.env.local`, secret, `node_modules`, `.next`, `src/generated` หรือไฟล์ชั่วคราว
 
 **Pull Request / Branch (อนาคต):**
 - ยังไม่มี branch protection หรือข้อตกลง PR flow เป็นทางการ; เมื่อเริ่ม implementation แนะนำใช้ branch ตามงาน เช่น `feat/<scope>`, `fix/<scope>`, `docs/<scope>` และเปิด PR พร้อมสรุปการทดสอบ/เอกสารอัปเดต
@@ -253,6 +253,7 @@ node --test prototype/tests/board-space.test.cjs
 | Requirements ปัจจุบัน | [docs/requirements.md](docs/requirements.md) |
 | Open questions | [docs/open-questions.md](docs/open-questions.md) |
 | STATUS (งานล่าสุด/จุดเริ่มต่อ) | [docs/STATUS.md](docs/STATUS.md) |
+| PROGRESS (checklist ความคืบหน้า/งานถัดไป) | [docs/PROGRESS.md](docs/PROGRESS.md) |
 | Roadmap | [docs/roadmap.md](docs/roadmap.md) |
 | Glossary | [GLOSSARY.md](GLOSSARY.md) |
 | ADRs | [docs/adr/](docs/adr/) (รวม [ADR-0035](docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md)) |

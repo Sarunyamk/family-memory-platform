@@ -11,13 +11,15 @@ Agent ใหม่เริ่มที่ [STATUS — ทำต่อจาก�
 | เอกสาร | หน้าที่ |
 | --- | --- |
 | [STATUS](STATUS.md) | Snapshot ล่าสุด: phase/ขั้น, งานเสร็จ, คำถามค้าง, next action และ checklist ความพร้อม |
+| [PROGRESS](PROGRESS.md) | Checklist ความคืบหน้ากลางสำหรับผู้ใช้: ทำถึงไหนแล้ว/งานถัดไป/สิ่งที่รอตรวจ-อนุมัติ + กติกาอัปเดตทุกครั้งที่ส่งงาน |
 | [Agent workflow](agents/workflow.md) | ลำดับอ่าน, วิธี claim/ทำ/resolve งาน, skills ตามงาน และ checklist ก่อนส่งต่อ; ดู [Domain docs](agents/domain.md) และ [Issue tracker](agents/issue-tracker.md) |
 | [Tech Stack ที่ยืนยัน](tech-stack.md) | ผลรอบ techstack 2026-12-22: Next.js/TS full-stack, Vercel Hobby, Prisma/Neon, Cloudflare R2/DO+WebSocket, Better Auth + ตารางเราเอง, Sharp/FFmpeg, Vitest/Playwright/axe; บัญชี/คีย์ผู้ใช้ถือเอง; ยังไม่ install/มี proof §5 |
 | [แผนพิสูจน์ Phase 0 ร่าง](phase0-proof-plan-draft.md) | แผนพิสูจน์ OQ-13 Better Auth, dependency/license/Windows, OQ-11 free-tier/ความจุ, OQ-12 backup/restore, media, realtime, jobs/DB/CI + evidence template (PROOF-01–07; ยังไม่มี install/บัญชี/MCP/ผลรัน) |
 | [Desk check เอกสารทางการ 2026-12-22](desk-check-official-2026-12-22.md) | ข้อเท็จจริงเบื้องต้นจากเอกสารทางการ (Better Auth, Vercel Hobby/Schedules, Cloudflare DO/R2 Free, Neon Free) สำหรับเตรียม proof — ไม่ใช่ผลรัน/บัญชีจริง |
 | [Proof evidence log](proof-evidence-log.md) | บันทึกหลักฐานการพิสูจน์ Phase 0 (EV-001 environment, EV-002 registry metadata — partial; ยังไม่มี install/บัญชี/runtime) |
 | [Checklist เตรียมบัญชี/สิทธิ์เพื่อเริ่มพิสูจน์](proof-setup-checklist.md) | สิ่งที่เจ้าของบัญชีต้องเตรียม (Vercel/Cloudflare/Neon ฟรี + MCP/สิทธิ์) และสิ่งที่ agent จะทำต่อ — ยังไม่ใช่ผลพิสูจน์ |
-| [Coding Conventions & Scaffold](coding-conventions.md) | กฎโครงสร้างแบบ Feature-first + shared, SSOT/no-dup, component reuse, TypeScript/Zod, server authority/authz, UI/a11y, tests/CI/Git/Windows; scaffold ยังไม่เริ่ม |
+| [Coding Conventions & Scaffold](coding-conventions.md) | กฎโครงสร้าง/การเขียนโค้ด: แยกไฟล์ตามหน้าที่, kebab-case, component 1 ไฟล์/1 component (ตระกูลเดียวกันรวมได้), shared util 1 ไฟล์/1 ฟังก์ชัน, Zod env, Server Components First, constants แยกโฟลเดอร์/ไฟล์ตามเรื่อง, ก่อน/หลังเขียนโค้ด และส่งตรวจก่อน commit (อัปเดต 2026-12-23) |
+| [Shared Code Registry](shared-code-registry.md) | ทะเบียนกลางของ shared util/hook/component — ค้นก่อนสร้างและอัปเดตทุกครั้งที่เพิ่ม/แก้ (อัปเดต 2026-12-23) |
 | [Implementation task breakdown ร่าง](implementation-tasks-draft.md) | Phase 0.3 draft: IT-001–025 แยก task ตาม Phase/Milestone พร้อม acceptance/trace และ dependencies — stack/tooling ยืนยันแนวทางแล้ว (ADR-0035) แต่ยังไม่เริ่ม/ไม่ estimate/รอ freeze+proof |
 | [FR/AC → Task → Test trace ร่าง](fr-ac-task-test-trace-draft.md) | Phase 0.3 draft: matrix FR/AC/spec → IT task → test/acceptance IDs → milestone (P1–P5) + Definition of Ready/Done — Planned ทั้งหมด |
 | [Architecture & logical data model ร่าง](architecture-data-model-draft.md) | Phase 0.3 draft: logical layers, entity/relations/invariants/state machines; stack direction confirmed (ADR-0035) + **ข้อเสนอ schema S1–S11 (2026-12-22) ใน §5.1** — ยังไม่ freeze schema/DB/field/index/ไม่ใช่ Prisma schema หรือ migration |

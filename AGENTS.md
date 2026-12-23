@@ -10,11 +10,19 @@ Start with `docs/INDEX.md` and `docs/requirements.md`. Track unresolved decision
 
 ### Before implementation
 
-The user explicitly requires a separate discussion of library choices and coding conventions after the documentation is ready and before coding starts, including project scaffolding/setup. Do not ask for these choices during the current documentation work. At the Phase 0 exit, ask the user, record their confirmed guidance in the project docs, and only then proceed with implementation. Existing stack directions and research are inputs, not a substitute for this discussion. See `docs/STATUS.md` and `docs/agents/workflow.md`. The user-confirmed outcome of the 2026-12-22 discussion is recorded in `docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md`, `docs/tech-stack.md`, and `docs/coding-conventions.md`; Phase 0 gate/sign-off/proofs still apply before any scaffold/implementation.
+The user requires a separate discussion of library choices and coding conventions before coding starts, including project scaffolding/setup. That discussion happened on 2026-12-22 (stack/scaffold → `docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md`, `docs/tech-stack.md`) and was refined on 2026-12-23 for code organization, env validation, shared-code registry, Server Components First, constants and review workflow → `docs/coding-conventions.md` and `docs/shared-code-registry.md`. Phase 0 gate passed on 2026-12-23 (`docs/adr/0046-v1-freeze-and-phase0-gate.md`); implementation proceeds by phase gates with the confirmed conventions.
 
-### Continuous work and commits
+### Coding conventions
 
-The user authorizes continuing in-scope work and local commits. Announce the next work item, complete proportionate verification/review, report results before committing, then report the commit and next item. Ask the user for missing product decisions while continuing independent work. This does not authorize paid services, pushes/PRs, or bypassing the pre-implementation discussion.
+Follow `docs/coding-conventions.md`: separate files/folders by responsibility (utils/functions, types/Zod, components, constants, server), kebab-case file names, one component per file (similar component families may share a file), one file per shared function, shared code documented in `docs/shared-code-registry.md`, Zod validation for env before use, constants in topic-split folders, Server Components First with `'use client'` only on justified leaves, no unnecessary hardcoding, tests colocated (`tests/e2e/` for E2E), and the before/after-coding checks listed there.
+
+### Progress tracking and related docs
+
+After every work item, before asking for review, update [docs/PROGRESS.md](docs/PROGRESS.md) (tick completed checklist items with evidence, update current/next item and pending-review list) and all related docs (STATUS, ADR/spec, README, shared-code-registry, ticket/checklist as applicable). Never tick an item without actual evidence/results, and keep untested/runtime-gate items open. Detail stays in STATUS/tickets/ADRs; PROGRESS is the at-a-glance checklist for the user.
+
+### Continuous work, review and commits
+
+The user's instruction of 2026-12-23 overrides the earlier automatic local-commit authorization: continue in-scope work, complete proportionate verification, then stop and send the user a review summary (what changed, files, commands/results actually run, limitations/risks, `git diff --stat`). Do NOT `git commit` or `git push` until the user explicitly approves that change; this applies to documentation-only changes too. After approval, commit and push as approved, then report the commit and next item. Ask the user for missing product decisions while continuing independent work. Never use paid services or bypass phase gates/conventions.
 
 ### Issue tracker
 
