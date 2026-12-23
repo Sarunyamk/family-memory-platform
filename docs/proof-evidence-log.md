@@ -70,6 +70,15 @@
   - `dist/plugins/username/index.mjs`: เป็น plugin เสริม email/password สำหรับ username login (ไม่พบ endpoint สมัครสมาชิกแบบไม่มีอีเมลในไฟล์นี้).
 - **ผล:** แนวทาง Better Auth + ตาราง/ขั้นตอน invite ของเราต้องทดสอบวิธีสร้าง User ฝั่ง server ผ่าน adapter (ไม่ผ่าน public sign-up) หรือใช้ field/plugin เสริม; ยังไม่ยืนยันว่า Better Auth ยอมให้ `email` ว่าง/ไม่มีจริงได้หรือไม่ และห้ามเก็บอีเมลจริง/ผูกบริการอีเมลตาม ADR-0009. ต้องทดสอบกับ DB จริงใน PROOF-01 (Neon branch) ก่อนสรุป; ถ้าต้องใช้ค่าอีเมลสังเคราะห์/internal เท่านั้น ให้ประเมินว่าเข้าข่าย “ไม่บังคับกรอกอีเมล/ไม่เก็บอีเมลจริง” หรือไม่ และบันทึกเป็น decision ก่อน freeze.
 
+## EV-006 — ตรวจบัญชีจริงผ่าน MCP (PROOF-03 บางส่วน) — 2026-12-23
+
+- เชื่อม MCP ทางการ 3 ตัวสำเร็จ (Orca/OpenCode): Cloudflare (`https://mcp.cloudflare.com/mcp`), Vercel (`https://mcp.vercel.com`), Neon (`https://mcp.neon.tech/mcp`); ตรวจแบบอ่านอย่างเดียว ไม่มี secrets ในบันทึกนี้.
+- **Vercel:** team `Mink6464's projects` plan **hobby** (ยืนยันจาก `list_teams`/`get_team`); มี 4 โปรเจกต์เดิม (ไม่แตะ); `list_billing_charges` ช่วง 2026-12-01 ถึง 2026-12-23 ตอบ 404 `costs_not_found` (ไม่มีรายการค่าใช้จ่ายในช่วง; ยังไม่ใช่หลักฐาน capacity/usage ครบ).
+- **Neon:** 1 organization plan **free** (`org-cold-surf-41277446`, `managed_by: vercel`); มี 2 โปรเจกต์เดิม `transaction`/`todolist` (branch `main` archived, logical_size ~31MB/โปรเจกต์, เป็น Vercel production branch — ห้ามแตะ/ไม่สร้าง branch บนข้อมูลเดิม). `create_project` ผ่าน MCP ถูกปฏิเสธ `404 organization is managed by Vercel`; `get_project_consumption` ถูกปฏิเสธ `403 included with Launch plans and above`. ยังไม่มี project/branch แยกสำหรับ proof และยังทดสอบส่วนนี้ไม่ได้.**
+- **Cloudflare:** บัญชี 1 บัญชี; workers script เดิม 1 ตัว, Durable Objects namespaces = 0; R2 ยังไม่เปิดใช้งาน (`GET .../r2/buckets` ตอบ error 10042 "Please enable R2 through the Cloudflare Dashboard"); subscription/usage calls ตอบ `403 insufficient_scope: billing:read` เพราะ OAuth ที่ให้ไว้ยังไม่พอ (น่าจะ Read only/Minimal) → ยังอ่านโควตา billing โดย API ไม่ได้และยังสร้าง resource ไม่ได้.
+- **สิ่งที่ต้องให้เจ้าของบัญชีทำก่อนดำเนินการต่อ:** (1) สร้าง Neon database/project ฟรีแยกสำหรับ proof ผ่าน Vercel Dashboard (Storage/Neon) หรือ Neon-managed org ใหม่ (org เดิมสร้างผ่าน MCP ไม่ได้); (2) เปิด R2 ใน Cloudflare Dashboard (ผูกบัตรเฉพาะกรณี 1A/no charge; ห้าม paid) และสร้าง bucket สำหรับ proof หรือ reconnect MCP เป็นสิทธิ์ที่สร้าง resource ได้; (3) ถ้าต้องให้ agent อ่าน usage/billing และสร้าง DO namespace ต้อง reconnect Cloudflare MCP ให้มี scope นั้น (Full access ชั่วคราวหรือ API token แบบจำกัดสิทธิ์ผ่าน secret/env).
+- **ผล:** PROOF-03 ยังไม่ผ่าน; ได้ข้อเท็จจริงแผน/ข้อจำกัดจริงแล้วบางส่วน; ไม่มีการสร้าง/แก้/ลบ resource ใหม่บน cloud ในรอบนี้.
+
 ## ยังไม่มีหลักฐานในรอบนี้
 
 - PROOF-01 (Better Auth runtime/no-email/session) — มีเพียง desk check เอกสาร;
@@ -78,4 +87,4 @@
 - PROOF-02 (ติดตั้ง/peer/audit) — มี EV-003 บางส่วน (ติดตั้งในโฟลเดอร์ proof บน Windows สำเร็จหลัง approve builds + override audit; ยังไม่ทดสอบ build/Playwright/Prisma generate/Neon);
 - PROOF-05 (media) — มี EV-004 บางส่วน (Sharp decode PNG/JPEG/WebP ได้ แต่ HEIC/HEVC decode ไม่ได้; `heic-convert`/`libheif-js` เป็นแนวทางที่ทดลองผ่านบางส่วน; FFmpeg ยังไม่มี);
 
-- **สถานะรวม:** PROOF-02/05 เริ่มแล้วบางส่วน (EV-001–EV-004) — ยังไม่ใช่ Phase 0 exit; ไม่ resolve ticket 19/20/21; ไม่มี paid service/secret ใน log นี้; โฟลเดอร์ proof อยู่นอก repo และไม่ได้ commit ไฟล์ที่ติดตั้ง.
+- **สถานะรวม:** PROOF-02/05 เริ่มแล้วบางส่วน + PROOF-03 ตรวจบัญชีจริงแล้วบางส่วน (EV-001–EV-006) — ยังไม่ใช่ Phase 0 exit; ไม่ resolve ticket 19/20/21; ไม่มี paid service/secret ใน log นี้; โฟลเดอร์ proof อยู่นอก repo และไม่ได้ commit ไฟล์ที่ติดตั้ง; ติดขั้นตอนสร้าง Neon project ใหม่/R2/Cloudflare scope ที่ต้องให้เจ้าของบัญชีทำใน dashboard.

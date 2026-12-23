@@ -1,12 +1,20 @@
 # Checklist เตรียมบัญชี/สิทธิ์เพื่อเริ่มพิสูจน์ (สำหรับเจ้าของโปรเจกต์)
 
-อัปเดต 2026-12-22 — ใช้คู่กับ [phase0-proof-plan-draft.md](phase0-proof-plan-draft.md) และ [proof-evidence-log.md](proof-evidence-log.md). **ผู้ใช้เป็นเจ้าของบัญชี/คีย์ทั้งหมดตาม [ADR-0043](adr/0043-single-owner-custody-and-operator.md); ห้ามส่งรหัสผ่าน/คีย์/connection string ในแชตหรือ commit ลง repo; งบ 0 บาท ไม่สมัคร/อัปเกรด paid plan.**
+อัปเดต 2026-12-23 — ใช้คู่กับ [phase0-proof-plan-draft.md](phase0-proof-plan-draft.md) และ [proof-evidence-log.md](proof-evidence-log.md). **ผู้ใช้เป็นเจ้าของบัญชี/คีย์ทั้งหมดตาม [ADR-0043](adr/0043-single-owner-custody-and-operator.md); ห้ามส่งรหัสผ่าน/คีย์/connection string ในแชตหรือ commit ลง repo; งบ 0 บาท ไม่สมัคร/อัปเกรด paid plan.**
 
-## สถานะปัจจุบัน (2026-12-22)
+## สถานะก่อนหน้า (2026-12-22; บันทึกประวัติ — ปัจจุบันดูหัวข้อ 2026-12-23 ด้านบน)
 
 - เริ่ม PROOF-02/05 บางส่วนในโฟลเดอร์ proof นอก repo แล้ว (ไม่ได้แตะ repo/ไม่ได้สร้าง resource คลาวด์): EV-001–EV-004 ใน [proof-evidence-log.md](proof-evidence-log.md).
-- ยังไม่มีบัญชี/โปรเจกต์/resource บน Vercel, Cloudflare หรือ Neon; ยังไม่เชื่อม MCP.
-- ขั้น PROOF-01/03/04/06/07 ที่เหลือต้องใช้บัญชี/ฐานข้อมูล/พื้นที่จริง (ฟรี) ของคุณ.
+- ตอนนั้นยังไม่มีบัญชี/โปรเจกต์/resource บน Vercel, Cloudflare หรือ Neon และยังไม่เชื่อม MCP; ปัจจุบันเชื่อมแล้วแต่ยังไม่มีโปรเจกต์ proof ใหม่/R2 (ดูสถานะ 2026-12-23).
+
+## สถานะล่าสุด (2026-12-23)
+
+- **MCP เชื่อมแล้วทั้ง 3:** Cloudflare, Vercel, Neon ผ่าน Orca/OpenCode.
+- ตรวจแบบอ่านอย่างเดียว: Vercel team = **Hobby**; Neon org = **Free** แต่ `managed_by: vercel` (มี 2 โปรเจกต์เดิม มีข้อมูล ~31MB — ห้ามแตะ) → สร้างโปรเจกต์ใหม่ผ่าน MCP ไม่ได้; Cloudflare เปิด Worker เดิมไว้ 1 ตัว, **R2 ยังไม่เปิด**, DO namespace = 0 และ OAuth ยังไม่มีสิทธิ์ `billing:read`/เขียน.
+- **สิ่งที่คุณต้องทำต่อ (เร่งด่วน 2 ข้อ):**
+  1. **Neon:** ใน Vercel Dashboard → Storage (หรือ Integrations → Neon → Create/Add database) สร้าง database ใหม่ชื่อ **`family-memory-proof`** เลือก region **Singapore** และแผน **Free** (ข้าม connect project ได้); หรือถ้าใช้ Neon Console ให้สร้าง org ใหม่แบบ Neon-managed ก่อนแล้วสร้าง project ฟรีชื่อเดียวกัน.
+  2. **Cloudflare:** เปิด **R2** ใน Dashboard (ถ้าขอผูกบัตร ทำได้เฉพาะเงื่อนไข 1A/ไม่มีค่าใช้จ่าย; ห้ามสมัคร/อัปเกรด paid) แล้วแจ้งผม; ถ้าต้องการให้ผมสร้าง bucket/DO และอ่าน usage เอง ให้ reconnect Cloudflare MCP แล้วเลือกสิทธิ์ที่มากขึ้น (หรือให้ API token แบบจำกัดสิทธิ์ผ่าน env/secret — ห้ามส่งในแชท).
+- ยังไม่มีบัญชี/โปรเจกต์ proof ใหม่ถูกสร้าง; ยังไม่ผ่าน PROOF-03/01/04/06/07.
 
 ## สิ่งที่ต้องเตรียม (ทำเท่าที่พร้อม ทีละข้อ)
 
