@@ -99,7 +99,17 @@ cp .env.example .env.local   # Windows PowerShell: Copy-Item .env.example .env.l
 
 - **Environment variables / secrets:** ดูรายการ placeholder ทั้งหมดใน [`.env.example`](.env.example); คัดลอกเป็น `.env.local` แล้วกรอกค่าจริงในเครื่อง/ผู้ให้บริการเท่านั้น (ห้าม commit `.env*` ยกเว้น `.env.example`; ห้ามใส่ secret ใน client/log)
   - `NEXT_PUBLIC_APP_URL`, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `R2_ACCOUNT_ID`, `R2_BUCKET_NAME`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BACKUP_PREFIX`, `BACKUP_ENCRYPTION_KEY_BASE64` (และ `FFMPEG_PATH`/`FFPROBE_PATH` ถ้าต้องการ override)
-- **Database:** scaffold ยังไม่สร้าง Prisma schema/migration หรือเชื่อม DB จริง; เมื่อเริ่ม Phase 2 จะใช้ Neon branch สำหรับ dev/test (ไม่ใช้ Docker) และค่า `DATABASE_URL` ใน `.env.local`
+- **Database (Phase 2 Foundation):**
+  - Schema: [`prisma/schema.prisma`](prisma/schema.prisma) (generated client ที่ `src/generated/prisma` — ไม่ commit; `pnpm install`/`pnpm db:generate` สร้างให้)
+  - Migration: `prisma/migrations/20261223000000_init_core` (มี check constraints + append-only triggers สำหรับ `audit_event`/`deletion_ledger` เพิ่มใน SQL)
+  - คำสั่ง (ต้องมี `DATABASE_URL` ของ dev branch/DB แยกใน `.env.local` หรือ env):
+    ```bash
+    pnpm db:generate     # prisma generate
+    pnpm db:migrate      # prisma migrate deploy
+    pnpm db:seed         # ตรวจการเชื่อมต่อแบบ idempotent (ยังไม่ seed ข้อมูลผู้ใช้จริง)
+    ```
+  - Integration invariants (ต้องมี DB ทดสอบแยก + `RUN_DB_TESTS=1`): `RUN_DB_TESTS=1 pnpm test:integration` — บน PowerShell ใช้ `$env:RUN_DB_TESTS="1"; pnpm test:integration`; test รันใน transaction แล้ว rollback ไม่ทิ้งข้อมูล
+  - ฐานข้อมูล dev ที่ใช้ตรวจรอบนี้คือ `foundation_dev` ใน Neon proof project (แยกจาก production; ไม่มี secret ใน repo); production/staging DB จะตั้งเมื่อพร้อม deploy
 - **External APIs:** ยังไม่มีการเชื่อมต่อ API ภายนอก/MCP ในโค้ดแอป; Cloudflare R2/Durable Objects, Neon และ Vercel จะตั้งค่าเมื่อพร้อมและผู้ใช้อนุญาต; ไม่มี paid plan/อัปเกรดอัตโนมัติ (แนวทาง ops/backup อยู่ใน [ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md))
 - **Prototype:** ไม่ต้องตั้งค่าใด ๆ; ถ้าต้องการรีเซ็ตข้อมูล mock ให้ล้าง site data/localStorage ของเบราว์เซอร์ใน origin ที่เปิด (ระบบไม่ auto reset ข้อมูลผู้ใช้)
 
@@ -139,7 +149,9 @@ node --test prototype/tests/board-space.test.cjs
 | `tests/e2e/` | Playwright smoke test (`smoke.spec.ts`) |
 | `.github/workflows/ci.yml` | CI พื้นฐาน: install → lint → typecheck → test → build |
 | `.env.example` | รายการ env placeholder (ไม่มี secret จริง) |
-| `src/features/`, `src/components/`, `src/domain/`, `src/server/`, `src/lib/`, `prisma/` | โครงสร้างเป้าหมายตาม [Coding Conventions](docs/coding-conventions.md); จะเริ่มสร้างเมื่อimplement ฟีเจอร์ใน Phase 2 เป็นต้นไป |
+| `prisma/` | `schema.prisma` (core foundation S1–S11), migration `20261223000000_init_core`, `seed.mts` (connectivity check) |
+| `src/server/` | server-only code: `env.ts` (Zod validation), `db/prisma.ts` (Prisma 7 + Neon adapter), schema integration test |
+| `src/features/`, `src/components/`, `src/domain/`, `src/lib/` | โครงสร้างเป้าหมายตาม [Coding Conventions](docs/coding-conventions.md); จะเริ่มสร้างเมื่อ implement auth/Family/UI ใน Phase 2 เป็นต้นไป |
 | `prototype/` | HTML/CSS/JavaScript mock และ tests ของ prototype (ไม่ใช่ production) |
 | `.scratch/product-docs/` | tickets, research, review, freeze/sign-off artifacts ภายใน (ประวัติ) |
 | `docs/INDEX.md` | ดัชนีเอกสารทั้งหมดและลำดับการอ่าน |

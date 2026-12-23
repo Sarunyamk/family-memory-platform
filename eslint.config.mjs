@@ -16,5 +16,6 @@ export default defineConfig([
     "prototype/**",
     ".scratch/**",
     "docs/**",
+    "src/generated/**",
   ]),
 ]);

@@ -1,0 +1,419 @@
+// v1 logical schema S1-S11 + Better Auth core. Frozen by ADR-0046.
+// Physical names are snake_case; wire camelCase mapping belongs to domain/API layers.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PlatformRole {
+  platform_super_admin
+
+  @@map("platform_role")
+}
+
+enum AccountStatus {
+  active
+  inactive
+
+  @@map("account_status")
+}
+
+enum FamilyRole {
+  family_owner
+  family_editor
+  family_viewer
+
+  @@map("family_role")
+}
+
+enum GroupRole {
+  group_owner
+  group_editor
+  group_viewer
+
+  @@map("group_role")
+}
+
+enum Capability {
+  graphManage    @map("graph.manage")
+  treeRootManage @map("tree.root.manage")
+  groupManage    @map("group.manage")
+  boardManageAll @map("board.manage_all")
+  quotaManage    @map("quota.manage")
+  exportFamily   @map("export.family")
+  auditRead      @map("audit.read")
+
+  @@map("capability")
+}
+
+enum CapabilityScope {
+  family
+  group
+
+  @@map("capability_scope")
+}
+
+enum OverrideEffect {
+  allow
+  deny
+
+  @@map("override_effect")
+}
+
+enum InvitationStatus {
+  pending
+  accepted
+  declined
+  revoked
+  expired
+
+  @@map("invitation_status")
+}
+
+enum GrantStatus {
+  active
+  consumed
+  revoked
+
+  @@map("grant_status")
+}
+
+enum AuditOutcome {
+  success
+  denied
+  failed
+
+  @@map("audit_outcome")
+}
+
+enum IdempotencyState {
+  processing
+  completed
+
+  @@map("idempotency_state")
+}
+
+enum DeletionKind {
+  soft_delete
+  restore
+  purge
+  permanent_delete
+
+  @@map("deletion_kind")
+}
+
+// ---------- Better Auth tables (auth_user/auth_session/etc.) ----------
+
+model User {
+  id              String        @id @default(uuid()) @db.Uuid
+  name            String
+  email           String        @unique
+  emailVerified   Boolean       @default(false)
+  image           String?
+  createdAt       DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime      @updatedAt @db.Timestamptz(3)
+  username        String?       @unique
+  displayUsername String?
+  status          AccountStatus @default(active)
+  platformRole    PlatformRole?
+  accountRevision Int           @default(1)
+
+  sessions                   Session[]
+  accounts                   Account[]
+  recoveryCodes              RecoveryCode[]
+  memberships                Membership[]
+  groupMemberships           GroupMembership[]
+  invitationsCreated         Invitation[]         @relation("InvitationCreatedBy")
+  invitationsTargeted        Invitation[]         @relation("InvitationTargetedUser")
+  capabilityOverrides        CapabilityOverride[] @relation("CapabilityOverrideUser")
+  capabilityOverridesUpdated CapabilityOverride[] @relation("CapabilityOverrideUpdatedBy")
+  creationGrantsIssued       CreationGrant[]      @relation("CreationGrantIssuedBy")
+  creationGrantsReceived     CreationGrant[]      @relation("CreationGrantIssuedTo")
+
+  @@map("auth_user")
+}
+
+model Session {
+  id        String         @id @default(uuid()) @db.Uuid
+  expiresAt DateTime       @db.Timestamptz(3)
+  token     String         @unique
+  createdAt DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime       @updatedAt @db.Timestamptz(3)
+  ipAddress String?
+  userAgent String?
+  userId    String         @db.Uuid
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  policy    SessionPolicy?
+
+  @@index([userId])
+  @@map("auth_session")
+}
+
+model SessionPolicy {
+  sessionId         String   @id @db.Uuid
+  rememberDevice    Boolean
+  absoluteExpiresAt DateTime @db.Timestamptz(3)
+  idleExpiresAt     DateTime @db.Timestamptz(3)
+  lastActivityAt    DateTime @db.Timestamptz(3)
+  session           Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@map("auth_session_policy")
+}
+
+model Account {
+  id                    String    @id @default(uuid()) @db.Uuid
+  accountId             String
+  providerId            String
+  userId                String    @db.Uuid
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@index([userId])
+  @@map("auth_account")
+}
+
+model Verification {
+  id         String   @id @default(uuid()) @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([identifier])
+  @@map("auth_verification")
+}
+
+model RateLimit {
+  id          String @id @default(uuid()) @db.Uuid
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("auth_rate_limit")
+}
+
+model RecoveryCode {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  codeHash  String
+  batchId   String    @db.Uuid
+  usedAt    DateTime? @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, batchId])
+  @@map("auth_recovery_code")
+}
+
+// ---------- Invitation (our table, not Better Auth core) ----------
+
+model Invitation {
+  id                 String           @id @default(uuid()) @db.Uuid
+  tokenHash          String           @unique
+  activationCodeHash String
+  familyId           String           @db.Uuid
+  family             Family           @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  memberId           String?          @db.Uuid
+  targetUserId       String?          @db.Uuid
+  targetUser         User?            @relation("InvitationTargetedUser", fields: [targetUserId], references: [id], onDelete: SetNull)
+  roles              FamilyRole[]     @default([])
+  status             InvitationStatus @default(pending)
+  attempts           Int              @default(0)
+  expiresAt          DateTime         @db.Timestamptz(3)
+  consumedAt         DateTime?        @db.Timestamptz(3)
+  revokedAt          DateTime?        @db.Timestamptz(3)
+  createdByUserId    String           @db.Uuid
+  createdBy          User             @relation("InvitationCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  createdAt          DateTime         @default(now()) @db.Timestamptz(3)
+
+  @@index([familyId, status])
+  @@index([targetUserId])
+  @@map("auth_invitation")
+}
+
+// ---------- Family / Group / Membership / Capability / Grant ----------
+
+model Family {
+  id                    String   @id @default(uuid()) @db.Uuid
+  name                  String
+  timezone              String   @default("Asia/Bangkok")
+  settingsRevision      Int      @default(1)
+  authorizationRevision Int      @default(1)
+  treeRevision          Int      @default(1)
+  createdAt             DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime @updatedAt @db.Timestamptz(3)
+
+  memberships         Membership[]
+  groups              Group[]
+  invitations         Invitation[]
+  capabilityOverrides CapabilityOverride[]
+  creationGrants      CreationGrant[]
+
+  @@map("family")
+}
+
+model Group {
+  id          String   @id @default(uuid()) @db.Uuid
+  familyId    String   @db.Uuid
+  family      Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  revision    Int      @default(1)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  memberships         GroupMembership[]
+  capabilityOverrides CapabilityOverride[]
+
+  @@index([familyId])
+  @@map("group")
+}
+
+model Membership {
+  id        String       @id @default(uuid()) @db.Uuid
+  familyId  String       @db.Uuid
+  family    Family       @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  userId    String       @db.Uuid
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roles     FamilyRole[] @default([])
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @db.Timestamptz(3)
+
+  @@unique([familyId, userId])
+  @@index([userId])
+  @@map("membership")
+}
+
+model GroupMembership {
+  id        String      @id @default(uuid()) @db.Uuid
+  groupId   String      @db.Uuid
+  group     Group       @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId    String      @db.Uuid
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roles     GroupRole[] @default([])
+  createdAt DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime    @updatedAt @db.Timestamptz(3)
+
+  @@unique([groupId, userId])
+  @@index([userId])
+  @@map("group_membership")
+}
+
+model CapabilityOverride {
+  id              String          @id @default(uuid()) @db.Uuid
+  familyId        String          @db.Uuid
+  family          Family          @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  userId          String          @db.Uuid
+  user            User            @relation("CapabilityOverrideUser", fields: [userId], references: [id], onDelete: Cascade)
+  capability      Capability
+  scope           CapabilityScope
+  scopeKey        String
+  groupId         String?         @db.Uuid
+  group           Group?          @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  effect          OverrideEffect
+  reason          String?
+  updatedByUserId String          @db.Uuid
+  updatedBy       User            @relation("CapabilityOverrideUpdatedBy", fields: [updatedByUserId], references: [id], onDelete: Restrict)
+  createdAt       DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime        @updatedAt @db.Timestamptz(3)
+
+  @@unique([familyId, userId, capability, scopeKey])
+  @@index([familyId])
+  @@index([groupId])
+  @@map("capability_override")
+}
+
+model CreationGrant {
+  id             String      @id @default(uuid()) @db.Uuid
+  issuedByUserId String      @db.Uuid
+  issuedBy       User        @relation("CreationGrantIssuedBy", fields: [issuedByUserId], references: [id], onDelete: Restrict)
+  issuedToUserId String?     @db.Uuid
+  issuedTo       User?       @relation("CreationGrantIssuedTo", fields: [issuedToUserId], references: [id], onDelete: SetNull)
+  familyId       String?     @db.Uuid
+  family         Family?     @relation(fields: [familyId], references: [id], onDelete: SetNull)
+  status         GrantStatus @default(active)
+  consumedAt     DateTime?   @db.Timestamptz(3)
+  revokedAt      DateTime?   @db.Timestamptz(3)
+  createdAt      DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime    @updatedAt @db.Timestamptz(3)
+
+  @@index([issuedToUserId, status])
+  @@map("creation_grant")
+}
+
+// ---------- Audit / Idempotency / Deletion ledger (append-only) ----------
+
+model AuditEvent {
+  id               String       @id @default(uuid()) @map("audit_event_id") @db.Uuid
+  occurredAt       DateTime     @default(now()) @db.Timestamptz(3)
+  action           String
+  actorUserId      String?      @db.Uuid
+  actorRoleSummary String?
+  familyId         String?      @db.Uuid
+  groupId          String?      @db.Uuid
+  targetType       String
+  targetId         String
+  outcome          AuditOutcome
+  reason           String?
+  requestId        String
+  changeSummary    Json?
+
+  @@index([familyId, occurredAt])
+  @@index([occurredAt])
+  @@index([targetType, targetId])
+  @@map("audit_event")
+}
+
+model IdempotencyRecord {
+  id               String           @id @default(uuid()) @db.Uuid
+  keyHash          String
+  actorScope       String
+  action           String
+  requestHash      String
+  state            IdempotencyState @default(processing)
+  leaseUntil       DateTime?        @db.Timestamptz(3)
+  resultStatus     Int?
+  resultResourceId String?
+  resultRevision   Int?
+  errorCode        String?
+  resultJson       Json?
+  createdAt        DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime         @updatedAt @db.Timestamptz(3)
+  expiresAt        DateTime         @db.Timestamptz(3)
+
+  @@unique([actorScope, action, keyHash])
+  @@index([expiresAt])
+  @@index([state, leaseUntil])
+  @@map("idempotency_record")
+}
+
+model DeletionLedger {
+  id          String       @id @default(uuid()) @db.Uuid
+  entityType  String
+  entityId    String
+  familyId    String?      @db.Uuid
+  actorUserId String?      @db.Uuid
+  kind        DeletionKind
+  occurredAt  DateTime     @default(now()) @db.Timestamptz(3)
+  requestId   String?
+  metadata    Json?
+
+  @@index([entityType, entityId, occurredAt])
+  @@index([familyId, occurredAt])
+  @@map("deletion_ledger")
+}

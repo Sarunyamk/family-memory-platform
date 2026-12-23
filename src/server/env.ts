@@ -1,0 +1,52 @@
+import { z } from "zod";
+
+const postgresUrl = z
+  .string()
+  .url()
+  .refine((value) => value.startsWith("postgresql://") || value.startsWith("postgres://"), {
+    message: "Must be a PostgreSQL connection URL",
+  });
+
+const serverEnvSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
+  DATABASE_URL: postgresUrl,
+  BETTER_AUTH_SECRET: z.string().min(32),
+  R2_ACCOUNT_ID: z.string().min(1).optional(),
+  R2_BUCKET_NAME: z.string().min(3).default("family-memory-platform"),
+  R2_ACCESS_KEY_ID: z.string().min(1).optional(),
+  R2_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+  R2_BACKUP_PREFIX: z.string().min(1).default("backups/"),
+  BACKUP_ENCRYPTION_KEY_BASE64: z.string().min(1).optional(),
+});
+
+export type ServerEnv = z.infer<typeof serverEnvSchema>;
+
+let cachedEnv: ServerEnv | null = null;
+
+export type EnvSource = Record<string, string | undefined>;
+
+export function parseServerEnv(source: EnvSource = process.env): ServerEnv {
+  const parsed = serverEnvSchema.safeParse(source);
+  if (!parsed.success) {
+    // Report field paths only: never echo secrets or connection strings into logs.
+    const fields = [...new Set(parsed.error.issues.map((issue) => issue.path.join(".") || "env"))];
+    throw new Error(`Invalid server environment: ${fields.join(", ")}`);
+  }
+  return parsed.data;
+}
+
+export function getServerEnv(): ServerEnv {
+  cachedEnv ??= parseServerEnv();
+  return cachedEnv;
+}
+
+export function resetServerEnvCacheForTests(): void {
+  cachedEnv = null;
+}
+
+export function getDatabaseUrl(): string {
+  const parsed = postgresUrl.safeParse(process.env.DATABASE_URL ?? process.env["DATABASE_URL"]);
+  if (!parsed.success) throw new Error("Invalid server environment: DATABASE_URL");
+  return parsed.data;
+}

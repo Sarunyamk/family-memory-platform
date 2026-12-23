@@ -11,3 +11,4 @@ prototype
 .vscode
 *.md
 src/app/globals.css
+src/generated
