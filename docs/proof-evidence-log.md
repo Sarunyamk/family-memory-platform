@@ -154,6 +154,15 @@
 - **ยังไม่ผ่าน PROOF-04 เต็ม:** ยังไม่ทดสอบ schedule จริง/rotate ข้ามสัปดาห์, upload DB dump ที่เข้ารหัสขึ้น R2 (put binary R2 ทดสอบแยกแล้วกับ media), deletion-ledger filtering ตอน restore, media backup sync รายสัปดาห์/การลบ, key custody, restore drill ครบวงจร; เวลา dump ~28–37 วิต่อครั้งบน proof env (RPO/RTO ยังผ่านเป้า 7 วัน/24 ชม. ในระดับกลไก).
 - **ผล:** policy ADR-0045 ใช้งานได้บางส่วน; ไม่มี paid/code ใน repo; ยังไม่ resolve 19/20/21.
 
+## EV-014 — PROOF-01 gaps: Origin guard สำหรับ login + shared rate-limit storage (partial pass) — 2026-12-23
+
+- เพิ่มตาราง `auth_rate_limit` (id uuid/key text unique/count int/lastRequest bigint) ในฐานข้อมูล proof ตาม schema ของ Better Auth `rateLimit` model; ตั้ง `rateLimit.storage:"database"`, `modelName:"rateLimit"`, custom rule `/sign-in/username` 5 ครั้ง/15 นาที.
+- **Origin middleware proof:** wrapper ตรวจ `Origin` ของทุก POST/PUT/PATCH/DELETE ก่อนเรียก Better Auth handler; ทดสอบ `POST /sign-in/username` (ยังไม่มี cookie) จาก `http://evil.example` → **403 INVALID_ORIGIN** (เดิม Better Auth ปล่อยผ่าน 200); request จาก origin ที่อนุญาตผ่านตามปกติ.
+- **Shared rate-limit storage proof:** สร้าง Better Auth 2 instance (`A`,`B`) ชี้ DB เดียวกันจำลอง serverless หลายอินสแตนซ์; ยิงรหัสผิด 5 ครั้งผ่าน A → 401 ทั้ง 5 และมีแถว `203.0.113.111|/sign-in/username` count=5 (`lastRequest` BIGINT) ใน DB; ครั้งที่ 6 ยิงผ่าน **instance B** → **429** (Too many requests) → พิสูจน์ว่า state ใช้ร่วมกันข้ามอินสแตนซ์ได้; cleanup user/rateLimit rows แล้ว (เหลือ 0).
+- **ข้อสังเกต performance:** การล็อกอินผิดแต่ละครั้งใน proof env ใช้เวลา ~2 วินาที (รวม scrypt/hash + DB/Neon Free US East) — ต้องวัด login latency ใน QA/perf ก่อน freeze; ยังไม่ใช่ผล benchmark.
+- **ยังเปิดก่อนปิด PROOF-01:** recovery codes/invite/activation/re-auth/throttle ของเรายังไม่สร้าง/ทดสอบจริง; dual session policy (remembered 30d+idle14d / non-remembered 12h+idle1h) ยังต้อง wrapper/field; rate-limit TTL cleanup/สลับ bucket ยังไม่ทดสอบ; cookie name `__Secure-or_session` บน HTTPS ยังต้อง sync contract; password hash params/เวลาใน production ต้องวัด; login rate-limit per-account/device/per-IP ผสมยังต้องทดสอบครบ.
+- **ผล:** PROOF-01 partial pass เพิ่มขึ้น; ไม่มี code ใน repo; ไม่ resolve ticket 19/20/21.
+
 ## ยังไม่มีหลักฐานในรอบนี้
 
 - PROOF-01 (Better Auth runtime/no-email/session) — มีเพียง desk check เอกสาร;
