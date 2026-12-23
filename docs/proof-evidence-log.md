@@ -130,6 +130,15 @@
   - **ยังไม่ผ่าน PROOF-04 เต็ม:** ยังไม่ได้ทดสอบ rotate 5 weekly snapshots เก็บ ≥30 วัน/ลบเก่าหลัง backup ใหม่, operator/key custody จริง, upload ไฟล์สำรองขึ้น R2 (แม้ทดสอบ R2 put/list/delete แยกแล้ว), restore drill ตามเวลา RTO 24 ชม. บน environment จริง/backup deletion ledger filter, encryption key management; ฐานข้อมูล `proof_restore_034927` ยังคงอยู่ใน project proof (จะลบ/ใช้ซ้ำตอน cleanup ตามขั้นตอน).
 - **ผล:** PROOF-03/04 มีหลักฐานบางส่วน; ยังไม่ใช่ Phase 0 exit; ไม่มี code ใน repo.
 
+## EV-011 — คำนวณเพดาน R2 ฟรีกับ OQ-11/OQ-12 (วิเคราะห์จากข้อเท็จจริงที่ยืนยัน) — 2026-12-23
+
+- ข้อเท็จจริง: R2 Free = **10 GB-month/บัญชี** (Standard เท่านั้น), Class A 1M/เดือน, Class B 10M/เดือน, egress ฟรี (EV-006/desk check 2026-12-15); bucket `family-memory-platform` ปัจจุบันมี 0 objects, Standard/APAC/private; พื้นที่สำรอง/media ทั้งหมดอยู่บัญชีเดียวกัน.
+- ข้อเท็จจริงสินค้า/ops: backup rotation = 5 weekly snapshots เก็บแต่ละชุด ≥30 วัน + RPO≤7 วัน/RTO 24 ชม. (OQ-12, ADR-0007); Ops plan ระบุสำรอง DB + retained media + manifest; ประมาณพื้นที่ 5× (compressed dump + retained media) + temp/drill; Media/ไฟล์หลัก ≤2MB/ภาพ, วิดีโอ ≤100MB/คลิป; 20 รูป+2 คลิปต่อ Memories/Capsule; โควตาผู้ใช้ 5/5/5 ต่อ Family; ปริมาณไฟล์จริงยังไม่ทราบ (ห้ามใช้ 0/เต็ม quota เป็น forecast).
+- **คำนวณกรณีสำรอง media ครบ 5 ชุดใน R2:** เมื่อใช้ต่อเนื่อง พื้นที่ = ไฟล์หลัก/derived (1×) + สำเนาสำรอง 5 ชุด (5×) = ประมาณ **6×**; จาก 10 GB-month เหลือเพดานไฟล์หลัก/media รวมประมาณ **1.6–1.7 GB** (ยังไม่หัก DB dump/export ชั่วคราว/ไฟล์ค้าง cleanup; ควรเหลือ margin ~1.4–1.5 GB) → ถ้าผู้ใช้/uploads ใช้ถึงเพดาน ระบบต้องตอบ `STORAGE_FULL` บล็อก upload ใหม่แต่ยังดู/แก้/ลบได้ตามกฎ; ไม่มี paid auto-upgrade.
+- **คำนวณกรณีสำรองเฉพาะ DB+manifest (ไม่สำเนา media 5 ชุด):** media หลักใช้ได้ถึง ~10 GB (หัก dump/export/margin) แต่ **ไม่ตรงนโยบายสำรอง media 5 ชุด** ตาม Ops plan/OQ-12 เดิม; ต้องแก้ ADR/OQ-12 หรือหาที่สำรองอื่น.
+- **ความเสี่ยงอื่นที่ยังไม่ปิด:** (1) DO Free 100,000 requests/day + 13k GB-s/day + 5M reads/100k writes/day — 10 editors+viewers อาจเกินได้หากใช้งานยาว/มี presence ถี่ ต้องวัดจริง/ออกแบบ coalesce/hibernation; (2) Neon Free 1 GB/project ต่อ DB — audit 1 ปี/idempotency/BoardCommand ต้องวัด; (3) Vercel Hobby function 300s/2GB/body 4.5 MB/log 1h/bandwidth — ต้องวัด; (4) ไฟล์ backup ที่เข้ารหัสแล้วยังต้องทดสอบ upload ขึ้น R2/rotation 5 ชุด/ลบชุดเก่าและ restore drill.
+- **สถานะ:** เป็นการวิเคราะห์ข้อจำกัด ไม่ใช่การเลือกนโยบาย; ต้องให้ผู้ใช้/Ops20 ตัดสินแนวทาง OQ-11/OQ-12 ก่อน freeze; ไม่มี paid plan/ไม่ลด quota เงียบ; ยังไม่มี capacity proof จาก workload จริง.
+
 ## ยังไม่มีหลักฐานในรอบนี้
 
 - PROOF-01 (Better Auth runtime/no-email/session) — มีเพียง desk check เอกสาร;
