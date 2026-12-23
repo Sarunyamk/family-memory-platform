@@ -40,7 +40,7 @@
 
 ## Tech Stack
 
-> **ยืนยันแนวทางแล้ว 2026-12-22** — [ADR-0035](docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md) · [Tech Stack](docs/tech-stack.md) · [Coding Conventions](docs/coding-conventions.md); v1 frozen + Phase 0 gate ผ่าน 2026-12-23 ([ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md)); **ยังไม่ติดตั้ง dependency/ไม่มี `package.json`/ยังไม่เริ่ม scaffold ใน repo — Phase 1 ถัดไป**
+> **ยืนยันแนวทางแล้ว 2026-12-22** — [ADR-0035](docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md) · [Tech Stack](docs/tech-stack.md) · [Coding Conventions](docs/coding-conventions.md); Phase 0 gate ผ่าน + Phase 1 scaffold เสร็จ (2026-12-23) → มี `package.json`/`pnpm-lock.yaml`/source code เบื้องต้นแล้ว; **Phase 2 Foundation กำลังทำ** (IT-003 schema เสร็จ; ยังไม่ deploy/เชื่อม production DB/R2)
 
 | ชั้น | แนวทางที่ยืนยัน |
 | --- | --- |
@@ -143,7 +143,7 @@ node --test prototype/tests/board-space.test.cjs
 | Path | หน้าที่ |
 | --- | --- |
 | `docs/` | ข้อกำหนดปัจจุบัน (v1 frozen), ADRs, สัญญา API, แผน ops/QA และเอกสารประกอบ |
-| `docs/adr/` | Architecture/Product Decision Records (ADR-0001–0046; เริ่มที่ [ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md)) |
+| `docs/adr/` | Architecture/Product Decision Records (ADR-0001–0047) |
 | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` | dependency/scripts ที่ pin แล้ว (Next.js 16.5.3, React 19.3.1, TypeScript 6.0.3, Prisma 7.10.1, Better Auth 1.7.31, Vitest, Playwright, ffmpeg-static 5.3.0) |
 | `src/app/` | Next.js App Router (layout/page/globals.css + `/api/health`) — จุดเริ่มฟีเจอร์ใน Phase 2 |
 | `tests/e2e/` | Playwright smoke test (`smoke.spec.ts`) |
@@ -257,6 +257,7 @@ node --test prototype/tests/board-space.test.cjs
 | Roadmap | [docs/roadmap.md](docs/roadmap.md) |
 | Glossary | [GLOSSARY.md](GLOSSARY.md) |
 | ADRs | [docs/adr/](docs/adr/) (รวม [ADR-0035](docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md)) |
+| UI/Theme/Mascot | [docs/ui-theme-direction-draft.md](docs/ui-theme-direction-draft.md), [docs/mascot-design-and-motion.md](docs/mascot-design-and-motion.md) |
 | Tech Stack ที่ยืนยัน | [docs/tech-stack.md](docs/tech-stack.md) |
 | แผนพิสูจน์ Phase 0 (หลักฐาน EV-001–021) | [docs/phase0-proof-plan-draft.md](docs/phase0-proof-plan-draft.md), [docs/proof-evidence-log.md](docs/proof-evidence-log.md) |
 | Coding conventions & scaffold | [docs/coding-conventions.md](docs/coding-conventions.md) |

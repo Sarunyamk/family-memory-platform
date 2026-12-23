@@ -1,5 +1,7 @@
 # UI / Theme Direction — ข้อเสนอภาพจำสำหรับ Our Roots (Draft)
 
+> **อัปเดต design 2026-12-23 — [ADR-0047](adr/0047-mascot-and-motion-design.md):** ตัวการ์ตูน **อาตี๋ (`attee`)** + แนว **Modern Heritage 2.0 × Playful Modern** + motion/scroll storytelling + ธีมบอร์ดแบบมีลวดลาย 3 แบบ อยู่ใน [mascot-design-and-motion.md](mascot-design-and-motion.md) และภาพต้นแบบ [design/attee-mascot-concept.html](design/attee-mascot-concept.html); เอกสารนี้คงสี/ตัวอักษร/contrast ของ Theme A และชื่อธีมบอร์ดเดิม — ข้อความเดิมที่ระบุว่าห้าม auto-moving/parallax หรือข้อเสนอธีมบอร์ดแบบสีพื้น/ข้อเสนอเก่า ให้ยึด ADR-0047/spec ใหม่.
+
 สถานะ: **ผู้ใช้เลือกแนวทาง A — Modern Heritage 2.0 เป็น theme หลักแล้ว 2026-12-22 ([ADR-0040](adr/0040-ui-theme-modern-heritage-2.md))**; รายละเอียด tokens/typography/contrast/component/Board themes/Memories themes ในเอกสารนี้ยังเป็นข้อเสนอ implementation baseline ที่ต้อง finalize/ทดสอบก่อน freeze และ**ยังไม่เริ่ม UI implementation**; ต่อยอดจาก [requirements](requirements.md) (Modern Heritage เป็นทิศทางปัจจุบัน, UX-01–06), [prototype](../prototype/README.md), [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md) และ [ux-flows-draft](ux-flows-draft.md). สี/ฟอนต์/animation tokens ทั้งหมดในเอกสารนี้เป็นข้อเสนอออกแบบ ไม่ใช่ข้อกำหนดผลิตภัณฑ์ที่ยืนยันแล้วทั้งหมด.
 
 ## 0. สรุปรวมสำหรับตัดสินใจ
@@ -8,7 +10,7 @@
 - **ทางเลือกภาพจำ 3 แนวทางที่ไม่ได้เลือกเป็น theme หลัก (เก็บไว้เป็นทางเลือกในอนาคต):** B — Indigo Loom (ครามทอมือ × ดินเผา), C — Sunlit Scrapbook (อัลบั้มแดดอุ่น), D — Botanical Calm (สวนพฤกษาเงียบ) — รายละเอียดใน §3.
 - **ไม่เปลี่ยนสินค้า/ฟีเจอร์:** ธีมเป็นชั้นภาพ (visual layer) เท่านั้น; ธีมบอร์ด 3 แบบและธีม Memories 3 แบบยังใช้ชื่อ/ค่าเริ่มต้นตาม [boards](boards.md), [stories](stories.md) — รายละเอียดใน §5–§6.
 - **หลักที่ยึดทุกแนวทาง:** mobile-first 360–1440px, ภาษาไทย-first, เนื้อหา ≥17–18px (ไม่ต่ำกว่า 16px), touch target ≥48×48px, WCAG 2.2 AA, zoom 200%, reduced motion, ไม่มี autoplay เสียง, ไม่พึ่งสีอย่างเดียว, ไม่มี horizontal overflow, ทุก flow มี loading/empty/error/conflict/no-permission.
-- **สิ่งที่ผู้ใช้เลือกแล้ว:** Theme หลัก A — Modern Heritage 2.0 (2026-12-22, [ADR-0040](adr/0040-ui-theme-modern-heritage-2.md)); **สิ่งที่ยังต้อง finalize/ยืนยันก่อน implement:** รายละเอียด token/typography ที่ผ่านการทดสอบจริง, ฟอนต์/น้ำหนักที่ใช้, ระดับลวดลาย/ภาพประกอบ, ธีมบอร์ด 3 แบบและ Memories 3 แบบ (คงชื่อ/ค่าเริ่มต้นเดิม), dark mode ยังไม่ทำในรุ่นแรก (ต้องยืนยันหรือขอเพิ่มเป็น phased ภายหลัง).
+- **สิ่งที่ผู้ใช้เลือก/ยืนยันแล้ว:** Theme หลัก A — Modern Heritage 2.0 (2026-12-22, [ADR-0040](adr/0040-ui-theme-modern-heritage-2.md)); ตัวการ์ตูนอาตี๋ + ทิศทาง Modern Heritage 2.0 × Playful Modern + motion/scroll storytelling + ลวดลายธีมบอร์ด 3 แบบ (2026-12-23, [ADR-0047](adr/0047-mascot-and-motion-design.md), [mascot-design-and-motion.md](mascot-design-and-motion.md)); **สิ่งที่ยังต้อง finalize/ทดสอบก่อน implement:** รายละเอียด token/typography ที่ผ่านการทดสอบจริง, ฟอนต์/น้ำหนักที่ใช้, ระดับลวดลาย/ภาพประกอบจริง, ธีม Memories 3 แบบ (คงชื่อ/ค่าเริ่มต้นเดิม), dark mode ยังไม่ทำในรุ่นแรก (ต้องยืนยันหรือขอเพิ่มเป็น phased ภายหลัง).
 
 ## 1. เป้าหมาย ข้อจำกัด และหลักการออกแบบ
 
@@ -173,7 +175,7 @@
 - Radius: `sm 10px`, `md 14px`, `lg 18px`, `pill 999px`; bottom sheet ด้านบน 24px; card 18px.
 - Shadow: soft (`0 4px 14px rgba(38,59,49,.07)`) และ card (`0 10px 30px rgba(38,59,49,.10)`); หลีกเลี่ยง neumorphism/เงาหนักหลายชั้น.
 - Focus: `outline: 2px solid var(--or-focus); outline-offset: 2px`; บนพื้นสีเข้มใช้ ring ขาว 2px + offset; ห้ามตัด outline ทิ้ง.
-- Motion: fast 120–160ms, base 180–240ms, sheet 240ms; easing `cubic-bezier(.2,.8,.2,1)` หรือ `ease-out`; reduced motion ปิด non-essential; ไม่มี auto-moving/parallax.
+- Motion: **อัปเดต 2026-12-23 (ADR-0047):** ใช้ controlled micro/scroll-linked motion สำหรับ mascot/หน้าแรก/onboarding ตาม [mascot-design-and-motion.md](mascot-design-and-motion.md); ในแอปใช้ micro/activity feedback เบา ๆ; ยังต้องเคารพ `prefers-reduced-motion` (ปิดการวิ่ง/parallax/scroll-linked เหลือ fade ≤120ms) และไม่มี auto-loop บนเนื้อหา/เสียงอัตโนมัติ; ค่า fast/base/sheet เดิมยังใช้เป็นพื้นฐาน
 - Opacity/texture: grain/dot ≤0.03–0.05; ไม่ใช้ภาพ texture หนักหรือ CSS filter ที่มีผลต่อ performance.
 
 ### 4.3 Component guidance
@@ -206,6 +208,8 @@
 ## 5. Board Themes — 3 แบบตาม requirement
 
 > หลัก: ธีมบอร์ดเปลี่ยนเฉพาะสี/พื้นผิว/ของตกแต่ง (theme tokens) ไม่เปลี่ยนเนื้อหา ตำแหน่ง ขนาด หรือ metric ของข้อความ/วัตถุ; ต้องทดสอบ contrast ของข้อความในวัตถุทุกสีที่เลือก; ชื่อ/ค่าเริ่มต้นตาม [boards](boards.md).
+>
+> **อัปเดต 2026-12-23 — ยืนยันลวดลาย v2 แล้ว ([ADR-0047](adr/0047-mascot-and-motion-design.md), [mascot-design-and-motion.md](mascot-design-and-motion.md) §4):** ทั้ง 3 ธีมเป็นแนว **layered paper-cut + ภาพประกอบ editorial** (organic blob + ขอบกระดาษครีมซ้อน + ภาพประกอบรอบขอบ) ไม่ใช่สีพื้น/ลายจุด-ลายทางแบนแบบเด็ก ๆ — `good_memories` blob เขียวป่า + ใบไม้/ส้มมงคล/การ์ดรูป; `good_days` blob อิฐ/ส้มอาทิตย์ + ดวงอาทิตย์/ว่าว/ลูกโป่ง/ดอกไม้; `travel` blob เขียวทะเล + เครื่องบินกระดาษ/แสตมป์/เข็มทิศ/ตั๋ว; ภาพต้นแบบ [design/board-themes-concept.html](design/board-themes-concept.html); ข้อความ token/ตารางด้านล่างเป็นข้อมูลประกอบก่อนหน้า.
 
 | Theme | พื้นหลัง/พื้นผิว | Ink/Accent | ฟอนต์/ลวดลาย |
 | --- | --- | --- | --- |
@@ -242,7 +246,7 @@
 
 1. **แนวทางหลัก — ตัดสินแล้ว 2026-12-22:** ผู้ใช้เลือก **A — Modern Heritage 2.0** ([ADR-0040](adr/0040-ui-theme-modern-heritage-2.md)); B/C/D ไม่ได้เลือกเป็น theme หลัก (เก็บเป็นทางเลือกในเอกสาร).
 2. **ฟอนต์ — baseline ที่บันทึกใน ADR-0040:** Noto Serif Thai (หัวเรื่อง) + Noto Sans Thai (เนื้อหา/UI); ตัวเลือก `IBM Plex Sans Thai Looped` เป็นข้อเสนอสำรองสำหรับทดสอบกับผู้สูงอายุใน Phase 1/QA21 — ยังไม่เปลี่ยน decision.
-3. **ธีมบอร์ด/Memories — ยังต้อง review/freeze ก่อน implement:** ชื่อ/ค่าเริ่มต้นคงตาม [boards](boards.md)/[stories](stories.md) และ requirements (`ความทรงจำดีดี`, `สมุดภาพ`); รายละเอียด palette/ของตกแต่ง/sticky palette ใน §5–§6 เป็นข้อเสนอที่ต้องผ่านการตรวจ contrast ของคู่สีจริงและ freeze.
+3. **ธีมบอร์ด/Memories — ธีมบอร์ดยืนยันลวดลายแล้ว 2026-12-23 ([ADR-0047](adr/0047-mascot-and-motion-design.md), [mascot-design-and-motion.md](mascot-design-and-motion.md) §4):** ชื่อ/ค่าเริ่มต้นคงตาม [boards](boards.md)/[stories](stories.md) (`ความทรงจำดีดี`/`good_memories` ค่าเริ่มต้น, `good_days`, `travel`; Memories `สมุดภาพ` ฯลฯ ยังตามเดิม); รายละเอียด palette/ของตกแต่ง/sticky palette ของ Memories และ contrast ของคู่สีจริงยังต้องทดสอบ/freeze ก่อน implement.
 4. **Dark mode:** เอกสารนี้เสนอ light-first และยังไม่ทำ dark mode ในรุ่นแรก — ยังไม่ใช่คำตอบผู้ใช้; หากจะเพิ่มต้องออกแบบ/ตรวจ contrast/ทดสอบแยกก่อน implement.
 5. **รายการที่ต้อง freeze ก่อน implement:** semantic token mapping → Tailwind 4/shadcn, สคริปต์ตรวจ contrast ของ token จริงทุกธีม (รวม sticky/สถานะ/ขอบช่อง), OFL/asset license, การทดสอบ a11y/visual/performance ตาม [test-plan-draft](test-plan-draft.md); ดูข้อจำกัดใน ADR-0040.
 

@@ -5,9 +5,9 @@
 ## สถานะตอนนี้ (ณ 2026-12-23)
 
 - **Phase ปัจจุบัน:** Phase 2 — Foundation (กำลังทำ)
-- **งานที่ทำล่าสุด:** IT-003 Core schema/migrations/seed (commit `2d8564d`)
+- **งานที่ทำล่าสุด:** IT-003 Core schema/migrations/seed (commit `2d8564d`); Design direction อาตี๋ v2 + ธีมบอร์ด 3 แบบ + motion สรุปในเอกสารแล้ว (รอตรวจ/commit)
 - **งานถัดไป:** IT-004 — Auth/session (Better Auth config, invite/activation/recovery tables integration, dual session policy, revoke, Origin/CSRF guard, shared rate-limit)
-- **สิ่งที่รอผู้ใช้ตรวจ/อนุมัติก่อน commit:** เอกสาร convention + progress checklist รอบ 2026-12-23 (ยังไม่ commit)
+- **สิ่งที่รอผู้ใช้ตรวจ/อนุมัติก่อน commit:** เอกสาร design direction รอบ 2026-12-23 (mascot/board themes/motion + ADR-0047 + ภาพต้นแบบ + sync INDEX/README/STATUS/PROGRESS) — ยังไม่ commit
 
 ## Checklist ภาพรวม Phase
 
@@ -25,6 +25,7 @@
 - [x] **IT-001 / Phase 1:** Project scaffold + toolchain + lint/typecheck/test/build/CI + `.env.example` — commit `792ec65`
 - [x] **IT-002 (config/env ส่วนหลัก):** `.env.example` placeholder, `src/server/env.ts` Zod validation (lazy, ไม่ echo secret), `prisma.config.ts` อ่าน `.env.local`→`.env`, migration/seed workflow — commit `2d8564d` + `98212ee`; ยังไม่มี staging/production env provisioning
 - [x] **IT-003:** Core schema/migrations/seed — Better Auth tables + RecoveryCode/Invitation/SessionPolicy + Family/Group/Membership/GroupMembership/CapabilityOverride/CreationGrant + AuditEvent/IdempotencyRecord/DeletionLedger; check constraints + append-only triggers; migrate/seed + integration invariants 3/3 บน dev DB แยก `foundation_dev` — commit `2d8564d`
+- [x] **Design direction (2026-12-23):** ผู้ใช้ยืนยัน **อาตี๋ v2** (chibi หัวโต แว่นทองกลม โทนอุ่น ลูกครึ่งจีน–ไทยแบบนุ่ม ๆ ไม่มีไทยจ๋า/ไม่ลอกลิขสิทธิ์) + ธีมบอร์ด v2 **layered paper-cut** 3 แบบมีลวดลาย/ภาพประกอบ (`good_memories`, `good_days`, `travel`) + motion/scroll storytelling + activity animation (อาตี๋ถือบอร์ดมาวาง) + optional SFX ค่าเริ่มต้นปิด — [ADR-0047](adr/0047-mascot-and-motion-design.md), [mascot-design-and-motion.md](mascot-design-and-motion.md), [ภาพตัวการ์ตูน](design/attee-mascot-concept.html), [ภาพธีมบอร์ด v2](design/board-themes-concept.html)
 - [ ] **IT-004 (ถัดไป):** Auth/session — Better Auth config + Prisma/Neon, public signup disabled, invite/activation/recovery custom tables, dual session policy, revoke/change-password, Origin/CSRF guard, shared DB rate-limit + tests
 - [ ] **IT-005:** Invite flow — SA create User/invite, Owner invite existing username (exact), inspect/redeem/reject/revoke/reissue, generic errors, single-use/attempts/expiry + tests
 - [ ] **IT-006:** Family/Group/roles/capability override/creation grant — FO/GO/last-owner/last-SA/Family invariant, capability evaluation/precedence, audit + tests
@@ -35,7 +36,7 @@
 
 ## รอตรวจ/รออนุมัติ (ต้องรอผู้ใช้ก่อน commit/push)
 
-- [ ] เอกสาร convention + progress checklist รอบ 2026-12-23: [AGENTS.md](../AGENTS.md), [coding-conventions.md](coding-conventions.md), [shared-code-registry.md](shared-code-registry.md), [workflow.md](agents/workflow.md), [INDEX.md](INDEX.md), [README.md](../README.md), [STATUS.md](STATUS.md), [PROGRESS.md](PROGRESS.md) — รอตรวจ/อนุมัติก่อน commit
+- [ ] เอกสาร design direction รอบ 2026-12-23: [ADR-0047](adr/0047-mascot-and-motion-design.md), [mascot-design-and-motion.md](mascot-design-and-motion.md), [design/attee-mascot-concept.html](design/attee-mascot-concept.html), [design/board-themes-concept.html](design/board-themes-concept.html), [ui-theme-direction-draft.md](ui-theme-direction-draft.md), [INDEX.md](INDEX.md), [README.md](../README.md), [STATUS.md](STATUS.md), [PROGRESS.md](PROGRESS.md) — รอตรวจ/อนุมัติก่อน commit
 - [ ] CI workflow `.github/workflows/ci.yml` ยังไม่ยืนยันผลรันจริงบน GitHub Actions
 - [ ] Vercel deploy / Cloudflare R2 / production-staging DB provisioning (Phase 2/6 runtime gates)
 

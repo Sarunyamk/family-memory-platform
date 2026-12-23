@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>อาตี๋ v2 — Mascot & Motion Concept (Original SVG)</title>
+<style>
+  body { color: var(--foreground, #302018); font-family: var(--font-sans, "Noto Sans Thai", "Sarabun", "Leelawadee UI", system-ui, sans-serif); line-height: 1.55; }
+  h2 { margin: 20px 0 6px; font-size: 1.12rem; }
+  h3 { margin: 0 0 4px; font-size: 1rem; }
+  p { margin: 5px 0; }
+  .lead { color: var(--muted-foreground, #6a5140); font-size: .92rem; }
+  .top { display: grid; grid-template-columns: minmax(210px, 300px) 1fr; gap: 18px; align-items: start; margin-top: 10px; }
+  @media (max-width: 640px) { .top { grid-template-columns: 1fr; } }
+  .hero { border: 1px solid var(--border, #e1d6c2); border-radius: var(--radius, 16px); background: #fbf2e3; padding: 12px; }
+  .hero svg.main { display: block; width: 100%; height: auto; max-height: 450px; }
+  .info { border: 1px solid var(--border, #e1d6c2); border-radius: var(--radius, 16px); background: var(--card, #fffaf3); color: var(--card-foreground, #302018); padding: 16px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+  .tag { font-size: .76rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .tag.primary { background: #b45438; color: #fffaf3; }
+  .tag.soft { background: #f0e2cc; color: #4b2e20; }
+  .info ul { margin: 8px 0 4px; padding-left: 20px; font-size: .9rem; }
+  .info li { margin: 4px 0; }
+  .note { border-left: 4px solid #b45438; padding: 8px 12px; background: #f7ead7; border-radius: 0 8px 8px 0; margin: 14px 0; font-size: .88rem; }
+  .themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 16px; margin-top: 10px; }
+  .theme { border: 1px solid var(--border, #e1d6c2); border-radius: var(--radius, 16px); background: var(--card, #fffaf3); color: var(--card-foreground, #302018); padding: 12px; }
+  .theme p { font-size: .82rem; color: #6a5140; margin: 4px 0 0; }
+  .frame { border-radius: 20px; padding: 13px; box-shadow: inset 0 0 0 1px rgba(48,32,24,.12); }
+  .inner { position: relative; height: 210px; border-radius: 12px; overflow: hidden; border: 3px solid #302018; }
+  .sample-photo { position: absolute; background: #fffaf3; border: 1px solid #d8c8b2; border-radius: 6px; padding: 5px 5px 17px; box-shadow: 0 7px 14px rgba(48,32,24,.2); z-index: 2; }
+  .sample-photo .pic { width: 100%; height: 60px; border-radius: 3px; background: linear-gradient(140deg, #86b58a, #2f5243); position: relative; overflow: hidden; }
+  .sample-photo .pic::after { content: ""; position: absolute; width: 20px; height: 20px; border-radius: 50%; background: #f2d6a2; right: 8px; top: 7px; }
+  .sample-photo .cap { font-size: 8px; text-align: center; color: #58695e; margin-top: 3px; }
+  .sample-sticky { position: absolute; width: 92px; padding: 7px 8px; border-radius: 3px; font-size: 10px; font-weight: 700; line-height: 1.35; box-shadow: 0 5px 9px rgba(48,32,24,.18); z-index: 2; transform: rotate(-3deg); }
+  .good-memories-frame { background: radial-gradient(circle at 10px 10px, #F2C14E 0 8px, transparent 8.6px) 0 0/40px 40px, radial-gradient(circle at 30px 30px, #D96C52 0 8px, transparent 8.6px) 0 0/40px 40px, radial-gradient(circle at 30px 10px, #8FB79A 0 8px, transparent 8.6px) 0 0/40px 40px, radial-gradient(circle at 10px 30px, #F7E7C6 0 8px, transparent 8.6px) 0 0/40px 40px, #4E6B5E; }
+  .good-memories-board { background-color: #1F3D4A; background-image: radial-gradient(circle, rgba(247,231,198,.62) 1.25px, transparent 1.55px); background-size: 14px 14px; }
+  .good-memories-board .sample-photo { left: 16px; top: 38px; width: 88px; transform: rotate(-4deg); }
+  .good-memories-board .sample-sticky { right: 14px; top: 24px; background: #F2C14E; color: #3B2912; transform: rotate(3deg); }
+  .good-memories-board .sample-sticky.two { top: 100px; right: 26px; background: #F7E7C6; color: #4B3223; transform: rotate(-2deg); }
+  .good-days-frame { background: #C98D2E; padding: 12px; }
+  .good-days-board { background: repeating-linear-gradient(90deg, #F4C95D 0 28px, #D96C52 28px 56px); }
+  .good-days-board::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 54px; background: linear-gradient(#5C3523, #5C3523) 0 0 / 100% 30px no-repeat, radial-gradient(circle at 14px 0, #5C3523 0 12px, transparent 12.5px) 0 30px / 28px 18px repeat-x; z-index: 1; }
+  .good-days-board::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 54px; background: radial-gradient(circle at 13px 0, #3F7D5A 0 11px, transparent 11.5px) 0 0 / 26px 18px repeat-x, linear-gradient(#3F7D5A, #35674B) 0 11px / 100% 43px no-repeat; z-index: 1; }
+  .good-days-board .sample-photo { left: 22px; top: 68px; width: 92px; transform: rotate(2deg); }
+  .good-days-board .sample-sticky { right: 24px; top: 76px; background: #FFF2DC; color: #5C3523; transform: rotate(-2deg); }
+  .flower { position: absolute; width: 20px; height: 20px; z-index: 3; }
+  .travel-frame { background: repeating-linear-gradient(135deg, #E8B24A 0 12px, #B45438 12px 24px, #F7E7C6 24px 36px, #456B5C 36px 48px); }
+  .travel-board { background-color: #D7ECE7; background-image: radial-gradient(circle, rgba(31,95,99,.35) 1.1px, transparent 1.4px), linear-gradient(160deg, #D7ECE7, #F6E8CC); background-size: 18px 18px, 100% 100%; }
+  .travel-board .route { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+  .travel-board .sample-photo { left: 50%; top: 42px; width: 102px; margin-left: -51px; transform: rotate(2deg); }
+  .travel-board .sample-sticky { left: 18px; bottom: 26px; background: #F4C95D; color: #3B2912; transform: rotate(-4deg); }
+  .travel-board .stamp { position: absolute; right: 14px; top: 14px; width: 54px; height: 58px; border: 2px dashed #1F5F63; border-radius: 8px; background: #FFF6E5; color: #1F5F63; font-size: 8px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-align: center; transform: rotate(4deg); z-index: 2; padding: 4px; }
+  .badge { position: absolute; top: 10px; left: 10px; z-index: 4; font-size: 9px; font-weight: 800; background: #FFF6E5; color: #4B3223; border: 1.5px solid #302018; border-radius: 999px; padding: 1px 6px; }
+  .action { border: 1px solid var(--border, #e1d6c2); border-radius: var(--radius, 16px); background: var(--card, #fffaf3); color: var(--card-foreground, #302018); padding: 16px; margin-top: 10px; }
+  .action p { font-size: .85rem; color: #6a5140; margin: 0 0 8px; }
+  .stage { position: relative; height: 225px; border-radius: 14px; background: #f7efdf; overflow: hidden; }
+  .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; background: #eadbc3; }
+  .carry { position: absolute; left: 50%; bottom: 10px; width: 178px; height: 204px; margin-left: -89px; animation: carryPlace 4s ease-in-out infinite; }
+  .carry svg { width: 100%; height: 100%; display: block; }
+  .bang { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); font-weight: 800; color: #b45438; font-size: 24px; opacity: 0; animation: bang 4s ease-out infinite; z-index: 3; text-shadow: 0 2px 0 #fffaf3; }
+  .puff { position: absolute; right: 28px; bottom: 58px; font-weight: 800; color: #8c4b3b; background: #fffaf3; border: 2px solid #8c4b3b; border-radius: 999px; padding: 2px 10px; font-size: 13px; opacity: 0; animation: puff 4s ease-out infinite; z-index: 3; }
+  @keyframes carryPlace { 0% { transform: translate(78px, -8px) rotate(2deg); opacity: 0; } 10% { opacity: 1; } 38% { transform: translate(0, -14px) rotate(0); opacity: 1; } 48% { transform: translate(0, -12px) rotate(0); } 57% { transform: translate(0, 0) scaleY(.97); } 62% { transform: translate(0, -2px) scaleY(1); } 70%, 100% { transform: translate(0, 0); opacity: 1; } }
+  @keyframes bang { 0%, 55%, 100% { opacity: 0; transform: translateX(-50%) scale(.7) rotate(-5deg); } 63% { opacity: 1; transform: translateX(-50%) scale(1.12) rotate(2deg); } 76% { opacity: 1; transform: translateX(-50%) scale(1) rotate(0); } 86% { opacity: 0; transform: translateX(-50%) scale(1) rotate(0); } }
+  @keyframes puff { 0%, 60%, 100% { opacity: 0; } 68% { opacity: 1; transform: scale(1.08); } 82% { opacity: 0; transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .carry, .bang, .puff { animation: none !important; } .carry { transform: none; opacity: 1; } .bang, .puff { opacity: 0; } }
+</style>
+</head>
+<body>
+  <p class="lead"><strong>อาตี๋ v2 — Mascot &amp; Motion Concept:</strong> แก้แขน/แขนเสื้อให้เป็นทรงปลอกสั้นที่แขนโผล่จากในปลอกอย่างเป็นธรรมชาติ; แอนิเมชัน elevate/วางบอร์ด: อาตี๋ถือบอร์ดไว้ในมือแล้วเดินเข้ามาวาง “ปัง!” — ไม่ใช่บอร์ดโผล่เอง. ภาพธีมบอร์ด v2 ดูที่ <code>board-themes-concept.html</code>. ตัวการ์ตูน/ภาพทั้งหมด original SVG/CSS</p>
+
+  <div class="top">
+    <div class="hero">
+      <svg class="main" viewBox="0 0 300 420" role="img" aria-label="อาตี๋ v2 แก้แขนและแขนเสื้อ">
+        <use href="#attee-core"/>
+        <use href="#attee-arms-down"/>
+      </svg>
+    </div>
+    <div class="info">
+      <h3>อาตี๋ — v2 (แก้แขน/แขนเสื้อ)</h3>
+      <div class="tags">
+        <span class="tag primary">ตัวหลัก</span>
+        <span class="tag soft">โทนอุ่นขึ้น</span>
+        <span class="tag soft">แว่นทองกลม</span>
+        <span class="tag soft">ลูกครึ่งจีน–ไทยแบบนุ่ม</span>
+      </div>
+      <ul>
+        <li><strong>แขน:</strong> วาดแขนต่อเนื่องจากในปลอกเสื้อ ไม่ลอย/ไม่หักมุม และมือกลมกลมกลืนกับข้อมือ</li>
+        <li><strong>แขนเสื้อ:</strong> เป็นทรงปลอกสั้นแยกจากลำตัว (ไม่ใช่ชายเสื้อเป็นสามเหลี่ยม) ปลายเสื้อคลุมต้นแขนพอดี</li>
+        <li><strong>รายละเอียด:</strong> หมวกอิฐ + ป้ายส้มมงคล, แว่นทองกลม, เสื้อมัสตาร์ดมีกระเป๋า, กางเกงโอลีฟ, รองเท้าครีม, สร้อยข้อมือแดง/ลูกปัดทอง</li>
+      </ul>
+      <div class="note" style="margin: 8px 0 0">ยังใช้สีโทนอุ่น Modern Heritage 2.0: อิฐ <code>#B45438</code> · มัสตาร์ด <code>#E3AA45</code> · โอลีฟ <code>#456B5C</code> · ครีม <code>#FFF2DC</code> · ทอง <code>#D7A84E</code></div>
+    </div>
+  </div>
+
+  <h2>แอนิเมชันตอนกดสร้างบอร์ด — อาตี๋ยกบอร์ดเข้ามาแล้ววาง</h2>
+  <div class="action">
+    <h3>ยกบอร์ด (ถือในมือ) → เดินเข้ามา → วาง “ปัง!”</h3>
+    <p>ตัวบอร์ดผูกกับมือ/การเคลื่อนที่ของอาตี๋ ไม่ใช่บอร์ดโผล่หรือร่วงลงมาเอง; ใช้เวลา ~0.7–0.9 วิ, ไม่บล็อกงาน, reduced-motion = fade/เข้าที่ทันที</p>
+    <div class="stage" aria-hidden="true">
+      <div class="ground"></div>
+      <div class="bang">ปัง!</div>
+      <div class="carry">
+        <svg viewBox="0 0 300 420"><use href="#attee-carry"/></svg>
+      </div>
+      <div class="puff">ปึก!</div>
+    </div>
+  </div>
+
+  <div class="note"><strong>Original &amp; license-safe:</strong> ตัวการ์ตูน/บอร์ด/ลวดลายทั้งหมดวาดใหม่ด้วยรูปทรงพื้นฐาน (SVG/CSS) ในโปรเจกต์; ไม่คัดลอกจากภาพอ้างอิงหรือตัวการ์ตูน/แบรนด์ใด; ไม่ใช้ภาพ AI/stock; ฟอนต์ใช้ OFL ที่มีอยู่; เสียง “ปัง/ปึก” (ถ้าเปิด) จะสังเคราะห์เองในโค้ดและค่าเริ่มต้นปิด</div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="flower" viewBox="0 0 24 24">
+      <circle cx="12" cy="5" r="4.2" fill="#F39EB6"/>
+      <circle cx="18.6" cy="10" r="4.2" fill="#F39EB6"/>
+      <circle cx="16.2" cy="17.8" r="4.2" fill="#F39EB6"/>
+      <circle cx="7.8" cy="17.8" r="4.2" fill="#F39EB6"/>
+      <circle cx="5.4" cy="10" r="4.2" fill="#F39EB6"/>
+      <circle cx="12" cy="12" r="3.4" fill="#F6D15C"/>
+    </symbol>
+
+    <symbol id="attee-core" viewBox="0 0 300 420">
+      <ellipse cx="150" cy="398" rx="78" ry="10" fill="#302018" opacity=".13"/>
+      <rect x="137" y="202" width="26" height="26" rx="10" fill="#F4C9A4" stroke="#302018" stroke-width="5"/>
+      <!-- legs + socks + shoes -->
+      <rect x="114" y="312" width="28" height="48" rx="12" fill="#F4C9A4" stroke="#302018" stroke-width="5"/>
+      <rect x="158" y="312" width="28" height="48" rx="12" fill="#F4C9A4" stroke="#302018" stroke-width="5"/>
+      <rect x="112" y="342" width="32" height="20" rx="6" fill="#FFF2DC" stroke="#302018" stroke-width="5"/>
+      <rect x="156" y="342" width="32" height="20" rx="6" fill="#FFF2DC" stroke="#302018" stroke-width="5"/>
+      <path d="M96 357c8-9 29-9 49-5l5 20H88c-4-8 1-12 8-15z" fill="#FFF2DC" stroke="#302018" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M88 372h62v8c0 7-6 11-14 11h-34c-9 0-14-4-14-11z" fill="#B78A5A" stroke="#302018" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M112 359c10 1 21 3 31 0" fill="none" stroke="#B45438" stroke-width="5" stroke-linecap="round"/>
+      <path d="M150 372l5-20c20-4 41-4 49 5 7 3 12 7 8 15z" fill="#FFF2DC" stroke="#302018" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M150 372h62v8c0 7-5 11-14 11h-34c-8 0-14-4-14-11z" fill="#B78A5A" stroke="#302018" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M157 359c10 3 21 1 31 0" fill="none" stroke="#B45438" stroke-width="5" stroke-linecap="round"/>
+      <path d="M120 354l2 6M128 353l2 7M136 353l2 6M160 353l2 6M168 352l2 7M176 353l2 6" stroke="#302018" stroke-width="3" stroke-linecap="round"/>
+      <!-- shorts -->
+      <path d="M106 262h88l13 31-6 33h-41l-10-34-10 34H99l-6-33z" fill="#456B5C" stroke="#302018" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M150 292v33" fill="none" stroke="#302018" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+      <path d="M106 280c9 6 18 8 25 7M194 280c-9 6-18 8-25 7" fill="none" stroke="#2F5347" stroke-width="4" stroke-linecap="round"/>
+      <path d="M108 268c28-6 56-6 84 0" fill="none" stroke="#2F5347" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+      <!-- torso tee -->
+      <path d="M112 218c12-10 64-10 76 0l9 68c-25 7-69 7-94 0z" fill="#E3AA45" stroke="#302018" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M120 252c6 8 8 16 4 25M180 234c4 6 4 12 2 18" fill="none" stroke="#C98D2E" stroke-width="4" stroke-linecap="round"/>
+      <path d="M128 212c10 15 34 15 44 0-8-4-15-6-22-6s-14 2-22 6z" fill="#FFF2DC" stroke="#302018" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M166 246h24v22c-7 6-17 6-24 0z" fill="#FFF2DC" stroke="#302018" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="178" cy="258" r="6.5" fill="#D9822B" stroke="#302018" stroke-width="3"/>
+      <path d="M178 252c5-6 11-6 15-3-4 5-10 6-15 3z" fill="#6E9B72" stroke="#302018" stroke-width="2.6" stroke-linejoin="round"/>
+      <!-- ears + head -->
+      <circle cx="76" cy="158" r="17" fill="#F4C9A4" stroke="#302018" stroke-width="5"/>
+      <circle cx="224" cy="158" r="17" fill="#F4C9A4" stroke="#302018" stroke-width="5"/>
+      <path d="M70 154c5 3 7 8 7 13M230 154c-5 3-7 8-7 13" fill="none" stroke="#C68B63" stroke-width="3.5" stroke-linecap="round"/>
+      <ellipse cx="150" cy="143" rx="76" ry="74" fill="#F4C9A4" stroke="#302018" stroke-width="6"/>
+      <path d="M80 122c14-19 39-28 70-28s56 9 70 28l-6 12c-11-13-24-8-36 3-12-16-30-19-43-1-16-17-32-12-45 3z" fill="#2B1C16" stroke="#302018" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M98 116c10-8 22-12 34-12M172 104c18 2 31 8 40 17" fill="none" stroke="#5B3A29" stroke-width="4" stroke-linecap="round"/>
+      <!-- cap -->
+      <path d="M76 105c2-55 39-81 74-81s72 26 74 81c-28-15-120-15-148 0z" fill="#B45438" stroke="#302018" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M150 25c-15 20-22 46-20 70M150 25c15 20 22 46 20 70" fill="none" stroke="#7F3426" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+      <circle cx="150" cy="26" r="7" fill="#E0B458" stroke="#302018" stroke-width="4"/>
+      <path d="M72 102c28-14 128-14 156 0 16 6 10 19-12 20-36-10-96-10-132 0-22-1-28-14-12-20z" fill="#8F3E2C" stroke="#302018" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M82 108c30-10 106-10 136 0" fill="none" stroke="#B45438" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+      <circle cx="180" cy="66" r="12" fill="#E8B24A" stroke="#302018" stroke-width="4"/>
+      <path d="M180 54c5-7 11-7 16-4-4 6-10 7-16 4z" fill="#6E9B72" stroke="#302018" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M174 67c5-3 9-2 12 0M174 71c5 2 9 2 12 0" fill="none" stroke="#C98D2E" stroke-width="2.6" stroke-linecap="round"/>
+      <!-- face -->
+      <path d="M101 130c10-7 23-7 33-2M166 128c10-5 23-5 33 2" fill="none" stroke="#2B1C16" stroke-width="7" stroke-linecap="round"/>
+      <ellipse cx="118" cy="160" rx="13" ry="17" fill="#302018"/>
+      <circle cx="113" cy="153" r="5.5" fill="#fff"/><circle cx="124" cy="167" r="2.6" fill="#fff"/>
+      <ellipse cx="182" cy="160" rx="13" ry="17" fill="#302018"/>
+      <circle cx="177" cy="153" r="5.5" fill="#fff"/><circle cx="188" cy="167" r="2.6" fill="#fff"/>
+      <ellipse cx="102" cy="188" rx="13" ry="7" fill="#E98973" opacity=".45"/>
+      <ellipse cx="198" cy="188" rx="13" ry="7" fill="#E98973" opacity=".45"/>
+      <path d="M149 177c3 4 6 4 9 0" fill="none" stroke="#A8654A" stroke-width="4" stroke-linecap="round"/>
+      <path d="M130 193c12 15 28 15 40 0" fill="none" stroke="#302018" stroke-width="5.5" stroke-linecap="round"/>
+      <circle cx="118" cy="160" r="31" fill="rgba(255,250,240,.16)" stroke="#302018" stroke-width="10"/>
+      <circle cx="118" cy="160" r="31" fill="none" stroke="#D7A84E" stroke-width="5.5"/>
+      <circle cx="182" cy="160" r="31" fill="rgba(255,250,240,.16)" stroke="#302018" stroke-width="10"/>
+      <circle cx="182" cy="160" r="31" fill="none" stroke="#D7A84E" stroke-width="5.5"/>
+      <path d="M149 157c3-5 6-5 9 0" fill="none" stroke="#302018" stroke-width="6" stroke-linecap="round"/>
+      <path d="M149 157c3-5 6-5 9 0" fill="none" stroke="#D7A84E" stroke-width="3" stroke-linecap="round"/>
+      <path d="M87 155l-11-5M213 155l11-5" stroke="#302018" stroke-width="6" stroke-linecap="round"/>
+      <path d="M87 155l-11-5M213 155l11-5" stroke="#D7A84E" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+    </symbol>
+
+    <symbol id="attee-arms-down" viewBox="0 0 300 420">
+      <!-- arms first, tucked under sleeves -->
+      <path d="M99 232c-11 18-17 40-13 65" fill="none" stroke="#302018" stroke-width="24" stroke-linecap="round"/>
+      <path d="M99 232c-11 18-17 40-13 65" fill="none" stroke="#F4C9A4" stroke-width="14" stroke-linecap="round"/>
+      <path d="M201 232c11 18 17 40 13 65" fill="none" stroke="#302018" stroke-width="24" stroke-linecap="round"/>
+      <path d="M201 232c11 18 17 40 13 65" fill="none" stroke="#F4C9A4" stroke-width="14" stroke-linecap="round"/>
+      <circle cx="86" cy="307" r="12" fill="#F4C9A4" stroke="#302018" stroke-width="5"/>
+      <circle cx="214" cy="307" r="12" fill="#F4C9A4" stroke="#302018" stroke-width="5"/>
+      <path d="M204 292c7 4 13 4 20 0" fill="none" stroke="#C44D3F" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="214" cy="298" r="4.5" fill="#E6B85A" stroke="#302018" stroke-width="2.5"/>
+      <!-- short sleeves cover shoulder and top of arm -->
+      <path d="M121 216c-13 0-27 6-39 17-6 6-3 16 6 21l17 8c6-13 12-29 19-39z" fill="#E3AA45" stroke="#302018" stroke-width="5.5" stroke-linejoin="round"/>
+      <path d="M179 216c13 0 27 6 39 17 6 6 3 16-6 21l-17 8c-6-13-12-29-19-39z" fill="#E3AA45" stroke="#302018" stroke-width="5.5" stroke-linejoin="round"/>
+      <path d="M92 249c6 3 10 6 12 8M208 249c-6 3-10 6-12 8" fill="none" stroke="#C98D2E" stroke-width="3.5" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="attee-carry" viewBox="0 0 300 420">
+      <use href="#attee-core"/>
+      <!-- shoulders / short sleeves angled forward around held board -->
+      <path d="M121 216c-18 4-32 12-40 22-6 8-2 17 7 21l12 5c7-12 15-25 24-34z" fill="#E3AA45" stroke="#302018" stroke-width="5.5" stroke-linejoin="round"/>
+      <path d="M179 216c18 4 32 12 40 22 6 8 2 17-7 21l-12 5c-7-12-15-25-24-34z" fill="#E3AA45" stroke="#302018" stroke-width="5.5" stroke-linejoin="round"/>
+      <!-- held board -->
+      <rect x="88" y="224" width="124" height="106" rx="16" fill="var(--held-board,#456B5C)" stroke="#302018" stroke-width="6"/>
+      <rect x="102" y="240" width="43" height="34" rx="6" fill="#F4C95D" stroke="#302018" stroke-width="4"/>
+      <path d="M105 266c10-12 18-12 25-3 5-8 11-8 16 1v6h-41z" fill="#6E9B72" opacity=".9"/>
+      <circle cx="132" cy="250" r="6" fill="#F7E7C6"/>
+      <rect x="155" y="240" width="44" height="34" rx="6" fill="#F7E7C6" stroke="#302018" stroke-width="4"/>
+      <circle cx="177" cy="254" r="8" fill="#E98973"/>
+      <path d="M171 266c5-5 9-5 13 0" fill="none" stroke="#456B5C" stroke-width="3.5" stroke-linecap="round"/>
+      <rect x="104" y="286" width="92" height="12" rx="6" fill="#FFF2DC" opacity=".92"/>
+      <rect x="114" y="302" width="72" height="12" rx="6" fill="#F2C14E"/>
+      <circle cx="194" cy="254" r="5" fill="#8C4B3B"/>
+      <!-- hands gripping the board sides -->
+      <circle cx="84" cy="268" r="13" fill="#F4C9A4" stroke="#302018" stroke-width="5"/>
+      <circle cx="216" cy="268" r="13" fill="#F4C9A4" stroke="#302018" stroke-width="5"/>
+      <path d="M207 276c7 5 14 5 21 0" fill="none" stroke="#C44D3F" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="217" cy="282" r="5" fill="#E6B85A" stroke="#302018" stroke-width="2.5"/>
+    </symbol>
+  </svg>
+</body>
+</html>

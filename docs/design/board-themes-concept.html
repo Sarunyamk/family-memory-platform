@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ธีมบอร์ด v2 — Warm Modern Heritage (Original SVG/CSS)</title>
+<style>
+  body { color: var(--foreground, #302018); font-family: var(--font-sans, "Noto Sans Thai", "Sarabun", "Leelawadee UI", system-ui, sans-serif); line-height: 1.55; }
+  h2 { margin: 18px 0 6px; font-size: 1.12rem; }
+  p { margin: 5px 0; }
+  .lead { color: var(--muted-foreground, #6a5140); font-size: .92rem; }
+  .boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin-top: 12px; }
+  .theme-card { border: 1px solid var(--border, #e1d6c2); border-radius: var(--radius, 18px); background: var(--card, #fffaf3); color: var(--card-foreground, #302018); padding: 12px; }
+  .theme-card h3 { margin: 0 0 4px; font-size: 1rem; }
+  .theme-card p { margin: 3px 0 0; font-size: .8rem; color: #6a5140; }
+  .board { position: relative; width: 100%; aspect-ratio: 420 / 300; border-radius: 18px; overflow: hidden; isolation: isolate; box-shadow: inset 0 0 0 1px rgba(48, 32, 24, .08), 0 7px 16px rgba(48, 32, 24, .08); }
+  .board > svg.art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .board-copy { position: absolute; inset: 0; pointer-events: none; color: #FFF7E8; }
+  .board-title { position: absolute; left: 0; right: 0; top: 19%; text-align: center; font-family: "Noto Serif Thai", "Sarabun", Georgia, serif; font-weight: 800; font-size: clamp(16px, 6.1cqw, 25px); line-height: 1.2; color: #FFF7E8; text-shadow: 0 2px 0 rgba(48, 32, 24, .22); }
+  .board { container-type: inline-size; }
+  .board-sub { position: absolute; left: 50%; top: 30.5%; transform: translateX(-50%); font-size: clamp(7px, 2.6cqw, 10px); font-weight: 600; color: #FFF7E8; background: rgba(48, 32, 24, .22); border: 1px solid rgba(255, 247, 232, .38); border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+  .sample-photo { position: absolute; width: 23%; background: #FFFDF7; border-radius: 5px; padding: 3.2% 3.2% 9%; box-shadow: 0 5px 10px rgba(35, 24, 18, .25); }
+  .sample-photo.one { left: 18%; top: 43%; transform: rotate(-4deg); }
+  .sample-photo.two { left: 21%; top: 43%; transform: rotate(-3deg); }
+  .sample-photo.three { left: 37%; top: 42%; transform: rotate(2deg); width: 26%; }
+  .sample-photo .pic { width: 100%; aspect-ratio: 1.25; border-radius: 3px; background: linear-gradient(145deg, #86B58A, #2F5243); position: relative; overflow: hidden; }
+  .sample-photo .pic::after { content: ""; position: absolute; width: 34%; aspect-ratio: 1; border-radius: 50%; background: #F2D6A2; right: 11%; top: 12%; box-shadow: -42% 55% 0 -8% #B45438; }
+  .sample-photo.brick .pic { background: linear-gradient(145deg, #E8B778, #B45438); }
+  .sample-photo.teal .pic { background: linear-gradient(145deg, #9BC9C4, #35686A); }
+  .sample-photo .cap { font-size: clamp(5px, 2cqw, 8px); line-height: 1.2; text-align: center; color: #5F5146; margin-top: 4%; font-weight: 600; }
+  .sample-note { position: absolute; width: 24%; border-radius: 3px; padding: 2.8% 3%; box-shadow: 0 5px 10px rgba(35, 24, 18, .22); font-size: clamp(6px, 2.2cqw, 9px); line-height: 1.35; font-weight: 700; color: #4B3623; transform: rotate(3deg); }
+  .sample-note.a { right: 15%; top: 43%; background: #F2C14E; }
+  .sample-note.b { right: 16%; top: 62%; width: 21%; background: #FFF2DC; transform: rotate(-2.5deg); }
+  .sample-note.c { right: 12%; top: 42%; background: #FFF2DC; }
+  .sample-note.d { right: 14%; top: 61%; width: 22%; background: #F2C14E; transform: rotate(-2deg); }
+  .sample-note::before { content: ""; display: block; width: 36%; height: 3px; border-radius: 99px; background: rgba(48, 32, 24, .22); margin-bottom: 5%; }
+  .good-days-board .board-title { color: #FFF7E8; }
+  .travel-board .board-title { color: #FFF7E8; }
+  .note-below { border-left: 4px solid #b45438; padding: 8px 12px; background: #f7ead7; border-radius: 0 8px 8px 0; margin: 14px 0; font-size: .87rem; }
+</style>
+</head>
+<body>
+  <p class="lead"><strong>ธีมบอร์ด v2 — Warm Modern Heritage:</strong> เปลี่ยนจากกรอบลายจุด/ลายทางแบบเด็ก ๆ เป็น <strong>layered paper-cut + ภาพประกอบ editorial</strong> ทรง blob ขอบกระดาษซ้อน มีชิ้นงานวาดประกอบรอบ ๆ แบบภาพอ้างอิง — แต่คุมโทนอุ่นของโปรเจกต์ (เขียวป่า/อิฐ/มัสตาร์ด/ครีม/ทอง) และดูพรีเมียมสำหรับผู้ใช้ 30–70 ปี; ทุกชิ้นวาดใหม่ทั้งหมด original SVG/CSS</p>
+
+  <div class="boards">
+    <!-- THEME 1: good_memories -->
+    <article class="theme-card">
+      <div class="board good-memories-board">
+        <svg class="art" viewBox="0 0 420 300" role="img" aria-label="บอร์ดความทรงจำดีดี ทรง blob เขียวป่า ขอบกระดาษครีม พร้อมภาพประกอบใบไม้และรูปถ่าย">
+          <defs>
+            <linearGradient id="memBlob" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#3B6753"/>
+              <stop offset="1" stop-color="#24473B"/>
+            </linearGradient>
+            <filter id="memShadow" x="-10%" y="-10%" width="120%" height="125%">
+              <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#302018" flood-opacity=".18"/>
+            </filter>
+            <clipPath id="memClip">
+              <path d="M84 148C80 98 112 54 170 44C220 35 272 48 314 58C360 68 386 104 376 152C367 198 334 236 282 244C230 252 196 238 148 247C98 256 66 222 72 182C75 168 85 160 84 148Z"/>
+            </clipPath>
+            <pattern id="memPat" width="26" height="26" patternUnits="userSpaceOnUse">
+              <circle cx="5" cy="5" r="1.2" fill="#FFF7E8" opacity=".25"/>
+              <path d="M15 20c4-6 9-6 13-2-4 5-9 5-13 2z" fill="none" stroke="#FFF7E8" stroke-width="1.1" opacity=".16"/>
+              <path d="M4 18c0-5 3-8 8-9" fill="none" stroke="#FFF7E8" stroke-width="1" opacity=".12"/>
+            </pattern>
+          </defs>
+          <rect width="420" height="300" fill="#F7F3E9"/>
+          <!-- paper grain / soft corner washes -->
+          <circle cx="28" cy="34" r="46" fill="#F1E5D2" opacity=".8"/>
+          <circle cx="394" cy="270" r="58" fill="#F0E2CF" opacity=".8"/>
+          <!-- central organic paper-cut blob -->
+          <path d="M84 148C80 98 112 54 170 44C220 35 272 48 314 58C360 68 386 104 376 152C367 198 334 236 282 244C230 252 196 238 148 247C98 256 66 222 72 182C75 168 85 160 84 148Z" fill="#E7D3AE" opacity=".55" transform="translate(4 7)"/>
+          <path d="M84 148C80 98 112 54 170 44C220 35 272 48 314 58C360 68 386 104 376 152C367 198 334 236 282 244C230 252 196 238 148 247C98 256 66 222 72 182C75 168 85 160 84 148Z" fill="url(#memBlob)" stroke="#FFF7E8" stroke-width="12" stroke-linejoin="round" filter="url(#memShadow)"/>
+          <g clip-path="url(#memClip)">
+            <rect x="50" y="25" width="340" height="240" fill="url(#memPat)"/>
+            <path d="M96 214c28-42 34-80 24-126" fill="none" stroke="#F2C14E" stroke-width="1.4" opacity=".2" stroke-dasharray="3 5"/>
+            <path d="M326 78c-22 34-26 72-14 126" fill="none" stroke="#FFF7E8" stroke-width="1.2" opacity=".15"/>
+          </g>
+          <!-- corner illustration: botanical sprig + tangerine top-left -->
+          <g>
+            <path d="M34 92c14-22 28-40 48-50" fill="none" stroke="#456B5C" stroke-width="3" stroke-linecap="round"/>
+            <path d="M42 76c-11-4-18-11-21-21 11 1 19 8 21 21z" fill="#86B58A" stroke="#456B5C" stroke-width="1.6"/>
+            <path d="M51 62c6-12 16-18 29-19-3 12-13 20-29 19z" fill="#6FA378" stroke="#456B5C" stroke-width="1.6"/>
+            <path d="M61 50c-5-8-5-15-2-22 8 5 11 13 2 22z" fill="#9BC49B" stroke="#456B5C" stroke-width="1.6"/>
+            <circle cx="32" cy="94" r="10.5" fill="#E8B24A" stroke="#5C4220" stroke-width="2"/>
+            <path d="M32 84c4-6 10-7 15-4-4 5-9 7-15 4z" fill="#6E9B72" stroke="#456B5C" stroke-width="1.5"/>
+            <path d="M27 92c4-2 7-2 10 0" fill="none" stroke="#C98D2E" stroke-width="1.4" stroke-linecap="round"/>
+          </g>
+          <!-- photo card top-right -->
+          <g transform="translate(344 18) rotate(7)">
+            <rect x="0" y="0" width="46" height="55" rx="4" fill="#FFF9EC" stroke="#D8C5A6" stroke-width="1.5"/>
+            <rect x="6" y="7" width="34" height="33" rx="2" fill="#DDE8DD"/>
+            <circle cx="14" cy="15" r="4.5" fill="#E8B24A"/>
+            <path d="M6 33c7-9 12-12 19-6 4 3 8 2 15-3v16H6z" fill="#86B58A"/>
+            <rect x="13" y="-3" width="22" height="7" rx="1" fill="#E8B24A" opacity=".85"/>
+            <circle cx="22" cy="49" r="1.5" fill="#B9A789"/>
+          </g>
+          <!-- stacked photo cards bottom-left -->
+          <g transform="translate(11 222) rotate(-7)">
+            <rect x="0" y="0" width="45" height="43" rx="4" fill="#F3D89F" stroke="#C9A96B" stroke-width="1.5"/>
+            <circle cx="22" cy="20" r="7" fill="none" stroke="#B45438" stroke-width="2"/>
+            <path d="M22 13c0 5 0 9 0 14M15 20h14" stroke="#B45438" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(29 238) rotate(6)">
+            <rect x="0" y="0" width="47" height="41" rx="4" fill="#FFF9EC" stroke="#D8C5A6" stroke-width="1.5"/>
+            <rect x="5" y="5" width="37" height="22" rx="2" fill="#2F5243"/>
+            <circle cx="32" cy="12" r="4" fill="#E8B24A"/>
+            <path d="M7 25c8-10 15-12 22-4 4 4 8 3 13-2v8H7z" fill="#6FA378"/>
+            <rect x="15" y="32" width="17" height="2.5" rx="1.2" fill="#CBBBA3"/>
+          </g>
+          <!-- leaves + sparkles bottom-right -->
+          <g>
+            <path d="M378 252c10-22 20-36 34-44" fill="none" stroke="#456B5C" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M379 252c-7-12-16-18-28-20 3 12 13 20 28 20z" fill="#86B58A" stroke="#456B5C" stroke-width="1.5"/>
+            <path d="M390 224c4-11 11-17 22-19-2 11-9 18-22 19z" fill="#E8B24A" stroke="#5C4220" stroke-width="1.5"/>
+            <path d="M372 268l4 7 7 1-5 5 1 7-7-3-6 3 1-7-5-5 7-1z" fill="#D7A84E" opacity=".9"/>
+          </g>
+          <g fill="#D7A84E" opacity=".85">
+            <circle cx="332" cy="20" r="2"/><circle cx="392" cy="94" r="1.8"/><circle cx="94" cy="22" r="1.5"/><circle cx="18" cy="184" r="1.8"/>
+            <path d="M88 14l1.5 4.5L94 20l-4.5 1.5L88 26l-1.5-4.5L82 20l4.5-1.5z"/>
+            <path d="M366 208l1.2 3.6 3.6 1.2-3.6 1.2-1.2 3.6-1.2-3.6-3.6-1.2 3.6-1.2z"/>
+          </g>
+        </svg>
+        <div class="board-copy">
+          <div class="board-title">ความทรงจำดีดี</div>
+          <div class="board-sub">สมุดครอบครัว</div>
+          <div class="sample-photo one"><div class="pic"></div><div class="cap">รูปครอบครัว</div></div>
+          <div class="sample-note a">วันเกิดคุณยาย</div>
+          <div class="sample-note b">เรื่องเล่าวันเก่า</div>
+        </div>
+      </div>
+      <h3>ความทรงจำดีดี <span style="font-size:.75rem;color:#6a5140">good_memories · ค่าเริ่มต้น</span></h3>
+      <p>paper-cut blob เขียวป่า ขอบกระดาษครีมซ้อน + ภาพประกอบใบไม้/ส้มมงคล/รูปถ่ายและแสตมป์ — อบอุ่น พรีเมียม ไม่ดูการ์ตูนเด็กเกินไป</p>
+    </article>
+
+    <!-- THEME 2: good_days -->
+    <article class="theme-card">
+      <div class="board good-days-board">
+        <svg class="art" viewBox="0 0 420 300" role="img" aria-label="บอร์ดวันดีดี ทรง blob อิฐส้มอุ่น ขอบกระดาษครีม พร้อมดวงอาทิตย์ ว่าว ดอกไม้ และลูกโป่ง">
+          <defs>
+            <linearGradient id="dayBlob" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#D47B50"/>
+              <stop offset="1" stop-color="#B25538"/>
+            </linearGradient>
+            <filter id="dayShadow" x="-10%" y="-10%" width="120%" height="125%">
+              <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#302018" flood-opacity=".18"/>
+            </filter>
+            <clipPath id="dayClip">
+              <path d="M86 150C80 100 116 56 174 46C224 37 274 50 316 60C360 71 386 106 375 154C366 200 332 236 280 244C228 252 194 238 148 247C98 256 68 222 74 182C77 168 88 162 86 150Z"/>
+            </clipPath>
+            <pattern id="dayPat" width="28" height="28" patternUnits="userSpaceOnUse">
+              <circle cx="6" cy="6" r="1.2" fill="#FFF7E8" opacity=".22"/>
+              <path d="M18 19q5-4 10 0" fill="none" stroke="#FFF7E8" stroke-width="1" opacity=".18"/>
+              <circle cx="23" cy="6" r="1" fill="#F2C14E" opacity=".35"/>
+            </pattern>
+          </defs>
+          <rect width="420" height="300" fill="#FBF1DA"/>
+          <circle cx="30" cy="278" r="58" fill="#F5E3C2" opacity=".8"/>
+          <circle cx="392" cy="38" r="48" fill="#F5E4C6" opacity=".85"/>
+          <!-- central blob -->
+          <path d="M86 150C80 100 116 56 174 46C224 37 274 50 316 60C360 71 386 106 375 154C366 200 332 236 280 244C228 252 194 238 148 247C98 256 68 222 74 182C77 168 88 162 86 150Z" fill="#E7D3AE" opacity=".55" transform="translate(4 7)"/>
+          <path d="M86 150C80 100 116 56 174 46C224 37 274 50 316 60C360 71 386 106 375 154C366 200 332 236 280 244C228 252 194 238 148 247C98 256 68 222 74 182C77 168 88 162 86 150Z" fill="url(#dayBlob)" stroke="#FFF7E8" stroke-width="12" stroke-linejoin="round" filter="url(#dayShadow)"/>
+          <g clip-path="url(#dayClip)">
+            <rect x="50" y="25" width="340" height="240" fill="url(#dayPat)"/>
+            <path d="M102 216c42-18 85-30 132-34 35-3 67-1 103 5" fill="none" stroke="#F2C14E" stroke-width="1.5" opacity=".25" stroke-linecap="round"/>
+          </g>
+          <!-- sun top-left -->
+          <g>
+            <circle cx="38" cy="42" r="15" fill="#F2C14E" stroke="#B8862E" stroke-width="1.8"/>
+            <g stroke="#E3AA45" stroke-width="2.4" stroke-linecap="round">
+              <path d="M38 17v-6M38 67v6M13 42H7M63 42h6M20 24l-4-4M56 24l4-4M20 60l-4 4M56 60l4 4"/>
+            </g>
+            <path d="M24 78c10-10 19-12 28-6-7 9-16 11-28 6z" fill="#86B58A" stroke="#456B5C" stroke-width="1.5"/>
+          </g>
+          <!-- kite top-right -->
+          <g>
+            <path d="M366 26l12 24-14 20-12-22z" fill="#FFF2DC" stroke="#B45438" stroke-width="1.8"/>
+            <path d="M366 26l-2 44M352 48l26-2" stroke="#B45438" stroke-width="1.5"/>
+            <path d="M362 74c-14 15-8 24-20 35" fill="none" stroke="#456B5C" stroke-width="1.5" stroke-dasharray="3 3" stroke-linecap="round"/>
+            <path d="M354 87l-7-3 1 8zM352 99l6-4-4-5z" fill="#E8B24A"/>
+          </g>
+          <!-- balloons bottom-right -->
+          <g>
+            <path d="M372 240c-5-13-1-22 9-24 10 2 14 11 9 24-3 8-6 10-9 12-3-2-6-4-9-12z" fill="#B45438" stroke="#703324" stroke-width="1.5"/>
+            <path d="M392 251c-4-10-1-17 7-18 8 1 11 8 7 18-2 6-4 8-7 9-3-1-5-3-7-9z" fill="#E8B24A" stroke="#8F6823" stroke-width="1.5"/>
+            <path d="M381 253c0 13-4 22 3 36M399 261c1 9 4 17-1 27" fill="none" stroke="#6A5140" stroke-width="1.2" stroke-linecap="round"/>
+            <circle cx="381" cy="265" r="2.4" fill="#E8B24A"/><circle cx="383" cy="277" r="2.2" fill="#B45438"/>
+          </g>
+          <!-- meadow flowers bottom-left -->
+          <g>
+            <path d="M36 286c-1-16 1-31 6-45M54 288c0-12-1-23-6-34" fill="none" stroke="#456B5C" stroke-width="2" stroke-linecap="round"/>
+            <g transform="translate(42 236)">
+              <circle cx="0" cy="-8" r="5" fill="#FFF2DC"/><circle cx="8" cy="-3" r="5" fill="#FFF2DC"/><circle cx="5" cy="7" r="5" fill="#FFF2DC"/><circle cx="-5" cy="7" r="5" fill="#FFF2DC"/><circle cx="-8" cy="-3" r="5" fill="#FFF2DC"/>
+              <circle cx="0" cy="1" r="4" fill="#E8B24A"/>
+            </g>
+            <g transform="translate(60 250) scale(.8)">
+              <circle cx="0" cy="-8" r="5" fill="#F4C95D"/><circle cx="8" cy="-3" r="5" fill="#F4C95D"/><circle cx="5" cy="7" r="5" fill="#F4C95D"/><circle cx="-5" cy="7" r="5" fill="#F4C95D"/><circle cx="-8" cy="-3" r="5" fill="#F4C95D"/>
+              <circle cx="0" cy="1" r="4" fill="#B45438"/>
+            </g>
+            <path d="M27 260c-7-3-12-7-15-14 8 1 13 6 15 14zM25 274c7-3 12-8 14-15-8 2-12 8-14 15z" fill="#6FA378" stroke="#456B5C" stroke-width="1.3"/>
+          </g>
+          <g fill="#D7A84E" opacity=".9">
+            <circle cx="316" cy="20" r="2"/><circle cx="18" cy="150" r="1.8"/><circle cx="398" cy="182" r="1.7"/><circle cx="104" cy="18" r="1.5"/>
+            <path d="M340 264l1.3 4 4 1.3-4 1.3-1.3 4-1.3-4-4-1.3 4-1.3z"/>
+          </g>
+        </svg>
+        <div class="board-copy">
+          <div class="board-title">วันดีดี</div>
+          <div class="board-sub">วันธรรมดาที่ไม่ธรรมดา</div>
+          <div class="sample-photo two brick"><div class="pic"></div><div class="cap">วันแดดอุ่น</div></div>
+          <div class="sample-note c">ปิกนิกครอบครัว</div>
+          <div class="sample-note d">หัวเราะด้วยกัน</div>
+        </div>
+      </div>
+      <h3>วันดีดี <span style="font-size:.75rem;color:#6a5140">good_days</span></h3>
+      <p>paper-cut blob อิฐ/ส้มอาทิตย์ ขอบครีม + ดวงอาทิตย์ ว่าว ดอกไม้ ลูกโป่งโทนอุ่น — สดใสแบบ editorial invitation ไม่ใช่ลายทางเด็ก ๆ</p>
+    </article>
+
+    <!-- THEME 3: travel -->
+    <article class="theme-card">
+      <div class="board travel-board">
+        <svg class="art" viewBox="0 0 420 300" role="img" aria-label="บอร์ดไปเที่ยว ทรง blob เขียวทะเล ขอบกระดาษครีม พร้อมเครื่องบินกระดาษ แสตมป์ เข็มทิศ และตั๋ว">
+          <defs>
+            <linearGradient id="trBlob" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#3F7071"/>
+              <stop offset="1" stop-color="#254C52"/>
+            </linearGradient>
+            <filter id="trShadow" x="-10%" y="-10%" width="120%" height="125%">
+              <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#302018" flood-opacity=".18"/>
+            </filter>
+            <clipPath id="trClip">
+              <path d="M82 150C80 100 112 56 172 46C224 37 276 50 318 60C362 70 386 106 376 154C366 200 332 236 280 244C228 252 194 238 148 247C98 256 66 222 72 182C76 168 85 162 82 150Z"/>
+            </clipPath>
+            <pattern id="trPat" width="32" height="32" patternUnits="userSpaceOnUse">
+              <circle cx="5" cy="5" r="1.2" fill="#FFF7E8" opacity=".2"/>
+              <path d="M16 24c8-8 13-8 21-2" fill="none" stroke="#E8D8B8" stroke-width="1" opacity=".18"/>
+            </pattern>
+          </defs>
+          <rect width="420" height="300" fill="#F1E7D4"/>
+          <circle cx="28" cy="32" r="52" fill="#E9DEC8" opacity=".8"/>
+          <circle cx="386" cy="272" r="62" fill="#EADDC5" opacity=".85"/>
+          <!-- blob -->
+          <path d="M82 150C80 100 112 56 172 46C224 37 274 50 316 60C360 71 386 106 375 154C366 200 332 236 280 244C228 252 194 238 148 247C98 256 68 222 74 182C77 168 88 162 82 150Z" fill="#E7D3AE" opacity=".55" transform="translate(4 7)"/>
+          <path d="M82 150C80 100 112 56 172 46C224 37 274 50 316 60C360 71 386 106 375 154C366 200 332 236 280 244C228 252 194 238 148 247C98 256 68 222 74 182C77 168 88 162 82 150Z" fill="url(#trBlob)" stroke="#FFF7E8" stroke-width="12" stroke-linejoin="round" filter="url(#trShadow)"/>
+          <g clip-path="url(#trClip)">
+            <rect x="50" y="25" width="340" height="240" fill="url(#trPat)"/>
+            <!-- topographic contours -->
+            <g fill="none" stroke="#FFF3DF" opacity=".14" stroke-width="1.2">
+              <path d="M92 182c34-44 82-52 124-22 40 28 80 16 120-18"/>
+              <path d="M84 198c42-50 94-60 143-25 38 27 78 18 120-14"/>
+              <path d="M262 230c28-28 58-36 94-24"/>
+            </g>
+            <path d="M100 118c52-38 108-42 170-12 34 16 64 14 96-4" fill="none" stroke="#E8B24A" stroke-width="1.5" opacity=".28" stroke-dasharray="2 6" stroke-linecap="round"/>
+          </g>
+          <!-- paper plane + dashed trail top-left -->
+          <g>
+            <path d="M34 66c10-20 27-30 48-28 18 2 26 12 20 24-6 13-26 18-46 14" fill="none" stroke="#B45438" stroke-width="1.8" stroke-dasharray="4 4" stroke-linecap="round"/>
+            <path d="M48 48l29-14-12 27-6-9z" fill="#FFF2DC" stroke="#6A5140" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M65 52l12-18-12 27z" fill="#E8B24A" stroke="#6A5140" stroke-width="1.2"/>
+          </g>
+          <!-- postage stamps top-right -->
+          <g transform="translate(342 16) rotate(7)">
+            <rect x="0" y="0" width="48" height="56" rx="3" fill="#EFD8A8" stroke="#B69A69" stroke-width="1.3" stroke-dasharray="2 2"/>
+            <rect x="4" y="4" width="40" height="48" rx="2" fill="#FFF9EC" stroke="#C9B18A" stroke-width="1"/>
+            <circle cx="34" cy="15" r="5" fill="#E8B24A"/>
+            <path d="M8 40l10-13 7 7 6-9 10 15z" fill="#86B58A"/>
+            <path d="M8 40h34" stroke="#456B5C" stroke-width="1.5"/>
+            <rect x="12" y="45" width="22" height="2.5" rx="1" fill="#C9B18A"/>
+          </g>
+          <g transform="translate(382 42) rotate(-8)">
+            <rect x="0" y="0" width="29" height="33" rx="3" fill="#B45438" opacity=".92"/>
+            <path d="M5 22l7-10 5 5 5-8 4 13z" fill="#FFF2DC" opacity=".9"/>
+            <circle cx="21" cy="9" r="3" fill="#F2C14E"/>
+          </g>
+          <!-- compass bottom-left -->
+          <g transform="translate(40 250)">
+            <circle cx="0" cy="0" r="22" fill="#FFF7E8" stroke="#456B5C" stroke-width="2.2"/>
+            <circle cx="0" cy="0" r="17" fill="none" stroke="#D7A84E" stroke-width="1.4" stroke-dasharray="2 3"/>
+            <path d="M0-14l4 10-4 4-4-4z" fill="#B45438"/>
+            <path d="M0 14l-4-10 4-4 4 4z" fill="#456B5C"/>
+            <circle cx="0" cy="0" r="2.2" fill="#302018"/>
+            <path d="M-26-8l4-4M26-8l-4-4" stroke="#D7A84E" stroke-width="1.5" stroke-linecap="round"/>
+          </g>
+          <!-- tickets bottom-right -->
+          <g transform="translate(328 240) rotate(-6)">
+            <rect x="0" y="0" width="72" height="33" rx="4" fill="#FFF7E8" stroke="#C7AE85" stroke-width="1.4"/>
+            <circle cx="0" cy="16.5" r="4" fill="#F1E7D4"/>
+            <circle cx="72" cy="16.5" r="4" fill="#F1E7D4"/>
+            <path d="M20 5v23" stroke="#C7AE85" stroke-width="1.2" stroke-dasharray="2 3"/>
+            <rect x="26" y="9" width="34" height="4" rx="2" fill="#456B5C"/>
+            <rect x="26" y="17" width="22" height="3" rx="1.5" fill="#C7AE85"/>
+            <circle cx="65" cy="23" r="3" fill="#E8B24A"/>
+          </g>
+          <g fill="#D7A84E" opacity=".9">
+            <circle cx="312" cy="24" r="1.8"/><circle cx="16" cy="132" r="1.6"/><circle cx="404" cy="204" r="1.8"/>
+            <path d="M106 20l1.2 3.6 3.6 1.2-3.6 1.2-1.2 3.6-1.2-3.6-3.6-1.2 3.6-1.2z"/>
+            <path d="M398 144l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>
+          </g>
+        </svg>
+        <div class="board-copy">
+          <div class="board-title">ไปเที่ยว</div>
+          <div class="board-sub">เส้นทางความทรงจำ</div>
+          <div class="sample-photo three teal"><div class="pic"></div><div class="cap">ทริปครอบครัว</div></div>
+          <div class="sample-note a" style="background:#F2C14E">เที่ยวทั้งบ้าน</div>
+          <div class="sample-note b" style="right:14%;top:61%">คืนดาวเต็มฟ้า</div>
+        </div>
+      </div>
+      <h3>ไปเที่ยว <span style="font-size:.75rem;color:#6a5140">travel</span></h3>
+      <p>paper-cut blob เขียวทะเล ขอบครีม + เส้นชั้นความสูง/เส้นทางจุดไข่ปลา + เครื่องบินกระดาษ แสตมป์ เข็มทิศ ตั๋ว — ดูพรีเมียมและอบอุ่น ไม่โทนการ์ตูนสระว่ายน้ำ</p>
+    </article>
+  </div>
+
+  <div class="note-below"><strong>หมายเหตุ:</strong> ภาพตัวอย่างนี้วาดใหม่ทั้งหมด original SVG/CSS (ไม่ได้คัดลอกภาพอ้างอิง); คงชื่อ wire เดิม <code>good_memories</code> / <code>good_days</code> / <code>travel</code> และค่าเริ่มต้น <code>good_memories</code>; ธีมเปลี่ยนเฉพาะพื้นหลัง/ขอบ/ภาพประกอบตกแต่ง ไม่เปลี่ยนตำแหน่ง/ขนาด/metric ของเนื้อหาและต้องตรวจ contrast/axe/reduced-motion ตอน implement จริง</div>
+</body>
+</html>
