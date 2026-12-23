@@ -1,21 +1,30 @@
-# Dependencies / build output
+# dependencies
 node_modules/
+.pnpm-store/
+
+# next.js
 .next/
 out/
-dist/
-coverage/
-*.tsbuildinfo
+next-env.d.ts
 
-# Environment / secrets
+# testing
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# env / secrets
 .env
 .env.*
 !.env.example
 
-# Test output
-playwright-report/
-test-results/
+# generated
+/src/generated/
 
-# Local tooling / OS files
+# os / editor
 .DS_Store
 Thumbs.db
 *.log
+
+# typescript
+*.tsbuildinfo

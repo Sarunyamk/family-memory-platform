@@ -1,10 +1,10 @@
 # Our Roots — Phases และสถานะการทำงาน
 
-อัปเดต: 2026-12-23 (Phase 0 gate ผ่าน — v1 frozen, [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md); Phase 1 พร้อมเริ่มในงานถัดไป)
+อัปเดต: 2026-12-23 (Phase 0 gate ผ่าน + v1 frozen; Phase 1 scaffold เสร็จระดับ local checks — CI รอผลบน GitHub; ขั้นถัดไป Phase 2 Foundation)
 
 สถานะราย session, active ticket, checklist และจุดเริ่มต่ออยู่ที่ [STATUS](STATUS.md); กฎเริ่ม/จบงานอยู่ที่ [workflow](agents/workflow.md) ไฟล์นี้เป็นขอบเขตและเกณฑ์ผ่านของ phases เมื่อมีการเปลี่ยน phase ให้ sync ทั้งสองไฟล์
 
-**สถานะปัจจุบัน:** ✅ **Phase 0 — เสร็จ/ผ่าน gate 2026-12-23** ([ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md)) — ข้อกำหนด/ADR/sign-off D1–D4/RF-01–10/D5a–e/Theme A, stack/library/coding/scaffold (ADR-0035), v1 contract/schema/ops/QA freeze และหลักฐาน EV-001–EV-021 ครบในระดับ Phase 0; ข้อจำกัด: runtime/security/a11y/perf/restore drill/scheduled job/CI เต็มรูปแบบเป็น Phase 2–6/release gates ตาม ADR-0046 §5. **ต่อไป Phase 1 — Project Setup/scaffold (ยังไม่เริ่ม scaffold/code ใน repo ณ ตอนนี้)**.
+**สถานะปัจจุบัน:** ✅ **Phase 0 — ผ่าน gate 2026-12-23** ([ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md)); ✅ **Phase 1 — Project Setup/scaffold 2026-12-23** (Next.js/TS/Tailwind/Vitest/Playwright/CI/env placeholders; local checks ผ่าน; CI workflow รอผลรันจริงบน GitHub; ยังไม่ deploy/เชื่อม DB/R2); **ขั้นถัดไป Phase 2 — Foundation** (Prisma/Neon schema/auth/media/jobs). ข้อจำกัด/runtime gates ที่เหลืออยู่ใน ADR-0046 §5.
 
 แผนนี้แสดงภาพรวมตลอดโครงการ รายละเอียดก่อน coding ดู [pre-code plan](../.scratch/product-docs/pre-code-plan.md), ข้อกำหนดดู [requirements](requirements.md) และเรื่องรอตัดสินใจดู [open questions](open-questions.md) Phases หลัง Phase 0 เป็นลำดับงานเสนอสำหรับแตก implementation tickets ต่อ ไม่ใช่การยืนยันว่าเริ่มทำแล้วหรือกำหนดวันส่งมอบแล้ว
 
@@ -13,8 +13,8 @@
 | Phase | ทำอะไร | ผ่านเมื่อ | สถานะ |
 | --- | --- | --- | --- |
 | 0 — Grill & Documentation | คุยพฤติกรรม/สิทธิ์/lifecycle, วิจัยบริการ, ทบทวน prototype, สรุป requirements/ADR/schema/API/UX/test/ops และแตก implementation tasks | คำถามที่เปลี่ยนโครงสร้างหรือพฤติกรรมปิดครบตาม scope ปัจจุบัน (Legacy ตัดออกตาม ADR-0025; OD/TC ยังวางแผนแต่พัฒนาหลัง main features ตาม ADR-0026); มีสเปกและ acceptance ที่ลงมือได้ | **✅ ผ่าน gate 2026-12-23** ([ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md)); runtime gates ที่เหลืออยู่ใน Phase 2–6 |
-| 1 — Project Setup | ตั้ง Next.js/TypeScript ตาม ADR-0035, ตรวจและ pin dependencies, lockfile, UI primitives/tokens (Tailwind+shadcn Base UI), env placeholders, Neon branch (dev/test), lint/typecheck/test/build และ CI พื้นฐาน | clean checkout ติดตั้ง/รัน local/ตรวจ CI ได้ตาม README; ไม่มี secrets จริงใน repo; ต้องผ่าน Phase 0 gate ก่อนเริ่ม | **พร้อมเริ่ม (ถัดไป)** — ยังไม่ scaffold/code |
-| 2 — Foundation | Prisma schema/migrations/seed, Better Auth, User/Member linking, Family/Groups/roles/capabilities, invitations, R2/media pipeline, audit/privacy และโครงสร้าง jobs/backup | เข้าระบบและเริ่ม Family ได้จริง; upload/read ผ่านสิทธิ์; cross-Family/private denial และ foundation integration tests ผ่าน | ยังไม่เริ่ม |
+| 1 — Project Setup | ตั้ง Next.js/TypeScript ตาม ADR-0035, ตรวจและ pin dependencies, lockfile, UI primitives/tokens (Tailwind+shadcn Base UI), env placeholders, Neon branch (dev/test), lint/typecheck/test/build และ CI พื้นฐาน | clean checkout ติดตั้ง/รัน local/ตรวจ CI ได้ตาม README; ไม่มี secrets จริงใน repo; ต้องผ่าน Phase 0 gate ก่อนเริ่ม | **✅ scaffold เสร็จ 2026-12-23** — local checks ผ่าน (lint/typecheck/test/format/build/e2e/audit 0); CI workflow สร้างแล้ว รอผลรันบน GitHub; UI primitives เต็มรูปแบบ/DB branch เป็นงาน Phase 2+ |
+| 2 — Foundation | Prisma schema/migrations/seed, Better Auth, User/Member linking, Family/Groups/roles/capabilities, invitations, R2/media pipeline, audit/privacy และโครงสร้าง jobs/backup | เข้าระบบและเริ่ม Family ได้จริง; upload/read ผ่านสิทธิ์; cross-Family/private denial และ foundation integration tests ผ่าน | **ถัดไป** |
 | 3 — Family Tree & Life Book | กราฟความสัมพันธ์, layout/ค้นหา/list view, Member Profile, Life Book, Memory/media references และ UI จัดการที่เกี่ยวข้อง | FT/PP acceptance ผ่านพร้อมขนาดผัง/อุปกรณ์ตามเกณฑ์ Phase 0; reload และกลับหน้ารักษาข้อมูล/viewport | ยังไม่เริ่ม |
 | 4 — Memory Boards & Realtime | Board objects/editor, persistence, multiplayer, merge/conflict, per-user undo/redo, presence และ reconnect/revoke | MB acceptance และหลาย client ผ่าน; ไม่มี overwrite/data loss เงียบ, Viewer read-only และบล็อก offline editing | ยังไม่เริ่ม |
 | 5 — Memories (เดิม Living Stories) | Memories/Scene editor, media playback, album/photo-scene, preview/publish และ links | MM acceptance และ device/voice-after-gesture rules ผ่าน; draft/visibility ทำงานจริง; ไม่มี caption/transcript/narration บังคับ | ยังไม่เริ่ม |
@@ -50,7 +50,7 @@ SRS ใช้ P0–P5 เป็น delivery milestones ส่วนไฟล์�
 - ปิด phase เมื่อมีผลลัพธ์และหลักฐานตาม gate; การมีไฟล์สเปกหรือ mock ไม่เท่ากับ feature ทำงานจริง
 - หากทดสอบพบว่าต้องเปลี่ยนกฎที่ตกลงแล้ว ให้ย้อนบันทึก decision/ADR/requirements ที่เกี่ยวข้องก่อนทำต่อ
 - ก่อนย้าย Phase 0 → Phase 1 ให้ทบทวน [เกณฑ์พร้อมเริ่ม coding](../.scratch/product-docs/pre-code-plan.md) และระบุคำถามที่ปิดแล้วกับงาน release ที่เลื่อนไปทำได้โดยไม่เปลี่ยนโครงสร้าง
-- **Phase 0 gate ผ่าน 2026-12-23 ([ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md))**: รอบคุย library/coding conventions/scaffold บันทึกผลแล้ว (ADR-0035) + final freeze/ops/QA/proofs EV-001–021; **Phase 1 Project Setup/scaffold พร้อมเริ่มในงานถัดไป** — ยังไม่ scaffold/code ใน repo
+- **Phase 0 gate ผ่าน 2026-12-23 ([ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md))**: รอบคุย library/coding conventions/scaffold บันทึกผลแล้ว (ADR-0035) + final freeze/ops/QA/proofs EV-001–021; **Phase 1 scaffold เสร็จ 2026-12-23** (Next.js/TS/Tailwind/Vitest/Playwright/CI/env placeholders; local checks ผ่าน; ยังไม่ deploy/เชื่อม DB/R2) — Phase 2 Foundation ถัดไป
 - บันทึกสิ่งที่ทำ/หลักฐาน/งานถัดไปเมื่อเปลี่ยน phase; อย่าตั้งสถานะกำลังทำให้ research หรือ implementation ที่ยังไม่ได้เริ่ม
 
 ## เรื่องที่อยากคุยก่อนเลือกบริการและลงรายละเอียดต่อ

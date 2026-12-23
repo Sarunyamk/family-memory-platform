@@ -1,0 +1,11 @@
+allowBuilds:
+  "@prisma/engines": true
+  ffmpeg-static: true
+  prisma: true
+  sharp: true
+minimumReleaseAgeExclude:
+  - "@hookform/resolvers@7.0.25"
+overrides:
+  effect: 3.22.1
+  jiti: 2.6.1
+  mysql2: 3.27.0

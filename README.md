@@ -2,7 +2,7 @@
 
 **Our Roots** (`family-memory-platform`) เป็นเว็บแอปสำหรับครอบครัวขนาดใหญ่หลายรุ่น ใช้บันทึกความสัมพันธ์ในครอบครัว ความทรงจำ รูปภาพ และวิดีโอ ให้ญาติทุกรุ่นดูและร่วมกันรักษาเรื่องราวของครอบครัวได้ โดยไม่ผูกบัญชีกับอีเมลหรือ LINE
 
-> **สถานะโปรเจกต์ (อัปเดต 2026-12-23):** ✅ **Phase 0 gate ผ่าน** — v1 ข้อกำหนด/สัญญา API/โมเดลข้อมูล/ops/QA ถูก freeze ใน [ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md) พร้อมหลักฐาน EV-001–EV-021; **ขั้นถัดไปคือ Phase 1 — Project Setup/scaffold ซึ่งยังไม่เริ่มใน commit นี้** (ยังไม่มี `package.json`/source code ของโปรเจกต์จริง); runtime gates ที่ต้องผ่านก่อนเปิดใช้งานอยู่ใน ADR-0046 §5; prototype เดิมยังเป็น mock เท่านั้น
+> **สถานะโปรเจกต์ (อัปเดต 2026-12-23):** ✅ **Phase 0 gate ผ่าน** — v1 ข้อกำหนด/สัญญา API/โมเดลข้อมูล/ops/QA ถูก freeze ใน [ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md) พร้อมหลักฐาน EV-001–EV-021. ✅ **Phase 1 Project Setup/scaffold เสร็จในระดับ local checks** — Next.js 16.5.3 + TypeScript 6.0.3 strict + Tailwind 4 + Vitest + Playwright + GitHub Actions CI + `.env.example`; `pnpm lint/typecheck/test/format:check/build/test:e2e/audit` ผ่านในเครื่อง. **ขั้นถัดไปคือ Phase 2 — Foundation** (Prisma schema/migrations/seed, Better Auth/invite, Family/roles, media/jobs); ยังไม่ deploy Vercel/เชื่อม DB/R2 และ CI workflow รอผลรันจริงบน GitHub; runtime gates ก่อนเปิดใช้งานอยู่ใน ADR-0046 §5; prototype เดิมยังเป็น mock เท่านั้น
 
 ## Project Overview
 
@@ -17,7 +17,7 @@
 
 **สถานะปัจจุบัน:**
 - ✅ Phase 0 — เสร็จ/ผ่าน gate 2026-12-23 → [ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md); ข้อกำหนด/contract/schema/ops/QA v1 frozen; หลักฐาน Phase 0 อยู่ใน [proof-evidence-log](docs/proof-evidence-log.md) (EV-001–EV-021)
-- **ขั้นถัดไป:** Phase 1 — Project Setup/scaffold (ยังไม่เริ่ม scaffold/install/เขียนโค้ดใน repo นี้); รอบ techstack/library/coding conventions/scaffold ตกลงแล้ว → [ADR-0035](docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md), [Tech Stack](docs/tech-stack.md), [Coding Conventions](docs/coding-conventions.md)
+- **ขั้นถัดไป:** Phase 2 — Foundation (Auth/Family/Media/Jobs) — scaffold Phase 1 เสร็จแล้ว → `package.json`, `pnpm-lock.yaml`, `src/app/`, `tests/e2e/`, `.github/workflows/ci.yml`; แนวทาง stack/conventions → [ADR-0035](docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md), [Tech Stack](docs/tech-stack.md), [Coding Conventions](docs/coding-conventions.md), [ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md)
 - Prototype ปัจจุบันเป็น HTML/CSS/JavaScript mock ที่เก็บข้อมูลใน `localStorage` ของเบราว์เซอร์ ใช้ดูแนวทาง UI เท่านั้น ไม่ใช่ระบบจริง
 
 ## Features
@@ -66,12 +66,12 @@
 - เบราว์เซอร์รุ่นใหม่ (Chrome, Edge, Firefox หรือ Safari) รองรับ JavaScript และ `localStorage`
 - Node.js (ถ้าต้องการรัน prototype tests) — ใช้ `node --test` ที่มีในตัว ไม่ต้องติดตั้ง dependency เพิ่ม
 
-**สำหรับตัวระบบจริงในอนาคต (ยังไม่เริ่มติดตั้ง):**
-- Windows สำหรับพัฒนา (ตามที่ผู้ใช้ยืนยัน) + Git
-- Node.js LTS (research baseline: Node 26; ตรวจ pin ตอน scaffold) และ pnpm
-- บัญชีที่ผู้ใช้ถือเอง: GitHub (มีแล้ว), Vercel Hobby, Cloudflare, Neon; การเชื่อม MCP/สร้าง resource จะทำเมื่อผู้ใช้อนุญาต
-- ไม่ต้องติดตั้ง Docker — dev/test ใช้ Neon branch; ต้องมีอินเทอร์เน็ตและ connection string ใน env
-- รายละเอียดเวอร์ชัน/คำสั่ง install จริงจะอัปเดตใน Phase 1 (IT-001) หลัง Phase 0 gate ผ่าน
+**สำหรับพัฒนาเว็บแอปจริง (Phase 1 — scaffold แล้ว):**
+- Windows/macOS/Linux + Git
+- Node.js 24 (ทดสอบด้วย `v24.21.0`) และ pnpm `12.25.1` (ระบุใน `package.json`)
+- ไม่ต้องใช้ Docker — เมื่อเริ่มเชื่อม DB ให้ใช้ Neon branch/connection string ผ่าน `.env.local`
+- บัญชีผู้ใช้ถือเอง (Vercel Hobby, Cloudflare, Neon) และจะเชื่อมเมื่อพร้อมตั้งค่า env/ทรัพยากรจริง; repo นี้ไม่มี secret
+- รายละเอียด dependency/เวอร์ชันที่ทดสอบอยู่ใน [docs/tech-stack.md](docs/tech-stack.md)
 
 ## Installation
 
@@ -81,23 +81,42 @@ git clone https://github.com/Sarunyamk/family-memory-platform.git
 cd family-memory-platform
 ```
 
-**ติดตั้ง dependencies:**
-- ปัจจุบัน **ไม่มี** `package.json`/`pnpm-lock.yaml`/dependency ของตัวระบบจริง จึงไม่ต้องรัน `pnpm install` หรือคำสั่งติดตั้งใด ๆ
-- Prototype และ tests ใช้ไฟล์ static/Node built-in เท่านั้น เปิดใช้ได้ทันทีหลัง clone
-- แผน Phase 1: scaffold Next.js/TypeScript strict + pnpm + Tailwind/shadcn (Base UI) ตาม [ADR-0035](docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md); คำสั่งติดตั้งจริงจะเพิ่มเมื่อ scaffold สำเร็จ
+**ติดตั้ง dependencies (เว็บแอปจริง):**
+```bash
+corepack enable
+corepack prepare pnpm@12.25.1 --activate
+pnpm install
+cp .env.example .env.local   # Windows PowerShell: Copy-Item .env.example .env.local
+```
+- `pnpm-lock.yaml` ถูก commit แล้ว; ใช้ `pnpm install --frozen-lockfile` ใน CI
+- `ffmpeg-static` จะดาวน์โหลด binary ตามแพลตฟอร์มตอน install (ต้องมีอินเทอร์เน็ต) และ `prisma`/`sharp` อาจต้องใช้ build script ที่อนุมัติใน `pnpm-workspace.yaml` แล้ว
+- ไฟล์ `.env.local` ต้องไม่ถูก commit; ใส่ secret/connection string จริงเฉพาะในเครื่อง/ผู้ให้บริการ
+- Prototype และ tests เดิมยังเปิดได้ทันทีหลัง clone (ไม่ต้องใช้ dependency ของเว็บแอป)
 
-> หมายเหตุ: ข้อความนี้จะอัปเดตเมื่อเริ่ม Phase 1 (setup project จริง)
+> หมายเหตุ: Phase 1 — Project Setup สร้าง scaffold เบื้องต้นแล้ว (Next.js 16.5.3 + TypeScript strict + Tailwind CSS 4 + Vitest + Playwright + GitHub Actions); ฟีเจอร์จริงเริ่มใน Phase 2 เป็นต้นไป
 
 ## Configuration
 
-- **Environment variables / secrets:** ยังไม่มีรายการ env หรือค่าที่ต้องตั้งที่ freeze; repo ตั้ง `.gitignore` ให้ไม่ commit `.env`, `.env.*` และ `node_modules/`; ผู้ใช้ถือบัญชี/คีย์เอง และ agent จะเตรียม checklist + โค้ดที่อ่านค่าจาก env (ห้าม secret ใน repo/client/log)
-- **Database:** ยังไม่มี database จริงที่สร้าง/ตั้งค่า; แนวทางที่ยืนยันคือ Neon branch สำหรับ dev/test ผ่าน MCP/connection string เมื่อผู้ใช้อนุญาต (ไม่ใช้ Docker); prototype ยังเก็บข้อมูลใน `localStorage`
-- **External APIs:** ยังไม่มีการเชื่อมต่อ API ภายนอกหรือ MCP; Cloudflare R2/Durable Objects, Neon และ Vercel จะตั้งค่าตอน Phase 1 หลังตรวจ checklist/โควตา; ไม่มี paid plan/อัปเกรดอัตโนมัติ
+- **Environment variables / secrets:** ดูรายการ placeholder ทั้งหมดใน [`.env.example`](.env.example); คัดลอกเป็น `.env.local` แล้วกรอกค่าจริงในเครื่อง/ผู้ให้บริการเท่านั้น (ห้าม commit `.env*` ยกเว้น `.env.example`; ห้ามใส่ secret ใน client/log)
+  - `NEXT_PUBLIC_APP_URL`, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `R2_ACCOUNT_ID`, `R2_BUCKET_NAME`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BACKUP_PREFIX`, `BACKUP_ENCRYPTION_KEY_BASE64` (และ `FFMPEG_PATH`/`FFPROBE_PATH` ถ้าต้องการ override)
+- **Database:** scaffold ยังไม่สร้าง Prisma schema/migration หรือเชื่อม DB จริง; เมื่อเริ่ม Phase 2 จะใช้ Neon branch สำหรับ dev/test (ไม่ใช้ Docker) และค่า `DATABASE_URL` ใน `.env.local`
+- **External APIs:** ยังไม่มีการเชื่อมต่อ API ภายนอก/MCP ในโค้ดแอป; Cloudflare R2/Durable Objects, Neon และ Vercel จะตั้งค่าเมื่อพร้อมและผู้ใช้อนุญาต; ไม่มี paid plan/อัปเกรดอัตโนมัติ (แนวทาง ops/backup อยู่ใน [ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md))
 - **Prototype:** ไม่ต้องตั้งค่าใด ๆ; ถ้าต้องการรีเซ็ตข้อมูล mock ให้ล้าง site data/localStorage ของเบราว์เซอร์ใน origin ที่เปิด (ระบบไม่ auto reset ข้อมูลผู้ใช้)
 
 ## Running the Project
 
-**ตัวระบบจริง:** ยังไม่มีคำสั่ง run เพราะยังไม่เริ่ม scaffold/implementation; แผน scripts ใน IT-001: `pnpm dev`, `build`, `start`, `lint`, `format:check`, `typecheck`, `test`, `test:e2e` (จะเพิ่มเมื่อ scaffold สำเร็จ)
+**เว็บแอปจริง (Phase 1 scaffold):**
+```bash
+pnpm dev                          # http://localhost:3000
+pnpm build && pnpm start          # production build + start
+pnpm lint
+pnpm typecheck
+pnpm test                         # Vitest unit tests
+pnpm format:check                 # Prettier check
+pnpm test:e2e                     # ต้อง build ก่อน; Playwright Chromium (ติดตั้ง browser ด้วย pnpm exec playwright install chromium)
+```
+- Health check: `GET /api/health` → `{ ok: true, service: "family-memory-platform", time: "..." }` (หน้านี้ยังไม่แตะ DB/R2)
+- ฟีเจอร์จริง (auth/Family/tree/media/boards) ยังไม่ implement ใน Phase 1; จะเริ่ม Phase 2 ตาม [Roadmap](docs/roadmap.md)
 
 **Prototype (mock ที่มีอยู่):**
 - เปิดไฟล์ [`prototype/index.html`](prototype/index.html) ด้วยเบราว์เซอร์โดยตรง (ใช้ hash route เช่น `prototype/index.html#/boards`) หรือเสิร์ฟโฟลเดอร์ repo/prototype ด้วย static file server ที่มีอยู่
@@ -113,18 +132,17 @@ node --test prototype/tests/board-space.test.cjs
 
 | Path | หน้าที่ |
 | --- | --- |
-| `docs/` | ข้อกำหนดปัจจุบัน, ADRs, สัญญา API ร่าง, แผน ops/QA และเอกสารประกอบ |
-| `docs/adr/` | Architecture/Product Decision Records (ADR-0001–0046) |
-| `docs/tech-stack.md` | Stack/บริการ/บัญชี/ข้อที่ต้องพิสูจน์ที่ยืนยันแล้ว (ยังไม่ install) |
-| `docs/phase0-proof-plan-draft.md` | แผนพิสูจน์ OQ-11/OQ-12/OQ-13/dependency/media/realtime (PROOF-01–07; ยังไม่มีผลรัน/บัญชี/MCP) |
-| `docs/desk-check-official-2026-12-22.md` | ข้อเท็จจริงจากเอกสารทางการสำหรับเตรียม proof (ไม่ใช่ผลรัน/บัญชีจริง) |
-| `docs/proof-evidence-log.md` | บันทึกหลักฐาน proof ที่เริ่มเก็บ (EV-001/EV-002 partial; ยังไม่มี install/runtime) |
-| `docs/coding-conventions.md` | Coding/scaffold conventions และโครงสร้างเป้าหมาย |
-| `docs/agents/` | กฎการทำงานของ agent, workflow, domain docs และ issue tracker |
+| `docs/` | ข้อกำหนดปัจจุบัน (v1 frozen), ADRs, สัญญา API, แผน ops/QA และเอกสารประกอบ |
+| `docs/adr/` | Architecture/Product Decision Records (ADR-0001–0046; เริ่มที่ [ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md)) |
+| `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` | dependency/scripts ที่ pin แล้ว (Next.js 16.5.3, React 19.3.1, TypeScript 6.0.3, Prisma 7.10.1, Better Auth 1.7.31, Vitest, Playwright, ffmpeg-static 5.3.0) |
+| `src/app/` | Next.js App Router (layout/page/globals.css + `/api/health`) — จุดเริ่มฟีเจอร์ใน Phase 2 |
+| `tests/e2e/` | Playwright smoke test (`smoke.spec.ts`) |
+| `.github/workflows/ci.yml` | CI พื้นฐาน: install → lint → typecheck → test → build |
+| `.env.example` | รายการ env placeholder (ไม่มี secret จริง) |
+| `src/features/`, `src/components/`, `src/domain/`, `src/server/`, `src/lib/`, `prisma/` | โครงสร้างเป้าหมายตาม [Coding Conventions](docs/coding-conventions.md); จะเริ่มสร้างเมื่อimplement ฟีเจอร์ใน Phase 2 เป็นต้นไป |
+| `prototype/` | HTML/CSS/JavaScript mock และ tests ของ prototype (ไม่ใช่ production) |
+| `.scratch/product-docs/` | tickets, research, review, freeze/sign-off artifacts ภายใน (ประวัติ) |
 | `docs/INDEX.md` | ดัชนีเอกสารทั้งหมดและลำดับการอ่าน |
-| `prototype/` | HTML/CSS/JavaScript mock และ tests ของ prototype |
-| `prototype/tests/` | ชุดทดสอบ mock (Node built-in test runner) |
-| `.scratch/product-docs/` | tickets, research, review, handoff, freeze/sign-off artifacts ภายใน (ไม่ใช่ canonical ทั้งหมด) |
 | `asset/` | ไฟล์ภาพประกอบเดิมของเอกสาร/prototype |
 | `README.md` | หน้าแรกของโปรเจกต์สำหรับผู้เข้ามาดู repo |
 | `AGENTS.md` | กฎการทำงานของ coding agent ใน repo นี้ |
@@ -132,29 +150,18 @@ node --test prototype/tests/board-space.test.cjs
 | `Our_Roots_SRS.md` | SRS baseline เดิม (มีข้อความที่ถูกแทนที่แล้ว; ไม่ใช่ข้อกำหนดล่าสุดเพียงลำพัง) |
 | `.gitignore` | กฎไม่ commit dependencies, build output, env และไฟล์ชั่วคราว |
 
-**โครงสร้าง source ที่วางแผน (ยังไม่มีจริง — Feature-first + shared ตาม [Coding Conventions](docs/coding-conventions.md)):**
-
-| Path (planned) | หน้าที่ |
-| --- | --- |
-| `src/app/` | Next.js App Router routes/layouts/route handlers/server actions |
-| `src/features/<feature>/` | UI/hooks/schemas/server services ของแต่ละฟีเจอร์ |
-| `src/components/` | shared components (รวม `components/ui`) |
-| `src/domain/` | Zod schemas/types/enums/constants/invariants (SSOT) |
-| `src/server/` | Prisma/authz/audit/jobs/adapters ฝั่ง server |
-| `src/lib/` | utilities/config ที่ browser-safe |
-| `prisma/` | schema/migrations/seed |
-| `e2e/` | Playwright E2E |
+> หมายเหตุ: `docs/` ยังเก็บชื่อไฟล์ `*-draft.md` ตามเดิมเพื่อไม่ให้ลิงก์เดิมเสีย แต่เนื้อหา v1 ถูก freeze ตาม [ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md) แล้ว; runtime gates ที่เหลืออยู่ใน Phase 2–6 (ADR-0046 §5).
 
 ## Build & Deployment
 
-- **Build ของตัวระบบจริง:** ยังไม่มี pipeline/build script หรือ `package.json` — แนวทางที่ยืนยัน: Next.js บน Vercel Hobby (Node runtime), CI ด้วย GitHub Actions, Prisma/Neon, Cloudflare R2/DO และ Sharp/FFmpeg; จะสร้างใน Phase 1/IT-001–IT-002 ตาม [Roadmap](docs/roadmap.md)
-- **Deployment:** ยังไม่มีการ deploy ขึ้น server ใด; ยังไม่มี production URL หรือขั้นตอน release; Vercel/Cloudflare/Neon resources จะสร้างหลังผู้ใช้อนุญาต MCP/ตั้งค่า env และผ่าน Phase 0 gate
+- **Local build:** `pnpm build` (Next.js 16.5.3 Turbopack) ผ่านในเครื่องบน Windows Node 24.21.0; `pnpm start` เสิร์ฟที่ port 3000; CI พื้นฐานอยู่ใน `.github/workflows/ci.yml` (Ubuntu, Node 24, pnpm 12.25.1: lint → typecheck → test → build; ยังไม่ได้เพิ่ม Playwright/axe job ใน CI รอบแรก — รัน `pnpm test:e2e` หลัง build ในเครื่องก่อน)
+- **Deployment:** ยังไม่มีการ deploy ขึ้น Vercel/production; ยังไม่มี production URL หรือขั้นตอน release; Vercel/Cloudflare/Neon resources จะสร้างเมื่อพร้อมและผู้ใช้อนุญาต; Vercel build/Schedules/production checks เป็น runtime gates ใน ADR-0046 §5
 - **Prototype:** เป็น static files ไม่ต้อง build/deploy — เปิดดูในเครื่องได้ทันที
-- **Ops/Go-live:** แผน backup/restore, monitoring, incident, staging/production และ go-live checklist อยู่ใน ticket 20/Ops และ [ops-go-live-draft](docs/ops-go-live-draft.md) (ยังเปิด; capacity/free-tier ต้องพิสูจน์) — ดู [STATUS](docs/STATUS.md)
+- **Ops/Go-live:** แนวทาง ops/backup/restore/monitoring/timezone/alert/storage guard อยู่ใน [ops-go-live-draft](docs/ops-go-live-draft.md) + [ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md); scheduled jobs/restore drill จริงเป็น Phase 2/6 gates
 
 ## Git Workflow
 
-**ปัจจุบัน (ช่วงเอกสาร):**
+**ปัจจุบัน (Phase 1 — scaffold):**
 - Branch หลัก: `main`; remote: `origin` → `https://github.com/Sarunyamk/family-memory-platform.git`
 - ทำงานเป็น commit ย่อยบน `main` และ push ขึ้น `origin/main` ตามที่เจ้าของโปรเจกต์อนุญาต
 - Commit message ที่ใช้อยู่ใน repo: `docs: ...` (อธิบายสิ่งที่เปลี่ยนแบบสั้นชัด); แนะนำ conventional prefixes ในอนาคต เช่น `feat:`, `fix:`, `test:`, `chore:`
@@ -169,33 +176,37 @@ node --test prototype/tests/board-space.test.cjs
 
 - **Prototype tests (มีอยู่):** `node --test prototype/tests/board-space.test.cjs` — ชุดทดสอบ mock รุ่นก่อนหน้า (ผลล่าสุดที่บันทึกไว้ 15/15) ตรวจ model ของบอร์ดใน VM แยก ไม่ใช่ acceptance ของระบบจริง; ดู [prototype/tests/README.md](prototype/tests/README.md) และ [prototype/README.md](prototype/README.md)
 - **Prototype syntax check:** `node --check <file.js>` สำหรับไฟล์ JavaScript ของ prototype (ดูรายละเอียดใน prototype README)
-- **ตัวระบบจริง (planned):** ยังไม่มี tests/implementation; เครื่องมือที่ยืนยันแนวทางคือ Vitest (unit/integration), Playwright (E2E/device/multi-client), `@axe-core/playwright` (a11y) และ GitHub Actions CI บน Neon test branch; แผน/เกณฑ์อยู่ใน [test-plan-draft](docs/test-plan-draft.md), [ticket 21 (.scratch)](.scratch/product-docs/issues/21-testing-accessibility-performance.md), [trace matrix ร่าง](docs/api-trace-matrix.md)
-- ทุก scenario ในเอกสารเป็น **Planned** จนกว่าจะมี implementation และผลรันจริง
+- **เว็บแอปจริง (มี baseline แล้ว):**
+  - `pnpm test` — Vitest unit test (`src/app/api/health/route.test.ts`) ผ่าน
+  - `pnpm test:e2e` — Playwright Chromium smoke (`tests/e2e/smoke.spec.ts`) ผ่านหลัง build
+  - `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, `pnpm build` — ผ่านใน Phase 1 scaffold
+  - เครื่องมือที่จะใช้เพิ่มเติม: Vitest (unit/integration), Playwright (E2E/device/multi-client), `@axe-core/playwright` (a11y) และ GitHub Actions CI บน Neon test branch; แผน/เกณฑ์อยู่ใน [test-plan-draft](docs/test-plan-draft.md) และ [ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md)
+- ทุก scenario ของฟีเจอร์จริงยังเป็น **Planned** จนกว่าจะ implement และมีผลรันจริง; การมี smoke test ไม่ถือว่าฟีเจอร์ผ่าน acceptance
 
 ## System Architecture
 
-**สถานะ:** ยังไม่มี implementation จริง — stack/บริการยืนยันแนวทางแล้ว (2026-12-22) แต่ schema/API/architecture ยังต้อง review/freeze ก่อนเขียนโค้ด
+**สถานะ (2026-12-23):** Phase 0 gate ผ่าน + v1 frozen ([ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md)); Phase 1 scaffold เบื้องต้นแล้ว (Next.js/TS/Tailwind/Vitest/Playwright/CI) — ฟีเจอร์จริงยังไม่ implement
 
 - **Prototype ปัจจุบัน:** static client (HTML/CSS/JS) + `localStorage`; ไม่มี backend, database, auth หรือ realtime server
-- **แนวทางระบบที่จะสร้าง (confirmed direction — ยังไม่ install/implement):**
-  - Web client + application/API ใน Next.js (App Router) full-stack single app บน Vercel Hobby; ตรวจ session/roles/consent/ownership/quota/revision ที่ server ทุกคำสั่ง (ดู [API contract ร่าง](docs/api-contract.md) และ [action map](docs/api-action-map.md))
-  - Data/storage: Prisma 7 + Neon Postgres; ไฟล์หลัก/สื่อ private บน Cloudflare R2; retention/cleanup/backup ยังเป็น Planned/Ops20
-  - Auth/session: Better Auth บน DB เดียวกัน + ตาราง invite/activation/recovery ของเราเอง (ADR-0009; OQ-13 proof pending; ดู [authentication](docs/authentication.md))
-  - Realtime บอร์ด: Cloudflare Durable Objects + WebSocket แบบ server-authoritative (logical contract [board-realtime-contract-draft.md](docs/board-realtime-contract-draft.md); capacity/revoke proof pending)
-  - Media/Jobs: Sharp + FFmpeg/ffprobe; Vercel Schedules + `waitUntil` (ดู [tech-stack](docs/tech-stack.md))
-  - Ops layer: backup/restore, monitoring, cleanup jobs (Planned; ticket 20 และ [ops-go-live-draft](docs/ops-go-live-draft.md))
-- **ข้อมูล/ความสัมพันธ์:** concepts หลักอยู่ใน [requirements](docs/requirements.md), [permissions](docs/permissions.md), [GLOSSARY](GLOSSARY.md) และ ADRs; logical ER diagram/entities อยู่ใน [architecture-data-model-draft.md](docs/architecture-data-model-draft.md) (schema/field/index ยังไม่ freeze)
+- **แนวทางระบบที่ freeze แล้ว (v1 — เริ่ม scaffold Phase 1):**
+  - Web client + application/API ใน Next.js (App Router) full-stack single app บน Vercel Hobby; ตรวจ session/roles/consent/ownership/quota/revision ที่ server ทุกคำสั่ง (ดู [API contract](docs/api-contract.md) และ [action map](docs/api-action-map.md))
+  - Data/storage: Prisma 7 + Neon Postgres; ไฟล์หลัก/สื่อ private บน Cloudflare R2; retention/cleanup/backup ตาม [ADR-0045](docs/adr/0045-backup-policy-media-one-plus-one-db-two-weekly.md)/[ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md) (scheduled jobs/restore drill เป็น Phase 2/6 gates)
+  - Auth/session: Better Auth + ตาราง invite/activation/recovery ของเราเอง (ADR-0009/0044; ผ่าน proof EV-008/014/015; HTTP/UI integration tests ใน Phase 2)
+  - Realtime บอร์ด: Cloudflare Durable Objects + WebSocket แบบ server-authoritative (logical contract [board-realtime-contract-draft.md](docs/board-realtime-contract-draft.md); proof EV-016/018; production split/DO quota เป็น Phase 4/6 gate)
+  - Media/Jobs: Sharp + FFmpeg/ffprobe (`ffmpeg-static` 6.1.1 สำหรับ private family server); Vercel Schedules + `waitUntil` (ดู [tech-stack](docs/tech-stack.md))
+  - Ops layer: backup/restore, monitoring, cleanup jobs ตาม [ops-go-live-draft](docs/ops-go-live-draft.md) + ADR-0046 §5 (runtime gates ก่อน go-live)
+- **ข้อมูล/ความสัมพันธ์:** concepts หลักอยู่ใน [requirements](docs/requirements.md), [permissions](docs/permissions.md), [GLOSSARY](GLOSSARY.md) และ ADRs; logical ER diagram/entities + schema S1–S11 frozen อยู่ใน [architecture-data-model-draft.md](docs/architecture-data-model-draft.md) (physical Prisma schema/migrations จะสร้าง Phase 2)
 
 ## API Documentation
 
-- **API ของระบบจริง:** ยังไม่มี backend/API ที่ implement และยังไม่มี Swagger/OpenAPI endpoint ให้เปิดใช้
-- **สัญญา API ร่าง (สำหรับ review/freeze):**
+- **API ของเว็บแอปจริง:** มีเฉพาะ `GET /api/health` ใน Phase 1 scaffold; ยังไม่มี auth/ฟีเจอร์/OpenAPI endpoint
+- **สัญญา API v1 (frozen 2026-12-23):**
   - [api-contract.md](docs/api-contract.md) — หลักการกลาง guards/error/revision/idempotency
   - [api-action-map.md](docs/api-action-map.md) — route/action map ร่าง
   - [api-action-contract.md](docs/api-action-contract.md) + [api-action-contract-modules.md](docs/api-action-contract-modules.md) — รายละเอียดต่อ action
   - [api-cross-cutting-contract.md](docs/api-cross-cutting-contract.md), [api-routing-conventions.md](docs/api-routing-conventions.md), [api-field-conventions.md](docs/api-field-conventions.md), [api-parameter-register.md](docs/api-parameter-register.md)
   - [api-freeze-checklist.md (.scratch)](.scratch/product-docs/api-freeze-checklist.md) และ [api-signoff-sheet.md (.scratch)](.scratch/product-docs/api-signoff-sheet.md) — สิ่งที่ยังต้องตัดสิน/ลงนามก่อน freeze
-- **Swagger/OpenAPI ทางการ:** จะเพิ่มเมื่อเริ่ม implementation/contract freeze; ปัจจุบันให้ใช้เอกสารร่างข้างต้น
+- **Swagger/OpenAPI ทางการ:** จะเพิ่มเมื่อเริ่ม implement API จริง; ปัจจุบันให้ใช้สัญญา v1 ที่ freeze แล้วเป็นหลัก
 
 ## Troubleshooting
 
@@ -209,7 +220,11 @@ node --test prototype/tests/board-space.test.cjs
 - หากเอกสารขัดกัน ให้ยึด [requirements](docs/requirements.md) + ADR/คำตอบที่ยืนยันแล้ว + [open questions](docs/open-questions.md); prototype/research ไม่ใช่ข้อกำหนดสุดท้าย
 - ลิงก์เอกสารภายในใช้ relative path; หากย้ายไฟล์ต้องอัปเดตลิงก์และตรวจ `git diff --check`
 
-**ระบบจริง:** ยังไม่มีระบบให้ troubleshoot เพราะยังไม่เริ่ม scaffold/implementation; ยังไม่มี `package.json`/dependencies ให้ติดตั้ง และยังไม่มีการเชื่อม MCP/Vercel/Cloudflare/Neon — อย่ารัน `pnpm install`/`prisma migrate` คาดหวังผลก่อน Phase 1
+**เว็บแอปจริง (Phase 1 scaffold):**
+- `pnpm install` ช้า/ค้าง: ตรวจอินเทอร์เน็ต (ต้องดาวน์โหลด Prisma engines และ `ffmpeg-static`); ตรวจ Node 24.x/pnpm 12.25.1 และอนุญาต build scripts ใน `pnpm-workspace.yaml` (`pnpm approve-builds` ถ้าจำเป็น)
+- `pnpm build`/`pnpm start` ต้องมี Node 24; ถ้าใช้ `pnpm test:e2e` ครั้งแรกให้รัน `pnpm exec playwright install chromium`
+- `pnpm` เตือนเรื่อง `eslint@9.39.5` deprecated: เป็นเวอร์ชันที่เข้ากับ `eslint-config-next@16.5.3` (ดู EV-003); ติดตามการรองรับ ESLint 10 ของ Next
+- ยังไม่มี DB/R2/auth ในแอป: `/api/health` ไม่ต้องใช้ `.env.local`; ฟีเจอร์ใน Phase 2 จะเริ่มอ่าน env จาก `.env.example`
 
 ## Maintainers
 
@@ -229,8 +244,8 @@ node --test prototype/tests/board-space.test.cjs
 | Roadmap | [docs/roadmap.md](docs/roadmap.md) |
 | Glossary | [GLOSSARY.md](GLOSSARY.md) |
 | ADRs | [docs/adr/](docs/adr/) (รวม [ADR-0035](docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md)) |
-| Tech Stack ที่ยืนยัน (ยังไม่ install) | [docs/tech-stack.md](docs/tech-stack.md) |
-| แผนพิสูจน์ Phase 0 ร่าง (ยังไม่มีผลรัน) | [docs/phase0-proof-plan-draft.md](docs/phase0-proof-plan-draft.md) |
+| Tech Stack ที่ยืนยัน | [docs/tech-stack.md](docs/tech-stack.md) |
+| แผนพิสูจน์ Phase 0 (หลักฐาน EV-001–021) | [docs/phase0-proof-plan-draft.md](docs/phase0-proof-plan-draft.md), [docs/proof-evidence-log.md](docs/proof-evidence-log.md) |
 | Coding conventions & scaffold | [docs/coding-conventions.md](docs/coding-conventions.md) |
 | Agent workflow / domain / issue tracker | [docs/agents/workflow.md](docs/agents/workflow.md), [docs/agents/domain.md](docs/agents/domain.md), [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md) |
 | Prototype + limitations | [prototype/README.md](prototype/README.md) |
