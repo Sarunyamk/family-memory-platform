@@ -86,6 +86,26 @@
 - **Cloudflare Billing (จากภาพหน้าจอผู้ใช้):** Subscriptions แสดง **Workers Free — Active** (ไม่มี Workers Paid) และ **R2 Paid — Renews on Jan 23, 2027**; payment method มีบัตรหลัก 1 ใบ (ไม่ได้บันทึกรายละเอียดบัตรในเอกสารนี้). R2 เป็นบริการแบบ usage-based ที่ต้องมี subscription ตอนเปิดใช้; อยู่ในโควตาฟรี (10 GB-month, Class A 1M/เดือน, Class B 10M/เดือน, egress ฟรี) = $0; ยังไม่ได้ยืนยันใบแจ้งหนี้/usage ผ่าน API เพราะ MCP สิทธิ์ปัจจุบันไม่มี `billing:read` — ต้องให้ผู้ใช้ตรวจ Invoices/Usage ใน dashboard หรือ reconnect สิทธิ์.
 - **ผล:** PROOF-03 ยังไม่ผ่านเต็ม (ยังไม่วัดโควตาจริง/ยังไม่ยืนยัน billing ผ่าน API); พร้อมเริ่ม PROOF-01 บน Neon project ใหม่เมื่อมี connection string ในไฟล์ env นอก repo (ห้าม secret ในแชท/repo).
 
+## EV-008 — PROOF-01 runtime บน Neon: Better Auth 1.7.31 + Prisma 7 + Neon adapter (partial pass) — 2026-12-23
+
+- สถานที่ทดลอง: โฟลเดอร์ proof นอก repo; ฐานข้อมูล Neon project `family-memory-platform` (`plain-cherry-61906954`, branch `main`, direct connection จาก `.env.proof`; **ไม่พิมพ์/ไม่บันทึก connection string ในเอกสาร**); ไม่มีไฟล์โปรเจกต์จริง/ไม่เริ่ม Phase 1.
+- **Prisma 7 + Neon:** `prisma generate` และ `prisma db push` (หลังผู้ใช้ให้ความยินยอมชัดเจนผ่าน `PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION`) สร้าง 4 ตาราง `auth_user`, `auth_session`, `auth_account`, `auth_verification` บน PostgreSQL 18.7 สำเร็จ; Prisma Client (`prisma-client` TS) รันบน Node 24.21.0 ผ่าน `@prisma/adapter-neon` + `@neondatabase/serverless`; query ทดสอบคืน `neondb`/`18.7`.
+- **ข้อค้นพบ dependency เพิ่ม:** Prisma CLI โหลด `prisma7.config.ts` ไม่ได้เพราะ `jiti@2.7.0` (ผ่าน `@prisma/config`/`c12`) ขาด `dist/babel.cjs`; override `jiti@2.6.1` ใน `pnpm-workspace.yaml` ของ proof แก้ได้ (บันทึกเป็น candidate pin ก่อน scaffold; ยังต้องพิสูจน์ซ้ำตอน install จริง).
+- **Better Auth setting ที่ใช้:** `prismaAdapter`, `emailAndPassword` (enabled, min 15, max 128, requireEmailVerification false), `username` (min 3, max 30, normalization false, immutable), `advanced.database.generateId: "uuid"`, `advanced.cookies.session_token.name: "or_session"`, `session` `expiresIn` 30 วัน/`updateAge` 14 วัน/`disableSessionRefresh: true`/`cookieCache.enabled: false`, `rateLimit.storage: "memory"` + custom rule `/sign-in/username` 5/15 นาที.
+- **ผลทดสอบที่ผ่าน (ทดสอบ synthetic, ลบ user ทดสอบออกหลังจบ):**
+  - ไม่ส่งอีเมล (`sign-up/email` ไม่มี field email) → **400 VALIDATION_ERROR** (`[body.email] Invalid input: expected string, received undefined`) — Better Auth มาตรฐานบังคับ field อีเมล.
+  - ส่งอีเมลภายในจำลอง `proof-...@local.invalid` + username + รหัสผ่านไทย → **200**, user id เป็น **UUID v4**, `emailVerified:false`, ล็อกอินด้วย `/sign-in/username` ได้ **200** โดยไม่มีการส่ง/ตรวจอีเมล; `requireEmailVerification:false`.
+  - รหัสผ่านไทย: 14 ตัว → 400 `PASSWORD_TOO_SHORT`; 15 ตัว → 200; 128 ตัว → 200; 129 ตัว → 400 `PASSWORD_TOO_LONG`; ช่องว่างต้น/ท้ายไม่ถูก trim (ล็อกอินด้วยค่าที่ trim แล้ว → 401).
+  - รหัสผ่านเก็บเป็น hash ใน `auth_account.password` (`providerId:"credential"`), ไม่มี plaintext ใน row/DB.
+  - username exact case-sensitive เมื่อ `normalization:false`; ตัวพิมพ์เปลี่ยน → 401; ชื่อซ้ำ → 400 `USERNAME_IS_ALREADY_TAKEN`.
+  - `get-session` ได้ user/session; `expiresAt` = วันที่สร้าง + 30 วัน (ไม่เลื่อนเมื่อ `disableSessionRefresh:true`); sign-out แล้ว cookie เดิมได้ body `null` (สถานะ 200).
+  - `revoke-other-sessions` เก็บ session ปัจจุบันไว้และทำให้ session อื่นเป็น null; `revoke-sessions` ล้างทั้งหมด; `change-password` + `revokeOtherSessions:true` เปลี่ยนรหัสสำเร็จ (เก่า 401/ใหม่ 200) และทำให้ cookie เดิมใช้ไม่ได้ (client ต้องเก็บ token/cookie ใหม่จาก response).
+  - Origin: POST `/sign-out` และ `/revoke-sessions` ที่มี cookie + `Origin: http://evil.example` → **403 INVALID_ORIGIN**; แต่ POST `/sign-in/username` (ยังไม่มี cookie) + evil Origin → **200** — ต้องเพิ่ม middleware ตรวจ Origin กับทุก auth POST (login/invite/recovery) ตาม D5a.
+  - Rate limit memory: ยิงรหัสผิด 5 ครั้งจาก IP เดียวกันได้ 401 ครั้งที่ 6 → **429**.
+  - Cookie: HTTP baseURL ได้ `or_session=<redacted>; Max-Age=2592000; Path=/; HttpOnly; SameSite=Lax`; HTTPS baseURL ได้ **`__Secure-or_session`** + `Secure` (Better Auth เติม `__Secure-` เอง) → ต้องปรับ contract/cookie name หรือยอมรับ prefix นี้.
+- **ยังไม่ผ่าน/เปิดต่อ:** (1) การใช้ field อีเมลภายในจำลอง (`@local.invalid`) ต้องให้ผู้ใช้ยืนยันว่ายอมรับได้หรือไม่ (ไม่แสดง/ไม่ส่งเมล/ไม่ใช่ที่อยู่อีเมลจริง; ถ้าห้ามมี field email เลยต้อง custom/เปลี่ยนวิธี); (2) login CSRF/Origin middleware ของเราเอง; (3) rate-limit storage ต้องไม่ใช่ memory ใน serverless (database/custom table ยังไม่ทดสอบ); (4) recovery codes/invite/activation/re-auth/throttle ของเราต้องสร้าง/ทดสอบจริง; (5) dual session policy remembered 30d+idle 14d / non-remembered 12h+idle 1h ต้องใช้ wrapper/field เพิ่ม (native Better Auth ตั้งได้แค่ชุดเดียว); (6) test users ถูกลบแล้ว แต่ schema auth ยังอยู่ในฐานข้อมูล proof; ยังไม่ทดสอบ Vercel/build/deploy.
+- **ผล:** PROOF-01 partial pass (core credential/username/Thai/hash/revoke/rate-limit/origin-with-cookie) — ยังไม่ปิด OQ-13/Phase 0; ไม่มี code ใน repo.
+
 ## ยังไม่มีหลักฐานในรอบนี้
 
 - PROOF-01 (Better Auth runtime/no-email/session) — มีเพียง desk check เอกสาร;
