@@ -105,6 +105,7 @@
   - Cookie: HTTP baseURL ได้ `or_session=<redacted>; Max-Age=2592000; Path=/; HttpOnly; SameSite=Lax`; HTTPS baseURL ได้ **`__Secure-or_session`** + `Secure` (Better Auth เติม `__Secure-` เอง) → ต้องปรับ contract/cookie name หรือยอมรับ prefix นี้.
 - **ยังไม่ผ่าน/เปิดต่อ:** (1) การใช้ field อีเมลภายในจำลอง (`@local.invalid`) ต้องให้ผู้ใช้ยืนยันว่ายอมรับได้หรือไม่ (ไม่แสดง/ไม่ส่งเมล/ไม่ใช่ที่อยู่อีเมลจริง; ถ้าห้ามมี field email เลยต้อง custom/เปลี่ยนวิธี); (2) login CSRF/Origin middleware ของเราเอง; (3) rate-limit storage ต้องไม่ใช่ memory ใน serverless (database/custom table ยังไม่ทดสอบ); (4) recovery codes/invite/activation/re-auth/throttle ของเราต้องสร้าง/ทดสอบจริง; (5) dual session policy remembered 30d+idle 14d / non-remembered 12h+idle 1h ต้องใช้ wrapper/field เพิ่ม (native Better Auth ตั้งได้แค่ชุดเดียว); (6) test users ถูกลบแล้ว แต่ schema auth ยังอยู่ในฐานข้อมูล proof; ยังไม่ทดสอบ Vercel/build/deploy.
 - **ผล:** PROOF-01 partial pass (core credential/username/Thai/hash/revoke/rate-limit/origin-with-cookie) — ยังไม่ปิด OQ-13/Phase 0; ไม่มี code ใน repo.
+- **ผู้ใช้ยืนยัน 2026-12-23:** ใช้ค่าอีเมลภายในจำลองแบบไม่ส่งจริงได้ → [ADR-0044](adr/0044-better-auth-internal-email-placeholder.md); ยังเหลือ PROOF-01 gaps ตาม ADR.
 
 ## ยังไม่มีหลักฐานในรอบนี้
 
