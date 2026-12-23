@@ -62,4 +62,19 @@
 3. รอบคุย library/coding conventions/scaffold บันทึกผลแล้ว
 4. ตรวจ phase gate ใน `STATUS.md`/`roadmap.md` และเปลี่ยนเป็น Phase 1 ได้โดยไม่ข้ามข้อกำหนดที่ยังเปิด
 
-**สถานะล่าสุด:** ยังไม่ผ่าน — sign-off หลัก (D1–D4, RF-01–10, D5a–e, Theme A) บันทึกแล้ว 2026-12-22 ([ADR-0036–0040](../../docs/adr/)) เหลือ final contract/mechanism freeze, OQ-11/OQ-12/OQ-13 proofs, Ops20/QA21 proof-plan+evidence (B/C), review/finalize เอกสาร 0.3 (D) และ dependency/free-tier/provider proofs (E). Draft/เอกสารส่วนใหญ่มีแล้ว แต่ **ไม่ถือว่าผ่านจนกว่าจะยืนยันและ freeze**.
+## 5. สรุปความคืบหน้าหลักฐาน (อัปเดต 2026-12-23; รายละเอียดใน [proof-evidence-log.md](../../docs/proof-evidence-log.md))
+
+| ด้าน | ผ่าน/มีหลักฐานแล้ว | ยังเปิดก่อนผ่าน Phase 0/implementation |
+| --- | --- | --- |
+| PROOF-01 Auth (OQ-13) | Better Auth 1.7.31 + Prisma 7 + Neon ทำงานจริง; UUID; รหัสไทย 15–128/ช่องว่าง; username login exact; hash ไม่มี plaintext; revoke/change-password; cookie `or_session`/`__Secure-or_session`; rate limit memory/DB ข้าม instance; Origin guard login; invite/recovery/dual-session logic | HTTP flow/UI จริงของ invite/recovery, public sign-up disabled, login CSRF ครบทุก endpoint, rate-limit IP/device/account ทดสอบครบ, TTL cleanup, password-hash latency/production, Cookie name contract sync, full recovery flow/reauth; ยังไม่มี production code |
+| PROOF-02 Dependency/Windows | Registry/license/engines ตรวจ; ติดตั้งในโฟลเดอร์ proof บน Windows ผ่าน; audit 0 หลัง pin eslint 9.39.5/TS 6.0.3/Prisma 7.10.1/jiti 2.6.1/effect/mysql2 override | Next build/Playwright browser install/Run, license file จริงทุกตัว, FFmpeg build/license, dependency audit ตอน scaffold จริง |
+| PROOF-03 Free-tier/OQ-11 | Vercel team Hobby; Neon org Free (project proof สร้างแล้ว US East PG18); Cloudflare R2 เปิด Standard/APAC/private, bucket 0 objects ปัจจุบัน; R2 put/list/delete ผ่าน; ADR-0045 capacity (~4.5 GB primary media) | วัด workload/bytes จริง, quota/usage ทุก provider, billing read (ผู้ใช้ปิดสิทธิ์; ตรวจหน้าเว็บเอง), DO/Workers/Vercel usage metrics, cap Family/system จริง/alert; วิดีโอ/ไฟล์จริง |
+| PROOF-04 Backup/OQ-12 | pg_dump 18.1 custom 11.7KB; AES-256-GCM; restore ลง DB แยกผ่าน; media 1+1 บน R2; rotate DB 2 snapshots simulation | upload encrypted dump ขึ้น R2 จริง/ตรวจ checksum, schedule ข้ามสัปดาห์, deletion-ledger filtering, media backup sync/การลบ, key custody/operator/alert, restore drill ครบ RTO |
+| PROOF-05 Media | Sharp PNG/JPEG/WebP; HEIC ผ่าน heic-convert (LGPL-3.0 ต้อง review); FFmpeg สร้าง/ตรวจ H.264/AAC + poster บน Windows | เลือก FFmpeg build ใหม่/license, ทดสอบไฟล์ iPhone จริง/≤20MB รูป/≤100MB ≤10นาทีวิดีโอ/ปฏิเสธเกิน/คุณภาพ/decoded bounds/เวลา Vercel 2GB 300s, HEIC ใหญ่ |
+| PROOF-06 Realtime | Worker+DO proof `family-memory-proof-room`; 10 WebSocket clients เปิด 548ms/broadcast 10/10 ใน 119ms | room contract จริง (snapshot/cursor/commandId/active-edit/reconnect/revoke/presence/draft), Hibernation/quota row read-write/storage/duration, viewers เพิ่ม, cleanup Worker proof |
+| PROOF-07 Jobs/DB/CI | ยังไม่มีผลทดสอบ | Vercel Schedules+`waitUntil`, Neon migration/rollback, GitHub Actions workflow/minutes, internal endpoint auth/RF-10, job idempotency/lease |
+| Ops20/QA21 + final freeze | แผน/ร่าง/ADR-0035–0045/EV-001–016; ผู้ใช้ยืนยัน SLA/สื่อ/Ops/SLA calendar/backup policy | final contract/field/enum/mechanism freeze, Ops calendar/timezone/alert channel/thresholds/runbook/go-live owner+date, QA21 thresholds/tools/evidence, dependency/lockfile/scaffold จริง |
+
+- **สถานะ:** หลักฐานบางส่วนผ่านในสภาพแวดล้อม proof จริง (ไม่ใช่ production scaffold/ไม่มีโค้ดใน repo); **Phase 0 gate ยังไม่ผ่าน** และยังไม่เริ่ม Phase 1/code.
+
+**สถานะล่าสุด:** ยังไม่ผ่าน — sign-off หลัก (D1–D4, RF-01–10, D5a–e, Theme A) บันทึกแล้ว 2026-12-22 ([ADR-0036–0040](../../docs/adr/)) + ADR-0041–0045/EV-001–016 (2026-12-23); เหลือ final contract/mechanism freeze, Ops20/QA21 proof-plan+evidence (B/C), review/finalize เอกสาร 0.3 (D) และ dependency/free-tier/provider proofs (E) ตามตาราง §5. **ไม่ถือว่าผ่านจนกว่าจะยืนยันและ freeze.**
