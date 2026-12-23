@@ -182,6 +182,13 @@
 - **ผ่านเฉพาะ smoke ของ transport/DO + 10 clients:** ยังไม่ทดสอบ server-authoritative room contract (snapshot/handshake/cursor/commandId/active-edit/reconnect/revoke/presence/draft), Hibernation/duration/row read-write/storage quota จริง, multi-viewers, reconnect หลัง DO restart; Worker proof ยังคงอยู่ในบัญชี (ควรลบ/ปิดหลังจบ proof ตามการยืนยันของผู้ใช้); ไม่มี paid plan.
 - **ผล:** PROOF-06 partial pass (10 clients transport works); ยังไม่ปิด QA21/Ops20; ไม่มี code ใน repo.
 
+## EV-017 — PROOF-04: encrypted DB dump + manifest ขึ้น R2 จริง, อ่านกลับตรวจ SHA-256, ถอดรหัส/ตรวจ dump, ลบแล้ว bucket 0 objects — 2026-12-23
+
+- อัปโหลด `backups/database/2026-12-23T03-49-27-776Z.dump.enc` (11,731 bytes, sha256 `1c02c93e...8d3ace`) ขึ้น bucket `family-memory-platform` ผ่าน Cloudflare R2 REST API สำเร็จ; `GET` object คืน 11,731 bytes และ SHA-256 ตรงกับไฟล์ต้นทาง (`1c02c93e...8d3ace`).
+- ถอดรหัส AES-256-GCM ด้วยคีย์ proof นอก repo: ได้ custom dump 11,703 bytes sha256 `edd71725...6e6ac4` (ตรงกับ dump ต้นฉบับใน EV-010), `pg_restore --list` status 0 จำนวน 20 entries.
+- อัปโหลด manifest JSON (419 bytes: key/ขนาด/ciphertext sha256/plaintext sha256/encryption layout) แล้ว `GET` กลับมาตรวจ field ตรงกัน; ลบทั้ง object และ manifest แล้ว list `backups/` และทั้ง bucket = `[]` (0 objects).
+- **ยังไม่ผ่าน PROOF-04 เต็ม:** เป็นการอัปโหลด/ตรวจด้วยมือ ไม่มี scheduled job ข้ามสัปดาห์, ยังไม่ทดสอบ deletion-ledger filtering ตอน restore, media backup sync/การลบ, key custody ผู้ถือคนเดียว/operator, alert และ restore drill ครบ RTO 24 ชม. (EV-010 restore ลง DB แยกแล้วใน lab); ไม่มี paid plan/code ใน repo; **ไม่ resolve 19/20.**
+
 ## ยังไม่มีหลักฐานในรอบนี้
 
 - PROOF-01 (Better Auth runtime/no-email/session) — มีเพียง desk check เอกสาร;
