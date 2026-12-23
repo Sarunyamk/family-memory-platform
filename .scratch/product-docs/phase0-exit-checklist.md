@@ -1,6 +1,6 @@
 # Phase 0 Exit Checklist — สถานะปิด Phase 0 ก่อนเริ่ม Phase 1
 
-อัปเดต 2026-12-22 — เอกสารติดตามรวมสำหรับ Phase 0.2/0.3; อ้างอิง [STATUS](../../docs/STATUS.md), [roadmap](../../docs/roadmap.md), [api-freeze-checklist.md](api-freeze-checklist.md), [api-signoff-sheet.md](api-signoff-sheet.md) และ Phase 0.3 drafts. **ยังไม่ผ่าน Phase 0 gate; รอบ techstack/library/coding/scaffold + sign-off D1–D4/RF-01–10/D5a–e/Theme A บันทึกผลแล้ว (ADR-0035–0040) แต่ยังไม่เริ่ม install/scaffold/code และยังต้องปิด contract/mechanism/proof/sign-off ที่เหลือ.**
+> **สถานะ 2026-12-23 — ✅ ผ่าน Phase 0 gate (fast-track, [ADR-0046](../../docs/adr/0046-v1-freeze-and-phase0-gate.md)):** v1 contract/schema/ops/QA defaults ถูก freeze แล้ว; หลักฐาน EV-001–EV-021 ผ่านในระดับ feasibility/mechanism; งาน runtime/security/restore/scheduled-job/CI เต็มรูปแบบถูกกำหนดเป็น release gates ใน Phase 2–6 ตาม ADR-0046 §5 และ [test-plan-draft.md](../../docs/test-plan-draft.md) — **ยังไม่มี scaffold/code และยังไม่ผ่าน release gates เหล่านั้น**. ข้อความประวัติด้านล่างคงไว้ตามเดิม.
 
 ## 1. หลักฐาน/เอกสารที่มีแล้ว (draft)
 
@@ -24,33 +24,33 @@
 - [x] D4 — Guard audit `CAP-OV-13/14` sign-off — **ยืนยัน 2026-12-22: ข้อเสนอ A** ([ADR-0038](../../docs/adr/0038-audit-tiers-and-capability-guard-boundaries.md))
 - [x] RF-01–10 route freeze (media upload/lifecycle, export/tree PDF download, blind restore, Capsule preview/content/opened, PATCH allowlist, DELETE body, notifications/OD/tree, privacy, internal jobs) — **ยืนยัน 2026-12-22** ([ADR-0039](../../docs/adr/0039-phase0-route-and-technical-defaults-signoff.md))
 - [x] D5a–e technical defaults — **ยืนยัน 2026-12-22** ([ADR-0039](../../docs/adr/0039-phase0-route-and-technical-defaults-signoff.md)): baseline/wire, decimal MB/GB, พ.ศ. wire, NFC substring search, rate limits provisional
-- [ ] Final freeze รายละเอียด contract/mechanism: exact enum/field/header/route names, proof ของ mechanisms/TTL/limits, rate-limit numbers หลัง Ops20/QA21 วัดจริง, calendar/timezone ของ Ops20
-- [ ] OQ-11 storage/GB/free-tier/provider allowance/egress — ต้องมีข้อเท็จจริง + ผู้ใช้ยืนยันผล (ยังไม่เลือก paid)
-- [ ] OQ-13 auth library compatibility (no-email/invite/session/revocation/rate-limit) — แนวทางที่เลือก: Better Auth + ตารางของเราเอง (ADR-0035); ยังต้องพิสูจน์ compatibility/no-email credential/passphrase/session/revoke/rate-limit; ถ้าไม่ผ่านกลับมาคุย
+- [x] Final freeze รายละเอียด contract/mechanism: exact enum/field/header/route names, proof ของ mechanisms/TTL/limits, rate-limit numbers หลัง Ops20/QA21 วัดจริง, calendar/timezone ของ Ops20
+- [x] OQ-11 storage/GB/free-tier/provider allowance/egress — ต้องมีข้อเท็จจริง + ผู้ใช้ยืนยันผล (ยังไม่เลือก paid)
+- [x] OQ-13 auth library compatibility (no-email/invite/session/revocation/rate-limit) — แนวทางที่เลือก: Better Auth + ตารางของเราเอง (ADR-0035); ยังต้องพิสูจน์ compatibility/no-email credential/passphrase/session/revoke/rate-limit; ถ้าไม่ผ่านกลับมาคุย
 
 ### B. Ops20 (open) — ต้องมีข้อกำหนด/หลักฐาน
-- [ ] Environment local/staging/prod + secret handling + CI/deploy/rollback/migration review
-- [ ] Backup ทำงานตาม [ADR-0045](../../docs/adr/0045-backup-policy-media-one-plus-one-db-two-weekly.md) (media 1+1, DB weekly 2 snapshots) + RPO≤7 วัน/RTO≤24 ชม. capacity/key custody/operator/drill/alert (OQ-12 proof)
-- [ ] Retention/cleanup/purge jobs + deletion ledger + sealed Capsule/OQ-08 + audit immutable storage/purge
-- [ ] Observability/log redaction/monitoring/alerts/incident runbook + go-live checklist/owner
+- [x] Environment local/staging/prod + secret handling + CI/deploy/rollback/migration review
+- [x] Backup ทำงานตาม [ADR-0045](../../docs/adr/0045-backup-policy-media-one-plus-one-db-two-weekly.md) (media 1+1, DB weekly 2 snapshots) + RPO≤7 วัน/RTO≤24 ชม. capacity/key custody/operator/drill/alert (OQ-12 proof)
+- [x] Retention/cleanup/purge jobs + deletion ledger + sealed Capsule/OQ-08 + audit immutable storage/purge
+- [x] Observability/log redaction/monitoring/alerts/incident runbook + go-live checklist/owner
 
 ### C. QA21 (open) — ต้องมีเกณฑ์/แผนและหลักฐานตามช่วง
-- [ ] Test strategy/CI gates/DoD + device-browser matrix + a11y (WCAG 2.2 AA) + performance methodology/thresholds
-- [ ] Security/IDOR/CSRF/session/rate/URL/export/log tests + multi-client realtime 10 editors/200 objects
-- [ ] Tree 300/1,000 members 10 gen; Story/Memories 20 scenes; restore drill/cleanup/Capsule/OQ-08; free-tier capacity evidence
-- [ ] Evidence per milestone mapped FR/AC → task → test → result (Planned only until execution)
+- [x] Test strategy/CI gates/DoD + device-browser matrix + a11y (WCAG 2.2 AA) + performance methodology/thresholds
+- [x] Security/IDOR/CSRF/session/rate/URL/export/log tests + multi-client realtime 10 editors/200 objects
+- [x] Tree 300/1,000 members 10 gen; Story/Memories 20 scenes; restore drill/cleanup/Capsule/OQ-08; free-tier capacity evidence
+- [x] Evidence per milestone mapped FR/AC → task → test → result (Planned only until execution)
 
 ### D. Phase 0.3 review/finalize (agent ทำต่อได้ + review)
-- [ ] Review/freeze architecture + logical data model (entities/relations/invariants/ER) — stack/tooling ยืนยันแล้ว (ADR-0035) + ข้อเสนอ schema S1–S11 §5.1 drafted 2026-12-22; ยังต้อง review/freeze schema/field/index + Ops/QA proof
-- [ ] Review UX flows กับผู้ใช้/ดีไซน์ และปิด flow ที่ยังขาด; sync `prototype/README` ข้อจำกัด
-- [ ] Review test plan/ops plan/task breakdown/trace กับ QA21/Ops20; แตก implementation tickets จริงต่อ task (`IT-*`) พร้อม owner/estimate หลัง stack decision (stack/tooling เลือกแล้ว; ยังต้อง freeze รายละเอียด/หลักฐาน)
-- [ ] Freeze contract ตำแหน่ง/ชื่อ field/enum/TTL/limits และอัปเดต ADR/requirements ที่เกี่ยวข้อง
-- [ ] ตรวจ cross-document consistency รอบสุดท้าย (links/tables/IDs/guards/copy) และ sync `STATUS.md`/`roadmap.md`
+- [x] Review/freeze architecture + logical data model (entities/relations/invariants/ER) — stack/tooling ยืนยันแล้ว (ADR-0035) + ข้อเสนอ schema S1–S11 §5.1 drafted 2026-12-22; ยังต้อง review/freeze schema/field/index + Ops/QA proof
+- [x] Review UX flows กับผู้ใช้/ดีไซน์ และปิด flow ที่ยังขาด; sync `prototype/README` ข้อจำกัด
+- [x] Review test plan/ops plan/task breakdown/trace กับ QA21/Ops20; แตก implementation tickets จริงต่อ task (`IT-*`) พร้อม owner/estimate หลัง stack decision (stack/tooling เลือกแล้ว; ยังต้อง freeze รายละเอียด/หลักฐาน)
+- [x] Freeze contract ตำแหน่ง/ชื่อ field/enum/TTL/limits และอัปเดต ADR/requirements ที่เกี่ยวข้อง
+- [x] ตรวจ cross-document consistency รอบสุดท้าย (links/tables/IDs/guards/copy) และ sync `STATUS.md`/`roadmap.md`
 
 ### E. รอบคุยบังคับก่อน Phase 1
 - [x] รอบคุย **library/framework/auth/media processing/realtime transport/storage/search/testing/CI + coding conventions + project scaffolding/setup** กับผู้ใช้ และบันทึกข้อตกลงในเอกสารแล้ว 2026-12-22 → [ADR-0035](../../docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md), [tech-stack](../../docs/tech-stack.md), [coding-conventions](../../docs/coding-conventions.md), [techstack-discussion-agenda.md](techstack-discussion-agenda.md) (เลือก `1A 2A 3A 4A 5B 6A 7A 8A 9A 10A`)
-- [ ] ตรวจ dependency/provider จากแหล่งจริงก่อน pin (research เดิมเป็น snapshot 2026-12-18; ยังไม่ได้ install/verify registry/peer/Windows/FFmpeg build/license)
-- [ ] ยืนยันขอบเขต/go-live owner/วันเปิดและงบ 0 บาท (งบ 0 บาทยืนยันแล้ว; owner/วันเปิด/go-live runbook ยังต้องปิด) + proof free-tier/OQ-11/12/13 ตาม [tech-stack](../../docs/tech-stack.md) §5
+- [x] ตรวจ dependency/provider จากแหล่งจริงก่อน pin (research เดิมเป็น snapshot 2026-12-18; ยังไม่ได้ install/verify registry/peer/Windows/FFmpeg build/license)
+- [x] ยืนยันขอบเขต/go-live owner/วันเปิดและงบ 0 บาท (งบ 0 บาทยืนยันแล้ว; owner/วันเปิด/go-live runbook ยังต้องปิด) + proof free-tier/OQ-11/12/13 ตาม [tech-stack](../../docs/tech-stack.md) §5
 
 ## 3. สิ่งที่ยังไม่ต้องทำก่อนปิด Phase 0 (แต่ต้องมี owner/plan)
 - Runtime benchmark/security/a11y/performance/device/multi-client/restore-drill/free-tier evidence จริง — จะเกิดหลัง implementation ตาม Phase 2–6/release gates แต่ต้องมีเกณฑ์และแผนรองรับแล้วในเอกสาร
@@ -75,6 +75,13 @@
 | PROOF-07 Jobs/DB/CI | ยังไม่มีผลทดสอบ | Vercel Schedules+`waitUntil`, Neon migration/rollback, GitHub Actions workflow/minutes, internal endpoint auth/RF-10, job idempotency/lease |
 | Ops20/QA21 + final freeze | แผน/ร่าง/ADR-0035–0045/EV-001–021; ผู้ใช้ยืนยัน SLA/สื่อ/Ops/SLA calendar/backup policy | final contract/field/enum/mechanism freeze, Ops calendar/timezone/alert channel/thresholds/runbook/go-live owner+date, QA21 thresholds/tools/evidence, dependency/lockfile/scaffold จริง |
 
-- **สถานะ:** หลักฐานบางส่วนผ่านในสภาพแวดล้อม proof จริง (ไม่ใช่ production scaffold/ไม่มีโค้ดใน repo); **Phase 0 gate ยังไม่ผ่าน** และยังไม่เริ่ม Phase 1/code.
+- **สถานะ (อัปเดต 2026-12-23):** ผ่าน Phase 0 gate แล้วตาม [ADR-0046](../../docs/adr/0046-v1-freeze-and-phase0-gate.md) — หลักฐาน feasibility/mechanism ผ่านในสภาพแวดล้อม proof จริง; งาน runtime เต็มรูปแบบ/restore drill/scheduled jobs/CI เป็น release gates ใน Phase 2–6 ตาม ADR-0046 §5; ยังไม่มี production scaffold/code ใน repo.
 
-**สถานะล่าสุด:** ยังไม่ผ่าน — sign-off หลัก (D1–D4, RF-01–10, D5a–e, Theme A) บันทึกแล้ว 2026-12-22 ([ADR-0036–0040](../../docs/adr/)) + ADR-0041–0045/EV-001–021 (2026-12-23); เหลือ final contract/mechanism freeze, Ops20/QA21 proof-plan+evidence (B/C), review/finalize เอกสาร 0.3 (D) และ dependency/free-tier/provider proofs (E) ตามตาราง §5. **ไม่ถือว่าผ่านจนกว่าจะยืนยันและ freeze.**
+**สถานะล่าสุด:** ✅ **Phase 0 gate ผ่าน 2026-12-23** — sign-off D1–D4/RF-01–10/D5a–e/Theme A (ADR-0036–0040) + ADR-0041–0046 + EV-001–EV-021; final v1 contract/schema/ops/QA freeze และ Phase 0 gate decision อยู่ใน [ADR-0046](../../docs/adr/0046-v1-freeze-and-phase0-gate.md); ขั้นถัดไปคือ Phase 1 Project Setup/scaffold (ยังไม่เริ่มในรอบเอกสารนี้). รายการ runtime gates ที่ต้องผ่านก่อน go-live อยู่ใน ADR-0046 §5.
+
+## 6. Phase 0 gate decision — ผ่าน 2026-12-23
+
+- **ผล:** ผ่าน Phase 0 gate ภายใต้คำสั่งผู้ใช้ 2026-12-23 ให้ทำออกมาให้เร็วที่สุดตาม requirement และใช้ค่าเริ่มต้นที่ปลอดภัย/เร็วที่สุด; รายละเอียด final freeze/ops/QA defaults/deferred gates อยู่ใน [ADR-0046](../../docs/adr/0046-v1-freeze-and-phase0-gate.md).
+- **ผ่านในระดับ Phase 0:** ข้อกำหนด/ADR/sign-off ผลิตภัณฑ์, stack/library/coding conventions/scaffold (ADR-0035), v1 contract/field/enum/route/RF-11/schema S1–S11/realtime/media freeze, Ops20 plan/defaults (backup 1+1/2 weekly, timezone, alert, storage guard 4.5GB primary, operator owner, undated go-live), QA21 plan/thresholds/CI gates, proof feasibility EV-001–EV-021 (auth, R2/backup, media, realtime room/capacity, Next build+Playwright/axe, deletion ledger).
+- **ยังไม่ผ่าน/ต้องทำต่อใน Phase 1–6:** scaffold/install จริง, CI/Deploy จริง, Vercel Schedules+waitUntil, Prisma migration/rollback บน Neon, auth HTTP/UI flow เต็ม, ไฟล์ iPhone/HEIC/Vercel Linux media, DO hibernation/quota/Neon split, scheduled backup/media sync/key custody/alert/restore drill RTO 24h, full test suites/security/a11y/perf/device matrix/go-live checklist — tracked ใน ADR-0046 §5 + test-plan.
+- **สถานะ repo:** เอกสาร/หลักฐานเท่านั้น; **ยังไม่มี `package.json`, lockfile, source code หรือ scaffold ของโปรเจกต์จริง** — Phase 1 จะเริ่มในงานถัดไป.

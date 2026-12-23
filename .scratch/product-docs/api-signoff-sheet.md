@@ -1,5 +1,7 @@
 # API freeze sign-off sheet — รายการที่ต้องยืนยันก่อน freeze (ticket 19)
 
+> **อัปเดต 2026-12-23:** final v1 freeze/technical defaults/RF-11/Ops-QA defaults ลงนามโดย agent ภายใต้คำสั่งผู้ใช้ fast-track → [ADR-0046](../../docs/adr/0046-v1-freeze-and-phase0-gate.md); ticket 19 resolved และ Phase 0 gate ผ่าน. ตารางด้านล่างเป็นบันทึก sign-off D1–D5 เดิม.
+
 อัปเดต 2026-12-22 — [19](issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้เป็น **ใบลงนาม/ตรวจรับรวม** สำหรับผู้ใช้/Ops20/QA21/library review เพื่อดูทุกเรื่องที่ต้องตัดสินในที่เดียว; รายละเอียด/ทางเลือกอยู่ใน [api-freeze-decisions-brief.md](api-freeze-decisions-brief.md) และ [api-route-freeze-inventory.md](../../docs/api-route-freeze-inventory.md). **ผู้ใช้ยืนยัน sign-off 2026-12-22:** D1 A1-editable, D2 unified + defaults, D3 Tier 1+2 + Tier 3 deny เฉพาะ, D4 A, RF-01–10 ครบ, D5a–e (baseline/provisional), Theme A — บันทึกใน [ADR-0036–0040](../../docs/adr/) และเอกสารต้นทาง; **ยังไม่ freeze mechanism/field/enum/route names สุดท้าย, OQ-13/OQ-11/OQ-12 proofs และ Ops20/QA21 evidence**; การติ๊ก/บันทึก decision ต้องอัปเดตเอกสารต้นทาง + commit ก่อนถือว่าปิด.
 
 ## A. ผลิตภัณฑ์/พฤติกรรม (ผู้ใช้/เจ้าของผลิตภัณฑ์)
@@ -64,5 +66,6 @@
 | --- | --- | --- | --- | --- |
 | 2026-12-22 | D1–D4, RF-01–10, D5a–e, Theme A | ผู้ใช้ (Project Owner) | A1-editable; unified privacy flow + defaults; Tier 1+2 + Tier3 deny เฉพาะ; D4-A; RF ครบ 10 ข้อ (RF-06 PATCH allowlist 4 รายการ, RF-07 DELETE JSON body); D5a baseline, D5b decimal, D5c พ.ศ. wire, D5d NFC substring, D5e rate provisional; Theme A | [ADR-0036–0040](../../docs/adr/), เอกสาร contract/sign-off; commit ล่าสุด main |
 | 2026-12-22 | SLA/สื่อ/Ops เพิ่มเติม + เริ่มพิสูจน์ | ผู้ใช้ (Project Owner) | SLA privacy request = 7 วันตามปฏิทิน (168 ชม. ไม่หักเสาร์-อาทิตย์/วันหยุด; pause awaiting_requester ครั้งเดียวคงเดิม); cancelled draft หลังลบ Family ไม่อัปโหลด/เพิ่มสื่อใหม่ v1 (แก้ข้อความ/ลบ-เรียงสื่อเดิม); Project Owner ถือบัญชี/กุญแจคนเดียว v1 (agent เตรียม runbook/โค้ดอ่าน env); เริ่มขั้นพิสูจน์ได้ | [ADR-0041–0043](../../docs/adr/), [STATUS](../../docs/STATUS.md) |
+| 2026-12-23 | Final v1 freeze + Phase 0 gate | agent ภายใต้คำสั่งผู้ใช้ fast-track | v1 field/enum/route/RF-11/schema S1–S11/realtime/media/rate defaults frozen; Ops20 timezone Asia/Bangkok, alert in-app, storage guard 4.5 GB primary, backup policy ADR-0045, FFmpeg v1 GPLv3 private server, undated go-live; QA21 thresholds/CI gates; deferred runtime gates ใน Phase 2–6; **Phase 0 gate PASSED** | [ADR-0046](../../docs/adr/0046-v1-freeze-and-phase0-gate.md), [phase0-exit-checklist](phase0-exit-checklist.md), [STATUS](../../docs/STATUS.md) |
 
 - กติกา: decision ที่ยืนยันแล้วต้องอัปเดตเอกสารต้นทาง (requirements/ADR/contract/freeze checklist/ticket) และ commit; รายการที่ยังไม่ยืนยันคง `[ ]`; ห้ามติ๊กผ่านแทนผู้มีอำนาจ; **เอกสารนี้ไม่ใช่หลักฐาน runtime/QA/Ops และไม่ใช่ Phase 0 exit.**

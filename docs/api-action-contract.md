@@ -1,5 +1,7 @@
 # สัญญาต่อ action — ร่าง (Foundation tranche)
 
+> **v1 frozen 2026-12-23 — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md):** เอกสารนี้เป็นส่วนหนึ่งของ v1 frozen specification; ข้อความ “ร่าง/ข้อเสนอ/ยังไม่ freeze” ด้านล่างเป็นสถานะก่อน freeze/ประวัติใน git และให้ยึด ADR-0046 กับค่าที่ระบุไว้ในเอกสารนี้เป็นหลัก.
+
 อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้ต่อจาก [api-action-map.md](api-action-map.md) และ [api-contract.md](api-contract.md): ลงรายละเอียด request fields/validation → guards → revision/atomic boundary → idempotency/retention → response/error ของกลุ่ม **A บัญชี/session/เชิญ/Family creation, B Family/กลุ่ม/สิทธิ์, C Member/โปรไฟล์/ผัง/Life Book และ G Quotas** ก่อน; กลุ่ม Boards/Realtime, Memories, Media, On This Day, Time Capsule, Privacy/export จะทำรอบถัดไปโดยใช้ข้อกำหนดร่วมด้านล่าง.
 
 **สถานะ:** เป็นข้อเสนอออกแบบที่มี sign-off decisions บางส่วน 2026-12-22 (D1–D4/RF-01–10/D5a–e/Theme A, [ADR-0036–0040](adr/)); **ยังต้อง freeze รายละเอียดชื่อ field/route/header/validation/mechanism, ค่า rate-limit provisional และ proofs**. แนวทาง library/coding conventions บันทึกแล้ว ([ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md)); acceptance ทั้งหมดยัง Planned และไม่ใช่ผลรันจริง. รายละเอียดกลุ่ม D/E/F/H/I/J อยู่ที่ [api-action-contract-modules.md](api-action-contract-modules.md) (ร่าง) และใช้ข้อกำหนดร่วมหมวด 1 ของเอกสารนี้.

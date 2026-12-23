@@ -1,7 +1,7 @@
 # 21 — เกณฑ์ทดสอบ accessibility ประสิทธิภาพ และการส่งมอบ
 
 Type: grilling
-Status: open
+Status: resolved
 Blocked by: 01, 04, 12, 14, 15, 19
 Created: 2026-12-17
 
@@ -20,7 +20,13 @@ Created: 2026-12-17
 
 ## Answer
 
-<!-- เติมเมื่อ resolved -->
+**Resolved 2026-12-23 — QA21 test plan/thresholds/CI gates/DoD frozen สำหรับ Phase 0** ([ADR-0046](../../../docs/adr/0046-v1-freeze-and-phase0-gate.md) §2.3, [test-plan-draft.md](../../../docs/test-plan-draft.md)).
+
+- **Layers/tools:** Vitest + Playwright 1.66.1 + `@axe-core/playwright` + GitHub Actions + Neon test branch + R2/DO dev resources; fixtures สังเคราะห์หลาย Family/Group/role/media/capsule; browser/device matrix Chrome Android, Safari iOS, desktop Chrome/Firefox/Safari เท่าที่มีจริง; viewport 360/390/768/1440.
+- **Performance/a11y:** LCP ≤3s p75 มือถือ 4G จำลอง; API metadata p95 ≤800ms ไม่รวม upload; interaction ≥30fps โดยประมาณ; Tree 300/1,000 คน 10 รุ่น; Board 200 objects + 10 editors + viewers; Memories 20 scenes; WCAG 2.2 AA + axe manual checklist, zoom 200%, touch ≥48px, ข้อความ ≥16px, no horizontal overflow.
+- **CI/CD gates:** Fast (lint/typecheck/unit/schema/contract), Integration (API/DB/auth/media/migration/build), E2E/Realtime/A11y smoke ก่อน merge/nightly, Pre-release (full suite/security/perf/restore drill/migration rollback/go-live checklist), Evidence (test ID/env/commit/artifact/วันที่, ไม่มี secret/ข้อมูลจริง).
+- **DoD/milestones:** FR/AC → IT-001–025 → test IDs → milestone P1–P5; P1 = Phase 1+2, P2 = Phase 3, P3 = Phase 4, P4 = Phase 5+6, P5 = Phase 7 Should; ทุก milestone ต้องมี test evidence จริงก่อนปิด.
+- **หลักฐาน Phase 0:** EV-001–003/008/014–021 (Windows install/audit, auth, realtime 69 checks + capacity, FFmpeg, Next build+Playwright/axe, deletion ledger); runtime/security/a11y/perf/device/restore drill เต็มรูปแบบเป็น Phase 2–6/release gates ตาม ADR-0046 §5; **ไม่ถือว่าผล runtime เหล่านั้นผ่านแล้ว; ticket ปิดในระดับ Phase 0.**
 
 ## Comments
 

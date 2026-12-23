@@ -1,5 +1,7 @@
 # Routing, URL, versioning และ bulk/field-selection conventions — ร่าง (ticket 19)
 
+> **v1 frozen 2026-12-23 — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md):** เอกสารนี้เป็นส่วนหนึ่งของ v1 frozen specification; ข้อความ “ร่าง/ข้อเสนอ/ยังไม่ freeze” ด้านล่างเป็นสถานะก่อน freeze/ประวัติใน git และให้ยึด ADR-0046 กับค่าที่ระบุไว้ในเอกสารนี้เป็นหลัก.
+
 อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้รวมข้อเสนอระดับ route/namespace/HTTP method/versioning/query/header/bulk/field-selection ให้สอดคล้องกับ [api-action-map.md](api-action-map.md), [api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md), [api-cross-cutting-contract.md](api-cross-cutting-contract.md) และ [api-field-conventions.md](api-field-conventions.md). **ผู้ใช้ sign-off 2026-12-22:** RF-01–10 และ D5a (unknown route 404 generic / wrong method 405 `METHOD_NOT_ALLOWED`, `/api` v1 + `/api/v2` breaking, query allowlist/unknown query 422, PATCH allowlist RF-06, DELETE JSON body RF-07, ไม่ใช้ ETag/If-Match v1) — routes หลักตาม RF ได้รับ sign-off; **ยังต้อง sync ชื่อ route/field/error สุดท้ายใน action map/contract และปิด proof/QA21**; ไม่มี runtime test.
 
 ## 1. Namespace และรูป URL

@@ -1,7 +1,7 @@
 # 20 — นโยบาย backup/restore, สภาพแวดล้อม และ go-live
 
 Type: grilling
-Status: open
+Status: resolved
 Blocked by: 04, 06, 10, 11
 Created: 2026-12-17
 
@@ -20,7 +20,14 @@ Created: 2026-12-17
 
 ## Answer
 
-<!-- เติมเมื่อ resolved -->
+**Resolved 2026-12-23 — Ops20 plan/defaults frozen สำหรับ Phase 0** ([ADR-0046](../../../docs/adr/0046-v1-freeze-and-phase0-gate.md) §2, [ops-go-live-draft.md](../../../docs/ops-go-live-draft.md)).
+
+- **Environments/secrets:** local/dev = Neon branch + R2 dev/prefix แยก, staging แยก DB/bucket/env, production แยกและ secrets ผ่าน env/secret manager; ไม่มี secret/จริงใน repo/log; ใช้ GitHub Actions + Vercel Hobby + Neon/Prisma ตาม ADR-0035.
+- **Backup/restore:** media 1+1 และ DB weekly 2 snapshots (ADR-0045), AES-256-GCM, key custody = Project Owner คนเดียว (ADR-0043), RPO ≤7 วัน/RTO ≤24 ชม., encryption/rotation/restore drill ก่อน go-live + อย่างน้อยเดือนละครั้ง; backup job weekly Sunday 02:00 Asia/Bangkok ผ่าน Vercel Schedules + private internal job; deletion ledger append-only + restore filter (EV-020).
+- **Retention/cleanup:** soft delete 30 วันเฉพาะชนิดที่รองรับ, Board/Memories/Capsule permanent, failed upload 24 ชม., export artifact 7 วัน/1 active, invite record 30 วัน, audit 1 ปี; cleanup/purge jobs เป็น internal/private ตาม RF-10.
+- **Observability/ops:** structured logs redact secrets/body; alert ภายในระบบผู้ดูแล + ตรวจตามรอบ (0 บาท; ยังไม่มี email/LINE); thresholds storage primary 80/95%/100%, R2 total 80/90%; incident/rollback/migration review ตาม ops plan; storage guard 4.5 GB primary/ค่าเริ่มต้น Family cap = guard, SA ปรับได้ไม่เกิน guard, `STORAGE_FULL` block upload ใหม่แต่ดู/แก้/ลบเดิมได้.
+- **Go-live:** Project Owner = ผู้ใช้; เขตเวลา Asia/Bangkok; ยังไม่กำหนดวันเปิด—เปิดเมื่อผ่าน Phase 0 + release gates; FFmpeg v1 = ffmpeg-static 6.1.1 GPLv3 สำหรับ private family server.
+- **หลักฐาน:** EV-007/010–013/017/020 (R2/free-tier/encrypted backup/media 1+1/deletion ledger) + หลักฐาน Phase 0 อื่นใน [proof-evidence-log.md](../../../docs/proof-evidence-log.md). Scheduled backup job จริง, media sync, restore drill RTO, monitoring/runbook/go-live checklist เป็น Phase 2/6 release gates ตาม ADR-0046 §5; **ไม่ resolve release gates เหล่านั้น; ticket ปิดในระดับ Phase 0.**
 
 ## Comments
 

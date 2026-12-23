@@ -1,5 +1,7 @@
 # Audit event catalog — ร่างสำหรับ ticket 19
 
+> **v1 frozen 2026-12-23 — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md):** เอกสารนี้เป็นส่วนหนึ่งของ v1 frozen specification; ข้อความ “ร่าง/ข้อเสนอ/ยังไม่ freeze” ด้านล่างเป็นสถานะก่อน freeze/ประวัติใน git และให้ยึด ADR-0046 กับค่าที่ระบุไว้ในเอกสารนี้เป็นหลัก.
+
 อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้รวบ **รายการ audit event ที่ ADR กำหนด และข้อเสนอเพิ่ม** จาก [ADR-0006](adr/0006-authorization-permission-matrix-and-audit.md)/[ADR-0007](adr/0007-privacy-consent-retention-export-deletion.md) และ contract ร่าง ([api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md), [api-capability-contract.md](api-capability-contract.md), [api-access-export-contract.md](api-access-export-contract.md)) เพื่อเตรียม freeze/implementation. **ผู้ใช้ยืนยัน D3 2026-12-22 ([ADR-0038](adr/0038-audit-tiers-and-capability-guard-boundaries.md)):** เก็บ Tier 1 + Tier 2 ครบ; Tier 3 เฉพาะ `export_deny` และ `blind_restore_denied`; denied/failed บันทึกเฉพาะกรณี security/privacy-sensitive ไม่เก็บ failed validation ทั่วไป; audit retention 1 ปี/FO Family only/SA all/no body-secret-URL. **v1 freeze candidate 2026-12-22 (agent-decided):** ชื่อ event/field/outcome/action ตามเอกสารนี้ (Tier 1+2 catalog ตาม ADR-0038); **ที่ยังเปิด:** Ops20 immutable storage/purge/retention, audit viewer UI/filter, proof; ไม่มี runtime test.
 
 ## 1. กติกาที่ยืนยันแล้วจาก ADR

@@ -1,5 +1,7 @@
 # Route freeze inventory — ticket 19 (ร่าง)
 
+> **v1 frozen 2026-12-23 — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md):** เอกสารนี้เป็นส่วนหนึ่งของ v1 frozen specification; ข้อความ “ร่าง/ข้อเสนอ/ยังไม่ freeze” ด้านล่างเป็นสถานะก่อน freeze/ประวัติใน git และให้ยึด ADR-0046 กับค่าที่ระบุไว้ในเอกสารนี้เป็นหลัก.
+
 อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้รวบ **route ที่ยังเป็น placeholder/ทางเลือก และข้อเสนอชื่อจริงก่อน freeze** จาก [api-action-map.md](api-action-map.md), [api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md), [api-access-export-contract.md](api-access-export-contract.md), [api-privacy-request-flow.md](api-privacy-request-flow.md) และ [api-routing-conventions.md](api-routing-conventions.md). **ผู้ใช้ยืนยันข้อเสนอ RF-01–10 2026-12-22 ([ADR-0039](adr/0039-phase0-route-and-technical-defaults-signoff.md), [sign-off sheet](../.scratch/product-docs/api-signoff-sheet.md)):** routes ตามข้อเสนอใน §2 ได้รับ sign-off (RF-06 คง PATCH allowlist 4 รายการ; RF-07 DELETE JSON body; RF-09 unified privacy routes); **ยังต้อง sync contract/field/error/trace และ freeze ชื่อ field/route/validation สุดท้าย**; ไม่เลือก framework/library/provider; ไม่มี runtime test.
 
 ## 1. หลักการ freeze route

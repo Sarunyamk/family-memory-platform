@@ -1,5 +1,7 @@
 # Capsule หลังลบ Family และ Blind restore — mechanism contract ร่าง (OQ-08/OQ-09)
 
+> **v1 frozen 2026-12-23 — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md):** เอกสารนี้เป็นส่วนหนึ่งของ v1 frozen specification; ข้อความ “ร่าง/ข้อเสนอ/ยังไม่ freeze” ด้านล่างเป็นสถานะก่อน freeze/ประวัติใน git และให้ยึด ADR-0046 กับค่าที่ระบุไว้ในเอกสารนี้เป็นหลัก.
+
 อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. ขยายจาก [api-action-contract-modules.md](api-action-contract-modules.md) กลุ่ม I/J, [api-reference-cleanup-contract.md](api-reference-cleanup-contract.md) และ [api-trace-matrix.md](api-trace-matrix.md) ตามคำตอบผู้ใช้ 2026-12-22: **OQ-08** (Family ถูกลบแต่ sealed Capsule ยังไม่ถึงกำหนด → เก็บ Capsule+ผู้รับเดิมจนถึงวันเปิด; ผู้รับ User เดิม active เปิดได้แม้ไม่มี membership ของ Family ที่ลบ; เจ้าของ active ยกเลิก/ลบก่อนกำหนด; FO/SA ไม่อ่าน body/preview/URL; ไม่เพิ่มผู้รับ/ไม่ฟื้น Family; ไม่มีผู้รับใช้ได้เหลืออยู่คงถึงกำหนดแล้ว purge; CAP-33/34; **D1 ยืนยัน 2026-12-22: หลัง cancel = owner-only cancelled draft (A1-editable) — เจ้าของเดิมที่ active แก้/ลบถาวรได้, นับโควตาจนลบ, เก็บจนกว่า owner ลบ; [ADR-0036](adr/0036-cancelled-capsule-after-family-deletion.md)**) และ **OQ-09** (FO/SA blind restore ข้อมูล private ใน soft delete 30 วัน โดยเห็นเฉพาะ metadata ที่ไม่ใช่เนื้อหา ไม่เพิ่มสิทธิ์; D4 ยืนยัน guard A). **ยังเป็นร่างก่อน freeze**: ชื่อ field/table/scheduler/provider/library และรายละเอียดที่ระบุ "เปิด" ยังไม่เลือก; ไม่มี runtime test.
 
 ## 1. OQ-08 — Family-deleted sealed Capsule: ข้อมูลและ entitlement

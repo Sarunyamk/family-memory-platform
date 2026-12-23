@@ -1,5 +1,7 @@
 # Enum และ field naming register — ร่าง (ticket 19)
 
+> **v1 frozen 2026-12-23 — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md):** เอกสารนี้เป็นส่วนหนึ่งของ v1 frozen specification; ข้อความ “ร่าง/ข้อเสนอ/ยังไม่ freeze” ด้านล่างเป็นสถานะก่อน freeze/ประวัติใน git และให้ยึด ADR-0046 กับค่าที่ระบุไว้ในเอกสารนี้เป็นหลัก.
+
 อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้รวม **ค่าที่ผู้ใช้/ADR/spec ยืนยันแล้ว** กับ **ชื่อ wire enum/field ที่ agent ตัดสินเป็น v1 freeze candidate** เพื่อให้ทุก contract ใช้ชื่อเดียวกันก่อนลงมือพัฒนา. **สถานะ 2026-12-22:** sign-off D1–D4/RF-01–10/D5a–e ([ADR-0036–0039](adr/)) + ข้อเสนอ schema S1–S11 ([architecture §5.1](architecture-data-model-draft.md)) บันทึกแล้ว; D5a ยืนยัน lowercase snake_case enum/UPPER_SNAKE error, D5b decimal MB/GB + bytes, D5c ปี พ.ศ. บน wire, D5d NFC substring search, D4/D3 audit tiers. **ฉบับนี้เป็น v1 freeze candidate ด้านชื่อ wire/enum/field (technical, agent-decided 2026-12-22) — ยังไม่ใช่ final freeze จนผ่าน schema/proofs/QA21; ไม่มี runtime test.** คอลัมน์ “สถานะ” ระบุ `ยืนยันแล้ว` (ความหมาย/จำนวน/payload จาก spec/ADR/ผู้ใช้), `v1 candidate` (ชื่อ wire ที่ agent เลือกให้ใช้แทน draft), หรือ `เปิด` (ยังไม่ตัดสิน).
 
 ## 1. กติกา

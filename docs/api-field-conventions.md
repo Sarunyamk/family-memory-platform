@@ -1,5 +1,7 @@
 # Field, ID, revision และ validation conventions — ร่าง (ticket 19)
 
+> **v1 frozen 2026-12-23 — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md):** เอกสารนี้เป็นส่วนหนึ่งของ v1 frozen specification; ข้อความ “ร่าง/ข้อเสนอ/ยังไม่ freeze” ด้านล่างเป็นสถานะก่อน freeze/ประวัติใน git และให้ยึด ADR-0046 กับค่าที่ระบุไว้ในเอกสารนี้เป็นหลัก.
+
 อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้รวม convention ระดับ field ที่ใช้ร่วมทุก action ต่อจาก [api-action-contract.md](api-action-contract.md) หมวด 1 และ [api-action-contract-modules.md](api-action-contract-modules.md) เพื่อปิดช่องว่าง “field/schema/IDs/revisions/date precision/unknown fields/partial update/projection”. **สถานะ 2026-12-22: v1 freeze candidate (technical, agent-decided) — ผู้ใช้ sign-off D5a–d + schema S1:** UUIDv4 opaque ID, Instant RFC3339 UTC ms, `Idempotency-Key` header เท่านั้น, paging 20/100, body 64 KiB/1 MiB, decimal MB/GB + bytes integer, ปี พ.ศ. บน wire, NFC substring search; **ชื่อ field/ค่า enum ตาม [api-enums-fields-draft.md](api-enums-fields-draft.md) เป็น v1 candidate; string limits/error enum/proof ยังต้องปิด และไม่มี runtime test.**
 
 ## 1. JSON และ identifier

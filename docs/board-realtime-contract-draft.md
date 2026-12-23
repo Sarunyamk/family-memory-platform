@@ -1,5 +1,7 @@
 # Logical contract ของ realtime บอร์ด — รอรายละเอียด API
 
+> **v1 frozen 2026-12-23 — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md):** เอกสารนี้เป็นส่วนหนึ่งของ v1 frozen specification; ข้อความ “ร่าง/ข้อเสนอ/ยังไม่ freeze” ด้านล่างเป็นสถานะก่อน freeze/ประวัติใน git และให้ยึด ADR-0046 กับค่าที่ระบุไว้ในเอกสารนี้เป็นหลัก.
+
 > นโยบายลบทั้ง Board/Memories/Capsule เปลี่ยนเป็นยืนยันแล้วถาวรไม่มี trash/restore ตาม [ADR-0031](adr/0031-confirmed-permanent-container-deletion.md). ไม่เปลี่ยน Undo ของวัตถุภายใน Board หรือ metadata/สิทธิ์อ่าน.
 
 สถานะ: ทิศทางส่วนกลางรับรองข้อมูลและหน่วย Undo ยืนยันแล้วใน [ticket 14](../.scratch/product-docs/issues/14-realtime-collaboration-semantics.md)/[ADR-0020](adr/0020-server-authoritative-board-commands.md). เอกสารนี้ระบุ logical guarantees เพื่อส่งต่อ ไม่ใช่ schema/route/token/expiry ที่ freeze; ชื่อไฟล์ draft คงไว้ให้ลิงก์เดิมใช้ได้. **แนวทาง transport ที่ผู้ใช้ยืนยัน 2026-12-22: Cloudflare Durable Objects + WebSocket (self-built server-authoritative room — [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md))**; รายละเอียด mechanism/field/expiry/rate/replay buffer ยังให้ API/architecture ออกแบบและพิสูจน์ free-tier capacity/revoke ก่อน freeze

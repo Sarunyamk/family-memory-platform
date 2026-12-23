@@ -1,5 +1,7 @@
 # สัญญาต่อ action — ร่าง (Modules tranche)
 
+> **v1 frozen 2026-12-23 — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md):** เอกสารนี้เป็นส่วนหนึ่งของ v1 frozen specification; ข้อความ “ร่าง/ข้อเสนอ/ยังไม่ freeze” ด้านล่างเป็นสถานะก่อน freeze/ประวัติใน git และให้ยึด ADR-0046 กับค่าที่ระบุไว้ในเอกสารนี้เป็นหลัก.
+
 อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้ต่อจาก [api-action-contract.md](api-action-contract.md) (ข้อกำหนดร่วม envelope/error/idempotency `K0`–`K3`/atomic/paging/revision/404-403 copy) และ [api-action-map.md](api-action-map.md): ลงรายละเอียดต่อ action ของกลุ่ม **D Boards + Realtime, E Memories, F Media, H On This Day (เว็บ), I Time Capsule และ J Privacy/export/admin ops**. ข้อกำหนดร่วมใน `api-action-contract.md` หมวด 1 ใช้กับทุกแถวที่นี่โดยไม่ต้องเขียนซ้ำ; ใช้ header `Idempotency-Key` ตาม Foundation §1.2/[api-field-conventions.md](api-field-conventions.md) §4 (ไม่ใส่ `idempotencyKey` ซ้ำใน body; **D5a 2026-12-22: header/pattern/K1-K2 accepted baseline**; cleanup/proof ยังเปิด).
 
 **สถานะ:** เป็นข้อเสนอออกแบบที่มี sign-off decisions บางส่วน 2026-12-22 (D1–D4/RF-01–10/D5a–e/Theme A, [ADR-0036–0040](adr/)); **ยังต้อง freeze ชื่อ field/route/header/validation/mechanism สุดท้าย, ตัวเลข rate-limit provisional และ proofs**; acceptance ทั้งหมดยัง Planned. จุดที่เป็น OQ เดิมหรือต้องตัดสินเพิ่มระบุชัดในแถว/ท้ายไฟล์ ไม่ถือว่าตัวเลข/รหัสในเอกสารนี้เป็นคำตอบผู้ใช้.

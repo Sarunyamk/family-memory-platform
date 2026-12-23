@@ -2,7 +2,7 @@
 
 **Our Roots** (`family-memory-platform`) เป็นเว็บแอปสำหรับครอบครัวขนาดใหญ่หลายรุ่น ใช้บันทึกความสัมพันธ์ในครอบครัว ความทรงจำ รูปภาพ และวิดีโอ ให้ญาติทุกรุ่นดูและร่วมกันรักษาเรื่องราวของครอบครัวได้ โดยไม่ผูกบัญชีกับอีเมลหรือ LINE
 
-> **สถานะโปรเจกต์:** อยู่ระหว่าง **Phase 0 — วางแผนและจัดทำข้อกำหนด**; รอบ techstack/library/coding conventions/scaffold และ sign-off D1–D4/RF-01–10/D5a–e/Theme A บันทึกผลแล้ว (2026-12-22) แต่ยังไม่มีระบบ production และยังไม่เริ่มเขียนโค้ด/scaffold จริง; เอกสาร contract/mechanism/schema หลายส่วนยังเป็นร่าง/รอ final freeze และ proof; prototype ปัจจุบันเป็น mock เท่านั้น
+> **สถานะโปรเจกต์ (อัปเดต 2026-12-23):** ✅ **Phase 0 gate ผ่าน** — v1 ข้อกำหนด/สัญญา API/โมเดลข้อมูล/ops/QA ถูก freeze ใน [ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md) พร้อมหลักฐาน EV-001–EV-021; **ขั้นถัดไปคือ Phase 1 — Project Setup/scaffold ซึ่งยังไม่เริ่มใน commit นี้** (ยังไม่มี `package.json`/source code ของโปรเจกต์จริง); runtime gates ที่ต้องผ่านก่อนเปิดใช้งานอยู่ใน ADR-0046 §5; prototype เดิมยังเป็น mock เท่านั้น
 
 ## Project Overview
 
@@ -16,8 +16,8 @@
 - วางแผนทั้งเว็บและมือถือผ่านเบราว์เซอร์; เลือกแนวทาง stack แล้ว (TypeScript + Next.js full-stack, Neon/Prisma, Cloudflare, Vercel) ตาม [ADR-0035](docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md) แต่ยังไม่ติดตั้ง/implement
 
 **สถานะปัจจุบัน:**
-- Phase 0.2/0.3 — กำลังปิดข้อกำหนด/สัญญา API และ review/freeze เอกสาร (ticket ภายใน repo: 19 API contract เป็นงานหลัก; Ops20 และ QA21 ยังเปิด)
-- รอบคุย library/coding conventions/scaffold กับเจ้าของโปรเจกต์บันทึกแล้ว 2026-12-22 → [ADR-0035](docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md), [Tech Stack](docs/tech-stack.md), [Coding Conventions](docs/coding-conventions.md); **ยังไม่เริ่ม scaffold/install/เขียนโค้ด** จนกว่า Phase 0 gate/sign-off/proof จะผ่าน
+- ✅ Phase 0 — เสร็จ/ผ่าน gate 2026-12-23 → [ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md); ข้อกำหนด/contract/schema/ops/QA v1 frozen; หลักฐาน Phase 0 อยู่ใน [proof-evidence-log](docs/proof-evidence-log.md) (EV-001–EV-021)
+- **ขั้นถัดไป:** Phase 1 — Project Setup/scaffold (ยังไม่เริ่ม scaffold/install/เขียนโค้ดใน repo นี้); รอบ techstack/library/coding conventions/scaffold ตกลงแล้ว → [ADR-0035](docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md), [Tech Stack](docs/tech-stack.md), [Coding Conventions](docs/coding-conventions.md)
 - Prototype ปัจจุบันเป็น HTML/CSS/JavaScript mock ที่เก็บข้อมูลใน `localStorage` ของเบราว์เซอร์ ใช้ดูแนวทาง UI เท่านั้น ไม่ใช่ระบบจริง
 
 ## Features
@@ -40,7 +40,7 @@
 
 ## Tech Stack
 
-> **ยืนยันแนวทางแล้ว 2026-12-22** — [ADR-0035](docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md) · [Tech Stack](docs/tech-stack.md) · [Coding Conventions](docs/coding-conventions.md); **ยังไม่ติดตั้ง dependency/ไม่มี `package.json`/ยังไม่เริ่ม code** และยังมี proof/OQ-13/free-tier ที่ต้องปิด
+> **ยืนยันแนวทางแล้ว 2026-12-22** — [ADR-0035](docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md) · [Tech Stack](docs/tech-stack.md) · [Coding Conventions](docs/coding-conventions.md); v1 frozen + Phase 0 gate ผ่าน 2026-12-23 ([ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md)); **ยังไม่ติดตั้ง dependency/ไม่มี `package.json`/ยังไม่เริ่ม scaffold ใน repo — Phase 1 ถัดไป**
 
 | ชั้น | แนวทางที่ยืนยัน |
 | --- | --- |
@@ -114,7 +114,7 @@ node --test prototype/tests/board-space.test.cjs
 | Path | หน้าที่ |
 | --- | --- |
 | `docs/` | ข้อกำหนดปัจจุบัน, ADRs, สัญญา API ร่าง, แผน ops/QA และเอกสารประกอบ |
-| `docs/adr/` | Architecture/Product Decision Records (ADR-0001–0045) |
+| `docs/adr/` | Architecture/Product Decision Records (ADR-0001–0046) |
 | `docs/tech-stack.md` | Stack/บริการ/บัญชี/ข้อที่ต้องพิสูจน์ที่ยืนยันแล้ว (ยังไม่ install) |
 | `docs/phase0-proof-plan-draft.md` | แผนพิสูจน์ OQ-11/OQ-12/OQ-13/dependency/media/realtime (PROOF-01–07; ยังไม่มีผลรัน/บัญชี/MCP) |
 | `docs/desk-check-official-2026-12-22.md` | ข้อเท็จจริงจากเอกสารทางการสำหรับเตรียม proof (ไม่ใช่ผลรัน/บัญชีจริง) |

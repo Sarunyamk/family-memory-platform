@@ -1,10 +1,18 @@
 # สถานะปัจจุบัน / เริ่มทำงานต่อที่นี่
 
-อัปเดต: 2026-12-22
+อัปเดต: 2026-12-23
 
 ไฟล์นี้เป็น snapshot ส่งต่องาน ให้ตรวจ `git status` และสถานะ ticket จริงก่อนลงมือเสมอ; [roadmap](roadmap.md) กำหนดขอบเขต phases ส่วน ticket เป็นแหล่งสถานะงานย่อย
 
 ## ตอนนี้อยู่ตรงไหน
+
+> **สถานะล่าสุด 2026-12-23 — ✅ Phase 0 gate ผ่าน (fast-track):** [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md) freeze v1 contract/field/enum/route/RF-11/schema S1–S11/realtime/media/rate/ops/QA defaults และบันทึกการผ่าน Phase 0 gate โดยอิง EV-001–EV-021 + sign-off D1–D4/RF-01–10/D5a–e/Theme A/ADR-0035–0045.
+> - **Tickets:** 19, 20, 21 resolved 2026-12-23; ไม่มี active decision ticket ค้าง; รายละเอียด timeline อยู่ใน [map](../.scratch/product-docs/map.md) และ ticket issues.
+> - **ถัดไป:** Phase 1 — Project Setup/scaffold (ยังไม่เริ่ม scaffold/code ใน repo ณ commit นี้) ตาม [implementation-tasks-draft.md](implementation-tasks-draft.md) IT-001 เป็นต้นไป; ต้องเริ่มด้วย repo scaffold จริง + lockfile/audit/build/CI ตาม README/tech-stack/coding-conventions.
+> - **Runtime gates ที่ยังต้องผ่านก่อน go-live (ไม่ reopen Phase 0 เว้นแต่ mechanism ใช้ไม่ได้):** auth HTTP/UI, Vercel/Linux build, ไฟล์ iPhone/HEIC/วิดีโอจริง, DO hibernation/quota+Neon split, scheduled backup/media sync/key/alert/restore drill RTO, Vercel Schedules+Neon migration/CI, full security/a11y/perf/device suites — ดู [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md) §5.
+> - **หมายเหตุ:** ข้อความ snapshot/บันทึกประวัติด้านล่างคงไว้ตามเดิม; ให้ยึด ADR-0046 + เอกสาร v1 frozen เป็นหลัก.
+
+> **บันทึกประวัติก่อน Phase 0 gate (บางส่วนถูกแทนที่โดย ADR-0046):**
 
 - **Phase 0 — Grill & Documentation / ขั้น 0.2 — กำลังปิดคำถาม**
 - **รอบ techstack/library/coding conventions/scaffold (2026-12-22):** ผู้ใช้ยืนยันชุด `1A 2A 3A 4A 5B 6A 7A 8A 9A 10A` (ใช้ 5B Neon branch แทน 5A Docker) → บันทึกใน [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md), [tech-stack](tech-stack.md), [coding-conventions](coding-conventions.md); sync README/roadmap/Phase 0.3 drafts/checklists แล้ว. **ยังไม่ install/scaffold/สร้าง DB/เขียนโค้ด และยังไม่ผ่าน Phase 0 gate** — OQ-13 Better Auth, free-tier capacity, dependency/license, D1–D4/RF-01–10/D5/D6 sign-off ยังเปิด
@@ -80,6 +88,7 @@
 
 ## บันทึกส่งต่อรอบล่าสุด
 
+- **Phase 0 gate ผ่าน + v1 final freeze (2026-12-23):** [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md) — freeze contract/field/enum/route/RF-11/schema S1–S11/realtime/media/rate/ops/QA defaults; Ops20 timezone Asia/Bangkok, in-app alert, storage guard 4.5GB primary, backup policy ADR-0045, go-live undated; QA21 thresholds/CI gates; deferred runtime gates Phase 2–6; อัปเดต [roadmap](roadmap.md), [api-freeze-checklist](../.scratch/product-docs/api-freeze-checklist.md), [api-signoff-sheet](../.scratch/product-docs/api-signoff-sheet.md), [phase0-exit-checklist](../.scratch/product-docs/phase0-exit-checklist.md), tickets 19/20/21 resolved, map; **ยังไม่มี scaffold/code — Phase 1 IT-001 ถัดไป.**
 - แนวทางเร็วสุดของผู้ใช้ (2026-12-23): ผู้ใช้ขอทำออกมาให้ไวที่สุดตาม requirement; agent เลือก/บันทึก default: FFmpeg v1 `ffmpeg-static@5.3.0` (6.1.1 GPLv3) + ffprobe 2.1.2 สำหรับ private family server (ไม่แจกจ่าย public/ทบทวนก่อน), timezone Asia/Bangkok, alert ในระบบผู้ดูแล+ตรวจตามรอบ (0 บาท), ยังไม่กำหนดวันเปิด—เปิดเมื่อผ่าน gate → [tech-stack.md](tech-stack.md), [ops-go-live-draft.md](ops-go-live-draft.md), ticket 20. **ยังไม่ resolve Ops20/Phase 0 gate.**
 - EV-021 PROOF-02 Next build + Playwright/axe (2026-12-23): [proof-evidence-log.md](proof-evidence-log.md) EV-021 — Next 16.5.3 build 7.3s ผ่าน (finding: TS 6.0.3 ต้องใช้ lib es2022 ไม่ใช่ esnext), Playwright 1.66.1 Chromium 161 mobile 390×844 hydration ผ่าน, health API 200, axe WCAG A/AA 0 violations/17 passes; ยังเปิด Vercel/Linux build/license files/CI/หน้าจอจริง. **ไม่ resolve 19/20/21.**
 - EV-020 PROOF-04 deletion-ledger concept (2026-12-23): [proof-evidence-log.md](proof-evidence-log.md) EV-020 — DB ชั่วคราวนอก repo (สร้าง/ลบแล้ว): append-only trigger, dump 8,008 bytes/restore 12.6 วิ, กรอง permanent_delete ออก 2 entities (board_object+capsule), preserved sealed Capsule + shared media refs อยู่, soft-deleted memory ไม่ถูกคืนเป็น live, ledger 4 rows unchanged; concept only ยังเปิด scheduled job/key custody/alert/purge/OQ-08. **ไม่ resolve 19/20/21.**

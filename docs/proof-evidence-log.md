@@ -1,6 +1,6 @@
 # Proof evidence log — Phase 0 (เริ่ม 2026-12-22)
 
-บันทึกหลักฐานการพิสูจน์ตาม [phase0-proof-plan-draft.md](phase0-proof-plan-draft.md). **ทุกแถวเป็นผลบางส่วน/การอ่านข้อมูล ไม่ใช่ Phase 0 exit; ยังไม่มี install/บัญชี/MCP/runtime test.**
+> **สถานะ 2026-12-23:** บันทึกหลักฐาน EV-001–EV-021 ตาม [phase0-proof-plan-draft.md](phase0-proof-plan-draft.md); Phase 0 gate ผ่านและ v1 frozen ตาม [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md). แต่ละแถวเป็นผลบางส่วน/หลักฐาน feasibility หรือ mechanism; runtime gates เต็มรูปแบบที่ยังไม่รันอยู่ใน ADR-0046 §5 และ [test-plan-draft.md](test-plan-draft.md). ข้อความ “ยังไม่มี install/บัญชี/MCP/runtime test” ด้านล่างเป็นสถานะก่อนหน้าหลักฐานรอบหลัง.
 
 ## EV-001 — สภาพเครื่องพัฒนา (2026-12-22) — ข้อมูลเริ่มต้น
 

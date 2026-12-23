@@ -8,6 +8,8 @@
 
 > **ข้อกำหนดปัจจุบัน 2026-12-20:** [ticket 15 Memories](../.scratch/product-docs/issues/15-living-stories-model.md) ปิดรอบโมเดล/พฤติกรรมแล้ว: 5 หมวด/3 ธีม/อัลบั้ม-ภาพเป็นฉาก, ผู้ชม Family/หนึ่งกลุ่ม, Like และ lifecycle ตาม [ADR-0024](adr/0024-memories-audience-and-likes.md). แผน MM-01–18 และ ST mapping อยู่ใน [สเปก](stories.md) ยังไม่รันจริง; API/Media/ops/QA ยังต้องปิดรายละเอียด ไม่ใช่ Phase 0 exit.
 
+> **สถานะเอกสาร 2026-12-23:** Phase 0 gate ผ่านและ v1 frozen — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md); ข้อความ OQ ด้านล่างเป็นบันทึกสถานะก่อน freeze/ประวัติการพิสูจน์; OQ-11/12/13 และ mechanism OQ-02/04/07/08/09 ถูก freeze ในระดับ Phase 0 ตาม ADR-0046 (§3) โดย runtime tests เป็น release gates Phase 2–6 ตาม ADR-0046 §5.
+
 ปรับปรุง: 2026-12-22 — ดัชนีนี้แยกข้อกำหนดที่ยังไม่ตัดสินใจออกจาก [requirements](requirements.md) ไม่ใช่คำตอบหรือการ reopen tickets ที่ resolved แล้ว สถานะงานจริงยังอยู่ใน tickets; `Question`/`Progress` เก่าใน resolved tickets เป็นประวัติ
 
 คลังและreuseยืนยัน [ADR-0033](adr/0033-media-library-visibility-and-bounded-reuse.md): เห็นเฉพาะไฟล์ที่เข้าถึงได้ปัจจุบัน ผู้ชมปลายทางต้องไม่เกินต้นทาง; group-only→Family Boardปฏิเสธ ไม่ข้ามCapsuleเวลา. upload audienceตามพื้นที่/placeholderเมื่อถอนสิทธิ์ยืนยันแล้ว Profile sourceยืนยันADR-0034แล้ว คลังไม่เปิดเปลี่ยนaudienceโดยตรงยืนยันแล้ว ซ่อนsourceโดยuploader/FOที่เห็นหลังยืนยันยืนยันแล้ว แสดงกลับทั่วไปตามสิทธิ์/ไม่ข้ามconsent holdยืนยันแล้ว คลังไม่มีdirect source-deleteยืนยันแล้ว OQ-04เหลือcontract/cleanup/retention scheduleส่งAPI19/Ops20/QA21; โมเดลสิทธิ์ใน23ปิดแล้ว.

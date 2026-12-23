@@ -1,6 +1,8 @@
 # ดัชนีเอกสาร Our Roots (Documentation Index)
 
-> ภาพรวมโปรเจกต์และวิธีเริ่มต้นสำหรับคนทั่วไปดูที่ [README หลักของโปรเจกต์](../README.md)
+> **สถานะ 2026-12-23:** Phase 0 gate ผ่าน + v1 frozen — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md). แถว “ร่าง/ยังไม่ freeze/Planned” ด้านล่างเป็นสถานะก่อน freeze และให้ยึด ADR-0046/contract ที่ freeze แล้ว; ยังไม่มี scaffold/code ใน repo.
+
+ภาพรวมโปรเจกต์และวิธีเริ่มต้นสำหรับคนทั่วไปดูที่ [README หลักของโปรเจกต์](../README.md)
 
 Agent ใหม่เริ่มที่ [STATUS — ทำต่อจากตรงไหน](STATUS.md) → [กฎการทำงานและส่งต่อ](agents/workflow.md) → [ข้อกำหนดปัจจุบัน](requirements.md) และ [คำถามที่ยังเปิด](open-questions.md) แล้วเปิดเฉพาะ ticket/ADR ที่เกี่ยวข้อง ก่อนลงมือให้ตรวจสถานะ Git/tickets จริงเสมอ
 

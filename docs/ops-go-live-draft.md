@@ -1,5 +1,7 @@
 # Ops / Go-Live Plan — ร่างสำหรับ Phase 0.3 (ticket 20)
 
+> **v1 frozen 2026-12-23 — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md):** เอกสารนี้เป็นส่วนหนึ่งของ v1 frozen specification; ข้อความ “ร่าง/ข้อเสนอ/ยังไม่ freeze” ด้านล่างเป็นสถานะก่อน freeze/ประวัติใน git และให้ยึด ADR-0046 กับค่าที่ระบุไว้ในเอกสารนี้เป็นหลัก.
+
 อัปเดต 2026-12-23 — ร่างข้อเสนอสำหรับ [ticket 20](../.scratch/product-docs/issues/20-ops-go-live.md) ตาม ADR-0007, OQ-12 ปรับปรุงโดย [ADR-0045](adr/0045-backup-policy-media-one-plus-one-db-two-weekly.md) (media 1+1, DB 2 weekly snapshots; RPO ≤7 วัน/RTO เป้า 24 ชม.), research เดิม และ [api-freeze-checklist.md](../.scratch/product-docs/api-freeze-checklist.md). **stack/provider แนวทางยืนยันแล้ว 2026-12-22 (ADR-0035: Vercel Hobby, Cloudflare R2/DO, Neon, Prisma; ผู้ใช้ถือบัญชี/คีย์; MCP ยังไม่เชื่อม) แต่ผู้ดูแลจริง/runbook/capacity/key custody/restore drill ยังเปิด; ตัวเลข capacity/GB ต้องพิสูจน์กับ OQ-11; ไม่มี ops/restore drill รันจริง.**
 
 ## 1. Environments และ secrets

@@ -1,7 +1,7 @@
 # 19 — สัญญา API, error, idempotency และ rate limits
 
 Type: grilling
-Status: claimed
+Status: resolved
 Blocked by: 09, 11, 12, 13, 14, 15, 17, 18, 23
 Created: 2026-12-17
 
@@ -22,7 +22,13 @@ Created: 2026-12-17
 
 ## Answer
 
-<!-- เติมเมื่อ resolved -->
+**Resolved 2026-12-23 — v1 contract final freeze + Phase 0 gate passed** ([ADR-0046](../../../docs/adr/0046-v1-freeze-and-phase0-gate.md)).
+
+- v1 wire/field/enum/error/route/routing/limits/revision/idempotency/auth-session/audit/privacy/capability/media/export/realtime mechanisms ถูก freeze ตาม [ADR-0046](../../../docs/adr/0046-v1-freeze-and-phase0-gate.md) §1 และเอกสาร register/contract ที่อ้างถึง (banner v1 frozen ในเอกสารเหล่านั้น).
+- **RF-11** preserved Capsule actor routes `/api/me/capsules...` ถูก freeze เป็นส่วนหนึ่งของ v1 (รายละเอียดใน [api-capsule-restore-mechanism.md](../../../docs/api-capsule-restore-mechanism.md) §2.1); ไม่รับอัปโหลดสื่อใหม่ v1 (ADR-0042); quota/bytes หลังลบ Family ตาม ADR-0046 §1.
+- Ops/QA default ที่เกี่ยวกับ contract: storage guard 4.5 GB primary, media URL presigned 60s/ไม่เกิน 300s, export download server-mediated POST, realtime lease 30s/buffer 500, rate limits §7 เป็นค่าเริ่มต้น; รายละเอียดใน [ADR-0046](../../../docs/adr/0046-v1-freeze-and-phase0-gate.md) §2.
+- **หลักฐาน:** EV-008/013–015 (Better Auth/Prisma/Neon + shared rate limit + Origin + invite/recovery/dual session), EV-016/018 (DO/WebSocket room contract + 10 editors/5 viewers/200 objects), EV-019 (FFmpeg/ffprobe), EV-021 (Next build + Playwright/axe) — ดู [proof-evidence-log.md](../../../docs/proof-evidence-log.md). HTTP/UI integration tests, full security/IDOR/CSRF/URL/realtime 30s/500 tests เป็น Phase 2/4/6 + QA release gates ตาม ADR-0046 §5; ไม่ใช่ blocker ของ Phase 0/Phase 1 scaffold.
+- **ไม่มี production code ใน repo จาก ticket นี้; Phase 0 gate ผ่าน 2026-12-23; ticket ปิดในระดับ Phase 0.**
 
 ## Progress
 

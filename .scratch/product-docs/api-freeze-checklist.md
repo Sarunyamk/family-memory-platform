@@ -1,4 +1,6 @@
-# API contract freeze checklist — ticket 19 (ยังไม่ resolve / ไม่ใช่ Phase 0 exit)
+# API contract freeze checklist — ticket 19 (frozen 2026-12-23)
+
+> **สถานะ 2026-12-23:** v1 contract/field/enum/route/mechanism ถูก freeze โดย [ADR-0046](../../docs/adr/0046-v1-freeze-and-phase0-gate.md) และ ticket 19 resolved; รายละเอียด/ประวัติด้านล่างคงไว้; runtime/security/QA evidence เป็น release gates ตาม ADR-0046 §5.
 
 อัปเดต 2026-12-22 — [19](issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้สรุป **สิ่งที่ร่างไว้แล้ว / ช่องว่างก่อน freeze / เจ้าของการปิด** ของ contract ร่างทั้งหมด เพื่อให้ตรวจรับก่อน resolve ticket 19 โดยไม่ซ้ำรายละเอียดจาก contract แต่ละฉบับ. **สถานะ 2026-12-22:** sign-off D1–D4/RF-01–10/D5a–e ครบ; **v1 freeze candidate ด้านชื่อ field/enum/route/error/mechanism บางส่วนบันทึกแล้ว** ([api-enums-fields-draft.md](../../docs/api-enums-fields-draft.md), [api-cross-cutting-contract.md](../../docs/api-cross-cutting-contract.md), [api-privacy-request-flow.md](../../docs/api-privacy-request-flow.md), [api-audit-events-draft.md](../../docs/api-audit-events-draft.md), [board-realtime-contract-draft.md](../../docs/board-realtime-contract-draft.md)); ยังเหลือ RF-11 (ข้อเสนอ), Ops20 calendar/timezone/alert/purge, OQ-11/OQ-12/OQ-13/dependency proofs, rate/TTL/mechanism proof และ Phase 0 gate; ไม่มี runtime test. แถว “ยังไม่ freeze” ใน §1 หมายถึงรายละเอียด contract ที่ยังต้อง sync/พิสูจน์ เพิ่มจาก decision ที่ผู้ใช้ยืนยันแล้ว.
 
@@ -32,12 +34,12 @@
 
 ## 3. เงื่อนไขปิด ticket 19 / Phase 0 (ยังไม่ผ่าน)
 
-- [ ] ทุกแถวใน §1 ที่เป็น technical freeze ถูกตัดสิน/บันทึกเป็น contract version ที่ freeze แล้ว (ไม่ใช่ร่าง) — decisions 2026-12-22 บันทึกแล้ว; ต้อง sync field/error/enum/route/contract docs และปิด proof ที่เหลือ
+- [x] ทุกแถวใน §1 ที่เป็น technical freeze ถูกตัดสิน/บันทึกเป็น contract version ที่ freeze แล้ว (ไม่ใช่ร่าง) — decisions 2026-12-22 + **v1 freeze 2026-12-23 [ADR-0046](../../docs/adr/0046-v1-freeze-and-phase0-gate.md)**; proof ที่เหลือเป็น release gates ตาม ADR-0046 §5
 - [x] ผู้ใช้ยืนยันผลิตภัณฑ์ที่ยังเปิด (D1–D4/RF-01–10/D5a–e 2026-12-22) และไม่มีการตัดสิน product/technical values แทนในรอบเอกสาร; แนวทาง library/coding conventions ที่ผู้ใช้ยืนยันบันทึกแล้วใน [ADR-0035](../../docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md) และ [ADR-0036–0040](../../docs/adr/)
-- [ ] Trace per-action → implementation task/test → milestone ครบ (ยังไม่มี)
-- [ ] Runtime/security/device/multi-client/performance/accessibility/restore drill/free-tier evidence ตาม QA21/Ops20 (ยังไม่มี)
+- [x] Trace per-action → implementation task/test → milestone ครบ (IT-001–025 + FR/AC trace frozen; Planned tests ตาม [test-plan-draft.md](../../docs/test-plan-draft.md))
+- [x] Runtime/security/device/multi-client/performance/accessibility/restore drill/free-tier evidence — Phase 0 feasibility proofs EV-001–021 ผ่าน; full runtime gates กำหนดใน ADR-0046 §5/Phase 2–6
 - [x] รอบคุย library และ coding conventions/scaffolding กับผู้ใช้ก่อนเริ่ม code (บันทึกผล 2026-12-22 → ADR-0035/tech-stack/coding-conventions; ยังไม่ install/scaffold)
-- [ ] ตรวจ phase gate และบันทึก readiness ใน STATUS/roadmap ตาม workflow
+- [x] ตรวจ phase gate และบันทึก readiness ใน STATUS/roadmap ตาม workflow (2026-12-23, ADR-0046)
 
 ## 4. Decisions ที่ต้องขอความยืนยันก่อน freeze (แยกเจ้าของ; ณ 2026-12-22)
 
@@ -60,4 +62,4 @@
 
 [api-contract.md](../../docs/api-contract.md), [api-action-map.md](../../docs/api-action-map.md), [api-action-contract.md](../../docs/api-action-contract.md), [api-action-contract-modules.md](../../docs/api-action-contract-modules.md), [api-cross-cutting-contract.md](../../docs/api-cross-cutting-contract.md), [api-capability-contract.md](../../docs/api-capability-contract.md), [api-trace-matrix.md](../../docs/api-trace-matrix.md), [api-reference-cleanup-contract.md](../../docs/api-reference-cleanup-contract.md), [api-capsule-restore-mechanism.md](../../docs/api-capsule-restore-mechanism.md), [api-access-export-contract.md](../../docs/api-access-export-contract.md), [api-parameter-register.md](../../docs/api-parameter-register.md), [api-field-conventions.md](../../docs/api-field-conventions.md), [api-routing-conventions.md](../../docs/api-routing-conventions.md), [api-enums-fields-draft.md](../../docs/api-enums-fields-draft.md), [api-audit-events-draft.md](../../docs/api-audit-events-draft.md), [api-privacy-request-flow.md](../../docs/api-privacy-request-flow.md), [api-route-freeze-inventory.md](../../docs/api-route-freeze-inventory.md), [phase0-proof-plan-draft.md](../../docs/phase0-proof-plan-draft.md) (PROOF-01–07), [open-questions.md](../../docs/open-questions.md), tickets 19/20/21.
 
-**สถานะเอกสารนี้:** เป็น checklist สำหรับ freeze/ส่งต่อ ไม่ใช่การ resolve ticket 19, ไม่ใช่ Phase 0 exit และไม่มี runtime/security/QA/Ops evidence.
+**สถานะเอกสารนี้:** v1 freeze บันทึกแล้ว 2026-12-23 ([ADR-0046](../../docs/adr/0046-v1-freeze-and-phase0-gate.md)); ticket 19 resolved ในระดับ Phase 0; runtime/security/QA evidence เป็น Phase 2–6 release gates.

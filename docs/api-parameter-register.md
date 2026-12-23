@@ -1,5 +1,7 @@
 # Parameter register — ค่าที่ยืนยันแล้ว / ข้อเสนอ / ยังเปิด (ticket 19)
 
+> **v1 frozen 2026-12-23 — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md):** เอกสารนี้เป็นส่วนหนึ่งของ v1 frozen specification; ข้อความ “ร่าง/ข้อเสนอ/ยังไม่ freeze” ด้านล่างเป็นสถานะก่อน freeze/ประวัติใน git และให้ยึด ADR-0046 กับค่าที่ระบุไว้ในเอกสารนี้เป็นหลัก.
+
 อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้รวบ **ตัวเลข เวลา TTL/retention ขีดจำกัด และหน่วย** ที่กระจายอยู่ใน [requirements](requirements.md)/ADR/spec/contract ร่าง เพื่อแยกชัดว่าอันใดผู้ใช้/ADR ยืนยันแล้ว อันใดเป็นข้อเสนอออกแบบของ agent และอันใดยังต้องพิสูจน์/ตัดสินใน Ops20/QA21/OQ-11/OQ-13/รอบ library. **ผล sign-off D5a–e 2026-12-22 ([ADR-0039](adr/0039-phase0-route-and-technical-defaults-signoff.md)):** baseline §7 (wire/routing/idempotency/paging/body/media URL/export download/session+CSRF/revision/audit), หน่วยพื้นที่ decimal MB/GB (D5b), ปี พ.ศ. บน wire (D5c), ค้นหา NFC/substring (D5d), rate-limit ตัวเลข provisional (D5e). mechanism/field/enum สุดท้ายและ proofs ยังต้องปิดก่อน final freeze. แถว “ข้อเสนอ”/“เปิด” ด้านล่างคงบันทึกสถานะเดิมก่อน sign-off; ห้าม agent เติมค่านอกเหนือจากที่ยืนยัน.
 
 ## 1. กติกาการอ่าน

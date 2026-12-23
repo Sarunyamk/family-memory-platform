@@ -1,5 +1,7 @@
 # API traceability matrix — ticket 19 (Planned)
 
+> **v1 frozen 2026-12-23 — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md):** เอกสารนี้เป็นส่วนหนึ่งของ v1 frozen specification; ข้อความ “ร่าง/ข้อเสนอ/ยังไม่ freeze” ด้านล่างเป็นสถานะก่อน freeze/ประวัติใน git และให้ยึด ADR-0046 กับค่าที่ระบุไว้ในเอกสารนี้เป็นหลัก.
+
 อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้ map ข้อกำหนด/acceptance เดิม → contract ร่าง ([api-contract.md](api-contract.md), [api-action-contract.md](api-action-contract.md), [api-action-contract-modules.md](api-action-contract-modules.md), [api-cross-cutting-contract.md](api-cross-cutting-contract.md), [api-capability-contract.md](api-capability-contract.md), [api-reference-cleanup-contract.md](api-reference-cleanup-contract.md), [api-capsule-restore-mechanism.md](api-capsule-restore-mechanism.md), [api-access-export-contract.md](api-access-export-contract.md), [api-parameter-register.md](api-parameter-register.md), [api-field-conventions.md](api-field-conventions.md), [api-routing-conventions.md](api-routing-conventions.md), [api-enums-fields-draft.md](api-enums-fields-draft.md), [api-action-map.md](api-action-map.md)) → scenario ที่ต้องส่ง QA21/Ops20. **ทุกแถวเป็น Planned ยังไม่มี runtime/security/device/multi-client test ใดผ่าน; ไม่ใช่ Phase 0 exit.**
 
 ## 1. API-C กลาง → spec/ADR → evidence ที่ต้องมี

@@ -1,5 +1,7 @@
 # Wayfinder Map — เอกสารผลิตภัณฑ์ Our Roots
 
+> **อัปเดต 2026-12-23 — ✅ Phase 0 gate ผ่าน + v1 frozen ([ADR-0046](../../docs/adr/0046-v1-freeze-and-phase0-gate.md)):** tickets 19 (API contract), 20 (Ops/go-live) และ 21 (QA/testing) resolved; ไม่มี active decision ticket; ขั้นถัดไป Phase 1 Project Setup/scaffold. รายละเอียดประวัติด้านล่างคงไว้.
+
 > ล่าสุด2026-12-22: active19APIclaimed owner OpenCodeรับช่วงจากCodex มี [APIกลางdraft](../../docs/api-contract.md)/[route-action map ร่าง](../../docs/api-action-map.md)/[สัญญาต่อ action ร่าง Foundation](../../docs/api-action-contract.md)/[รอบ Modules ร่าง](../../docs/api-action-contract-modules.md)/[Cross-cutting ร่าง](../../docs/api-cross-cutting-contract.md)/[Capability override ร่าง](../../docs/api-capability-contract.md)/[trace matrix ร่าง](../../docs/api-trace-matrix.md)/[Reference/cleanup/storage ร่าง](../../docs/api-reference-cleanup-contract.md)/[Capsule หลังลบ Family + blind restore ร่าง](../../docs/api-capsule-restore-mechanism.md)/[Media access URL + export download ร่าง](../../docs/api-access-export-contract.md)/[Parameter register ร่าง](../../docs/api-parameter-register.md)/[Field conventions ร่าง](../../docs/api-field-conventions.md)/[Routing conventions ร่าง](../../docs/api-routing-conventions.md)/[Enum/field register ร่าง](../../docs/api-enums-fields-draft.md)/API-C-01–12Planned/[freeze checklist ร่าง](api-freeze-checklist.md)/[decision brief D1–D6](api-freeze-decisions-brief.md). ผู้ใช้ยืนยันUX403/404หลังlogin, OwnerเชิญUserเดิมด้วยusernameตรงตัวไม่มีdirectory/search, explicit denyเฉพาะadjustable capabilityไม่ตัดbaseline/ไม่ข้ามsafeguards+FOตัดได้เฉพาะnon-FO/ระดับFO-platformเป็นของSA, OQ-07ผลกระทบURL/export (media URL≤5นาที residual; exportตัดทันทีทุกdownload), OQ-08 sealed Capsule หลังลบ Family (CAP-33/34), Family invariant Active User≥1 Family, OQ-09 blind restore โดย FO/SA, OQ-02 catalog เฉพาะงานบริหาร/จัดการ (graph.manage/tree.root.manage/group.manage/board.manage_all/quota.manage/export.family/audit.read; ไม่แก้ Memories/Profile/Capsule/time/privacy; role-only powers ไม่อยู่ใน override) และไม่ทำ break-glass ในแอปรุ่นแรกแล้ว 2026-12-22; OQ-02 representation/inheritance/role mapping, OQ-04, OQ-07/08/09 mechanism/proof, OQ-11 storage/GB, OQ-12 capacity/operator/restore-drill proof (rotation ยืนยันแล้ว 5 weekly snapshots/≥30 วัน), OQ-13 auth library + technical values/TTL/limits/rate-limit ยังเปิดตาม [แผนAPI](api-contract-plan.md). 17เว็บ/23โมเดลปิดแล้ว Tracker20resolved/1claimed/2open; Phase0.2 ยังไม่เริ่ม code/install; รอบ techstack/library/coding conventions/scaffold (2026-12-22) บันทึกแนวทางแล้วที่ [ADR-0035](../../docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md), [tech-stack](../../docs/tech-stack.md), [coding-conventions](../../docs/coding-conventions.md) แต่ยังไม่อ้าง runtime/free-tier fit และยังไม่ผ่าน Phase 0 gate.
 
 Type: map
@@ -47,7 +49,7 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 ### ข้อตกลงการทำงาน (wayfinder + local markdown)
 - Tracker คือ local markdown: map = `.scratch/product-docs/map.md`; ticket = `.scratch/product-docs/issues/NN-<slug>.md`; `Type:` = `research`/`grilling`/`prototype`/`task`; `Status:` = `open`/`claimed`/`resolved`; `Blocked by:` = เลข ticket ที่ต้อง resolved ก่อน
-- หนึ่ง session ทำงานที่ไม่ใช่ research ได้ไม่เกินหนึ่ง ticket; **research tickets** ให้ subagent ทำ параллельноและปิดเองได้; **HITL tickets** ต้องคุยกับผู้ใช้จริง ห้าม agent ตอบแทนฝั่งผู้ใช้
+- หนึ่ง session ทำงานที่ไม่ใช่ research ได้ไม่เกินหนึ่ง ticket; **research tickets** ให้ subagent ทำพร้อมกันและปิดเองได้; **HITL tickets** ต้องคุยกับผู้ใช้จริง ห้าม agent ตอบแทนฝั่งผู้ใช้
 - Research findings เก็บใน `.scratch/product-docs/research/NN-<slug>.md` แล้วผูกจาก `## Answer` ของ ticket; repo ใช้ git แล้ว — ทำงานบน branch ที่เหมาะสมและไม่ push/PR เว้นแต่ผู้ใช้สั่ง
 - เมื่อ ticket resolved: เพิ่ม `## Answer` (gist + pointer), ตั้ง `Status: resolved`, แล้วเพิ่ม gist + link ใต้ `## Decisions so far
 
@@ -60,6 +62,10 @@ Tracker: local markdown (`.scratch/product-docs/`)
 - Research เป็น snapshot ณ วันที่ตรวจ (2026-12-17/18) — ราคา/โควตา/เวอร์ชันต้องตรวจซ้ำตอน implement; เอกสาร final ต้องระบุวันที่ตรวจและ caveat
 
 ## Decisions so far
+
+- [19 — สัญญา API](issues/19-api-contract.md): **resolved 2026-12-23** — v1 contract/field/enum/route/RF-11/schema S1–S11/realtime/media/rate freeze ตาม [ADR-0046](../../docs/adr/0046-v1-freeze-and-phase0-gate.md); runtime/security tests เป็น Phase 2–6/QA gates. ดู [api-freeze-checklist](api-freeze-checklist.md), [api-signoff-sheet](api-signoff-sheet.md).
+- [20 — Ops / go-live](issues/20-ops-go-live.md): **resolved 2026-12-23** — Ops plan/defaults (environments, backup media 1+1/DB weekly 2, RPO/RTO, retention, alert in-app, timezone Asia/Bangkok, storage guard 4.5GB primary, operator owner, undated go-live) freeze ตาม ADR-0046 §2; scheduled job/restore drill เป็น Phase 2/6 gates.
+- [21 — Testing/a11y/performance](issues/21-testing-accessibility-performance.md): **resolved 2026-12-23** — test layers/thresholds/CI gates/DoD freeze ตาม ADR-0046 §2.3 + [test-plan-draft](../../docs/test-plan-draft.md); หลักฐาน Phase 0 EV-001–021 + deferred runtime gates.
 
 - [18 — Time Capsule](issues/18-time-capsule.md): ปิดโมเดล/พฤติกรรมใน [สเปก](../../docs/time-capsule.md), ADR-0027/0028/0029 และ CAP-01–34/TC-AC trace. รวมสิทธิ์/ผู้รับ/วันเวลา/แจ้งเตือนต่อบัญชี/cancel/delete/restore/validation คงฉบับพร้อมส่ง; ยังไม่รันจริงและไม่ปิด API/Media/ops/QA หรือผ่าน Phase 0.
 

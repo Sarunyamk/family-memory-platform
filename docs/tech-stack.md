@@ -1,5 +1,7 @@
 # Tech Stack ที่ยืนยัน — Our Roots
 
+> **สถานะ 2026-12-23:** Phase 0 gate ผ่าน + v1 frozen — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md); หลักฐาน EV-001–EV-021 ผ่านในระดับ Phase 0; runtime gates ที่เหลืออยู่ใน Phase 2–6; **ยังไม่ scaffold/code ใน repo**. ข้อความ “ยังไม่พิสูจน์/ยังไม่ pin” ด้านล่างเป็นสถานะก่อน freeze.
+
 สถานะ: **แนวทางที่ผู้ใช้ยืนยัน 2026-12-22** จากรอบ techstack/library/coding conventions/scaffold ตาม [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md) — **ยังไม่ติดตั้ง dependency, ยังไม่มี `package.json`/source code, ยังไม่สร้าง DB/bucket/worker และยังไม่ผ่าน Phase 0 gate**; ต้องพิสูจน์ compatibility/free-tier/security ตาม §5 ก่อน freeze/implement
 
 ## 1. สรุป stack

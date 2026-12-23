@@ -1,5 +1,7 @@
 # Test Plan และ Definition of Done — ร่างสำหรับ Phase 0.3 (ticket 21)
 
+> **v1 frozen 2026-12-23 — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md):** เอกสารนี้เป็นส่วนหนึ่งของ v1 frozen specification; ข้อความ “ร่าง/ข้อเสนอ/ยังไม่ freeze” ด้านล่างเป็นสถานะก่อน freeze/ประวัติใน git และให้ยึด ADR-0046 กับค่าที่ระบุไว้ในเอกสารนี้เป็นหลัก.
+
 อัปเดต 2026-12-22 — ร่างข้อเสนอสำหรับ [ticket 21](../.scratch/product-docs/issues/21-testing-accessibility-performance.md) และ [api-freeze-checklist.md](../.scratch/product-docs/api-freeze-checklist.md); ทุก scenario ยัง **Planned ไม่มีผลรันจริง**. แนวทาง stack/tooling ยืนยันแล้ว (ADR-0035: Vitest, Playwright, `@axe-core/playwright`, GitHub Actions, Neon branch, Sharp/FFmpeg) แต่ยังไม่มี config/implementation/ผลรัน และรายละเอียด coverage/CI matrix/perf tools ยังต้อง freeze. แผนนี้ใช้คู่กับ [api-trace-matrix.md](api-trace-matrix.md) และ [api-signoff-sheet.md](../.scratch/product-docs/api-signoff-sheet.md).
 
 ## 1. ชั้นการทดสอบ (test layers)

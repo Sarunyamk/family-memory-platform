@@ -1,5 +1,7 @@
 # Reference lifecycle, cleanup และ storage accounting — ร่าง OQ-04 (ต่อ ticket 19)
 
+> **v1 frozen 2026-12-23 — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md):** เอกสารนี้เป็นส่วนหนึ่งของ v1 frozen specification; ข้อความ “ร่าง/ข้อเสนอ/ยังไม่ freeze” ด้านล่างเป็นสถานะก่อน freeze/ประวัติใน git และให้ยึด ADR-0046 กับค่าที่ระบุไว้ในเอกสารนี้เป็นหลัก.
+
 อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. ต่อจาก [api-action-contract-modules.md](api-action-contract-modules.md) (Media/Quotas/Privacy ops), [api-cross-cutting-contract.md](api-cross-cutting-contract.md) และ [api-trace-matrix.md](api-trace-matrix.md). รวบข้อเสนอ **reference graph, cleanup eligibility, count-vs-bytes accounting, retention/export/backup/restore และ race conditions** ของ OQ-04/OQ-11/OQ-12. **ยังเป็นร่างก่อน freeze**: ตัวเลข retention/backup capacity/provider/cleanup schedule/reservation/reconciliation และ library ยังไม่เลือก; ไม่มี runtime proof.
 
 ## 1. Reference model (เอกสาร/ความสัมพันธ์ ไม่ใช่ final schema)

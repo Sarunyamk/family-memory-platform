@@ -1,5 +1,7 @@
 # Media access URL และ Export download — mechanism contract ร่าง (OQ-07)
 
+> **v1 frozen 2026-12-23 — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md):** เอกสารนี้เป็นส่วนหนึ่งของ v1 frozen specification; ข้อความ “ร่าง/ข้อเสนอ/ยังไม่ freeze” ด้านล่างเป็นสถานะก่อน freeze/ประวัติใน git และให้ยึด ADR-0046 กับค่าที่ระบุไว้ในเอกสารนี้เป็นหลัก.
+
 อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. ขยาย [api-action-contract-modules.md](api-action-contract-modules.md) กลุ่ม F (Media access) และ J (Export) ตามผลกระทบที่ผู้ใช้ยืนยัน 2026-12-22 (OQ-07): media/preview/thumbnail signed URL ที่ออกแล้วใช้ได้จนหมดอายุ ≤5 นาทีหลังถอนสิทธิ์/ซ่อน/ถอน consent; export download ต้องตรวจสิทธิ์ปัจจุบันทุกครั้งที่โหลดและตัดได้ทันทีเมื่อสิทธิ์/เงื่อนไขไม่ผ่าน (ไม่ใช่ bearer link 7 วัน); ไฟล์ที่ดาวน์โหลดออกนอกระบบแล้วเรียกคืนไม่ได้. **ผู้ใช้ sign-off 2026-12-22 (D5a/RF-03, [ADR-0039](adr/0039-phase0-route-and-technical-defaults-signoff.md)):** media URL default TTL 60 วินาที (≤5 นาที) + `private, no-store`; export download method `POST` และตรวจสิทธิ์ทุกครั้ง; routes `/api/me/exports/{exportId}/download`, `/api/families/{familyId}/exports/{exportId}/download`, `/api/families/{familyId}/tree/exports/{exportId}/download`. **ยังต้อง freeze/push proof:** provider/signing/key rotation/CDN-cache/clock-skew, export artifact invalidation/watermark/rebuild, storage token/range/streaming, capacity/egress/Ops20/QA21; ไม่มี runtime proof.
 
 ## 1. Media access URL — ผลกระทบที่ยืนยันแล้วและสิ่งที่ต้องมี

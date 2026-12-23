@@ -1,5 +1,7 @@
 # Capability override contract — รายละเอียด OQ-02 (ร่าง)
 
+> **v1 frozen 2026-12-23 — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md):** เอกสารนี้เป็นส่วนหนึ่งของ v1 frozen specification; ข้อความ “ร่าง/ข้อเสนอ/ยังไม่ freeze” ด้านล่างเป็นสถานะก่อน freeze/ประวัติใน git และให้ยึด ADR-0046 กับค่าที่ระบุไว้ในเอกสารนี้เป็นหลัก.
+
 อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode. เอกสารนี้ขยาย [api-action-contract.md](api-action-contract.md) ข้อ 2 และ [api-action-contract-modules.md](api-action-contract-modules.md) ตามขอบเขต/ผู้มีอำนาจที่ผู้ใช้ยืนยัน 2026-12-22: capability override ครอบคลุมเฉพาะงานบริหาร/จัดการที่เหนือ baseline; deny ไม่ตัดสิทธิ์พื้นฐาน/role-only/ไม่ข้าม privacy-time-ownership-consent-quota-last-owner; FO ตั้ง/ถอน allow/deny เฉพาะสมาชิกที่ไม่ใช่ FO และไม่เกินระดับ/scope; ระดับ FO/platform/Family Owner เป็นของ SA. **ผู้ใช้ยืนยัน D4-A 2026-12-22 ([ADR-0038](adr/0038-audit-tiers-and-capability-guard-boundaries.md)):** guard audit `CAP-OV-13/14` — capability allow/deny ไม่ตัด baseline/creator/object-owner/module ownership; `graph.manage`/`family_editor` ไม่ให้ blind restore (restore เป็น FO/SA ตาม scope หรือเจ้าของ/ผู้มีสิทธิ์เดิม). **ยังเป็นร่างก่อน freeze** ชื่อ enum/route/field/audit schema/UI flow/library ยังไม่เลือกและยังไม่มี runtime test.
 
 ## 1. Catalog semantics (enum ชื่อร่าง)

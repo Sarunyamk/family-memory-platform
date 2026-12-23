@@ -1,5 +1,7 @@
 # สัญญา API กลาง — ร่างสำหรับ ticket 19
 
+> **v1 frozen 2026-12-23 — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md):** เอกสารนี้เป็นส่วนหนึ่งของ v1 frozen specification; ข้อความ “ร่าง/ข้อเสนอ/ยังไม่ freeze” ด้านล่างเป็นสถานะก่อน freeze/ประวัติใน git และให้ยึด ADR-0046 กับค่าที่ระบุไว้ในเอกสารนี้เป็นหลัก.
+
 อัปเดต 2026-12-22 — [19](../.scratch/product-docs/issues/19-api-contract.md) claimed, owner OpenCode รับช่วงจาก Codex. เอกสารนี้เป็นข้อเสนอออกแบบที่ไม่ผูก library รวมกฎผลิตภัณฑ์ที่ยืนยันแล้วจาก [requirements](requirements.md)/[permissions](permissions.md). ยังไม่ใช่ contract ที่ freeze หรือ implement-ready; ช่องที่เป็นข้อเสนอไม่กลายเป็นคำตอบผู้ใช้เพียงเพราะเขียนในเอกสาร. ข้อความ UX 404/403 ผู้ใช้ยืนยันแล้ว 2026-12-22; route/action map อยู่ที่ [api-action-map.md](api-action-map.md) (ร่าง) รายละเอียดต่อ action รอบ Foundation อยู่ที่ [api-action-contract.md](api-action-contract.md) (ร่าง) รอบ Modules (Boards/Realtime, Memories, Media, On This Day, Time Capsule, Privacy/export) อยู่ที่ [api-action-contract-modules.md](api-action-contract-modules.md) (ร่าง) และข้อกำหนดร่วม idempotency/security/paging/error อยู่ที่ [api-cross-cutting-contract.md](api-cross-cutting-contract.md) (ร่าง).
 
 ## ขอบเขตและแหล่งอ้างอิง
