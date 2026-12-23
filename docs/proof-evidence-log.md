@@ -204,6 +204,15 @@
 - **Capacity ในห้องเดียว (DO เดียว): 10 editors + 5 viewers + 200 objects:** เปิด WS ทั้ง 15 connections พร้อมกัน **372 ms**; ยิง acquire 10 พร้อมกันได้ผล **56 ms** และ event 150 delivery (10 events × 15 clients) ใน **22 ms**; ยิง save 10 พร้อมกันได้ผล **67 ms** และ event 300 delivery (20 events × 15 clients) ใน **28 ms**; ทุก client ได้ **30 events ต่อเนื่อง sequence 1–30 ไม่มีช่องว่าง** (รวม 450 event deliveries); snapshot สุดท้าย 10 objects revision 2 และอีก 190 ยัง revision 1; final sequence 30, 15 sockets. ตัวเลขเวลาเป็นรอบรันจากเครื่องไทยไป Cloudflare proof worker ไม่ใช่ benchmark production.
 - **ยังไม่ผ่าน PROOF-06 เต็ม:** ยังไม่พิสูจน์ Hibernation จริง/DO eviction หลัง idle, duration/row reads-writes/storage quota จริง, GraphQL/analytics usage ของบัญชี, การแบ่ง committed state ใน Neon/Prisma + DO coordination ตาม S9, auth จริง/ทุก endpoint, ค่า lease 30s/buffer 500, multi-room หลาย DO พร้อมกัน, และยังไม่ cleanup Worker proof. ไม่มี paid plan/code ใน repo; **ไม่ resolve 19/20/21.**
 
+## EV-019 — PROOF-05: ตรวจ FFmpeg รุ่นใหม่ (`ffmpeg-static@5.3.0`) + ทดสอบวิดีโอ 30 วินาที/720p และไฟล์ยาว 601 วินาที — 2026-12-23
+
+- **รุ่น/สิทธิ์:** `ffmpeg-static@5.3.0` (npm license **GPL-3.0-or-later**, repo eugeneware/ffmpeg-static) ดาวน์โหลด `ffmpeg.exe` Windows x64 **82,797,568 bytes**; `ffmpeg -version` = **`6.1.1-essentials_build-www.gyan.dev`** (built gcc 12.2.0), configure มี `--enable-gpl --enable-version3 --enable-static --enable-libx264 --enable-libx265` → **ไบนารีเป็น GPLv3** (ไม่ใช่ LGPL แม้บางเอกสารจะพูดถึง LGPL build ของ upstream). `ffprobe` ที่ใช้คือ `@ffprobe-installer/ffprobe@2.1.2` binary `2023-02-13-git-2296078397-essentials_build-www.gyan.dev` ก็ configure `--enable-gpl --enable-version3` เช่นกัน. `pnpm audit` = 0 vulnerabilities หลังเพิ่ม.
+- **ทดสอบวิดีโอสังเคราะห์บน Windows (โฟลเดอร์ proof นอก repo):**
+  - สร้าง MP4 H.264/AAC 1280×720 30fps 30 วินาที (`testsrc2` + sine 440Hz): สำเร็จใน **2,404 ms**, ไฟล์ **10,957,198 bytes**; `ffprobe` อ่าน h264 1280×720 30/1 + aac + duration 30.000000 สำเร็จ (649 ms รวม start); ดึง poster JPEG ที่ 1 วินาที (`-q:v 3`) สำเร็จใน **118 ms**, ไฟล์ **52,777 bytes**.
+  - สร้างไฟล์ทดสอบระยะเวลา 601 วินาที (160×90 1fps H.264, 2,220,431 bytes, 109 ms) → `ffprobe` รายงาน duration **601.000000** (ใช้ตรวจกติกาเกิน 10 นาที = ปฏิเสธได้; ไฟล์นี้ลบทิ้งหลังทดสอบ).
+- **ทางเลือกที่ยังไม่ทดสอบ:** official FFmpeg-Builds (BtbN) มี `ffmpeg-n9.1-latest-win64-lgpl-9.1.zip` (HEAD 200, Content-Length 177,983,414 bytes) แต่ยังไม่ได้ดาวน์โหลด/ทดสอบ/แพ็กกับ Vercel. `node-av@7.1.0` (MIT wrapper + native optional packages) เป็นอีกแนวทางแต่ยังไม่ประเมิน/ไม่เปลี่ยน library ที่ผู้ใช้ยืนยัน.
+- **ยังไม่ผ่าน PROOF-05 เต็ม:** ยังต้องเลือก build/license (GPLv3 กับ LGPL build/วิธีแพ็กกับ Vercel Linux function/ขนาด/เวลา), ทดสอบไฟล์ iPhone จริง/HEIC ใหญ่สุด 20MB/วิดีโอ ≤100MB ≤10นาที, decoded bounds/คุณภาพ/เวลา 2GB RAM 300s; ยังไม่มี production code/paid plan; **ไม่ resolve 19/20/21.**
+
 ## ยังไม่มีหลักฐานในรอบนี้
 
 - PROOF-01 (Better Auth runtime/no-email/session) — มีเพียง desk check เอกสาร;
