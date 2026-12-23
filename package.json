@@ -16,7 +16,7 @@
     "typecheck": "prisma generate && tsc --noEmit",
     "test": "prisma generate && vitest run",
     "test:watch": "vitest",
-    "test:integration": "prisma generate && vitest run src/server/db/schema.integration.test.ts",
+    "test:integration": "prisma generate && vitest run integration",
     "test:e2e": "playwright test",
     "check": "pnpm lint && pnpm typecheck && pnpm test",
     "postinstall": "prisma generate",

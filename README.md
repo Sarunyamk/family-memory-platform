@@ -2,7 +2,7 @@
 
 **Our Roots** (`family-memory-platform`) เป็นเว็บแอปสำหรับครอบครัวขนาดใหญ่หลายรุ่น ใช้บันทึกความสัมพันธ์ในครอบครัว ความทรงจำ รูปภาพ และวิดีโอ ให้ญาติทุกรุ่นดูและร่วมกันรักษาเรื่องราวของครอบครัวได้ โดยไม่ผูกบัญชีกับอีเมลหรือ LINE
 
-> **สถานะโปรเจกต์ (อัปเดต 2026-12-23):** ✅ **Phase 0 gate ผ่าน** — v1 ข้อกำหนด/สัญญา API/โมเดลข้อมูล/ops/QA ถูก freeze ใน [ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md) พร้อมหลักฐาน EV-001–EV-021. ✅ **Phase 1 Project Setup/scaffold เสร็จในระดับ local checks** — Next.js 16.5.3 + TypeScript 6.0.3 strict + Tailwind 4 + Vitest + Playwright + GitHub Actions CI + `.env.example`; `pnpm lint/typecheck/test/format:check/build/test:e2e/audit` ผ่านในเครื่อง. **ขั้นถัดไปคือ Phase 2 — Foundation** (Prisma schema/migrations/seed, Better Auth/invite, Family/roles, media/jobs); ยังไม่ deploy Vercel/เชื่อม DB/R2 และ CI workflow รอผลรันจริงบน GitHub; runtime gates ก่อนเปิดใช้งานอยู่ใน ADR-0046 §5; prototype เดิมยังเป็น mock เท่านั้น
+> **สถานะโปรเจกต์ (อัปเดต 2026-12-23):** ✅ **Phase 0 gate ผ่าน** — v1 ข้อกำหนด/สัญญา API/โมเดลข้อมูล/ops/QA ถูก freeze ใน [ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md) พร้อมหลักฐาน EV-001–EV-021. ✅ **Phase 1 Project Setup/scaffold เสร็จในระดับ local checks** — Next.js 16.5.3 + TypeScript 6.0.3 strict + Tailwind 4 + Vitest + Playwright + GitHub Actions CI + `.env.example`. **กำลังทำ Phase 2 — Foundation:** IT-003 core schema/migrations/seed เสร็จ (commit `2d8564d`); IT-004 auth foundation (Better Auth config/session, public signup disabled, Origin guard, shared DB rate-limit, dual session policy, recovery codes) ผ่าน unit/integration tests ใน working tree — รอผู้ใช้ตรวจ/อนุมัติก่อน commit; ยังไม่ deploy Vercel/เชื่อม production DB/R2 และ CI workflow รอผลรันบน GitHub; runtime gates ตาม ADR-0046 §5; prototype เดิมเป็น mock เท่านั้น
 
 ## Project Overview
 
@@ -47,7 +47,7 @@
 | ภาษา/Framework | TypeScript strict + Next.js (App Router) full-stack single app — client และ server |
 | Hosting/Runtime | Vercel Hobby (Node runtime) + pnpm/Node.js LTS (ตรวจ pin ตอน scaffold) |
 | Database/ORM | Neon Postgres + Prisma 7 (local/dev DB = Neon branch ผ่าน MCP/env — ไม่ใช้ Docker) |
-| Auth | Better Auth บน DB เดียวกัน + ตาราง invite/activation/recovery ของเราเอง (รอ OQ-13 proof) |
+| Auth | Better Auth 1.7.31 บน DB เดียวกัน + ตาราง invite/activation/recovery ของเราเอง; IT-004 auth foundation (public signup disabled, Origin guard, shared DB rate-limit, dual session policy, recovery codes) พร้อมรอตรวจ/commit |
 | Storage/Media | Cloudflare R2 (private) + Sharp/FFmpeg/ffprobe (ต้องพิสูจน์ HEIC/free-tier/license) |
 | Realtime | Cloudflare Durable Objects + WebSocket (server-authoritative; ต้องพิสูจน์ capacity/revoke) |
 | UI/state/testing | React 19 + Tailwind CSS 4 + shadcn/ui (Base UI) + Motion + RHF/Zod + TanStack Query + Zustand + React Flow/ELK + react-konva/Konva; Vitest + Playwright + axe + GitHub Actions; ESLint + Prettier |
@@ -203,7 +203,7 @@ node --test prototype/tests/board-space.test.cjs
 - **แนวทางระบบที่ freeze แล้ว (v1 — เริ่ม scaffold Phase 1):**
   - Web client + application/API ใน Next.js (App Router) full-stack single app บน Vercel Hobby; ตรวจ session/roles/consent/ownership/quota/revision ที่ server ทุกคำสั่ง (ดู [API contract](docs/api-contract.md) และ [action map](docs/api-action-map.md))
   - Data/storage: Prisma 7 + Neon Postgres; ไฟล์หลัก/สื่อ private บน Cloudflare R2; retention/cleanup/backup ตาม [ADR-0045](docs/adr/0045-backup-policy-media-one-plus-one-db-two-weekly.md)/[ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md) (scheduled jobs/restore drill เป็น Phase 2/6 gates)
-  - Auth/session: Better Auth + ตาราง invite/activation/recovery ของเราเอง (ADR-0009/0044; ผ่าน proof EV-008/014/015; HTTP/UI integration tests ใน Phase 2)
+  - Auth/session: Better Auth 1.7.31 + ตาราง invite/activation/recovery ของเราเอง (ADR-0009/0044; ผ่าน proof EV-008/014/015); IT-004 foundation implemented ใน working tree (`/api/auth/[...all]`, session policy, rate-limit, recovery core) — รอตรวจ/commit; invite/redeem HTTP/UI อยู่ใน IT-005
   - Realtime บอร์ด: Cloudflare Durable Objects + WebSocket แบบ server-authoritative (logical contract [board-realtime-contract-draft.md](docs/board-realtime-contract-draft.md); proof EV-016/018; production split/DO quota เป็น Phase 4/6 gate)
   - Media/Jobs: Sharp + FFmpeg/ffprobe (`ffmpeg-static` 6.1.1 สำหรับ private family server); Vercel Schedules + `waitUntil` (ดู [tech-stack](docs/tech-stack.md))
   - Ops layer: backup/restore, monitoring, cleanup jobs ตาม [ops-go-live-draft](docs/ops-go-live-draft.md) + ADR-0046 §5 (runtime gates ก่อน go-live)

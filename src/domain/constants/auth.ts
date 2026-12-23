@@ -1,0 +1,30 @@
+export const AUTH_POLICY = {
+  passphraseMinLength: 15,
+  passphraseMaxLength: 128,
+  usernameMinLength: 3,
+  usernameMaxLength: 30,
+  reauthWindowSeconds: 600,
+  inviteTtlMs: 24 * 60 * 60 * 1000,
+  inviteMaxAttempts: 5,
+  recoveryCodeCount: 10,
+  recoveryCodeBytes: 16,
+  // Better Auth creates a non-remembered session with a temporary 1-day expiry.
+  // Anything at or above two days is treated as a remembered session (30d baseline).
+  rememberedSessionMinLifetimeMs: 2 * 24 * 60 * 60 * 1000,
+} as const;
+
+export const AUTH_SESSION_POLICY = {
+  remembered: {
+    absoluteMs: 30 * 24 * 60 * 60 * 1000,
+    idleMs: 14 * 24 * 60 * 60 * 1000,
+  },
+  nonRemembered: {
+    absoluteMs: 12 * 60 * 60 * 1000,
+    idleMs: 60 * 60 * 1000,
+  },
+} as const;
+
+export const AUTH_RATE_LIMITS = {
+  global: { windowSeconds: 60, max: 100 },
+  loginUsername: { windowSeconds: 15 * 60, max: 5 },
+} as const;
