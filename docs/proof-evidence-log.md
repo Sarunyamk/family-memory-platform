@@ -107,6 +107,15 @@
 - **ผล:** PROOF-01 partial pass (core credential/username/Thai/hash/revoke/rate-limit/origin-with-cookie) — ยังไม่ปิด OQ-13/Phase 0; ไม่มี code ใน repo.
 - **ผู้ใช้ยืนยัน 2026-12-23:** ใช้ค่าอีเมลภายในจำลองแบบไม่ส่งจริงได้ → [ADR-0044](adr/0044-better-auth-internal-email-placeholder.md); ยังเหลือ PROOF-01 gaps ตาม ADR.
 
+## EV-009 — FFmpeg/ffprobe และสื่อ (PROOF-05 บางส่วน) — 2026-12-23
+
+- ทดลองในโฟลเดอร์ proof: `@ffmpeg-installer/ffmpeg@1.1.0` (npm license field LGPL-2.1) + `@ffprobe-installer/ffprobe@2.1.2` (LGPL-2.1); `pnpm audit` ยัง 0 vulnerabilities.
+- บน Windows: ไบนารีทำงานได้; FFmpeg `N-92722-gf22fcd4483` (build 2018-12); ffprobe รายงานเวอร์ชัน 20230213-2296078 (ตามค่าที่แพ็กเกจรายงาน; ต้องตรวจคู่ไบนารีจริง).
+- สร้างไฟล์ทดสอบ 1 วินาที 320x240 H.264/AAC (`proof-test.mp4`) สำเร็จ 18,179 bytes; `ffprobe -show_format -show_streams` อ่าน codec h264/aac ได้; ffmpeg ดึง poster JPEG 6,890 bytes สำเร็จ.
+- **ความเสี่ยง/license:** ไบนารี FFmpeg ปี 2018 เก่า (เสี่ยงช่องโหว่/codec รุ่นใหม่) และ config เปิด `--enable-gpl --enable-version3 --enable-libx264` → เป็น GPL build แม้ package field ระบุ LGPL; ต้องเลือก build ที่ใหม่/ตรวจ license/source-offer ก่อน freeze (เช่น `ffmpeg-static` เป็น GPL-3.0-or-later หรือ build ทางการ LGPL) และทดสอบ MP4 จากมือถือจริง ขนาด ≤100MB/≤10 นาที/ปฏิเสธเกิน/decoded bounds/เวลาใน Vercel 300s/2GB.
+- **HEIC ซ้ำจาก EV-004:** Sharp prebuilt decode HEVC ไม่ได้; `heic-convert@2.1.0` (`libheif-js` LGPL-3.0) แปลงไฟล์ตัวอย่าง 1280x854 ได้ ~356ms — ยังต้องทดสอบไฟล์ iPhone จริง/ใหญ่สุด 20MB/คุณภาพ/เวลาบน Vercel และ review license.
+- **ผล:** PROOF-05 ยังไม่ผ่าน; มีแนวทางทำงานได้แต่ยังต้องเลือก build/license และทดสอบจริงบนไฟล์มือถือ/Vercel.
+
 ## ยังไม่มีหลักฐานในรอบนี้
 
 - PROOF-01 (Better Auth runtime/no-email/session) — มีเพียง desk check เอกสาร;

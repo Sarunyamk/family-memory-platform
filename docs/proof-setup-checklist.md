@@ -13,8 +13,9 @@
 - **Cloudflare:** bucket `family-memory-platform` สร้างแล้ว — private (`r2.dev` ปิด, custom domains 0, CORS ไม่มี), Standard/APAC, objects 0; subscription: Workers Free Active + R2 usage-based ("R2 Paid") — ตรวจ Invoices/Usage ให้เห็น $0 และเปิด Alerts; MCP อ่าน billing ไม่ได้จนกว่าจะ reconnect สิทธิ์.
 - **Neon:** โปรเจกต์ **`family-memory-platform`** (`plain-cherry-61906954`) สร้างแล้วใน org free — region US East (Ohio), PG18, 0.25 CU, usage 0; โปรเจกต์เดิมไม่ถูกแตะ (ต่างจาก Singapore ที่ตั้งใจ; ใช้ proof ได้ แต่ก่อน production ควรพิจารณา region).
 - **Vercel:** team = **Hobby** (4 โปรเจกต์เดิม ไม่แตะ).
-- **ขั้นต่อไปของผม (PROOF-01):** วางไฟล์ env นอก repo (`C:\Users\Mink\AppData\Local\Temp\opencode\family-memory-proof-2026-12-22\.env.proof`) แล้วให้คุณวาง **Direct connection string** ของ Neon ลงในไฟล์ (ห้ามส่งในแชท) → ผมสร้าง schema ทดสอบ Better Auth/Prisma บน Neon และรัน no-email/passphrase ไทย/session/revoke/rate-limit; ต่อด้วย PROOF-04 backup/restore และ PROOF-03 usage.
-- ยังไม่มีผลรัน PROOF-01/03/04; ยังไม่ผ่าน Phase 0 gate.
+- **EV-009:** มี [proof-evidence-log.md](proof-evidence-log.md) EV-009 — ทดสอบ FFmpeg/ffprobe บน Windows สร้าง/ตรวจ H.264+AAC และดึง poster ได้ แต่ไบนารีปี 2018 + GPL ต้องเลือก build ใหม่/license review; HEIC ใช้ heic-convert ได้บางส่วน; ยังต้องทดสอบไฟล์จริง/ขนาด/เวลา/Vercel. **ยังไม่ผ่าน PROOF-05.**
+- **ขั้นต่อไปของผม (PROOF-01/03/04/06):** ต้องให้คุณ reconnect Cloudflare MCP เป็นสิทธิ์ที่เขียน/อ่าน billing ได้ (Full access ชั่วคราว) เพื่อให้ผมเช็กบิล/usage, อัปโหลดไฟล์ทดสอบเข้า R2, สร้าง DO namespace สำหรับทดสอบ 10 editors และทดสอบ backup/restore กับ R2; พร้อมกันผมทดสอบช่องว่าง PROOF-01 ที่เหลือ/FFmpeg build ต่อได้.
+- ยังไม่มีผลรัน PROOF-03/04/06/07; ยังไม่ผ่าน Phase 0 gate.
 
 ## สิ่งที่ต้องเตรียม (ทำเท่าที่พร้อม ทีละข้อ)
 
