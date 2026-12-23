@@ -24,6 +24,7 @@ Created: 2026-12-17
 
 ## Comments
 
+- 2026-12-23 — Owner OpenCode: EV-013 media 1+1 upload ขึ้น R2 (primary+backup 2 objects 286 bytes/list/delete ผ่าน) และ DB 2-snapshot rotation simulation (pg_dump 11,569 bytes ~28–37 วิ; prune เก่าหลัง backup ใหม่สำเร็จ) → [proof-evidence-log.md](../../../docs/proof-evidence-log.md). ยังไม่ทดสอบ schedule/deletion ledger/upload encrypted dump/media sync/key custody/restore drill; **ไม่ resolve 20.**
 - 2026-12-23 — Owner OpenCode: ผู้ใช้ยืนยัน [ADR-0045](../../../docs/adr/0045-backup-policy-media-one-plus-one-db-two-weekly.md): backup media 1+1 + DB weekly 2 snapshots (แทน 5 weekly ≥30 วัน), RPO≤7/RTO24; R2 capacity primary ~4.5–5 GB; sync ops-go-live/parameter/cleanup/test/proof plan/exit checklist/EV-012. **ยังไม่มี rotation/media-copy/restore drill proof; ไม่ resolve 20.**
 
 - 2026-12-22 — Owner OpenCode: ผู้ใช้ยืนยันเริ่มขั้นพิสูจน์; SLA privacy request = 7 วันตามปฏิทิน ([ADR-0041](../../../docs/adr/0041-privacy-sla-calendar-days.md)); cancelled draft หลังลบ Family ไม่รับอัปโหลดสื่อใหม่ v1 ([ADR-0042](../../../docs/adr/0042-cancelled-capsule-no-new-media-v1.md)); Project Owner ถือบัญชี/กุญแจคนเดียว v1 ([ADR-0043](../../../docs/adr/0043-single-owner-custody-and-operator.md)) → sync ops-go-live (§2 Operator/§6) + proof plan §9; ขั้นต่อไปของ Ops20: ยืนยัน/quota/runbook/restore drill จริงเมื่อมีบัญชี. **ยังไม่มีบัญชี/MCP/ops proof; ไม่ resolve 20.**

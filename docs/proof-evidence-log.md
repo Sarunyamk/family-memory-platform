@@ -147,6 +147,13 @@
 - **สิ่งที่ต้องพิสูจน์ต่อ:** คัดลอก media สำรอง 1 ชุดขึ้น R2/ตรวจ checksum; rotate DB 2 weekly (ใหม่สำเร็จ→ลบเก่าเมื่อเกิน 2), restore drill ทั้ง media+DB, deletion ledger filtering ไม่คืนของลบถาวร, encryption/key custody/alert; ข้อจำกัดที่ยอมรับ: ไม่กันบัญชี R2 หายทั้งบัญชีและย้อน media เวอร์ชันเก่าไม่ได้.
 - **ผล:** PROOF-04 ยังไม่ผ่านเต็ม; policy เปลี่ยนแล้ว บันทึกใน ADR-0045 + sync เอกสาร/ops/parameter/cleanup/proof plan; ไม่มี paid service/code ใน repo.
 
+## EV-013 — media 1+1 upload ขึ้น R2 + DB 2-snapshot rotation simulation (PROOF-04 ต่อ) — 2026-12-23
+
+- **Media 1+1 (R2):** สร้างไฟล์ JPEG ทดสอบ 64×48 (286 bytes, sha256 `b4af3bd2...49a42d7`) แล้วอัปโหลด 2 วัตถุ: `proof-evidence/media/sha256/<hash>.jpg` (primary) และ `backup/media/sha256/<hash>.jpg` (สำเนาสำรอง 1 ชุด) → สำเร็จทั้งคู่; list เห็น 2 วัตถุขนาด 286 bytes เท่ากัน; ลบทั้งสองแล้ว list = `[]` (bucket กลับ 0 objects). ยืนยันแนวทาง 1+1 ทำงานกับ R2 bucket เดียวกันได้; ไม่ได้ทดสอบ retention/การลบตาม deletion ledger จริง.
+- **DB 2 weekly rotation (mechanism):** รัน `pg_dump` เพิ่ม 2 ครั้ง (`week2.dump` 11,569 bytes ใช้ 36.9 วิ, `week3.dump` 11,569 bytes ใช้ 27.9 วิ — ช้าเพราะ Neon Free scale-to-zero/US East จากไทย); ไฟล์เดิม `proof-...dump` (11,703 bytes) เป็นชุดเก่า; จำลองกติกาเก็บ 2 ชุดล่าสุดและลบชุดเก่าสุดเฉพาะหลัง backup ใหม่สำเร็จ → เก็บ `week3.dump`,`week2.dump` และลบชุดเก่า 1 ไฟล์ (เหลือ 2 ชุด).
+- **ยังไม่ผ่าน PROOF-04 เต็ม:** ยังไม่ทดสอบ schedule จริง/rotate ข้ามสัปดาห์, upload DB dump ที่เข้ารหัสขึ้น R2 (put binary R2 ทดสอบแยกแล้วกับ media), deletion-ledger filtering ตอน restore, media backup sync รายสัปดาห์/การลบ, key custody, restore drill ครบวงจร; เวลา dump ~28–37 วิต่อครั้งบน proof env (RPO/RTO ยังผ่านเป้า 7 วัน/24 ชม. ในระดับกลไก).
+- **ผล:** policy ADR-0045 ใช้งานได้บางส่วน; ไม่มี paid/code ใน repo; ยังไม่ resolve 19/20/21.
+
 ## ยังไม่มีหลักฐานในรอบนี้
 
 - PROOF-01 (Better Auth runtime/no-email/session) — มีเพียง desk check เอกสาร;
