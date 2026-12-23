@@ -36,6 +36,8 @@
 
 ## 4. Observability / Alerting / Incident
 
+> **แนวทางเริ่มต้นเพื่อความเร็ว (ผู้ใช้สั่ง 2026-12-23: ทำออกมาให้เร็วที่สุดตาม requirement):** ใช้ **Asia/Bangkok** เป็นเขตเวลาของ SLA/ops/หน้าจอ; **ช่องแจ้งเตือนภายใน v1 = แสดงในระบบผู้ดูแล (operator/admin) + ตรวจตามรอบ** (0 บาท; ยังไม่เพิ่มบริการอีเมล/LINE แจ้งเตือนนอกระบบเป็น dependency ของ v1); **ยังไม่กำหนดวันเปิดใช้งานจริง** — จะเปิดเมื่อผ่าน Phase 0 gate + implementation/QA/ops gates; ผู้ดูแล/ผู้ถือคีย์ = Project Owner ตาม ADR-0043. ค่าเหล่านี้เป็นค่าเริ่มต้นที่เปลี่ยนได้ภายหลัง แต่ใช้เดินหน้าให้เร็วที่สุด; ส่วน الأخرىของ Ops20 ยังเปิดตามรายการ §6.
+
 > **Desk check 2026-12-22:** [desk-check-official-2026-12-22.md](desk-check-official-2026-12-22.md) — Vercel Schedules (beta, all plans) ระบุ Hobby รันได้ทุก 15 นาที, jitter 1–15 นาที, static schedule เลือก private function target ที่ไม่มี public URL ได้; legacy Cron Jobs เป็นวันละครั้ง/UTC; Neon Free ไม่มี automated backup schedule (มี manual snapshot 1 รายการ, restore history 6 ชม.); R2 Free 10 GB-month; ต้องยืนยัน/quota/behavior จริงใน PROOF-03/04/07 ก่อน freeze.
 
 - Structured logs: requestId/actorId (ถ้ามี)/route/outcome/latency; **ห้าม body/passphrase/token/media bytes/private content/signed URL full**; public invite/recovery ต้อง redact token/code

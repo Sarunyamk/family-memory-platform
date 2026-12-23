@@ -13,7 +13,7 @@
 | ORM/migration | Prisma 7 (pin 7.x + Neon adapter) | schema S1–S11 ยังไม่ freeze; ยังไม่ migrate/seed |
 | Local/dev DB | Neon branch ผ่าน MCP/connection string — **ไม่ต้องใช้ Docker** | ต้องออนไลน์และใช้โควตาบัญชี; แยก branch/env จาก production; ข้อมูลสังเคราะห์ |
 | Object storage | Cloudflare R2 (private bucket) | ต้องตรวจ free allowance/egress/เงื่อนไขบัตร; card ผูกได้ถ้าไม่ถูกเรียกเก็บ + guard/แจ้งเตือน; ไม่มี paid plan |
-| Media processing | Sharp (รูป/HEIC-HEIF หาก build รองรับ) + FFmpeg/ffprobe (ตรวจ MP4 H.264/AAC/ระยะเวลา + poster ตามจำเป็น) | ยังไม่พิสูจน์ free-tier/Windows/license; ไม่ transcode วิดีโอใหญ่; ต้องทดสอบ decoded bounds/HEIC |
+| Media processing | Sharp (รูป/HEIC-HEIF หาก build รองรับ) + FFmpeg/ffprobe (ตรวจ MP4 H.264/AAC/ระยะเวลา + poster ตามจำเป็น) | **แนวทางเร็วสุดที่เลือก 2026-12-23:** `ffmpeg-static@5.3.0` (FFmpeg 6.1.1, binary GPLv3) + `@ffprobe-installer/ffprobe@2.1.2` สำหรับ v1 ที่ใช้ในครอบครัว/เซิร์ฟเวอร์ส่วนตัว (ไม่แจกจ่าย binary/แอปสาธารณะ; ถ้าจะแจกจ่ายภายนอกต้อง review/เปลี่ยนเป็น LGPL ก่อน); ยังไม่ transcode วิดีโอใหญ่; ต้องทดสอบ decoded bounds/HEIC/ไฟล์จริง/Vercel |
 | Auth/session | Better Auth บน DB เดียวกัน + ตาราง invitation/activation/recovery/reauth ของเราเอง | ต้องผ่าน OQ-13 compatibility proof; ไม่ใช้ email/LINE/social; ถ้าไม่ผ่านกลับมาคุยผู้ใช้ |
 | Realtime บอร์ด | Cloudflare Durable Objects + WebSocket (server-authoritative; เขียน room/auth/sync/presence เอง) | ต้องพิสูจน์ free quota (100k req/วัน, row writes/reads, storage), 10 editors + viewers, reconnect/revoke; ยังไม่เลือก Liveblocks/Ably |
 | Background jobs | Vercel Schedules (public beta) + `waitUntil` | ต้องตรวจโควตา/jitter 15 นาที/Hobby limits; job ต้อง idempotent/checkpoint/lease; endpoint ภายในไม่ public (RF-10) |
@@ -44,7 +44,7 @@
 | Data/ORM | Prisma + `@prisma/client` 7.10.1, `@prisma/adapter-neon` 7.10.1 (+ `@neondatabase/serverless` 1.2.2), `@prisma/adapter-pg` + `pg` เป็นทางเลือก TCP (ยังไม่ตัดสิน adapter สุดท้าย) |
 | Testing/tooling | Vitest 5.1.2 + Vite 8.4.4 + `@vitejs/plugin-react` 6.3.1, jsdom 31.3.0, Testing Library (React 16.3.3), Playwright 1.66.1, `@axe-core/playwright` 4.14.1, ESLint 10.17.0 + `eslint-config-next` 16.5.3 |
 
-> หมายเหตุ license: `elkjs` เป็น EPL-2.0 OR GPL-3.0-or-later และ `axe-core`/`@axe-core/playwright` เป็น MPL-2.0 (weak/file-level copyleft; ใช้เป็น dependency โดยไม่แก้ไฟล์) — ต้องยืนยันก่อนใช้งานจริง. FFmpeg build/license ต้องตรวจแยก; ไม่ใช้ paid library/ paid provider โดยอัตโนมัติ.
+> หมายเหตุ license: `elkjs` เป็น EPL-2.0 OR GPL-3.0-or-later และ `axe-core`/`@axe-core/playwright` เป็น MPL-2.0 (weak/file-level copyleft; ใช้เป็น dependency โดยไม่แก้ไฟล์) — ต้องยืนยันก่อนใช้งานจริง. **FFmpeg v1 (2026-12-23):** ผู้ใช้ต้องการทำออกมาให้เร็วที่สุดตาม requirement; agent จึงเลือก `ffmpeg-static@5.3.0` (FFmpeg 6.1.1, binary GPLv3 จาก gyan.dev) + `@ffprobe-installer/ffprobe@2.1.2` (binary 2023-02-13 GPLv3) สำหรับใช้งานภายในครอบครัวบนเซิร์ฟเวอร์ของผู้ใช้เอง (ไม่แจกจ่าย binary/แอปให้บุคคลภายนอก) — ติดตั้งผ่าน npm และทดสอบแล้วใน EV-019; โปรดเก็บ notice/source link ตาม GPLv3 และกลับมาทบทวนก่อนแจกจ่ายสาธารณะหรือเปลี่ยนเป็น LGPL build (BtbN 9.1 ยังไม่ได้ทดสอบ). ไม่ใช้ paid library/paid provider โดยอัตโนมัติ
 
 ## 4. แนวทาง scaffold/setup ที่จะทำใน Phase 1 (ยังไม่เริ่ม)
 
