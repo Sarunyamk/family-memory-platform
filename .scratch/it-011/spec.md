@@ -13,7 +13,7 @@ Dependencies: IT-008 (Member profile images & lifecycle), IT-010 (Media pipeline
 - `AtteeMascot` `key={effectiveState}` prevents WAAPI error on rapid state transitions.
 - Evidence: unit 162 passed/39 skipped, e2e 11 passed, format/lint/typecheck/build passed; browser fixture with mocked signed access verified profile/list/tree images, upload/delete flows, axe 0/overflow 0/no page errors, `optimizerRequests=0`.
 
-## Slice 2A scope — implemented in working tree, awaiting review/approval (ADR-0063)
+## Slice 2A scope — committed+pushed 2026-12-25 (`3ba2a12`…`981a5e8`, ADR-0063)
 
 - **Family media library API:** `GET /api/families/{familyId}/media` (search name/photoDate, `status=visible|hidden`, signed cursor, limit ≤50 default 12) + `GET .../media/{mediaId}` (detail + impact count). Currently only ready/visible/consent-clear Family-wide member profile images are eligible; hidden list is manager-only (uploader or Family Owner). No signed URLs/object keys in responses; `Cache-Control: no-store`.
 - **Source metadata PATCH:** `PATCH .../media/{mediaId}` optional `name`/`photoDate`/`tagMemberIds` + `expectedMediaRevision`; uploader or Family Owner only; tags must be active members of the same Family; `null` clears; conflict 409 with `details.latest`; consent hold blocks edits; audit `media_source_metadata_update`.
