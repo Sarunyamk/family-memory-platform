@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { loginFormSchema, type LoginFormValues } from "../schemas/login-form-schema";
-import { formatApiErrorNotice } from "../utils/format-api-error-notice";
+import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import { requestSignIn } from "../utils/request-sign-in";
 
 /**

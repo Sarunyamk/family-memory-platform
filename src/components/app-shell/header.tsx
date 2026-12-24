@@ -14,7 +14,7 @@ export function Header({ familyName, familyRoleLabel, accountLabel, accountHref 
     <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur md:hidden">
       <div className="flex min-h-16 items-center justify-between gap-2 px-4">
         <HeaderBrandLink />
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
           {familyName ? (
             <FamilyChip familyName={familyName} familyRoleLabel={familyRoleLabel} />
           ) : null}

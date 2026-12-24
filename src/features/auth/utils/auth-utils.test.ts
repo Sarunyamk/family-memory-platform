@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { buildInviteHref } from "./build-invite-href";
 import { buildLoginHref } from "./build-login-href";
-import { formatApiErrorNotice } from "./format-api-error-notice";
+import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import { mapFieldErrors } from "./map-field-errors";
-import { resolveFamilyRoleLabel } from "./resolve-family-role-label";
+import { resolveFamilyRoleLabel } from "@/lib/labels/resolve-family-role-label";
 import { resolvePassphraseErrorMessage } from "./resolve-passphrase-error-message";
 
 describe("auth utility helpers", () => {

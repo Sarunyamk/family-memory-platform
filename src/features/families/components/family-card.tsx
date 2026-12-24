@@ -1,0 +1,45 @@
+import { Badge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button-link";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { resolveFamilyRoleLabel } from "@/lib/labels/resolve-family-role-label";
+import type { ViewerFamilyContext } from "@/server/families/viewer-context";
+import { FAMILY_CONTENT } from "../constants/family-content";
+
+export function FamilyCard({ family }: { family: ViewerFamilyContext }) {
+  const roleLabels = family.roles.map(resolveFamilyRoleLabel);
+  return (
+    <Card className="flex h-full flex-col">
+      <CardHeader>
+        <CardTitle>{family.name}</CardTitle>
+        <CardDescription>
+          {FAMILY_CONTENT.familyTimezonePrefix} {family.timezone}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-1 flex-col gap-2">
+        {roleLabels.length > 0 ? (
+          <ul className="flex flex-wrap gap-2" aria-label="บทบาทในครอบครัว">
+            {roleLabels.map((label) => (
+              <li key={label}>
+                <Badge tone="primary">{label}</Badge>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-meta text-muted">{FAMILY_CONTENT.familyNoRoleLabel}</p>
+        )}
+      </CardContent>
+      <CardFooter>
+        <ButtonLink href={`/families/${family.id}/members`} variant="secondary">
+          {FAMILY_CONTENT.familyMembersLinkLabel}
+        </ButtonLink>
+      </CardFooter>
+    </Card>
+  );
+}

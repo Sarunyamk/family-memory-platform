@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { InvitationRedemptionData } from "../types";
-import { formatApiErrorNotice } from "../utils/format-api-error-notice";
+import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import { requestInvitationRedeem } from "../utils/request-invitation-redeem";
 
 export function useInviteDecline(params: {

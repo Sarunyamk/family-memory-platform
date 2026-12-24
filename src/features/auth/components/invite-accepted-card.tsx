@@ -8,10 +8,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { resolveFamilyRoleLabel } from "@/lib/labels/resolve-family-role-label";
 import { AUTH_ROUTES } from "../constants/auth-routes";
 import { INVITE_CONTENT } from "../constants/invite-content";
 import type { InvitationRedemptionData } from "../types";
-import { resolveFamilyRoleLabel } from "../utils/resolve-family-role-label";
 
 export function InviteAcceptedCard({ result }: { result: InvitationRedemptionData }) {
   const roleLabels = (result.roles ?? []).map(resolveFamilyRoleLabel);

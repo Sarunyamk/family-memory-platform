@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AUTH_ROUTES } from "../constants/auth-routes";
-import { formatApiErrorNotice } from "../utils/format-api-error-notice";
+import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import { requestSignOut } from "../utils/request-sign-out";
 
 export function useSignOut() {

@@ -8,7 +8,7 @@ import {
   type InviteNewAccountValues,
 } from "../schemas/invite-new-account-schema";
 import type { InvitationRedemptionData } from "../types";
-import { formatApiErrorNotice } from "../utils/format-api-error-notice";
+import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import { mapFieldErrors } from "../utils/map-field-errors";
 import { requestInvitationRedeem } from "../utils/request-invitation-redeem";
 import { resolvePassphraseErrorMessage } from "../utils/resolve-passphrase-error-message";

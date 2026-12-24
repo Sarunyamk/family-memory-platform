@@ -5,7 +5,7 @@ import { DesktopNavLink } from "./desktop-nav-link";
 import { FamilyChip } from "./family-chip";
 
 export type DesktopRailProps = {
-  activeNav: MainNavId;
+  activeNav: MainNavId | null;
   navItems: readonly AppNavItem[];
   familyName?: string;
   familyRoleLabel?: string;

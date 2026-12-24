@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
-import { MAIN_NAV_ITEMS, type AppNavItem, type MainNavId } from "@/lib/constants/navigation";
+import type { AppNavItem, MainNavId } from "@/lib/constants/navigation";
 import { BottomNav } from "./bottom-nav";
 import { DesktopRail } from "./desktop-rail";
 import { Header } from "./header";
 import { SkipLink } from "./skip-link";
 
 export type AppShellProps = {
-  activeNav: MainNavId;
+  activeNav: MainNavId | null;
+  navItems: readonly AppNavItem[];
   children: ReactNode;
-  navItems?: readonly AppNavItem[];
   familyName?: string;
   familyRoleLabel?: string;
   accountLabel?: string;
@@ -22,8 +22,8 @@ export type AppShellProps = {
  */
 export function AppShell({
   activeNav,
+  navItems,
   children,
-  navItems = MAIN_NAV_ITEMS,
   familyName,
   familyRoleLabel,
   accountLabel = "บัญชีของฉัน",

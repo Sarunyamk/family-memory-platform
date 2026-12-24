@@ -10,7 +10,7 @@ import {
 } from "../schemas/invite-inspect-form-schema";
 import type { InviteInspectionPayload } from "../types";
 import { extractInvitationToken } from "../utils/extract-invitation-token";
-import { formatApiErrorNotice } from "../utils/format-api-error-notice";
+import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import { requestInvitationInspect } from "../utils/request-invitation-inspect";
 
 export function useInviteInspectForm(params: {
