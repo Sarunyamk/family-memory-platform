@@ -1,12 +1,12 @@
 # ADR-0050 — Members, profile custody, graph invariants, tree roots, and Life Book read assumptions (IT-008)
 
 วันที่: 2026-12-24
-สถานะ: proposed-for-review (implementation slice อยู่ระหว่างรอผู้ใช้ตรวจ/อนุมัติก่อน commit; ไม่เปลี่ยนข้อตัดสินใจผลิตภัณฑ์ v1 ใน [ADR-0046](0046-v1-freeze-and-phase0-gate.md))
+สถานะ: committed 2026-12-24 (implementation slice IT-008 — 6 topic commits `297d61f`…`f3e75b5`; GitHub Actions run `51537732431` success; ไม่เปลี่ยนข้อตัดสินใจผลิตภัณฑ์ v1 ใน [ADR-0046](0046-v1-freeze-and-phase0-gate.md))
 เกี่ยวข้อง: [ADR-0001](0001-family-scoped-member-identity.md), [ADR-0002](0002-member-profile-and-generation-year-be.md), [ADR-0003](0003-relationship-graph-derived-kinship.md), [ADR-0007](0007-privacy-consent-retention-export-deletion.md), [ADR-0008](0008-viewer-self-member-profile-edit.md), [ADR-0014](0014-shared-tree-layout-and-personal-view.md), [ADR-0015](0015-required-member-birth-year.md), [ADR-0016](0016-profile-ownership-and-delegated-editing.md), [ADR-0038](0038-audit-tiers-and-capability-guard-boundaries.md), [ADR-0048](0048-media-foundation-r2-and-processing-assumptions.md), [ADR-0049](0049-quotas-and-storage-accounting-assumptions.md), [api-action-contract.md](../api-action-contract.md) §5, [api-capability-contract.md](../api-capability-contract.md), [api-capsule-restore-mechanism.md](../api-capsule-restore-mechanism.md) §4, [tree-layout.md](../tree-layout.md), [life-book.md](../life-book.md)
 
 ## บริบท
 
-IT-008 ต้องปิดรากฐานMember/Profile/ผัง/Life Book read หลัง IT-010 media และ IT-012 quotas: Member ผูก Family เดียว, Profile Owner/Custodian/Helper, soft delete/restore 30 วันแบบ blind projection, parent-child/partner graph, sibling order, generation + override, Family/Group tree root, Profile media context (RF-01), และ Life Book read ที่ยังรอ Memories จริงจาก IT-015. เอกสารนี้บันทึกข้อสมมติระดับ implementation/field/authorization ที่เลือกให้สอดคล้อง contract และข้อจำกัดที่ยังเปิด เพื่อให้ตรวจ/แก้ก่อน commit.
+IT-008 ต้องปิดรากฐานMember/Profile/ผัง/Life Book read หลัง IT-010 media และ IT-012 quotas: Member ผูก Family เดียว, Profile Owner/Custodian/Helper, soft delete/restore 30 วันแบบ blind projection, parent-child/partner graph, sibling order, generation + override, Family/Group tree root, Profile media context (RF-01), และ Life Book read ที่ยังรอ Memories จริงจาก IT-015. เอกสารนี้บันทึกข้อสมมติระดับ implementation/field/authorization ที่เลือกให้สอดคล้อง contract และข้อจำกัดที่ยังเปิด; slice นี้ commit แล้วใน `297d61f`…`f3e75b5` และข้อสมมติที่ยังเปิดจะถูกทวนซ้ำใน IT-009/IT-011/IT-015.
 
 ## สิ่งที่ implement ใน slice นี้
 
@@ -66,11 +66,12 @@ IT-008 ต้องปิดรากฐานMember/Profile/ผัง/Life Book
 ## ผลกระทบ
 
 - ไม่เปลี่ยนผลิตภัณฑ์ v1: Member ต่อ Family, nickname+birthYear/unknown, owner/custodian/helper, soft-delete 30 วัน blind restore, relationship graph invariants/warnings, sibling order list-only (ไม่ drag), generation computed + override, root ไม่ auto-replace/root guard, Life Book derive จาก Memories later.
-- ขั้นถัดไปที่แนะนำหลังอนุมัติ: IT-009 tree read/layout API + performance dataset + frontend slices (เริ่ม UI slice 0 ตามกฎ incremental UI) หรือ IT-011 media library/reuse; IT-015 จะมาเติม Life Book resolver/tag/consent และ quota usage resolvers ของ Board/Memories/Capsule.
+- ขั้นถัดไปหลัง IT-008 (committed `f3e75b5`): IT-009 — เริ่มช่วง 3A ด้วย tree read/layout API + performance dataset 300/1,000 members ก่อน แล้วจึงทำ frontend UI slices ตามกฎ incremental UI/TSX (เริ่ม UI slice 0; บันทึกใน [coding-conventions](../coding-conventions.md) §6.1 และ [workflow](../agents/workflow.md) §4 แล้ว); IT-011 media library/reuse; IT-015 จะมาเติม Life Book resolver/tag/consent และ quota usage resolvers ของ Board/Memories/Capsule.
 
 ## ผลตรวจ local (2026-12-24)
 
 - Unit: `pnpm test` → 86 passed / 33 skipped (เพิ่ม 17 unit tests สำหรับ member/tree/sibling/life-book/rules/schemas).
 - Integration: `pnpm test:integration` บน `foundation_dev` → 33/33 passed (877.14s; IT-008 4 tests, IT-012 2, IT-010 2, IT-005 fixture ปรับให้ใช้ Member จริง + owner binding).
-- Checks: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test:e2e` (1/1), `pnpm audit` (0) ผ่าน; migration `20261224020000_it008_members_tree` apply บน `foundation_dev` แล้ว.
+- Checks: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test:e2e` (1/1), `pnpm audit` (0) ผ่าน; migration `20261224020000_it008_members_tree` apply บน `foundation_dev` แล้ว; GitHub Actions CI run `51537732431` (`quality`) success.
+- Commits: `297d61f` (schema/migration/domain), `8fe9b18` (member services), `386ed02` (tree services/routes), `e4b246d` (invitation binding), `e3e8c2c` (tests), `f3e75b5` (docs) pushed to `main`.
 - หมายเหตุ: เป็น local/dev proof เท่านั้น ยังไม่ใช่ runtime/R2/Vercel/free-tier/device proof.

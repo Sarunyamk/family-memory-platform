@@ -56,4 +56,4 @@ IT-012 ต้องปิดรากฐานโควตาจำนวนแ�
 ## ผลกระทบ
 
 - ไม่เปลี่ยนข้อกำหนดผลิตภัณฑ์ 5/5/5, 20 รูป+2 คลิป/10 นาที, แยก count/bytes, storage กองกลาง Family, SA-only GB cap, FO/SA ปรับจำนวนรายบุคคล, คำขอ pending เดียว/ไม่หมดอายุ/อนุมัติแทนที่/ปรับตรงปิด received.
-- ขั้นถัดไปที่แนะนำหลังอนุมัติ: IT-008 Member/Profile/ผัง/Life Book (ปลดล็อก Member + profile media context + usage resolvers บางส่วน), แล้ว IT-011 media library/reuse/refs; UI slices แยกทีละส่วน.
+- ขั้นถัดไปหลัง IT-008 (committed `297d61f`…`f3e75b5`, CI `51537732431` success): IT-009 — เริ่มช่วง 3A tree read/layout API + performance dataset 300/1,000 members ก่อน UI slices (เริ่ม UI slice 0 ตามกฎ incremental UI), IT-011 media library/reuse/refs, IT-015 เติม Life Book resolver/tag/consent และ quota usage resolvers ของ Board/Memories/Capsule; UI slices แยกทีละส่วน.

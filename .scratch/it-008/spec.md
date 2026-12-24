@@ -1,7 +1,7 @@
 # IT-008 — Member/Profile/helper/custodian + relationship/sibling/generation/tree root + Life Book read
 
 Type: implementation task
-Status: review (implementation + local tests complete in working tree; awaiting user review/approval before commit/push)
+Status: committed (6 topic commits `297d61f`…`f3e75b5`; GitHub Actions run `51537732431` success)
 Phase: Phase 2–3 / P2
 Owner: OpenCode
 Updated: 2026-12-24
@@ -18,6 +18,9 @@ Implement Group C contracts from [docs/api-action-contract.md](../../docs/api-ac
 ## Implementation notes / decisions
 
 See [ADR-0050](../../docs/adr/0050-it008-members-tree-life-book-assumptions.md): schema/migration `20261224020000_it008_members_tree`, generation fixpoint/override semantics, sibling `parentSetKey` representation, root authorization interpretation, blind-restore projection/authorization, media eligibility, Life Book resolver limitation, audit action proposals.
+
+- Commits: `297d61f` (schema/migration/domain), `8fe9b18` (member services), `386ed02` (tree services/routes), `e4b246d` (invitation binding), `e3e8c2c` (tests), `f3e75b5` (docs).
+- GitHub Actions: run `51537732431` (`quality` job) success; pushed `main` to `origin/main`.
 
 ## Acceptance evidence (local, 2026-12-24)
 
