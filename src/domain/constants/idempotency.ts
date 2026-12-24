@@ -40,4 +40,10 @@ export const IDEMPOTENCY_ACTIONS = {
   mediaUploadComplete: "media.uploads.complete",
   mediaUploadCancel: "media.uploads.cancel",
   mediaUploadRetry: "media.uploads.retry",
+  createQuotaRequest: "families.quotaRequests.create",
+  cancelQuotaRequest: "families.quotaRequests.cancel",
+  approveQuotaRequest: "families.quotaRequests.approve",
+  rejectQuotaRequest: "families.quotaRequests.reject",
+  adjustQuota: "families.quotas.adjust",
+  updateStorageCap: "families.storageCap.update",
 } as const;

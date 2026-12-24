@@ -7,6 +7,20 @@ const postgresUrl = z
     message: "Must be a PostgreSQL connection URL",
   });
 
+const systemStorageCapBytesSchema = z
+  .string()
+  .regex(/^(0|[1-9]\d{0,18})$/)
+  .refine(
+    (value) => {
+      try {
+        return BigInt(value) <= BigInt(Number.MAX_SAFE_INTEGER);
+      } catch {
+        return false;
+      }
+    },
+    { message: "Must fit within safe integer byte range" },
+  );
+
 const serverEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
@@ -20,6 +34,7 @@ const serverEnvSchema = z.object({
   BACKUP_ENCRYPTION_KEY_BASE64: z.string().min(1).optional(),
   FFMPEG_PATH: z.string().min(1).optional(),
   FFPROBE_PATH: z.string().min(1).optional(),
+  SYSTEM_STORAGE_CAP_BYTES: systemStorageCapBytesSchema.optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -30,6 +45,12 @@ const mediaToolEnvSchema = z.object({
 });
 
 export type MediaToolEnv = z.infer<typeof mediaToolEnvSchema>;
+
+const storageEnvSchema = z.object({
+  SYSTEM_STORAGE_CAP_BYTES: systemStorageCapBytesSchema.optional(),
+});
+
+export type StorageEnv = z.infer<typeof storageEnvSchema>;
 
 let cachedEnv: ServerEnv | null = null;
 
@@ -56,6 +77,19 @@ export function parseMediaToolEnv(source: EnvSource = process.env): MediaToolEnv
 
 export function getMediaToolEnv(): MediaToolEnv {
   return parseMediaToolEnv();
+}
+
+export function parseStorageEnv(source: EnvSource = process.env): StorageEnv {
+  const parsed = storageEnvSchema.safeParse(source);
+  if (!parsed.success) {
+    const fields = [...new Set(parsed.error.issues.map((issue) => issue.path.join(".") || "env"))];
+    throw new Error(`Invalid server environment: ${fields.join(", ")}`);
+  }
+  return parsed.data;
+}
+
+export function getStorageEnv(): StorageEnv {
+  return parseStorageEnv();
 }
 
 export function getServerEnv(): ServerEnv {

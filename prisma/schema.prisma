@@ -136,6 +136,9 @@ model User {
   creationGrantsReceived     CreationGrant[]      @relation("CreationGrantIssuedTo")
   mediaUploads               MediaUpload[]        @relation("MediaUploadUploader")
   mediaUploaded              Media[]              @relation("MediaUploader")
+  quotas                     Quota[]
+  quotaRequests              QuotaRequest[]       @relation("QuotaRequestRequester")
+  quotaDecisions             QuotaRequest[]       @relation("QuotaRequestDecider")
 
   @@map("auth_user")
 }
@@ -267,6 +270,10 @@ model Family {
   creationGrants      CreationGrant[]
   mediaUploads        MediaUpload[]
   media               Media[]
+  quotas              Quota[]
+  quotaRequests       QuotaRequest[]
+  storagePool         StoragePool?
+  storageReservations StorageReservation[]
 
   @@map("family")
 }
@@ -591,4 +598,114 @@ model MediaReference {
   @@unique([ownerType, ownerId, slotKey])
   @@index([mediaId])
   @@map("media_reference")
+}
+
+// ---------- Quotas / storage accounting (IT-012) ----------
+
+enum QuotaFeature {
+  boards
+  memories
+  capsules
+
+  @@map("quota_feature")
+}
+
+enum QuotaRequestStatus {
+  pending
+  approved
+  rejected
+  cancelled
+  received
+
+  @@map("quota_request_status")
+}
+
+enum StorageReservationKind {
+  media_upload
+  export_artifact
+
+  @@map("storage_reservation_kind")
+}
+
+enum StorageReservationState {
+  active
+  pending_cleanup
+  released
+
+  @@map("storage_reservation_state")
+}
+
+model Quota {
+  id        String       @id @default(uuid()) @db.Uuid
+  familyId  String       @db.Uuid
+  family    Family       @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  userId    String       @db.Uuid
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  feature   QuotaFeature
+  ceiling   Int          @default(5)
+  revision  Int          @default(1)
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @db.Timestamptz(3)
+
+  @@unique([familyId, userId, feature])
+  @@index([familyId, userId])
+  @@map("quota")
+}
+
+model QuotaRequest {
+  id               String             @id @default(uuid()) @db.Uuid
+  familyId         String             @db.Uuid
+  family           Family             @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  userId           String             @db.Uuid
+  user             User               @relation("QuotaRequestRequester", fields: [userId], references: [id], onDelete: Cascade)
+  feature          QuotaFeature
+  requestedCeiling Int
+  reason           String?
+  status           QuotaRequestStatus @default(pending)
+  grantedCeiling   Int?
+  decidedByUserId  String?            @db.Uuid
+  decidedBy        User?              @relation("QuotaRequestDecider", fields: [decidedByUserId], references: [id], onDelete: SetNull)
+  decidedAt        DateTime?          @db.Timestamptz(3)
+  decisionReason   String?
+  closedAt         DateTime?          @db.Timestamptz(3)
+  openKey          String?            @unique
+  revision         Int                @default(1)
+  createdAt        DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime           @updatedAt @db.Timestamptz(3)
+
+  @@index([familyId, userId, feature])
+  @@index([familyId, status])
+  @@map("quota_request")
+}
+
+model StoragePool {
+  familyId            String   @id @db.Uuid
+  family              Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  ceilingBytes        BigInt?
+  usedBytes           BigInt   @default(0)
+  reservedBytes       BigInt   @default(0)
+  pendingCleanupBytes BigInt   @default(0)
+  revision            Int      @default(1)
+  createdAt           DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("storage_pool")
+}
+
+model StorageReservation {
+  id        String                  @id @default(uuid()) @db.Uuid
+  familyId  String                  @db.Uuid
+  family    Family                  @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  kind      StorageReservationKind
+  refId     String                  @db.Uuid
+  state     StorageReservationState @default(active)
+  bytes     BigInt                  @default(0)
+  expiresAt DateTime?               @db.Timestamptz(3)
+  createdAt DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime                @updatedAt @db.Timestamptz(3)
+
+  @@unique([kind, refId])
+  @@index([familyId, state])
+  @@index([expiresAt])
+  @@map("storage_reservation")
 }

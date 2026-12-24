@@ -252,3 +252,19 @@ export function quotaCountFullError(): ApiError {
     message: API_ERROR_MESSAGES.quotaCountFull,
   });
 }
+
+export function quotaRequestPendingError(): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.quotaRequestPending,
+    message: API_ERROR_MESSAGES.quotaRequestPending,
+  });
+}
+
+export function storageCapExceededError(): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.storageCapExceeded,
+    message: API_ERROR_MESSAGES.storageCapExceeded,
+  });
+}

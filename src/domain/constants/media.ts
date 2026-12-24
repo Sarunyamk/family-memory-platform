@@ -117,3 +117,8 @@ export function isMediaTypeAllowedForPurpose(purpose: MediaPurpose, type: MediaT
 export function isVariantAllowedForMediaType(type: MediaType, kind: MediaVariantKind): boolean {
   return (MEDIA_VARIANTS_BY_TYPE[type] as readonly MediaVariantKind[]).includes(kind);
 }
+
+export function maxInputBytesForPurpose(purpose: MediaPurpose): number {
+  const allowsVideo = (MEDIA_TYPES_BY_PURPOSE[purpose] as readonly MediaType[]).includes("video");
+  return allowsVideo ? MEDIA_LIMITS.videoInputMaxBytes : MEDIA_LIMITS.imageInputMaxBytes;
+}

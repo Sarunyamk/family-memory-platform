@@ -33,6 +33,8 @@ export const API_ERROR_CODES = {
   mediaCapReached: "MEDIA_CAP_REACHED",
   storageFull: "STORAGE_FULL",
   quotaCountFull: "QUOTA_COUNT_FULL",
+  quotaRequestPending: "QUOTA_REQUEST_PENDING",
+  storageCapExceeded: "STORAGE_CAP_EXCEEDED",
 } as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[keyof typeof API_ERROR_CODES];
@@ -72,4 +74,6 @@ export const API_ERROR_MESSAGES = {
   mediaCapReached: "จำนวนสื่อในรายการนี้ถึงขีดจำกัดแล้ว",
   storageFull: "พื้นที่จัดเก็บไม่เพียงพอ",
   quotaCountFull: "จำนวนรายการถึงขีดจำกัดแล้ว",
+  quotaRequestPending: "มีคำขอเพิ่มโควตารอพิจารณาอยู่แล้ว",
+  storageCapExceeded: "เพดานพื้นที่เกินขีดจำกัดของระบบ",
 } as const;
