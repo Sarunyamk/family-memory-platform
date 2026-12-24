@@ -69,7 +69,15 @@ export function TreeMemberNode({ data }: NodeProps<TreeFlowNode>) {
           className="our-tree-handle"
         />
         <div className="relative min-h-0 flex-1">
-          <TreeMemberPortrait initial={data.initial} variant={data.portraitVariant} size="card" />
+          <TreeMemberPortrait
+            initial={data.initial}
+            variant={data.portraitVariant}
+            size="card"
+            familyId={data.familyId}
+            mediaId={data.imageMediaId}
+            imageAlt={data.nickname}
+            imageVariant="preview"
+          />
           <span className="our-tree-card__pip">{data.generationNumeral}</span>
           {data.foldBadgeCount && data.foldBadgeCount > 0 ? (
             <span className="our-tree-card__fold-chip">

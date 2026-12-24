@@ -277,6 +277,7 @@ export function TreeWorkspace({
             <>
               {query.trim().length > 0 ? (
                 <TreeSearchResults
+                  familyId={familyId}
                   matches={searchMatches}
                   outsideMatches={outsideMatches}
                   rootMemberIds={tree.context.rootMemberIds}

@@ -54,6 +54,10 @@ export function TreeMemberDetail({
         variant={display.portraitVariant}
         size="lg"
         className="mx-auto shrink-0 sm:mx-0"
+        familyId={familyId}
+        mediaId={display.imageMediaId}
+        imageAlt={display.nickname}
+        imageVariant="preview"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="flex items-start justify-between gap-2">

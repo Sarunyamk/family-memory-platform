@@ -71,6 +71,10 @@ export function TreeTemporaryMemberView({
           variant={display.portraitVariant}
           size="lg"
           className="mx-auto shrink-0 sm:mx-0"
+          familyId={familyId}
+          mediaId={display.imageMediaId}
+          imageAlt={display.nickname}
+          imageVariant="preview"
         />
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex flex-col gap-1.5">

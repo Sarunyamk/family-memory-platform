@@ -10,6 +10,7 @@ import { buildTreeMemberCardDisplay } from "../utils/build-tree-member-card-view
 import { TreeMemberPortrait } from "./tree-member-portrait";
 
 export type TreeSearchResultsProps = {
+  familyId: string;
   matches: readonly TreeMemberView[];
   outsideMatches: readonly TreeDirectoryMember[];
   rootMemberIds: readonly string[];
@@ -39,6 +40,7 @@ function buildSearchCountText(
  * read-only view for people outside the active branch without changing root.
  */
 export function TreeSearchResults({
+  familyId,
   matches,
   outsideMatches,
   rootMemberIds,
@@ -85,6 +87,9 @@ export function TreeSearchResults({
                           initial={display.initial}
                           variant={display.portraitVariant}
                           size="sm"
+                          familyId={familyId}
+                          mediaId={display.imageMediaId}
+                          imageAlt={display.nickname}
                         />
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -138,6 +143,9 @@ export function TreeSearchResults({
                           initial={display.initial}
                           variant={display.portraitVariant}
                           size="sm"
+                          familyId={familyId}
+                          mediaId={display.imageMediaId}
+                          imageAlt={display.nickname}
                         />
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">

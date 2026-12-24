@@ -72,6 +72,9 @@ export function TreeMemberList({
                             initial={display.initial}
                             variant={display.portraitVariant}
                             size="md"
+                            familyId={familyId}
+                            mediaId={display.imageMediaId}
+                            imageAlt={display.nickname}
                           />
                           <div className="flex min-w-0 flex-1 flex-col gap-1">
                             <div className="flex flex-wrap items-center gap-1.5">

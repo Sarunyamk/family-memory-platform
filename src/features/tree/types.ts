@@ -3,6 +3,7 @@ import type { MemberLifeStatus } from "@/domain/constants/members";
 import type { RelationshipKind, RelationshipSubtype } from "@/domain/constants/relationships";
 import type { TreeRootState } from "@/domain/constants/tree";
 import type { BadgeTone } from "@/lib/constants/ui/badge";
+import type { MemberDisplayImageApiView, MemberImageApiView } from "@/features/members/types";
 
 export type TreeViewMode = "tree" | "list";
 
@@ -30,6 +31,9 @@ export type TreeMemberView = {
   computedGeneration: number;
   hasOverride: boolean;
   generationConflict: boolean;
+  portrait?: MemberImageApiView | null;
+  cardImage?: MemberImageApiView | null;
+  displayImage?: MemberDisplayImageApiView | null;
   position: { x: number; y: number };
 };
 
@@ -94,6 +98,7 @@ export type TreeMemberCardDisplay = {
   isDeceased: boolean;
   generationNumeral: string;
   portraitVariant: number;
+  imageMediaId: string | null;
   lifeStatusLabel: string;
   lifeStatusTone: BadgeTone;
   generationLabel: string;
@@ -105,6 +110,7 @@ export type TreeMemberCardDisplay = {
 
 export type TreeMemberNodeData = {
   memberId: string;
+  familyId: string;
   nickname: string;
   initial: string;
   alias: string | null;
@@ -113,6 +119,7 @@ export type TreeMemberNodeData = {
   isDeceased: boolean;
   generationNumeral: string;
   portraitVariant: number;
+  imageMediaId: string | null;
   lifeStatusLabel: string;
   lifeStatusTone: BadgeTone;
   generationLabel: string;

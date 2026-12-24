@@ -5,7 +5,12 @@ import { actorHasCapability } from "@/server/families/evaluate-member-capabiliti
 import { listGroups } from "@/server/families/groups";
 import { ApiError } from "@/server/http/api-error";
 import { requireFamilyReadAccess } from "@/server/members/member-access";
-import { generationForMember, loadActiveFamilyGraph } from "@/server/members/member-graph";
+import { loadActiveFamilyGraph, generationForMember } from "@/server/members/member-graph";
+import {
+  loadMediaStateMap,
+  projectMemberImage,
+  resolveMemberDisplayImage,
+} from "@/server/members/member-projection";
 import { readFamilyTree } from "@/server/tree/tree-read";
 import { TREE_CONTENT } from "../constants/tree-content";
 import type {
@@ -37,6 +42,10 @@ async function loadTreeDirectory(params: {
   const db = getPrisma();
   await requireFamilyReadAccess(db, params.actor, params.familyId);
   const graph = await loadActiveFamilyGraph(db, params.familyId);
+  const mediaMap = await loadMediaStateMap(
+    db,
+    graph.members.flatMap((member) => [member.portraitMediaId, member.cardImageMediaId]),
+  );
   const rootCandidates = params.includeRootCandidates
     ? graph.members.map((member) => ({
         memberId: member.id,
@@ -49,6 +58,8 @@ async function loadTreeDirectory(params: {
     .filter((member) => !params.visibleMemberIds.has(member.id))
     .map((member) => {
       const generation = generationForMember(graph, member.id);
+      const portrait = projectMemberImage(member.portraitMediaId, mediaMap);
+      const cardImage = projectMemberImage(member.cardImageMediaId, mediaMap);
       return {
         memberId: member.id,
         nickname: member.nickname,
@@ -61,6 +72,9 @@ async function loadTreeDirectory(params: {
         computedGeneration: generation.computedGeneration,
         hasOverride: generation.hasOverride,
         generationConflict: generation.conflict,
+        portrait,
+        cardImage,
+        displayImage: resolveMemberDisplayImage(portrait, cardImage),
       };
     })
     .sort(

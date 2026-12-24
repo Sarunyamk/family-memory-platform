@@ -1,3 +1,4 @@
+import { MediaImage } from "@/features/media/components/media-image";
 import { joinClassNames } from "@/lib/styles/join-class-names";
 
 const PORTRAIT_SIZE_CLASSES = {
@@ -14,25 +15,28 @@ export type TreeMemberPortraitProps = {
   variant?: number;
   size?: TreeMemberPortraitSize;
   className?: string;
+  familyId?: string;
+  mediaId?: string | null;
+  imageAlt?: string;
+  imageVariant?: "thumbnail" | "preview";
 };
 
 /**
- * Original decorative paper-cut portrait placeholder. Real member photos wait
- * for IT-011 signed URLs, so cards use a warm illustrated silhouette + monogram
- * stamp instead of a fabricated photo.
+ * Heritage portrait frame: real member image through a signed URL when ready,
+ * otherwise the original decorative paper-cut silhouette + monogram placeholder.
  */
 export function TreeMemberPortrait({
   initial,
   variant = 0,
   size = "md",
   className,
+  familyId,
+  mediaId,
+  imageAlt = "",
+  imageVariant = "thumbnail",
 }: TreeMemberPortraitProps) {
-  return (
-    <span
-      aria-hidden="true"
-      data-variant={variant % 5}
-      className={joinClassNames("our-portrait", PORTRAIT_SIZE_CLASSES[size], className)}
-    >
+  const placeholder = (
+    <>
       <svg
         viewBox="0 0 160 150"
         preserveAspectRatio="xMidYMax slice"
@@ -59,6 +63,27 @@ export function TreeMemberPortrait({
         <path className="our-portrait__smile" d="M73 82c4 4 10 4 14 0" />
       </svg>
       <span className="our-portrait__initial">{initial}</span>
+    </>
+  );
+
+  return (
+    <span
+      aria-hidden="true"
+      data-variant={variant % 5}
+      className={joinClassNames("our-portrait", PORTRAIT_SIZE_CLASSES[size], className)}
+    >
+      {familyId && mediaId ? (
+        <MediaImage
+          familyId={familyId}
+          mediaId={mediaId}
+          variant={imageVariant}
+          alt={imageAlt}
+          className="our-portrait__image"
+          fallback={placeholder}
+        />
+      ) : (
+        placeholder
+      )}
     </span>
   );
 }

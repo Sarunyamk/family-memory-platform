@@ -41,6 +41,7 @@ export function buildTreeMemberCardDisplay(
     isDeceased: lifeYears.isDeceased,
     generationNumeral: formatThaiDigits(member.effectiveGeneration),
     portraitVariant: resolveTreePortraitVariant(member.memberId),
+    imageMediaId: member.displayImage?.mediaId ?? null,
     lifeStatusLabel: lifeStatus.label,
     lifeStatusTone: lifeStatus.tone,
     generationLabel: `รุ่นที่ ${member.effectiveGeneration}`,

@@ -101,6 +101,7 @@ export function buildTreeFlowModel(params: {
     });
     const data: TreeMemberNodeData = {
       memberId: display.memberId,
+      familyId: tree.familyId,
       nickname: display.nickname,
       initial: display.initial,
       alias: display.alias,
@@ -109,6 +110,7 @@ export function buildTreeFlowModel(params: {
       isDeceased: display.isDeceased,
       generationNumeral: display.generationNumeral,
       portraitVariant: display.portraitVariant,
+      imageMediaId: display.imageMediaId,
       lifeStatusLabel: display.lifeStatusLabel,
       lifeStatusTone: display.lifeStatusTone,
       generationLabel: display.generationLabel,
