@@ -18,6 +18,9 @@ export function PreviewPageHeader() {
       </div>
       <div className="flex flex-wrap gap-3">
         <ButtonLink href="/preview/ui/members">ดูตัวอย่างรายชื่อสมาชิก</ButtonLink>
+        <ButtonLink href="/preview/auth/login" variant="secondary">
+          ดูตัวอย่างหน้า auth
+        </ButtonLink>
         <ButtonLink href="/" variant="secondary">
           กลับหน้าแรก
         </ButtonLink>
