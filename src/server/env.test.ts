@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseServerEnv } from "./env";
+import { parseMediaToolEnv, parseServerEnv } from "./env";
 
 const validEnv = {
   NODE_ENV: "test",
@@ -18,6 +18,33 @@ describe("parseServerEnv", () => {
     expect(parsed.NEXT_PUBLIC_APP_URL).toBe("http://localhost:3000");
     expect(parsed.R2_BUCKET_NAME).toBe("family-memory-platform");
     expect(parsed.R2_BACKUP_PREFIX).toBe("backups/");
+    expect(parsed.FFMPEG_PATH).toBeUndefined();
+    expect(parsed.FFPROBE_PATH).toBeUndefined();
+  });
+
+  it("accepts optional media tool path overrides and rejects blank paths", () => {
+    const parsed = parseServerEnv({
+      DATABASE_URL: validEnv.DATABASE_URL,
+      BETTER_AUTH_SECRET: validEnv.BETTER_AUTH_SECRET,
+      FFMPEG_PATH: "/opt/media/ffmpeg",
+      FFPROBE_PATH: "/opt/media/ffprobe",
+    });
+    expect(parsed.FFMPEG_PATH).toBe("/opt/media/ffmpeg");
+    expect(parsed.FFPROBE_PATH).toBe("/opt/media/ffprobe");
+    expect(
+      parseMediaToolEnv({ FFMPEG_PATH: "/custom/ffmpeg", FFPROBE_PATH: "/custom/ffprobe" }),
+    ).toEqual({ FFMPEG_PATH: "/custom/ffmpeg", FFPROBE_PATH: "/custom/ffprobe" });
+    expect(parseMediaToolEnv({})).toEqual({});
+    expect(() => parseMediaToolEnv({ FFMPEG_PATH: "" })).toThrowError(
+      "Invalid server environment: FFMPEG_PATH",
+    );
+    expect(() =>
+      parseServerEnv({
+        DATABASE_URL: validEnv.DATABASE_URL,
+        BETTER_AUTH_SECRET: validEnv.BETTER_AUTH_SECRET,
+        FFMPEG_PATH: "",
+      }),
+    ).toThrowError("Invalid server environment: FFMPEG_PATH");
   });
 
   it("rejects missing or short secrets without echoing their values", () => {
