@@ -1,30 +1,25 @@
 "use client";
 
+import type { ComponentPropsWithRef } from "react";
 import { TEXT_FIELD_INPUT_CLASSES } from "@/lib/constants/ui/text-field";
 import { joinClassNames } from "@/lib/styles/join-class-names";
 import { usePassphraseVisibility } from "../hooks/use-passphrase-visibility";
 
-export type PassphraseFieldProps = {
+export type PassphraseFieldProps = Omit<
+  ComponentPropsWithRef<"input">,
+  "id" | "type" | "className"
+> & {
   id: string;
   label: string;
   hint?: string;
   error?: string;
-  name?: string;
-  placeholder?: string;
-  autoComplete?: string;
-  defaultValue?: string;
 };
 
-export function PassphraseField({
-  id,
-  label,
-  hint,
-  error,
-  name,
-  placeholder,
-  autoComplete = "current-password",
-  defaultValue,
-}: PassphraseFieldProps) {
+/**
+ * Passphrase input with a 48px show/hide toggle. Visibility is local-only and
+ * never persisted; the field value itself stays uncontrolled for RHF.
+ */
+export function PassphraseField({ id, label, hint, error, ...inputProps }: PassphraseFieldProps) {
   const { inputType, toggleText, toggleLabel, toggle } = usePassphraseVisibility();
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
@@ -34,12 +29,9 @@ export function PassphraseField({
       </label>
       <div className="relative">
         <input
+          {...inputProps}
           id={id}
-          name={name}
           type={inputType}
-          defaultValue={defaultValue}
-          placeholder={placeholder}
-          autoComplete={autoComplete}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={joinClassNames(

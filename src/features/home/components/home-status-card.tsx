@@ -17,7 +17,8 @@ export function HomeStatusCard() {
       </CardHeader>
       <CardContent>
         <p className="text-meta text-muted">
-          หน้าเว็บยังไม่เชื่อมต่อบัญชีจริงในขั้นนี้ — ตัวอย่างชิ้นส่วน UI อยู่ที่หน้ารวม preview
+          ขณะนี้เปิดใช้การเข้าสู่ระบบด้วยชื่อเข้าใช้ การตรวจสอบและตอบรับคำเชิญ และการออกจากระบบ — แผนผังครอบครัวและ
+          Life Book จะตามมาในขั้นถัดไป
         </p>
       </CardContent>
     </Card>

@@ -1,0 +1,23 @@
+export const LOGIN_CONTENT = {
+  title: "เข้าสู่ระบบ",
+  description: "เข้าสู่พื้นที่ความทรงจำของครอบครัวด้วยชื่อเข้าใช้และรหัสผ่าน",
+  topActionLabel: "กลับหน้าหลัก",
+  cardTitle: "เข้าสู่ระบบด้วยชื่อเข้าใช้",
+  cardDescription: "ใช้อุปกรณ์ส่วนตัวเพื่อความปลอดภัย ระบบจะไม่บอกว่าชื่อเข้าใช้มีอยู่หรือไม่เมื่อเข้าสู่ระบบไม่สำเร็จ",
+  usernameLabel: "ชื่อเข้าใช้",
+  usernamePlaceholder: "ชื่อเข้าใช้ที่ได้รับ",
+  passphraseLabel: "รหัสผ่าน",
+  passphrasePlaceholder: "รหัสผ่านของคุณ",
+  rememberDeviceLabel: "จำอุปกรณ์นี้",
+  rememberDeviceHint: "ใช้บนอุปกรณ์ส่วนตัวเท่านั้น",
+  submitLabel: "เข้าสู่ระบบ",
+  submitPendingLabel: "กำลังเข้าสู่ระบบ...",
+  recoveryLinkLabel: "ลืมรหัสผ่าน? กู้คืนบัญชี",
+  errorTitle: "เข้าสู่ระบบไม่สำเร็จ",
+  validation: {
+    usernameRequired: "กรุณากรอกชื่อเข้าใช้",
+    usernameTooLong: "ชื่อเข้าใช้ยาวเกินกำหนด",
+    passphraseRequired: "กรุณากรอกรหัสผ่าน",
+    passphraseTooLong: "รหัสผ่านยาวเกินกำหนด",
+  },
+} as const;

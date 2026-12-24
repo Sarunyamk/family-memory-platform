@@ -1,0 +1,21 @@
+import { ButtonLink } from "@/components/ui/button-link";
+import { AuthScreenLayout } from "@/features/auth/components/auth-screen-layout";
+import { RecoveryHelpCard } from "@/features/auth/components/recovery-help-card";
+import { AUTH_ROUTES } from "@/features/auth/constants/auth-routes";
+import { RECOVERY_CONTENT } from "@/features/auth/constants/recovery-content";
+
+export default function RecoveryPage() {
+  return (
+    <AuthScreenLayout
+      title={RECOVERY_CONTENT.title}
+      description={RECOVERY_CONTENT.description}
+      topAction={
+        <ButtonLink href={AUTH_ROUTES.home} variant="secondary">
+          {RECOVERY_CONTENT.topActionLabel}
+        </ButtonLink>
+      }
+    >
+      <RecoveryHelpCard />
+    </AuthScreenLayout>
+  );
+}
