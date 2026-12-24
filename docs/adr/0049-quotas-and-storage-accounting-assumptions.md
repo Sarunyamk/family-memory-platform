@@ -1,7 +1,7 @@
 # ADR-0049 — Quotas, count usage, and storage accounting assumptions (IT-012)
 
 วันที่: 2026-12-24
-สถานะ: proposed-for-review (implementation slice อยู่ระหว่างรอผู้ใช้ตรวจ/อนุมัติก่อน commit; ไม่เปลี่ยนข้อตัดสินใจผลิตภัณฑ์ v1 ใน [ADR-0046](0046-v1-freeze-and-phase0-gate.md))
+สถานะ: committed 2026-12-24 (`2102bae`…`3f031f4` แยก 5 topic; GitHub Actions run `51513736101` success; ไม่เปลี่ยนข้อตัดสินใจผลิตภัณฑ์ v1 ใน [ADR-0046](0046-v1-freeze-and-phase0-gate.md))
 เกี่ยวข้อง: [ADR-0007](0007-privacy-consent-retention-export-deletion.md), [ADR-0030](0030-default-creation-quotas-and-admin-overrides.md), [ADR-0031](0031-confirmed-permanent-container-deletion.md), [ADR-0038](0038-audit-tiers-and-capability-guard-boundaries.md), [ADR-0048](0048-media-foundation-r2-and-processing-assumptions.md), [quotas.md](../quotas.md), [api-action-contract.md](../api-action-contract.md) §6, [api-reference-cleanup-contract.md](../api-reference-cleanup-contract.md), [architecture-data-model-draft.md](../architecture-data-model-draft.md) S4
 
 ## บริบท
