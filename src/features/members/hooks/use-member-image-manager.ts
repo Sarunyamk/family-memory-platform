@@ -54,6 +54,7 @@ export function useMemberImageManager(params: UseMemberImageManagerParams) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [pendingKind, setPendingKind] = useState<MemberImageKind | null>(null);
   const [confirmDeleteKind, setConfirmDeleteKind] = useState<MemberImageKind | null>(null);
+  const [pickerKind, setPickerKind] = useState<MemberImageKind | null>(null);
   const [consentAttestation, setConsentAttestation] = useState(false);
   const [aiGenerated, setAiGenerated] = useState(false);
 
@@ -108,6 +109,7 @@ export function useMemberImageManager(params: UseMemberImageManagerParams) {
     replacePreview(kind, URL.createObjectURL(file));
     setPendingKind(kind);
     setConfirmDeleteKind(null);
+    setPickerKind(null);
     setErrorMessage(null);
     setMessage(null);
     setPhase("uploading");
@@ -188,6 +190,7 @@ export function useMemberImageManager(params: UseMemberImageManagerParams) {
 
   async function removeForKind(kind: MemberImageKind): Promise<void> {
     setPendingKind(kind);
+    setPickerKind(null);
     setErrorMessage(null);
     setMessage(null);
     setPhase("saving");
@@ -222,6 +225,50 @@ export function useMemberImageManager(params: UseMemberImageManagerParams) {
     void uploadForKind(kind, file);
   }
 
+  function openPicker(kind: MemberImageKind): void {
+    setPickerKind((current) => (current === kind ? null : kind));
+    setConfirmDeleteKind(null);
+    setErrorMessage(null);
+    setMessage(null);
+  }
+
+  function closePicker(): void {
+    setPickerKind(null);
+  }
+
+  async function useLibraryImage(kind: MemberImageKind, mediaId: string): Promise<boolean> {
+    setPendingKind(kind);
+    setErrorMessage(null);
+    setMessage(null);
+    setConfirmDeleteKind(null);
+    setPhase("saving");
+    const saved = await requestSetMemberImage({
+      familyId,
+      memberId,
+      kind,
+      mediaId,
+      expectedProfileRevision: revisionRef.current,
+      idempotencyKey: crypto.randomUUID(),
+    });
+    if (!saved.ok) {
+      setPhase("error");
+      setErrorMessage(
+        `${MEMBER_IMAGE_CONTENT.savingErrorPrefix}${formatApiErrorNotice(saved.error)}`,
+      );
+      setPendingKind(null);
+      return false;
+    }
+    revisionRef.current = saved.data.profileRevision;
+    replacePreview(kind, null);
+    setMediaIds((current) => ({ ...current, [kind]: saved.data.mediaId }));
+    setPendingKind(null);
+    setPickerKind(null);
+    setPhase("success");
+    setMessage(MEMBER_IMAGE_CONTENT.librarySelectedNotice);
+    router.refresh();
+    return true;
+  }
+
   function requestRemove(kind: MemberImageKind): void {
     setConfirmDeleteKind(kind);
     setErrorMessage(null);
@@ -247,11 +294,15 @@ export function useMemberImageManager(params: UseMemberImageManagerParams) {
     errorMessage,
     pendingKind,
     confirmDeleteKind,
+    pickerKind,
     consentAttestation,
     setConsentAttestation,
     aiGenerated,
     setAiGenerated,
     selectFiles,
+    openPicker,
+    closePicker,
+    useLibraryImage,
     requestRemove,
     cancelRemove,
     confirmRemove: removeForKind,

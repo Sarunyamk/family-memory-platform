@@ -177,7 +177,6 @@ export async function createMember(params: {
         db: tx,
         familyId,
         mediaId: portraitMediaId,
-        kind: "portrait",
       });
     }
     if (cardImageMediaId) {
@@ -185,7 +184,6 @@ export async function createMember(params: {
         db: tx,
         familyId,
         mediaId: cardImageMediaId,
-        kind: "cardImage",
       });
     }
 

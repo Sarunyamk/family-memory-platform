@@ -73,7 +73,7 @@ export async function setMemberImage(params: {
       throw profileRevisionConflictError(latest);
     }
 
-    const media = await assertProfileMediaEligible({ db: tx, familyId, memberId, mediaId, kind });
+    const media = await assertProfileMediaEligible({ db: tx, familyId, mediaId });
     const reference = MEMBER_IMAGE_REFERENCE_BY_KIND[kind];
     const updated = await tx.member.update({
       where: { id: member.id },

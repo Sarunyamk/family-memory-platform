@@ -3,8 +3,10 @@
 import Image from "next/image";
 import { AtteeMascot } from "@/components/mascot/attee-mascot";
 import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button-link";
 import { MEMBER_IMAGE_ACCEPT } from "@/features/media/constants/media-ui";
 import { MediaImage } from "@/features/media/components/media-image";
+import { MediaLibraryPicker } from "@/features/media/components/media-library-picker";
 import { MEMBER_IMAGE_CONTENT } from "../constants/member-image-content";
 import { useMemberImageManager } from "../hooks/use-member-image-manager";
 import type { MemberImageKind } from "../types";
@@ -93,6 +95,12 @@ export function MemberImageManager({
           <span>{MEMBER_IMAGE_CONTENT.aiLabel}</span>
         </label>
       </div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-meta text-muted">{MEMBER_IMAGE_CONTENT.readonlyNote}</p>
+        <ButtonLink href={`/families/${familyId}/media`} variant="ghost">
+          {MEMBER_IMAGE_CONTENT.libraryManageLinkLabel}
+        </ButtonLink>
+      </div>
       <div className="grid gap-3 md:grid-cols-2">
         {IMAGE_SLOTS.map((slot) => {
           const previewUrl = manager.previewByKind[slot.kind];
@@ -178,6 +186,17 @@ export function MemberImageManager({
                       ? MEMBER_IMAGE_CONTENT.replaceAction
                       : MEMBER_IMAGE_CONTENT.uploadAction}
                 </Button>
+                {confirming ? null : (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    disabled={manager.busy}
+                    aria-expanded={manager.pickerKind === slot.kind}
+                    onClick={() => manager.openPicker(slot.kind)}
+                  >
+                    {MEMBER_IMAGE_CONTENT.libraryButtonLabel}
+                  </Button>
+                )}
                 {hasImage && confirming ? (
                   <>
                     <Button
@@ -212,6 +231,13 @@ export function MemberImageManager({
               </div>
               {confirming ? (
                 <p className="text-meta text-danger">{MEMBER_IMAGE_CONTENT.removeConfirmMessage}</p>
+              ) : null}
+              {manager.pickerKind === slot.kind ? (
+                <MediaLibraryPicker
+                  familyId={familyId}
+                  onSelect={(mediaId) => manager.useLibraryImage(slot.kind, mediaId)}
+                  onClose={manager.closePicker}
+                />
               ) : null}
             </div>
           );

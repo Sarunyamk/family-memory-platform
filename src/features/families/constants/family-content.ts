@@ -13,6 +13,7 @@ export const FAMILY_CONTENT = {
   familyTimezonePrefix: "เขตเวลา",
   familyMembersLinkLabel: "ดูสมาชิกในครอบครัว",
   familyTreeLinkLabel: "ดูแผนผังครอบครัว",
+  familyMediaLinkLabel: "คลังสื่อ",
   familyNoRoleLabel: "ผู้ดูแลระบบแพลตฟอร์ม",
   accountTitle: "บัญชีของฉัน",
   accountFamiliesTitle: "ครอบครัวของคุณ",

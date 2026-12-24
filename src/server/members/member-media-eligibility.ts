@@ -1,5 +1,4 @@
 import type { Media, Prisma, PrismaClient, User } from "@/generated/prisma/client";
-import { MEMBER_IMAGE_PURPOSE_BY_KIND, type MemberImageKind } from "@/domain/constants/members";
 import type { MediaPurpose } from "@/domain/constants/media";
 import {
   consentHoldError,
@@ -15,14 +14,27 @@ export type ProfileMediaEligibility = Pick<
   "id" | "familyId" | "type" | "purpose" | "status" | "visibility" | "consentHold"
 >;
 
+const FAMILY_PROFILE_MEDIA_PURPOSES: ReadonlySet<string> = new Set([
+  "profile_portrait",
+  "profile_card_image",
+]);
+
+function isProfileMediaPurpose(purpose: string): boolean {
+  return FAMILY_PROFILE_MEDIA_PURPOSES.has(purpose);
+}
+
+/**
+ * Accepts any ready, Family-wide member-profile image for portrait/cardImage
+ * slots, including files uploaded for another Family member or the other
+ * profile slot (ADR-0034 bounded reuse). Consent hold, hidden, and non-profile
+ * media stay ineligible; profile-edit permission is checked by the caller.
+ */
 export async function assertProfileMediaEligible(params: {
   db: DbClient;
   familyId: string;
-  memberId?: string | null;
   mediaId: string;
-  kind: MemberImageKind;
 }): Promise<ProfileMediaEligibility> {
-  const { db, familyId, memberId, mediaId, kind } = params;
+  const { db, familyId, mediaId } = params;
   const media = await db.media.findUnique({
     where: { id: mediaId },
     select: {
@@ -33,22 +45,22 @@ export async function assertProfileMediaEligible(params: {
       status: true,
       visibility: true,
       consentHold: true,
-      upload: { select: { contextType: true, contextId: true } },
+      upload: { select: { contextType: true, purpose: true } },
     },
   });
   if (!media || media.familyId !== familyId || media.visibility === "hidden") {
     throw notFoundOrNoAccessError();
   }
-  const expectedPurpose = MEMBER_IMAGE_PURPOSE_BY_KIND[kind];
-  if (media.type !== "image" || media.purpose !== expectedPurpose) {
+  if (media.type !== "image" || !isProfileMediaPurpose(media.purpose)) {
     throw validationFailedError([{ field: "mediaId", code: "INVALID_MEDIA_PURPOSE" }]);
   }
   if (media.consentHold) throw consentHoldError();
   if (media.status !== "ready") throw sourceNotReadyError();
-  if (memberId && media.upload) {
-    if (media.upload.contextType !== "member" || media.upload.contextId !== memberId) {
-      throw validationFailedError([{ field: "mediaId", code: "INVALID_MEDIA_CONTEXT" }]);
-    }
+  if (
+    media.upload &&
+    (media.upload.contextType !== "member" || !isProfileMediaPurpose(media.upload.purpose))
+  ) {
+    throw validationFailedError([{ field: "mediaId", code: "INVALID_MEDIA_CONTEXT" }]);
   }
   return media;
 }
