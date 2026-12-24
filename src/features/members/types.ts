@@ -41,6 +41,39 @@ export type MemberCardView = {
   ownerLabel: string;
 };
 
+export type MemberProfileSource = MemberCardSource & {
+  likes: string | null;
+  dislikes: string | null;
+};
+
+export type MemberProfileDetailView = {
+  memberId: string;
+  nickname: string;
+  initial: string;
+  alias: string | null;
+  lifeStatus: MemberLifeStatus;
+  effectiveGeneration: number;
+  lifeStatusLabel: string;
+  lifeStatusTone: BadgeTone;
+  generationLabel: string;
+  generationTone: BadgeTone;
+  facts: readonly MemberCardDetail[];
+  bio: string | null;
+  ownerLabel: string;
+};
+
+export type MemberRelativeGroup = {
+  label: string;
+  names: readonly string[];
+};
+
+export type LifeBookMemoryPreview = {
+  memoryId: string;
+  title: string;
+  eventDateLabel: string;
+  excerpt: string;
+};
+
 export type MemberFilterOption = {
   value: string;
   label: string;

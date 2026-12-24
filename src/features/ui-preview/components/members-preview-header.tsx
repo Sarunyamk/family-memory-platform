@@ -16,9 +16,14 @@ export function MembersPreviewHeader() {
           ตัวอย่างรายชื่อสำหรับค้นหาชื่อเล่น/ฉายา กรองรุ่นและสถานะชีวิต พร้อมสถานะโหลด ว่าง ผิดพลาด และไม่มีสิทธิ์
         </p>
       </div>
-      <ButtonLink href="/preview/ui" variant="secondary">
-        กลับหน้า preview
-      </ButtonLink>
+      <div className="flex flex-wrap gap-3">
+        <ButtonLink href="/preview/ui/members/profile" variant="secondary">
+          ดูตัวอย่างโปรไฟล์
+        </ButtonLink>
+        <ButtonLink href="/preview/ui" variant="secondary">
+          กลับหน้า preview
+        </ButtonLink>
+      </div>
     </header>
   );
 }
