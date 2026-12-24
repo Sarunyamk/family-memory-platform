@@ -1,6 +1,6 @@
 # Coding Conventions & Project Scaffold — Our Roots
 
-อัปเดต: 2026-12-23 — ข้อตกลง convention รอบ Phase 2 (ผู้ใช้ยืนยัน 2026-12-23) ใช้กับงานตั้งแต่นี้ไป; ยึดร่วมกับ [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md) และ [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md). สถานะ repo: Phase 0 gate ผ่าน, Phase 1 scaffold เสร็จ, Phase 2 core schema (IT-003) เสร็จ; งานถัดไป IT-004 เป็นต้นไป. ดู [STATUS](STATUS.md) และ [Shared code registry](shared-code-registry.md)
+อัปเดต: 2026-12-24 — เพิ่มกฎ incremental UI/TSX slices (§6.1) ก่อนเริ่มงาน UI; ข้อตกลง convention รอบ Phase 2 (ผู้ใช้ยืนยัน 2026-12-23) ใช้กับงานตั้งแต่นี้ไป; ยึดร่วมกับ [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md) และ [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md). สถานะ repo: Phase 0 gate ผ่าน, Phase 1 scaffold เสร็จ, Phase 2–3 foundation/tree backend ถึง IT-008 committed `f3e75b5`; งานถัดไป IT-009 เริ่มด้วย 3A (tree read/layout API + performance dataset) แล้วจึงเริ่ม UI slice 0. ดู [STATUS](STATUS.md) และ [Shared code registry](shared-code-registry.md)
 
 ## 1. หลักการกลาง
 
@@ -128,6 +128,16 @@ docs/shared-code-registry.md
 - Mutation ที่มี idempotency/conflict ต้องใช้ key/precondition ตาม API contract; แสดง `saved` หลัง server ยืนยันเท่านั้น; draft ข้อความในเครื่อง ≤24 ชม. ตาม [board-collaboration](board-collaboration.md) และตรวจสิทธิ์ก่อนคืน/ส่ง
 - Error/ผลลัพธ์ใช้ envelope และ error code กลางตาม [api-contract](api-contract.md)/[api-cross-cutting-contract](api-cross-cutting-contract.md); ข้อความ 403/404 กลางตาม ADR-0006 (ห้าม hardcode ข้อความกระจาย)
 
+### 6.1 Incremental UI/TSX slices (บังคับก่อนเริ่มงาน UI)
+
+- **หนึ่ง slice = หนึ่งหน่วยที่ตรวจได้:** หนึ่งหน้า, หนึ่ง flow หรือหนึ่ง component family (เช่น app shell/primitives, list/search, profile, tree view) เท่านั้น; ห้ามทำ UI/TSX หลายหน้า/หลาย flow รวมกันเป็นชิ้นใหญ่ และห้ามเริ่ม UI ก่อนบันทึกกฎ nàyในเอกสาร (บันทึกแล้ว 2026-12-24)
+- **เริ่มที่ UI slice 0:** app shell, design tokens และ shared UI primitives ใน `src/components/ui` + ตัวอย่าง/preview ที่รันได้ ก่อนสร้างหน้า feature แรก
+- **ก่อนลงมือทุก slice:** ระบุขอบเขต, ไฟล์ที่จะเพิ่ม/แก้, acceptance และ checks ที่จะรันแบบสั้น ๆ; ถ้าต้องเปลี่ยน contract/backend ให้แยกงานและส่งตรวจตามรอบของมันก่อน ไม่ซ่อนไว้ใน UI slice
+- **ขอบเขตคุณภาพของ slice:** คง Server Components First (§6), ใช้ `'use client'` เฉพาะ leaf ที่จำเป็นจริง, ใช้ design tokens/primitives ที่มีอยู่ก่อนสร้างใหม่, ครอบคลุม loading/empty/error/conflict/no-permission ตาม flow, mobile-first 360px, Thai typography, keyboard/focus/alt/reduced motion ตาม §8 และอัปเดต [shared-code-registry.md](shared-code-registry.md) เมื่อเพิ่ม shared component/util
+- **ตรวจก่อนส่ง:** รัน local dev/preview ที่เปิดดูได้จริง + checks ตาม §3.2 (`pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`; ถ้าแตะ UI/flow ให้รัน `pnpm test:e2e` และ axe/visual checks ตาม scope) แล้วบันทึกผลรันจริง/ข้อจำกัด; ห้ามอ้างผลที่ไม่ได้รัน
+- **หยุดพักเพื่อ review ทุก slice:** ส่งสรุป (สิ่งที่เปลี่ยน, ไฟล์, คำสั่ง/ผลรันจริง, ข้อจำกัด/ความเสี่ยง, `git diff --stat`, แผน commit ตาม topic) แล้วหยุดรอผู้ใช้ตรวจ/อนุมัติก่อน `git commit`/`git push` และก่อนเริ่ม slice ถัดไป; ถ้าผู้ใช้สั่งแก้ ให้แก้ → ตรวจใหม่ → อัปเดตเอกสาร/PROGRESS → ส่งตรวจใหม่
+- **หลังอนุมัติ:** commit/push ตาม topic ของ slice นั้น (หนึ่ง slice = หนึ่ง topic commit หรือมากกว่าตามที่ระบุ) และอัปเดต PROGRESS/STATUS ก่อนเริ่ม slice ถัดไป; รายละเอียดขั้นตอนอยู่ที่ [workflow §4](agents/workflow.md)
+
 ## 7. Server, authorization, audit และ privacy
 
 - ทุก route handler/server action ต้อง authenticate → authorize (account Active/Family membership/role/ownership/visibility/time/consent/quota) → validate → service → repository; ห้ามเชื่อ actor/target จาก client โดยตรง
@@ -167,8 +177,8 @@ docs/shared-code-registry.md
 - Local DB ใช้ Neon branch/DB แยก ผ่าน env/connection string — ไม่ต้องติดตั้ง Docker; ต้องแยก branch/env และไม่ใช้ข้อมูลจริง
 - คำสั่งใน README ต้องใช้ได้บน PowerShell/cmd (และ CI Linux); หลีกเลี่ยง path separator แบบ hardcode
 
-## 12. สถานะ scaffold ปัจจุบัน (2026-12-23)
+## 12. สถานะ scaffold ปัจจุบัน (2026-12-24)
 
 - Phase 1 scaffold เสร็จ: `package.json`, `pnpm-lock.yaml`, `tsconfig.json`, ESLint/Prettier, Tailwind 4, Vitest/Playwright, `.env.example`, CI workflow, `src/app` + `/api/health`
-- Phase 2 Foundation เริ่มแล้ว: `prisma/schema.prisma` + migration `20261223000000_init_core` + seed, `src/server/env.ts` (Zod), `src/server/db/prisma.ts`, shared registry [docs/shared-code-registry.md](shared-code-registry.md)
-- ขั้นถัดไป: IT-004/005/006 (Better Auth/session, invite/activation/recovery, Family/roles/capability) — ดู [STATUS](STATUS.md)
+- Phase 2–3 backend foundation ถึง IT-008 committed `f3e75b5` (ดู [STATUS](STATUS.md), [ADR-0050](adr/0050-it008-members-tree-life-book-assumptions.md)); ยังไม่มี UI/TSX
+- ขั้นถัดไป: IT-009 เริ่มด้วย 3A (tree read/layout API + performance dataset 300/1,000 members) แล้วจึงเริ่ม UI slice 0 ตาม §6.1 — ดู [STATUS](STATUS.md)

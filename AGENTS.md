@@ -16,6 +16,10 @@ The user requires a separate discussion of library choices and coding convention
 
 Follow `docs/coding-conventions.md`: separate files/folders by responsibility (utils/functions, types/Zod, components, constants, server), kebab-case file names, one component per file (similar component families may share a file), one file per shared function, shared code documented in `docs/shared-code-registry.md`, Zod validation for env before use, constants in topic-split folders, Server Components First with `'use client'` only on justified leaves, no unnecessary hardcoding, tests colocated (`tests/e2e/` for E2E), and the before/after-coding checks listed there.
 
+### Incremental UI/TSX workflow
+
+UI/TSX work ships in small, reviewable slices: one page, flow, or component family per slice; never big-bang UI. Start with UI slice 0 (app shell, design tokens, shared UI primitives) before feature screens. For each slice: state scope, files, acceptance, and checks; implement only that slice; run a runnable local preview plus proportionate checks (`pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, and UI checks such as `pnpm test:e2e`/axe when applicable); then stop and send a review summary with actual results and `git diff --stat`. Wait for explicit user approval before committing/pushing and before starting the next slice. Keep Server Components First and isolate `'use client'` to justified leaves. See `docs/coding-conventions.md` §6.1 and `docs/agents/workflow.md` §4.
+
 ### Progress tracking and related docs
 
 After every work item, before asking for review, update [docs/PROGRESS.md](docs/PROGRESS.md) (tick completed checklist items with evidence, update current/next item and pending-review list) and all related docs (STATUS, ADR/spec, README, shared-code-registry, ticket/checklist as applicable). Never tick an item without actual evidence/results, and keep untested/runtime-gate items open. Detail stays in STATUS/tickets/ADRs; PROGRESS is the at-a-glance checklist for the user.
