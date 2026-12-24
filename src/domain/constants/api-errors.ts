@@ -26,6 +26,13 @@ export const API_ERROR_CODES = {
   idempotencyInProgress: "IDEMPOTENCY_IN_PROGRESS",
   invalidCredentials: "INVALID_CREDENTIALS",
   notFound: "NOT_FOUND",
+  inputTooLarge: "INPUT_TOO_LARGE",
+  sourceNotReady: "SOURCE_NOT_READY",
+  consentHold: "CONSENT_HOLD",
+  serviceUnavailable: "SERVICE_UNAVAILABLE",
+  mediaCapReached: "MEDIA_CAP_REACHED",
+  storageFull: "STORAGE_FULL",
+  quotaCountFull: "QUOTA_COUNT_FULL",
 } as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[keyof typeof API_ERROR_CODES];
@@ -58,4 +65,11 @@ export const API_ERROR_MESSAGES = {
   idempotencyInProgress: "คำขอที่ใช้ Idempotency-Key นี้กำลังประมวลผลอยู่ กรุณาลองใหม่ภายหลัง",
   invalidCredentials: "ชื่อเข้าใช้หรือรหัสผ่านไม่ถูกต้อง",
   notFound: "ไม่พบรายการ",
+  inputTooLarge: "ไฟล์มีขนาดใหญ่เกินกำหนด",
+  sourceNotReady: "ไฟล์นี้ยังไม่พร้อมใช้งาน",
+  consentHold: "ไม่สามารถใช้ไฟล์นี้ได้จนกว่าจะผ่านการตรวจ consent",
+  serviceUnavailable: "บริการยังไม่พร้อมใช้งาน กรุณาลองใหม่อีกครั้ง",
+  mediaCapReached: "จำนวนสื่อในรายการนี้ถึงขีดจำกัดแล้ว",
+  storageFull: "พื้นที่จัดเก็บไม่เพียงพอ",
+  quotaCountFull: "จำนวนรายการถึงขีดจำกัดแล้ว",
 } as const;

@@ -9,11 +9,21 @@ export function malformedRequestError(): ApiError {
   });
 }
 
-export function unsupportedMediaTypeError(): ApiError {
+export function unsupportedMediaTypeError(
+  message: string = API_ERROR_MESSAGES.unsupportedMediaType,
+): ApiError {
   return new ApiError({
     status: 415,
     code: API_ERROR_CODES.unsupportedMediaType,
-    message: API_ERROR_MESSAGES.unsupportedMediaType,
+    message,
+  });
+}
+
+export function inputTooLargeError(message: string = API_ERROR_MESSAGES.inputTooLarge): ApiError {
+  return new ApiError({
+    status: 413,
+    code: API_ERROR_CODES.inputTooLarge,
+    message,
   });
 }
 
@@ -190,5 +200,55 @@ export function notFoundError(): ApiError {
     status: 404,
     code: API_ERROR_CODES.notFound,
     message: API_ERROR_MESSAGES.notFound,
+  });
+}
+
+export function sourceNotReadyError(message: string = API_ERROR_MESSAGES.sourceNotReady): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.sourceNotReady,
+    message,
+  });
+}
+
+export function consentHoldError(): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.consentHold,
+    message: API_ERROR_MESSAGES.consentHold,
+  });
+}
+
+export function serviceUnavailableError(
+  message: string = API_ERROR_MESSAGES.serviceUnavailable,
+): ApiError {
+  return new ApiError({
+    status: 503,
+    code: API_ERROR_CODES.serviceUnavailable,
+    message,
+  });
+}
+
+export function storageFullError(): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.storageFull,
+    message: API_ERROR_MESSAGES.storageFull,
+  });
+}
+
+export function mediaCapReachedError(): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.mediaCapReached,
+    message: API_ERROR_MESSAGES.mediaCapReached,
+  });
+}
+
+export function quotaCountFullError(): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.quotaCountFull,
+    message: API_ERROR_MESSAGES.quotaCountFull,
   });
 }

@@ -37,4 +37,7 @@ export const IDEMPOTENCY_ACTIONS = {
   leaveGroup: "families.groups.leave",
   updateUserStatus: "admin.users.status",
   updatePlatformRole: "admin.users.platformRole",
+  mediaUploadComplete: "media.uploads.complete",
+  mediaUploadCancel: "media.uploads.cancel",
+  mediaUploadRetry: "media.uploads.retry",
 } as const;
