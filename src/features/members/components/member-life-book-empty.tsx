@@ -1,3 +1,4 @@
+import { AtteeMascot } from "@/components/mascot/attee-mascot";
 import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState } from "@/components/ui/empty-state";
 
@@ -11,6 +12,7 @@ export function MemberLifeBookEmpty({ familyId }: { familyId: string }) {
         Life Book
       </h2>
       <EmptyState
+        illustration={<AtteeMascot size="md" state="empty" className="mx-auto" />}
         title="ยังไม่มีความทรงจำที่แท็กสมาชิกคนนี้"
         description="เมื่อมีความทรงจำที่แท็กสมาชิกคนนี้ รายการจะปรากฏที่นี่และเรียงตามวันที่เหตุการณ์ล่าสุดก่อน"
         action={

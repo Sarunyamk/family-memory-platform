@@ -3,6 +3,7 @@ import { FamilyAppShell } from "@/features/families/components/family-app-shell"
 import { loadFamilyPageContext } from "@/features/families/server/load-family-page";
 import { MemberLifeBookEmpty } from "@/features/members/components/member-life-book-empty";
 import { MemberLifeBookSection } from "@/features/members/components/member-life-book-section";
+import { MemberProfileBookExperience } from "@/features/members/components/member-profile-book-experience";
 import { MemberProfileOverview } from "@/features/members/components/member-profile-overview";
 import { MemberRelativesSection } from "@/features/members/components/member-relatives-section";
 import { loadMemberProfilePageData } from "@/features/members/server/load-member-profile-page-data";
@@ -48,13 +49,17 @@ export default async function MemberProfilePage({ params }: MemberProfilePagePro
             </p>
           </div>
         </div>
-        <MemberProfileOverview member={profile} />
-        <MemberRelativesSection groups={relatives} familyId={familyId} />
-        {memories.length === 0 ? (
-          <MemberLifeBookEmpty familyId={familyId} />
-        ) : (
-          <MemberLifeBookSection memories={memories} />
-        )}
+        <MemberProfileBookExperience
+          overview={<MemberProfileOverview member={profile} />}
+          relatives={<MemberRelativesSection groups={relatives} familyId={familyId} />}
+          lifeBook={
+            memories.length === 0 ? (
+              <MemberLifeBookEmpty familyId={familyId} />
+            ) : (
+              <MemberLifeBookSection memories={memories} />
+            )
+          }
+        />
       </div>
     </FamilyAppShell>
   );

@@ -4,7 +4,7 @@ import type { LifeBookMemoryView } from "../types";
 
 export function MemberLifeBookMemoryCard({ memory }: { memory: LifeBookMemoryView }) {
   return (
-    <Card className="h-full">
+    <Card className="member-book-page h-full">
       <CardHeader>
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="neutral">{memory.eventDateLabel}</Badge>
