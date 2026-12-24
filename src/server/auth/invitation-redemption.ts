@@ -10,6 +10,7 @@ import {
   type RedeemInvitationInput,
 } from "@/domain/schemas/invitation";
 import { writeAuditEvent } from "@/server/audit/write-audit-event";
+import { acquireTransactionAdvisoryLock } from "@/server/db/advisory-lock";
 import { DB_TRANSACTION_OPTIONS } from "@/server/db/transaction-options";
 import { getServerEnv } from "@/server/env";
 import { invitationInvalidError, validationFailedError } from "@/server/http/api-errors";
@@ -20,6 +21,7 @@ import type { AccountMode, InspectedInvitation, RedeemedInvitation } from "./inv
 
 const invitationPublicInclude = {
   family: { select: { id: true, name: true } },
+  member: { select: { id: true, nickname: true, deletedAt: true, familyId: true } },
   targetUser: {
     select: {
       id: true,
@@ -191,8 +193,12 @@ export async function inspectInvitation(params: {
   return {
     invitationId: verified.invitation.id,
     familyName: verified.invitation.family.name,
-    // Member model arrives in IT-008; invitation member linking is not resolved yet.
-    memberNickname: null,
+    memberNickname:
+      verified.invitation.member &&
+      !verified.invitation.member.deletedAt &&
+      verified.invitation.member.familyId === verified.invitation.familyId
+        ? verified.invitation.member.nickname
+        : null,
     roleLabelsToGrant: verified.roles.map((role) => FAMILY_ROLE_LABELS_TH[role]),
     accountMode: verified.accountMode,
   };
@@ -361,6 +367,59 @@ async function acceptInvitation(params: {
           roles,
         },
       });
+
+      if (invitation.memberId) {
+        await acquireTransactionAdvisoryLock(tx, `member-custody:${invitation.memberId}`);
+        const member = await tx.member.findFirst({
+          where: { id: invitation.memberId, familyId: invitation.familyId },
+        });
+        if (!member || member.deletedAt) throw invitationInvalidError();
+        if (member.ownerUserId && member.ownerUserId !== target.id) {
+          throw invitationInvalidError();
+        }
+        if (!member.ownerUserId) {
+          const otherOwned = await tx.member.findFirst({
+            where: {
+              familyId: invitation.familyId,
+              ownerUserId: target.id,
+              id: { not: member.id },
+            },
+            select: { id: true },
+          });
+          if (otherOwned) throw invitationInvalidError();
+          const suspended = await tx.profileHelper.updateMany({
+            where: { memberId: member.id, status: "active" },
+            data: { status: "suspended", confirmedAt: null },
+          });
+          const boundMember = await tx.member.update({
+            where: { id: member.id },
+            data: {
+              ownerUserId: target.id,
+              custodianUserId: null,
+              custodyRevision: { increment: 1 },
+            },
+            select: { custodyRevision: true },
+          });
+          await writeAuditEvent(tx, {
+            action: "profile_access_change",
+            actorUserId: target.id,
+            actorRoleSummary: freshMode === "new" ? "new_user" : "existing_user",
+            familyId: invitation.familyId,
+            targetType: "member",
+            targetId: member.id,
+            outcome: "success",
+            requestId,
+            changeSummary: {
+              action: "owner_bind",
+              invitationId: invitation.id,
+              previousCustodianUserId: member.custodianUserId,
+              suspendedHelperCount: suspended.count,
+              custodyRevisionBefore: member.custodyRevision,
+              custodyRevisionAfter: boundMember.custodyRevision,
+            },
+          });
+        }
+      }
 
       const family = await tx.family.update({
         where: { id: invitation.familyId },

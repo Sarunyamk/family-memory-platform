@@ -262,6 +262,11 @@ export async function removeFamilyMembership(params: {
         ? 0
         : (await tx.capabilityOverride.deleteMany({ where: { familyId, userId: targetUserId } }))
             .count;
+    const profileHelpersRemoved = (
+      await tx.profileHelper.deleteMany({
+        where: { userId: targetUserId, member: { familyId } },
+      })
+    ).count;
 
     await tx.membership.delete({ where: { id: target.id } });
     const updatedFamily = await tx.family.update({
@@ -283,6 +288,7 @@ export async function removeFamilyMembership(params: {
         roles: canonicalRoleList(target.roles),
         groupMembershipsRemoved: groupMembershipRemoved,
         capabilityOverridesRemoved: overridesRemoved,
+        profileHelpersRemoved,
         authorizationRevisionBefore: family.authorizationRevision,
         authorizationRevisionAfter: updatedFamily.authorizationRevision,
       },

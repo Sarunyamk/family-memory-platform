@@ -10,7 +10,11 @@ import { isUuid } from "@/lib/validation/is-uuid";
 import { writeAuditEvent } from "@/server/audit/write-audit-event";
 import { DB_TRANSACTION_OPTIONS } from "@/server/db/transaction-options";
 import { getServerEnv } from "@/server/env";
-import { notFoundOrNoAccessError, stateConflictError } from "@/server/http/api-errors";
+import {
+  notFoundOrNoAccessError,
+  stateConflictError,
+  validationFailedError,
+} from "@/server/http/api-errors";
 import { assertFamilyOwnerOrSuperAdmin, assertSuperAdmin } from "./authorization";
 import { createInvitationSecrets } from "./invitation-secrets";
 import type { IssuedInvitation } from "./invitation-types";
@@ -88,6 +92,38 @@ async function assertTargetEligibleInTransaction(
   });
   if (pending) {
     throw stateConflictError("มีคำเชิญที่รอตอบรับอยู่แล้วสำหรับผู้ใช้นี้");
+  }
+}
+
+async function assertMemberLinkableInTransaction(
+  tx: Prisma.TransactionClient,
+  params: { familyId: string; memberId: string | null; targetUserId: string },
+): Promise<void> {
+  const { familyId, memberId, targetUserId } = params;
+  if (!memberId) return;
+  if (!isUuid(memberId)) {
+    throw validationFailedError([{ field: "memberId", code: "INVALID_MEMBER" }]);
+  }
+  const member = await tx.member.findFirst({
+    where: { id: memberId, familyId, deletedAt: null },
+    select: { id: true, ownerUserId: true },
+  });
+  if (!member) {
+    throw validationFailedError([{ field: "memberId", code: "INVALID_MEMBER" }]);
+  }
+  if (member.ownerUserId && member.ownerUserId !== targetUserId) {
+    throw stateConflictError("โปรไฟล์นี้ผูกบัญชีผู้ใช้อื่นอยู่แล้ว");
+  }
+  const otherOwned = await tx.member.findFirst({
+    where: {
+      familyId,
+      ownerUserId: targetUserId,
+      id: { not: member.id },
+    },
+    select: { id: true },
+  });
+  if (otherOwned) {
+    throw stateConflictError("ผู้ใช้นี้ผูกโปรไฟล์อื่นในครอบครัวนี้อยู่แล้ว");
   }
 }
 
@@ -171,6 +207,11 @@ export async function issueAdminInvitation(params: {
   const now = new Date();
   return db.$transaction(async (tx) => {
     await assertTargetEligibleInTransaction(tx, input.familyId, targetUserId, now);
+    await assertMemberLinkableInTransaction(tx, {
+      familyId: input.familyId,
+      memberId: input.memberId ?? null,
+      targetUserId,
+    });
     return createInvitationInTransaction(tx, {
       actor,
       familyId: input.familyId,
@@ -220,6 +261,11 @@ export async function issueOwnerInvitation(params: {
     }
 
     await assertTargetEligibleInTransaction(tx, familyId, target.id, now);
+    await assertMemberLinkableInTransaction(tx, {
+      familyId,
+      memberId: input.memberId ?? null,
+      targetUserId: target.id,
+    });
 
     return createInvitationInTransaction(tx, {
       actor,
@@ -387,6 +433,11 @@ async function reissueInvitationInTransaction(
   }
 
   await assertTargetEligibleInTransaction(tx, old.familyId, old.targetUserId, params.now, old.id);
+  await assertMemberLinkableInTransaction(tx, {
+    familyId: old.familyId,
+    memberId: old.memberId,
+    targetUserId: old.targetUserId,
+  });
 
   return createInvitationInTransaction(tx, {
     actor: params.actor,
