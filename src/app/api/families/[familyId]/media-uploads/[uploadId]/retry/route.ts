@@ -12,6 +12,7 @@ import { assertMediaUploadReplayAccess } from "@/server/media/media-authorizatio
 import { redactMediaUploadResultForReplay } from "@/server/media/media-upload-idempotency-result";
 import { getMediaObjectStorage } from "@/server/media/media-object-storage-provider";
 import { retryMediaUpload } from "@/server/media/media-uploads";
+import { authorizeMemberMediaUploadContext } from "@/server/members/member-media-eligibility";
 
 export const dynamic = "force-dynamic";
 
@@ -49,6 +50,7 @@ export async function POST(request: Request, context: Context): Promise<Response
           familyId,
           uploadId,
           requestId,
+          authorizeContext: authorizeMemberMediaUploadContext,
         });
         return { data, status: 202, resourceId: data.uploadId };
       },

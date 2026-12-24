@@ -11,6 +11,7 @@ import { executeIdempotentMutation } from "@/server/idempotency/execute-idempote
 import { assertMediaUploadReplayAccess } from "@/server/media/media-authorization";
 import { getMediaObjectStorage } from "@/server/media/media-object-storage-provider";
 import { completeMediaUpload } from "@/server/media/media-uploads";
+import { authorizeMemberMediaUploadContext } from "@/server/members/member-media-eligibility";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +54,7 @@ export async function POST(request: Request, context: Context): Promise<Response
           familyId,
           uploadId,
           requestId,
+          authorizeContext: authorizeMemberMediaUploadContext,
         });
         return {
           data,
