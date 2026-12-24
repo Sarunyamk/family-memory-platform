@@ -117,7 +117,11 @@ describe.runIf(runDbTests)("auth foundation (integration)", () => {
       },
     });
     expect(blocked.status).toBe(404);
-    expect(blocked.json).toEqual({ code: "NOT_FOUND", message: "Not found" });
+    expect(blocked.json).toMatchObject({
+      ok: false,
+      error: { code: "NOT_FOUND", message: "ไม่พบรายการ" },
+    });
+    expect(typeof blocked.json?.["requestId"]).toBe("string");
     expect(await prisma.user.count({ where: { email: `${PREFIX}-blocked@local.invalid` } })).toBe(
       0,
     );
@@ -127,7 +131,11 @@ describe.runIf(runDbTests)("auth foundation (integration)", () => {
       origin: "http://evil.example",
     });
     expect(evil.status).toBe(403);
-    expect(evil.json).toEqual({ code: "INVALID_ORIGIN", message: "Invalid origin" });
+    expect(evil.json).toMatchObject({
+      ok: false,
+      error: { code: "INVALID_ORIGIN", message: "Origin ไม่ถูกต้อง" },
+    });
+    expect(typeof evil.json?.["requestId"]).toBe("string");
 
     const missingOrigin = await callAuth("/sign-in/username", {
       body: { username: USERNAME, password: PASSPHRASE },

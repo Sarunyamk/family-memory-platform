@@ -1,6 +1,8 @@
+import { randomUUID } from "node:crypto";
 import { AUTH_SIGN_UP_PATH_PREFIX } from "@/lib/constants/auth";
 import { getPrisma } from "@/server/db/prisma";
 import { getServerEnv } from "@/server/env";
+import { normalizeAuthErrorResponse } from "./auth-error-envelope";
 import { getAuth } from "./config";
 import {
   invalidOriginResponse,
@@ -10,11 +12,12 @@ import {
 import { enforceSessionPolicy } from "./session-policy-store";
 
 export async function handleAuthRequest(request: Request): Promise<Response> {
+  const requestId = randomUUID();
   const url = new URL(request.url);
 
   // Public sign-up stays disabled; users are provisioned through invites/ops.
   if (url.pathname.startsWith(AUTH_SIGN_UP_PATH_PREFIX)) {
-    return publicSignUpDisabledResponse();
+    return publicSignUpDisabledResponse(requestId);
   }
 
   const env = getServerEnv();
@@ -24,7 +27,7 @@ export async function handleAuthRequest(request: Request): Promise<Response> {
     referer: request.headers.get("referer"),
     allowedOrigins: [env.NEXT_PUBLIC_APP_URL],
   });
-  if (!originAllowed) return invalidOriginResponse();
+  if (!originAllowed) return invalidOriginResponse(requestId);
 
   const auth = getAuth();
 
@@ -41,5 +44,6 @@ export async function handleAuthRequest(request: Request): Promise<Response> {
     }
   }
 
-  return auth.handler(request);
+  const response = await auth.handler(request);
+  return normalizeAuthErrorResponse(response, requestId);
 }

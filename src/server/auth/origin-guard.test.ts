@@ -57,19 +57,21 @@ describe("auth origin guard", () => {
     ).toBe(false);
   });
 
-  it("returns generic JSON errors", async () => {
-    const invalid = invalidOriginResponse();
+  it("returns generic JSON error envelopes with requestId", async () => {
+    const invalid = invalidOriginResponse("req-1");
     expect(invalid.status).toBe(403);
     await expect(invalid.json()).resolves.toEqual({
-      code: "INVALID_ORIGIN",
-      message: "Invalid origin",
+      ok: false,
+      error: { code: "INVALID_ORIGIN", message: "Origin ไม่ถูกต้อง" },
+      requestId: "req-1",
     });
 
-    const disabled = publicSignUpDisabledResponse();
+    const disabled = publicSignUpDisabledResponse("req-2");
     expect(disabled.status).toBe(404);
     await expect(disabled.json()).resolves.toEqual({
-      code: "NOT_FOUND",
-      message: "Not found",
+      ok: false,
+      error: { code: "NOT_FOUND", message: "ไม่พบรายการ" },
+      requestId: "req-2",
     });
   });
 });

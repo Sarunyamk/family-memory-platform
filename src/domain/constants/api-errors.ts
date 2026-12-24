@@ -20,6 +20,12 @@ export const API_ERROR_CODES = {
   rateLimited: "RATE_LIMITED",
   internalError: "INTERNAL_ERROR",
   inviteInvalid: "INVITE_INVALID",
+  idempotencyKeyRequired: "IDEMPOTENCY_KEY_REQUIRED",
+  invalidIdempotencyKey: "INVALID_IDEMPOTENCY_KEY",
+  idempotencyKeyReused: "IDEMPOTENCY_KEY_REUSED",
+  idempotencyInProgress: "IDEMPOTENCY_IN_PROGRESS",
+  invalidCredentials: "INVALID_CREDENTIALS",
+  notFound: "NOT_FOUND",
 } as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[keyof typeof API_ERROR_CODES];
@@ -46,4 +52,10 @@ export const API_ERROR_MESSAGES = {
   rateLimited: "มีคำขอมากเกินไป กรุณาลองใหม่ภายหลัง",
   internalError: "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง",
   inviteInvalid: "คำเชิญไม่ถูกต้องหรือหมดอายุแล้ว",
+  idempotencyKeyRequired: "ต้องส่ง Idempotency-Key สำหรับคำสั่งนี้",
+  invalidIdempotencyKey: "Idempotency-Key ไม่ถูกต้อง",
+  idempotencyKeyReused: "Idempotency-Key นี้ถูกใช้กับคำขออื่นแล้ว",
+  idempotencyInProgress: "คำขอที่ใช้ Idempotency-Key นี้กำลังประมวลผลอยู่ กรุณาลองใหม่ภายหลัง",
+  invalidCredentials: "ชื่อเข้าใช้หรือรหัสผ่านไม่ถูกต้อง",
+  notFound: "ไม่พบรายการ",
 } as const;

@@ -143,3 +143,52 @@ export function invalidCursorError(): ApiError {
     message: API_ERROR_MESSAGES.invalidCursor,
   });
 }
+
+export function idempotencyKeyRequiredError(): ApiError {
+  return new ApiError({
+    status: 400,
+    code: API_ERROR_CODES.idempotencyKeyRequired,
+    message: API_ERROR_MESSAGES.idempotencyKeyRequired,
+  });
+}
+
+export function invalidIdempotencyKeyError(): ApiError {
+  return new ApiError({
+    status: 400,
+    code: API_ERROR_CODES.invalidIdempotencyKey,
+    message: API_ERROR_MESSAGES.invalidIdempotencyKey,
+  });
+}
+
+export function idempotencyKeyReusedError(): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.idempotencyKeyReused,
+    message: API_ERROR_MESSAGES.idempotencyKeyReused,
+  });
+}
+
+export function idempotencyInProgressError(retryAfterSeconds: number): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.idempotencyInProgress,
+    message: API_ERROR_MESSAGES.idempotencyInProgress,
+    retryAfterSeconds,
+  });
+}
+
+export function invalidCredentialsError(): ApiError {
+  return new ApiError({
+    status: 401,
+    code: API_ERROR_CODES.invalidCredentials,
+    message: API_ERROR_MESSAGES.invalidCredentials,
+  });
+}
+
+export function notFoundError(): ApiError {
+  return new ApiError({
+    status: 404,
+    code: API_ERROR_CODES.notFound,
+    message: API_ERROR_MESSAGES.notFound,
+  });
+}

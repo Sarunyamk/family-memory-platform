@@ -34,26 +34,28 @@ export function isAllowedAuthOrigin({
   return allowedOrigins.some((allowed) => normalizeOrigin(allowed) === requestOrigin);
 }
 
-export function invalidOriginResponse(): Response {
-  return Response.json(
-    { code: "INVALID_ORIGIN", message: "Invalid origin" },
-    {
+import { API_ERROR_CODES, API_ERROR_MESSAGES } from "@/domain/constants/api-errors";
+import { ApiError } from "@/server/http/api-error";
+import { apiErrorResponse } from "@/server/http/api-error-response";
+
+export function invalidOriginResponse(requestId: string): Response {
+  return apiErrorResponse(
+    new ApiError({
       status: 403,
-      headers: {
-        "cache-control": "no-store",
-      },
-    },
+      code: API_ERROR_CODES.invalidOrigin,
+      message: API_ERROR_MESSAGES.invalidOrigin,
+    }),
+    requestId,
   );
 }
 
-export function publicSignUpDisabledResponse(): Response {
-  return Response.json(
-    { code: "NOT_FOUND", message: "Not found" },
-    {
+export function publicSignUpDisabledResponse(requestId: string): Response {
+  return apiErrorResponse(
+    new ApiError({
       status: 404,
-      headers: {
-        "cache-control": "no-store",
-      },
-    },
+      code: API_ERROR_CODES.notFound,
+      message: API_ERROR_MESSAGES.notFound,
+    }),
+    requestId,
   );
 }
