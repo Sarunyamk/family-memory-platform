@@ -1,0 +1,39 @@
+{
+  "measuredAt": "2026-12-24T08:18:37.457Z",
+  "environment": "local/dev foundation_dev (Neon)",
+  "iterationsPerSize": 12,
+  "metrics": [
+    {
+      "memberCount": 300,
+      "generationCount": 10,
+      "visibleMemberCount": 300,
+      "relationshipCount": 744,
+      "rowCount": 10,
+      "layoutWidth": 15184,
+      "layoutHeight": 2160,
+      "domainComputeMs": 18.27,
+      "coldMs": 4034.34,
+      "p50Ms": 3032.29,
+      "p95Ms": 6285.96,
+      "maxMs": 6285.96,
+      "iterations": 12,
+      "jsonBytes": 317087
+    },
+    {
+      "memberCount": 1000,
+      "generationCount": 10,
+      "visibleMemberCount": 1000,
+      "relationshipCount": 2496,
+      "rowCount": 10,
+      "layoutWidth": 50464,
+      "layoutHeight": 2160,
+      "domainComputeMs": 15.95,
+      "coldMs": 3787.07,
+      "p50Ms": 3567.46,
+      "p95Ms": 6955.59,
+      "maxMs": 6955.59,
+      "iterations": 12,
+      "jsonBytes": 1060406
+    }
+  ]
+}
