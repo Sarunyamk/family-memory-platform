@@ -1,3 +1,4 @@
+import { AmbientBackdrop } from "@/components/motion/ambient-backdrop";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "@xyflow/react/dist/style.css";
@@ -15,7 +16,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body
         className={`${notoSansThai.variable} ${notoSerifThai.variable} min-h-dvh bg-background font-sans text-foreground antialiased`}
       >
-        {children}
+        <AmbientBackdrop />
+        <div className="relative z-10">{children}</div>
       </body>
     </html>
   );

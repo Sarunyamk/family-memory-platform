@@ -1,7 +1,15 @@
 "use client";
 
+import { useEffect, useState, type KeyboardEvent } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { useAmbientActive } from "@/components/motion/use-ambient-active";
 import { joinClassNames } from "@/lib/styles/join-class-names";
+import { AtteeMascotAccessory } from "./attee-mascot-accessory";
+import { ATTEE_MASCOT_BEHAVIORS, type AtteeMascotState } from "./mascot-state";
+
+function isActivationKey(key: string): boolean {
+  return key === "Enter" || key === " ";
+}
 
 const MASCOT_SIZE_CLASSES = {
   sm: "h-24 w-auto",
@@ -15,30 +23,74 @@ export type AtteeMascotProps = {
   size?: AtteeMascotSize;
   className?: string;
   label?: string;
+  state?: AtteeMascotState;
+  interactive?: boolean;
 };
 
 /**
  * Original mascot "อาตี๋" (attee) rendered from project-owned SVG paths with
- * a gentle idle bob; reduced motion keeps the static illustration.
+ * a central behavior state machine, ambient breathing/blink, optional tap
+ * reaction, and reduced-motion static fallback. Ambient loops pause offscreen
+ * or when the tab is hidden via useAmbientActive.
  */
-export function AtteeMascot({ size = "md", className, label }: AtteeMascotProps) {
+export function AtteeMascot({
+  size = "md",
+  className,
+  label,
+  state = "idle",
+  interactive = false,
+}: AtteeMascotProps) {
   const reduceMotion = useReducedMotion();
+  const { ref, active } = useAmbientActive<HTMLDivElement>();
+  const [reacting, setReacting] = useState(false);
+  const effectiveState = reacting ? "welcome" : state;
+  const behavior = ATTEE_MASCOT_BEHAVIORS[effectiveState];
+  const shouldAnimate = active && !reduceMotion;
+  const ariaHidden = interactive ? undefined : label ? undefined : true;
+  const interactionLabel = label ?? (interactive ? "แตะอาตี๋เพื่อทักทาย" : undefined);
+  const handleActivate = (): void => {
+    setReacting(true);
+  };
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    const activation = isActivationKey(event.key);
+    const preventDefault = activation ? () => event.preventDefault() : () => undefined;
+    const activate = activation ? handleActivate : () => undefined;
+    preventDefault();
+    activate();
+  };
+
+  useEffect(() => {
+    const timer = reacting ? window.setTimeout(() => setReacting(false), 1100) : null;
+    const cancel = timer !== null ? () => window.clearTimeout(timer) : () => undefined;
+    return cancel;
+  }, [reacting]);
+
   return (
     <motion.div
-      aria-hidden={label ? undefined : true}
+      ref={ref}
+      role={interactive ? "button" : undefined}
+      tabIndex={interactive ? 0 : undefined}
+      aria-label={interactive ? interactionLabel : undefined}
+      aria-hidden={ariaHidden}
+      data-mascot-state={effectiveState}
+      onClick={interactive ? handleActivate : undefined}
+      onKeyDown={interactive ? handleKeyDown : undefined}
       className={joinClassNames(
-        "pointer-events-none select-none",
+        "select-none",
+        interactive
+          ? "pointer-events-auto cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+          : "pointer-events-none",
         MASCOT_SIZE_CLASSES[size],
         className,
       )}
-      animate={reduceMotion ? undefined : { y: [0, -5, 0], rotate: [0, -1.2, 1.2, 0] }}
-      transition={reduceMotion ? undefined : { duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+      animate={shouldAnimate ? behavior.animate : undefined}
+      transition={shouldAnimate ? behavior.transition : undefined}
     >
       <svg
         viewBox="0 0 300 420"
-        role={label ? "img" : undefined}
-        aria-label={label}
-        aria-hidden={label ? undefined : true}
+        role={!interactive && label ? "img" : undefined}
+        aria-label={!interactive ? label : undefined}
+        aria-hidden={interactive || !label ? true : undefined}
         className="h-full w-full overflow-visible"
       >
         <ellipse cx="150" cy="398" rx="78" ry="10" fill="var(--or-attee-ink)" opacity=".13" />
@@ -326,12 +378,16 @@ export function AtteeMascot({ size = "md", className, label }: AtteeMascotProps)
           stroke-width="7"
           stroke-linecap="round"
         />
-        <ellipse cx="118" cy="160" rx="13" ry="17" fill="var(--or-attee-ink)" />
-        <circle cx="113" cy="153" r="5.5" fill="var(--or-surface)" />
-        <circle cx="124" cy="167" r="2.6" fill="var(--or-surface)" />
-        <ellipse cx="182" cy="160" rx="13" ry="17" fill="var(--or-attee-ink)" />
-        <circle cx="177" cy="153" r="5.5" fill="var(--or-surface)" />
-        <circle cx="188" cy="167" r="2.6" fill="var(--or-surface)" />
+        <g className="attee-eye">
+          <ellipse cx="118" cy="160" rx="13" ry="17" fill="var(--or-attee-ink)" />
+          <circle cx="113" cy="153" r="5.5" fill="var(--or-surface)" />
+          <circle cx="124" cy="167" r="2.6" fill="var(--or-surface)" />
+        </g>
+        <g className="attee-eye">
+          <ellipse cx="182" cy="160" rx="13" ry="17" fill="var(--or-attee-ink)" />
+          <circle cx="177" cy="153" r="5.5" fill="var(--or-surface)" />
+          <circle cx="188" cy="167" r="2.6" fill="var(--or-surface)" />
+        </g>
         <ellipse cx="102" cy="188" rx="13" ry="7" fill="var(--or-attee-blush)" opacity=".45" />
         <ellipse cx="198" cy="188" rx="13" ry="7" fill="var(--or-attee-blush)" opacity=".45" />
         <path
@@ -490,6 +546,7 @@ export function AtteeMascot({ size = "md", className, label }: AtteeMascotProps)
             strokeLinecap="round"
           />
         </g>
+        <AtteeMascotAccessory accessory={behavior.accessory} />
       </svg>
     </motion.div>
   );
