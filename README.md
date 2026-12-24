@@ -2,7 +2,7 @@
 
 **Our Roots** (`family-memory-platform`) เป็นเว็บแอปสำหรับครอบครัวขนาดใหญ่หลายรุ่น ใช้บันทึกความสัมพันธ์ในครอบครัว ความทรงจำ รูปภาพ และวิดีโอ ให้ญาติทุกรุ่นดูและร่วมกันรักษาเรื่องราวของครอบครัวได้ โดยไม่ผูกบัญชีกับอีเมลหรือ LINE
 
-> **สถานะโปรเจกต์ (อัปเดต 2026-12-24):** ✅ **Phase 0 gate ผ่าน** — v1 ข้อกำหนด/สัญญา API/โมเดลข้อมูล/ops/QA ถูก freeze ใน [ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md) พร้อมหลักฐาน EV-001–EV-021. ✅ **Phase 1 Project Setup/scaffold เสร็จในระดับ local checks** — Next.js 16.5.3 + TypeScript 6.0.3 strict + Tailwind 4 + Vitest + Playwright + GitHub Actions CI + `.env.example`. **กำลังทำ Phase 2 — Foundation:** IT-003 (`2d8564d`), IT-004 (`47d3c8f`), IT-005 (`708e593`), IT-006 (`711810c`…`87c4696`) + CI fix (`63ef9b8`, `0caebde`, `35f3247`) commit+push และ GitHub Actions run `51310219019` ผ่าน; **IT-007 audit/redaction/idempotency K1–K2/error envelope/auth envelope** ผ่าน unit 40 + integration 25/25 ใน working tree — รอผู้ใช้ตรวจ/อนุมัติก่อน commit; ยังไม่ deploy Vercel/Production DB/R2; runtime gates ตาม ADR-0046 §5; prototype เดิมเป็น mock เท่านั้น
+> **สถานะโปรเจกต์ (อัปเดต 2026-12-24):** ✅ **Phase 0 gate ผ่าน** — v1 ข้อกำหนด/สัญญา API/โมเดลข้อมูล/ops/QA ถูก freeze ใน [ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md) พร้อมหลักฐาน EV-001–EV-021. ✅ **Phase 1 Project Setup/scaffold เสร็จในระดับ local checks** — Next.js 16.5.3 + TypeScript 6.0.3 strict + Tailwind 4 + Vitest + Playwright + GitHub Actions CI + `.env.example`. **กำลังทำ Phase 2 — Foundation:** IT-003 (`2d8564d`), IT-004 (`47d3c8f`), IT-005 (`708e593`), IT-006 (`711810c`…`87c4696`), CI fix (`63ef9b8`, `0caebde`, `35f3247`), IT-007 (`31992bb`…`0e015c3` แยก 7 topic) commit+push และ GitHub Actions run `51493502702` ผ่าน; **IT-010 media foundation** (schema/migration, Sharp/HEIC + FFmpeg/ffprobe, R2 SigV4, upload lifecycle/access routes) ผ่าน unit 27 ใหม่ + integration 2/2 ใน working tree — รอผู้ใช้ตรวจ/อนุมัติก่อน commit; ยังไม่ deploy Vercel/Production DB/R2; runtime gates ตาม ADR-0046 §5; prototype เดิมเป็น mock เท่านั้น
 
 ## Project Overview
 
@@ -13,7 +13,7 @@
 - ให้สมาชิกทุกคนรวมผู้สูงอายุ/ผู้ใช้ทั่วไปสร้างและร่วมเพิ่มเนื้อหาได้ โดยมีสิทธิ์และ consent ที่ชัดเจน
 - ใช้บัญชีที่ผู้ดูแลออกให้ (invite + passphrase + session) ไม่ต้องมีอีเมล/LINE
 - ตั้งเป้าใช้งานฟรีในระดับบริการตั้งต้น (งบ 0 บาท) และออกแบบสำหรับครอบครัวใหญ่ 1 ตระกูล/กลุ่มย่อย โดยรองรับผู้แก้บอร์ดพร้อมกัน 10 คนในบอร์ดเดียว
-- วางแผนทั้งเว็บและมือถือผ่านเบราว์เซอร์; เลือกแนวทาง stack แล้ว (TypeScript + Next.js full-stack, Neon/Prisma, Cloudflare, Vercel) ตาม [ADR-0035](docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md) แต่ยังไม่ติดตั้ง/implement
+- วางแผนทั้งเว็บและมือถือผ่านเบราว์เซอร์; เลือกและติดตั้ง stack แล้ว (TypeScript + Next.js full-stack, Neon/Prisma, Cloudflare R2, Vercel) ตาม [ADR-0035](docs/adr/0035-tech-stack-libraries-conventions-and-scaffold.md) — ฟีเจอร์ Phase 2 foundation อยู่ระหว่างพัฒนา (ยังไม่มี UI/Production deploy)
 
 **สถานะปัจจุบัน:**
 - ✅ Phase 0 — เสร็จ/ผ่าน gate 2026-12-23 → [ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md); ข้อกำหนด/contract/schema/ops/QA v1 frozen; หลักฐาน Phase 0 อยู่ใน [proof-evidence-log](docs/proof-evidence-log.md) (EV-001–EV-021)
@@ -22,7 +22,7 @@
 
 ## Features
 
-สถานะ: **planned/ออกแบบในเอกสาร** ทั้งหมด ยังไม่มี implementation จริง
+สถานะ: เอกสารวางแผน/ข้อกำหนด v1 freeze แล้ว; implementation อยู่ระหว่าง Phase 2 Foundation (auth/family/audit/media foundation บางส่วน) — UI และฟีเจอร์ส่วนใหญ่ยัง planned
 
 | หมวด | ความสามารถที่วางแผน |
 | --- | --- |
@@ -30,7 +30,7 @@
 | Life Book | หน้ารวมโปรไฟล์สมาชิก + Memories ที่แท็กอัตโนมัติ เรียงตาม Event Date และกรองตามสิทธิ์ |
 | Memory Boards | กระดานความทรงจำประจำ Family, ธีม 3 แบบ, วัตถุ 5 ชนิด (รูป/ข้อความ/โน้ต/แท็กสมาชิก/สติ๊กเกอร์), reaction, archive/delete, Undo/Redo และการแก้ร่วมกันแบบ realtime |
 | Memories | เรื่องเล่าแบบอัลบั้มหรือภาพเป็นฉาก, รูป/วิดีโอ, หมวด 3 ธีม/2 รูปแบบ, ผู้ชม Family หรือกลุ่มย่อย, publish/unpublish/archive/delete, Like, self-untag และ consent |
-| Media | อัปโหลดตาม context, รองรับภาพนิ่ง JPEG/PNG/WebP/HEIF-HEIC และวิดีโอ MP4 H.264/AAC ตามข้อจำกัด, processing/readiness, คลังที่กรองสิทธิ์ปัจจุบัน, reuse, hide/unhide, consent hold |
+| Media | IT-010 รอตรวจ/commit (foundation): upload lifecycle ตาม context/purpose, ภาพนิ่ง JPEG/PNG/WebP/HEIF-HEIC (≤20MB → ฉบับเว็บ JPEG/PNG ≤2048px/≤2MB strip EXIF/GPS), วิดีโอ MP4 H.264/AAC ≤100MB/≤10นาที + poster/thumbnail (ไม่ transcode), private R2 signed URL (60 วิ); ยังไม่มี library/reuse/hide-unhide/consent hold/quota (IT-011/012) |
 | On This Day (เว็บ) | ย้อนดูความทรงจำในวัน/เดือนเดียวกันตาม timezone ของ Family พร้อมซ่อนเฉพาะตัว; LINE อยู่นอก scope รุ่นแรก |
 | Time Capsule | เก็บข้อความ/รูป/วิดีโอส่งถึงผู้รับในอนาคต, ผู้รับต้องเป็น User ใน Family, ล็อกหลังถึงกำหนด, แจ้งเตือนบนเว็บและ acknowledgement ต่อผู้รับ |
 | บัญชี/Session | Invite รายคน + activation code + passphrase, จำเครื่อง/ไม่จำเครื่อง, recovery codes, ระงับ/เปิดใช้บัญชี, หลาย Family ผ่าน creation grant |
@@ -49,8 +49,8 @@
 | Database/ORM | Neon Postgres + Prisma 7 (local/dev DB = Neon branch ผ่าน MCP/env — ไม่ใช้ Docker) |
 | Auth | Better Auth 1.7.31 บน DB เดียวกัน + ตาราง invite/activation/recovery ของเราเอง; IT-004 auth foundation (public signup disabled, Origin guard, shared DB rate-limit, dual session policy, recovery codes) + IT-005 invite flow (SA/Owner invite, inspect/redeem/decline, revoke/reissue, attempts/expiry/single-use, audit, public rate-limit) commit แล้ว (`708e593`) |
 | Family/roles | IT-006 commit แล้ว (`711810c`…`87c4696`): Family creation + creation grants, settings/context, membership roles, owner/last-owner, Family invariant (Active User ≥1 Family), groups + group owner transfer/leave, capability catalog/evaluation/overrides, admin status/platform-role/last-SA guard |
-| Audit/idempotency | IT-007 รอตรวจ/commit: audit changeSummary redaction (write/read), scoped audit read APIs (`/api/families/{familyId}/audit`, `/api/admin/audit`), signed scope-bound cursor, Idempotency-Key K1/K2 engine ครอบทุก K2 mutation + cleanup hook, Better Auth error envelope + requestId |
-| Storage/Media | Cloudflare R2 (private) + Sharp/FFmpeg/ffprobe (ต้องพิสูจน์ HEIC/free-tier/license) |
+| Audit/idempotency | IT-007 commit แล้ว (`31992bb`…`0e015c3`): audit changeSummary redaction (write/read), scoped audit read APIs (`/api/families/{familyId}/audit`, `/api/admin/audit`), signed scope-bound cursor, Idempotency-Key K1/K2 engine ครอบทุก K2 mutation + cleanup hook, Better Auth error envelope + requestId |
+| Storage/Media | Cloudflare R2 (private) + Sharp/FFmpeg/ffprobe → IT-010 รอตรวจ/commit: R2 SigV4 adapter (zero dependency) + in-memory fake, image/video pipeline/limits/readiness, upload complete/retry/cancel/status + access URL; ต้องพิสูจน์ R2 จริง/device/free-tier/license |
 | Realtime | Cloudflare Durable Objects + WebSocket (server-authoritative; ต้องพิสูจน์ capacity/revoke) |
 | UI/state/testing | React 19 + Tailwind CSS 4 + shadcn/ui (Base UI) + Motion + RHF/Zod + TanStack Query + Zustand + React Flow/ELK + react-konva/Konva; Vitest + Playwright + axe + GitHub Actions; ESLint + Prettier |
 | Jobs | Vercel Schedules (public beta) + `waitUntil` |
@@ -103,7 +103,7 @@ cp .env.example .env.local   # Windows PowerShell: Copy-Item .env.example .env.l
   - `NEXT_PUBLIC_APP_URL`, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `R2_ACCOUNT_ID`, `R2_BUCKET_NAME`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BACKUP_PREFIX`, `BACKUP_ENCRYPTION_KEY_BASE64` (และ `FFMPEG_PATH`/`FFPROBE_PATH` ถ้าต้องการ override)
 - **Database (Phase 2 Foundation):**
   - Schema: [`prisma/schema.prisma`](prisma/schema.prisma) (generated client ที่ `src/generated/prisma` — ไม่ commit; `pnpm install`/`pnpm db:generate` สร้างให้)
-  - Migration: `prisma/migrations/20261223000000_init_core` (มี check constraints + append-only triggers สำหรับ `audit_event`/`deletion_ledger` เพิ่มใน SQL)
+  - Migration: `prisma/migrations/20261223000000_init_core` (มี check constraints + append-only triggers สำหรับ `audit_event`/`deletion_ledger` เพิ่มใน SQL) + `prisma/migrations/20261224000000_it010_media_foundation` (media_upload/media/media_variant/media_reference + enums; รอตรวจ/commit)
   - คำสั่ง (ต้องมี `DATABASE_URL` ของ dev branch/DB แยกใน `.env.local`/`.env` หรือ env ระบบ; `prisma.config.ts` อ่าน `.env.local` แล้ว `.env`):
     ```bash
     pnpm db:generate     # prisma generate
@@ -151,7 +151,7 @@ node --test prototype/tests/board-space.test.cjs
 | `tests/e2e/` | Playwright smoke test (`smoke.spec.ts`) |
 | `.github/workflows/ci.yml` | CI พื้นฐาน: install → lint → typecheck → test → build |
 | `.env.example` | รายการ env placeholder (ไม่มี secret จริง) |
-| `prisma/` | `schema.prisma` (core foundation S1–S11), migration `20261223000000_init_core`, `seed.mts` (connectivity check) |
+| `prisma/` | `schema.prisma` (core foundation S1–S11 + media foundation), migrations `20261223000000_init_core` + `20261224000000_it010_media_foundation`, `seed.mts` (connectivity check) |
 | `src/server/` | server-only code: `env.ts` (Zod validation), `db/prisma.ts` (Prisma 7 + Neon adapter), schema integration test |
 | `src/features/`, `src/components/`, `src/domain/`, `src/lib/` | โครงสร้างเป้าหมายตาม [Coding Conventions](docs/coding-conventions.md); จะเริ่มสร้างเมื่อ implement auth/Family/UI ใน Phase 2 เป็นต้นไป |
 | `prototype/` | HTML/CSS/JavaScript mock และ tests ของ prototype (ไม่ใช่ production) |
@@ -205,7 +205,7 @@ node --test prototype/tests/board-space.test.cjs
 - **แนวทางระบบที่ freeze แล้ว (v1 — เริ่ม scaffold Phase 1):**
   - Web client + application/API ใน Next.js (App Router) full-stack single app บน Vercel Hobby; ตรวจ session/roles/consent/ownership/quota/revision ที่ server ทุกคำสั่ง (ดู [API contract](docs/api-contract.md) และ [action map](docs/api-action-map.md))
   - Data/storage: Prisma 7 + Neon Postgres; ไฟล์หลัก/สื่อ private บน Cloudflare R2; retention/cleanup/backup ตาม [ADR-0045](docs/adr/0045-backup-policy-media-one-plus-one-db-two-weekly.md)/[ADR-0046](docs/adr/0046-v1-freeze-and-phase0-gate.md) (scheduled jobs/restore drill เป็น Phase 2/6 gates)
-  - Auth/session: Better Auth 1.7.31 + ตาราง invite/activation/recovery ของเราเอง (ADR-0009/0044; ผ่าน proof EV-008/014/015); IT-004 foundation `47d3c8f` (`/api/auth/[...all]`, session policy, rate-limit, recovery core); IT-005 invite flow `708e593`; IT-006 family/group/roles/capability/grant/admin guards `711810c`…`87c4696`; IT-007 audit/redaction/idempotency/envelope ผ่าน tests ใน working tree — รอตรวจ/commit; ยังไม่มี UI และ Member linkage รอ IT-008
+  - Auth/session: Better Auth 1.7.31 + ตาราง invite/activation/recovery ของเราเอง (ADR-0009/0044; ผ่าน proof EV-008/014/015); IT-004 foundation `47d3c8f` (`/api/auth/[...all]`, session policy, rate-limit, recovery core); IT-005 invite flow `708e593`; IT-006 family/group/roles/capability/grant/admin guards `711810c`…`87c4696`; IT-007 audit/redaction/idempotency/envelope `31992bb`…`0e015c3`; IT-010 media foundation รอตรวจ/commit (ADR-0048; ยังไม่มี UI/Member linkage รอ IT-008, context ownership routes รอโมดูลเจ้าของ)
   - Realtime บอร์ด: Cloudflare Durable Objects + WebSocket แบบ server-authoritative (logical contract [board-realtime-contract-draft.md](docs/board-realtime-contract-draft.md); proof EV-016/018; production split/DO quota เป็น Phase 4/6 gate)
   - Media/Jobs: Sharp + FFmpeg/ffprobe (`ffmpeg-static` 6.1.1 สำหรับ private family server); Vercel Schedules + `waitUntil` (ดู [tech-stack](docs/tech-stack.md))
   - Ops layer: backup/restore, monitoring, cleanup jobs ตาม [ops-go-live-draft](docs/ops-go-live-draft.md) + ADR-0046 §5 (runtime gates ก่อน go-live)

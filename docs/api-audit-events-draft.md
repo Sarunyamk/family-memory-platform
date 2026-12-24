@@ -45,6 +45,7 @@
 | Capsule | `capsule_seal`, `capsule_cancel`, `capsule_delete`, `capsule_recipient_change`, `capsule_open_at_change` | ข้อเสนอเพิ่ม | capsuleId, old/new status/openAt/recipient summary | ADR-0027–0029, Modules I; ไม่เก็บผู้รับที่ไม่ควรเปิดเผยต่อผู้เรียก |
 | Quota/storage | `quota_request`, `quota_request_cancel`, `quota_decision`, `quota_change`, `storage_cap_change` | ข้อเสนอเพิ่ม | feature, ceiling เดิม/ใหม่, requester/decider | ADR-0030; storage cap SA only |
 | Media/consent | `media_hide`, `media_unhide`, `consent_withdraw`, `consent_hold` | ข้อเสนอเพิ่ม | mediaId/reason category, old/new state | ADR-0007/0033; ไม่เก็บไฟล์/ชื่อไฟล์ที่ผู้เรียกไม่มีสิทธิ์ |
+| Media upload | `media_upload_initiate`, `media_upload_complete`, `media_upload_cancel`, `media_upload_retry` | ข้อเสนอจาก IT-010 (2026-12-24) | mediaId/uploadId/type/purpose/bytes/dimensions/variants/previousStatus — ไม่มี URL/storage key/ชื่อไฟล์/เนื้อหา | [ADR-0048](adr/0048-media-foundation-r2-and-processing-assumptions.md); sync/freeze ชื่อ action/field ก่อนปิด catalog |
 | Export | `export_create` | ยืนยันตาม ADR-0007 (“ทุก export มี audit”) | exportId, kind, actor, scope | OPS-01 |
 | Export | `export_download`, `export_deny`, `export_expire`, `export_invalidate` | ข้อเสนอเพิ่ม | exportId, outcome, kind | [api-access-export-contract.md](api-access-export-contract.md); ไม่เก็บ URL/ไฟล์ |
 | Privacy/restore | `blind_restore` | ยืนยันตาม ADR-0007/OQ-09 | resourceType/resourceId/deletedAt/originalOwner/refCount/outcome | response ต้องไม่มีเนื้อหา |
