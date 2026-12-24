@@ -9,9 +9,9 @@ import {
 import {
   MEDIA_AUDIT_ACTIONS,
   MEDIA_LIMITS,
-  MEDIA_TYPES_BY_PURPOSE,
   MEDIA_UPLOAD_POLICY,
   isPurposeAllowedForContext,
+  maxInputBytesForPurpose,
   type MediaPurpose,
 } from "@/domain/constants/media";
 import type { InitiateMediaUploadInput } from "@/domain/schemas/media";
@@ -25,9 +25,18 @@ import {
   serviceUnavailableError,
   sourceNotReadyError,
   stateConflictError,
+  storageFullError,
   unsupportedMediaTypeError,
   validationFailedError,
 } from "@/server/http/api-errors";
+import {
+  commitMediaUploadReservation,
+  convertUploadReservationToPendingCleanup,
+  releaseUploadStorageReservation,
+  renewMediaUploadStorageReservation,
+  reserveMediaUploadStorage,
+  resizeMediaUploadReservation,
+} from "@/server/quotas/storage-accounting";
 import {
   MediaStorageError,
   MediaStorageObjectNotFoundError,
@@ -111,9 +120,8 @@ export type MediaUploadContextAuthorizer = (params: {
 }) => Promise<void>;
 
 function limitsForPurpose(purpose: MediaPurpose): MediaUploadLimitsView {
-  const allowsVideo = (MEDIA_TYPES_BY_PURPOSE[purpose] as readonly string[]).includes("video");
   return {
-    maxInputBytes: allowsVideo ? MEDIA_LIMITS.videoInputMaxBytes : MEDIA_LIMITS.imageInputMaxBytes,
+    maxInputBytes: maxInputBytesForPurpose(purpose),
     imageInputMaxBytes: MEDIA_LIMITS.imageInputMaxBytes,
     videoInputMaxBytes: MEDIA_LIMITS.videoInputMaxBytes,
     videoMaxDurationSeconds: MEDIA_LIMITS.videoMaxDurationSeconds,
@@ -240,6 +248,13 @@ export async function initiateMediaUpload(params: {
         expiresAt,
       },
     });
+    await reserveMediaUploadStorage({
+      tx,
+      familyId,
+      uploadId,
+      bytes: BigInt(input.declaredByteSize ?? limits.maxInputBytes),
+      expiresAt,
+    });
     await writeAuditEvent(tx, {
       action: MEDIA_AUDIT_ACTIONS.uploadInitiate,
       actorUserId: context.actor.id,
@@ -332,26 +347,46 @@ async function deleteStorageObjectBestEffort(
 
 async function markUploadFailed(params: {
   db: PrismaClient;
+  familyId: string;
   uploadId: string;
   errorCode: string;
   now: Date;
-  tempKeyCleared?: boolean;
+  tempPresent: boolean;
+  tempBytes?: number | null;
 }): Promise<void> {
-  const { db, uploadId, errorCode, now, tempKeyCleared = false } = params;
-  await db.mediaUpload
-    .updateMany({
-      where: { id: uploadId, status: "processing" },
-      data: {
-        status: "failed",
-        errorCode,
-        failedAt: now,
-        expiresAt: new Date(
-          now.getTime() + MEDIA_UPLOAD_POLICY.failedCleanupRetentionSeconds * 1000,
-        ),
-        ...(tempKeyCleared ? { tempKey: null, tempBytes: null } : {}),
-      },
-    })
-    .catch(() => undefined);
+  const { db, familyId, uploadId, errorCode, now, tempPresent, tempBytes } = params;
+  try {
+    await db.$transaction(async (tx) => {
+      await convertUploadReservationToPendingCleanup({
+        tx,
+        familyId,
+        uploadId,
+        pendingBytes: tempPresent
+          ? tempBytes !== undefined && tempBytes !== null
+            ? BigInt(tempBytes)
+            : null
+          : 0n,
+      });
+      await tx.mediaUpload.updateMany({
+        where: { id: uploadId, status: "processing" },
+        data: {
+          status: "failed",
+          errorCode,
+          failedAt: now,
+          expiresAt: new Date(
+            now.getTime() + MEDIA_UPLOAD_POLICY.failedCleanupRetentionSeconds * 1000,
+          ),
+          ...(tempPresent
+            ? tempBytes !== undefined && tempBytes !== null
+              ? { tempBytes }
+              : {}
+            : { tempKey: null, tempBytes: null }),
+        },
+      });
+    }, DB_TRANSACTION_OPTIONS);
+  } catch {
+    // Best effort: cleanup/reconciliation can repair storage ledger drift.
+  }
 }
 
 function buildUploadedDerivatives(processed: ProcessedMedia, mediaId: string, familyId: string) {
@@ -431,35 +466,58 @@ export async function completeMediaUpload(params: {
   const upload = await db.mediaUpload.findUniqueOrThrow({ where: { id: uploadId } });
   const tempKey = upload.tempKey;
   if (!tempKey) {
-    await markUploadFailed({ db, uploadId, errorCode: "SOURCE_NOT_READY", now });
+    await markUploadFailed({
+      db,
+      familyId,
+      uploadId,
+      errorCode: "SOURCE_NOT_READY",
+      now,
+      tempPresent: false,
+    });
     throw sourceNotReadyError();
   }
 
-  const allowsVideo = (MEDIA_TYPES_BY_PURPOSE[upload.purpose] as readonly string[]).includes(
-    "video",
-  );
-  const fetchMaxBytes = allowsVideo
-    ? MEDIA_LIMITS.videoInputMaxBytes
-    : MEDIA_LIMITS.imageInputMaxBytes;
+  const fetchMaxBytes = maxInputBytesForPurpose(upload.purpose);
   let uploadedKeys: string[] = [];
-  let tempDeleted = false;
+  let tempPresent = false;
+  let actualInputBytes: number | null = null;
 
   try {
     let object: Awaited<ReturnType<MediaObjectStorage["getObject"]>>;
     try {
       object = await storage.getObject({ key: tempKey, maxBytes: fetchMaxBytes });
+      tempPresent = true;
     } catch (error) {
       if (error instanceof MediaStorageObjectTooLargeError) {
+        tempPresent = true;
         throw inputTooLargeError(
-          allowsVideo ? "วิดีโอต้องมีขนาดไม่เกิน 100MB" : "รูปภาพต้องมีขนาดไม่เกิน 20MB",
+          fetchMaxBytes === MEDIA_LIMITS.videoInputMaxBytes
+            ? "วิดีโอต้องมีขนาดไม่เกิน 100MB"
+            : "รูปภาพต้องมีขนาดไม่เกิน 20MB",
         );
       }
       if (error instanceof MediaStorageObjectNotFoundError) {
+        tempPresent = false;
         throw sourceNotReadyError("ไม่พบไฟล์ที่อัปโหลด กรุณาอัปโหลดใหม่");
       }
+      tempPresent = true;
       throw error;
     }
     if (object.size === 0) throw unsupportedMediaTypeError("ไฟล์ว่างเปล่า");
+    const inputBytes = object.size;
+    actualInputBytes = inputBytes;
+    await db.$transaction(async (tx) => {
+      await resizeMediaUploadReservation({
+        tx,
+        familyId,
+        uploadId,
+        newBytes: BigInt(inputBytes),
+      });
+      await tx.mediaUpload.update({
+        where: { id: uploadId },
+        data: { tempBytes: inputBytes },
+      });
+    }, DB_TRANSACTION_OPTIONS);
 
     const processed = await processMediaBuffer({
       buffer: Buffer.from(object.body),
@@ -468,6 +526,19 @@ export async function completeMediaUpload(params: {
     const mediaId = randomUUID();
     const built = buildUploadedDerivatives(processed, mediaId, familyId);
     const derivatives = [built.primary, ...built.derived];
+    const outputBytes = derivatives.reduce(
+      (total, derivative) => total + BigInt(derivative.bytes.byteLength),
+      0n,
+    );
+    await db.$transaction(async (tx) => {
+      await resizeMediaUploadReservation({
+        tx,
+        familyId,
+        uploadId,
+        newBytes: BigInt(inputBytes) + outputBytes,
+      });
+    }, DB_TRANSACTION_OPTIONS);
+
     for (const derivative of derivatives) {
       await storage.putObject({
         key: derivative.storageKey,
@@ -477,12 +548,8 @@ export async function completeMediaUpload(params: {
       uploadedKeys.push(derivative.storageKey);
     }
 
-    try {
-      await storage.deleteObject({ key: tempKey });
-      tempDeleted = true;
-    } catch (error) {
-      throw error;
-    }
+    await storage.deleteObject({ key: tempKey });
+    tempPresent = false;
 
     const result: CompleteMediaUploadResult = {
       mediaId,
@@ -504,6 +571,12 @@ export async function completeMediaUpload(params: {
     };
 
     await db.$transaction(async (tx) => {
+      await commitMediaUploadReservation({
+        tx,
+        familyId,
+        uploadId,
+        outputBytes,
+      });
       await tx.media.create({
         data: {
           id: mediaId,
@@ -581,32 +654,39 @@ export async function completeMediaUpload(params: {
         await deleteStorageObjectBestEffort(storage, key);
       }
     }
+    const tempBytes = actualInputBytes ?? undefined;
     if (error instanceof ApiError) {
       await markUploadFailed({
         db,
+        familyId,
         uploadId,
         errorCode: error.code,
         now,
-        tempKeyCleared: tempDeleted,
+        tempPresent,
+        tempBytes,
       });
       throw error;
     }
     if (error instanceof MediaStorageError) {
       await markUploadFailed({
         db,
+        familyId,
         uploadId,
         errorCode: "SERVICE_UNAVAILABLE",
         now,
-        tempKeyCleared: tempDeleted,
+        tempPresent,
+        tempBytes,
       });
       throw serviceUnavailableError();
     }
     await markUploadFailed({
       db,
+      familyId,
       uploadId,
       errorCode: "INTERNAL_ERROR",
       now,
-      tempKeyCleared: tempDeleted,
+      tempPresent,
+      tempBytes,
     });
     throw error;
   }
@@ -661,16 +741,45 @@ export async function cancelMediaUpload(params: {
     });
   }, DB_TRANSACTION_OPTIONS);
 
-  if (storage && owner.upload.tempKey) {
-    const deleted = await deleteStorageObjectBestEffort(storage, owner.upload.tempKey);
-    if (deleted) {
-      await db.mediaUpload
-        .updateMany({
-          where: { id: uploadId, status: "cancelled", tempKey: owner.upload.tempKey },
-          data: { tempKey: null, tempBytes: null },
-        })
-        .catch(() => undefined);
-    }
+  const oldTempKey = owner.upload.tempKey;
+  const tempBytes = owner.upload.tempBytes;
+  if (oldTempKey && storage) {
+    const deleted = await deleteStorageObjectBestEffort(storage, oldTempKey);
+    await db
+      .$transaction(async (tx) => {
+        if (deleted) {
+          await releaseUploadStorageReservation({ tx, familyId, uploadId });
+          await tx.mediaUpload.updateMany({
+            where: { id: uploadId, status: "cancelled", tempKey: oldTempKey },
+            data: { tempKey: null, tempBytes: null },
+          });
+        } else {
+          await convertUploadReservationToPendingCleanup({
+            tx,
+            familyId,
+            uploadId,
+            pendingBytes: tempBytes !== null ? BigInt(tempBytes) : null,
+          });
+        }
+      }, DB_TRANSACTION_OPTIONS)
+      .catch(() => undefined);
+  } else if (oldTempKey) {
+    await db
+      .$transaction(async (tx) => {
+        await convertUploadReservationToPendingCleanup({
+          tx,
+          familyId,
+          uploadId,
+          pendingBytes: tempBytes !== null ? BigInt(tempBytes) : null,
+        });
+      }, DB_TRANSACTION_OPTIONS)
+      .catch(() => undefined);
+  } else {
+    await db
+      .$transaction(async (tx) => {
+        await releaseUploadStorageReservation({ tx, familyId, uploadId });
+      }, DB_TRANSACTION_OPTIONS)
+      .catch(() => undefined);
   }
 }
 
@@ -712,7 +821,33 @@ export async function retryMediaUpload(params: {
     key: newTempKey,
     now,
   });
+  const newReservationBytes = BigInt(
+    upload.declaredByteSize ?? maxInputBytesForPurpose(upload.purpose),
+  );
+  const expiresAt = new Date(
+    now.getTime() + MEDIA_UPLOAD_POLICY.failedCleanupRetentionSeconds * 1000,
+  );
+  let renewed = false;
   await db.$transaction(async (tx) => {
+    const storageRenewed = await renewMediaUploadStorageReservation({
+      tx,
+      familyId,
+      uploadId,
+      newBytes: newReservationBytes,
+      expiresAt,
+    });
+    if (!storageRenewed) {
+      await tx.mediaUpload.updateMany({
+        where: {
+          id: uploadId,
+          familyId,
+          uploaderId: owner.actor.id,
+          status: { in: ["failed", "cancelled", "expired"] },
+        },
+        data: { tempKey: null, tempBytes: null },
+      });
+      return;
+    }
     const updated = await tx.mediaUpload.updateMany({
       where: {
         id: uploadId,
@@ -728,9 +863,7 @@ export async function retryMediaUpload(params: {
         failedAt: null,
         cancelledAt: null,
         completedAt: null,
-        expiresAt: new Date(
-          now.getTime() + MEDIA_UPLOAD_POLICY.failedCleanupRetentionSeconds * 1000,
-        ),
+        expiresAt,
       },
     });
     if (updated.count !== 1) throw stateConflictError("ไม่สามารถลองอัปโหลดใหม่ในสถานะนี้ได้");
@@ -745,7 +878,9 @@ export async function retryMediaUpload(params: {
       requestId,
       changeSummary: { previousStatus: upload.status, purpose: upload.purpose },
     });
+    renewed = true;
   }, DB_TRANSACTION_OPTIONS);
+  if (!renewed) throw storageFullError();
 
   return {
     uploadId,
@@ -784,17 +919,35 @@ export async function cleanupExpiredMediaUploads(params: {
       upload.status === "pending" || upload.status === "uploading" ? "expired" : upload.status;
     if (!upload.tempKey) {
       if (terminalStatus !== upload.status) {
-        const updated = await db.mediaUpload
-          .updateMany({
-            where: { id: upload.id, status: upload.status, expiresAt: { lte: now } },
-            data: { status: terminalStatus },
-          })
+        const updated = await db
+          .$transaction(async (tx) => {
+            await releaseUploadStorageReservation({
+              tx,
+              familyId: upload.familyId,
+              uploadId: upload.id,
+            });
+            return tx.mediaUpload.updateMany({
+              where: { id: upload.id, status: upload.status, expiresAt: { lte: now } },
+              data: { status: terminalStatus },
+            });
+          }, DB_TRANSACTION_OPTIONS)
           .catch(() => ({ count: 0 }));
         if (updated.count === 1) expiredUploads += 1;
+      } else {
+        await db
+          .$transaction(async (tx) => {
+            await releaseUploadStorageReservation({
+              tx,
+              familyId: upload.familyId,
+              uploadId: upload.id,
+            });
+          }, DB_TRANSACTION_OPTIONS)
+          .catch(() => undefined);
       }
       continue;
     }
     const originalKey = upload.tempKey;
+    const originalTempBytes = upload.tempBytes;
     // Claim the row atomically before deleting the object so a concurrent
     // complete/cancel transition (e.g. uploading -> processing) is never raced.
     const claimed = await db.mediaUpload
@@ -815,14 +968,24 @@ export async function cleanupExpiredMediaUploads(params: {
     if (claimed.count !== 1) continue;
     const deleted = await deleteStorageObjectBestEffort(storage, originalKey);
     if (deleted) {
+      await db
+        .$transaction(async (tx) => {
+          await releaseUploadStorageReservation({
+            tx,
+            familyId: upload.familyId,
+            uploadId: upload.id,
+          });
+        }, DB_TRANSACTION_OPTIONS)
+        .catch(() => undefined);
       deletedObjects += 1;
       expiredUploads += 1;
     } else {
-      // Keep the key for the next cleanup pass; do not clobber a newer retry key.
+      // Keep the key and pending reservation for the next cleanup pass; do not
+      // clobber a newer retry key.
       await db.mediaUpload
         .updateMany({
           where: { id: upload.id, status: terminalStatus, tempKey: null },
-          data: { tempKey: originalKey },
+          data: { tempKey: originalKey, tempBytes: originalTempBytes },
         })
         .catch(() => undefined);
     }

@@ -37,6 +37,28 @@ export async function requireFamilyMemberOrSuperAdmin(
   return { family, membership, isSuperAdmin };
 }
 
+/**
+ * Requires an Active actor with a current membership in the Family. Unlike
+ * administrative helpers, platform Super Admin does not bypass content/media
+ * or quota participation privacy here.
+ */
+export async function requireActiveFamilyMembership(
+  db: DbClient,
+  actor: User,
+  familyId: string,
+): Promise<{ family: Family; membership: Membership; actor: User }> {
+  if (actor.status !== "active" || !isUuid(familyId)) throw notFoundOrNoAccessError();
+  const freshActor = await db.user.findUnique({ where: { id: actor.id } });
+  if (!freshActor || freshActor.status !== "active") throw forbiddenError();
+  const family = await db.family.findUnique({ where: { id: familyId } });
+  if (!family) throw notFoundOrNoAccessError();
+  const membership = await db.membership.findUnique({
+    where: { familyId_userId: { familyId, userId: freshActor.id } },
+  });
+  if (!membership) throw notFoundOrNoAccessError();
+  return { family, membership, actor: freshActor };
+}
+
 export async function requireFamilyManager(
   db: DbClient,
   actor: User,

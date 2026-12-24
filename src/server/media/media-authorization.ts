@@ -1,30 +1,9 @@
-import type { Family, Membership, PrismaClient, User } from "@/generated/prisma/client";
+import type { PrismaClient, User } from "@/generated/prisma/client";
 import { isUuid } from "@/lib/validation/is-uuid";
-import { forbiddenError, notFoundOrNoAccessError } from "@/server/http/api-errors";
+import { notFoundOrNoAccessError } from "@/server/http/api-errors";
+import { requireActiveFamilyMembership } from "@/server/families/family-access";
 
-export type DbClient = PrismaClient;
-
-/**
- * Content/media operations require an active account and a current membership
- * in the Family. Unlike administrative helpers, platform Super Admin does not
- * bypass content privacy here.
- */
-export async function requireActiveFamilyMembership(
-  db: DbClient,
-  actor: User,
-  familyId: string,
-): Promise<{ family: Family; membership: Membership; actor: User }> {
-  if (actor.status !== "active" || !isUuid(familyId)) throw notFoundOrNoAccessError();
-  const freshActor = await db.user.findUnique({ where: { id: actor.id } });
-  if (!freshActor || freshActor.status !== "active") throw forbiddenError();
-  const family = await db.family.findUnique({ where: { id: familyId } });
-  if (!family) throw notFoundOrNoAccessError();
-  const membership = await db.membership.findUnique({
-    where: { familyId_userId: { familyId, userId: freshActor.id } },
-  });
-  if (!membership) throw notFoundOrNoAccessError();
-  return { family, membership, actor: freshActor };
-}
+export { requireActiveFamilyMembership };
 
 /**
  * Re-checks current membership/ownership before replaying a stored media
@@ -32,7 +11,7 @@ export async function requireActiveFamilyMembership(
  * consent hold so hidden/deleted metadata is never replayed.
  */
 export async function assertMediaUploadReplayAccess(params: {
-  db: DbClient;
+  db: PrismaClient;
   actor: User;
   familyId: string;
   uploadId: string;
