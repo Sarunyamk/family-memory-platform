@@ -4,19 +4,19 @@ import { inviteNewAccountSchema } from "./invite-new-account-schema";
 import { loginFormSchema } from "./login-form-schema";
 
 const VALID_TOKEN = "AbCdEfGhIjKlMnOp1234";
-const VALID_PASSPHRASE = "รหัสผ่านทดสอบภาษาไทย2026";
+const VALID_PASSPHRASE = "OurRootsTest2026!";
 
 describe("auth form schemas", () => {
   it("validates login fields without trimming the passphrase", () => {
     const parsed = loginFormSchema.safeParse({
       username: "  owner  ",
-      passphrase: "  secret  ",
+      passphrase: "  Secret2026!  ",
       rememberDevice: true,
     });
     expect(parsed.success).toBe(true);
     if (parsed.success) {
       expect(parsed.data.username).toBe("owner");
-      expect(parsed.data.passphrase).toBe("  secret  ");
+      expect(parsed.data.passphrase).toBe("  Secret2026!  ");
     }
 
     const empty = loginFormSchema.safeParse({
@@ -30,6 +30,38 @@ describe("auth form schemas", () => {
         "username",
         "passphrase",
       ]);
+    }
+  });
+
+  it("rejects Thai, short, and too-long login passphrases with clear messages", () => {
+    const thai = loginFormSchema.safeParse({
+      username: "owner",
+      passphrase: "รหัสผ่านภาษาไทย2026",
+      rememberDevice: false,
+    });
+    expect(thai.success).toBe(false);
+    if (!thai.success) {
+      expect(thai.error.issues[0]?.message).toContain("ภาษาอังกฤษเท่านั้น");
+    }
+
+    const short = loginFormSchema.safeParse({
+      username: "owner",
+      passphrase: "Abc123!",
+      rememberDevice: false,
+    });
+    expect(short.success).toBe(false);
+    if (!short.success) {
+      expect(short.error.issues[0]?.message).toBe("รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร");
+    }
+
+    const long = loginFormSchema.safeParse({
+      username: "owner",
+      passphrase: "A1!".repeat(43),
+      rememberDevice: false,
+    });
+    expect(long.success).toBe(false);
+    if (!long.success) {
+      expect(long.error.issues[0]?.message).toBe("รหัสผ่านต้องยาวไม่เกิน 128 ตัวอักษร");
     }
   });
 
@@ -60,26 +92,35 @@ describe("auth form schemas", () => {
     }
   });
 
-  it("enforces passphrase policy and confirmation for new accounts", () => {
+  it("enforces English-only passphrase policy and confirmation for new accounts", () => {
     expect(
       inviteNewAccountSchema.safeParse({
         newPassphrase: VALID_PASSPHRASE,
-        confirmPassphrase: VALID_PASSPHRASE.normalize("NFD"),
+        confirmPassphrase: VALID_PASSPHRASE,
       }).success,
     ).toBe(true);
 
+    const thai = inviteNewAccountSchema.safeParse({
+      newPassphrase: "รหัสผ่านภาษาไทย2026",
+      confirmPassphrase: "รหัสผ่านภาษาไทย2026",
+    });
+    expect(thai.success).toBe(false);
+    if (!thai.success) {
+      expect(thai.error.issues[0]?.message).toContain("ภาษาอังกฤษเท่านั้น");
+    }
+
     const short = inviteNewAccountSchema.safeParse({
-      newPassphrase: "สั้นเกินไป",
-      confirmPassphrase: "สั้นเกินไป",
+      newPassphrase: "Abc123!",
+      confirmPassphrase: "Abc123!",
     });
     expect(short.success).toBe(false);
     if (!short.success) {
-      expect(short.error.issues[0]?.message).toContain("อย่างน้อย 15 ตัวอักษร");
+      expect(short.error.issues[0]?.message).toContain("อย่างน้อย 8 ตัวอักษร");
     }
 
     const common = inviteNewAccountSchema.safeParse({
-      newPassphrase: "111111111111111",
-      confirmPassphrase: "111111111111111",
+      newPassphrase: "password",
+      confirmPassphrase: "password",
     });
     expect(common.success).toBe(false);
     if (!common.success) {
@@ -88,7 +129,7 @@ describe("auth form schemas", () => {
 
     const mismatch = inviteNewAccountSchema.safeParse({
       newPassphrase: VALID_PASSPHRASE,
-      confirmPassphrase: "รหัสผ่านทดสอบภาษาไทย2027",
+      confirmPassphrase: "OurRootsTest2027!",
     });
     expect(mismatch.success).toBe(false);
     if (!mismatch.success) {

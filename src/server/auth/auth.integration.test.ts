@@ -10,8 +10,8 @@ const BASE = "http://localhost:3000";
 const PREFIX = `itest-auth-${Date.now().toString(36)}`;
 const USERNAME = `it_${Date.now().toString(36)}`;
 const EMAIL = `${PREFIX}@local.invalid`;
-const PASSPHRASE = "รหัสผ่านทดสอบระบบ auth ไทย";
-const WRONG_PASSPHRASE = "รหัสผ่านผิดสำหรับทดสอบ auth";
+const PASSPHRASE = "OurRootsAuthTest2026!";
+const WRONG_PASSPHRASE = "WrongPassAuthTest2026!";
 
 type JsonBody = Record<string, unknown> | null;
 
@@ -142,6 +142,29 @@ describe.runIf(runDbTests)("auth foundation (integration)", () => {
       origin: null,
     });
     expect(missingOrigin.status).toBe(403);
+  });
+
+  it("rejects Thai and too-short sign-in passwords with generic invalid credentials", async () => {
+    const thai = await callAuth("/sign-in/username", {
+      body: { username: USERNAME, password: "รหัสผ่านภาษาไทย2026" },
+    });
+    expect(thai.status).toBe(401);
+    expect(thai.json).toMatchObject({
+      ok: false,
+      error: {
+        code: "INVALID_CREDENTIALS",
+        message: "ชื่อเข้าใช้หรือรหัสผ่านไม่ถูกต้อง",
+      },
+    });
+
+    const short = await callAuth("/sign-in/username", {
+      body: { username: USERNAME, password: "Abc123!" },
+    });
+    expect(short.status).toBe(401);
+    expect(short.json).toMatchObject({
+      ok: false,
+      error: { code: "INVALID_CREDENTIALS" },
+    });
   });
 
   it("creates remembered session policy (30d absolute / 14d idle) and returns session", async () => {

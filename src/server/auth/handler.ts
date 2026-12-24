@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { AUTH_SIGN_UP_PATH_PREFIX } from "@/lib/constants/auth";
+import { validatePassphrase, validatePassphraseFormat } from "@/domain/auth/passphrase";
+import { AUTH_BASE_PATH, AUTH_SIGN_UP_PATH_PREFIX } from "@/lib/constants/auth";
 import { getPrisma } from "@/server/db/prisma";
 import { getServerEnv } from "@/server/env";
+import { invalidCredentialsError, validationFailedError } from "@/server/http/api-errors";
+import { apiErrorResponse } from "@/server/http/api-error-response";
 import { normalizeAuthErrorResponse } from "./auth-error-envelope";
 import { getAuth } from "./config";
 import {
@@ -10,6 +13,51 @@ import {
   publicSignUpDisabledResponse,
 } from "./origin-guard";
 import { enforceSessionPolicy } from "./session-policy-store";
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Enforces the English-only passphrase policy at the auth HTTP boundary:
+ * sign-in uses format checks with the generic 401, while change-password
+ * applies the full new-passphrase policy with field validation errors.
+ */
+async function rejectNonPolicyPassphrase(
+  request: Request,
+  requestId: string,
+): Promise<Response | null> {
+  if (request.method !== "POST") return null;
+  const url = new URL(request.url);
+  const isSignIn = url.pathname === `${AUTH_BASE_PATH}/sign-in/username`;
+  const isChangePassword = url.pathname === `${AUTH_BASE_PATH}/change-password`;
+  if (!isSignIn && !isChangePassword) return null;
+
+  let body: unknown;
+  try {
+    body = await request.clone().json();
+  } catch {
+    return null;
+  }
+  if (!isRecord(body)) return null;
+
+  if (isSignIn) {
+    const password = body.password;
+    if (password === undefined) return null;
+    return validatePassphraseFormat(password).ok
+      ? null
+      : apiErrorResponse(invalidCredentialsError(), requestId);
+  }
+
+  const newPassword = body.newPassword;
+  if (newPassword === undefined) return null;
+  const validation = validatePassphrase(newPassword);
+  if (validation.ok) return null;
+  return apiErrorResponse(
+    validationFailedError([{ field: "newPassword", code: validation.code }]),
+    requestId,
+  );
+}
 
 export async function handleAuthRequest(request: Request): Promise<Response> {
   const requestId = randomUUID();
@@ -28,6 +76,9 @@ export async function handleAuthRequest(request: Request): Promise<Response> {
     allowedOrigins: [env.NEXT_PUBLIC_APP_URL],
   });
   if (!originAllowed) return invalidOriginResponse(requestId);
+
+  const passphraseRejection = await rejectNonPolicyPassphrase(request, requestId);
+  if (passphraseRejection) return passphraseRejection;
 
   const auth = getAuth();
 

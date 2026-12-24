@@ -45,6 +45,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
             id="login-passphrase"
             label={LOGIN_CONTENT.passphraseLabel}
             placeholder={LOGIN_CONTENT.passphrasePlaceholder}
+            hint={LOGIN_CONTENT.passphraseHint}
             autoComplete="current-password"
             error={errors.passphrase?.message}
             {...register("passphrase")}

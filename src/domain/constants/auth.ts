@@ -1,5 +1,5 @@
 export const AUTH_POLICY = {
-  passphraseMinLength: 15,
+  passphraseMinLength: 8,
   passphraseMaxLength: 128,
   usernameMinLength: 3,
   usernameMaxLength: 30,

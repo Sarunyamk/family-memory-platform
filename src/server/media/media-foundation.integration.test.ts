@@ -34,7 +34,7 @@ const BASE = "http://localhost:3000";
 const TEST_SECRET = "integration-test-secret-0123456789-abcdef";
 const RUN_ID = Date.now().toString(36).slice(-6);
 const PREFIX = `it10${RUN_ID}`;
-const TEST_PASSPHRASE = "รหัสผ่านทดสอบสื่อ2026";
+const TEST_PASSPHRASE = "MediaFoundation2026!";
 
 let ipCounter = 0;
 function nextIp(): string {

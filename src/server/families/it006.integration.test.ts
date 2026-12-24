@@ -52,7 +52,7 @@ const BASE = "http://localhost:3000";
 const TEST_SECRET = "integration-test-secret-0123456789-abcdef";
 const RUN_ID = Date.now().toString(36).slice(-6);
 const PREFIX = `it6${RUN_ID}`;
-const TEST_PASSPHRASE = "รหัสผ่านทดสอบสิทธิ์ครอบครัว2026";
+const TEST_PASSPHRASE = "FamilyAccessTest2026!";
 
 let ipCounter = 0;
 function nextIp(): string {

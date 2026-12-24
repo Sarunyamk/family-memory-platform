@@ -22,7 +22,7 @@ const BASE = "http://localhost:3000";
 const TEST_SECRET = "integration-test-secret-0123456789-abcdef";
 const RUN_ID = Date.now().toString(36).slice(-6);
 const PREFIX = `inv${RUN_ID}`;
-const TEST_PASSPHRASE = "รหัสผ่านทดสอบระบบเชิญไทย2026";
+const TEST_PASSPHRASE = "InviteFlowTest2026!";
 const HOUR_MS = 60 * 60 * 1000;
 
 let ipCounter = 0;
@@ -362,7 +362,7 @@ describe.runIf(runDbTests)("invitation flow (integration)", () => {
       (await prisma.invitation.findUniqueOrThrow({ where: { id: issued.invitationId } })).status,
     ).toBe("pending");
 
-    const newPassphrase = "รหัสผ่านใหม่สำหรับสมาชิกใหม่2026";
+    const newPassphrase = "NewMemberPass2026!";
     const redeemResponse = await redeemRoute(
       buildRequest("POST", "/api/auth/invitations/redeem", {
         token: issued.linkToken,
@@ -546,7 +546,7 @@ describe.runIf(runDbTests)("invitation flow (integration)", () => {
         token: invite.issued.linkToken,
         activationCode: invite.issued.activationCode,
         accept: true,
-        newPassphrase: "รหัสผ่านใหม่สำหรับคำเชิญหมดอายุ2026",
+        newPassphrase: "ExpiredInvitePass2026!",
       }),
     );
     expect(redeemResponse.status).toBe(400);
@@ -603,8 +603,8 @@ describe.runIf(runDbTests)("invitation flow (integration)", () => {
     expect(secondInspect.status).toBe(400);
 
     const raceInvite = await createInviteForNewPendingUser(["family_editor"]);
-    const passphraseA = "รหัสผ่านสำหรับการแข่งเครื่องที่หนึ่ง2026";
-    const passphraseB = "รหัสผ่านสำหรับการแข่งเครื่องที่สอง2026";
+    const passphraseA = "RaceDevicePassA2026!";
+    const passphraseB = "RaceDevicePassB2026!";
     const [responseA, responseB] = await Promise.all([
       redeemRoute(
         buildRequest("POST", "/api/auth/invitations/redeem", {
@@ -645,7 +645,7 @@ describe.runIf(runDbTests)("invitation flow (integration)", () => {
 
   it("Owner invites an existing User by exact username; only the target session can accept", async () => {
     const targetUsername = uname("existing");
-    const originalPassphrase = "รหัสผ่านเดิมของสมาชิกที่มีบัญชี2026";
+    const originalPassphrase = "ExistingMemberPass2026!";
     const targetId = await createCredentialUser(targetUsername, originalPassphrase);
     const targetCookie = await signIn(targetUsername, originalPassphrase);
 
@@ -766,7 +766,7 @@ describe.runIf(runDbTests)("invitation flow (integration)", () => {
           token: issued.linkToken,
           activationCode: issued.activationCode,
           accept: true,
-          newPassphrase: "รหัสผ่านใหม่ที่ไม่ควรถูกใช้แทนรหัสเดิม2026",
+          newPassphrase: "NewShouldNotApply2026!",
         },
         { cookie: targetCookie },
       ),

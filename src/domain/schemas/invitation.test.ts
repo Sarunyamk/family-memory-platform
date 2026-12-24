@@ -86,7 +86,7 @@ describe("invitation schemas", () => {
         token,
         activationCode: "012345",
         accept: true,
-        newPassphrase: "รหัสผ่านใหม่ที่ยาวพอสำหรับทดสอบ",
+        newPassphrase: "NewPassphrase2026!",
       }).success,
     ).toBe(true);
     expect(

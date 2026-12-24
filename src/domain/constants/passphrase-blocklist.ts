@@ -1,5 +1,15 @@
 // In-system blocklist only; never send a passphrase to an external service.
 export const PASSPHRASE_BLOCKLIST: ReadonlySet<string> = new Set([
+  "12345678",
+  "123456789",
+  "1234567890",
+  "password",
+  "password1",
+  "qwertyuiop",
+  "qwerty123",
+  "iloveyou",
+  "letmein1",
+  "welcome1",
   "123456789012345",
   "1234567890123456",
   "12345678901234567",

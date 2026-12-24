@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 const TOKEN = "AbCdEfGhIjKlMnOp1234";
-const PASSPHRASE = "รหัสผ่านทดสอบภาษาไทย2026";
+const PASSPHRASE = "OurRootsTest2026!";
 
 async function expectNoAxeViolations(page: Page): Promise<void> {
   const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
@@ -45,6 +45,13 @@ test.describe("real auth feature", () => {
 
     await page.getByLabel("ชื่อเข้าใช้").fill("owner");
     const passphrase = page.getByLabel("รหัสผ่าน", { exact: true });
+    await passphrase.fill("รหัสผ่านภาษาไทย2026");
+    await page.getByRole("button", { name: "เข้าสู่ระบบ" }).click();
+    await expect(
+      page.getByText("รหัสผ่านต้องใช้ภาษาอังกฤษเท่านั้น (A–Z, a–z, 0–9 และสัญลักษณ์)"),
+    ).toBeVisible();
+    expect(loginBody).toBeNull();
+
     await expect(passphrase).toHaveAttribute("type", "password");
     await page.getByRole("button", { name: "แสดงรหัสผ่าน" }).click();
     await expect(passphrase).toHaveAttribute("type", "text");
@@ -180,10 +187,18 @@ test.describe("real auth feature", () => {
     await expect(page.getByText("ผู้ชม", { exact: true })).toBeVisible();
     expect(inspectBodies).toEqual([{ token: TOKEN, activationCode: "123456" }]);
 
-    await page.getByLabel("ตั้งรหัสผ่านใหม่").fill("สั้น");
-    await page.getByLabel("ยืนยันรหัสผ่านใหม่").fill("สั้น");
+    await page.getByLabel("ตั้งรหัสผ่านใหม่").fill("Abc123!");
+    await page.getByLabel("ยืนยันรหัสผ่านใหม่").fill("Abc123!");
     await page.getByRole("button", { name: "ตอบรับคำเชิญ" }).click();
-    await expect(page.getByText("รหัสผ่านต้องยาวอย่างน้อย 15 ตัวอักษร")).toBeVisible();
+    await expect(page.getByText("รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร")).toBeVisible();
+    expect(redeemBodies).toHaveLength(0);
+
+    await page.getByLabel("ตั้งรหัสผ่านใหม่").fill("รหัสผ่านภาษาไทย2026");
+    await page.getByLabel("ยืนยันรหัสผ่านใหม่").fill("รหัสผ่านภาษาไทย2026");
+    await page.getByRole("button", { name: "ตอบรับคำเชิญ" }).click();
+    await expect(
+      page.getByText("รหัสผ่านต้องใช้ภาษาอังกฤษเท่านั้น (A–Z, a–z, 0–9 และสัญลักษณ์)"),
+    ).toBeVisible();
     expect(redeemBodies).toHaveLength(0);
 
     await page.getByLabel("ตั้งรหัสผ่านใหม่").fill(PASSPHRASE);

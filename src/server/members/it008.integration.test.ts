@@ -60,7 +60,7 @@ import {
 const runDbTests = process.env.RUN_DB_TESTS === "1" && Boolean(process.env.DATABASE_URL);
 const BASE = "http://localhost:3000";
 const TEST_SECRET = "integration-test-secret-0123456789-abcdef";
-const TEST_PASSPHRASE = "รหัสผ่านทดสอบ-member-tree-2026";
+const TEST_PASSPHRASE = "MemberTreeTest2026!";
 const RUN_ID = Date.now().toString(36).slice(-6);
 const PREFIX = `it08${RUN_ID}`;
 

@@ -39,7 +39,7 @@ import { reconcileFamilyStoragePool } from "@/server/quotas/storage-accounting";
 const runDbTests = process.env.RUN_DB_TESTS === "1" && Boolean(process.env.DATABASE_URL);
 const BASE = "http://localhost:3000";
 const TEST_SECRET = "integration-test-secret-0123456789-abcdef";
-const TEST_PASSPHRASE = "รหัสผ่านทดสอบโควตา2026";
+const TEST_PASSPHRASE = "QuotaTestPass2026!";
 const RUN_ID = Date.now().toString(36).slice(-6);
 const PREFIX = `it12${RUN_ID}`;
 

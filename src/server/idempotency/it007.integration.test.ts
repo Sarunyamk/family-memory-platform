@@ -25,7 +25,7 @@ const BASE = "http://localhost:3000";
 const TEST_SECRET = "integration-test-secret-0123456789-abcdef";
 const RUN_ID = Date.now().toString(36).slice(-6);
 const PREFIX = `it7${RUN_ID}`;
-const TEST_PASSPHRASE = "รหัสผ่านทดสอบระบบตรวจสอบ2026";
+const TEST_PASSPHRASE = "IdempotencyTest2026!";
 
 let ipCounter = 0;
 function nextIp(): string {
@@ -821,7 +821,7 @@ describe.runIf(runDbTests)("audit, idempotency, envelope, and redaction (integra
     );
     expect(adminViewerAudit.status).toBe(403);
 
-    const wrongPassphrase = "รหัสผ่านผิดสำหรับทดสอบ envelope 2026";
+    const wrongPassphrase = "WrongEnvelopeTest2026!";
     const badLogin = await handleAuthRequest(
       buildRequest("POST", "/api/auth/sign-in/username", {
         username: ownerUsername,
