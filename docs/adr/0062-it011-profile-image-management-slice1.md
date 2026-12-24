@@ -1,7 +1,7 @@
 # ADR-0062 — IT-011 Slice 1: Profile image management UI and real member image display
 
 วันที่: 2026-12-25
-สถานะ: proposed-for-review (implemented + local checks ใน working tree; รอผู้ใช้ตรวจ/อนุมัติก่อน commit/push; ไม่เปลี่ยน schema/API contract ของ IT-008/IT-010)
+สถานะ: accepted — implemented + committed+pushed 2026-12-25 (`e94568c`…`d4bb036`, 5 topic commits); ไม่เปลี่ยน schema/API contract ของ IT-008/IT-010; รูป signed URL และ blob preview ใช้ `next/image` (`fill` + `unoptimized`)
 เกี่ยวข้อง: [ADR-0048](0048-media-foundation-r2-and-processing-assumptions.md), [ADR-0050](0050-it008-members-tree-life-book-assumptions.md), [ADR-0057](0057-real-app-shell-members-profile-life-book.md), [ADR-0059](0059-real-family-tree-ui-react-flow-and-root-setter.md), [media.md](../media.md), [requirements.md](../requirements.md)
 
 ## บริบท
