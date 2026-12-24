@@ -41,7 +41,7 @@
 
 ## รหัสส่วนตัวและการป้องกันการเดา
 
-- ใช้ passphrase อย่างน้อย 15 ตัวอักษร สูงสุด 128 รองรับไทย/ช่องว่าง ให้แสดง/ซ่อนรหัส ยืนยันรหัส คัดลอก/วางและ password manager ได้ ไม่บังคับผสมตัวใหญ่/เล็ก/สัญลักษณ์และไม่เปลี่ยนตามรอบโดยไม่มีเหตุ; validation นับ Unicode code points หลัง NFC อย่างสอดคล้องกัน client/server ไม่ trim ช่องว่างหรือตัดรหัสเงียบ ๆ ต้องมีตัวอย่างไทยใน API/test contract
+- ใช้ passphrase ภาษาอังกฤษ ASCII printable เท่านั้น (`A–Z`, `a–z`, `0–9`, สัญลักษณ์ และเว้นวรรค) อย่างน้อย **8 ตัวอักษร** สูงสุด 128 — ไม่รับภาษาไทย/Unicode อื่น ([ADR-0058](adr/0058-english-only-passphrase-minimum-8.md)); ให้แสดง/ซ่อนรหัส ยืนยันรหัส คัดลอก/วางและ password manager ได้ ไม่บังคับผสมตัวใหญ่/เล็ก/สัญลักษณ์และไม่เปลี่ยนตามรอบโดยไม่มีเหตุ; validation นับ code points หลัง NFC อย่างสอดคล้องกัน client/server ไม่ trim ช่องว่างหรือตัดรหัสเงียบ ๆ; ต้องมีตัวอย่างอังกฤษ/ไทยที่ถูกปฏิเสธใน API/test contract
 - ไม่รับรหัสยอดนิยม/เดาง่ายจาก blocklist ที่ตรวจในระบบ ไม่ส่งรหัสจริงไปบริการภายนอกเพื่อตรวจ; ห้ามใช้ PIN 4–6 หลักเป็นรหัส login ถาวรเพียงอย่างเดียว รหัสเปิดใช้งาน 6 หลักใช้ได้เฉพาะคู่กับลิงก์ที่ยังไม่ถูกใช้เท่านั้น
 - ค่าเริ่มต้น login failures ต่อบัญชี: 5 ครั้งใน 15 นาทีให้พักลอง 15 นาที พร้อม backoff และการตรวจ abuse ตาม IP; ไม่ใช้ IP เป็นตัวแทน User และไม่ล็อกทั้งครอบครัวเพราะใช้ Wi-Fi เดียวกัน รายละเอียดเพดาน IP/endpoint อยู่ใน API contract
 - หน้า login ตอบแบบไม่แยกว่าชื่อเข้าใช้ไม่มีจริงหรือรหัสผิด ไม่ให้ค้นรายชื่อ/Member จาก endpoint ก่อน login; logout และการหมุน session ต้องทดสอบจริง
@@ -67,7 +67,7 @@ User ขอความช่วยเหลือจากผู้ดูแล
 - หน้า public ไม่คืนรายชื่อ User/Member และ generic errors ไม่เผยบัญชี; rate limit ไม่ถูก bypass ด้วยการเปลี่ยนชื่อเล่น/IP เพียงอย่างเดียว
 - Session ครบ absolute/idle timeout ต้องหมดจริงฝั่ง server; logout/reset/suspend/revoke มีผลทั้ง API และ realtime; ชื่อบัญชีที่จำในเครื่องไม่แทน credential
 - Viewer self-profile exception ทำงานกับ Member ที่ผูก User ถูกคน; ไม่แก้คนอื่น/กราฟ/roles และไม่ข้าม private/media visibility
-- ทดสอบไทย/ช่องว่าง/ยาว/คัดลอกวาง, ไม่มี password truncation, การช่วยผู้สูงอายุบนมือถือและเครื่องร่วม; ไม่อ้างว่า session cookie พิสูจน์คนที่ถือเครื่องได้
-- ตรวจ Better Auth (แนวทาง ADR-0035) ว่าทำ no-email credentials ได้โดยไม่บังคับกรอกอีเมล/เก็บอีเมลจริง รวมถึง passphrase ไทย/Unicode, session/remember-device, revoke, recovery codes และ rate-limit; หากไม่ผ่านต้องเสนอทางเลือกและกลับมาคุยผู้ใช้ก่อนเปลี่ยนแนวทาง ไม่ปลอม email เป็น decision โดยอัตโนมัติ
+- ทดสอบอังกฤษ ASCII 8–128/ช่องว่าง/ยาว/คัดลอกวาง, ปฏิเสธภาษาไทย/Unicode อื่นทั้ง client/server, ไม่มี password truncation, การช่วยผู้สูงอายุบนมือถือและเครื่องร่วม; ไม่อ้างว่า session cookie พิสูจน์คนที่ถือเครื่องได้
+- ตรวจ Better Auth (แนวทาง ADR-0035) ว่าทำ no-email credentials ได้โดยไม่บังคับกรอกอีเมล/เก็บอีเมลจริง รวมถึง passphrase อังกฤษ ASCII 8–128 (ADR-0058), session/remember-device, revoke, recovery codes และ rate-limit; หากไม่ผ่านต้องเสนอทางเลือกและกลับมาคุยผู้ใช้ก่อนเปลี่ยนแนวทาง ไม่ปลอม email เป็น decision โดยอัตโนมัติ
 
 หลักฐานที่ใช้กำหนดค่าเริ่มต้น: [OWASP Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) สำหรับ passphrase/throttling/enumeration, [Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) สำหรับ expiry/revocation/reauth และ [Recovery tokens](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) สำหรับ token แบบสุ่ม/ใช้ครั้งเดียว/หมดอายุ; ตัวเลขอายุ invite/session และ attempts บางรายการเป็นค่าที่ agent เลือกตามอำนาจที่ผู้ใช้มอบหมาย ไม่ใช่การอ้างว่า OWASP บังคับตัวเลขเหล่านี้ทุกเว็บ

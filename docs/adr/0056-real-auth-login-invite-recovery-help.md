@@ -1,7 +1,7 @@
 # ADR-0056 — Real auth feature: login, invite, recovery help, and session/logout
 
 วันที่: 2026-12-24
-สถานะ: proposed-for-review (implementation + local checks complete in working tree; awaiting user review/approval before commit; ไม่เปลี่ยนข้อตัดสินใจผลิตภัณฑ์ v1 ใน [ADR-0046](0046-v1-freeze-and-phase0-gate.md))
+สถานะ: committed 2026-12-24 (6 topic commits `5352524`…`c256be3`; GitHub Actions run `51570945606` success) — ถัดไปคือ [ADR-0057](0057-real-app-shell-members-profile-life-book.md); ไม่เปลี่ยนข้อตัดสินใจผลิตภัณฑ์ v1 ใน [ADR-0046](0046-v1-freeze-and-phase0-gate.md)
 เกี่ยวข้อง: [ADR-0006](0006-authorization-permission-matrix-and-audit.md), [ADR-0009](0009-local-invite-login-and-device-sessions.md), [ADR-0015](0015-required-member-birth-year.md), [ADR-0035](0035-tech-stack-libraries-conventions-and-scaffold.md), [ADR-0055](0055-ui-slice3-auth-login-invite-recovery-preview.md), [coding-conventions.md](../coding-conventions.md) §6.1, [workflow.md](../agents/workflow.md) §4
 
 ## บริบท
@@ -40,7 +40,7 @@
 - **Invite link:** `/invite?token=<linkToken>`; `extractInvitationToken` รับ raw token, full/relative URL ที่มี `?token=`, หรือ `/invite/<token>` และตรวจรูปแบบ `[A-Za-z0-9_-]{16,256}`; token ยังอยู่ใน URL ตาม flow ที่ backend ออกลิงก์; activation code ไม่เก็บใน storage/URL
 - **บัญชีเดิม:** หลัง inspect เห็น `accountMode:"existing"` — ถ้ายังไม่ login แสดงลิงก์ไป `/login?next=...`; เมื่อ login แล้วกลับมา `/invite?token=...` และกรอกรหัสอีกครั้ง; ไม่เก็บ activation code ข้ามหน้า; ไม่ตั้ง/รีเซ็ตรหัสผ่านเดิม
 - **Generic errors:** ใช้ข้อความจาก API envelope กลาง (400 `INVITE_INVALID`, 401 `INVALID_CREDENTIALS`, 429 `RATE_LIMITED` + วินาที, 422 `VALIDATION_FAILED` map `fieldErrors.newPassphrase` ผ่าน `PASSPHRASE_ERROR_MESSAGES`); ไม่แสดงข้อความเดาเองหรือเปิดเผยบัญชี/ครอบครัว
-- **Client validation:** React Hook Form + ZodResolver; login ตรวจแค่ required/طولสูงสุด (username trim, passphrase ไม่ trim); invite ตรวจรูปแบบลิงก์+รหัส 6 หลัก; บัญชีใหม่ใช้ `validatePassphrase` เดียวกับ server (NFC, 15–128, blocklist) + ยืนยันรหัสผ่าน (เทียบหลัง NFC); server ยังเป็นผู้ตัดสินสุดท้าย
+- **Client validation:** React Hook Form + ZodResolver; login ตรวจแค่ required/ความยาวสูงสุด (username trim, passphrase ไม่ trim); invite ตรวจรูปแบบลิงก์+รหัส 6 หลัก; บัญชีใหม่ใช้ `validatePassphrase` เดียวกับ server (NFC, ASCII อังกฤษ 8–128 ตาม [ADR-0058](0058-english-only-passphrase-minimum-8.md), blocklist) + ยืนยันรหัสผ่าน (เทียบหลัง NFC); server ยังเป็นผู้ตัดสินสุดท้าย
 - **Success handling:** Better Auth เก็บ success payload แบบ native (ไม่ใช่ envelope) — `post-better-auth-request` ถือ 2xx เป็นสำเร็จและ parse envelope เฉพาะ error; invite endpoints ใช้ envelope ทั้ง success/error
 - **Next redirect:** `resolveSafeNextPath` รับเฉพาะ relative path เดียว (`/...`) ไม่รับ absolute/protocol-relative/backslash/control chars, `/api/*`, หรือ `/login` (กัน redirect loop); ค่าไม่ผ่าน fallback `/`
 - **Recovery:** ยังไม่ทำฟอร์ม redeem เพราะ backend ยังไม่มี `POST /api/auth/recovery/redeem` + การออก recovery link/code โดย SA/attempt/expiry/revoke sessions; หน้าปัจจุบันเป็น help page จริงเท่านั้น; ต้องทำ backend slice แยกก่อนผูก UI

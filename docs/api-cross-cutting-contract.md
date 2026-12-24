@@ -86,7 +86,7 @@
 ### 2.2 Session/reauth
 
 - ค่า session ที่ยืนยันแล้วตาม [authentication](authentication.md)/ADR-0009: จำเครื่อง absolute 30 วัน + idle 14 วัน (ไม่เลื่อน expiry จากการใช้งาน); ไม่จำเครื่อง idle 1 ชั่วโมง + absolute 12 ชั่วโมง; logout/revoke/ระงับ User/reset/recovery เพิกถอน session ทันทีทั้ง API/realtime; เปิด Inactive ต้อง login ใหม่
-- เปลี่ยน passphrase/recovery/Admin reset: revoke session อื่น/all ตาม authentication; ไม่คืน session เก่า; passphrase ไม่ trim, 15–128 Unicode code points หลัง NFC, blocklist ในระบบ
+- เปลี่ยน passphrase/recovery/Admin reset: revoke session อื่น/all ตาม authentication; ไม่คืน session เก่า; passphrase ไม่ trim, 8–128 ASCII printable (อังกฤษ) หลัง NFC, blocklist ในระบบ
 - Reauth (ข้อเสนอ): route `POST /api/me/reauth` ตรวจ passphrase ปัจจุบัน; สำเร็จบันทึก `lastReauthAt` ผูก session/actor มีผล ≤10 นาที; failure rate-limited; action สำคัญ (เปลี่ยนรหัส, invite/recovery โดย admin, เปลี่ยนสิทธิ์/โอน Owner, export, ลบ Family, เปลี่ยน capability override, blind restore, quota admin/decision ตามนโยบาย) ต้องมี reauth ไม่เกิน 10 นาที; session จำเครื่องไม่ใช่ reauth; error 403 `REAUTH_REQUIRED`; reauth ไม่ต่ออายุ session absolute/idle
 - Realtime: ตรวจ session/Family membership/role/visibility/board status ทุก connection และทุกคำสั่ง; revoke/role change/logout/Inactive ตัด room ทันทีหรือคำสั่งถัดไปถูกปฏิเสธ; token/presence ไม่เก็บถาวร; ห้าม anonymous
 - Public endpoints (login/invitation inspect/redeem/recovery): generic errors เท่ากันสำหรับผู้ใช้ไม่มีจริง/รหัสผิด/หมดอายุ/ถูกใช้/ถูกถอน (ยกเว้นข้อความ policy ที่ยืนยัน); ไม่มีรายชื่อ/ค้นหา User/Member ก่อน auth; rate limit ตาม token + IP/device; invitation/recovery token เก็บ hash, single-use, expiry 24h
@@ -164,7 +164,7 @@
 ## 5. Trace/ทดสอบที่ต้องทำต่อ
 
 - Idempotency: retry หลังผลหายทุก class, same key/payload ต่าง, in-flight concurrent, key หมดอายุ, replay หลังถูกถอนสิทธิ์/role/ลบ resource, cleanup/ผล area, ไม่ replay signed URL/secret; K2/K3 enforcement; audit/log redaction
-- Security: cookie flags/CSRF/origin/CORS/login-CSRF, session rotation/absolute/idle/revoke/realtime disconnect, reauth ≤10 นาที/หมดอายุ/Inactive, passphrase Unicode/blocklist/no logging, rate-limit bucket/IP/account/token, public generic errors และ enumeration tests
+- Security: cookie flags/CSRF/origin/CORS/login-CSRF, session rotation/absolute/idle/revoke/realtime disconnect, reauth ≤10 นาที/หมดอายุ/Inactive, passphrase ASCII อังกฤษ/blocklist/no logging, rate-limit bucket/IP/account/token, public generic errors และ enumeration tests
 - Paging: cursor ปลอม/ข้าม scope/ข้าม actor, insert/delete ระหว่างหน้า, สิทธิ์เปลี่ยน/ซ่อน/ถอน consent, OD round ข้ามวัน/เดือน, Life Book comparator precision/unknown/archived, no total/count leak, cache invalidation
 - Errors: mapping 400/401/403/404/409/413/415/422/429/5xx, ข้อความ 404/403 หลัง login, fieldErrors/no-leak, retryable/unknown result
 - Trace specs: [authentication](authentication.md), [permissions](permissions.md), [requirements](requirements.md), [on-this-day](on-this-day.md), [life-book](life-book.md), [media](media.md), [quotas](quotas.md), [time-capsule](time-capsule.md), ADR-0006/0007/0009/0012/0013/0030/0031/0032/0033/0034; acceptance IDs API-C-01–12, OTD-01–13, LB-01–20, MED-01–50, QT-01–26, CAP-01–34 ยัง Planned.

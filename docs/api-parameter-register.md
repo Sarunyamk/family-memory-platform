@@ -15,7 +15,7 @@
 
 | ค่า | ค่า/ข้อกำหนด | สถานะ | แหล่ง/หลักฐานที่ต้องมี |
 | --- | --- | --- | --- |
-| Passphrase | 15–128 Unicode code points หลัง NFC, ไม่ trim, มี blocklist ในระบบ, ไม่บังคับตัวพิมพ์/สัญลักษณ์, รองรับไทย/ช่องว่าง | ยืนยันแล้ว | [authentication](authentication.md), ADR-0009; ต้องทดสอบ Thai/Unicode/NFC |
+| Passphrase | 8–128 ASCII printable (อังกฤษ: A–Z, a–z, 0–9, สัญลักษณ์, เว้นวรรค) หลัง NFC, ไม่ trim, ปฏิเสธภาษาไทย/Unicode อื่น, มี blocklist ในระบบ, ไม่บังคับตัวพิมพ์/สัญลักษณ์ | ยืนยันแล้ว (2026-12-24) | [authentication](authentication.md), [ADR-0058](adr/0058-english-only-passphrase-minimum-8.md); ต้องทดสอบ English ASCII/NFC/ปฏิเสธไทย |
 | Login ผิด | 5 ครั้งใน 15 นาทีต่อบัญชี → พัก 15 นาที + backoff; ต้องมี per-IP/device abuse limit | ยืนยันแล้ว (ค่าต่อบัญชี); ตัวเลข per-IP เปิด | authentication; runtime/security test |
 | Session จำเครื่อง | absolute 30 วันนับจากยืนยันตัวตน + idle 14 วัน, ไม่เลื่อน absolute expiry จากการใช้งาน | ยืนยันแล้ว | ADR-0009/authentication |
 | Session ไม่จำเครื่อง | idle 1 ชั่วโมง + absolute 12 ชั่วโมง | ยืนยันแล้ว | authentication (ระบุใน contract ร่าง; ต้อง align กับ implementation spec ก่อน freeze) |
@@ -82,7 +82,7 @@
 
 | ID (ข้อเสนอ) | สิ่งที่ต้องพิสูจน์ | เจ้าของ/trace |
 | --- | --- | --- |
-| PARAM-01 | Login ผิด 5/15 นาทีต่อบัญชี + พัก 15 นาที + per-IP/device limit; session 30d+14d / 12h+1h หมดจริง; revoke ตัดทันที; reauth 10 นาทีหมดจริง; passphrase Thai/Unicode/15–128 | QA21, security; cross-cutting §2 |
+| PARAM-01 | Login ผิด 5/15 นาทีต่อบัญชี + พัก 15 นาที + per-IP/device limit; session 30d+14d / 12h+1h หมดจริง; revoke ตัดทันที; reauth 10 นาทีหมดจริง; passphrase English ASCII/8–128/ปฏิเสธ Thai/Unicode | QA21, security; cross-cutting §2 |
 | PARAM-02 | Invite/recovery: 24 ชม., 5 wrong เพิกถอน, single-use, recovery 10 รหัส hash/ใช้ครั้งเดียว/ชุดเก่าใช้ไม่ได้, invitation record purge 30 วัน, unverified 7 วัน | QA21/Ops20 |
 | PARAM-03 | Count quota 5/5/5 รวม draft/archive; media caps 20+2/10 นาที; lowering ceiling ไม่ลบของเดิม; grant ใช้ครั้งเดียวไม่หมดอายุ; quota request pending เดียว | QA21; QT-01–26 |
 | PARAM-04 | ภาพ input 20MB/ชนิดที่ไม่อยู่ในรายการถูกปฏิเสธ; main ≤2048px/≤2MB JPEG/PNG; วิดีโอ ≤100MB และ ≤10 นาทีต้องผ่านทั้งคู่; strip GPS; failed upload cleanup 24 ชม.; ไม่ raw fallback | QA21/Ops20; MED-01–50 |

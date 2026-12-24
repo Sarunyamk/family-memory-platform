@@ -1,7 +1,7 @@
 # IT-009 — Tree read/layout API + performance dataset (3A backend slice)
 
 Type: implementation task
-Status: 3A committed (`eea8862`…`d6dd46d`; CI `51547874034`); UI slice 0 committed (`aa5df99`…`c3549de`; CI `51557138611`); UI slice 1 committed (`bdd05bd`…`0d86271`; CI `51559136430`); UI slice 2 committed (`e9374de`…`152cac3`; CI `51560600816`); UI slice 3 preview committed (`79ced7c`…`83ad98b`; CI `51563054525`) and retired; Real auth feature — `/login`, `/invite`, `/recovery`, `/` session-aware + sign-out implemented + local checks passed in working tree — awaiting user review/approval before commit/push (ADR-0056)
+Status: 3A committed (`eea8862`…`d6dd46d`; CI `51547874034`); UI slice 0 committed (`aa5df99`…`c3549de`; CI `51557138611`); UI slice 1 committed (`bdd05bd`…`0d86271`; CI `51559136430`); UI slice 2 committed (`e9374de`…`152cac3`; CI `51560600816`); UI slice 3 preview committed (`79ced7c`…`83ad98b`; CI `51563054525`) and retired; Real auth feature committed `5352524`…`c256be3` (CI `51570945606`; ADR-0056); Real app shell + Members directory/profile/relatives/Life Book implemented + local checks passed in working tree — awaiting user review/approval before commit/push (ADR-0057)
 Phase: Phase 3 / P2
 Owner: OpenCode
 Updated: 2026-12-24
@@ -102,7 +102,11 @@ Evidence (local, 2026-12-24):
 - Notes: stopped stale local `next start` process on port 3000 before rerun (old build served mismatched assets) — restart `pnpm start` after build for local preview.
 - Limitations: no API/auth/session/CSRF/rate-limit/reauth wiring; preview forms preventDefault only (no validation/submission); no existing-user invite redeem/decline/recovery-success/redirect flows; no Firefox/Safari/device/200% zoom/reduced-motion browser/visual regression/LCP-CLS proof; automated axe not manual a11y review.
 
-## 3B Real auth feature — login + invite + recovery help + session/logout (in review)
+## 3B Real auth feature — login + invite + recovery help + session/logout (committed)
+
+> **อัปเดตนโยบาย 2026-12-24 (ADR-0058):** passphrase เป็นภาษาอังกฤษ ASCII printable 8–128 ตัวอักษร ไม่รับภาษาไทย/Unicode อื่น (ดู [ADR-0058](../../docs/adr/0058-english-only-passphrase-minimum-8.md)); เอกสาร/เทสต์ในหัวข้อด้านล่างที่กล่าวถึง 15–128/ไทยเป็นประวัติก่อนเปลี่ยน
+
+Commits: `5352524` (env fix), `03015d1` (preview auth retired), `0ded891` (shared API/session), `5075d31` (real auth routes), `3325fc9` (tests), `c256be3` (docs); CI run `51570945606` success.
 
 Scope: shared API envelope helpers (`src/lib/api/{api-envelope,api-error-payload,read-api-envelope,post-json-envelope}.ts`), `src/server/auth/{current-session.ts (+getCurrentUserSessionFromHeaders),viewer-session.ts}`, `src/server/env.ts` (blank optional R2/backup → unset), `src/components/ui/text-field.tsx` (ComponentPropsWithRef), `src/features/auth/**` (types/constants/schemas/hooks/utils/server/components), routes `/login`, `/invite`, `/recovery`, session-aware `/` + sign-out, home components `home-viewer-card` + updated header/actions/status; deleted legacy preview auth (`src/app/preview/auth/**`, preview auth components/constants/hooks, `tests/e2e/auth-preview.spec.ts`, link in `/preview/ui`); tests `tests/e2e/auth.spec.ts`; docs [ADR-0056](../../docs/adr/0056-real-auth-login-invite-recovery-help.md), coding-conventions/workflow/AGENTS rule update, registry/STATUS/PROGRESS/README.
 
@@ -113,3 +117,21 @@ Evidence (local, 2026-12-24):
 - Real full-stack check against dev DB via `with-dev-db.mjs` (temporary fixtures, removed after): owner login → `/` signed-in card → sign out → `/invite?token=...` inspect (family/member/role) → new passphrase accept → accepted card → `/` signed-in as new user → reload keeps session → sign out → login with new passphrase passed (~38s due to Neon RTT); append-only `audit_event` rows from verification remain (DB trigger blocks delete); temp users/family/invitation removed.
 - Real UI URLs: `http://localhost:3000/login`, `/invite`, `/recovery`, `/`.
 - Limitations: recovery form/backend not implemented (`POST /api/auth/recovery/redeem` + SA issuance/attempts/expiry/revoke sessions need separate backend slice); existing-user signed-in accept/decline UI branch not browser-tested with a live session (signed-out UI prompt + backend integration covered); local `.env` DB in this workspace failed Prisma User query (column not available) so real login check used dev DB wrapper — verify `.env` points to migrated `foundation_dev` before trying live login; no Firefox/Safari/device/200% zoom/reduced-motion browser/visual regression/LCP-CLS proof; no explicit CSRF token header (Origin guard + same-origin fetch only); legacy `/preview/ui/**` remains until next real feature increments replace it.
+
+
+## 3B Real app shell + Members directory/profile/relatives/Life Book (in review)
+
+Scope: `GET /api/me` (`src/app/api/me/route.ts`, `src/server/families/{viewer-context,viewer-context.integration.test}.ts`), shared `src/lib/api/get-json-envelope.ts` + moved `format-api-error-notice`/`resolve-family-role-label`, `src/server/members/{member-relatives,member-relatives.test}.ts` + `listMemberGenerationOptions`, `src/features/families/**` (content/nav/server loaders/FamilyAppShell/FamilyCard/FamilyHomeView/AccountPageView), `src/features/auth` account additions + shared label/formatter imports, `src/features/members/**` real API types/hook/utils/server/components, `src/components/app-shell/**` real nav (home/members, nullable activeNav, dynamic bottom grid, header overflow fix), real routes `/` (signed-in), `/account`, `/families/[familyId]/members`, `/families/[familyId]/members/[memberId]`, loading/error states, all preview removed (`src/app/preview/**`, `src/features/ui-preview/**`, preview e2e), `tests/e2e/family-pages.spec.ts`; docs [ADR-0057](../../docs/adr/0057-real-app-shell-members-profile-life-book.md), ADR-0056 status, registry/STATUS/PROGRESS/README/coding-conventions.
+
+Evidence (local, 2026-12-24):
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build` → passed (build routes: `/`, `/account`, `/families/[familyId]/members`, `/families/[familyId]/members/[memberId]`, `/api/me`; no `/preview/**`).
+- `pnpm test` → 122 passed / 38 skipped (+9 unit, +2 skipped gated; preview fixture removed from member-card-view test).
+- Targeted DB integration via `with-dev-db.mjs`: viewer-context integration 2/2 + member-relatives unit 2/2 → 4 passed.
+- `pnpm test:e2e` → 9 passed (6 auth + smoke + 2 family-pages: signed-out redirects with safe next for /account/members/profile; public home axe 0/no preview links/no overflow).
+- Full-stack real browser check against dev DB via wrapper + temporary fixture (26 members, 3 generations, relationships): login → home family card/AppShell → members 20/26 → load more 26 → search/filter/generation via real API → profile หลานสมหวัง (facts, relatives พ่อแม่/พี่น้อง, Life Book empty, axe 0, no overflow 390px) → father profile → grandfather profile (facts + relatives) → /account + desktop rail 1280px → sign out; ~1.3 min due Neon RTT. Found and fixed mobile header overflow with long family name (Header/FamilyChip/HeaderBrandLink) then reran build + full-stack test passed.
+- Temporary review fixture (`ครอบครัวตรวจสอบ hv1vh`, owner `tmp_ui_owner_hv1vh`, 26 members) remains in dev DB + dev server via wrapper on `localhost:3000` for user UI review; credentials shared only in chat; fixture to be removed after review.
+- Limitations: read-only member profile (no create/edit/delete/invite/relationship mutation UI), profile images remain initial circle (IT-011 signed URL/media reuse pending), Life Book memories empty until IT-015, relatives projection basic (no subtype/years/ended partner), list filters not URL-synced, account page no change-passphrase/session management, local `.env` DB not aligned with `foundation_dev`, no Firefox/Safari/device/200% zoom/visual regression/LCP-CLS proof; full integration suite not rerun (targeted only).
+
+### Passphrase policy change (2026-12-24, ADR-0058, in review)
+
+- เปลี่ยนรหัสผ่านเป็นภาษาอังกฤษ printable ASCII เท่านั้น 8–128 ตัวอักษร (ไม่รับไทย/Unicode อื่น), blocklist/variety, ตรวจ client+server (login 401 generic, change-password 422, invite redeem 422); unit 124 passed/39 skipped, targeted auth integration 6/6 passed; fixtures เป็นอังกฤษ; review fixture `OurRootsReview2026!` — ดู [ADR-0058](../../docs/adr/0058-english-only-passphrase-minimum-8.md).

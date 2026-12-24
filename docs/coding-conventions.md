@@ -1,6 +1,6 @@
 # Coding Conventions & Project Scaffold — Our Roots
 
-อัปเดต: 2026-12-24 — เปลี่ยนกฎ UI/TSX เป็น **incremental real-feature** (§6.1): ไม่ทำ preview ใหม่ ทำหน้าจริง/flow จริงผูก API และแจ้ง URL ตรวจ UI เมื่อฟีเจอร์เสร็จ; ข้อตกลง convention รอบ Phase 2 (ผู้ใช้ยืนยัน 2026-12-23) ยังใช้; ยึดร่วมกับ [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md), [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md), [ADR-0056](adr/0056-real-auth-login-invite-recovery-help.md). สถานะ repo: Phase 0 gate ผ่าน, Phase 1 scaffold เสร็จ, Phase 2–3 backend ถึง IT-009 3A (tree read/layout) committed `d6dd46d`; UI slice 0–3 preview committed `83ad98b` และ preview auth ถูกเลิกใช้แล้ว; กำลังตรวจ real auth feature (`/login`, `/invite`, `/recovery`, session/logout) ใน working tree — ดู [STATUS](STATUS.md) และ [Shared code registry](shared-code-registry.md)
+อัปเดต: 2026-12-24 — เปลี่ยนกฎ UI/TSX เป็น **incremental real-feature** (§6.1): ไม่ทำ preview ใหม่ ทำหน้าจริง/flow จริงผูก API และแจ้ง URL ตรวจ UI เมื่อฟีเจอร์เสร็จ; ข้อตกลง convention รอบ Phase 2 (ผู้ใช้ยืนยัน 2026-12-23) ยังใช้; ยึดร่วมกับ [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md), [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md), [ADR-0056](adr/0056-real-auth-login-invite-recovery-help.md). สถานะ repo: Phase 0 gate ผ่าน, Phase 1 scaffold เสร็จ, Phase 2–3 backend ถึง IT-009 3A (tree read/layout) committed `d6dd46d`; UI slice 0–3 preview committed `83ad98b` และ preview auth ถูกเลิกใช้แล้ว; real auth feature committed `c256be3` (CI `51570945606`); กำลังตรวจ real app shell + Members directory/profile/relatives/Life Book (`/`, `/account`, `/families/{familyId}/members`, `/families/{familyId}/members/{memberId}`) ใน working tree และ preview ทั้งหมดถูกลบแล้ว — ดู [STATUS](STATUS.md) และ [Shared code registry](shared-code-registry.md)
 
 ## 1. หลักการกลาง
 
@@ -181,6 +181,7 @@ docs/shared-code-registry.md
 ## 12. สถานะ scaffold ปัจจุบัน (2026-12-24)
 
 - Phase 1 scaffold เสร็จ: `package.json`, `pnpm-lock.yaml`, `tsconfig.json`, ESLint/Prettier, Tailwind 4, Vitest/Playwright, `.env.example`, CI workflow, `src/app` + `/api/health`
-- Phase 2–3 backend foundation ถึง IT-009 3A tree read/layout API + performance dataset committed `d6dd46d` (ดู [STATUS](STATUS.md), [ADR-0051](adr/0051-it009-tree-read-layout-and-perf-assumptions.md)); UI tokens/primitives/app shell + legacy preview slices 0–3 committed `83ad98b`
-- ปัจจุบัน: real auth feature — `/login`, `/invite`, `/recovery`, `/` session-aware + sign-out — implement + local checks แล้วใน working tree รอตรวจ/อนุมัติ (ADR-0056; unit 113, build, e2e 16, full-stack dev DB check); preview auth เดิมถูกลบแล้ว
-- ขั้นถัดไปหลังอนุมัติ: real App Shell + Members/Profile/Life Book (ผูก APIs จริง; retire preview `/preview/ui/**`) → real Family Tree (`GET /api/families/{familyId}/tree` + React Flow/layout) — ดู [STATUS](STATUS.md)
+- Phase 2–3 backend foundation ถึง IT-009 3A tree read/layout API + performance dataset committed `d6dd46d` (ดู [STATUS](STATUS.md), [ADR-0051](adr/0051-it009-tree-read-layout-and-perf-assumptions.md)); UI tokens/primitives/app shell + preview slices 0–3 committed `83ad98b`
+- Real auth feature committed `c256be3` (CI `51570945606`; [ADR-0056](adr/0056-real-auth-login-invite-recovery-help.md)); **preview ทั้งหมดถูกลบแล้ว**
+- ปัจจุบัน: real app shell + Members directory/profile/relatives/Life Book — `/`, `/account`, `/families/{familyId}/members`, `/families/{familyId}/members/{memberId}`, `GET /api/me` — implement + local checks แล้วใน working tree รอตรวจ/อนุมัติ ([ADR-0057](adr/0057-real-app-shell-members-profile-life-book.md))
+- ขั้นถัดไปหลังอนุมัติ: commit/push ตาม topic → real Family Tree (`GET /api/families/{familyId}/tree` + React Flow/layout) — ดู [STATUS](STATUS.md)
