@@ -287,7 +287,8 @@ export async function listCapabilityOverrides(params: {
   if (!isUuid(familyId)) throw notFoundOrNoAccessError();
   const { family, isSuperAdmin } = await requireFamilyManager(db, actor, familyId);
   const limit = query.limit ?? 20;
-  const cursor = query.cursor ? decodeTimeIdCursor(query.cursor) : null;
+  const cursorScope = `family-overrides:${familyId}:${query.userId ?? "*"}`;
+  const cursor = query.cursor ? decodeTimeIdCursor(cursorScope, query.cursor) : null;
 
   let hiddenUserIds: string[] = [];
   if (!isSuperAdmin) {
@@ -325,7 +326,9 @@ export async function listCapabilityOverrides(params: {
     authorizationRevision: family.authorizationRevision,
     pageInfo: {
       nextCursor:
-        hasMore && last ? encodeTimeIdCursor({ createdAt: last.createdAt, id: last.id }) : null,
+        hasMore && last
+          ? encodeTimeIdCursor(cursorScope, { createdAt: last.createdAt, id: last.id })
+          : null,
       hasMore,
     },
   };

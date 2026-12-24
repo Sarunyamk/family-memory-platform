@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
+import { redactAuditChangeSummary } from "./redact-audit-summary";
 
 type AuditCreateClient = {
   auditEvent: {
@@ -29,6 +30,7 @@ export async function writeAuditEvent(
   db: AuditCreateClient,
   event: AuditEventInput,
 ): Promise<void> {
+  const sanitizedSummary = redactAuditChangeSummary(event.changeSummary);
   await db.auditEvent.create({
     data: {
       id: randomUUID(),
@@ -42,7 +44,8 @@ export async function writeAuditEvent(
       outcome: event.outcome,
       reason: event.reason ?? null,
       requestId: event.requestId,
-      changeSummary: event.changeSummary ?? undefined,
+      changeSummary:
+        sanitizedSummary === undefined ? undefined : (sanitizedSummary as Prisma.InputJsonValue),
     },
   });
 }
