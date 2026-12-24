@@ -2,6 +2,28 @@ import type { MemberLifeStatus, MemberRelativeKind } from "@/domain/constants/me
 import type { LifeBookEventDate, LifeBookLikeInfo } from "@/domain/life-book/life-book-order";
 import type { BadgeTone } from "@/lib/constants/ui/badge";
 
+export type MemberImagePlaceholderReason = "not_ready" | "hidden" | "consent_hold";
+
+export type MemberImageApiView = {
+  mediaId: string | null;
+  placeholder: boolean;
+  reason: MemberImagePlaceholderReason | null;
+};
+
+export type MemberDisplayImageApiView = {
+  source: "cardImage" | "portrait" | "placeholder";
+  mediaId: string | null;
+};
+
+export type MemberDisplayImageView = {
+  source: "cardImage" | "portrait" | "placeholder";
+  mediaId: string | null;
+  isPlaceholder: boolean;
+  reason: MemberImagePlaceholderReason | null;
+};
+
+export type MemberImageKind = "portrait" | "cardImage";
+
 export type MemberCardSource = {
   memberId: string;
   nickname: string;
@@ -19,11 +41,15 @@ export type MemberCardSource = {
   hasOverride: boolean;
   generationConflict: boolean;
   ownerLinked: boolean;
+  portrait?: MemberImageApiView | null;
+  cardImage?: MemberImageApiView | null;
+  displayImage?: MemberDisplayImageApiView | null;
 };
 
 export type MemberProfileSource = MemberCardSource & {
   likes: string | null;
   dislikes: string | null;
+  profileRevision?: number;
 };
 
 export type MemberProfileApiView = MemberProfileSource & {
@@ -63,6 +89,7 @@ export type MemberCardView = {
   details: readonly MemberCardDetail[];
   bio: string | null;
   ownerLabel: string;
+  displayImage: MemberDisplayImageView;
 };
 
 export type MemberProfileDetailView = {
@@ -79,6 +106,17 @@ export type MemberProfileDetailView = {
   facts: readonly MemberCardDetail[];
   bio: string | null;
   ownerLabel: string;
+  displayImage: MemberDisplayImageView;
+  portraitMediaId: string | null;
+  cardImageMediaId: string | null;
+  profileRevision: number;
+};
+
+export type MemberImageMutationResult = {
+  memberId: string;
+  imageKind: MemberImageKind;
+  mediaId: string | null;
+  profileRevision: number;
 };
 
 export type MemberRelativeEntryView = {

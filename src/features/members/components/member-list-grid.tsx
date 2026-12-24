@@ -15,6 +15,7 @@ export function MemberListGrid({
         <li key={card.memberId}>
           <MemberProfileCard
             member={card}
+            familyId={familyId}
             footer={
               <ButtonLink
                 href={`/families/${familyId}/members/${card.memberId}`}

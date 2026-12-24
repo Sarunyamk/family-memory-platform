@@ -1,18 +1,26 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { MemberProfileDetailView } from "../types";
+import { MemberAvatar } from "./member-avatar";
 
-export function MemberProfileHeaderCard({ member }: { member: MemberProfileDetailView }) {
+export function MemberProfileHeaderCard({
+  member,
+  familyId,
+}: {
+  member: MemberProfileDetailView;
+  familyId: string;
+}) {
   return (
     <Card className="h-full">
       <CardHeader>
         <div className="flex items-start gap-4">
-          <span
-            aria-hidden="true"
-            className="grid size-16 shrink-0 place-items-center rounded-full border border-border bg-gold-soft font-serif text-h2 font-semibold text-foreground"
-          >
-            {member.initial}
-          </span>
+          <MemberAvatar
+            familyId={familyId}
+            image={member.displayImage}
+            initial={member.initial}
+            nickname={member.nickname}
+            size="lg"
+          />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <div className="flex flex-wrap items-center gap-2">
               <CardTitle>{member.nickname}</CardTitle>

@@ -9,23 +9,26 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { MemberCardView } from "../types";
+import { MemberAvatar } from "./member-avatar";
 
 export type MemberProfileCardProps = {
   member: MemberCardView;
+  familyId: string;
   footer?: ReactNode;
 };
 
-export function MemberProfileCard({ member, footer }: MemberProfileCardProps) {
+export function MemberProfileCard({ member, familyId, footer }: MemberProfileCardProps) {
   return (
     <Card className="flex h-full flex-col">
       <CardHeader>
         <div className="flex items-start gap-3">
-          <span
-            aria-hidden="true"
-            className="grid size-14 shrink-0 place-items-center rounded-full border border-border bg-gold-soft font-serif text-h3 font-semibold text-foreground"
-          >
-            {member.initial}
-          </span>
+          <MemberAvatar
+            familyId={familyId}
+            image={member.displayImage}
+            initial={member.initial}
+            nickname={member.nickname}
+            size="md"
+          />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <div className="flex flex-wrap items-center gap-2">
               <CardTitle>{member.nickname}</CardTitle>

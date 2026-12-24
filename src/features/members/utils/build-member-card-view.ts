@@ -1,6 +1,12 @@
 import type { BadgeTone } from "@/lib/constants/ui/badge";
 import { MEMBER_LIFE_STATUS_PRESENTATION } from "../constants/member-display";
-import type { MemberCardDetail, MemberCardSource, MemberCardView } from "../types";
+import type {
+  MemberCardDetail,
+  MemberCardSource,
+  MemberCardView,
+  MemberDisplayImageApiView,
+  MemberDisplayImageView,
+} from "../types";
 
 function resolveInitial(nickname: string): string {
   const first = Array.from(nickname.trim())[0];
@@ -44,6 +50,28 @@ function resolveGenerationTone(member: MemberCardSource): BadgeTone {
   return "primary";
 }
 
+function resolveDisplayImage(
+  source: MemberCardSource,
+  display: MemberDisplayImageApiView | null | undefined,
+): MemberDisplayImageView {
+  const mediaId = display?.source && display.source !== "placeholder" ? display.mediaId : null;
+  if (!mediaId || !display || display.source === "placeholder") {
+    const fallbackReason = source.portrait?.reason ?? source.cardImage?.reason ?? null;
+    return {
+      source: "placeholder",
+      mediaId: null,
+      isPlaceholder: true,
+      reason: fallbackReason,
+    };
+  }
+  return {
+    source: display.source,
+    mediaId,
+    isPlaceholder: false,
+    reason: null,
+  };
+}
+
 /** Converts raw Member data into display-ready strings/tones for pure UI cards. */
 export function buildMemberCardView(member: MemberCardSource): MemberCardView {
   const status = resolveLifeStatusPresentation(member);
@@ -61,5 +89,6 @@ export function buildMemberCardView(member: MemberCardSource): MemberCardView {
     details: collectDetails(member),
     bio: member.bio,
     ownerLabel: member.ownerLinked ? "ผูกบัญชีแล้ว" : "ยังไม่ผูกบัญชี",
+    displayImage: resolveDisplayImage(member, member.displayImage),
   };
 }

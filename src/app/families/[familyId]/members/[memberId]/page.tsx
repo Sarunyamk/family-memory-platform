@@ -50,7 +50,13 @@ export default async function MemberProfilePage({ params }: MemberProfilePagePro
           </div>
         </div>
         <MemberProfileBookExperience
-          overview={<MemberProfileOverview member={profile} />}
+          overview={
+            <MemberProfileOverview
+              member={profile}
+              familyId={familyId}
+              canEditImages={data.canEditProfile}
+            />
+          }
           relatives={<MemberRelativesSection groups={relatives} familyId={familyId} />}
           lifeBook={
             memories.length === 0 ? (

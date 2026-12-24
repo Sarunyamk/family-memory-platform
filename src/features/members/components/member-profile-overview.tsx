@@ -1,8 +1,19 @@
 import type { MemberProfileDetailView } from "../types";
+import { MemberImageManager } from "./member-image-manager";
 import { MemberProfileFactsCard } from "./member-profile-facts-card";
 import { MemberProfileHeaderCard } from "./member-profile-header-card";
 
-export function MemberProfileOverview({ member }: { member: MemberProfileDetailView }) {
+export type MemberProfileOverviewProps = {
+  member: MemberProfileDetailView;
+  familyId: string;
+  canEditImages: boolean;
+};
+
+export function MemberProfileOverview({
+  member,
+  familyId,
+  canEditImages,
+}: MemberProfileOverviewProps) {
   return (
     <section aria-labelledby="member-profile-overview-heading" className="flex flex-col gap-4">
       <h2
@@ -12,9 +23,20 @@ export function MemberProfileOverview({ member }: { member: MemberProfileDetailV
         ข้อมูลสมาชิก
       </h2>
       <div className="grid gap-5 lg:grid-cols-2">
-        <MemberProfileHeaderCard member={member} />
+        <MemberProfileHeaderCard member={member} familyId={familyId} />
         <MemberProfileFactsCard member={member} />
       </div>
+      {canEditImages ? (
+        <MemberImageManager
+          familyId={familyId}
+          memberId={member.memberId}
+          memberName={member.nickname}
+          initial={member.initial}
+          profileRevision={member.profileRevision}
+          portraitMediaId={member.portraitMediaId}
+          cardImageMediaId={member.cardImageMediaId}
+        />
+      ) : null}
     </section>
   );
 }

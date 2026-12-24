@@ -21,5 +21,9 @@ export function buildMemberProfileDetailView(source: MemberProfileSource): Membe
     facts,
     bio: card.bio,
     ownerLabel: card.ownerLabel,
+    displayImage: card.displayImage,
+    portraitMediaId: source.portrait?.mediaId ?? null,
+    cardImageMediaId: source.cardImage?.mediaId ?? null,
+    profileRevision: source.profileRevision ?? 1,
   };
 }
