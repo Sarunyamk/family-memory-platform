@@ -1,33 +1,184 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fbf7f0;
-  --foreground: #2b2118;
-  --muted: #6b5d50;
-  --surface: #fffdf9;
-  --border: #e4d8c8;
-  --primary: #7a3e2b;
-  --primary-foreground: #fffaf5;
-  --accent: #b7794b;
+  color-scheme: light;
+
+  /* Modern Heritage 2.0 — Theme A primitive tokens */
+  --or-paper: #f7f3e9;
+  --or-surface: #fffcf5;
+  --or-ink: #223a30;
+  --or-ink-2: #4e6157;
+  --or-muted: #58695e;
+  --or-primary: #2f5243;
+  --or-primary-hover: #274538;
+  --or-primary-active: #203a2f;
+  --or-on-primary: #ffffff;
+  --or-primary-soft: #e5ede5;
+  --or-accent: #8c4b3b;
+  --or-accent-hover: #7a3f31;
+  --or-on-accent: #ffffff;
+  --or-accent-soft: #f4e0d8;
+  --or-gold: #775a20;
+  --or-gold-decor: #a17c42;
+  --or-gold-soft: #d9c39a;
+  --or-gold-pale: #f0e4cc;
+  --or-border: #e1d6c2;
+  --or-input-border: #7b705b;
+  --or-focus: #1d5b66;
+  --or-success: #2e6b4e;
+  --or-success-soft: #ddebe0;
+  --or-warning: #7a5518;
+  --or-warning-soft: #f6e8c9;
+  --or-danger: #9e342b;
+  --or-danger-hover: #872b23;
+  --or-on-danger: #ffffff;
+  --or-danger-soft: #f5dfdb;
+
+  --or-shadow-soft: 0 4px 14px rgb(38 59 49 / 0.07);
+  --or-shadow-card: 0 10px 30px rgb(38 59 49 / 0.1);
+  --or-radius-sm: 10px;
+  --or-radius-md: 14px;
+  --or-radius-lg: 18px;
+  --or-radius-sheet: 24px;
+  --or-radius-pill: 999px;
+
+  --or-btn-height: 48px;
+  --or-input-height: 52px;
+  --or-focus-ring: 2px solid var(--or-focus);
+
+  /* shadcn-style semantic aliases derived from Theme A */
+  --background: var(--or-paper);
+  --foreground: var(--or-ink);
+  --card: var(--or-surface);
+  --card-foreground: var(--or-ink);
+  --muted: var(--or-muted);
+  --border: var(--or-border);
+  --primary: var(--or-primary);
+  --primary-foreground: var(--or-on-primary);
+  --accent: var(--or-accent);
+  --accent-foreground: var(--or-on-accent);
+  --ring: var(--or-focus);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-ink-2: var(--or-ink-2);
   --color-muted: var(--muted);
-  --color-surface: var(--surface);
+  --color-surface: var(--card);
   --color-border: var(--border);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--or-primary-hover);
+  --color-primary-active: var(--or-primary-active);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--or-primary-soft);
   --color-accent: var(--accent);
-  --font-sans: "Noto Sans Thai", "Sarabun", "Leelawadee UI", system-ui, sans-serif;
+  --color-accent-hover: var(--or-accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--or-accent-soft);
+  --color-gold: var(--or-gold);
+  --color-gold-decor: var(--or-gold-decor);
+  --color-gold-soft: var(--or-gold-soft);
+  --color-gold-pale: var(--or-gold-pale);
+  --color-input-border: var(--or-input-border);
+  --color-focus: var(--or-focus);
+  --color-success: var(--or-success);
+  --color-success-soft: var(--or-success-soft);
+  --color-warning: var(--or-warning);
+  --color-warning-soft: var(--or-warning-soft);
+  --color-danger: var(--or-danger);
+  --color-danger-hover: var(--or-danger-hover);
+  --color-danger-foreground: var(--or-on-danger);
+  --color-danger-soft: var(--or-danger-soft);
+
+  --font-sans:
+    var(--font-noto-sans-thai), "Noto Sans Thai", "Leelawadee UI", system-ui, sans-serif;
+  --font-serif:
+    var(--font-noto-serif-thai), "Noto Serif Thai", "Noto Sans Thai", "Leelawadee UI", serif;
+
+  --radius-sm: var(--or-radius-sm);
+  --radius-md: var(--or-radius-md);
+  --radius-lg: var(--or-radius-lg);
+  --radius-sheet: var(--or-radius-sheet);
+  --radius-pill: var(--or-radius-pill);
+
+  --shadow-soft: var(--or-shadow-soft);
+  --shadow-card: var(--or-shadow-card);
+
+  --text-display: 32px;
+  --text-display--line-height: 40px;
+  --text-h1: 28px;
+  --text-h1--line-height: 38px;
+  --text-h2: 24px;
+  --text-h2--line-height: 34px;
+  --text-h3: 20px;
+  --text-h3--line-height: 30px;
+  --text-body-large: 18px;
+  --text-body-large--line-height: 30px;
+  --text-body: 17px;
+  --text-body--line-height: 28px;
+  --text-label: 16px;
+  --text-label--line-height: 24px;
+  --text-meta: 14px;
+  --text-meta--line-height: 22px;
 }
 
-body {
-  margin: 0;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.6;
+@layer base {
+  html {
+    background-color: var(--or-paper);
+    color: var(--or-ink);
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--or-paper);
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      color-mix(in srgb, var(--or-gold-decor) 18%, transparent) 1px,
+      transparent 0
+    );
+    background-size: 24px 24px;
+    color: var(--or-ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 28px;
+    overflow-wrap: break-word;
+  }
+
+  ::selection {
+    background-color: var(--or-gold-pale);
+    color: var(--or-ink);
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--or-focus);
+    outline-offset: 2px;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }

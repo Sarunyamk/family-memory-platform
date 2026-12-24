@@ -1,0 +1,31 @@
+import Link from "next/link";
+import type { AppNavItem } from "@/lib/constants/navigation";
+import { joinClassNames } from "@/lib/styles/join-class-names";
+import { NavIcon } from "./nav-icon";
+
+export type BottomNavLinkProps = {
+  item: AppNavItem;
+  active: boolean;
+};
+
+export function BottomNavLink({ item, active }: BottomNavLinkProps) {
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={joinClassNames(
+        "relative flex min-h-16 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-center text-meta transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus",
+        active ? "bg-primary-soft font-semibold text-primary" : "font-medium text-foreground",
+      )}
+    >
+      {active ? (
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-4 top-0 h-0.5 rounded-pill bg-primary"
+        />
+      ) : null}
+      <NavIcon id={item.id} />
+      <span>{item.label}</span>
+    </Link>
+  );
+}

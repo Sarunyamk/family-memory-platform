@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { notoSansThai, notoSerifThai } from "@/lib/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,7 +11,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="th">
-      <body>{children}</body>
+      <body
+        className={`${notoSansThai.variable} ${notoSerifThai.variable} min-h-dvh bg-background font-sans text-foreground antialiased`}
+      >
+        {children}
+      </body>
     </html>
   );
 }

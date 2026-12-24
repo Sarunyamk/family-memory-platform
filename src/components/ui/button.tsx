@@ -1,0 +1,43 @@
+import type { ReactNode } from "react";
+import type { ButtonSize, ButtonVariant } from "@/lib/constants/ui/button";
+import { getButtonClassName } from "@/lib/styles/button-classes";
+
+export type { ButtonSize, ButtonVariant };
+
+export type ButtonProps = {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  className?: string;
+  children: ReactNode;
+  type?: "button" | "submit" | "reset";
+  disabled?: boolean;
+  onClick?: () => void;
+  title?: string;
+  "aria-label"?: string;
+};
+
+/** Native button primitive; anchor actions use `ButtonLink`. */
+export function Button({
+  variant = "primary",
+  size = "md",
+  className,
+  children,
+  type = "button",
+  disabled = false,
+  onClick,
+  title,
+  "aria-label": ariaLabel,
+}: ButtonProps) {
+  return (
+    <button
+      type={type}
+      className={getButtonClassName({ variant, size, className })}
+      disabled={disabled}
+      onClick={onClick}
+      title={title}
+      aria-label={ariaLabel}
+    >
+      {children}
+    </button>
+  );
+}
