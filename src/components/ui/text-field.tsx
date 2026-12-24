@@ -1,8 +1,8 @@
-import type { InputHTMLAttributes } from "react";
+import type { ComponentPropsWithRef } from "react";
 import { TEXT_FIELD_INPUT_CLASSES } from "@/lib/constants/ui/text-field";
 import { joinClassNames } from "@/lib/styles/join-class-names";
 
-export type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "className"> & {
+export type TextFieldProps = Omit<ComponentPropsWithRef<"input">, "id" | "className"> & {
   id: string;
   label: string;
   hint?: string;
@@ -31,6 +31,7 @@ export function TextField({
         {label}
       </label>
       <input
+        {...inputProps}
         id={id}
         className={joinClassNames(
           TEXT_FIELD_INPUT_CLASSES,
@@ -39,7 +40,6 @@ export function TextField({
         )}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        {...inputProps}
       />
       {error ? (
         <p id={`${id}-error`} role="alert" className="text-meta font-medium text-danger">

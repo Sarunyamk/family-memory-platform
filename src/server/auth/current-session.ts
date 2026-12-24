@@ -15,16 +15,12 @@ export type AuthenticatedUserSession = {
   };
 };
 
-/**
- * Resolves the current session cookie, enforces idle/absolute policy, and
- * requires an Active account. Returns null for any unusable session.
- */
-export async function getCurrentUserSession(
-  request: Request,
+export async function getCurrentUserSessionFromHeaders(
+  headers: Headers,
   db: PrismaClient = getPrisma(),
 ): Promise<AuthenticatedUserSession | null> {
   const auth = getAuth();
-  const current = await auth.api.getSession({ headers: request.headers });
+  const current = await auth.api.getSession({ headers });
   const session = current?.session;
   if (!session) return null;
 
@@ -42,6 +38,17 @@ export async function getCurrentUserSession(
       expiresAt: session.expiresAt,
     },
   };
+}
+
+/**
+ * Resolves the current session cookie, enforces idle/absolute policy, and
+ * requires an Active account. Returns null for any unusable session.
+ */
+export async function getCurrentUserSession(
+  request: Request,
+  db: PrismaClient = getPrisma(),
+): Promise<AuthenticatedUserSession | null> {
+  return getCurrentUserSessionFromHeaders(request.headers, db);
 }
 
 export async function requireCurrentUserSession(
