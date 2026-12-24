@@ -1,7 +1,7 @@
 # IT-009 — Tree read/layout API + performance dataset (3A backend slice)
 
 Type: implementation task
-Status: review (3A backend + tests + local perf fixture complete in working tree; awaiting user review/approval before commit/push)
+Status: 3A committed (3 topic commits `eea8862`…`d6dd46d`; GitHub Actions run `51547874034` success); 3B UI slice 0 implemented + local checks passed in working tree — awaiting user review/approval before commit/push
 Phase: Phase 3 / P2
 Owner: OpenCode
 Updated: 2026-12-24
@@ -33,6 +33,13 @@ Dependencies: IT-008 (Member/Relationship/SiblingOrder/GenerationState/TreeRoot)
 - Checks: `pnpm exec prisma format`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check`, `pnpm build`, `pnpm test:e2e` (1/1), `git diff --check` ผ่าน; relative links ในเอกสารที่แก้ 328 links / 0 broken.
 - Full integration: `pnpm test:integration` บน `foundation_dev` → 35 passed / 1 skipped (36; skipped = gated performance suite), 881.19s; ครอบคลุม IT-009 integration 2/2 + IT-008/IT-012/IT-010/IT-007/IT-006/IT-005/auth/schema/recovery.
 
+## Commits
+
+- `eea8862` `feat(tree): add deterministic branch layout and tree read API`
+- `18fc8e1` `test(tree): cover tree read contexts, layout ordering, and 1,000-member performance fixtures`
+- `d6dd46d` `docs: record IT-009 3A tree read layout and performance evidence`
+- Push `e5cbbcd..d6dd46d main -> main`; GitHub Actions run `51547874034` (`quality`) success.
+
 ## Open items / limitations
 
 - Performance เป้า NFR-01 p95 ≤800 ms **ยังไม่ผ่านใน local/dev นี้** (Neon US East RTT 250–320 ms/query × ~9 query); ต้องวัด region deploy จริง/ลด round trips/QA21/Ops20 — ไม่ใช่ runtime proof.
@@ -41,3 +48,14 @@ Dependencies: IT-008 (Member/Relationship/SiblingOrder/GenerationState/TreeRoot)
 - ยังไม่มี rate limit ของ route / realtime invalidation / multi-instance race proof.
 - Group branch อ่านได้โดยไม่ต้องเป็นสมาชิกกลุ่ม (ตาม ADR-0014) และ groupName ปรากฏใน context — ยืนยันกับ privacy/QA.
 - Migration ใหม่ต้อง apply staging/production ตอน deploy.
+
+## 3B UI slice 0 — Modern Heritage tokens, shared primitives, app shell preview (in review)
+
+Scope: `src/app/globals.css` Theme A tokens + Tailwind 4 mapping; self-hosted Noto Sans/Serif Thai TTF variable files in `src/assets/fonts/` + OFL license files + `src/lib/fonts.ts` via `next/font/local` (imported by `src/app/layout.tsx`; no external font fetch); `src/components/ui/{button,card,text-field,badge,skeleton,empty-state}.tsx` with style maps in `src/lib/constants/ui/*`; `src/components/app-shell/` split into `app-shell`, `header`, `desktop-rail`, `bottom-nav`, nav links, `header-brand-link`, `desktop-brand-link`, `brand-mark`, `family-chip`, `account-avatar-link`, `account-link`, `account-avatar`, `nav-icon`, `skip-link`; `src/components/ui/{button,button-link,card,text-field,badge,skeleton,empty-state}.tsx` `src/lib/constants/navigation.ts`; `src/lib/styles/join-class-names.ts`; preview feature split into `src/features/ui-preview/{constants,types,utils,components}` with thin `src/app/preview/ui/page.tsx`; home split into `src/features/home/components/{home-header,home-actions,home-status-card}.tsx` with thin `src/app/page.tsx`; home `/` updated; unit `src/app/globals.test.ts`; e2e `tests/e2e/ui-preview.spec.ts`; docs [ADR-0052](../../docs/adr/0052-ui-slice0-design-tokens-and-primitives.md).
+
+Evidence (local, 2026-12-24):
+- `pnpm test` → 96 passed / 36 skipped (+3: token contrast 21 pairs + no raw hex in app/components/features + no if/switch branch in component `.tsx`).
+- `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build` → passed.
+- `pnpm test:e2e` → 4 passed (smoke + preview: 360px mobile bottom nav/axe/no overflow; desktop 1280 rail active state ?view=tree/axe/no overflow; viewports 360/390/768/1440 no horizontal overflow). Axe tags WCAG 2.0/2.1/2.2 A/AA: 0 violations on mobile/desktop preview.
+- Preview: `pnpm dev` or `pnpm build && pnpm start` → `http://localhost:3000/preview/ui`.
+- Limitations: no feature screens/auth wiring/AppShell root-layout integration yet; nav/account/family are preview placeholders; no dark mode/mascot motion; no Firefox/Safari/real-device, 200% zoom, reduced-motion browser, visual regression, LCP/CLS proof; automated axe not manual a11y review; self-hosted variable TTF files are full-font assets (no subsetting/performance proof yet) but no external font fetch at build/runtime.
