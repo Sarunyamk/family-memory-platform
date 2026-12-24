@@ -43,3 +43,51 @@ export type MediaUploadCompleteData = {
     bytes: number;
   }>;
 };
+
+export type MediaLibraryStatusFilter = "visible" | "hidden";
+
+export type MediaSourceMetadataView = {
+  name: string | null;
+  photoDate: string | null;
+  tagMemberIds: string[];
+};
+
+export type MediaLibraryItemView = {
+  mediaId: string;
+  type: "image" | "video";
+  mimeType: string;
+  width: number | null;
+  height: number | null;
+  purpose: string;
+  visibility: "visible" | "hidden";
+  hiddenAt: string | null;
+  consentHold: boolean;
+  revision: number;
+  sourceMetadata: MediaSourceMetadataView;
+  uploadedByMe: boolean;
+  canEditMetadata: boolean;
+  canManageVisibility: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type MediaLibraryDetailView = MediaLibraryItemView & {
+  impact: {
+    visibleReferenceCount: number;
+  };
+};
+
+export type MediaLibraryPageInfo = {
+  nextCursor: string | null;
+  hasMore: boolean;
+};
+
+export type MediaLibraryListData = {
+  items: MediaLibraryItemView[];
+  pageInfo: MediaLibraryPageInfo;
+};
+
+export type MediaLibraryMemberOption = {
+  memberId: string;
+  nickname: string;
+};
