@@ -13,6 +13,15 @@ import {
 const nullableTrimmedText = (maxLength: number) =>
   z.string().trim().min(1).max(maxLength).nullable().optional();
 
+export const mediaDeclaredMimeTypeSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(100)
+  .regex(/^[A-Za-z0-9!#$&^_.+-]+\/[A-Za-z0-9!#$&^_.+-]+$/, {
+    message: "Invalid MIME type",
+  });
+
 export const mediaSourceMetadataSchema = z
   .object({
     name: nullableTrimmedText(MEDIA_LIMITS.sourceMetadataNameMaxLength),
@@ -36,15 +45,7 @@ export const initiateMediaUploadInputSchema = z
     contextId: z.string().uuid(),
     purpose: z.enum(MEDIA_PURPOSES),
     declaredByteSize: z.number().int().positive().optional(),
-    declaredMimeType: z
-      .string()
-      .trim()
-      .min(1)
-      .max(100)
-      .regex(/^[A-Za-z0-9!#$&^_.+-]+\/[A-Za-z0-9!#$&^_.+-]+$/, {
-        message: "Invalid MIME type",
-      })
-      .optional(),
+    declaredMimeType: mediaDeclaredMimeTypeSchema.optional(),
     consentAttestation: z.boolean().optional(),
     aiGenerated: z.boolean().optional(),
     sourceMetadata: mediaSourceMetadataSchema.optional(),

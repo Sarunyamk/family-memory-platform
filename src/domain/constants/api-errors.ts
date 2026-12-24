@@ -35,6 +35,9 @@ export const API_ERROR_CODES = {
   quotaCountFull: "QUOTA_COUNT_FULL",
   quotaRequestPending: "QUOTA_REQUEST_PENDING",
   storageCapExceeded: "STORAGE_CAP_EXCEEDED",
+  duplicateNicknameConfirmRequired: "DUPLICATE_NICKNAME_CONFIRM_REQUIRED",
+  confirmRequired: "CONFIRM_REQUIRED",
+  memberIsTreeRoot: "MEMBER_IS_TREE_ROOT",
 } as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[keyof typeof API_ERROR_CODES];
@@ -76,4 +79,7 @@ export const API_ERROR_MESSAGES = {
   quotaCountFull: "จำนวนรายการถึงขีดจำกัดแล้ว",
   quotaRequestPending: "มีคำขอเพิ่มโควตารอพิจารณาอยู่แล้ว",
   storageCapExceeded: "เพดานพื้นที่เกินขีดจำกัดของระบบ",
+  duplicateNicknameConfirmRequired: "มีสมาชิกชื่อเล่นนี้อยู่แล้ว กรุณายืนยันก่อนสร้าง",
+  confirmRequired: "กรุณายืนยันรายการแจ้งเตือนก่อนบันทึก",
+  memberIsTreeRoot: "ไม่สามารถลบสมาชิกที่เป็นจุดเริ่มต้นผังได้ กรุณาเปลี่ยนจุดเริ่มต้นก่อน",
 } as const;

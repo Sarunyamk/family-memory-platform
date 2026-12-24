@@ -10,6 +10,7 @@ export function apiErrorResponse(error: ApiError, requestId: string): Response {
       ...(error.fieldErrors && error.fieldErrors.length > 0
         ? { fieldErrors: error.fieldErrors }
         : {}),
+      ...(error.details === undefined ? {} : { details: error.details }),
       ...(error.retryable === undefined ? {} : { retryable: error.retryable }),
       ...(error.retryAfterSeconds === undefined
         ? {}

@@ -268,3 +268,34 @@ export function storageCapExceededError(): ApiError {
     message: API_ERROR_MESSAGES.storageCapExceeded,
   });
 }
+
+export function duplicateNicknameConfirmRequiredError(): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.duplicateNicknameConfirmRequired,
+    message: API_ERROR_MESSAGES.duplicateNicknameConfirmRequired,
+  });
+}
+
+export function confirmRequiredError(
+  details?: Record<string, unknown>,
+  message: string = API_ERROR_MESSAGES.confirmRequired,
+): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.confirmRequired,
+    message,
+    ...(details ? { details } : {}),
+  });
+}
+
+export function memberIsTreeRootError(
+  references: Array<{ scope: "family"; familyId: string } | { scope: "group"; groupId: string }>,
+): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.memberIsTreeRoot,
+    message: API_ERROR_MESSAGES.memberIsTreeRoot,
+    details: { references },
+  });
+}

@@ -8,6 +8,7 @@ export type ApiErrorOptions = {
   code: string;
   message: string;
   fieldErrors?: ApiFieldError[];
+  details?: Record<string, unknown>;
   retryable?: boolean;
   retryAfterSeconds?: number;
 };
@@ -16,6 +17,7 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
   readonly fieldErrors?: ApiFieldError[];
+  readonly details?: Record<string, unknown>;
   readonly retryable?: boolean;
   readonly retryAfterSeconds?: number;
 
@@ -25,6 +27,7 @@ export class ApiError extends Error {
     this.status = options.status;
     this.code = options.code;
     this.fieldErrors = options.fieldErrors;
+    this.details = options.details;
     this.retryable = options.retryable;
     this.retryAfterSeconds = options.retryAfterSeconds;
   }

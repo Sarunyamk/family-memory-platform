@@ -139,6 +139,11 @@ model User {
   quotas                     Quota[]
   quotaRequests              QuotaRequest[]       @relation("QuotaRequestRequester")
   quotaDecisions             QuotaRequest[]       @relation("QuotaRequestDecider")
+  ownedMembers               Member[]             @relation("MemberOwner")
+  custodianMembers           Member[]             @relation("MemberCustodian")
+  createdMembers             Member[]             @relation("MemberCreatedBy")
+  profileHelpers             ProfileHelper[]      @relation("ProfileHelperUser")
+  treeRootsUpdated           TreeRoot[]           @relation("TreeRootUpdatedBy")
 
   @@map("auth_user")
 }
@@ -234,6 +239,7 @@ model Invitation {
   familyId           String           @db.Uuid
   family             Family           @relation(fields: [familyId], references: [id], onDelete: Cascade)
   memberId           String?          @db.Uuid
+  member             Member?          @relation(fields: [memberId], references: [id], onDelete: SetNull)
   targetUserId       String?          @db.Uuid
   targetUser         User?            @relation("InvitationTargetedUser", fields: [targetUserId], references: [id], onDelete: SetNull)
   roles              FamilyRole[]     @default([])
@@ -274,6 +280,10 @@ model Family {
   quotaRequests       QuotaRequest[]
   storagePool         StoragePool?
   storageReservations StorageReservation[]
+  members             Member[]
+  relationships       Relationship[]
+  siblingOrders       SiblingOrder[]
+  treeRoots           TreeRoot[]
 
   @@map("family")
 }
@@ -290,6 +300,7 @@ model Group {
 
   memberships         GroupMembership[]
   capabilityOverrides CapabilityOverride[]
+  treeRoots           TreeRoot[]
 
   @@index([familyId])
   @@map("group")
@@ -507,31 +518,31 @@ enum MediaReferenceOwnerType {
 }
 
 model MediaUpload {
-  id                  String                  @id @default(uuid()) @db.Uuid
-  familyId            String                  @db.Uuid
-  family              Family                  @relation(fields: [familyId], references: [id], onDelete: Cascade)
-  uploaderId          String                  @db.Uuid
-  uploader            User                    @relation("MediaUploadUploader", fields: [uploaderId], references: [id], onDelete: Restrict)
-  contextType         MediaUploadContextType
-  contextId           String                  @db.Uuid
-  purpose             MediaPurpose
-  status              MediaUploadStatus       @default(uploading)
-  tempKey             String?                 @unique
-  tempBytes           Int?
-  declaredByteSize    Int?
-  declaredMimeType    String?
-  consentAttestation  Boolean                 @default(false)
-  aiGenerated         Boolean                 @default(false)
-  sourceMetadata      Json?
-  mediaId             String?                 @unique @db.Uuid
-  media               Media?                  @relation("MediaUploadMedia", fields: [mediaId], references: [id], onDelete: SetNull)
-  errorCode           String?
-  expiresAt           DateTime                @db.Timestamptz(3)
-  completedAt         DateTime?               @db.Timestamptz(3)
-  failedAt            DateTime?               @db.Timestamptz(3)
-  cancelledAt         DateTime?               @db.Timestamptz(3)
-  createdAt           DateTime                @default(now()) @db.Timestamptz(3)
-  updatedAt           DateTime                @updatedAt @db.Timestamptz(3)
+  id                 String                 @id @default(uuid()) @db.Uuid
+  familyId           String                 @db.Uuid
+  family             Family                 @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  uploaderId         String                 @db.Uuid
+  uploader           User                   @relation("MediaUploadUploader", fields: [uploaderId], references: [id], onDelete: Restrict)
+  contextType        MediaUploadContextType
+  contextId          String                 @db.Uuid
+  purpose            MediaPurpose
+  status             MediaUploadStatus      @default(uploading)
+  tempKey            String?                @unique
+  tempBytes          Int?
+  declaredByteSize   Int?
+  declaredMimeType   String?
+  consentAttestation Boolean                @default(false)
+  aiGenerated        Boolean                @default(false)
+  sourceMetadata     Json?
+  mediaId            String?                @unique @db.Uuid
+  media              Media?                 @relation("MediaUploadMedia", fields: [mediaId], references: [id], onDelete: SetNull)
+  errorCode          String?
+  expiresAt          DateTime               @db.Timestamptz(3)
+  completedAt        DateTime?              @db.Timestamptz(3)
+  failedAt           DateTime?              @db.Timestamptz(3)
+  cancelledAt        DateTime?              @db.Timestamptz(3)
+  createdAt          DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime               @updatedAt @db.Timestamptz(3)
 
   @@index([familyId, uploaderId])
   @@index([expiresAt, status])
@@ -563,6 +574,8 @@ model Media {
   upload            MediaUpload?     @relation("MediaUploadMedia")
   variants          MediaVariant[]
   references        MediaReference[]
+  portraitMembers   Member[]         @relation("MemberPortraitMedia")
+  cardImageMembers  Member[]         @relation("MemberCardImageMedia")
 
   @@index([familyId, createdAt])
   @@index([familyId, status])
@@ -708,4 +721,169 @@ model StorageReservation {
   @@index([familyId, state])
   @@index([expiresAt])
   @@map("storage_reservation")
+}
+
+// ---------- Members, profile custody, relationships, sibling order, tree roots (IT-008) ----------
+
+enum MemberLifeStatus {
+  living
+  deceased
+  unknown
+
+  @@map("member_life_status")
+}
+
+enum RelationshipKind {
+  parent_child
+  partner
+
+  @@map("relationship_kind")
+}
+
+enum RelationshipSubtype {
+  biological
+  adoptive
+  step
+  foster
+  unknown
+  married
+  partnered
+  former
+
+  @@map("relationship_subtype")
+}
+
+enum ProfileHelperStatus {
+  active
+  suspended
+
+  @@map("profile_helper_status")
+}
+
+model Member {
+  id               String           @id @default(uuid()) @db.Uuid
+  familyId         String           @db.Uuid
+  family           Family           @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  nickname         String
+  alias            String?
+  birthYear        Int?
+  birthYearUnknown Boolean          @default(false)
+  deathYear        Int?
+  lifeStatus       MemberLifeStatus @default(unknown)
+  occupation       String?
+  hobbies          String?
+  catchphrase      String?
+  likes            String?
+  dislikes         String?
+  bio              String?
+  portraitMediaId  String?          @db.Uuid
+  portraitMedia    Media?           @relation("MemberPortraitMedia", fields: [portraitMediaId], references: [id], onDelete: SetNull)
+  cardImageMediaId String?          @db.Uuid
+  cardImageMedia   Media?           @relation("MemberCardImageMedia", fields: [cardImageMediaId], references: [id], onDelete: SetNull)
+  ownerUserId      String?          @db.Uuid
+  ownerUser        User?            @relation("MemberOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  custodianUserId  String?          @db.Uuid
+  custodianUser    User?            @relation("MemberCustodian", fields: [custodianUserId], references: [id], onDelete: SetNull)
+  createdByUserId  String?          @db.Uuid
+  createdByUser    User?            @relation("MemberCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  profileRevision  Int              @default(1)
+  custodyRevision  Int              @default(1)
+  deletedAt        DateTime?        @db.Timestamptz(3)
+  createdAt        DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime         @updatedAt @db.Timestamptz(3)
+
+  profileHelpers    ProfileHelper[]
+  generationState   GenerationState?
+  invitations       Invitation[]
+  relationshipsFrom Relationship[]   @relation("RelationshipFrom")
+  relationshipsTo   Relationship[]   @relation("RelationshipTo")
+
+  @@unique([familyId, ownerUserId])
+  @@index([familyId, deletedAt])
+  @@index([familyId, nickname])
+  @@index([custodianUserId])
+  @@map("member")
+}
+
+model ProfileHelper {
+  id          String              @id @default(uuid()) @db.Uuid
+  memberId    String              @db.Uuid
+  member      Member              @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  userId      String              @db.Uuid
+  user        User                @relation("ProfileHelperUser", fields: [userId], references: [id], onDelete: Cascade)
+  status      ProfileHelperStatus @default(active)
+  confirmedAt DateTime?           @db.Timestamptz(3)
+  createdAt   DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime            @updatedAt @db.Timestamptz(3)
+
+  @@unique([memberId, userId])
+  @@index([userId])
+  @@map("profile_helper")
+}
+
+model Relationship {
+  id           String              @id @default(uuid()) @db.Uuid
+  familyId     String              @db.Uuid
+  family       Family              @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  kind         RelationshipKind
+  fromMemberId String              @db.Uuid
+  fromMember   Member              @relation("RelationshipFrom", fields: [fromMemberId], references: [id], onDelete: Restrict)
+  toMemberId   String              @db.Uuid
+  toMember     Member              @relation("RelationshipTo", fields: [toMemberId], references: [id], onDelete: Restrict)
+  subtype      RelationshipSubtype
+  roleLabel    String?
+  startedYear  Int?
+  endedYear    Int?
+  activeKey    String?             @unique
+  deletedAt    DateTime?           @db.Timestamptz(3)
+  createdAt    DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime            @updatedAt @db.Timestamptz(3)
+
+  @@index([familyId, kind])
+  @@index([familyId, deletedAt])
+  @@index([fromMemberId])
+  @@index([toMemberId])
+  @@map("relationship")
+}
+
+model GenerationState {
+  memberId      String   @id @db.Uuid
+  member        Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  overrideValue Int?
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("generation_state")
+}
+
+model SiblingOrder {
+  id                    String   @id @default(uuid()) @db.Uuid
+  familyId              String   @db.Uuid
+  family                Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  parentSetKey          String
+  orderedChildMemberIds String[]
+  revision              Int      @default(1)
+  createdAt             DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([familyId, parentSetKey])
+  @@map("sibling_order")
+}
+
+model TreeRoot {
+  id              String   @id @default(uuid()) @db.Uuid
+  familyId        String   @db.Uuid
+  family          Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  groupId         String?  @db.Uuid
+  group           Group?   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  scopeKey        String   @unique
+  rootMemberIds   String[]
+  updatedByUserId String?  @db.Uuid
+  updatedBy       User?    @relation("TreeRootUpdatedBy", fields: [updatedByUserId], references: [id], onDelete: SetNull)
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([familyId])
+  @@index([groupId])
+  @@map("tree_root")
 }
