@@ -14,6 +14,7 @@ export type ButtonLinkProps = {
   onClick?: () => void;
   title?: string;
   "aria-label"?: string;
+  "aria-current"?: "page";
 };
 
 /** Anchor-styled button primitive; native buttons use `Button`. */
@@ -27,6 +28,7 @@ export function ButtonLink({
   onClick,
   title,
   "aria-label": ariaLabel,
+  "aria-current": ariaCurrent,
 }: ButtonLinkProps) {
   return (
     <a
@@ -35,6 +37,7 @@ export function ButtonLink({
       onClick={onClick}
       title={title}
       aria-label={ariaLabel}
+      aria-current={ariaCurrent}
       aria-disabled={disabled || undefined}
     >
       {children}
