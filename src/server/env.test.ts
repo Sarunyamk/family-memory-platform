@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseMediaToolEnv, parseServerEnv } from "./env";
+import { parseMediaToolEnv, parseServerEnv, parseStorageEnv } from "./env";
 
 const validEnv = {
   NODE_ENV: "test",
@@ -38,6 +38,22 @@ describe("parseServerEnv", () => {
     expect(() => parseMediaToolEnv({ FFMPEG_PATH: "" })).toThrowError(
       "Invalid server environment: FFMPEG_PATH",
     );
+    expect(
+      parseServerEnv({
+        DATABASE_URL: validEnv.DATABASE_URL,
+        BETTER_AUTH_SECRET: validEnv.BETTER_AUTH_SECRET,
+        SYSTEM_STORAGE_CAP_BYTES: "5000000",
+      }).SYSTEM_STORAGE_CAP_BYTES,
+    ).toBe("5000000");
+    expect(parseStorageEnv({ SYSTEM_STORAGE_CAP_BYTES: "0" })).toEqual({
+      SYSTEM_STORAGE_CAP_BYTES: "0",
+    });
+    expect(parseStorageEnv({})).toEqual({});
+    for (const bad of ["", "-1", "1.5", "1e6", "9007199254740992", "abc"]) {
+      expect(() => parseStorageEnv({ SYSTEM_STORAGE_CAP_BYTES: bad })).toThrowError(
+        "Invalid server environment: SYSTEM_STORAGE_CAP_BYTES",
+      );
+    }
     expect(() =>
       parseServerEnv({
         DATABASE_URL: validEnv.DATABASE_URL,
