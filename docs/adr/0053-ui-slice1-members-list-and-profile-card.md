@@ -1,7 +1,7 @@
 # ADR-0053 — UI slice 1: Member list/search, profile card, and preview states
 
 วันที่: 2026-12-24
-สถานะ: proposed-for-review (implementation + local checks complete in working tree; awaiting user review/approval before commit; ไม่เปลี่ยนข้อตัดสินใจผลิตภัณฑ์ v1 ใน [ADR-0046](0046-v1-freeze-and-phase0-gate.md))
+สถานะ: committed 2026-12-24 (UI slice 1 — 3 topic commits `bdd05bd`…`0d86271`; GitHub Actions run `51559136430` success; ไม่เปลี่ยนข้อตัดสินใจผลิตภัณฑ์ v1 ใน [ADR-0046](0046-v1-freeze-and-phase0-gate.md); UI slice 2 อยู่ใน [ADR-0054](0054-ui-slice2-member-profile-and-life-book-preview.md))
 เกี่ยวข้อง: [ADR-0040](0040-ui-theme-modern-heritage-2.md), [ADR-0050](0050-it008-members-tree-life-book-assumptions.md), [ADR-0052](0052-ui-slice0-design-tokens-and-primitives.md), [coding-conventions.md](../coding-conventions.md) §6.1, [workflow.md](../agents/workflow.md) §4
 
 ## บริบท

@@ -1,7 +1,7 @@
 # IT-009 — Tree read/layout API + performance dataset (3A backend slice)
 
 Type: implementation task
-Status: 3A committed (3 topic commits `eea8862`…`d6dd46d`; CI `51547874034`); UI slice 0 committed (3 topic commits `aa5df99`…`c3549de`; CI `51557138611`); UI slice 1 implemented + local checks passed in working tree — awaiting user review/approval before commit/push
+Status: 3A committed (3 topic commits `eea8862`…`d6dd46d`; CI `51547874034`); UI slice 0 committed (`aa5df99`…`c3549de`; CI `51557138611`); UI slice 1 committed (`bdd05bd`…`0d86271`; CI `51559136430`); UI slice 2 (member profile/relatives/Life Book preview) implemented + local checks passed in working tree — awaiting user review/approval before commit/push
 Phase: Phase 3 / P2
 Owner: OpenCode
 Updated: 2026-12-24
@@ -43,7 +43,7 @@ Dependencies: IT-008 (Member/Relationship/SiblingOrder/GenerationState/TreeRoot)
 ## Open items / limitations
 
 - Performance เป้า NFR-01 p95 ≤800 ms **ยังไม่ผ่านใน local/dev นี้** (Neon US East RTT 250–320 ms/query × ~9 query); ต้องวัด region deploy จริง/ลด round trips/QA21/Ops20 — ไม่ใช่ runtime proof.
-- UI slice 0 committed `aa5df99`…`c3549de` (CI `51557138611`); UI slice 1 อยู่ใน working tree รอตรวจ; ยังไม่มีหน้า profile detail/tree screens — ต้องแยก slice ตามกฎ incremental UI; layout ยังไม่ผ่าน visual/UX/TR-01–18.
+- UI slice 0 committed `aa5df99`…`c3549de` (CI `51557138611`); UI slice 1 committed `bdd05bd`…`0d86271` (CI `51559136430`); UI slice 2 อยู่ใน working tree รอตรวจ (profile detail/relatives/Life Book preview); ยังไม่มี tree canvas/feature screens — ต้องแยก slice ตามกฎ incremental UI; layout ยังไม่ผ่าน visual/UX/TR-01–18.
 - ยังไม่มี cursor/pagination; 1,000-member snapshot ~1.06 MB.
 - ยังไม่มี rate limit ของ route / realtime invalidation / multi-instance race proof.
 - Group branch อ่านได้โดยไม่ต้องเป็นสมาชิกกลุ่ม (ตาม ADR-0014) และ groupName ปรากฏใน context — ยืนยันกับ privacy/QA.
@@ -62,7 +62,9 @@ Evidence (local, 2026-12-24):
 - Preview: `pnpm dev` or `pnpm build && pnpm start` → `http://localhost:3000/preview/ui`.
 - Limitations: no feature screens/auth wiring/AppShell root-layout integration yet; nav/account/family are preview placeholders; no dark mode/mascot motion; no Firefox/Safari/real-device, 200% zoom, reduced-motion browser, visual regression, LCP/CLS proof; automated axe not manual a11y review; self-hosted variable TTF files are full-font assets (no subsetting/performance proof yet) but no external font fetch at build/runtime.
 
-## 3B UI slice 1 — Member list/search + profile card + preview states (in review)
+## 3B UI slice 1 — Member list/search + profile card + preview states (committed)
+
+Commits: `bdd05bd` (feature), `20629fb` (tests), `0d86271` (docs); CI run `51559136430` success.
 
 Scope: `FilterChip` shared primitive + `aria-current` on `ButtonLink`; `src/features/members/{types.ts,constants/member-display.ts,utils/{build-member-card-view,filter-member-cards}.ts,hooks/use-member-list-explorer.ts,components/*}` (search nickname/alias, filter generation/lifeStatus, reset; profile card status/generation/birth year B.E./unknown/override-conflict/owner label; loading/empty/error/no-permission/no-results states; no `if`/`switch` in `.tsx`); preview `src/features/ui-preview/{constants/members-preview-content.ts,components/{members-preview-header,members-preview-state-nav,ui-members-preview-layout}.tsx}`, routes `/preview/ui/members` + `/loading|/empty|/error|/no-permission`; docs [ADR-0053](../../docs/adr/0053-ui-slice1-members-list-and-profile-card.md).
 
@@ -72,3 +74,14 @@ Evidence (local, 2026-12-24):
 - `pnpm test:e2e` → 7 passed (4 slice 0 + 3 members: mobile search/filter/reset/no-results with axe 0 violations + no overflow; viewports 360/390/768/1440 no overflow; loading/empty/error/no-permission routes distinct messages + state nav aria-current + axe 0 violations each).
 - Preview: `http://localhost:3000/preview/ui/members` (+ `/loading`, `/empty`, `/error`, `/no-permission`).
 - Limitations: no API/auth wiring yet (sample data + client-side filter only), no pagination/server search/URL sync/real images/profile actions; no Firefox/Safari/device/200% zoom/reduced-motion browser/visual regression/LCP-CLS proof; automated axe not manual a11y review.
+
+## 3B UI slice 2 — Member profile detail + relatives + Life Book preview (in review)
+
+Scope: members feature additions (`types.ts`, `utils/build-member-profile-detail-view.ts`, `components/{member-profile-overview,member-profile-header-card,member-profile-facts-card,member-profile-skeleton,member-profile-loading,member-relatives-section,member-life-book-section,member-life-book-memory-card,member-life-book-empty,member-life-book-error,member-life-book-skeleton}.tsx`), preview `src/features/ui-preview/{constants/member-profile-preview-content.ts,components/{member-profile-preview-header,member-profile-preview-state-nav,ui-member-profile-preview-layout,members-preview-header}.tsx}`, routes `/preview/ui/members/profile` + `/loading|/empty-life-book|/error`; docs [ADR-0054](../../docs/adr/0054-ui-slice2-member-profile-and-life-book-preview.md).
+
+Evidence (local, 2026-12-24):
+- `pnpm test` → 100 passed / 36 skipped (+1 profile detail facts test).
+- `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build` → passed (static routes 13 generate).
+- `pnpm test:e2e` → 10 passed (7 slice 0/1 + 3 slice 2: mobile profile from link + facts/relatives/Life Book + axe 0 + no overflow; viewports 360/390/768/1440 no overflow; loading/empty-life-book/error states distinct + state nav aria-current + axe 0 each).
+- Preview: `http://localhost:3000/preview/ui/members/profile` (+ `/loading`, `/empty-life-book`, `/error`).
+- Limitations: no API/auth wiring yet (sample profile/relatives/Life Book data; static route not `[memberId]`), no real images/profile action/pagination/EventDate comparator integration; no Firefox/Safari/device/200% zoom/reduced-motion browser/visual regression/LCP-CLS proof; automated axe not manual a11y review.
