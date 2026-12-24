@@ -35,9 +35,12 @@ export function FamilyCard({ family }: { family: ViewerFamilyContext }) {
           <p className="text-meta text-muted">{FAMILY_CONTENT.familyNoRoleLabel}</p>
         )}
       </CardContent>
-      <CardFooter>
+      <CardFooter className="flex-wrap">
         <ButtonLink href={`/families/${family.id}/members`} variant="secondary">
           {FAMILY_CONTENT.familyMembersLinkLabel}
+        </ButtonLink>
+        <ButtonLink href={`/families/${family.id}/tree`} variant="primary">
+          {FAMILY_CONTENT.familyTreeLinkLabel}
         </ButtonLink>
       </CardFooter>
     </Card>

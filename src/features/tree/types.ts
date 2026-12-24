@@ -1,0 +1,173 @@
+import type { Edge, Node } from "@xyflow/react";
+import type { MemberLifeStatus } from "@/domain/constants/members";
+import type { RelationshipKind, RelationshipSubtype } from "@/domain/constants/relationships";
+import type { TreeRootState } from "@/domain/constants/tree";
+import type { BadgeTone } from "@/lib/constants/ui/badge";
+
+export type TreeViewMode = "tree" | "list";
+
+export type TreeLayoutInfo = {
+  width: number;
+  height: number;
+  cardWidth: number;
+  cardHeight: number;
+  columnGap: number;
+  rowGap: number;
+  padding: number;
+  rowCount: number;
+  columnCount: number;
+};
+
+export type TreeMemberView = {
+  memberId: string;
+  nickname: string;
+  alias: string | null;
+  birthYear: number | null;
+  birthYearUnknown: boolean;
+  deathYear: number | null;
+  lifeStatus: MemberLifeStatus;
+  effectiveGeneration: number;
+  computedGeneration: number;
+  hasOverride: boolean;
+  generationConflict: boolean;
+  position: { x: number; y: number };
+};
+
+export type TreeRelationshipView = {
+  relationshipId: string;
+  kind: RelationshipKind;
+  fromMemberId: string;
+  toMemberId: string;
+  subtype: RelationshipSubtype;
+  roleLabel: string | null;
+  startedYear: number | null;
+  endedYear: number | null;
+};
+
+export type TreeContextInfo = {
+  rootContext: "family" | "group";
+  groupContext: string | null;
+  groupName: string | null;
+  rootState: TreeRootState;
+  rootMemberIds: string[];
+};
+
+export type FamilyTreeData = {
+  familyId: string;
+  treeRevision: number;
+  context: TreeContextInfo;
+  summary: {
+    activeMemberCount: number;
+    visibleMemberCount: number;
+    hiddenMemberCount: number;
+    relationshipCount: number;
+    generationCount: number;
+    layout: TreeLayoutInfo;
+  };
+  members: TreeMemberView[];
+  relationships: TreeRelationshipView[];
+};
+
+export type TreeRootCandidate = {
+  memberId: string;
+  nickname: string;
+  alias: string | null;
+  effectiveGeneration: number;
+};
+
+export type TreeFilterOption = {
+  value: string;
+  label: string;
+};
+
+export type TreeMemberCardDisplay = {
+  memberId: string;
+  nickname: string;
+  initial: string;
+  alias: string | null;
+  birthYearLabel: string;
+  lifeYearsLabel: string;
+  isDeceased: boolean;
+  generationNumeral: string;
+  portraitVariant: number;
+  lifeStatusLabel: string;
+  lifeStatusTone: BadgeTone;
+  generationLabel: string;
+  generationTone: BadgeTone;
+  generationConflict: boolean;
+  isRoot: boolean;
+  isSelected: boolean;
+};
+
+export type TreeMemberNodeData = {
+  memberId: string;
+  nickname: string;
+  initial: string;
+  alias: string | null;
+  birthYearLabel: string;
+  lifeYearsLabel: string;
+  isDeceased: boolean;
+  generationNumeral: string;
+  portraitVariant: number;
+  lifeStatusLabel: string;
+  lifeStatusTone: BadgeTone;
+  generationLabel: string;
+  generationTone: BadgeTone;
+  isRoot: boolean;
+  isSelected: boolean;
+  entranceIndex: number;
+  foldBadgeCount: number | null;
+};
+
+export type TreeBranchFold = {
+  key: string;
+  parentMemberIds: string[];
+  childMemberIds: string[];
+  representativeParentId: string;
+  collapsed: boolean;
+};
+
+export type TreeBranchFoldControl = {
+  key: string;
+  collapsed: boolean;
+  toggleCount: number;
+  childCount: number;
+};
+
+export type TreeFlowNode = Node<TreeMemberNodeData, "member">;
+
+export type TreeRelationshipEdgeData = {
+  tone: "parent" | "partner" | "trunk";
+  segments: Array<{ path: string; dash?: string }>;
+};
+
+export type TreeFlowEdge = Edge<TreeRelationshipEdgeData, "relationship">;
+
+export type TreeFocusRequest = {
+  memberId: string;
+  nonce: number;
+};
+
+export type StoredTreeViewport = {
+  x: number;
+  y: number;
+  zoom: number;
+};
+
+export type TreeRootSelectionResult =
+  { ok: true; memberIds: string[] } | { ok: false; message: string };
+
+export type SetTreeRootResponseData = {
+  scope: "family" | "group";
+  familyId: string;
+  groupId: string | null;
+  memberIds: string[];
+  treeRevision: number;
+};
+
+export type TreeBranchOption = {
+  id: string | null;
+  label: string;
+};
+
+export type TreeRootScopeKind = "family" | "group";

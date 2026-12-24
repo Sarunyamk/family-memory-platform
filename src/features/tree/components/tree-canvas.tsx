@@ -1,0 +1,169 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import {
+  Background,
+  BackgroundVariant,
+  ReactFlow,
+  useReactFlow,
+  type EdgeTypes,
+  type NodeTypes,
+  type ReactFlowInstance,
+} from "@xyflow/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { MOTION_EASING } from "@/lib/constants/ui/motion";
+import { TREE_CONTENT } from "../constants/tree-content";
+import type { FamilyTreeData, TreeFlowEdge, TreeFlowNode, TreeFocusRequest } from "../types";
+import { applyInitialTreeViewport } from "../utils/apply-initial-tree-viewport";
+import { buildTreeFlowModel } from "../utils/build-tree-flow-model";
+import { getTreeFitPadding } from "../utils/get-tree-fit-padding";
+import { getTreeMemberCenter } from "../utils/get-tree-member-center";
+import {
+  getTreeMotionDuration,
+  getTreeStorageScopeKey,
+  saveStoredTreeViewport,
+} from "../utils/tree-viewport-storage";
+import { TreeCanvasControls } from "./tree-canvas-controls";
+import { TreeLegend } from "./tree-legend";
+import { TreeMemberNode } from "./tree-member-node";
+import { TreeRelationshipEdge } from "./tree-relationship-edge";
+
+const TREE_NODE_TYPES = { member: TreeMemberNode } as unknown as NodeTypes;
+const TREE_EDGE_TYPES = { relationship: TreeRelationshipEdge } as unknown as EdgeTypes;
+const HINT_VISIBLE_MS = 8000;
+
+export type TreeCanvasProps = {
+  tree: FamilyTreeData;
+  selectedMemberId: string | null;
+  focusRequest: TreeFocusRequest | null;
+  foldBadgeByMemberId?: Readonly<Record<string, number>>;
+  foldFitNonce?: number;
+  onSelectMember: (memberId: string) => void;
+};
+
+export function TreeCanvas({
+  tree,
+  selectedMemberId,
+  focusRequest,
+  foldBadgeByMemberId,
+  foldFitNonce,
+  onSelectMember,
+}: TreeCanvasProps) {
+  const instance = useReactFlow<TreeFlowNode, TreeFlowEdge>();
+  const reduceMotion = useReducedMotion();
+  const [hintVisible, setHintVisible] = useState(true);
+  const model = useMemo(
+    () => buildTreeFlowModel({ tree, selectedMemberId, foldBadgeByMemberId }),
+    [tree, selectedMemberId, foldBadgeByMemberId],
+  );
+
+  function handleInit(flow: ReactFlowInstance<TreeFlowNode, TreeFlowEdge>): void {
+    void applyInitialTreeViewport({ flow, familyId: tree.familyId, tree });
+  }
+
+  function dismissHint(): void {
+    setHintVisible(false);
+  }
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setHintVisible(false), HINT_VISIBLE_MS);
+    return () => window.clearTimeout(timeout);
+  }, []);
+
+  useEffect(() => {
+    const timer =
+      foldFitNonce && foldFitNonce > 0
+        ? window.setTimeout(() => {
+            void instance.fitView({
+              padding: getTreeFitPadding(),
+              maxZoom: 1,
+              duration: getTreeMotionDuration(),
+            });
+          }, 60)
+        : null;
+    return () => {
+      const cancel = timer !== null ? window.clearTimeout : () => undefined;
+      cancel(timer ?? 0);
+    };
+  }, [foldFitNonce, instance]);
+
+  useEffect(() => {
+    const target = focusRequest
+      ? (tree.members.find((member) => member.memberId === focusRequest.memberId) ?? null)
+      : null;
+    const frame = target
+      ? window.requestAnimationFrame(() => {
+          const center = getTreeMemberCenter(target, tree.summary.layout);
+          void instance.setCenter(center.x, center.y, {
+            zoom: Math.max(instance.getZoom(), 1),
+            duration: getTreeMotionDuration(),
+          });
+        })
+      : null;
+    return () => {
+      const cancelFrame = frame !== null ? window.cancelAnimationFrame : () => undefined;
+      cancelFrame(frame ?? 0);
+    };
+  }, [focusRequest, instance, tree.members, tree.summary.layout]);
+
+  return (
+    <div className="our-tree-stage flex h-[min(72vh,660px)] min-h-[480px] w-full flex-col overflow-hidden rounded-[22px] border border-gold-soft/70 bg-surface shadow-card">
+      <div
+        role="region"
+        aria-label={TREE_CONTENT.canvasLabel}
+        className="our-tree-canvas relative min-h-0 flex-1"
+      >
+        <div className="our-tree-flow">
+          <ReactFlow<TreeFlowNode, TreeFlowEdge>
+            nodes={model.nodes}
+            edges={model.edges}
+            nodeTypes={TREE_NODE_TYPES}
+            edgeTypes={TREE_EDGE_TYPES}
+            onInit={handleInit}
+            onNodeClick={(_event, node) => {
+              dismissHint();
+              onSelectMember(node.data.memberId);
+            }}
+            onMoveStart={dismissHint}
+            onMoveEnd={(_event, viewport) =>
+              saveStoredTreeViewport(tree.familyId, viewport, getTreeStorageScopeKey(tree.context))
+            }
+            nodesDraggable={false}
+            nodesConnectable={false}
+            edgesFocusable={false}
+            selectNodesOnDrag={false}
+            minZoom={0.18}
+            maxZoom={2.2}
+            fitViewOptions={{ padding: getTreeFitPadding(), maxZoom: 1 }}
+            proOptions={{ hideAttribution: true }}
+            onlyRenderVisibleElements
+          >
+            <Background
+              variant={BackgroundVariant.Dots}
+              gap={26}
+              size={1}
+              color="var(--or-gold-decor)"
+            />
+          </ReactFlow>
+        </div>
+        <AnimatePresence>
+          {hintVisible ? (
+            <motion.p
+              initial={reduceMotion ? false : { opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: reduceMotion ? 0 : 0.22, ease: MOTION_EASING.out }}
+              className="pointer-events-none absolute left-1/2 top-3 z-20 w-max max-w-[92%] -translate-x-1/2 rounded-pill bg-primary/90 px-4 py-1.5 text-center text-meta leading-snug text-primary-foreground shadow-soft"
+            >
+              {TREE_CONTENT.treeHint}
+            </motion.p>
+          ) : null}
+        </AnimatePresence>
+        <TreeCanvasControls tree={tree} />
+      </div>
+      <div className="shrink-0 border-t border-gold-soft/60 bg-surface/95">
+        <TreeLegend />
+      </div>
+    </div>
+  );
+}

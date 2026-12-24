@@ -9,10 +9,10 @@ export const TREE_LIMITS = {
  * scales/translates this shared snapshot per device without mutating positions.
  */
 export const TREE_LAYOUT_METRICS = {
-  cardWidth: 220,
-  cardHeight: 120,
-  columnGap: 32,
-  rowGap: 96,
+  cardWidth: 156,
+  cardHeight: 204,
+  columnGap: 30,
+  rowGap: 88,
   padding: 48,
 } as const;
 

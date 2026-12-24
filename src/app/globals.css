@@ -34,6 +34,31 @@
   --or-on-danger: #ffffff;
   --or-danger-soft: #f5dfdb;
 
+  /* Mascot อาตี๋ (attee) original illustration palette — decoration only */
+  --or-attee-ink: #302018;
+  --or-attee-skin: #f4c9a4;
+  --or-attee-skin-shadow: #c68b63;
+  --or-attee-cream: #fff2dc;
+  --or-attee-shoe: #b78a5a;
+  --or-attee-cap: #b45438;
+  --or-attee-cap-dark: #7f3426;
+  --or-attee-brim: #8f3e2c;
+  --or-attee-pants: #456b5c;
+  --or-attee-pants-dark: #2f5347;
+  --or-attee-shirt: #e3aa45;
+  --or-attee-shirt-dark: #c98d2e;
+  --or-attee-orange: #d9822b;
+  --or-attee-leaf: #6e9b72;
+  --or-attee-hair: #2b1c16;
+  --or-attee-hair-light: #5b3a29;
+  --or-attee-gold: #e0b458;
+  --or-attee-charm: #e8b24a;
+  --or-attee-blush: #e98973;
+  --or-attee-mouth: #a8654a;
+  --or-attee-glasses: #d7a84e;
+  --or-attee-bracelet: #c44d3f;
+  --or-attee-bead: #e6b85a;
+
   --or-shadow-soft: 0 4px 14px rgb(38 59 49 / 0.07);
   --or-shadow-card: 0 10px 30px rgb(38 59 49 / 0.1);
   --or-radius-sm: 10px;
@@ -166,8 +191,7 @@
     font: inherit;
   }
 
-  img,
-  svg {
+  img {
     max-width: 100%;
   }
 
@@ -181,4 +205,354 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* Family Tree (React Flow + prototype-style heritage portrait cards) */
+.our-tree-canvas {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 50% 30%,
+    var(--or-surface) 0%,
+    var(--or-paper) 72%
+  );
+}
+
+.our-tree-canvas::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in srgb, var(--or-gold-decor) 24%, transparent) 1px,
+    transparent 0
+  );
+  background-size: 26px 26px;
+  opacity: 0.55;
+}
+
+.our-tree-canvas .our-tree-flow {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.our-tree-overlay-pill {
+  border: 1px solid color-mix(in srgb, var(--or-gold-decor) 36%, var(--or-border));
+  background: color-mix(in srgb, var(--or-surface) 92%, transparent);
+  box-shadow: var(--or-shadow-soft);
+  backdrop-filter: blur(8px);
+}
+
+.our-tree-flow .react-flow__pane {
+  cursor: grab;
+}
+
+.our-tree-flow .react-flow__pane.dragging {
+  cursor: grabbing;
+}
+
+.our-tree-flow .react-flow__node-member {
+  cursor: pointer;
+}
+
+.our-tree-flow .react-flow__node-member:focus-visible {
+  outline: 2px solid var(--or-focus);
+  outline-offset: 4px;
+  border-radius: var(--or-radius-lg);
+}
+
+.our-tree-flow .react-flow__handle.our-tree-handle {
+  opacity: 0;
+  pointer-events: none;
+  min-width: 1px;
+  min-height: 1px;
+  width: 1px;
+  height: 1px;
+  border: 0;
+}
+
+.our-tree-flow .react-flow__edges > svg {
+  max-width: none;
+  overflow: visible;
+}
+
+.our-tree-flow .react-flow__edgelabel-renderer {
+  z-index: 10;
+}
+
+.our-tree-card {
+  position: relative;
+  overflow: visible;
+  border: 1.5px solid var(--or-gold-decor);
+  border-radius: var(--or-radius-md);
+  background: linear-gradient(160deg, var(--or-surface) 0%, var(--or-gold-pale) 100%);
+  box-shadow:
+    0 3px 0 color-mix(in srgb, var(--or-gold-decor) 34%, transparent),
+    0 10px 22px rgb(38 59 49 / 0.16);
+  transition:
+    box-shadow 180ms ease-out,
+    border-color 180ms ease-out;
+}
+
+.our-tree-card::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid color-mix(in srgb, var(--or-gold-decor) 30%, transparent);
+  border-radius: calc(var(--or-radius-md) - 3px);
+  pointer-events: none;
+}
+
+.our-tree-card.is-root {
+  border-color: var(--or-gold);
+}
+
+.our-tree-card.is-selected {
+  border-color: var(--or-accent);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--or-accent) 28%, transparent),
+    0 14px 28px rgb(38 59 49 / 0.24);
+}
+
+.our-tree-card.is-selected::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 2px solid color-mix(in srgb, var(--or-accent) 55%, transparent);
+  border-radius: calc(var(--or-radius-md) + 5px);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .our-tree-card.is-selected::after {
+    animation: our-tree-selected-ring 1.8s ease-out infinite;
+  }
+}
+
+@keyframes our-tree-selected-ring {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.98);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+
+.our-portrait {
+  --or-portrait-bg: var(--or-gold-pale);
+  --or-portrait-arch: var(--or-gold-soft);
+  --or-portrait-garment: var(--or-attee-pants);
+  --or-portrait-hair: var(--or-attee-hair);
+  --or-portrait-skin: var(--or-attee-skin);
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--or-gold-decor) 46%, var(--or-border));
+  background: radial-gradient(
+    circle at 50% 32%,
+    color-mix(in srgb, var(--or-surface) 72%, var(--or-portrait-bg)) 0%,
+    var(--or-portrait-bg) 78%
+  );
+}
+
+.our-portrait[data-variant="1"] {
+  --or-portrait-bg: var(--or-accent-soft);
+  --or-portrait-arch: var(--or-gold-soft);
+  --or-portrait-garment: var(--or-attee-shirt);
+  --or-portrait-hair: var(--or-attee-hair-light);
+}
+
+.our-portrait[data-variant="2"] {
+  --or-portrait-bg: var(--or-primary-soft);
+  --or-portrait-arch: var(--or-gold-pale);
+  --or-portrait-garment: var(--or-attee-cap);
+  --or-portrait-hair: var(--or-attee-hair);
+}
+
+.our-portrait[data-variant="3"] {
+  --or-portrait-bg: var(--or-warning-soft);
+  --or-portrait-arch: var(--or-gold-soft);
+  --or-portrait-garment: var(--or-attee-shirt-dark);
+  --or-portrait-hair: var(--or-attee-hair-light);
+}
+
+.our-portrait[data-variant="4"] {
+  --or-portrait-bg: var(--or-gold-pale);
+  --or-portrait-arch: var(--or-primary-soft);
+  --or-portrait-garment: var(--or-attee-brim);
+  --or-portrait-hair: var(--or-attee-hair);
+}
+
+.our-portrait::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: 2;
+  border: 1px solid color-mix(in srgb, var(--or-gold-decor) 34%, transparent);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.our-portrait::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  border-radius: 100% 0 100% 100%;
+  background: color-mix(in srgb, var(--or-gold-decor) 40%, transparent);
+  transform: rotate(-18deg);
+}
+
+.our-portrait__art {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+
+.our-portrait__arch {
+  fill: color-mix(in srgb, var(--or-portrait-arch) 58%, var(--or-surface));
+  opacity: 0.82;
+}
+
+.our-portrait__halo {
+  fill: none;
+  stroke: color-mix(in srgb, var(--or-gold-decor) 34%, transparent);
+  stroke-width: 1.5;
+}
+
+.our-portrait__leaf {
+  fill: var(--or-attee-leaf);
+  opacity: 0.88;
+}
+
+.our-portrait__garment {
+  fill: var(--or-portrait-garment);
+}
+
+.our-portrait__skin {
+  fill: var(--or-portrait-skin);
+}
+
+.our-portrait__hair {
+  fill: var(--or-portrait-hair);
+}
+
+.our-portrait__glass {
+  fill: color-mix(in srgb, var(--or-surface) 28%, transparent);
+  stroke: var(--or-attee-glasses);
+  stroke-width: 2.4;
+}
+
+.our-portrait__glass-bridge {
+  fill: none;
+  stroke: var(--or-attee-glasses);
+  stroke-width: 2.4;
+}
+
+.our-portrait__eye {
+  fill: var(--or-attee-ink);
+}
+
+.our-portrait__smile {
+  fill: none;
+  stroke: var(--or-attee-mouth);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.our-portrait__initial {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  z-index: 3;
+  display: grid;
+  min-width: 27px;
+  height: 27px;
+  place-items: center;
+  padding: 0 5px;
+  border: 1px solid color-mix(in srgb, var(--or-gold-decor) 56%, transparent);
+  border-radius: var(--or-radius-pill);
+  background: color-mix(in srgb, var(--or-surface) 94%, transparent);
+  color: var(--or-accent);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.our-tree-card__pip {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  z-index: 2;
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--or-gold-decor) 58%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--or-surface) 94%, transparent);
+  color: var(--or-accent);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
+}
+
+.our-tree-card__root-mark {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 2;
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border: 1px solid var(--or-gold);
+  border-radius: var(--or-radius-pill);
+  background: var(--or-gold-pale);
+  color: var(--or-gold);
+  font-size: 13px;
+  line-height: 1;
+  box-shadow: 0 2px 5px rgb(38 59 49 / 0.16);
+}
+
+.our-tree-card__fold-chip {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  border: 1px solid color-mix(in srgb, var(--or-accent) 45%, var(--or-border));
+  border-radius: var(--or-radius-pill);
+  background: color-mix(in srgb, var(--or-surface) 95%, transparent);
+  padding: 1px 8px;
+  color: var(--or-accent);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 19px;
+  white-space: nowrap;
+  box-shadow: var(--or-shadow-soft);
+}
+
+.our-tree-card__memorial {
+  color: var(--or-gold);
+  font-size: 12px;
 }

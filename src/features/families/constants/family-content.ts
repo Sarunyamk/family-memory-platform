@@ -1,6 +1,7 @@
 export const FAMILY_NAV_LABELS = {
   home: "หน้าหลัก",
   members: "สมาชิก",
+  tree: "แผนผัง",
 } as const;
 
 export const FAMILY_CONTENT = {
@@ -11,6 +12,7 @@ export const FAMILY_CONTENT = {
   inviteLinkLabel: "ตรวจสอบคำเชิญ",
   familyTimezonePrefix: "เขตเวลา",
   familyMembersLinkLabel: "ดูสมาชิกในครอบครัว",
+  familyTreeLinkLabel: "ดูแผนผังครอบครัว",
   familyNoRoleLabel: "ผู้ดูแลระบบแพลตฟอร์ม",
   accountTitle: "บัญชีของฉัน",
   accountFamiliesTitle: "ครอบครัวของคุณ",

@@ -105,6 +105,14 @@ describe("Modern Heritage 2.0 design tokens", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("keeps React Flow edge SVGs free of global max-width constraints", () => {
+    const baseRule = css.match(/(?:^|\n)\s*img[^{]*\{[^}]*\}/);
+    expect(baseRule?.[0] ?? "").not.toMatch(/\bsvg\b/);
+    expect(css).toMatch(
+      /\.our-tree-flow \.react-flow__edges > svg\s*\{[^}]*max-width:\s*none[^}]*overflow:\s*visible/s,
+    );
+  });
+
   it("composes separate components instead of branching component UI with if/switch", () => {
     const appRoot = path.dirname(fileURLToPath(import.meta.url));
     const roots = [

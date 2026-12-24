@@ -1,0 +1,99 @@
+import { notFound } from "next/navigation";
+import type { User } from "@/generated/prisma/client";
+import { getPrisma } from "@/server/db/prisma";
+import { actorHasCapability } from "@/server/families/evaluate-member-capabilities";
+import { listGroups } from "@/server/families/groups";
+import { ApiError } from "@/server/http/api-error";
+import { requireFamilyReadAccess } from "@/server/members/member-access";
+import { generationForMember, loadActiveFamilyGraph } from "@/server/members/member-graph";
+import { readFamilyTree } from "@/server/tree/tree-read";
+import { TREE_CONTENT } from "../constants/tree-content";
+import type { FamilyTreeData, TreeBranchOption, TreeRootCandidate } from "../types";
+
+export type TreePageData = {
+  tree: FamilyTreeData;
+  rootCandidates: TreeRootCandidate[];
+  branchOptions: TreeBranchOption[];
+  activeGroupId: string | null;
+  activeGroupName: string | null;
+  canManageRoot: boolean;
+};
+
+async function loadRootCandidates(params: {
+  actor: User;
+  familyId: string;
+}): Promise<TreeRootCandidate[]> {
+  const db = getPrisma();
+  await requireFamilyReadAccess(db, params.actor, params.familyId);
+  const graph = await loadActiveFamilyGraph(db, params.familyId);
+  return graph.members.map((member) => ({
+    memberId: member.id,
+    nickname: member.nickname,
+    alias: member.alias,
+    effectiveGeneration: generationForMember(graph, member.id).effectiveGeneration,
+  }));
+}
+
+/**
+ * Loads the canonical family or group branch snapshot for the server page.
+ * Root candidates are loaded only for viewers who may manage the selected
+ * branch's root (family capability for the family tree, group-scoped
+ * capability for a group branch).
+ */
+export async function loadTreePageData(params: {
+  actor: User;
+  familyId: string;
+  groupId: string | null;
+  canManageFamilyRoot: boolean;
+}): Promise<TreePageData> {
+  const db = getPrisma();
+  try {
+    const groupsResult = await listGroups({
+      actor: params.actor,
+      familyId: params.familyId,
+      db,
+    });
+    const branchOptions: TreeBranchOption[] = [
+      { id: null, label: TREE_CONTENT.branchFamilyLabel },
+      ...groupsResult.groups.map((group) => ({ id: group.groupId, label: group.name })),
+    ];
+    const requestedGroupId = params.groupId;
+    const selectedGroup = requestedGroupId
+      ? (groupsResult.groups.find((group) => group.groupId === requestedGroupId) ?? null)
+      : null;
+    if (requestedGroupId && !selectedGroup) notFound();
+
+    const canManageRoot = selectedGroup
+      ? await actorHasCapability({
+          db,
+          familyId: params.familyId,
+          userId: params.actor.id,
+          capability: "tree.root.manage",
+          groupId: selectedGroup.groupId,
+        })
+      : params.canManageFamilyRoot;
+
+    const tree = await readFamilyTree({
+      db,
+      actor: params.actor,
+      familyId: params.familyId,
+      query: selectedGroup
+        ? { rootContext: "group", groupContext: selectedGroup.groupId }
+        : { rootContext: "family" },
+    });
+    const rootCandidates = canManageRoot
+      ? await loadRootCandidates({ actor: params.actor, familyId: params.familyId })
+      : [];
+    return {
+      tree,
+      rootCandidates,
+      branchOptions,
+      activeGroupId: selectedGroup?.groupId ?? null,
+      activeGroupName: selectedGroup?.name ?? null,
+      canManageRoot,
+    };
+  } catch (error) {
+    if (error instanceof ApiError) notFound();
+    throw error;
+  }
+}

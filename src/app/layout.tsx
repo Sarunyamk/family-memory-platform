@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import "@xyflow/react/dist/style.css";
 import { notoSansThai, notoSerifThai } from "@/lib/fonts";
 import "./globals.css";
 

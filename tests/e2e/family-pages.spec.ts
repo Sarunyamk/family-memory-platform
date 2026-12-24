@@ -11,6 +11,7 @@ test.describe("real family pages access", () => {
       "/account",
       `/families/${familyId}/members`,
       `/families/${familyId}/members/${memberId}`,
+      `/families/${familyId}/tree`,
     ];
 
     for (const path of paths) {
