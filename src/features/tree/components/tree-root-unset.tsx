@@ -28,7 +28,7 @@ export function TreeRootUnset({
   return (
     <div className="flex flex-col gap-4">
       <EmptyState
-        illustration={<AtteeMascot size="md" className="mx-auto" />}
+        illustration={<AtteeMascot size="md" state="empty" className="mx-auto" />}
         title={groupId ? TREE_CONTENT.rootUnsetTitleGroup : TREE_CONTENT.rootUnsetTitle}
         description={
           groupId ? TREE_CONTENT.rootUnsetDescriptionGroup : TREE_CONTENT.rootUnsetDescription

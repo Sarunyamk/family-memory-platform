@@ -159,7 +159,7 @@ export function TreeMemberDetail({
       className="rounded-[22px] border border-dashed border-gold-soft bg-surface/70 p-3"
     >
       <EmptyState
-        illustration={<AtteeMascot size="sm" className="mx-auto" />}
+        illustration={<AtteeMascot size="sm" state="empty" className="mx-auto" />}
         title={TREE_CONTENT.selectMemberPromptTitle}
         description={TREE_CONTENT.selectMemberPromptDescription}
         className="border-0 bg-transparent px-2 py-3"

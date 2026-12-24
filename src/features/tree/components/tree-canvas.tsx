@@ -23,6 +23,7 @@ import {
   getTreeStorageScopeKey,
   saveStoredTreeViewport,
 } from "../utils/tree-viewport-storage";
+import { TreeAmbientLeaves } from "./tree-ambient-leaves";
 import { TreeCanvasControls } from "./tree-canvas-controls";
 import { TreeLegend } from "./tree-legend";
 import { TreeMemberNode } from "./tree-member-node";
@@ -146,6 +147,7 @@ export function TreeCanvas({
             />
           </ReactFlow>
         </div>
+        <TreeAmbientLeaves />
         <AnimatePresence>
           {hintVisible ? (
             <motion.p

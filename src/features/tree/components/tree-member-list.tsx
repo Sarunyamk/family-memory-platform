@@ -36,7 +36,7 @@ export function TreeMemberList({
       </h2>
       {members.length === 0 ? (
         <EmptyState
-          illustration={<AtteeMascot size="md" className="mx-auto" />}
+          illustration={<AtteeMascot size="md" state="empty" className="mx-auto" />}
           title={TREE_CONTENT.listNoResultsTitle}
           description={TREE_CONTENT.listNoResultsDescription}
           action={

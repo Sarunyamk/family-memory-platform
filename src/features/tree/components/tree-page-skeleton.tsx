@@ -9,7 +9,7 @@ export function TreePageSkeleton() {
       <span className="sr-only">กำลังโหลดแผนผังครอบครัว</span>
       <div aria-hidden="true" className="flex flex-col gap-4">
         <div className="flex flex-col items-center gap-1 py-2">
-          <AtteeMascot size="sm" />
+          <AtteeMascot size="sm" state="loading" />
           <p className="text-meta text-muted">{TREE_CONTENT.loadingMessage}</p>
         </div>
         <Skeleton className="h-24 w-full rounded-[22px]" />
