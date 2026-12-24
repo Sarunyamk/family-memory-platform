@@ -292,7 +292,15 @@ describe.runIf(runDbTests)("invitation flow (integration)", () => {
     expect(createAudit[0]?.outcome).toBe("success");
     expect(JSON.stringify(createAudit[0]?.changeSummary)).not.toContain(TEST_PASSPHRASE);
 
-    const memberId = randomUUID();
+    const member = await prisma.member.create({
+      data: {
+        familyId,
+        nickname: "สมาชิกใหม่ทดสอบ",
+        birthYearUnknown: true,
+        lifeStatus: "unknown",
+      },
+    });
+    const memberId = member.id;
     const issueResponse = await issueAdminInvite(createdResult.data.userId, ["family_editor"], {
       memberId,
     });
@@ -342,7 +350,7 @@ describe.runIf(runDbTests)("invitation flow (integration)", () => {
     expect(inspectEnvelope.data).toEqual({
       invitationId: issued.invitationId,
       familyName,
-      memberNickname: null,
+      memberNickname: "สมาชิกใหม่ทดสอบ",
       roleLabelsToGrant: ["ผู้แก้ไข"],
       accountMode: "new",
     });
@@ -414,9 +422,16 @@ describe.runIf(runDbTests)("invitation flow (integration)", () => {
     );
 
     const redeemAudit = await auditForRequest(redeemEnvelope.requestId);
-    expect(redeemAudit.map((row) => row.action)).toEqual(["invite_redeem"]);
+    expect(redeemAudit.map((row) => row.action)).toEqual([
+      "profile_access_change",
+      "invite_redeem",
+    ]);
     expect(JSON.stringify(redeemAudit)).not.toContain(newPassphrase);
     expect(JSON.stringify(redeemAudit)).not.toContain(issued.linkToken);
+    const boundMember = await prisma.member.findUniqueOrThrow({ where: { id: memberId } });
+    expect(boundMember.ownerUserId).toBe(createdResult.data.userId);
+    expect(boundMember.custodianUserId).toBeNull();
+    expect(boundMember.custodyRevision).toBe(2);
 
     const reusedInspect = await inspectRoute(
       buildRequest("POST", "/api/auth/invitations/inspect", {
