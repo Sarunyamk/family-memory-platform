@@ -45,6 +45,9 @@ export const MEMBER_AUDIT_ACTIONS = {
 export const MEMBER_IMAGE_KINDS = ["portrait", "cardImage"] as const;
 export type MemberImageKind = (typeof MEMBER_IMAGE_KINDS)[number];
 
+export const MEMBER_RELATIVE_KINDS = ["parents", "partners", "children", "siblings"] as const;
+export type MemberRelativeKind = (typeof MEMBER_RELATIVE_KINDS)[number];
+
 export const MEMBER_IMAGE_PURPOSE_BY_KIND = {
   portrait: "profile_portrait",
   cardImage: "profile_card_image",

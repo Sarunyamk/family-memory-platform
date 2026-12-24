@@ -114,6 +114,21 @@ export async function listMembers(params: {
   };
 }
 
+export async function listMemberGenerationOptions(params: {
+  db: PrismaClient;
+  actor: User;
+  familyId: string;
+}): Promise<number[]> {
+  const { db, actor, familyId } = params;
+  await requireFamilyReadAccess(db, actor, familyId);
+  const graph = await loadActiveFamilyGraph(db, familyId);
+  const generations = new Set<number>();
+  for (const member of graph.members) {
+    generations.add(graph.generationStates.get(member.id)?.effectiveGeneration ?? 1);
+  }
+  return [...generations].sort((a, b) => a - b);
+}
+
 export async function getMember(params: {
   db: PrismaClient;
   actor: User;
