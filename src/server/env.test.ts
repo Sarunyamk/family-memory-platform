@@ -63,6 +63,20 @@ describe("parseServerEnv", () => {
     ).toThrowError("Invalid server environment: FFMPEG_PATH");
   });
 
+  it("treats blank optional R2/backup placeholders as unset", () => {
+    const parsed = parseServerEnv({
+      ...validEnv,
+      R2_ACCOUNT_ID: "",
+      R2_ACCESS_KEY_ID: "",
+      R2_SECRET_ACCESS_KEY: "",
+      BACKUP_ENCRYPTION_KEY_BASE64: "",
+    });
+    expect(parsed.R2_ACCOUNT_ID).toBeUndefined();
+    expect(parsed.R2_ACCESS_KEY_ID).toBeUndefined();
+    expect(parsed.R2_SECRET_ACCESS_KEY).toBeUndefined();
+    expect(parsed.BACKUP_ENCRYPTION_KEY_BASE64).toBeUndefined();
+  });
+
   it("rejects missing or short secrets without echoing their values", () => {
     const leakedValue = "short-secret-value";
     expect(() => parseServerEnv({ ...validEnv, BETTER_AUTH_SECRET: leakedValue })).toThrowError(

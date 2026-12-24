@@ -21,17 +21,24 @@ const systemStorageCapBytesSchema = z
     { message: "Must fit within safe integer byte range" },
   );
 
+const blankOptionalString = z.preprocess(
+  (value) => (value === "" ? undefined : value),
+  z.string().min(1).optional(),
+);
+
 const serverEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
   DATABASE_URL: postgresUrl,
   BETTER_AUTH_SECRET: z.string().min(32),
-  R2_ACCOUNT_ID: z.string().min(1).optional(),
+  // Local `.env` files keep blank R2/backup placeholders before those services
+  // are configured; empty means unset (never a credential).
+  R2_ACCOUNT_ID: blankOptionalString,
   R2_BUCKET_NAME: z.string().min(3).default("family-memory-platform"),
-  R2_ACCESS_KEY_ID: z.string().min(1).optional(),
-  R2_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+  R2_ACCESS_KEY_ID: blankOptionalString,
+  R2_SECRET_ACCESS_KEY: blankOptionalString,
   R2_BACKUP_PREFIX: z.string().min(1).default("backups/"),
-  BACKUP_ENCRYPTION_KEY_BASE64: z.string().min(1).optional(),
+  BACKUP_ENCRYPTION_KEY_BASE64: blankOptionalString,
   FFMPEG_PATH: z.string().min(1).optional(),
   FFPROBE_PATH: z.string().min(1).optional(),
   SYSTEM_STORAGE_CAP_BYTES: systemStorageCapBytesSchema.optional(),
