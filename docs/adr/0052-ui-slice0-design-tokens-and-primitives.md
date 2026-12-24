@@ -1,7 +1,7 @@
 # ADR-0052 — UI slice 0: Modern Heritage tokens, shared primitives, and app shell preview
 
 วันที่: 2026-12-24
-สถานะ: proposed-for-review (implementation + local checks complete in working tree; awaiting user review/approval before commit; ไม่เปลี่ยนข้อตัดสินใจผลิตภัณฑ์ v1 ใน [ADR-0046](0046-v1-freeze-and-phase0-gate.md))
+สถานะ: committed 2026-12-24 (UI slice 0 — 3 topic commits `aa5df99`…`c3549de`; GitHub Actions run `51557138611` success; ไม่เปลี่ยนข้อตัดสินใจผลิตภัณฑ์ v1 ใน [ADR-0046](0046-v1-freeze-and-phase0-gate.md); UI slice 1 อยู่ใน [ADR-0053](0053-ui-slice1-members-list-and-profile-card.md))
 เกี่ยวข้อง: [ADR-0035](0035-tech-stack-libraries-conventions-and-scaffold.md), [ADR-0040](0040-ui-theme-modern-heritage-2.md), [ADR-0047](0047-mascot-and-motion-design.md), [ui-theme-direction-draft.md](../ui-theme-direction-draft.md), [coding-conventions.md](../coding-conventions.md) §6.1, [workflow.md](../agents/workflow.md) §4
 
 ## บริบท

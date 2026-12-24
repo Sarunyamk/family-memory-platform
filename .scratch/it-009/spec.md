@@ -1,7 +1,7 @@
 # IT-009 — Tree read/layout API + performance dataset (3A backend slice)
 
 Type: implementation task
-Status: 3A committed (3 topic commits `eea8862`…`d6dd46d`; GitHub Actions run `51547874034` success); 3B UI slice 0 implemented + local checks passed in working tree — awaiting user review/approval before commit/push
+Status: 3A committed (3 topic commits `eea8862`…`d6dd46d`; CI `51547874034`); UI slice 0 committed (3 topic commits `aa5df99`…`c3549de`; CI `51557138611`); UI slice 1 implemented + local checks passed in working tree — awaiting user review/approval before commit/push
 Phase: Phase 3 / P2
 Owner: OpenCode
 Updated: 2026-12-24
@@ -43,13 +43,15 @@ Dependencies: IT-008 (Member/Relationship/SiblingOrder/GenerationState/TreeRoot)
 ## Open items / limitations
 
 - Performance เป้า NFR-01 p95 ≤800 ms **ยังไม่ผ่านใน local/dev นี้** (Neon US East RTT 250–320 ms/query × ~9 query); ต้องวัด region deploy จริง/ลด round trips/QA21/Ops20 — ไม่ใช่ runtime proof.
-- ยังไม่มี UI/TSX (UI slice 0 + list/profile/tree screens ต้องแยก slice ตามกฎ incremental UI); layout ยังไม่ผ่าน visual/UX/TR-01–18.
+- UI slice 0 committed `aa5df99`…`c3549de` (CI `51557138611`); UI slice 1 อยู่ใน working tree รอตรวจ; ยังไม่มีหน้า profile detail/tree screens — ต้องแยก slice ตามกฎ incremental UI; layout ยังไม่ผ่าน visual/UX/TR-01–18.
 - ยังไม่มี cursor/pagination; 1,000-member snapshot ~1.06 MB.
 - ยังไม่มี rate limit ของ route / realtime invalidation / multi-instance race proof.
 - Group branch อ่านได้โดยไม่ต้องเป็นสมาชิกกลุ่ม (ตาม ADR-0014) และ groupName ปรากฏใน context — ยืนยันกับ privacy/QA.
 - Migration ใหม่ต้อง apply staging/production ตอน deploy.
 
-## 3B UI slice 0 — Modern Heritage tokens, shared primitives, app shell preview (in review)
+## 3B UI slice 0 — Modern Heritage tokens, shared primitives, app shell preview (committed)
+
+Commits: `aa5df99` (feature), `e221b14` (tests), `c3549de` (docs); CI run `51557138611` success.
 
 Scope: `src/app/globals.css` Theme A tokens + Tailwind 4 mapping; self-hosted Noto Sans/Serif Thai TTF variable files in `src/assets/fonts/` + OFL license files + `src/lib/fonts.ts` via `next/font/local` (imported by `src/app/layout.tsx`; no external font fetch); `src/components/ui/{button,card,text-field,badge,skeleton,empty-state}.tsx` with style maps in `src/lib/constants/ui/*`; `src/components/app-shell/` split into `app-shell`, `header`, `desktop-rail`, `bottom-nav`, nav links, `header-brand-link`, `desktop-brand-link`, `brand-mark`, `family-chip`, `account-avatar-link`, `account-link`, `account-avatar`, `nav-icon`, `skip-link`; `src/components/ui/{button,button-link,card,text-field,badge,skeleton,empty-state}.tsx` `src/lib/constants/navigation.ts`; `src/lib/styles/join-class-names.ts`; preview feature split into `src/features/ui-preview/{constants,types,utils,components}` with thin `src/app/preview/ui/page.tsx`; home split into `src/features/home/components/{home-header,home-actions,home-status-card}.tsx` with thin `src/app/page.tsx`; home `/` updated; unit `src/app/globals.test.ts`; e2e `tests/e2e/ui-preview.spec.ts`; docs [ADR-0052](../../docs/adr/0052-ui-slice0-design-tokens-and-primitives.md).
 
@@ -59,3 +61,14 @@ Evidence (local, 2026-12-24):
 - `pnpm test:e2e` → 4 passed (smoke + preview: 360px mobile bottom nav/axe/no overflow; desktop 1280 rail active state ?view=tree/axe/no overflow; viewports 360/390/768/1440 no horizontal overflow). Axe tags WCAG 2.0/2.1/2.2 A/AA: 0 violations on mobile/desktop preview.
 - Preview: `pnpm dev` or `pnpm build && pnpm start` → `http://localhost:3000/preview/ui`.
 - Limitations: no feature screens/auth wiring/AppShell root-layout integration yet; nav/account/family are preview placeholders; no dark mode/mascot motion; no Firefox/Safari/real-device, 200% zoom, reduced-motion browser, visual regression, LCP/CLS proof; automated axe not manual a11y review; self-hosted variable TTF files are full-font assets (no subsetting/performance proof yet) but no external font fetch at build/runtime.
+
+## 3B UI slice 1 — Member list/search + profile card + preview states (in review)
+
+Scope: `FilterChip` shared primitive + `aria-current` on `ButtonLink`; `src/features/members/{types.ts,constants/member-display.ts,utils/{build-member-card-view,filter-member-cards}.ts,hooks/use-member-list-explorer.ts,components/*}` (search nickname/alias, filter generation/lifeStatus, reset; profile card status/generation/birth year B.E./unknown/override-conflict/owner label; loading/empty/error/no-permission/no-results states; no `if`/`switch` in `.tsx`); preview `src/features/ui-preview/{constants/members-preview-content.ts,components/{members-preview-header,members-preview-state-nav,ui-members-preview-layout}.tsx}`, routes `/preview/ui/members` + `/loading|/empty|/error|/no-permission`; docs [ADR-0053](../../docs/adr/0053-ui-slice1-members-list-and-profile-card.md).
+
+Evidence (local, 2026-12-24):
+- `pnpm test` → 99 passed / 36 skipped (+3 unit tests: member card view/unknown year/override conflict + filter search/alias/generation/status).
+- `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build` → passed.
+- `pnpm test:e2e` → 7 passed (4 slice 0 + 3 members: mobile search/filter/reset/no-results with axe 0 violations + no overflow; viewports 360/390/768/1440 no overflow; loading/empty/error/no-permission routes distinct messages + state nav aria-current + axe 0 violations each).
+- Preview: `http://localhost:3000/preview/ui/members` (+ `/loading`, `/empty`, `/error`, `/no-permission`).
+- Limitations: no API/auth wiring yet (sample data + client-side filter only), no pagination/server search/URL sync/real images/profile actions; no Firefox/Safari/device/200% zoom/reduced-motion browser/visual regression/LCP-CLS proof; automated axe not manual a11y review.
