@@ -96,11 +96,28 @@ export const MEDIA_ACCESS_URL_POLICY = {
   cacheControl: "private, no-store",
 } as const;
 
+export const MEDIA_LIBRARY_POLICY = {
+  defaultPageSize: 12,
+  maxPageSize: 50,
+  /**
+   * Source scopes currently safe to expose in the Family media library.
+   * Member profile uploads are Family-wide by ADR-0034. Draft Memories,
+   * Capsule contents, and future group-limited sources must not join this
+   * list until their current audience/recipient-time checks are implemented.
+   */
+  familyVisibleContextTypes: ["member"] as const,
+  familyVisiblePurposes: ["profile_portrait", "profile_card_image"] as const,
+  familyVisibleTypes: ["image"] as const,
+} as const;
+
 export const MEDIA_AUDIT_ACTIONS = {
   uploadInitiate: "media_upload_initiate",
   uploadComplete: "media_upload_complete",
   uploadCancel: "media_upload_cancel",
   uploadRetry: "media_upload_retry",
+  sourceMetadataUpdate: "media_source_metadata_update",
+  sourceHide: "media_source_hide",
+  sourceUnhide: "media_source_unhide",
 } as const;
 
 export function isPurposeAllowedForContext(

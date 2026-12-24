@@ -22,22 +22,22 @@ export const mediaDeclaredMimeTypeSchema = z
     message: "Invalid MIME type",
   });
 
-export const mediaSourceMetadataSchema = z
-  .object({
-    name: nullableTrimmedText(MEDIA_LIMITS.sourceMetadataNameMaxLength),
-    // Wire format/precision for source photo date is still open; store the
-    // trimmed value verbatim and never derive Event Date or sorting from it.
-    photoDate: nullableTrimmedText(MEDIA_LIMITS.sourcePhotoDateMaxLength),
-    tagMemberIds: z
-      .array(z.string().uuid())
-      .max(MEDIA_LIMITS.sourceTagMemberIdsMax)
-      .refine((ids) => new Set(ids).size === ids.length, {
-        message: "Duplicate member tags are not allowed",
-      })
-      .nullable()
-      .optional(),
-  })
-  .strict();
+const sourceMetadataFields = {
+  name: nullableTrimmedText(MEDIA_LIMITS.sourceMetadataNameMaxLength),
+  // Wire format/precision for source photo date is still open; store the
+  // trimmed value verbatim and never derive Event Date or sorting from it.
+  photoDate: nullableTrimmedText(MEDIA_LIMITS.sourcePhotoDateMaxLength),
+  tagMemberIds: z
+    .array(z.string().uuid())
+    .max(MEDIA_LIMITS.sourceTagMemberIdsMax)
+    .refine((ids) => new Set(ids).size === ids.length, {
+      message: "Duplicate member tags are not allowed",
+    })
+    .nullable()
+    .optional(),
+};
+
+export const mediaSourceMetadataSchema = z.object(sourceMetadataFields).strict();
 
 export const initiateMediaUploadInputSchema = z
   .object({
@@ -67,7 +67,39 @@ export const mediaAccessInputSchema = z
   })
   .strict();
 
+export const listMediaLibraryQuerySchema = z
+  .object({
+    query: z.string().trim().min(1).max(120).optional(),
+    status: z.enum(["visible", "hidden"]).optional(),
+    cursor: z.string().min(1).max(1024).optional(),
+    limit: z.coerce.number().int().min(1).max(50).optional(),
+  })
+  .strict();
+
+export const updateMediaSourceMetadataInputSchema = z
+  .object({
+    ...sourceMetadataFields,
+    expectedMediaRevision: z.number().int().positive(),
+  })
+  .strict()
+  .refine(
+    (value) =>
+      value.name !== undefined || value.photoDate !== undefined || value.tagMemberIds !== undefined,
+    { message: "Provide at least one source metadata field", path: ["name"] },
+  );
+
+export const mediaVisibilityImpactInputSchema = z
+  .object({
+    confirmImpact: z.literal(true),
+    expectedMediaRevision: z.number().int().positive(),
+  })
+  .strict();
+
+export type MediaSourceMetadata = z.infer<typeof mediaSourceMetadataSchema>;
 export type MediaSourceMetadataInput = z.infer<typeof mediaSourceMetadataSchema>;
 export type InitiateMediaUploadInput = z.infer<typeof initiateMediaUploadInputSchema>;
 export type MediaAccessInput = z.infer<typeof mediaAccessInputSchema>;
+export type ListMediaLibraryQuery = z.infer<typeof listMediaLibraryQuerySchema>;
+export type UpdateMediaSourceMetadataInput = z.infer<typeof updateMediaSourceMetadataInputSchema>;
+export type MediaVisibilityImpactInput = z.infer<typeof mediaVisibilityImpactInputSchema>;
 export type { MediaAccessVariant, MediaPurpose, MediaUploadContextType };
