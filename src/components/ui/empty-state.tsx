@@ -5,10 +5,17 @@ export type EmptyStateProps = {
   title: string;
   description?: string;
   action?: ReactNode;
+  illustration?: ReactNode;
   className?: string;
 };
 
-export function EmptyState({ title, description, action, className }: EmptyStateProps) {
+export function EmptyState({
+  title,
+  description,
+  action,
+  illustration,
+  className,
+}: EmptyStateProps) {
   return (
     <div
       className={joinClassNames(
@@ -16,6 +23,7 @@ export function EmptyState({ title, description, action, className }: EmptyState
         className,
       )}
     >
+      {illustration ? <div className="mb-1">{illustration}</div> : null}
       <p className="font-serif text-h3 font-semibold text-foreground">{title}</p>
       {description ? <p className="max-w-md text-body text-muted">{description}</p> : null}
       {action ? <div className="mt-2 flex flex-wrap justify-center gap-3">{action}</div> : null}
