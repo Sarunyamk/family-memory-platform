@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PREVIEW_MEMBER_CARDS } from "@/features/ui-preview/constants/members-preview-content";
 import { buildMemberCardView } from "./build-member-card-view";
+import { buildMemberProfileDetailView } from "./build-member-profile-detail-view";
 import { filterMemberCards } from "./filter-member-cards";
 import type { MemberCardSource } from "../types";
 
@@ -75,6 +76,34 @@ describe("member card presentation utils", () => {
       label: "รุ่น",
       value: "ขัดกับค่าที่คำนวณจากกราฟ (รุ่นที่ 2)",
     });
+  });
+
+  it("builds profile detail facts with likes/dislikes and without inventing unknown values", () => {
+    const profile = buildMemberProfileDetailView({
+      ...BASE_SOURCE,
+      birthYear: null,
+      birthYearUnknown: true,
+      likes: "ต้นมะม่วงหลังบ้าน",
+      dislikes: "เสียงดังตอนเช้า",
+    });
+    expect(profile.nickname).toBe("สมชาย");
+    expect(profile.facts).toContainEqual({ label: "ปีเกิด", value: "ไม่ทราบปีเกิด" });
+    expect(profile.facts).toContainEqual({ label: "ความชอบ", value: "ต้นมะม่วงหลังบ้าน" });
+    expect(profile.facts).toContainEqual({ label: "ไม่ชอบ", value: "เสียงดังตอนเช้า" });
+    expect(profile.facts).not.toContainEqual({ label: "คำพูดติดปาก", value: "null" });
+
+    const withoutOptional = buildMemberProfileDetailView({
+      ...BASE_SOURCE,
+      likes: null,
+      dislikes: null,
+      occupation: null,
+      hobbies: null,
+      alias: null,
+      bio: null,
+    });
+    expect(withoutOptional.alias).toBeNull();
+    expect(withoutOptional.bio).toBeNull();
+    expect(withoutOptional.facts.map((fact) => fact.label)).toEqual(["ปีเกิด"]);
   });
 
   it("filters by nickname/alias, generation, and life status", () => {
