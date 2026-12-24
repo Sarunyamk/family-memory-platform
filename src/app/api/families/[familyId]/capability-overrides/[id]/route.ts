@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { IDEMPOTENCY_ACTIONS } from "@/domain/constants/idempotency";
 import {
   deleteCapabilityOverrideInputSchema,
   setCapabilityOverrideInputSchema,
@@ -9,11 +10,13 @@ import {
   deleteCapabilityOverride,
   setCapabilityOverride,
 } from "@/server/families/capability-overrides";
+import { requireFamilyManager } from "@/server/families/family-access";
 import { apiJsonResponse } from "@/server/http/api-json-response";
 import { guardMutationOrigin } from "@/server/http/guard-mutation-origin";
 import { parseRequestInput } from "@/server/http/parse-request-input";
 import { readJsonBody } from "@/server/http/read-json-body";
 import { runApiRoute } from "@/server/http/run-api-route";
+import { executeIdempotentMutation } from "@/server/idempotency/execute-idempotent-mutation";
 
 export const dynamic = "force-dynamic";
 
@@ -32,15 +35,36 @@ export async function PUT(request: Request, context: Context): Promise<Response>
     const { familyId, id: userId } = await context.params;
     const body = await readJsonBody(request);
     const input = parseRequestInput(setCapabilityOverrideInputSchema, body);
-    const data = await setCapabilityOverride({
-      actor,
-      familyId,
-      targetUserId: userId,
-      input,
-      requestId,
+    const outcome = await executeIdempotentMutation({
       db,
+      request,
+      actorId: actor.id,
+      action: IDEMPOTENCY_ACTIONS.setCapabilityOverride,
+      idempotencyClass: "K2",
+      required: true,
+      payload: input,
+      targetContext: `${familyId}:${userId}`,
+      authorizeReplay: async () => {
+        await requireFamilyManager(db, actor, familyId);
+      },
+      execute: async () => {
+        const data = await setCapabilityOverride({
+          actor,
+          familyId,
+          targetUserId: userId,
+          input,
+          requestId,
+          db,
+        });
+        return {
+          data,
+          status: 200,
+          resourceId: data.override.overrideId,
+          revision: data.authorizationRevision,
+        };
+      },
     });
-    return apiJsonResponse(data, requestId);
+    return apiJsonResponse(outcome.data, requestId, outcome.status);
   });
 }
 
@@ -55,14 +79,35 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
     const { familyId, id: overrideId } = await context.params;
     const body = await readJsonBody(request);
     const input = parseRequestInput(deleteCapabilityOverrideInputSchema, body);
-    const data = await deleteCapabilityOverride({
-      actor,
-      familyId,
-      overrideId,
-      input,
-      requestId,
+    const outcome = await executeIdempotentMutation({
       db,
+      request,
+      actorId: actor.id,
+      action: IDEMPOTENCY_ACTIONS.deleteCapabilityOverride,
+      idempotencyClass: "K2",
+      required: true,
+      payload: input,
+      targetContext: `${familyId}:${overrideId}`,
+      authorizeReplay: async () => {
+        await requireFamilyManager(db, actor, familyId);
+      },
+      execute: async () => {
+        const data = await deleteCapabilityOverride({
+          actor,
+          familyId,
+          overrideId,
+          input,
+          requestId,
+          db,
+        });
+        return {
+          data,
+          status: 200,
+          resourceId: overrideId,
+          revision: data.authorizationRevision,
+        };
+      },
     });
-    return apiJsonResponse(data, requestId);
+    return apiJsonResponse(outcome.data, requestId, outcome.status);
   });
 }

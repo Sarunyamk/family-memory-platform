@@ -101,6 +101,25 @@ async function authorizeGroupManager(
   return context;
 }
 
+export async function assertGroupReplayAccess(params: {
+  db: DbClient;
+  actor: User;
+  familyId: string;
+  groupId?: string | null;
+}): Promise<void> {
+  const { db, actor, familyId, groupId = null } = params;
+  if (groupId) await loadGroupInFamily(db, familyId, groupId);
+  const context = await requireFamilyMemberOrSuperAdmin(db, actor, familyId);
+  if (context.isSuperAdmin) return;
+  const evaluated = await evaluateMemberCapabilitiesInFamily({
+    db,
+    familyId,
+    userId: actor.id,
+    groupId,
+  });
+  if (!evaluated.capabilities["group.manage"]) throw forbiddenError();
+}
+
 export async function listGroups(params: {
   actor: User;
   familyId: string;

@@ -1,10 +1,12 @@
 import { randomUUID } from "node:crypto";
+import { IDEMPOTENCY_ACTIONS } from "@/domain/constants/idempotency";
 import {
   removeMembershipInputSchema,
   updateMembershipRolesInputSchema,
 } from "@/domain/schemas/family";
 import { requireFreshUserSession } from "@/server/auth/current-session";
 import { getPrisma } from "@/server/db/prisma";
+import { requireFamilyManager } from "@/server/families/family-access";
 import { removeFamilyMembership, updateMembershipRoles } from "@/server/families/memberships";
 import { apiJsonResponse } from "@/server/http/api-json-response";
 import { apiNoContentResponse } from "@/server/http/api-no-content-response";
@@ -12,6 +14,7 @@ import { guardMutationOrigin } from "@/server/http/guard-mutation-origin";
 import { parseRequestInput } from "@/server/http/parse-request-input";
 import { readJsonBody } from "@/server/http/read-json-body";
 import { runApiRoute } from "@/server/http/run-api-route";
+import { executeIdempotentMutation } from "@/server/idempotency/execute-idempotent-mutation";
 
 export const dynamic = "force-dynamic";
 
@@ -28,15 +31,36 @@ export async function PATCH(request: Request, context: Context): Promise<Respons
     const { familyId, userId } = await context.params;
     const body = await readJsonBody(request);
     const input = parseRequestInput(updateMembershipRolesInputSchema, body);
-    const data = await updateMembershipRoles({
-      actor,
-      familyId,
-      targetUserId: userId,
-      input,
-      requestId,
+    const outcome = await executeIdempotentMutation({
       db,
+      request,
+      actorId: actor.id,
+      action: IDEMPOTENCY_ACTIONS.updateMembershipRoles,
+      idempotencyClass: "K2",
+      required: true,
+      payload: input,
+      targetContext: `${familyId}:${userId}`,
+      authorizeReplay: async () => {
+        await requireFamilyManager(db, actor, familyId);
+      },
+      execute: async () => {
+        const data = await updateMembershipRoles({
+          actor,
+          familyId,
+          targetUserId: userId,
+          input,
+          requestId,
+          db,
+        });
+        return {
+          data,
+          status: 200,
+          resourceId: userId,
+          revision: data.authorizationRevision,
+        };
+      },
     });
-    return apiJsonResponse(data, requestId);
+    return apiJsonResponse(outcome.data, requestId, outcome.status);
   });
 }
 
@@ -51,13 +75,29 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
     const { familyId, userId } = await context.params;
     const body = await readJsonBody(request);
     const input = parseRequestInput(removeMembershipInputSchema, body);
-    await removeFamilyMembership({
-      actor,
-      familyId,
-      targetUserId: userId,
-      input,
-      requestId,
+    await executeIdempotentMutation({
       db,
+      request,
+      actorId: actor.id,
+      action: IDEMPOTENCY_ACTIONS.removeFamilyMembership,
+      idempotencyClass: "K2",
+      required: true,
+      payload: input,
+      targetContext: `${familyId}:${userId}`,
+      authorizeReplay: async () => {
+        await requireFamilyManager(db, actor, familyId);
+      },
+      execute: async () => {
+        const data = await removeFamilyMembership({
+          actor,
+          familyId,
+          targetUserId: userId,
+          input,
+          requestId,
+          db,
+        });
+        return { status: 204, resourceId: userId, revision: data.authorizationRevision };
+      },
     });
     return apiNoContentResponse();
   });

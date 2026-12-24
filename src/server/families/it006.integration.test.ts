@@ -76,7 +76,14 @@ type RequestOptions = {
   ip?: string;
   origin?: string | null;
   contentType?: string | null;
+  idempotencyKey?: string | null;
 };
+
+let keyCounter = 0;
+function nextIdempotencyKey(): string {
+  keyCounter += 1;
+  return `idem-${RUN_ID}-${String(keyCounter).padStart(24, "0")}`;
+}
 
 function buildRequest(
   method: "GET" | "PATCH" | "POST" | "PUT" | "DELETE",
@@ -93,6 +100,9 @@ function buildRequest(
   if (options.origin !== null) headers.set("origin", options.origin ?? BASE);
   if (options.cookie) headers.set("cookie", options.cookie);
   headers.set("x-forwarded-for", options.ip ?? nextIp());
+  if (method !== "GET" && options.idempotencyKey !== null) {
+    headers.set("idempotency-key", options.idempotencyKey ?? nextIdempotencyKey());
+  }
   return new Request(`${BASE}${path}`, {
     method,
     headers,
