@@ -18,9 +18,18 @@ const serverEnvSchema = z.object({
   R2_SECRET_ACCESS_KEY: z.string().min(1).optional(),
   R2_BACKUP_PREFIX: z.string().min(1).default("backups/"),
   BACKUP_ENCRYPTION_KEY_BASE64: z.string().min(1).optional(),
+  FFMPEG_PATH: z.string().min(1).optional(),
+  FFPROBE_PATH: z.string().min(1).optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
+
+const mediaToolEnvSchema = z.object({
+  FFMPEG_PATH: z.string().min(1).optional(),
+  FFPROBE_PATH: z.string().min(1).optional(),
+});
+
+export type MediaToolEnv = z.infer<typeof mediaToolEnvSchema>;
 
 let cachedEnv: ServerEnv | null = null;
 
@@ -34,6 +43,19 @@ export function parseServerEnv(source: EnvSource = process.env): ServerEnv {
     throw new Error(`Invalid server environment: ${fields.join(", ")}`);
   }
   return parsed.data;
+}
+
+export function parseMediaToolEnv(source: EnvSource = process.env): MediaToolEnv {
+  const parsed = mediaToolEnvSchema.safeParse(source);
+  if (!parsed.success) {
+    const fields = [...new Set(parsed.error.issues.map((issue) => issue.path.join(".") || "env"))];
+    throw new Error(`Invalid server environment: ${fields.join(", ")}`);
+  }
+  return parsed.data;
+}
+
+export function getMediaToolEnv(): MediaToolEnv {
+  return parseMediaToolEnv();
 }
 
 export function getServerEnv(): ServerEnv {
