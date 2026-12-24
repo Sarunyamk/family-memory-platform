@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { PREVIEW_MEMBER_CARDS } from "@/features/ui-preview/constants/members-preview-content";
 import { buildMemberCardView } from "./build-member-card-view";
 import { buildMemberProfileDetailView } from "./build-member-profile-detail-view";
-import { filterMemberCards } from "./filter-member-cards";
 import type { MemberCardSource } from "../types";
 
 const BASE_SOURCE: MemberCardSource = {
@@ -104,46 +102,5 @@ describe("member card presentation utils", () => {
     expect(withoutOptional.alias).toBeNull();
     expect(withoutOptional.bio).toBeNull();
     expect(withoutOptional.facts.map((fact) => fact.label)).toEqual(["ปีเกิด"]);
-  });
-
-  it("filters by nickname/alias, generation, and life status", () => {
-    expect(
-      filterMemberCards(PREVIEW_MEMBER_CARDS, { query: "", generation: "all", lifeStatus: "all" }),
-    ).toHaveLength(5);
-    expect(
-      filterMemberCards(PREVIEW_MEMBER_CARDS, {
-        query: "สมชาย",
-        generation: "all",
-        lifeStatus: "all",
-      }).map((card) => card.nickname),
-    ).toEqual(["ปู่สมชาย"]);
-    expect(
-      filterMemberCards(PREVIEW_MEMBER_CARDS, {
-        query: "หญิง",
-        generation: "all",
-        lifeStatus: "all",
-      }).map((card) => card.nickname),
-    ).toEqual(["น้าสมหญิง"]);
-    expect(
-      filterMemberCards(PREVIEW_MEMBER_CARDS, {
-        query: "",
-        generation: "2",
-        lifeStatus: "all",
-      }).map((card) => card.nickname),
-    ).toEqual(["พ่อสมปอง", "น้าสมหญิง"]);
-    expect(
-      filterMemberCards(PREVIEW_MEMBER_CARDS, {
-        query: "",
-        generation: "all",
-        lifeStatus: "living",
-      }),
-    ).toHaveLength(3);
-    expect(
-      filterMemberCards(PREVIEW_MEMBER_CARDS, {
-        query: "ไม่มีชื่อนี้",
-        generation: "all",
-        lifeStatus: "all",
-      }),
-    ).toEqual([]);
   });
 });

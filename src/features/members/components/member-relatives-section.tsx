@@ -1,8 +1,13 @@
-import { Badge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button-link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import type { MemberRelativeGroup } from "../types";
+import type { MemberRelativeGroupView } from "../types";
 
-export function MemberRelativesSection({ groups }: { groups: readonly MemberRelativeGroup[] }) {
+export type MemberRelativesSectionProps = {
+  groups: readonly MemberRelativeGroupView[];
+  familyId: string;
+};
+
+export function MemberRelativesSection({ groups, familyId }: MemberRelativesSectionProps) {
   return (
     <section aria-labelledby="member-relatives-heading" className="flex flex-col gap-4">
       <h2
@@ -14,23 +19,33 @@ export function MemberRelativesSection({ groups }: { groups: readonly MemberRela
       <Card>
         <CardHeader>
           <CardTitle>สมาชิกในครอบครัว</CardTitle>
-          <CardDescription>
-            ข้อมูลความสัมพันธ์จากกราฟครอบครัว (ตัวอย่างสำหรับตรวจรูปแบบการแสดงผล)
-          </CardDescription>
+          <CardDescription>ความสัมพันธ์จากกราฟครอบครัว แสดงเฉพาะข้อมูลที่คุณมีสิทธิ์เข้าถึง</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-3">
-          {groups.map((group) => (
-            <div key={group.label} className="flex flex-col gap-2">
-              <p className="text-meta font-medium text-muted">{group.label}</p>
-              <ul className="flex flex-wrap gap-2">
-                {group.names.map((name) => (
-                  <li key={name}>
-                    <Badge tone="neutral">{name}</Badge>
-                  </li>
-                ))}
-              </ul>
+        <CardContent>
+          {groups.length === 0 ? (
+            <p className="text-body text-muted">ยังไม่มีความสัมพันธ์ที่บันทึกไว้สำหรับสมาชิกคนนี้</p>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {groups.map((group) => (
+                <div key={group.label} className="flex flex-col gap-2">
+                  <p className="text-meta font-medium text-muted">{group.label}</p>
+                  <ul className="flex flex-col gap-2">
+                    {group.members.map((member) => (
+                      <li key={member.memberId}>
+                        <ButtonLink
+                          href={`/families/${familyId}/members/${member.memberId}`}
+                          variant="secondary"
+                          className="w-full justify-start"
+                        >
+                          {member.nickname}
+                        </ButtonLink>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </div>
-          ))}
+          )}
         </CardContent>
       </Card>
     </section>

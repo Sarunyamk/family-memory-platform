@@ -6,7 +6,7 @@ export function MemberProfileFactsCard({ member }: { member: MemberProfileDetail
     <Card className="h-full">
       <CardHeader>
         <CardTitle>ข้อมูลส่วนตัว</CardTitle>
-        <CardDescription>ข้อมูลพื้นฐานที่ خانوادهช่วยกันจำไว้</CardDescription>
+        <CardDescription>ข้อมูลพื้นฐานที่ครอบครัวช่วยกันจดจำไว้</CardDescription>
       </CardHeader>
       <CardContent>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body">

@@ -1,11 +1,7 @@
-import type { LifeBookMemoryPreview } from "../types";
+import type { LifeBookMemoryView } from "../types";
 import { MemberLifeBookMemoryCard } from "./member-life-book-memory-card";
 
-export function MemberLifeBookSection({
-  memories,
-}: {
-  memories: readonly LifeBookMemoryPreview[];
-}) {
+export function MemberLifeBookSection({ memories }: { memories: readonly LifeBookMemoryView[] }) {
   return (
     <section aria-labelledby="member-life-book-heading" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
@@ -15,7 +11,7 @@ export function MemberLifeBookSection({
         >
           Life Book
         </h2>
-        <p className="text-body text-muted">ความทรงจำที่แท็กสมาชิกคนนี้ เรียงตาม Event Date ล่าสุดก่อน</p>
+        <p className="text-body text-muted">ความทรงจำที่แท็กสมาชิกคนนี้ เรียงตามวันที่เหตุการณ์ล่าสุดก่อน</p>
       </div>
       <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {memories.map((memory) => (

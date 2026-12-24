@@ -1,7 +1,7 @@
 import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState } from "@/components/ui/empty-state";
 
-export function MemberLifeBookEmpty() {
+export function MemberLifeBookEmpty({ familyId }: { familyId: string }) {
   return (
     <section aria-labelledby="member-life-book-empty-heading" className="flex flex-col gap-4">
       <h2
@@ -12,9 +12,9 @@ export function MemberLifeBookEmpty() {
       </h2>
       <EmptyState
         title="ยังไม่มีความทรงจำที่แท็กสมาชิกคนนี้"
-        description="เมื่อมีความทรงจำที่แท็กสมาชิกคนนี้ รายการจะปรากฏที่นี่และเรียงตาม Event Date ล่าสุดก่อน"
+        description="เมื่อมีความทรงจำที่แท็กสมาชิกคนนี้ รายการจะปรากฏที่นี่และเรียงตามวันที่เหตุการณ์ล่าสุดก่อน"
         action={
-          <ButtonLink href="/preview/ui/members" variant="secondary">
+          <ButtonLink href={`/families/${familyId}/members`} variant="secondary">
             กลับรายชื่อสมาชิก
           </ButtonLink>
         }

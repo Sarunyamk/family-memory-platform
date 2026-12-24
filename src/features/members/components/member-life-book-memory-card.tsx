@@ -1,19 +1,22 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { LifeBookMemoryPreview } from "../types";
+import type { LifeBookMemoryView } from "../types";
 
-export function MemberLifeBookMemoryCard({ memory }: { memory: LifeBookMemoryPreview }) {
+export function MemberLifeBookMemoryCard({ memory }: { memory: LifeBookMemoryView }) {
   return (
     <Card className="h-full">
       <CardHeader>
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="neutral">{memory.eventDateLabel}</Badge>
+          {memory.archived ? <Badge tone="warning">เก็บถาวร</Badge> : null}
         </div>
         <CardTitle>{memory.title}</CardTitle>
       </CardHeader>
-      <CardContent>
-        <p className="text-body text-ink-2">{memory.excerpt}</p>
-      </CardContent>
+      {memory.likeSummary ? (
+        <CardContent>
+          <p className="text-meta text-muted">{memory.likeSummary}</p>
+        </CardContent>
+      ) : null}
     </Card>
   );
 }

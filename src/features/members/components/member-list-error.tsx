@@ -1,15 +1,20 @@
-import { ButtonLink } from "@/components/ui/button-link";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 
-export function MemberListError() {
+export type MemberListErrorProps = {
+  message: string | null;
+  onRetry: () => void;
+};
+
+export function MemberListError({ message, onRetry }: MemberListErrorProps) {
   return (
     <EmptyState
       title="โหลดรายชื่อสมาชิกไม่สำเร็จ"
-      description="ไม่สามารถเชื่อมต่อข้อมูลได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง"
+      description={message ?? "ไม่สามารถเชื่อมต่อข้อมูลได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง"}
       action={
-        <ButtonLink href="/preview/ui/members" variant="secondary">
+        <Button type="button" variant="secondary" onClick={onRetry}>
           ลองใหม่
-        </ButtonLink>
+        </Button>
       }
     />
   );

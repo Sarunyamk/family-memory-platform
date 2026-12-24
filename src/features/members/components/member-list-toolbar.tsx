@@ -11,8 +11,8 @@ export type MemberListToolbarProps = {
   lifeStatusOptions: readonly MemberFilterOption[];
   lifeStatus: string;
   onLifeStatusChange: (value: string) => void;
-  visibleCount: number;
-  totalCount: number;
+  resultCount: number;
+  hasMore: boolean;
 };
 
 export function MemberListToolbar({
@@ -24,8 +24,8 @@ export function MemberListToolbar({
   lifeStatusOptions,
   lifeStatus,
   onLifeStatusChange,
-  visibleCount,
-  totalCount,
+  resultCount,
+  hasMore,
 }: MemberListToolbarProps) {
   return (
     <div className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-4 shadow-soft sm:p-5">
@@ -52,7 +52,7 @@ export function MemberListToolbar({
         />
       </div>
       <p role="status" aria-live="polite" className="text-meta text-muted">
-        พบ {visibleCount} จาก {totalCount} คน
+        {hasMore ? `แสดง ${resultCount} คน (ยังมีสมาชิกเพิ่มเติม)` : `พบ ${resultCount} คน`}
       </p>
     </div>
   );

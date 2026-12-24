@@ -1,4 +1,5 @@
-import type { MemberLifeStatus } from "@/domain/constants/members";
+import type { MemberLifeStatus, MemberRelativeKind } from "@/domain/constants/members";
+import type { LifeBookEventDate, LifeBookLikeInfo } from "@/domain/life-book/life-book-order";
 import type { BadgeTone } from "@/lib/constants/ui/badge";
 
 export type MemberCardSource = {
@@ -18,6 +19,29 @@ export type MemberCardSource = {
   hasOverride: boolean;
   generationConflict: boolean;
   ownerLinked: boolean;
+};
+
+export type MemberProfileSource = MemberCardSource & {
+  likes: string | null;
+  dislikes: string | null;
+};
+
+export type MemberProfileApiView = MemberProfileSource & {
+  familyId: string;
+  profileRevision: number;
+  custodyRevision: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type MemberListPageInfo = {
+  nextCursor: string | null;
+  hasMore: boolean;
+};
+
+export type MemberListResponseData = {
+  members: MemberProfileApiView[];
+  pageInfo: MemberListPageInfo;
 };
 
 export type MemberCardDetail = {
@@ -41,11 +65,6 @@ export type MemberCardView = {
   ownerLabel: string;
 };
 
-export type MemberProfileSource = MemberCardSource & {
-  likes: string | null;
-  dislikes: string | null;
-};
-
 export type MemberProfileDetailView = {
   memberId: string;
   nickname: string;
@@ -62,25 +81,43 @@ export type MemberProfileDetailView = {
   ownerLabel: string;
 };
 
-export type MemberRelativeGroup = {
-  label: string;
-  names: readonly string[];
+export type MemberRelativeEntryView = {
+  memberId: string;
+  nickname: string;
 };
 
-export type LifeBookMemoryPreview = {
+export type MemberRelativeGroupView = {
+  label: string;
+  members: readonly MemberRelativeEntryView[];
+};
+
+export type MemberRelativeApiGroup = {
+  kind: MemberRelativeKind;
+  members: MemberRelativeEntryView[];
+};
+
+export type LifeBookMemoryApiCard = {
+  memoryId: string;
+  title: string;
+  eventDate: LifeBookEventDate;
+  coverMedia: {
+    mediaId: string | null;
+    placeholder: boolean;
+    reason: string | null;
+  } | null;
+  archived: boolean;
+  likeInfo: LifeBookLikeInfo | null;
+};
+
+export type LifeBookMemoryView = {
   memoryId: string;
   title: string;
   eventDateLabel: string;
-  excerpt: string;
+  archived: boolean;
+  likeSummary: string | null;
 };
 
 export type MemberFilterOption = {
   value: string;
   label: string;
-};
-
-export type MemberListFilters = {
-  query: string;
-  generation: string;
-  lifeStatus: string;
 };
