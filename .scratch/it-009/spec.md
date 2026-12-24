@@ -1,7 +1,7 @@
 # IT-009 — Tree read/layout API + performance dataset (3A backend slice)
 
 Type: implementation task
-Status: 3A committed (`eea8862`…`d6dd46d`; CI `51547874034`); UI slice 0 committed (`aa5df99`…`c3549de`; CI `51557138611`); UI slice 1 committed (`bdd05bd`…`0d86271`; CI `51559136430`); UI slice 2 committed (`e9374de`…`152cac3`; CI `51560600816`); UI slice 3 auth/login/invite/recovery preview implemented + local checks passed in working tree — awaiting user review/approval before commit/push
+Status: 3A committed (`eea8862`…`d6dd46d`; CI `51547874034`); UI slice 0 committed (`aa5df99`…`c3549de`; CI `51557138611`); UI slice 1 committed (`bdd05bd`…`0d86271`; CI `51559136430`); UI slice 2 committed (`e9374de`…`152cac3`; CI `51560600816`); UI slice 3 preview committed (`79ced7c`…`83ad98b`; CI `51563054525`) and retired; Real auth feature — `/login`, `/invite`, `/recovery`, `/` session-aware + sign-out implemented + local checks passed in working tree — awaiting user review/approval before commit/push (ADR-0056)
 Phase: Phase 3 / P2
 Owner: OpenCode
 Updated: 2026-12-24
@@ -43,7 +43,7 @@ Dependencies: IT-008 (Member/Relationship/SiblingOrder/GenerationState/TreeRoot)
 ## Open items / limitations
 
 - Performance เป้า NFR-01 p95 ≤800 ms **ยังไม่ผ่านใน local/dev นี้** (Neon US East RTT 250–320 ms/query × ~9 query); ต้องวัด region deploy จริง/ลด round trips/QA21/Ops20 — ไม่ใช่ runtime proof.
-- UI slice 0 committed `aa5df99`…`c3549de` (CI `51557138611`); UI slice 1 committed `bdd05bd`…`0d86271` (CI `51559136430`); UI slice 2 committed `e9374de`…`152cac3` (CI `51560600816`); UI slice 3 auth preview อยู่ใน working tree รอตรวจ; UI slice 4/tree canvas/feature screens ยังไม่เริ่ม — ต้องแยก slice ตามกฎ incremental UI; layout ยังไม่ผ่าน visual/UX/TR-01–18.
+- UI slice 0 committed `aa5df99`…`c3549de` (CI `51557138611`); UI slice 1 committed `bdd05bd`…`0d86271` (CI `51559136430`); UI slice 2 committed `e9374de`…`152cac3` (CI `51560600816`); UI slice 3 preview committed `79ced7c`…`83ad98b` และถูกเลิกใช้แทนที่ด้วย real auth feature ซึ่งอยู่ใน working tree รอตรวจ (ADR-0056); real App Shell/Members/Profile/Family Tree ยังไม่เริ่ม — ต้องทำเป็น real feature increment ตามกฎใหม่ (ไม่ทำ preview ใหม่); layout ยังไม่ผ่าน visual/UX/TR-01–18.
 - ยังไม่มี cursor/pagination; 1,000-member snapshot ~1.06 MB.
 - ยังไม่มี rate limit ของ route / realtime invalidation / multi-instance race proof.
 - Group branch อ่านได้โดยไม่ต้องเป็นสมาชิกกลุ่ม (ตาม ADR-0014) และ groupName ปรากฏใน context — ยืนยันกับ privacy/QA.
@@ -88,7 +88,9 @@ Evidence (local, 2026-12-24):
 - Preview: `http://localhost:3000/preview/ui/members/profile` (+ `/loading`, `/empty-life-book`, `/error`).
 - Limitations: no API/auth wiring yet (sample profile/relatives/Life Book data; static route not `[memberId]`), no real images/profile action/pagination/EventDate comparator integration; no Firefox/Safari/device/200% zoom/reduced-motion browser/visual regression/LCP-CLS proof; automated axe not manual a11y review.
 
-## 3B UI slice 3 — Auth/login + invite + recovery preview (in review)
+## 3B UI slice 3 — Auth/login + invite + recovery preview (committed; retired by real auth feature)
+
+Commits: `79ced7c` (feature), `0f8bae5` (tests), `83ad98b` (docs); CI run `51563054525` success. Preview auth routes/components ถูกเลิกใช้และลบแล้วใน real auth feature (ADR-0056).
 
 Scope: `src/features/auth/{hooks/{use-passphrase-visibility,use-preview-form-submit}.ts,components/{auth-screen-layout,auth-error-summary,passphrase-field,remember-device-field,login-preview-form,login-error-preview,login-loading-preview,invite-inspect-form,invite-details-card,invite-redeem-form,invite-invalid-notice,recovery-form,recovery-invalid-notice}.tsx}`, preview `src/features/ui-preview/{constants/auth-preview-content.ts,components/{auth-preview-shell,auth-preview-nav,preview-page-header}.tsx}`, routes `/preview/auth/login` (+`/loading`,`/error`), `/preview/auth/invite` (+`/details`,`/redeem`,`/invalid`), `/preview/auth/recovery` (+`/invalid`); docs [ADR-0055](../../docs/adr/0055-ui-slice3-auth-login-invite-recovery-preview.md).
 
@@ -99,3 +101,15 @@ Evidence (local, 2026-12-24):
 - Preview: `http://localhost:3000/preview/auth/login`, `/preview/auth/invite`, `/preview/auth/recovery` + state routes.
 - Notes: stopped stale local `next start` process on port 3000 before rerun (old build served mismatched assets) — restart `pnpm start` after build for local preview.
 - Limitations: no API/auth/session/CSRF/rate-limit/reauth wiring; preview forms preventDefault only (no validation/submission); no existing-user invite redeem/decline/recovery-success/redirect flows; no Firefox/Safari/device/200% zoom/reduced-motion browser/visual regression/LCP-CLS proof; automated axe not manual a11y review.
+
+## 3B Real auth feature — login + invite + recovery help + session/logout (in review)
+
+Scope: shared API envelope helpers (`src/lib/api/{api-envelope,api-error-payload,read-api-envelope,post-json-envelope}.ts`), `src/server/auth/{current-session.ts (+getCurrentUserSessionFromHeaders),viewer-session.ts}`, `src/server/env.ts` (blank optional R2/backup → unset), `src/components/ui/text-field.tsx` (ComponentPropsWithRef), `src/features/auth/**` (types/constants/schemas/hooks/utils/server/components), routes `/login`, `/invite`, `/recovery`, session-aware `/` + sign-out, home components `home-viewer-card` + updated header/actions/status; deleted legacy preview auth (`src/app/preview/auth/**`, preview auth components/constants/hooks, `tests/e2e/auth-preview.spec.ts`, link in `/preview/ui`); tests `tests/e2e/auth.spec.ts`; docs [ADR-0056](../../docs/adr/0056-real-auth-login-invite-recovery-help.md), coding-conventions/workflow/AGENTS rule update, registry/STATUS/PROGRESS/README.
+
+Evidence (local, 2026-12-24):
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build` → passed (build routes: dynamic `/`, `/login`, `/invite`, `/recovery`; preview auth routes removed).
+- `pnpm test` → 113 passed / 36 skipped (+13 unit: API envelope 2, auth schemas 3, auth utils 3, extract token 2, safe next 2, env blank optional 1).
+- `pnpm test:e2e` → 16 passed (10 prior + 6 auth with Playwright API route interception: login validation/toggle/remember/generic 401/axe/no overflow; safe vs unsafe next redirect; invite prefilled link inspect → new passphrase validation → server 422 field mapping → accept success; manual link/existing signed-out prompt/start over/decline/axe; invalid invite generic; home/recovery/auth pages axe 0 + viewports 360/390/768/1440 no overflow).
+- Real full-stack check against dev DB via `with-dev-db.mjs` (temporary fixtures, removed after): owner login → `/` signed-in card → sign out → `/invite?token=...` inspect (family/member/role) → new passphrase accept → accepted card → `/` signed-in as new user → reload keeps session → sign out → login with new passphrase passed (~38s due to Neon RTT); append-only `audit_event` rows from verification remain (DB trigger blocks delete); temp users/family/invitation removed.
+- Real UI URLs: `http://localhost:3000/login`, `/invite`, `/recovery`, `/`.
+- Limitations: recovery form/backend not implemented (`POST /api/auth/recovery/redeem` + SA issuance/attempts/expiry/revoke sessions need separate backend slice); existing-user signed-in accept/decline UI branch not browser-tested with a live session (signed-out UI prompt + backend integration covered); local `.env` DB in this workspace failed Prisma User query (column not available) so real login check used dev DB wrapper — verify `.env` points to migrated `foundation_dev` before trying live login; no Firefox/Safari/device/200% zoom/reduced-motion browser/visual regression/LCP-CLS proof; no explicit CSRF token header (Origin guard + same-origin fetch only); legacy `/preview/ui/**` remains until next real feature increments replace it.

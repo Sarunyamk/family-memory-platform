@@ -1,7 +1,7 @@
 # ADR-0055 — UI slice 3: Auth, invite, and recovery preview
 
 วันที่: 2026-12-24
-สถานะ: proposed-for-review (implementation + local checks complete in working tree; awaiting user review/approval before commit; ไม่เปลี่ยนข้อตัดสินใจผลิตภัณฑ์ v1 ใน [ADR-0046](0046-v1-freeze-and-phase0-gate.md))
+สถานะ: committed 2026-12-24 (`79ced7c` feature, `0f8bae5` tests, `83ad98b` docs; GitHub Actions run `51563054525` success) — **preview auth routes ถูกเลิกใช้และลบแล้วแทนที่ด้วย real auth feature ใน [ADR-0056](0056-real-auth-login-invite-recovery-help.md)**; ไม่เปลี่ยนข้อตัดสินใจผลิตภัณฑ์ v1 ใน [ADR-0046](0046-v1-freeze-and-phase0-gate.md)
 เกี่ยวข้อง: [ADR-0006](0006-authorization-permission-matrix-and-audit.md), [ADR-0009](0009-local-invite-login-and-device-sessions.md), [ADR-0015](0015-required-member-birth-year.md), [ADR-0052](0052-ui-slice0-design-tokens-and-primitives.md), [ADR-0054](0054-ui-slice2-member-profile-and-life-book-preview.md), [coding-conventions.md](../coding-conventions.md) §6.1, [workflow.md](../agents/workflow.md) §4
 
 ## บริบท

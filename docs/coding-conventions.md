@@ -1,6 +1,6 @@
 # Coding Conventions & Project Scaffold — Our Roots
 
-อัปเดต: 2026-12-24 — เพิ่มกฎ incremental UI/TSX slices (§6.1) ก่อนเริ่มงาน UI; ข้อตกลง convention รอบ Phase 2 (ผู้ใช้ยืนยัน 2026-12-23) ใช้กับงานตั้งแต่นี้ไป; ยึดร่วมกับ [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md) และ [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md). สถานะ repo: Phase 0 gate ผ่าน, Phase 1 scaffold เสร็จ, Phase 2–3 foundation/tree backend ถึง IT-008 committed `f3e75b5`; งานถัดไป IT-009 เริ่มด้วย 3A (tree read/layout API + performance dataset) แล้วจึงเริ่ม UI slice 0. ดู [STATUS](STATUS.md) และ [Shared code registry](shared-code-registry.md)
+อัปเดต: 2026-12-24 — เปลี่ยนกฎ UI/TSX เป็น **incremental real-feature** (§6.1): ไม่ทำ preview ใหม่ ทำหน้าจริง/flow จริงผูก API และแจ้ง URL ตรวจ UI เมื่อฟีเจอร์เสร็จ; ข้อตกลง convention รอบ Phase 2 (ผู้ใช้ยืนยัน 2026-12-23) ยังใช้; ยึดร่วมกับ [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md), [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md), [ADR-0056](adr/0056-real-auth-login-invite-recovery-help.md). สถานะ repo: Phase 0 gate ผ่าน, Phase 1 scaffold เสร็จ, Phase 2–3 backend ถึง IT-009 3A (tree read/layout) committed `d6dd46d`; UI slice 0–3 preview committed `83ad98b` และ preview auth ถูกเลิกใช้แล้ว; กำลังตรวจ real auth feature (`/login`, `/invite`, `/recovery`, session/logout) ใน working tree — ดู [STATUS](STATUS.md) และ [Shared code registry](shared-code-registry.md)
 
 ## 1. หลักการกลาง
 
@@ -128,15 +128,16 @@ docs/shared-code-registry.md
 - Mutation ที่มี idempotency/conflict ต้องใช้ key/precondition ตาม API contract; แสดง `saved` หลัง server ยืนยันเท่านั้น; draft ข้อความในเครื่อง ≤24 ชม. ตาม [board-collaboration](board-collaboration.md) และตรวจสิทธิ์ก่อนคืน/ส่ง
 - Error/ผลลัพธ์ใช้ envelope และ error code กลางตาม [api-contract](api-contract.md)/[api-cross-cutting-contract](api-cross-cutting-contract.md); ข้อความ 403/404 กลางตาม ADR-0006 (ห้าม hardcode ข้อความกระจาย)
 
-### 6.1 Incremental UI/TSX slices (บังคับก่อนเริ่มงาน UI)
+### 6.1 Incremental real-feature UI/TSX (บังคับก่อนเริ่มงาน UI)
 
-- **หนึ่ง slice = หนึ่งหน่วยที่ตรวจได้:** หนึ่งหน้า, หนึ่ง flow หรือหนึ่ง component family (เช่น app shell/primitives, list/search, profile, tree view) เท่านั้น; ห้ามทำ UI/TSX หลายหน้า/หลาย flow รวมกันเป็นชิ้นใหญ่ และห้ามเริ่ม UI ก่อนบันทึกกฎ nàyในเอกสาร (บันทึกแล้ว 2026-12-24)
-- **เริ่มที่ UI slice 0:** app shell, design tokens และ shared UI primitives ใน `src/components/ui` + ตัวอย่าง/preview ที่รันได้ ก่อนสร้างหน้า feature แรก
-- **ก่อนลงมือทุก slice:** ระบุขอบเขต, ไฟล์ที่จะเพิ่ม/แก้, acceptance และ checks ที่จะรันแบบสั้น ๆ; ถ้าต้องเปลี่ยน contract/backend ให้แยกงานและส่งตรวจตามรอบของมันก่อน ไม่ซ่อนไว้ใน UI slice
-- **ขอบเขตคุณภาพของ slice:** คง Server Components First (§6), ใช้ `'use client'` เฉพาะ leaf ที่จำเป็นจริง, ใช้ design tokens/primitives ที่มีอยู่ก่อนสร้างใหม่, ครอบคลุม loading/empty/error/conflict/no-permission ตาม flow, mobile-first 360px, Thai typography, keyboard/focus/alt/reduced motion ตาม §8 และอัปเดต [shared-code-registry.md](shared-code-registry.md) เมื่อเพิ่ม shared component/util
-- **ตรวจก่อนส่ง:** รัน local dev/preview ที่เปิดดูได้จริง + checks ตาม §3.2 (`pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`; ถ้าแตะ UI/flow ให้รัน `pnpm test:e2e` และ axe/visual checks ตาม scope) แล้วบันทึกผลรันจริง/ข้อจำกัด; ห้ามอ้างผลที่ไม่ได้รัน
-- **หยุดพักเพื่อ review ทุก slice:** ส่งสรุป (สิ่งที่เปลี่ยน, ไฟล์, คำสั่ง/ผลรันจริง, ข้อจำกัด/ความเสี่ยง, `git diff --stat`, แผน commit ตาม topic) แล้วหยุดรอผู้ใช้ตรวจ/อนุมัติก่อน `git commit`/`git push` และก่อนเริ่ม slice ถัดไป; ถ้าผู้ใช้สั่งแก้ ให้แก้ → ตรวจใหม่ → อัปเดตเอกสาร/PROGRESS → ส่งตรวจใหม่
-- **หลังอนุมัติ:** commit/push ตาม topic ของ slice นั้น (หนึ่ง slice = หนึ่ง topic commit หรือมากกว่าตามที่ระบุ) และอัปเดต PROGRESS/STATUS ก่อนเริ่ม slice ถัดไป; รายละเอียดขั้นตอนอยู่ที่ [workflow §4](agents/workflow.md)
+- **ไม่ทำ preview ใหม่:** ห้ามสร้าง route `/preview/**` ใหม่ หน้า mock/preview-only component หรือ mock data เพื่อโชว์ UI; preview เดิม (เช่น `/preview/ui/**`, `/preview/auth/**`) เป็น legacy/interim ให้เลิกใช้และลบ/แทนที่ด้วยหน้าจริงเมื่อถึงฟีเจอร์นั้น (อัปเดต 2026-12-24 ตามคำสั่งผู้ใช้)
+- **หนึ่ง increment = หนึ่งหน่วยจริงที่ตรวจได้:** หนึ่งหน้าจริง หนึ่ง flow หรือหนึ่ง component family ที่ผูก server/client logic และข้อมูล/สัญญา API จริง (หรือ state ที่มีเหตุผลรองรับ) เท่านั้น; ห้ามทำหลายหน้า/หลาย flow รวมกันเป็นชิ้นใหญ่
+- **เขียนเป็นชิ้นย่อยให้ตรวจได้:** เรียงลำดับ types/constants → server/data → utils/hooks → components → route/page → tests; แต่ละไฟล์แยกหน้าที่ตาม §4.1
+- **ก่อนลงมือทุก increment:** ระบุขอบเขต, ไฟล์ที่จะเพิ่ม/แก้, acceptance และ checks ที่จะรันแบบสั้น ๆ; ถ้าต้องเปลี่ยน contract/backend/route ที่ไม่มีอยู่ ให้แยกงาน backend และส่งตรวจตามรอบของมันก่อน ไม่ซ่อนไว้ใน UI increment
+- **ขอบเขตคุณภาพ:** คง Server Components First (§6), ใช้ `'use client'` เฉพาะ leaf ที่จำเป็นจริง, ใช้ design tokens/primitives ที่มีอยู่ก่อนสร้างใหม่, ครอบคลุม loading/empty/error/conflict/no-permission ตาม flow, mobile-first 360px, Thai typography, keyboard/focus/alt/reduced motion ตาม §8 และอัปเดต [shared-code-registry.md](shared-code-registry.md) เมื่อเพิ่ม shared component/util
+- **ตรวจก่อนส่ง:** รัน local app ที่เปิดดูได้จริง + checks ตาม §3.2 (`pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`; ถ้าแตะ UI/flow ให้รัน `pnpm test:e2e` และ axe/visual checks ตาม scope) แล้วบันทึกผลรันจริง/ข้อจำกัด; ห้ามอ้างผลที่ไม่ได้รัน
+- **หยุดพักเพื่อ review ทุก increment:** ส่งสรุป (สิ่งที่เปลี่ยน, ไฟล์, คำสั่ง/ผลรันจริง, ข้อจำกัด/ความเสี่ยง, `git diff --stat`, แผน commit ตาม topic) และ URL `localhost:3000` สำหรับตรวจ UI ของฟีเจอร์ที่เสร็จ แล้วหยุดรอผู้ใช้ตรวจ/อนุมัติก่อน `git commit`/`git push` และก่อนเริ่ม increment ถัดไป; ถ้าผู้ใช้สั่งแก้ ให้แก้ → ตรวจใหม่ → อัปเดตเอกสาร/PROGRESS → ส่งตรวจใหม่
+- **หลังอนุมัติ:** commit/push ตาม topic ของ increment นั้น และอัปเดต PROGRESS/STATUS ก่อนเริ่ม increment ถัดไป; รายละเอียดขั้นตอนอยู่ที่ [workflow §4](agents/workflow.md)
 
 ## 7. Server, authorization, audit และ privacy
 
@@ -180,5 +181,6 @@ docs/shared-code-registry.md
 ## 12. สถานะ scaffold ปัจจุบัน (2026-12-24)
 
 - Phase 1 scaffold เสร็จ: `package.json`, `pnpm-lock.yaml`, `tsconfig.json`, ESLint/Prettier, Tailwind 4, Vitest/Playwright, `.env.example`, CI workflow, `src/app` + `/api/health`
-- Phase 2–3 backend foundation ถึง IT-008 committed `f3e75b5` (ดู [STATUS](STATUS.md), [ADR-0050](adr/0050-it008-members-tree-life-book-assumptions.md)); ยังไม่มี UI/TSX
-- ขั้นถัดไป: IT-009 เริ่มด้วย 3A (tree read/layout API + performance dataset 300/1,000 members) แล้วจึงเริ่ม UI slice 0 ตาม §6.1 — ดู [STATUS](STATUS.md)
+- Phase 2–3 backend foundation ถึง IT-009 3A tree read/layout API + performance dataset committed `d6dd46d` (ดู [STATUS](STATUS.md), [ADR-0051](adr/0051-it009-tree-read-layout-and-perf-assumptions.md)); UI tokens/primitives/app shell + legacy preview slices 0–3 committed `83ad98b`
+- ปัจจุบัน: real auth feature — `/login`, `/invite`, `/recovery`, `/` session-aware + sign-out — implement + local checks แล้วใน working tree รอตรวจ/อนุมัติ (ADR-0056; unit 113, build, e2e 16, full-stack dev DB check); preview auth เดิมถูกลบแล้ว
+- ขั้นถัดไปหลังอนุมัติ: real App Shell + Members/Profile/Life Book (ผูก APIs จริง; retire preview `/preview/ui/**`) → real Family Tree (`GET /api/families/{familyId}/tree` + React Flow/layout) — ดู [STATUS](STATUS.md)

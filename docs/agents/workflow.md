@@ -45,13 +45,14 @@
 
 นำทิศทาง stack/research เดิมมาเป็นข้อมูลประกอบ แล้วให้ผู้ใช้กำหนดหรือยืนยันแนวทางที่ต้องการ บันทึกข้อสรุปไว้ในเอกสารโครงการที่เหมาะสมและลิงก์จาก AGENTS/STATUS ก่อนลงมือ ห้ามถือว่าการอนุมัติเอกสารทั่วไปหรือการมี stack baseline เป็นการตอบคำถามนี้แล้ว หากผู้ใช้เปลี่ยนคำสั่งภายหลังให้บันทึกคำสั่งใหม่และยึดตามนั้น
 
-### Incremental UI/TSX slices (บังคับก่อนเริ่ม UI/TSX)
+### Incremental real-feature UI/TSX (อัปเดต 2026-12-24)
 
-- **หนึ่ง slice = หนึ่งหน่วยที่ตรวจได้:** หนึ่งหน้า หนึ่ง flow หรือหนึ่ง component family; เริ่มที่ UI slice 0 (app shell/design tokens/shared primitives + preview ที่รันได้) ก่อนหน้า feature แรก; ห้ามรวมหลายหน้า/หลาย flow ไว้ใน slice เดียว
-- **ก่อนลงมือ:** ระบุขอบเขต, ไฟล์, acceptance และ checks ของ slice สั้น ๆ; งาน backend/contract ที่ slice ต้องใช้ต้องแยกส่งตรวจ/อนุมัติก่อน ไม่ซ่อนใน UI slice
-- **ทำและตรวจเฉพาะ slice:** ยึด [coding-conventions.md](../coding-conventions.md) §6.1 และ §8 (Server Components First, `'use client'` เฉพาะ leaf ที่จำเป็น, loading/empty/error/conflict/no-permission, mobile-first 360px, Thai typography, keyboard/focus/alt/reduced motion, อัปเดต shared-code-registry เมื่อเพิ่ม shared code); รัน local dev/preview ที่เปิดดูได้จริง + checks ตาม §3.2 (`format:check`, `lint`, `typecheck`, `test`, `build`; UI/flow → `test:e2e`/axe ตาม scope) และบันทึกผลจริง/ข้อจำกัด
-- **หยุดส่งตรวจทุก slice:** ส่งสรุป (สิ่งที่เปลี่ยน, ไฟล์, คำสั่ง/ผลรันจริง, ข้อจำกัด/ความเสี่ยง, `git diff --stat`, แผน commit ตาม topic) แล้วรอผู้ใช้ตรวจ/อนุมัติก่อน `git commit`/`git push` และก่อนเริ่ม slice ถัดไป; ถ้าสั่งแก้ → แก้ → ตรวจใหม่ → อัปเดตเอกสาร/PROGRESS/STATUS → ส่งตรวจใหม่
-- **หลังอนุมัติ:** commit/push ตาม topic ของ slice นั้น ๆ แล้วจึงเริ่ม slice ถัดไป; เอกสาร (PROGRESS/STATUS/shared-code-registry/README ตามผลกระทบ) ต้องอัปเดตทุก slice
+- **ไม่ทำ preview ใหม่:** ห้ามเพิ่ม route `/preview/**` หรือ mock preview pages; preview เดิมเป็น legacy/interim และต้องถูกเลิกใช้/ลบเมื่อหน้าจริงของฟีเจอร์นั้นเสร็จ (ผู้ใช้สั่ง 2026-12-24: ต้องการดูการเขียนโค้ดจริงและ UI ของแต่ละฟีเจอร์บน `localhost:3000` เมื่อทำเสร็จแต่ละอัน)
+- **หนึ่ง increment = หนึ่งฟีเจอร์/หน้า/flow จริง:** ผูกกับ server/client logic และข้อมูล/สัญญา API จริง; เขียนเป็นชิ้นย่อย (types/constants → server/data → utils/hooks → components → route → tests) เพื่อให้ตรวจการเขียนโค้ดได้
+- **ก่อนลงมือ:** ระบุขอบเขต, ไฟล์, acceptance และ checks ของ increment สั้น ๆ; งาน backend/contract ที่ยังไม่มีต้องแยกส่งตรวจ/อนุมัติก่อน ไม่ซ่อนใน UI increment
+- **ทำและตรวจเฉพาะ increment:** ยึด [coding-conventions.md](../coding-conventions.md) §6.1 และ §8 (Server Components First, `'use client'` เฉพาะ leaf ที่จำเป็น, loading/empty/error/conflict/no-permission, mobile-first 360px, Thai typography, keyboard/focus/alt/reduced motion, อัปเดต shared-code-registry เมื่อเพิ่ม shared code); รัน local app (`pnpm dev` หรือ `pnpm build && pnpm start`) + checks ตาม §3.2 (`format:check`, `lint`, `typecheck`, `test`, `build`; UI/flow → `test:e2e`/axe ตาม scope) และบันทึกผลจริง/ข้อจำกัด
+- **หยุดส่งตรวจทุก increment:** ส่งสรุป (สิ่งที่เปลี่ยน, ไฟล์, คำสั่ง/ผลรันจริง, ข้อจำกัด/ความเสี่ยง, `git diff --stat`, แผน commit ตาม topic) พร้อม URL `localhost:3000` ที่เปิดตรวจ UI ของฟีเจอร์ที่เสร็จ แล้วรอผู้ใช้ตรวจ/อนุมัติก่อน `git commit`/`git push` และก่อนเริ่ม increment ถัดไป; ถ้าสั่งแก้ → แก้ → ตรวจใหม่ → อัปเดตเอกสาร/PROGRESS/STATUS → ส่งตรวจใหม่
+- **หลังอนุมัติ:** commit/push ตาม topic ของ increment นั้น ๆ แล้วจึงเริ่ม increment ถัดไป; เอกสาร (PROGRESS/STATUS/shared-code-registry/README ตามผลกระทบ) ต้องอัปเดตทุก increment
 
 ## 5. Resolve และตรวจหลักฐาน
 
@@ -64,7 +65,7 @@
 
 - [ ] อัปเดต ticket ที่ทำ: คำตอบยืนยัน, ความคืบหน้า, ข้อค้าง และ next action
 - [ ] อัปเดต [PROGRESS.md](../PROGRESS.md) ก่อนส่งตรวจทุกครั้ง: ติ๊กงานที่เสร็จพร้อมหลักฐาน, ระบุงานถัดไป/สิ่งที่รออนุมัติ, ห้ามติ๊กผ่านงานที่ยังไม่มีหลักฐาน
-- [ ] งาน UI/TSX: แบ่งเป็น slice ย่อยตาม §4 (เริ่ม UI slice 0), รัน preview + checks ของ slice, หยุดส่งตรวจ/รออนุมัติและ commit ตาม topic ก่อนเริ่ม slice ถัดไป
+- [ ] งาน UI/TSX: ทำเป็น real feature increment ตาม §4 (ไม่ทำ preview ใหม่), รัน local app + checks ของ increment, ส่ง URL ให้ผู้ใช้ตรวจ UI และหยุดรออนุมัติ/commit ตาม topic ก่อนเริ่ม increment ถัดไป
 - [ ] อัปเดตเอกสารที่เกี่ยวข้องให้ครบ (STATUS, ADR/spec, README, shared-code-registry, ticket/checklist ตามผลกระทบ) ก่อนส่งให้ผู้ใช้ตรวจ
 - [ ] อัปเดต [STATUS](../STATUS.md): phase/ขั้น, active ticket, งานเสร็จล่าสุด, คำถามที่รอ, สิ่งที่ยังไม่ทำ และ next action
 - [ ] ติ๊ก phase checklist เฉพาะที่มีหลักฐาน; ถ้า phase เปลี่ยน sync [roadmap](../roadmap.md) และลิงก์หลักฐาน gate
