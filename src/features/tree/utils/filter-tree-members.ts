@@ -1,4 +1,4 @@
-import type { TreeFilterOption, TreeMemberView } from "../types";
+import type { TreeDirectoryMember, TreeFilterOption, TreeMemberView } from "../types";
 import { TREE_CONTENT } from "../constants/tree-content";
 import { TREE_FILTER_ALL_VALUE } from "../constants/tree-display";
 
@@ -8,7 +8,10 @@ export type TreeMemberFilterInput = {
   lifeStatus: string;
 };
 
-function memberMatchesQuery(member: TreeMemberView, normalizedQuery: string): boolean {
+function memberMatchesQuery(
+  member: { nickname: string; alias: string | null },
+  normalizedQuery: string,
+): boolean {
   if (normalizedQuery.length === 0) return true;
   const nickname = member.nickname.toLowerCase();
   const alias = (member.alias ?? "").toLowerCase();
@@ -17,8 +20,8 @@ function memberMatchesQuery(member: TreeMemberView, normalizedQuery: string): bo
 
 /**
  * Filters the visible branch snapshot for the list fallback and search
- * results. Members outside the branch are not included; the UI reports the
- * hidden count and links to the full member directory instead.
+ * results. Outside-branch members are searched separately via
+ * `filterTreeDirectoryMembers` and opened in a temporary view.
  */
 export function filterTreeMembers(
   members: readonly TreeMemberView[],
@@ -38,6 +41,20 @@ export function filterTreeMembers(
     }
     return true;
   });
+}
+
+/**
+ * Searches active Family members who are outside the current tree branch
+ * snapshot. Empty queries return no outside matches (the branch tree still
+ * shows folded descendants inside the snapshot).
+ */
+export function filterTreeDirectoryMembers(
+  members: readonly TreeDirectoryMember[],
+  query: string,
+): TreeDirectoryMember[] {
+  const normalizedQuery = query.trim().toLowerCase();
+  if (normalizedQuery.length === 0) return [];
+  return members.filter((member) => memberMatchesQuery(member, normalizedQuery));
 }
 
 export function buildTreeGenerationFilterOptions(

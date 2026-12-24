@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { TREE_FILTER_ALL_VALUE, TREE_LIFE_STATUS_FILTER_OPTIONS } from "../constants/tree-display";
-import type { TreeMemberView } from "../types";
-import { buildTreeGenerationFilterOptions, filterTreeMembers } from "./filter-tree-members";
+import type { TreeDirectoryMember, TreeMemberView } from "../types";
+import {
+  buildTreeGenerationFilterOptions,
+  filterTreeDirectoryMembers,
+  filterTreeMembers,
+} from "./filter-tree-members";
 
 const MEMBERS: readonly TreeMemberView[] = [
   {
@@ -95,6 +99,49 @@ describe("filterTreeMembers", () => {
         lifeStatus: "living",
       }),
     ).toEqual([]);
+  });
+
+  it("searches outside-branch directory members only for a non-empty query", () => {
+    const outside: readonly TreeDirectoryMember[] = [
+      {
+        memberId: "o1",
+        nickname: "วิภา",
+        alias: "ป้านา",
+        birthYear: 2503,
+        birthYearUnknown: false,
+        deathYear: null,
+        lifeStatus: "living",
+        effectiveGeneration: 2,
+        computedGeneration: 2,
+        hasOverride: false,
+        generationConflict: false,
+      },
+      {
+        memberId: "o2",
+        nickname: "Somchai",
+        alias: null,
+        birthYear: null,
+        birthYearUnknown: true,
+        deathYear: null,
+        lifeStatus: "unknown",
+        effectiveGeneration: 1,
+        computedGeneration: 1,
+        hasOverride: false,
+        generationConflict: false,
+      },
+    ];
+    expect(filterTreeDirectoryMembers(outside, "")).toEqual([]);
+    expect(filterTreeDirectoryMembers(outside, "   ")).toEqual([]);
+    expect(filterTreeDirectoryMembers(outside, "วิภา").map((member) => member.memberId)).toEqual([
+      "o1",
+    ]);
+    expect(filterTreeDirectoryMembers(outside, "ป้านา").map((member) => member.memberId)).toEqual([
+      "o1",
+    ]);
+    expect(
+      filterTreeDirectoryMembers(outside, " somchai ").map((member) => member.memberId),
+    ).toEqual(["o2"]);
+    expect(filterTreeDirectoryMembers(outside, "ไม่มี")).toEqual([]);
   });
 
   it("builds sorted generation filter options plus the real all option", () => {

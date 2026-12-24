@@ -7,12 +7,17 @@ import { TREE_FILTER_ALL_VALUE, TREE_LIFE_STATUS_FILTER_OPTIONS } from "../const
 import type {
   FamilyTreeData,
   TreeBranchFoldControl,
+  TreeDirectoryMember,
   TreeFocusRequest,
   TreeMemberView,
   TreeRootCandidate,
   TreeViewMode,
 } from "../types";
-import { buildTreeGenerationFilterOptions, filterTreeMembers } from "../utils/filter-tree-members";
+import {
+  buildTreeGenerationFilterOptions,
+  filterTreeDirectoryMembers,
+  filterTreeMembers,
+} from "../utils/filter-tree-members";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   buildDefaultCollapsedBranchKeys,
@@ -33,11 +38,13 @@ import { TreeMemberList } from "./tree-member-list";
 import { TreeRootSettings } from "./tree-root-settings";
 import { TreeRootUnset } from "./tree-root-unset";
 import { TreeSearchResults } from "./tree-search-results";
+import { TreeTemporaryMemberView } from "./tree-temporary-member-view";
 import { TreeToolbar } from "./tree-toolbar";
 
 export type TreeWorkspaceProps = {
   familyId: string;
   tree: FamilyTreeData;
+  outsideMembers: readonly TreeDirectoryMember[];
   rootCandidates: readonly TreeRootCandidate[];
   canManageRoot: boolean;
 };
@@ -49,6 +56,7 @@ export type TreeWorkspaceProps = {
 export function TreeWorkspace({
   familyId,
   tree,
+  outsideMembers,
   rootCandidates,
   canManageRoot,
 }: TreeWorkspaceProps) {
@@ -64,6 +72,7 @@ export function TreeWorkspace({
     tree.context.rootMemberIds[0] ?? tree.members[0]?.memberId ?? null,
   );
   const [focusRequest, setFocusRequest] = useState<TreeFocusRequest | null>(null);
+  const [temporaryMemberId, setTemporaryMemberId] = useState<string | null>(null);
   const [foldFitNonce, setFoldFitNonce] = useState(0);
   const [collapsedKeys, setCollapsedKeys] = useState<string[]>(() =>
     buildDefaultCollapsedBranchKeys(tree),
@@ -94,6 +103,14 @@ export function TreeWorkspace({
   const listMembers: readonly TreeMemberView[] = useMemo(
     () => filterTreeMembers(tree.members, { query, generation, lifeStatus }),
     [tree.members, query, generation, lifeStatus],
+  );
+  const outsideMatches = useMemo(
+    () => filterTreeDirectoryMembers(outsideMembers, query),
+    [outsideMembers, query],
+  );
+  const temporaryMember = useMemo(
+    () => outsideMembers.find((member) => member.memberId === temporaryMemberId) ?? null,
+    [outsideMembers, temporaryMemberId],
   );
 
   const foldView = useMemo(
@@ -143,8 +160,9 @@ export function TreeWorkspace({
     foldedCount > 0
       ? ` ${TREE_CONTENT.foldedStatusPrefix} ${foldedCount} ${TREE_CONTENT.foldedStatusSuffix}`
       : "";
+  const temporaryStatus = temporaryMember ? ` ${TREE_CONTENT.temporaryStatusSuffix}` : "";
   const statusText = isTreeView
-    ? `${TREE_CONTENT.treeStatusPrefix} ${foldView.visibleMembers.length} ${TREE_CONTENT.treeStatusMiddle} ${tree.members.length} ${TREE_CONTENT.treeStatusSuffix}${foldedStatus}`
+    ? `${TREE_CONTENT.treeStatusPrefix} ${foldView.visibleMembers.length} ${TREE_CONTENT.treeStatusMiddle} ${tree.members.length} ${TREE_CONTENT.treeStatusSuffix}${foldedStatus}${temporaryStatus}`
     : `${TREE_CONTENT.listStatusPrefix} ${listMembers.length} ${TREE_CONTENT.treeStatusMiddle} ${tree.members.length} ${TREE_CONTENT.listStatusSuffix}${foldedStatus}`;
 
   function handleRefresh(): void {
@@ -175,12 +193,29 @@ export function TreeWorkspace({
     setFoldFitNonce((value) => value + 1);
   }
 
+  function handleViewModeChange(nextMode: TreeViewMode): void {
+    setTemporaryMemberId(null);
+    setViewMode(nextMode);
+  }
+
   function handleFocusMember(memberId: string): void {
+    setTemporaryMemberId(null);
     const expanded = expandTreeFoldsForMember({ tree, collapsedKeys, memberId });
     applyCollapsedKeys(expanded);
     setSelectedMemberId(memberId);
     focusSequence.current += 1;
     setFocusRequest({ memberId, nonce: focusSequence.current });
+  }
+
+  function handleOpenTemporaryMember(memberId: string): void {
+    setTemporaryMemberId(memberId);
+  }
+
+  function handleCloseTemporaryMember(): void {
+    setTemporaryMemberId(null);
+    window.setTimeout(() => {
+      document.getElementById("tree-search")?.focus();
+    }, 0);
   }
 
   function handleShowInTree(memberId: string): void {
@@ -207,7 +242,7 @@ export function TreeWorkspace({
     <div className="flex flex-col gap-4 sm:gap-5">
       <TreeToolbar
         viewMode={viewMode}
-        onViewModeChange={setViewMode}
+        onViewModeChange={handleViewModeChange}
         query={query}
         onQueryChange={setQuery}
         showFilters={!isTreeView}
@@ -243,24 +278,36 @@ export function TreeWorkspace({
               {query.trim().length > 0 ? (
                 <TreeSearchResults
                   matches={searchMatches}
+                  outsideMatches={outsideMatches}
                   rootMemberIds={tree.context.rootMemberIds}
                   selectedMemberId={selectedMemberId}
                   onFocusMember={handleFocusMember}
+                  onOpenTemporaryMember={handleOpenTemporaryMember}
                 />
               ) : null}
-              <TreeBoard
-                familyId={familyId}
-                tree={tree}
-                visibleTree={visibleTree}
-                selectedMemberId={selectedMemberId}
-                focusRequest={focusRequest}
-                foldBadges={foldBadges}
-                foldFitNonce={foldFitNonce}
-                foldControls={selectedFoldControls}
-                onToggleFold={handleToggleFold}
-                onSelectMember={handleSelectMember}
-                onCloseDetail={handleCloseDetail}
-              />
+              <div className={temporaryMember ? "hidden" : "flex flex-col gap-4"}>
+                <TreeBoard
+                  familyId={familyId}
+                  tree={tree}
+                  visibleTree={visibleTree}
+                  selectedMemberId={selectedMemberId}
+                  focusRequest={focusRequest}
+                  foldBadges={foldBadges}
+                  foldFitNonce={foldFitNonce}
+                  foldControls={selectedFoldControls}
+                  onToggleFold={handleToggleFold}
+                  onSelectMember={handleSelectMember}
+                  onCloseDetail={handleCloseDetail}
+                />
+              </div>
+              {temporaryMember ? (
+                <TreeTemporaryMemberView
+                  key={temporaryMember.memberId}
+                  familyId={familyId}
+                  member={temporaryMember}
+                  onBack={handleCloseTemporaryMember}
+                />
+              ) : null}
             </>
           ) : (
             <TreeMemberList

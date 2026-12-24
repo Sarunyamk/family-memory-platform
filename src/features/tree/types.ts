@@ -33,6 +33,10 @@ export type TreeMemberView = {
   position: { x: number; y: number };
 };
 
+export type TreeMemberDisplaySource = Omit<TreeMemberView, "position">;
+
+export type TreeDirectoryMember = TreeMemberDisplaySource;
+
 export type TreeRelationshipView = {
   relationshipId: string;
   kind: RelationshipKind;

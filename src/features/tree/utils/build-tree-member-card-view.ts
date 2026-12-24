@@ -1,4 +1,4 @@
-import type { TreeMemberCardDisplay, TreeMemberView } from "../types";
+import type { TreeMemberCardDisplay, TreeMemberDisplaySource } from "../types";
 import { TREE_CONTENT } from "../constants/tree-content";
 import { formatThaiDigits } from "./format-thai-digits";
 import { formatTreeLifeYears } from "./format-tree-life-years";
@@ -11,14 +11,14 @@ function resolveInitial(nickname: string): string {
   return first ? first.toUpperCase() : "?";
 }
 
-function resolveBirthYearLabel(member: TreeMemberView): string {
+function resolveBirthYearLabel(member: TreeMemberDisplaySource): string {
   if (member.birthYearUnknown || member.birthYear === null) {
     return TREE_CONTENT.factsUnknownBirthLabel;
   }
   return `พ.ศ. ${member.birthYear}`;
 }
 
-function resolveGenerationTone(member: TreeMemberView): BadgeTone {
+function resolveGenerationTone(member: TreeMemberDisplaySource): BadgeTone {
   if (member.generationConflict) return "warning";
   if (member.hasOverride) return "accent";
   return "primary";
@@ -26,7 +26,7 @@ function resolveGenerationTone(member: TreeMemberView): BadgeTone {
 
 /** Builds display-ready labels and prompt states for one tree member card. */
 export function buildTreeMemberCardDisplay(
-  member: TreeMemberView,
+  member: TreeMemberDisplaySource,
   options: { rootMemberIds: readonly string[]; selectedMemberId: string | null },
 ): TreeMemberCardDisplay {
   const lifeStatus = MEMBER_LIFE_STATUS_PRESENTATION[member.lifeStatus];

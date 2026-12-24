@@ -8,37 +8,77 @@ import { requireFamilyReadAccess } from "@/server/members/member-access";
 import { generationForMember, loadActiveFamilyGraph } from "@/server/members/member-graph";
 import { readFamilyTree } from "@/server/tree/tree-read";
 import { TREE_CONTENT } from "../constants/tree-content";
-import type { FamilyTreeData, TreeBranchOption, TreeRootCandidate } from "../types";
+import type {
+  FamilyTreeData,
+  TreeBranchOption,
+  TreeDirectoryMember,
+  TreeRootCandidate,
+} from "../types";
 
 export type TreePageData = {
   tree: FamilyTreeData;
   rootCandidates: TreeRootCandidate[];
+  outsideMembers: TreeDirectoryMember[];
   branchOptions: TreeBranchOption[];
   activeGroupId: string | null;
   activeGroupName: string | null;
   canManageRoot: boolean;
 };
 
-async function loadRootCandidates(params: {
+async function loadTreeDirectory(params: {
   actor: User;
   familyId: string;
-}): Promise<TreeRootCandidate[]> {
+  visibleMemberIds: ReadonlySet<string>;
+  includeRootCandidates: boolean;
+}): Promise<{
+  rootCandidates: TreeRootCandidate[];
+  outsideMembers: TreeDirectoryMember[];
+}> {
   const db = getPrisma();
   await requireFamilyReadAccess(db, params.actor, params.familyId);
   const graph = await loadActiveFamilyGraph(db, params.familyId);
-  return graph.members.map((member) => ({
-    memberId: member.id,
-    nickname: member.nickname,
-    alias: member.alias,
-    effectiveGeneration: generationForMember(graph, member.id).effectiveGeneration,
-  }));
+  const rootCandidates = params.includeRootCandidates
+    ? graph.members.map((member) => ({
+        memberId: member.id,
+        nickname: member.nickname,
+        alias: member.alias,
+        effectiveGeneration: generationForMember(graph, member.id).effectiveGeneration,
+      }))
+    : [];
+  const outsideMembers = graph.members
+    .filter((member) => !params.visibleMemberIds.has(member.id))
+    .map((member) => {
+      const generation = generationForMember(graph, member.id);
+      return {
+        memberId: member.id,
+        nickname: member.nickname,
+        alias: member.alias,
+        birthYear: member.birthYear,
+        birthYearUnknown: member.birthYearUnknown,
+        deathYear: member.deathYear,
+        lifeStatus: member.lifeStatus,
+        effectiveGeneration: generation.effectiveGeneration,
+        computedGeneration: generation.computedGeneration,
+        hasOverride: generation.hasOverride,
+        generationConflict: generation.conflict,
+      };
+    })
+    .sort(
+      (a, b) =>
+        a.effectiveGeneration - b.effectiveGeneration ||
+        a.nickname.localeCompare(b.nickname, "th") ||
+        a.memberId.localeCompare(b.memberId),
+    );
+  return { rootCandidates, outsideMembers };
 }
 
 /**
  * Loads the canonical family or group branch snapshot for the server page.
  * Root candidates are loaded only for viewers who may manage the selected
  * branch's root (family capability for the family tree, group-scoped
- * capability for a group branch).
+ * capability for a group branch). Members outside the branch snapshot are
+ * loaded as a read-only directory for temporary outside-branch views without
+ * changing the configured root.
  */
 export async function loadTreePageData(params: {
   actor: User;
@@ -81,12 +121,16 @@ export async function loadTreePageData(params: {
         ? { rootContext: "group", groupContext: selectedGroup.groupId }
         : { rootContext: "family" },
     });
-    const rootCandidates = canManageRoot
-      ? await loadRootCandidates({ actor: params.actor, familyId: params.familyId })
-      : [];
+    const { rootCandidates, outsideMembers } = await loadTreeDirectory({
+      actor: params.actor,
+      familyId: params.familyId,
+      visibleMemberIds: new Set(tree.members.map((member) => member.memberId)),
+      includeRootCandidates: canManageRoot,
+    });
     return {
       tree,
       rootCandidates,
+      outsideMembers,
       branchOptions,
       activeGroupId: selectedGroup?.groupId ?? null,
       activeGroupName: selectedGroup?.name ?? null,

@@ -69,6 +69,7 @@ export default async function FamilyTreePage({ params, searchParams }: FamilyTre
           key={`${data.activeGroupId ?? "family"}-${data.tree.treeRevision}`}
           familyId={familyId}
           tree={data.tree}
+          outsideMembers={data.outsideMembers}
           rootCandidates={data.rootCandidates}
           canManageRoot={data.canManageRoot}
         />

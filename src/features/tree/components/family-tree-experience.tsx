@@ -1,12 +1,13 @@
 "use client";
 
 import { ReactFlowProvider } from "@xyflow/react";
-import type { FamilyTreeData, TreeRootCandidate } from "../types";
+import type { FamilyTreeData, TreeDirectoryMember, TreeRootCandidate } from "../types";
 import { TreeWorkspace } from "./tree-workspace";
 
 export type FamilyTreeExperienceProps = {
   familyId: string;
   tree: FamilyTreeData;
+  outsideMembers: readonly TreeDirectoryMember[];
   rootCandidates: readonly TreeRootCandidate[];
   canManageRoot: boolean;
 };
@@ -15,6 +16,7 @@ export type FamilyTreeExperienceProps = {
 export function FamilyTreeExperience({
   familyId,
   tree,
+  outsideMembers,
   rootCandidates,
   canManageRoot,
 }: FamilyTreeExperienceProps) {
@@ -23,6 +25,7 @@ export function FamilyTreeExperience({
       <TreeWorkspace
         familyId={familyId}
         tree={tree}
+        outsideMembers={outsideMembers}
         rootCandidates={rootCandidates}
         canManageRoot={canManageRoot}
       />
