@@ -80,6 +80,19 @@ export function projectMemberImage(
   return { mediaId: media.id, placeholder: false, reason: null };
 }
 
+export function resolveMemberDisplayImage(
+  portrait: MemberImageView | null,
+  cardImage: MemberImageView | null,
+): MemberProfileView["displayImage"] {
+  if (cardImage && cardImage.mediaId) {
+    return { source: "cardImage", mediaId: cardImage.mediaId };
+  }
+  if (portrait && portrait.mediaId) {
+    return { source: "portrait", mediaId: portrait.mediaId };
+  }
+  return { source: "placeholder", mediaId: null };
+}
+
 export function projectMemberProfile(params: {
   member: Member;
   generation: GenerationStateResult;
@@ -88,12 +101,7 @@ export function projectMemberProfile(params: {
   const { member, generation, mediaMap } = params;
   const portrait = projectMemberImage(member.portraitMediaId, mediaMap);
   const cardImage = projectMemberImage(member.cardImageMediaId, mediaMap);
-  const displayImage =
-    cardImage && cardImage.mediaId
-      ? { source: "cardImage" as const, mediaId: cardImage.mediaId }
-      : portrait && portrait.mediaId
-        ? { source: "portrait" as const, mediaId: portrait.mediaId }
-        : { source: "placeholder" as const, mediaId: null };
+  const displayImage = resolveMemberDisplayImage(portrait, cardImage);
   return {
     memberId: member.id,
     familyId: member.familyId,

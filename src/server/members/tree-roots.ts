@@ -59,11 +59,15 @@ export async function setFamilyTreeRoot(params: {
     }
     const memberIds = await assertRootMembersActive(tx, familyId, input.memberIds);
     const previous = await tx.treeRoot.findUnique({
-      where: { scopeKey: TREE_ROOT_SCOPE_KEY_FAMILY },
+      where: {
+        familyId_scopeKey: { familyId, scopeKey: TREE_ROOT_SCOPE_KEY_FAMILY },
+      },
       select: { rootMemberIds: true },
     });
     await tx.treeRoot.upsert({
-      where: { scopeKey: TREE_ROOT_SCOPE_KEY_FAMILY },
+      where: {
+        familyId_scopeKey: { familyId, scopeKey: TREE_ROOT_SCOPE_KEY_FAMILY },
+      },
       create: {
         familyId,
         groupId: null,
@@ -129,11 +133,11 @@ export async function setGroupTreeRoot(params: {
     const memberIds = await assertRootMembersActive(tx, familyId, input.memberIds);
     const scopeKey = treeRootScopeKeyForGroup(groupId);
     const previous = await tx.treeRoot.findUnique({
-      where: { scopeKey },
+      where: { familyId_scopeKey: { familyId, scopeKey } },
       select: { rootMemberIds: true },
     });
     await tx.treeRoot.upsert({
-      where: { scopeKey },
+      where: { familyId_scopeKey: { familyId, scopeKey } },
       create: {
         familyId,
         groupId,

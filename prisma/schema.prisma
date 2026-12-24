@@ -876,13 +876,14 @@ model TreeRoot {
   family          Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
   groupId         String?  @db.Uuid
   group           Group?   @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  scopeKey        String   @unique
+  scopeKey        String
   rootMemberIds   String[]
   updatedByUserId String?  @db.Uuid
   updatedBy       User?    @relation("TreeRootUpdatedBy", fields: [updatedByUserId], references: [id], onDelete: SetNull)
   createdAt       DateTime @default(now()) @db.Timestamptz(3)
   updatedAt       DateTime @updatedAt @db.Timestamptz(3)
 
+  @@unique([familyId, scopeKey])
   @@index([familyId])
   @@index([groupId])
   @@map("tree_root")

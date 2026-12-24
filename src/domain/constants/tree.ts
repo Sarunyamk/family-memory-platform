@@ -4,6 +4,21 @@ export const TREE_LIMITS = {
   siblingOrderMaxChildren: 500,
 } as const;
 
+/**
+ * Deterministic shared-layout canvas units (not screen pixels). The client
+ * scales/translates this shared snapshot per device without mutating positions.
+ */
+export const TREE_LAYOUT_METRICS = {
+  cardWidth: 220,
+  cardHeight: 120,
+  columnGap: 32,
+  rowGap: 96,
+  padding: 48,
+} as const;
+
+export const TREE_ROOT_STATES = ["configured", "unset"] as const;
+export type TreeRootState = (typeof TREE_ROOT_STATES)[number];
+
 export const TREE_ROOT_SCOPES = ["family", "group"] as const;
 export type TreeRootScope = (typeof TREE_ROOT_SCOPES)[number];
 
