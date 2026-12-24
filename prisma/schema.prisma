@@ -134,6 +134,8 @@ model User {
   capabilityOverridesUpdated CapabilityOverride[] @relation("CapabilityOverrideUpdatedBy")
   creationGrantsIssued       CreationGrant[]      @relation("CreationGrantIssuedBy")
   creationGrantsReceived     CreationGrant[]      @relation("CreationGrantIssuedTo")
+  mediaUploads               MediaUpload[]        @relation("MediaUploadUploader")
+  mediaUploaded              Media[]              @relation("MediaUploader")
 
   @@map("auth_user")
 }
@@ -263,6 +265,8 @@ model Family {
   invitations         Invitation[]
   capabilityOverrides CapabilityOverride[]
   creationGrants      CreationGrant[]
+  mediaUploads        MediaUpload[]
+  media               Media[]
 
   @@map("family")
 }
@@ -416,4 +420,175 @@ model DeletionLedger {
   @@index([entityType, entityId, occurredAt])
   @@index([familyId, occurredAt])
   @@map("deletion_ledger")
+}
+
+// ---------- Media foundation (IT-010) ----------
+
+enum MediaType {
+  image
+  video
+
+  @@map("media_type")
+}
+
+enum MediaPurpose {
+  board_object_image
+  memory_cover
+  memory_scene_image
+  memory_scene_video
+  profile_portrait
+  profile_card_image
+  capsule_content
+
+  @@map("media_purpose")
+}
+
+enum MediaStatus {
+  processing
+  ready
+  failed
+
+  @@map("media_status")
+}
+
+enum MediaVisibility {
+  visible
+  hidden
+
+  @@map("media_visibility")
+}
+
+enum MediaUploadStatus {
+  pending
+  uploading
+  processing
+  ready
+  failed
+  cancelled
+  expired
+
+  @@map("media_upload_status")
+}
+
+enum MediaUploadContextType {
+  board
+  memory_draft
+  member
+  capsule
+
+  @@map("media_upload_context_type")
+}
+
+enum MediaVariantKind {
+  primary
+  thumbnail
+  preview
+  poster
+
+  @@map("media_variant_kind")
+}
+
+enum MediaReferenceOwnerType {
+  board_object_image
+  member_portrait
+  member_card_image
+  memory_draft_scene
+  memory_published_scene
+  capsule_content
+
+  @@map("media_reference_owner_type")
+}
+
+model MediaUpload {
+  id                  String                  @id @default(uuid()) @db.Uuid
+  familyId            String                  @db.Uuid
+  family              Family                  @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  uploaderId          String                  @db.Uuid
+  uploader            User                    @relation("MediaUploadUploader", fields: [uploaderId], references: [id], onDelete: Restrict)
+  contextType         MediaUploadContextType
+  contextId           String                  @db.Uuid
+  purpose             MediaPurpose
+  status              MediaUploadStatus       @default(uploading)
+  tempKey             String?                 @unique
+  tempBytes           Int?
+  declaredByteSize    Int?
+  declaredMimeType    String?
+  consentAttestation  Boolean                 @default(false)
+  aiGenerated         Boolean                 @default(false)
+  sourceMetadata      Json?
+  mediaId             String?                 @unique @db.Uuid
+  media               Media?                  @relation("MediaUploadMedia", fields: [mediaId], references: [id], onDelete: SetNull)
+  errorCode           String?
+  expiresAt           DateTime                @db.Timestamptz(3)
+  completedAt         DateTime?               @db.Timestamptz(3)
+  failedAt            DateTime?               @db.Timestamptz(3)
+  cancelledAt         DateTime?               @db.Timestamptz(3)
+  createdAt           DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime                @updatedAt @db.Timestamptz(3)
+
+  @@index([familyId, uploaderId])
+  @@index([expiresAt, status])
+  @@map("media_upload")
+}
+
+model Media {
+  id                String           @id @default(uuid()) @db.Uuid
+  familyId          String?          @db.Uuid
+  family            Family?          @relation(fields: [familyId], references: [id], onDelete: SetNull)
+  uploaderId        String           @db.Uuid
+  uploader          User             @relation("MediaUploader", fields: [uploaderId], references: [id], onDelete: Restrict)
+  type              MediaType
+  purpose           MediaPurpose
+  status            MediaStatus      @default(processing)
+  visibility        MediaVisibility  @default(visible)
+  consentHold       Boolean          @default(false)
+  hiddenAt          DateTime?        @db.Timestamptz(3)
+  primaryStorageKey String           @unique
+  primaryBytes      Int
+  mimeType          String
+  width             Int?
+  height            Int?
+  durationSeconds   Int?
+  sourceMetadata    Json?
+  revision          Int              @default(1)
+  createdAt         DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime         @updatedAt @db.Timestamptz(3)
+  upload            MediaUpload?     @relation("MediaUploadMedia")
+  variants          MediaVariant[]
+  references        MediaReference[]
+
+  @@index([familyId, createdAt])
+  @@index([familyId, status])
+  @@map("media")
+}
+
+model MediaVariant {
+  id         String           @id @default(uuid()) @db.Uuid
+  mediaId    String           @db.Uuid
+  media      Media            @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  kind       MediaVariantKind
+  storageKey String           @unique
+  mimeType   String
+  bytes      Int
+  width      Int?
+  height     Int?
+  createdAt  DateTime         @default(now()) @db.Timestamptz(3)
+
+  @@unique([mediaId, kind])
+  @@index([mediaId])
+  @@map("media_variant")
+}
+
+model MediaReference {
+  id        String                  @id @default(uuid()) @db.Uuid
+  mediaId   String                  @db.Uuid
+  media     Media                   @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  ownerType MediaReferenceOwnerType
+  ownerId   String                  @db.Uuid
+  slotKey   String
+  createdAt DateTime                @default(now()) @db.Timestamptz(3)
+
+  @@unique([ownerType, ownerId, slotKey])
+  @@index([mediaId])
+  @@map("media_reference")
 }
