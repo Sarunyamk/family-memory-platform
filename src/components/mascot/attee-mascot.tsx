@@ -67,6 +67,7 @@ export function AtteeMascot({
 
   return (
     <motion.div
+      key={effectiveState}
       ref={ref}
       role={interactive ? "button" : undefined}
       tabIndex={interactive ? 0 : undefined}
