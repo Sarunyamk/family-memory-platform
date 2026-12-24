@@ -1,5 +1,6 @@
 import { ButtonLink } from "@/components/ui/button-link";
 import { AuthScreenLayout } from "@/features/auth/components/auth-screen-layout";
+import { LoginDoorWelcome } from "@/features/auth/components/login-door-welcome";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { AUTH_ROUTES } from "@/features/auth/constants/auth-routes";
 import { LOGIN_CONTENT } from "@/features/auth/constants/login-content";
@@ -30,6 +31,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </ButtonLink>
       }
     >
+      <LoginDoorWelcome />
       <LoginForm nextPath={nextPath} />
     </AuthScreenLayout>
   );
