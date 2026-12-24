@@ -1,7 +1,7 @@
 # ADR-0057 — Real app shell + Members directory, profile, relatives, and Life Book
 
 วันที่: 2026-12-24
-สถานะ: proposed-for-review (implementation + local checks complete in working tree; awaiting user review/approval before commit; ไม่เปลี่ยนข้อตัดสินใจผลิตภัณฑ์ v1 ใน [ADR-0046](0046-v1-freeze-and-phase0-gate.md))
+สถานะ: committed 2026-12-24 — topic commits `d28a149`, `d752f55`, `3635bc3`, `6fff8a2`, `4177819`, `29d52b9` (+ passphrase policy แยก `3d853bc`; docs/evidence finalized in `29d52b9`) + CI run `51593306218` success; ไม่เปลี่ยนข้อตัดสินใจผลิตภัณฑ์ v1 ใน [ADR-0046](0046-v1-freeze-and-phase0-gate.md)
 เกี่ยวข้อง: [ADR-0006](0006-authorization-permission-matrix-and-audit.md), [ADR-0058](0058-english-only-passphrase-minimum-8.md), [ADR-0009](0009-local-invite-login-and-device-sessions.md), [ADR-0014](0014-shared-tree-layout-and-personal-view.md), [ADR-0016](0016-profile-ownership-and-delegated-editing.md), [ADR-0034](0034-profile-image-sources-and-derived-life-book.md), [ADR-0050](0050-it008-members-tree-life-book-assumptions.md), [ADR-0056](0056-real-auth-login-invite-recovery-help.md), [coding-conventions.md](../coding-conventions.md) §6.1, [workflow.md](../agents/workflow.md) §4
 
 ## บริบท
@@ -76,7 +76,7 @@
   - คลิกพ่อสมปอง → เห็นพ่อแม่ (ปู่สมชาย/ย่าสมศรี) + ลูก; คลิกปู่สมชาย → ปีเกิด 2480/เสียชีวิต 2580/อาชีพ/คำพูดติดปาก/ความชอบ/คู่สมรส ย่าสมศรี
   - `/account` แสดงชื่อเข้าใช้/ครอบครัว + desktop rail (1280px) + sign out → กลับ public home สำเร็จ; test ใช้เวลา ~1.3 นาทีเพราะ Neon RTT
   - ระหว่างทดสอบพบบั๊ก mobile header overflow เมื่อชื่อ Family ยาว (avatar ถูกดันเกิน 390px) → แก้ `header`/`family-chip`/`header-brand-link` แล้ว build/restart และรัน full-stack test ผ่าน; `tests/e2e/auth.spec.ts`/family-pages ครอบ no overflow ของหน้า public
-  - Fixture ตัวอย่าง (`ครอบครัวตรวจสอบ hv1vh`, owner `tmp_ui_owner_hv1vh`) ถูกเก็บไว้ชั่วคราวใน dev DB + dev server รันผ่าน wrapper ที่ `localhost:3000` เพื่อให้ผู้ใช้ตรวจ UI; จะลบ fixture เมื่อจบรอบตรวจ (ไม่ได้ commit ข้อมูลรับรอง)
+  - Fixture ตัวอย่าง (`ครอบครัวตรวจสอบ hv1vh`, owner `tmp_ui_owner_hv1vh`) ถูกเก็บไว้ชั่วคราวใน dev DB + dev server รันผ่าน wrapper ที่ `localhost:3000` เพื่อให้ผู้ใช้ตรวจ UI; ลบ fixture ออกจาก dev DB แล้วหลังจบรอบตรวจ/ก่อน commit (ไม่ได้ commit ข้อมูลรับรอง)
 - หมายเหตุ: ยังไม่ได้รัน full integration suite ทั้งชุด (ใช้เวลา ~15 นาที); รันเฉพาะ targeted DB test ใหม่ + unit/build/e2e ตาม scope
 
 ## ข้อจำกัด/งานต่อ
@@ -93,4 +93,4 @@
 ## ผลกระทบ
 
 - เปลี่ยน `/`, เพิ่ม `/account`, `/families/[familyId]/members`, `/families/[familyId]/members/[memberId]`, `/api/me`; ลบ preview ทั้งหมด; AppShell/nav เป็นของจริง
-- ถัดไปหลังอนุมัติ: commit/push ตาม topic → **real Family Tree** (`GET /api/families/{familyId}/tree` + React Flow/layout) หรือ complaint/แก้ UI ตามผลตรวจ; cleanup fixture ชั่วคราวใน dev DB
+- หลัง commit/push: ต่อด้วย real Family Tree UI ([ADR-0059](0059-real-family-tree-ui-react-flow-and-root-setter.md)); GitHub Actions run `51593306218` (push `29d52b9`) success

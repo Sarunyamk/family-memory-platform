@@ -4,6 +4,8 @@
 สถานะ: accepted (ผู้ใช้ยืนยันแนวทาง v2 หลังดูต้นแบบ 2026-12-23)
 เกี่ยวข้อง: [ADR-0035](0035-tech-stack-libraries-conventions-and-scaffold.md), [ADR-0040](0040-ui-theme-modern-heritage-2.md), [ADR-0046](0046-v1-freeze-and-phase0-gate.md), [mascot-design-and-motion.md](../mascot-design-and-motion.md), [ui-theme-direction-draft.md](../ui-theme-direction-draft.md)
 
+> **อัปเดต 2026-12-24:** ผู้ใช้ยืนยันให้ **Animation เป็น Requirement ของ Design System ตั้งแต่ต้น** (ตาราง [motion-requirements.md](../motion-requirements.md)); เริ่ม implement shared `AtteeMascot`/motion tokens/primitives และ motion ของ Family Tree แล้ว ([ADR-0059](0059-real-family-tree-ui-react-flow-and-root-setter.md)); รายการอื่นในตารางผูกกับหน้าจอ/ฟีเจอร์ที่จะทำถัดไป
+
 ## บริบท
 
 - Theme A — Modern Heritage 2.0 ถูกเลือกไว้ 2026-12-22 (ADR-0040); ก่อนหน้านี้เอกสาร theme ยังไม่ finalize ตัวการ์ตูน/มูฟเมนต์/ลวดลายธีมบอร์ด และระบุข้อเสนอเดิมว่าไม่มี auto-moving/parallax.

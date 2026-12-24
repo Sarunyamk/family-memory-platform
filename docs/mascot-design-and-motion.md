@@ -2,6 +2,8 @@
 
 อัปเดต: 2026-12-23 — ผู้ใช้ยืนยันแนวทาง v2 ([ADR-0047](adr/0047-mascot-and-motion-design.md)); ใช้คู่กับ [ui-theme-direction-draft.md](ui-theme-direction-draft.md) (สี/ตัวอักษร/contrast ของ Theme A Modern Heritage 2.0) และ [test-plan-draft.md](test-plan-draft.md). **ยังไม่ implement UI ในรอบเอกสารนี้** — เป็น design/motion spec สำหรับงาน UI ใน Phase 2–5; ภาพต้นแบบตัวการ์ตูน/motion: [docs/design/attee-mascot-concept.html](design/attee-mascot-concept.html); ภาพต้นแบบธีมบอร์ด v2: [docs/design/board-themes-concept.html](design/board-themes-concept.html)
 
+> **อัปเดต implementation 2026-12-24:** เริ่มใช้จริงแล้วบางส่วน — shared `AtteeMascot` (`src/components/mascot/attee-mascot.tsx`, original SVG + idle bob, reduced-motion static), motion tokens (`src/lib/constants/ui/motion.ts`), button/chip squash-stretch, และ motion ของ Family Tree (card entrance/hover tilt, view switch morph, search camera focus, save checkmark, mascot empty/loading) ตาม [motion-requirements.md](motion-requirements.md) + [ADR-0059](adr/0059-real-family-tree-ui-react-flow-and-root-setter.md); ส่วนที่เหลือในตารางยัง Planned ตามหน้าจอ/ฟีเจอร์
+
 ## 1. ทิศทางภาพรวม
 
 - **Modern Heritage 2.0 × Playful Modern**: คงสีกระดาษอุ่น เขียวป่า อิฐแดง ทอง ของ Theme A แต่บุคลิกสนุก เฮฮา ชอบเล่นการ์ด/ของตื่นเต้น ทันสมัย ไม่หัวโบราณ

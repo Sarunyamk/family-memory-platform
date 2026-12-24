@@ -4,6 +4,8 @@
 สถานะ: committed 2026-12-24 (implementation slice IT-009 3A — 3 topic commits `eea8862`…`d6dd46d`; GitHub Actions run `51547874034` success; ไม่เปลี่ยนข้อตัดสินใจผลิตภัณฑ์ v1 ใน [ADR-0046](0046-v1-freeze-and-phase0-gate.md); งาน UI slice 0 ต่อยอดอยู่ใน [ADR-0052](0052-ui-slice0-design-tokens-and-primitives.md))
 เกี่ยวข้อง: [ADR-0014](0014-shared-tree-layout-and-personal-view.md), [ADR-0035](0035-tech-stack-libraries-conventions-and-scaffold.md), [ADR-0050](0050-it008-members-tree-life-book-assumptions.md), [api-action-contract.md](../api-action-contract.md) §5, [tree-layout.md](../tree-layout.md), [coding-conventions.md](../coding-conventions.md) §6.1
 
+> **อัปเดต 2026-12-24 ([ADR-0059](0059-real-family-tree-ui-react-flow-and-root-setter.md)):** `TREE_LAYOUT_METRICS` ปรับเป็น portrait card `cardWidth=156, cardHeight=204, columnGap=30, rowGap=88, padding=48` เพื่อให้ตรง prototype/Theme Direction (visual units; API field names/algorithm semantics ไม่เปลี่ยน); ตัวเลข performance/JSON bytes เดิมในเอกสารนี้เป็นของ metrics 220×120 ก่อนปรับ — ต้องวัดใหม่ใน QA21 ห้ามถือว่า performance ผ่านจากตัวเลขเดิม
+
 ## บริบท
 
 IT-009 ระยะ 3A ต้องเพิ่ม backend สำหรับอ่านผังตามบริบท Family/Group พร้อมตำแหน่งผังร่วมที่ deterministic, ตรวจสิทธิ์/ขอบเขตข้อมูลตามผัง และมีชุดข้อมูล/การวัด 300 และ 1,000 คน 10 รุ่นก่อนเริ่ม UI slice 0. เอกสารนี้บันทึก field/query/แนวทาง/algorithm/performance ที่เลือกและข้อจำกัดที่ยังเปิด.

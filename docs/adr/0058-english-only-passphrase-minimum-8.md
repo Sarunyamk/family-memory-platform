@@ -1,7 +1,7 @@
 # ADR-0058 — English-only ASCII passphrase with minimum 8 characters
 
 วันที่: 2026-12-24
-สถานะ: proposed-for-review (implementation + local checks complete in working tree; awaiting user review/approval before commit; supersedes specific passphrase clauses in [ADR-0009](0009-local-invite-login-and-device-sessions.md), [authentication.md](../authentication.md), and API contract docs; ไม่เปลี่ยนข้อตัดสินใจผลิตภัณฑ์ v1 อื่นใน [ADR-0046](0046-v1-freeze-and-phase0-gate.md))
+สถานะ: committed 2026-12-24 — topic commit `3d853bc` (+ docs/evidence finalized in `29d52b9`) + CI run `51593306218` success; supersedes specific passphrase clauses in [ADR-0009](0009-local-invite-login-and-device-sessions.md), [authentication.md](../authentication.md), and API contract docs; ไม่เปลี่ยนข้อตัดสินใจผลิตภัณฑ์ v1 อื่นใน [ADR-0046](0046-v1-freeze-and-phase0-gate.md)
 เกี่ยวข้อง: [ADR-0009](0009-local-invite-login-and-device-sessions.md), [ADR-0035](0035-tech-stack-libraries-conventions-and-scaffold.md), [ADR-0044](0044-better-auth-internal-email-placeholder.md), [ADR-0056](0056-real-auth-login-invite-recovery-help.md), [ADR-0057](0057-real-app-shell-members-profile-life-book.md), [authentication.md](../authentication.md), [requirements.md](../requirements.md)
 
 ## บริบท
@@ -39,6 +39,8 @@
 - `pnpm test:e2e` → **9 passed** (auth 6 + smoke + family-pages 2) รวมเคส login/invite แสดง error ภาษาอังกฤษเท่านั้นและขั้นต่ำ 8 ตัวอักษร
 - Targeted DB integration เพิ่ม: `src/server/auth/invitations.integration.test.ts` → **7/7 passed** (278.01s; ใช้ fixture รหัสผ่านอังกฤษ รวม redeem new/existing/decline/race/rate limit)
 - ตรวจ UI ผ่าน fixture ที่รันอยู่: รหัสผ่าน `OurRootsReview2026!` (อังกฤษ 20 ตัวอักษร) login ผ่าน 200
+
+- GitHub Actions run `51593306218` (push `29d52b9`) success หลัง commit/push ชุด tests/docs; fixture ตรวจ UI ถูกลบออกจาก dev DB แล้ว
 
 ## ข้อจำกัด
 
