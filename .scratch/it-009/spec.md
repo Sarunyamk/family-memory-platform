@@ -1,7 +1,7 @@
 # IT-009 — Tree read/layout API + performance dataset (3A backend slice)
 
 Type: implementation task
-Status: 3A committed (3 topic commits `eea8862`…`d6dd46d`; CI `51547874034`); UI slice 0 committed (`aa5df99`…`c3549de`; CI `51557138611`); UI slice 1 committed (`bdd05bd`…`0d86271`; CI `51559136430`); UI slice 2 (member profile/relatives/Life Book preview) implemented + local checks passed in working tree — awaiting user review/approval before commit/push
+Status: 3A committed (`eea8862`…`d6dd46d`; CI `51547874034`); UI slice 0 committed (`aa5df99`…`c3549de`; CI `51557138611`); UI slice 1 committed (`bdd05bd`…`0d86271`; CI `51559136430`); UI slice 2 committed (`e9374de`…`152cac3`; CI `51560600816`); UI slice 3 auth/login/invite/recovery preview implemented + local checks passed in working tree — awaiting user review/approval before commit/push
 Phase: Phase 3 / P2
 Owner: OpenCode
 Updated: 2026-12-24
@@ -43,7 +43,7 @@ Dependencies: IT-008 (Member/Relationship/SiblingOrder/GenerationState/TreeRoot)
 ## Open items / limitations
 
 - Performance เป้า NFR-01 p95 ≤800 ms **ยังไม่ผ่านใน local/dev นี้** (Neon US East RTT 250–320 ms/query × ~9 query); ต้องวัด region deploy จริง/ลด round trips/QA21/Ops20 — ไม่ใช่ runtime proof.
-- UI slice 0 committed `aa5df99`…`c3549de` (CI `51557138611`); UI slice 1 committed `bdd05bd`…`0d86271` (CI `51559136430`); UI slice 2 อยู่ใน working tree รอตรวจ (profile detail/relatives/Life Book preview); ยังไม่มี tree canvas/feature screens — ต้องแยก slice ตามกฎ incremental UI; layout ยังไม่ผ่าน visual/UX/TR-01–18.
+- UI slice 0 committed `aa5df99`…`c3549de` (CI `51557138611`); UI slice 1 committed `bdd05bd`…`0d86271` (CI `51559136430`); UI slice 2 committed `e9374de`…`152cac3` (CI `51560600816`); UI slice 3 auth preview อยู่ใน working tree รอตรวจ; UI slice 4/tree canvas/feature screens ยังไม่เริ่ม — ต้องแยก slice ตามกฎ incremental UI; layout ยังไม่ผ่าน visual/UX/TR-01–18.
 - ยังไม่มี cursor/pagination; 1,000-member snapshot ~1.06 MB.
 - ยังไม่มี rate limit ของ route / realtime invalidation / multi-instance race proof.
 - Group branch อ่านได้โดยไม่ต้องเป็นสมาชิกกลุ่ม (ตาม ADR-0014) และ groupName ปรากฏใน context — ยืนยันกับ privacy/QA.
@@ -75,7 +75,9 @@ Evidence (local, 2026-12-24):
 - Preview: `http://localhost:3000/preview/ui/members` (+ `/loading`, `/empty`, `/error`, `/no-permission`).
 - Limitations: no API/auth wiring yet (sample data + client-side filter only), no pagination/server search/URL sync/real images/profile actions; no Firefox/Safari/device/200% zoom/reduced-motion browser/visual regression/LCP-CLS proof; automated axe not manual a11y review.
 
-## 3B UI slice 2 — Member profile detail + relatives + Life Book preview (in review)
+## 3B UI slice 2 — Member profile detail + relatives + Life Book preview (committed)
+
+Commits: `e9374de` (feature), `9331147` (tests), `152cac3` (docs); CI run `51560600816` success.
 
 Scope: members feature additions (`types.ts`, `utils/build-member-profile-detail-view.ts`, `components/{member-profile-overview,member-profile-header-card,member-profile-facts-card,member-profile-skeleton,member-profile-loading,member-relatives-section,member-life-book-section,member-life-book-memory-card,member-life-book-empty,member-life-book-error,member-life-book-skeleton}.tsx`), preview `src/features/ui-preview/{constants/member-profile-preview-content.ts,components/{member-profile-preview-header,member-profile-preview-state-nav,ui-member-profile-preview-layout,members-preview-header}.tsx}`, routes `/preview/ui/members/profile` + `/loading|/empty-life-book|/error`; docs [ADR-0054](../../docs/adr/0054-ui-slice2-member-profile-and-life-book-preview.md).
 
@@ -85,3 +87,15 @@ Evidence (local, 2026-12-24):
 - `pnpm test:e2e` → 10 passed (7 slice 0/1 + 3 slice 2: mobile profile from link + facts/relatives/Life Book + axe 0 + no overflow; viewports 360/390/768/1440 no overflow; loading/empty-life-book/error states distinct + state nav aria-current + axe 0 each).
 - Preview: `http://localhost:3000/preview/ui/members/profile` (+ `/loading`, `/empty-life-book`, `/error`).
 - Limitations: no API/auth wiring yet (sample profile/relatives/Life Book data; static route not `[memberId]`), no real images/profile action/pagination/EventDate comparator integration; no Firefox/Safari/device/200% zoom/reduced-motion browser/visual regression/LCP-CLS proof; automated axe not manual a11y review.
+
+## 3B UI slice 3 — Auth/login + invite + recovery preview (in review)
+
+Scope: `src/features/auth/{hooks/{use-passphrase-visibility,use-preview-form-submit}.ts,components/{auth-screen-layout,auth-error-summary,passphrase-field,remember-device-field,login-preview-form,login-error-preview,login-loading-preview,invite-inspect-form,invite-details-card,invite-redeem-form,invite-invalid-notice,recovery-form,recovery-invalid-notice}.tsx}`, preview `src/features/ui-preview/{constants/auth-preview-content.ts,components/{auth-preview-shell,auth-preview-nav,preview-page-header}.tsx}`, routes `/preview/auth/login` (+`/loading`,`/error`), `/preview/auth/invite` (+`/details`,`/redeem`,`/invalid`), `/preview/auth/recovery` (+`/invalid`); docs [ADR-0055](../../docs/adr/0055-ui-slice3-auth-login-invite-recovery-preview.md).
+
+Evidence (local, 2026-12-24):
+- `pnpm test` → 100 passed / 36 skipped (no new unit; e2e/axe coverage).
+- `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build` → passed (static routes 9 auth pages added).
+- `pnpm test:e2e` → 14 passed (10 prior + 4 auth: mobile login passphrase toggle + remember + submit notice + axe 0 + no overflow; viewports 360/390/768/1440 no overflow; invite details→redeem + recovery submit notice; 8 auth routes axe 0).
+- Preview: `http://localhost:3000/preview/auth/login`, `/preview/auth/invite`, `/preview/auth/recovery` + state routes.
+- Notes: stopped stale local `next start` process on port 3000 before rerun (old build served mismatched assets) — restart `pnpm start` after build for local preview.
+- Limitations: no API/auth/session/CSRF/rate-limit/reauth wiring; preview forms preventDefault only (no validation/submission); no existing-user invite redeem/decline/recovery-success/redirect flows; no Firefox/Safari/device/200% zoom/reduced-motion browser/visual regression/LCP-CLS proof; automated axe not manual a11y review.

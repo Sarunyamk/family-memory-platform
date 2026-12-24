@@ -1,7 +1,7 @@
 # ADR-0054 — UI slice 2: Member profile detail, relatives, and Life Book preview
 
 วันที่: 2026-12-24
-สถานะ: proposed-for-review (implementation + local checks complete in working tree; awaiting user review/approval before commit; ไม่เปลี่ยนข้อตัดสินใจผลิตภัณฑ์ v1 ใน [ADR-0046](0046-v1-freeze-and-phase0-gate.md))
+สถานะ: committed 2026-12-24 (UI slice 2 — 3 topic commits `e9374de`…`152cac3`; GitHub Actions run `51560600816` success; ไม่เปลี่ยนข้อตัดสินใจผลิตภัณฑ์ v1 ใน [ADR-0046](0046-v1-freeze-and-phase0-gate.md); UI slice 3 อยู่ใน [ADR-0055](0055-ui-slice3-auth-login-invite-recovery-preview.md))
 เกี่ยวข้อง: [ADR-0040](0040-ui-theme-modern-heritage-2.md), [ADR-0050](0050-it008-members-tree-life-book-assumptions.md), [ADR-0052](0052-ui-slice0-design-tokens-and-primitives.md), [ADR-0053](0053-ui-slice1-members-list-and-profile-card.md), [coding-conventions.md](../coding-conventions.md) §6.1, [workflow.md](../agents/workflow.md) §4
 
 ## บริบท
