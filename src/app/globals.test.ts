@@ -92,7 +92,7 @@ describe("Modern Heritage 2.0 design tokens", () => {
   it("keeps raw hex colors out of app pages and shared components", () => {
     const appRoot = path.dirname(fileURLToPath(import.meta.url));
     const componentRoot = path.resolve(appRoot, "..", "components");
-    const featureRoot = path.resolve(appRoot, "..", "features", "ui-preview");
+    const featureRoot = path.resolve(appRoot, "..", "features");
     const offenders: string[] = [];
     for (const file of [
       ...collectSourceFiles(appRoot),
