@@ -10,6 +10,7 @@ import {
   MEMORY_THEMES,
   type EventDatePrecision,
 } from "@/domain/constants/memories";
+import { mediaDeclaredMimeTypeSchema, mediaSourceMetadataSchema } from "@/domain/schemas/media";
 
 function normalizePlainText(value: string): string {
   return value.normalize("NFC");
@@ -161,6 +162,14 @@ export type MemoryEventDateView =
 
 export type MemoryAudienceView = "family" | { type: "group"; groupId: string };
 
+export type MemorySceneView = {
+  sceneId: string;
+  position: number;
+  mediaId: string;
+  mediaType: "image" | "video";
+  text: string | null;
+};
+
 export type MemoryView = {
   memoryId: string;
   familyId: string;
@@ -177,9 +186,90 @@ export type MemoryView = {
   draftRevision: number;
   publishedRevision: number | null;
   statusRevision: number;
+  scenes: MemorySceneView[];
   createdAt: string;
   updatedAt: string;
 };
+
+const memorySceneTextSchema = nullableTrimmedText(MEMORY_LIMITS.sceneTextMaxLength);
+const memoryScenePositionSchema = z.number().int().min(0).max(MEMORY_LIMITS.scenesMax);
+
+export const addMemorySceneInputSchema = z
+  .object({
+    mediaId: z.string().uuid().optional(),
+    uploadId: z.string().uuid().optional(),
+    text: memorySceneTextSchema,
+    position: memoryScenePositionSchema.optional(),
+    expectedDraftRevision: z.number().int().positive(),
+  })
+  .strict()
+  .superRefine((value, context) => {
+    const hasMedia = value.mediaId !== undefined;
+    const hasUpload = value.uploadId !== undefined;
+    if (hasMedia === hasUpload) {
+      context.addIssue({
+        code: "custom",
+        path: ["mediaId"],
+        message: "Provide exactly one of mediaId or uploadId",
+      });
+    }
+  });
+
+export const updateMemorySceneInputSchema = z
+  .object({
+    mediaId: z.string().uuid().optional(),
+    text: memorySceneTextSchema,
+    position: memoryScenePositionSchema.optional(),
+    expectedDraftRevision: z.number().int().positive(),
+  })
+  .strict()
+  .superRefine((value, context) => {
+    const hasSceneField =
+      value.mediaId !== undefined || value.text !== undefined || value.position !== undefined;
+    if (!hasSceneField) {
+      context.addIssue({
+        code: "custom",
+        path: ["body"],
+        message: "At least one scene field is required",
+      });
+    }
+  });
+
+export const deleteMemorySceneInputSchema = z
+  .object({
+    expectedDraftRevision: z.number().int().positive(),
+  })
+  .strict();
+
+export const reorderMemoryScenesInputSchema = z
+  .object({
+    orderedSceneIds: z
+      .array(z.string().uuid())
+      .min(1)
+      .max(MEMORY_LIMITS.scenesMax)
+      .refine((ids) => new Set(ids).size === ids.length, {
+        message: "Duplicate scene ids are not allowed",
+      }),
+    expectedDraftRevision: z.number().int().positive(),
+  })
+  .strict();
+
+export const memoryDraftMediaUploadInputSchema = z
+  .object({
+    purpose: z.enum(["memory_cover", "memory_scene_image", "memory_scene_video"]),
+    declaredByteSize: z.number().int().positive().optional(),
+    declaredMimeType: mediaDeclaredMimeTypeSchema.optional(),
+    consentAttestation: z.boolean().optional(),
+    aiGenerated: z.boolean().optional(),
+    sourceMetadata: mediaSourceMetadataSchema.optional(),
+  })
+  .strict();
+
+export type AddMemorySceneInput = z.infer<typeof addMemorySceneInputSchema>;
+export type UpdateMemorySceneInput = z.infer<typeof updateMemorySceneInputSchema>;
+export type DeleteMemorySceneInput = z.infer<typeof deleteMemorySceneInputSchema>;
+export type ReorderMemoryScenesInput = z.infer<typeof reorderMemoryScenesInputSchema>;
+export type MemoryDraftMediaUploadInput = z.infer<typeof memoryDraftMediaUploadInputSchema>;
 
 export function normalizeMemoryEventDate(input: MemoryEventDateInput | null | undefined): {
   eventPrecision: EventDatePrecision;

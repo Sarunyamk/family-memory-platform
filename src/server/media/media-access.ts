@@ -14,6 +14,7 @@ import {
   validationFailedError,
 } from "@/server/http/api-errors";
 import { requireActiveFamilyMembership } from "./media-authorization";
+import { resolveMemoryAccess } from "@/server/memories/memory-access";
 import type { MediaObjectStorage } from "./media-object-storage";
 
 export type MediaAccessUrlResult = {
@@ -42,15 +43,29 @@ export async function issueMediaAccessUrl(params: {
   const { db, storage, actor, familyId, mediaId, variant } = params;
   const now = params.now ?? new Date();
   if (!isUuid(familyId) || !isUuid(mediaId)) throw notFoundOrNoAccessError();
-  await requireActiveFamilyMembership(db, actor, familyId);
+  const context = await requireActiveFamilyMembership(db, actor, familyId);
 
   const media = await db.media.findFirst({
     where: { id: mediaId, familyId },
+    include: { upload: { select: { contextType: true, contextId: true } } },
   });
   if (!media) throw notFoundOrNoAccessError();
   if (media.visibility === "hidden") throw notFoundOrNoAccessError();
   if (media.status !== "ready") throw sourceNotReadyError();
   if (media.consentHold) throw consentHoldError();
+  if (media.upload?.contextType === "memory_draft") {
+    const memory = await db.memory.findFirst({
+      where: { id: media.upload.contextId, familyId },
+    });
+    if (!memory) throw notFoundOrNoAccessError();
+    const permission = await resolveMemoryAccess({
+      db,
+      membership: context.membership,
+      memory,
+      actorUserId: context.actor.id,
+    });
+    if (!permission.canEditDraft) throw notFoundOrNoAccessError();
+  }
 
   const kind = resolveVariantKind(variant);
   if (!isVariantAllowedForMediaType(media.type, kind)) {

@@ -583,6 +583,7 @@ model Media {
   portraitMembers   Member[]         @relation("MemberPortraitMedia")
   cardImageMembers  Member[]         @relation("MemberCardImageMedia")
   coverMemories     Memory[]         @relation("MemoryCover")
+  draftScenes       MemoryScene[]    @relation("MemorySceneMedia")
 
   @@index([familyId, createdAt])
   @@index([familyId, status])
@@ -974,9 +975,26 @@ model Memory {
   statusRevision    Int                 @default(1)
   createdAt         DateTime            @default(now()) @db.Timestamptz(3)
   updatedAt         DateTime            @updatedAt @db.Timestamptz(3)
+  scenes            MemoryScene[]
 
   @@index([familyId, status, updatedAt])
   @@index([familyId, creatorUserId])
   @@index([audienceGroupId])
   @@map("memory")
+}
+
+model MemoryScene {
+  id        String   @id @default(uuid()) @db.Uuid
+  memoryId  String   @db.Uuid
+  memory    Memory   @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+  position  Int
+  mediaId   String   @db.Uuid
+  media     Media    @relation("MemorySceneMedia", fields: [mediaId], references: [id], onDelete: Restrict)
+  text      String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([memoryId, position])
+  @@index([mediaId])
+  @@map("memory_scene")
 }

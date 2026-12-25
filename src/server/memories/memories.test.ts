@@ -44,6 +44,7 @@ describe("projectMemory", () => {
       draftRevision: 2,
       publishedRevision: null,
       statusRevision: 1,
+      scenes: [],
       createdAt: "2026-12-25T00:00:00.000Z",
       updatedAt: "2026-12-25T01:00:00.000Z",
     });
@@ -65,5 +66,40 @@ describe("projectMemory", () => {
       type: "group",
       groupId: "44444444-4444-4444-8444-444444444444",
     });
+  });
+
+  it("projects scenes sorted by position with media type", () => {
+    const view = projectMemory(MEMORY_ROW, [
+      {
+        id: "66666666-6666-4666-8666-666666666666",
+        position: 1,
+        mediaId: "77777777-7777-4777-8777-777777777777",
+        text: "ภาพที่สอง",
+        media: { type: "video" },
+      },
+      {
+        id: "55555555-5555-4555-8555-555555555555",
+        position: 0,
+        mediaId: "88888888-8888-4888-8888-888888888888",
+        text: null,
+        media: { type: "image" },
+      },
+    ]);
+    expect(view.scenes).toEqual([
+      {
+        sceneId: "55555555-5555-4555-8555-555555555555",
+        position: 0,
+        mediaId: "88888888-8888-4888-8888-888888888888",
+        mediaType: "image",
+        text: null,
+      },
+      {
+        sceneId: "66666666-6666-4666-8666-666666666666",
+        position: 1,
+        mediaId: "77777777-7777-4777-8777-777777777777",
+        mediaType: "video",
+        text: "ภาพที่สอง",
+      },
+    ]);
   });
 });

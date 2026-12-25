@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
+  addMemorySceneInputSchema,
   createMemoryInputSchema,
+  deleteMemorySceneInputSchema,
   memoryAudienceSchema,
+  memoryDraftMediaUploadInputSchema,
   memoryEventDateSchema,
   normalizeMemoryAudience,
   normalizeMemoryEventDate,
+  reorderMemoryScenesInputSchema,
   toMemoryAudienceView,
   toMemoryEventDateView,
   updateMemoryDraftInputSchema,
+  updateMemorySceneInputSchema,
 } from "./memory";
 
 describe("memory domain schemas", () => {
@@ -98,6 +103,60 @@ describe("memory domain schemas", () => {
       eventDate: { precision: "day", year: 2567, month: 12, day: 25 },
       expectedDraftRevision: 3,
     });
+  });
+
+  it("validates scene add/update/delete/reorder and draft media upload inputs", () => {
+    const mediaId = "11111111-1111-4111-8111-111111111111";
+    const uploadId = "22222222-2222-4222-8222-222222222222";
+    const sceneId = "33333333-3333-4333-8333-333333333333";
+    expect(
+      addMemorySceneInputSchema.parse({ mediaId, text: "  ข้อความ  ", expectedDraftRevision: 1 }),
+    ).toEqual({
+      mediaId,
+      text: "ข้อความ",
+      expectedDraftRevision: 1,
+    });
+    expect(
+      addMemorySceneInputSchema.parse({ uploadId, position: 0, expectedDraftRevision: 2 }),
+    ).toEqual({
+      uploadId,
+      position: 0,
+      expectedDraftRevision: 2,
+    });
+    expect(() => addMemorySceneInputSchema.parse({})).toThrow();
+    expect(() => addMemorySceneInputSchema.parse({ mediaId, uploadId })).toThrow();
+    expect(() => updateMemorySceneInputSchema.parse({ expectedDraftRevision: 1 })).toThrow();
+    expect(
+      updateMemorySceneInputSchema.parse({
+        text: null,
+        position: 2,
+        expectedDraftRevision: 3,
+      }),
+    ).toEqual({ text: null, position: 2, expectedDraftRevision: 3 });
+    expect(deleteMemorySceneInputSchema.parse({ expectedDraftRevision: 2 })).toEqual({
+      expectedDraftRevision: 2,
+    });
+    expect(
+      reorderMemoryScenesInputSchema.parse({
+        orderedSceneIds: [sceneId],
+        expectedDraftRevision: 2,
+      }),
+    ).toEqual({ orderedSceneIds: [sceneId], expectedDraftRevision: 2 });
+    expect(() =>
+      reorderMemoryScenesInputSchema.parse({
+        orderedSceneIds: [sceneId, sceneId],
+        expectedDraftRevision: 2,
+      }),
+    ).toThrow();
+    expect(
+      memoryDraftMediaUploadInputSchema.parse({
+        purpose: "memory_scene_image",
+        consentAttestation: true,
+      }),
+    ).toEqual({ purpose: "memory_scene_image", consentAttestation: true });
+    expect(() =>
+      memoryDraftMediaUploadInputSchema.parse({ purpose: "profile_portrait" }),
+    ).toThrow();
   });
 
   it("maps event date and audience values between input, columns, and wire view", () => {

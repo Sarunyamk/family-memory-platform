@@ -13,7 +13,7 @@ import {
   assertMediaUploadCompleteReplayAccess,
   completeMediaUpload,
 } from "@/server/media/media-uploads";
-import { authorizeMemberMediaUploadContext } from "@/server/members/member-media-eligibility";
+import { authorizeMediaUploadContext } from "@/server/media/media-upload-context";
 
 export const dynamic = "force-dynamic";
 
@@ -56,7 +56,7 @@ export async function POST(request: Request, context: Context): Promise<Response
           familyId,
           uploadId,
           requestId,
-          authorizeContext: authorizeMemberMediaUploadContext,
+          authorizeContext: authorizeMediaUploadContext,
         });
         if (data.status === "duplicate_choice_required") {
           return { data, status: 200 };

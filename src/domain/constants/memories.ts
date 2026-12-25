@@ -41,9 +41,18 @@ export const MEMORY_EVENT_YEAR_BOUNDS = {
 export const MEMORY_LIMITS = {
   titleMaxLength: 120,
   descriptionMaxLength: 2000,
+  sceneTextMaxLength: 500,
+  scenesMax: 22,
+  imageScenesMax: 20,
+  videoScenesMax: 2,
+  videoMaxDurationSeconds: 600,
 } as const;
 
 export const MEMORY_AUDIT_ACTIONS = {
   memoryCreate: "memory_create",
   memoryDraftUpdate: "memory_draft_update",
+  memorySceneAdd: "memory_scene_add",
+  memorySceneUpdate: "memory_scene_update",
+  memorySceneDelete: "memory_scene_delete",
+  memorySceneReorder: "memory_scene_reorder",
 } as const;

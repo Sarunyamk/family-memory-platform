@@ -69,6 +69,11 @@ export const IDEMPOTENCY_ACTIONS = {
   siblingOrderSet: "families.siblingOrders.set",
   memoryCreate: "families.memories.create",
   memoryDraftUpdate: "families.memories.draftUpdate",
+  memoryDraftMediaUploadInitiate: "families.memories.draftMediaUploads.initiate",
+  memorySceneAdd: "families.memories.scenes.add",
+  memorySceneUpdate: "families.memories.scenes.update",
+  memorySceneDelete: "families.memories.scenes.delete",
+  memorySceneReorder: "families.memories.scenes.reorder",
   treeRootSet: "families.tree.root.set",
   groupTreeRootSet: "families.groups.tree.root.set",
 } as const;

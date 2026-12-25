@@ -1,4 +1,12 @@
-import type { Media, Memory, Membership, PrismaClient, User } from "@/generated/prisma/client";
+import type {
+  Media,
+  Memory,
+  MemoryScene,
+  Membership,
+  Prisma,
+  PrismaClient,
+  User,
+} from "@/generated/prisma/client";
 import { MEMORY_AUDIT_ACTIONS, MEMORY_DEFAULTS } from "@/domain/constants/memories";
 import {
   normalizeMemoryAudience,
@@ -23,6 +31,23 @@ import {
   validationFailedError,
 } from "@/server/http/api-errors";
 import { assertQuotaAllowsNewItem } from "@/server/quotas/quotas";
+import { resolveMemoryAccess } from "./memory-access";
+import { assertMemoryMediaEligible } from "./memory-media-eligibility";
+
+export const memoryWithScenesInclude = {
+  scenes: {
+    include: { media: { select: { type: true } } },
+    orderBy: [{ position: "asc" }, { id: "asc" }],
+  },
+} satisfies Prisma.MemoryInclude;
+
+export type MemoryWithScenes = Prisma.MemoryGetPayload<{
+  include: typeof memoryWithScenesInclude;
+}>;
+
+export type MemorySceneProjectionRow = Pick<MemoryScene, "id" | "position" | "mediaId" | "text"> & {
+  media: { type: "image" | "video" };
+};
 
 function roleSummary(membership: Membership): string {
   return membership.roles[0] ?? "family_member";
@@ -35,7 +60,10 @@ function audienceInputFromRow(memory: Memory): MemoryAudienceInput {
   return "family";
 }
 
-export function projectMemory(memory: Memory): MemoryView {
+export function projectMemory(
+  memory: Memory,
+  scenes: readonly MemorySceneProjectionRow[] = [],
+): MemoryView {
   return {
     memoryId: memory.id,
     familyId: memory.familyId,
@@ -52,46 +80,22 @@ export function projectMemory(memory: Memory): MemoryView {
     draftRevision: memory.draftRevision,
     publishedRevision: memory.publishedRevision,
     statusRevision: memory.statusRevision,
+    scenes: [...scenes]
+      .sort((a, b) => a.position - b.position || a.id.localeCompare(b.id))
+      .map((scene) => ({
+        sceneId: scene.id,
+        position: scene.position,
+        mediaId: scene.mediaId,
+        mediaType: scene.media.type,
+        text: scene.text,
+      })),
     createdAt: memory.createdAt.toISOString(),
     updatedAt: memory.updatedAt.toISOString(),
   };
 }
 
-type MemoryAccessDb = Pick<PrismaClient, "groupMembership">;
-
-async function isGroupMember(
-  db: MemoryAccessDb,
-  groupId: string,
-  userId: string,
-): Promise<boolean> {
-  const membership = await db.groupMembership.findUnique({
-    where: { groupId_userId: { groupId, userId } },
-    select: { id: true },
-  });
-  return Boolean(membership);
-}
-
-async function resolveMemoryAccess(params: {
-  db: MemoryAccessDb;
-  membership: Membership;
-  memory: Memory;
-  actorUserId: string;
-}): Promise<{ canView: boolean; canEditDraft: boolean }> {
-  const { db, membership, memory, actorUserId } = params;
-  const isCreator = memory.creatorUserId === actorUserId;
-  const isFamilyOwner = membership.roles.includes("family_owner");
-  const inAudience =
-    memory.audienceType === "family" ||
-    (memory.audienceGroupId !== null &&
-      (await isGroupMember(db, memory.audienceGroupId, actorUserId)));
-  const canManageDraft = isCreator || (isFamilyOwner && inAudience);
-  if (memory.status === "draft") {
-    return { canView: canManageDraft, canEditDraft: canManageDraft };
-  }
-  if (memory.status === "archived") {
-    return { canView: inAudience, canEditDraft: false };
-  }
-  return { canView: inAudience, canEditDraft: canManageDraft && inAudience };
+export function projectMemoryWithScenes(memory: MemoryWithScenes): MemoryView {
+  return projectMemory(memory, memory.scenes);
 }
 
 async function assertMemoryAudienceAllowed(params: {
@@ -123,26 +127,7 @@ async function assertMemoryAudienceAllowed(params: {
   return { audienceType: "group", audienceGroupId: group.id };
 }
 
-async function assertCoverMediaEligible(params: {
-  db: Pick<PrismaClient, "media">;
-  familyId: string;
-  mediaId: string;
-}): Promise<Pick<Media, "id">> {
-  const media = await params.db.media.findUnique({
-    where: { id: params.mediaId },
-    select: { id: true, familyId: true, visibility: true, consentHold: true },
-  });
-  if (!media || media.familyId !== params.familyId) {
-    throw validationFailedError([{ field: "coverMediaId", code: "INVALID_MEDIA" }]);
-  }
-  if (media.visibility === "hidden") {
-    throw validationFailedError([{ field: "coverMediaId", code: "MEDIA_HIDDEN" }]);
-  }
-  if (media.consentHold) {
-    throw validationFailedError([{ field: "coverMediaId", code: "MEDIA_CONSENT_HOLD" }]);
-  }
-  return media;
-}
+export type MemoryCoverMedia = Pick<Media, "id">;
 
 /**
  * Creates a working draft Memory for any active Family member (Viewer
@@ -174,7 +159,13 @@ export async function createMemoryDraft(params: {
     });
     const coverMedia =
       input.coverMediaId !== undefined && input.coverMediaId !== null
-        ? await assertCoverMediaEligible({ db: tx, familyId, mediaId: input.coverMediaId })
+        ? await assertMemoryMediaEligible({
+            db: tx,
+            familyId,
+            memoryId: null,
+            mediaId: input.coverMediaId,
+            role: "cover",
+          })
         : null;
     const eventDate = normalizeMemoryEventDate(input.eventDate);
     const created = await tx.memory.create({
@@ -236,7 +227,10 @@ export async function getMemoryDetail(params: {
   const { db, actor, familyId, memoryId } = params;
   if (!isUuid(familyId) || !isUuid(memoryId)) throw notFoundOrNoAccessError();
   const access = await requireActiveFamilyMembership(db, actor, familyId);
-  const memory = await db.memory.findFirst({ where: { id: memoryId, familyId } });
+  const memory = await db.memory.findFirst({
+    where: { id: memoryId, familyId },
+    include: memoryWithScenesInclude,
+  });
   if (!memory) throw notFoundOrNoAccessError();
   const permission = await resolveMemoryAccess({
     db,
@@ -245,13 +239,12 @@ export async function getMemoryDetail(params: {
     actorUserId: access.actor.id,
   });
   if (!permission.canView) throw notFoundOrNoAccessError();
-  return projectMemory(memory);
+  return projectMemoryWithScenes(memory);
 }
 
 /**
  * Updates working draft metadata (title, description, event date, catalog
- * fields, audience, cover) with expectedDraftRevision + audit. Scenes, tags,
- * publish and lifecycle transitions are added in later IT-015 slices.
+ * fields, audience, cover) with expectedDraftRevision + audit.
  */
 export async function updateMemoryDraft(params: {
   db: PrismaClient;
@@ -306,10 +299,12 @@ export async function updateMemoryDraft(params: {
         : input.coverMediaId === null
           ? null
           : (
-              await assertCoverMediaEligible({
+              await assertMemoryMediaEligible({
                 db: tx,
                 familyId,
+                memoryId: memory.id,
                 mediaId: input.coverMediaId,
+                role: "cover",
               })
             ).id;
     const eventDate =
@@ -336,6 +331,7 @@ export async function updateMemoryDraft(params: {
         ...(coverMediaId !== undefined ? { coverMediaId } : {}),
         draftRevision: { increment: 1 },
       },
+      include: memoryWithScenesInclude,
     });
     await writeAuditEvent(tx, {
       action: MEMORY_AUDIT_ACTIONS.memoryDraftUpdate,
@@ -353,7 +349,7 @@ export async function updateMemoryDraft(params: {
         draftRevisionAfter: updated.draftRevision,
       },
     });
-    return projectMemory(updated);
+    return projectMemoryWithScenes(updated);
   }, DB_TRANSACTION_OPTIONS);
 }
 
