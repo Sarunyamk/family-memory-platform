@@ -1,4 +1,5 @@
-import type { MemberProfileDetailView } from "../types";
+import type { MemberCustodyData, MemberProfileDetailView } from "../types";
+import { MemberCustodyManager } from "./member-custody-manager";
 import { MemberDeleteSection } from "./member-delete-section";
 import { MemberGenerationManager } from "./member-generation-manager";
 import { MemberImageManager } from "./member-image-manager";
@@ -11,6 +12,7 @@ export type MemberProfileOverviewProps = {
   canEditImages: boolean;
   canManageGeneration: boolean;
   canDeleteMember: boolean;
+  custody: MemberCustodyData | null;
   treeRevision: number;
 };
 
@@ -20,6 +22,7 @@ export function MemberProfileOverview({
   canEditImages,
   canManageGeneration,
   canDeleteMember,
+  custody,
   treeRevision,
 }: MemberProfileOverviewProps) {
   return (
@@ -55,6 +58,9 @@ export function MemberProfileOverview({
           hasOverride={member.hasOverride}
           generationConflict={member.generationConflict}
         />
+      ) : null}
+      {custody ? (
+        <MemberCustodyManager familyId={familyId} memberId={member.memberId} custody={custody} />
       ) : null}
       {canDeleteMember ? (
         <MemberDeleteSection

@@ -160,6 +160,64 @@ export type MemberGenerationData = {
   treeRevision: number;
 };
 
+export type MemberCustodyUser = {
+  userId: string;
+  username: string | null;
+  displayName: string;
+};
+
+export type MemberHelperView = MemberCustodyUser & {
+  status: "active" | "suspended";
+  confirmedAt: string | null;
+  userStatus: "active" | "inactive";
+};
+
+export type MemberCustodyData = {
+  custodyRevision: number;
+  ownerLinked: boolean;
+  canManageHelpers: boolean;
+  canConfirmHelpers: boolean;
+  canManageCustodian: boolean;
+  helpers: MemberHelperView[];
+  familyUsers: MemberCustodyUser[];
+  custodian: MemberCustodyUser | null;
+};
+
+export type MemberHelperAddData = {
+  memberId: string;
+  userId: string;
+  status: "active" | "suspended";
+  confirmedAt: string | null;
+  custodyRevision: number;
+};
+
+export type MemberHelperRemoveData = {
+  memberId: string;
+  userId: string;
+  custodyRevision: number;
+};
+
+export type MemberHelperApiItem = {
+  userId: string;
+  username: string | null;
+  status: "active" | "suspended";
+  confirmedAt: string | null;
+  userStatus: "active" | "inactive";
+};
+
+export type MemberHelpersConfirmData = {
+  memberId: string;
+  activeHelperUserIds: string[];
+  custodyRevision: number;
+  helpers: MemberHelperApiItem[];
+};
+
+export type MemberCustodianSetData = {
+  memberId: string;
+  custodianUserId: string;
+  custodyRevision: number;
+};
+
 export type MemberRelativeEntryView = {
   memberId: string;
   nickname: string;

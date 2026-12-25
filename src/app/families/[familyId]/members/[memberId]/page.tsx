@@ -72,6 +72,7 @@ export default async function MemberProfilePage({ params }: MemberProfilePagePro
               canEditImages={data.canEditProfile}
               canManageGeneration={canManageGeneration}
               canDeleteMember={canDeleteMember}
+              custody={data.custody}
               treeRevision={data.treeRevision}
             />
           }
