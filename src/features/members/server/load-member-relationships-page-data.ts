@@ -12,6 +12,7 @@ import type {
   MemberRelationshipsPageData,
   MemberRelationshipRowView,
 } from "../types";
+import { loadActivePartnerCouples } from "./load-relationship-couples";
 
 const relationshipSelect = {
   id: true,
@@ -97,7 +98,7 @@ export async function loadMemberRelationshipsPageData(params: {
     });
     if (!member) throw notFoundOrNoAccessError();
 
-    const [members, activeRows] = await Promise.all([
+    const [members, activeRows, couples] = await Promise.all([
       db.member.findMany({
         where: { familyId: params.familyId, deletedAt: null },
         select: { id: true, nickname: true, alias: true },
@@ -112,6 +113,11 @@ export async function loadMemberRelationshipsPageData(params: {
         },
         select: relationshipSelect,
         orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      }),
+      loadActivePartnerCouples({
+        db,
+        familyId: params.familyId,
+        excludeMemberId: params.memberId,
       }),
     ]);
 
@@ -138,6 +144,7 @@ export async function loadMemberRelationshipsPageData(params: {
       member: { memberId: member.id, nickname: member.nickname },
       treeRevision: access.family.treeRevision,
       candidates,
+      couples,
       relationships: activeRows.map(toRowView),
       deletedRelationships: deletedRows,
       canRestore,

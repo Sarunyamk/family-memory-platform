@@ -4,6 +4,7 @@ import { getPrisma } from "@/server/db/prisma";
 import { ApiError } from "@/server/http/api-error";
 import { requireGraphManagerAccess } from "@/server/members/member-access";
 import type { MemberCreatePageData, MemberRelationshipCandidate } from "../types";
+import { loadActivePartnerCouples } from "./load-relationship-couples";
 
 /**
  * Loads graph.manage access and active members for the required
@@ -17,10 +18,13 @@ export async function loadMemberCreatePageData(params: {
   const db = getPrisma();
   try {
     await requireGraphManagerAccess(db, params.actor, params.familyId);
-    const members = await db.member.findMany({
-      where: { familyId: params.familyId, deletedAt: null },
-      select: { id: true, nickname: true, alias: true },
-    });
+    const [members, couples] = await Promise.all([
+      db.member.findMany({
+        where: { familyId: params.familyId, deletedAt: null },
+        select: { id: true, nickname: true, alias: true },
+      }),
+      loadActivePartnerCouples({ db, familyId: params.familyId }),
+    ]);
     const relationshipCandidates: MemberRelationshipCandidate[] = members
       .map((member) => ({
         memberId: member.id,
@@ -30,6 +34,7 @@ export async function loadMemberCreatePageData(params: {
       .sort((a, b) => a.nickname.localeCompare(b.nickname, "th"));
     return {
       relationshipCandidates,
+      couples,
     };
   } catch (error) {
     if (error instanceof ApiError) notFound();

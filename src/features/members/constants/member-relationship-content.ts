@@ -38,6 +38,8 @@ export const MEMBER_RELATIONSHIP_CONTENT = {
     rowTitlePrefix: "ความสัมพันธ์ที่ ",
     addRow: "เพิ่มความสัมพันธ์อีก",
     removeRow: "ลบรายการนี้",
+    partialRowNote:
+      "บันทึกความสัมพันธ์บางส่วนของรายการนี้แล้ว — กด “บันทึกความสัมพันธ์ที่เหลือ” เพื่อทำต่อ หรือลบรายการนี้เพื่อข้ามส่วนที่เหลือ",
     noExistingTitle: "ยังไม่มีสมาชิกอื่นในครอบครัว",
     noExistingNote: "สมาชิกคนแรกยังผูกความสัมพันธ์ไม่ได้ — สร้างสมาชิกคนนี้ก่อน แล้วจึงเพิ่มความสัมพันธ์ได้ที่หน้าโปรไฟล์",
     savedHeading: "บันทึกความสัมพันธ์แล้ว",
@@ -54,6 +56,11 @@ export const MEMBER_RELATIONSHIP_CONTENT = {
     directionLabel: "ความสัมพันธ์ของสมาชิกนี้",
     relativeLabel: "สมาชิกที่เกี่ยวข้อง (บังคับ)",
     relativePlaceholder: "เลือกสมาชิกในครอบครัว",
+    coupleLabel: "คู่พ่อแม่ (คู่สมรส/คู่ครอง/อดีตคู่) (บังคับ)",
+    couplePlaceholder: "เลือกคู่จากความสัมพันธ์ในครอบครัว",
+    coupleMemberSeparator: " และ ",
+    noCouplesNote:
+      "ยังไม่มีความสัมพันธ์คู่สมรส/คู่ครอง/อดีตคู่ในครอบครัว — เลือก “เป็นลูกของสมาชิกที่เลือก” เพื่อผูกทีละคนก่อน",
     subtypeLabel: "ประเภทความสัมพันธ์ (บังคับ)",
     subtypePlaceholder: "เลือกประเภท",
     roleLabelLabel: "คำเรียกหรือบทบาทเพิ่มเติม (ไม่บังคับ)",
@@ -65,6 +72,7 @@ export const MEMBER_RELATIONSHIP_CONTENT = {
   },
   directionSuffix: {
     focusIsChild: "เป็นลูกของสมาชิกที่เลือก",
+    focusIsChildOfCouple: "เป็นลูกของคู่สมรส/คู่ครองหรืออดีตคู่ (เลือกคู่)",
     focusIsParent: "เป็นพ่อแม่ของสมาชิกที่เลือก",
     partner: "เป็นคู่สมรส/คู่ครองของสมาชิกที่เลือก",
   },
@@ -91,6 +99,8 @@ export const MEMBER_RELATIONSHIP_CONTENT = {
     relativeRequired: "กรุณาเลือกสมาชิกที่เกี่ยวข้อง",
     relativeInvalid: "ไม่พบสมาชิกที่เลือกในครอบครัวนี้ กรุณาเลือกใหม่",
     relativeSelf: "ไม่สามารถผูกความสัมพันธ์กับสมาชิกคนเดียวกันได้",
+    coupleRequired: "กรุณาเลือกคู่พ่อแม่",
+    coupleInvalid: "ไม่พบคู่ที่เลือกในครอบครัวนี้ กรุณาเลือกใหม่",
     subtypeRequired: "กรุณาเลือกประเภทความสัมพันธ์",
     subtypeInvalid: "ประเภทความสัมพันธ์ไม่ถูกต้องสำหรับทิศทางนี้",
     roleLabelTooLong: "คำเรียกหรือบทบาทต้องไม่เกิน 60 ตัวอักษร",

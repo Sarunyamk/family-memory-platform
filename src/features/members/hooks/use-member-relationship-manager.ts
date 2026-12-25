@@ -6,14 +6,20 @@ import type { AtteeMascotState } from "@/components/mascot/mascot-state";
 import type { ApiErrorPayload } from "@/lib/api/api-envelope";
 import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import { MEMBER_RELATIONSHIP_CONTENT } from "../constants/member-relationship-content";
-import type { MemberRelationshipCandidate, MemberRelationshipRowView } from "../types";
+import type {
+  MemberRelationshipCandidate,
+  MemberRelationshipCouple,
+  MemberRelationshipRowView,
+} from "../types";
 import {
   applyRelationshipDirection,
-  buildCreateRelationshipPayload,
+  buildCreateRelationshipIntents,
+  buildCreateRelationshipPayloadFromIntent,
   buildRelationshipRowFromApi,
   buildUpdateRelationshipPayload,
   defaultRelationshipFormValues,
   hasRelationshipErrors,
+  isRelationshipIntentSatisfied,
   mapRelationshipFieldErrors,
   mergeRelationshipRowUpdate,
   readRelationshipWarningCodes,
@@ -40,6 +46,7 @@ export type MemberRelationshipManagerParams = {
   memberNickname: string;
   treeRevision: number;
   candidates: readonly MemberRelationshipCandidate[];
+  couples: readonly MemberRelationshipCouple[];
   relationships: readonly MemberRelationshipRowView[];
   deletedRelationships: readonly MemberRelationshipRowView[];
   canRestore: boolean;
@@ -68,6 +75,7 @@ const ADD_ID_PREFIX = RELATIONSHIP_ADD_ID_PREFIX;
 const EDIT_ID_PREFIX = RELATIONSHIP_EDIT_ID_PREFIX;
 const ERROR_FIELD_ORDER: ReadonlyArray<keyof RelationshipFormErrors> = [
   "relativeMemberId",
+  "relativeCoupleId",
   "subtype",
   "roleLabel",
   "startedYear",
@@ -109,6 +117,7 @@ export function useMemberRelationshipManager(params: MemberRelationshipManagerPa
     memberNickname,
     treeRevision,
     candidates,
+    couples,
     relationships,
     deletedRelationships,
     canRestore,
@@ -210,6 +219,10 @@ export function useMemberRelationshipManager(params: MemberRelationshipManagerPa
     if (target === "add" || target === "edit") {
       const mapped = mapRelationshipFieldErrors(error.fieldErrors, {
         includeRelative: target === "add",
+        relativeField:
+          target === "add" && addValues.direction === "focus_is_child_of_couple"
+            ? "relativeCoupleId"
+            : "relativeMemberId",
       });
       if (target === "add") {
         setAddErrors(mapped.errors);
@@ -233,6 +246,7 @@ export function useMemberRelationshipManager(params: MemberRelationshipManagerPa
       values: addValues,
       candidates,
       focusMemberId: memberId,
+      couples,
       existingRelationships: view.relationships,
     });
     if (hasRelationshipErrors(errors)) {
@@ -242,45 +256,69 @@ export function useMemberRelationshipManager(params: MemberRelationshipManagerPa
       focusFirstInvalidField(ADD_ID_PREFIX, errors);
       return;
     }
+    const intents = buildCreateRelationshipIntents({
+      focusMemberId: memberId,
+      values: addValues,
+      couples,
+    });
+    const pendingIntents = intents.filter(
+      (intent) => !isRelationshipIntentSatisfied(intent, view.relationships),
+    );
+    if (pendingIntents.length === 0) {
+      const targetField =
+        addValues.direction === "focus_is_child_of_couple"
+          ? "relativeCoupleId"
+          : "relativeMemberId";
+      setAddErrors({ [targetField]: content.validation.duplicate });
+      clearFeedback();
+      return;
+    }
     setAddErrors({});
     clearFeedback();
     setPendingWarning(null);
     setBusyAction("add");
-    const result = await requestCreateRelationship({
-      familyId,
-      input: buildCreateRelationshipPayload({
-        focusMemberId: memberId,
-        values: addValues,
-        expectedTreeRevision: view.treeRevision,
-        confirmWarnings,
-      }),
-      idempotencyKey: crypto.randomUUID(),
-    });
-    if (result.ok) {
-      const relative = candidates.find(
-        (candidate) => candidate.memberId === addValues.relativeMemberId,
-      );
+    let currentRevision = view.treeRevision;
+    let currentRelationships = [...view.relationships];
+    let confirmFirst = confirmWarnings;
+    for (const intent of pendingIntents) {
+      const result = await requestCreateRelationship({
+        familyId,
+        input: buildCreateRelationshipPayloadFromIntent({
+          intent,
+          expectedTreeRevision: currentRevision,
+          confirmWarnings: confirmFirst,
+        }),
+        idempotencyKey: crypto.randomUUID(),
+      });
+      if (!result.ok) {
+        handleMutationError("add", result.error);
+        return;
+      }
+      currentRevision = result.data.treeRevision;
+      confirmFirst = false;
+      const otherMemberId =
+        intent.fromMemberId === memberId ? intent.toMemberId : intent.fromMemberId;
+      const relative = candidates.find((candidate) => candidate.memberId === otherMemberId);
       const newRow = buildRelationshipRowFromApi({
         relationship: result.data.relationship,
         focusMemberId: memberId,
         focusNickname: memberNickname,
-        relativeMemberId: addValues.relativeMemberId,
+        relativeMemberId: otherMemberId,
         relativeNickname: relative?.nickname ?? "—",
       });
+      currentRelationships = [...currentRelationships, newRow];
       commitSnapshot({
-        treeRevision: result.data.treeRevision,
-        relationships: [...view.relationships, newRow],
+        treeRevision: currentRevision,
+        relationships: currentRelationships,
         deletedRelationships: view.deletedRelationships,
       });
-      setBusyAction(null);
-      setPendingWarning(null);
-      setAddValues(defaultRelationshipFormValues());
-      setAddOpen(false);
-      setNotice(content.notices.addSuccess);
-      router.refresh();
-      return;
     }
-    handleMutationError("add", result.error);
+    setBusyAction(null);
+    setPendingWarning(null);
+    setAddValues(defaultRelationshipFormValues());
+    setAddOpen(false);
+    setNotice(content.notices.addSuccess);
+    router.refresh();
   }
 
   function startEdit(row: MemberRelationshipRowView): void {

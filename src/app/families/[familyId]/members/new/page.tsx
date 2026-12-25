@@ -50,6 +50,7 @@ export default async function FamilyMemberCreatePage({ params }: FamilyMemberCre
           initialValues={{ ...EMPTY_MEMBER_PROFILE_FORM_VALUES }}
           backHref={`/families/${familyId}/members`}
           relationshipCandidates={data.relationshipCandidates}
+          relationshipCouples={data.couples}
         />
       </div>
     </FamilyAppShell>

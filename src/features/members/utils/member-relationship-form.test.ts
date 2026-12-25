@@ -1,26 +1,36 @@
 import { describe, expect, it } from "vitest";
 import { RELATIONSHIP_WARNINGS } from "@/domain/constants/relationships";
 import { MEMBER_RELATIONSHIP_CONTENT } from "../constants/member-relationship-content";
-import type { MemberRelationshipCandidate, RelationshipApiView } from "../types";
+import type {
+  MemberRelationshipCandidate,
+  MemberRelationshipCouple,
+  RelationshipApiView,
+} from "../types";
 import {
   applyRelationshipDirection,
+  buildCreateRelationshipIntents,
   buildCreateRelationshipPayload,
+  buildCreateRelationshipPayloadFromIntent,
   buildRelationshipRowFromApi,
   buildUpdateRelationshipPayload,
   createInitialRelationshipRow,
   defaultRelationshipFormValues,
   formatInitialSavedRelationshipLabel,
+  formatRelationshipCoupleLabel,
   formatRelationshipDeletedAt,
   formatRelationshipHeadline,
   formatRelationshipMeta,
   formatRelationshipWarningMessages,
-  initialRelationshipIntentKey,
+  INITIAL_RELATIONSHIP_FOCUS_PLACEHOLDER,
+  isRelationshipIntentSatisfied,
   mapRelationshipFieldErrors,
   mergeRelationshipRowUpdate,
   normalizeSubtypeForDirection,
   readRelationshipWarningCodes,
   relationshipDirectionOptions,
+  relationshipEdgeKey,
   relationshipFieldId,
+  relationshipIntentEdge,
   relationshipKindForDirection,
   relationshipRowToEditValues,
   resolveRelationshipEndpoints,
@@ -35,10 +45,23 @@ const candidates: MemberRelationshipCandidate[] = [
   { memberId: "22222222-2222-4222-8222-222222222222", nickname: "สมศรี", alias: null },
 ];
 const focusId = "33333333-3333-4333-8333-333333333333";
+const spousePair: MemberRelationshipCouple = {
+  coupleId: "44444444-4444-4444-8444-444444444444",
+  subtype: "married",
+  members: [candidates[0]!, candidates[1]!],
+};
+
+const coupleForm: RelationshipFormValues = {
+  ...defaultRelationshipFormValues("focus_is_child_of_couple"),
+  relativeCoupleId: spousePair.coupleId,
+  subtype: "biological",
+  roleLabel: " ลูก ",
+};
 
 const partnerForm: RelationshipFormValues = {
   direction: "partner",
   relativeMemberId: candidates[0]!.memberId,
+  relativeCoupleId: "",
   subtype: "married",
   roleLabel: " คู่ชีวิต ",
   startedYear: "2510",
@@ -59,24 +82,38 @@ const validRow = {
 describe("member relationship form helpers", () => {
   it("derives kinds, direction labels, and subtype normalization", () => {
     expect(relationshipKindForDirection("focus_is_child")).toBe("parent_child");
+    expect(relationshipKindForDirection("focus_is_child_of_couple")).toBe("parent_child");
     expect(relationshipKindForDirection("focus_is_parent")).toBe("parent_child");
     expect(relationshipKindForDirection("partner")).toBe("partner");
     expect(relationshipDirectionOptions("สมาชิกใหม่").map((option) => option.value)).toEqual([
       "focus_is_child",
+      "focus_is_child_of_couple",
       "focus_is_parent",
       "partner",
     ]);
     expect(relationshipDirectionOptions("สมาชิกใหม่")[0]?.label).toContain("เป็นลูกของสมาชิกที่เลือก");
+    expect(relationshipDirectionOptions("สมาชิกใหม่")[1]?.label).toContain(
+      "เป็นลูกของคู่สมรส/คู่ครองหรืออดีตคู่",
+    );
     expect(normalizeSubtypeForDirection("married", "focus_is_child")).toBe("biological");
     expect(normalizeSubtypeForDirection("biological", "partner")).toBe("married");
     const switchedAway = applyRelationshipDirection(partnerForm, "focus_is_parent");
     expect(switchedAway.subtype).toBe("biological");
     expect(switchedAway.startedYear).toBe("");
     expect(switchedAway.endedYear).toBe("");
+    const switchedToCouple = applyRelationshipDirection(
+      { ...partnerForm, relativeCoupleId: spousePair.coupleId },
+      "focus_is_child_of_couple",
+    );
+    expect(switchedToCouple.relativeMemberId).toBe("");
+    expect(switchedToCouple.relativeCoupleId).toBe(spousePair.coupleId);
+    expect(switchedToCouple.subtype).toBe("biological");
+    expect(applyRelationshipDirection(coupleForm, "focus_is_parent").relativeCoupleId).toBe("");
     expect(applyRelationshipDirection(defaultRelationshipFormValues(), "partner").subtype).toBe(
       "married",
     );
     expect(relationshipFieldId("prefix", "startedYear")).toBe("prefix-started-year");
+    expect(relationshipFieldId("prefix", "relativeCoupleId")).toBe("prefix-couple");
   });
 
   it("resolves directed endpoints for child, parent, and partner directions", () => {
@@ -109,6 +146,7 @@ describe("member relationship form helpers", () => {
         values: {
           direction: "focus_is_child",
           relativeMemberId: candidates[0]!.memberId,
+          relativeCoupleId: "",
           subtype: "adoptive",
           roleLabel: "  พ่อบุญธรรม ",
           startedYear: "2500",
@@ -156,6 +194,59 @@ describe("member relationship form helpers", () => {
         expectedTreeRevision: 1,
       }),
     ).toThrow(RangeError);
+  });
+
+  it("expands a parent couple into two parent-child intents", () => {
+    const intents = buildCreateRelationshipIntents({
+      focusMemberId: focusId,
+      values: coupleForm,
+      couples: [spousePair],
+    });
+    expect(intents).toEqual([
+      {
+        kind: "parent_child",
+        fromMemberId: candidates[0]!.memberId,
+        toMemberId: focusId,
+        subtype: "biological",
+        roleLabel: "ลูก",
+      },
+      {
+        kind: "parent_child",
+        fromMemberId: candidates[1]!.memberId,
+        toMemberId: focusId,
+        subtype: "biological",
+        roleLabel: "ลูก",
+      },
+    ]);
+    expect(
+      buildCreateRelationshipPayloadFromIntent({
+        intent: intents[0]!,
+        expectedTreeRevision: 5,
+        confirmWarnings: true,
+      }),
+    ).toEqual({ ...intents[0], confirmWarnings: true, expectedTreeRevision: 5 });
+    expect(
+      buildCreateRelationshipPayloadFromIntent({
+        intent: intents[1]!,
+        expectedTreeRevision: 6,
+      }),
+    ).toEqual({ ...intents[1], expectedTreeRevision: 6 });
+    expect(() =>
+      buildCreateRelationshipPayload({
+        focusMemberId: focusId,
+        values: coupleForm,
+        expectedTreeRevision: 1,
+        couples: [spousePair],
+      }),
+    ).toThrow(RangeError);
+    expect(
+      buildCreateRelationshipIntents({
+        focusMemberId: focusId,
+        values: coupleForm,
+        couples: [],
+      }),
+    ).toEqual([]);
+    expect(formatRelationshipCoupleLabel(spousePair)).toBe("สมปอง (พ่อปอง) และ สมศรี (คู่สมรส)");
   });
 
   it("builds update payloads and converts rows to edit values", () => {
@@ -333,6 +424,84 @@ describe("member relationship form helpers", () => {
     );
   });
 
+  it("validates couple parent targets and partial parent satisfaction", () => {
+    expect(
+      validateRelationshipFormValues({
+        values: { ...coupleForm, relativeCoupleId: "" },
+        candidates,
+        focusMemberId: focusId,
+        couples: [spousePair],
+      }).relativeCoupleId,
+    ).toBe(MEMBER_RELATIONSHIP_CONTENT.validation.coupleRequired);
+    expect(
+      validateRelationshipFormValues({
+        values: { ...coupleForm, relativeCoupleId: "missing" },
+        candidates,
+        focusMemberId: focusId,
+        couples: [spousePair],
+      }).relativeCoupleId,
+    ).toBe(MEMBER_RELATIONSHIP_CONTENT.validation.coupleInvalid);
+    expect(
+      validateRelationshipFormValues({
+        values: coupleForm,
+        candidates,
+        focusMemberId: focusId,
+        couples: [spousePair],
+      }),
+    ).toEqual({});
+    const firstParentEdge = {
+      kind: "parent_child" as const,
+      fromMemberId: candidates[0]!.memberId,
+      toMemberId: focusId,
+    };
+    const secondParentEdge = {
+      kind: "parent_child" as const,
+      fromMemberId: candidates[1]!.memberId,
+      toMemberId: focusId,
+    };
+    expect(
+      validateRelationshipFormValues({
+        values: coupleForm,
+        candidates,
+        focusMemberId: focusId,
+        couples: [spousePair],
+        existingRelationships: [firstParentEdge],
+      }),
+    ).toEqual({});
+    expect(
+      validateRelationshipFormValues({
+        values: coupleForm,
+        candidates,
+        focusMemberId: focusId,
+        couples: [spousePair],
+        existingRelationships: [firstParentEdge, secondParentEdge],
+      }).relativeCoupleId,
+    ).toBe(MEMBER_RELATIONSHIP_CONTENT.validation.duplicate);
+    expect(
+      validateRelationshipFormValues({
+        values: coupleForm,
+        candidates,
+        focusMemberId: focusId,
+        couples: [spousePair],
+        existingRelationships: [
+          {
+            kind: "parent_child",
+            fromMemberId: focusId,
+            toMemberId: candidates[0]!.memberId,
+          },
+        ],
+      }).relativeCoupleId,
+    ).toBe(MEMBER_RELATIONSHIP_CONTENT.validation.reverseParentCycle);
+    const intents = buildCreateRelationshipIntents({
+      focusMemberId: focusId,
+      values: coupleForm,
+      couples: [spousePair],
+    });
+    expect(isRelationshipIntentSatisfied(intents[0]!, [firstParentEdge])).toBe(true);
+    expect(isRelationshipIntentSatisfied(intents[1]!, [firstParentEdge])).toBe(false);
+    expect(relationshipEdgeKey(relationshipIntentEdge(intents[0]!))).toContain("parent_child:");
+  });
+
   it("validates edit values by kind and partner year ordering", () => {
     expect(
       validateRelationshipEditValues({
@@ -431,20 +600,99 @@ describe("member relationship form helpers", () => {
         MEMBER_RELATIONSHIP_CONTENT.validation.reverseParentCycle,
       );
     }
+    const savedEdge = {
+      kind: "parent_child" as const,
+      fromMemberId: candidates[0]!.memberId,
+      toMemberId: INITIAL_RELATIONSHIP_FOCUS_PLACEHOLDER,
+    };
+    const otherRowSaved = {
+      key: "saved-other",
+      rowId: "other",
+      label: "saved",
+      edge: savedEdge,
+    };
     expect(
       validateInitialRelationships({
         rows: [validRow],
         candidates,
-        saved: [{ key: initialRelationshipIntentKey(validRow.values), label: "saved" }],
+        saved: [otherRowSaved],
       }),
     ).toMatchObject({ ok: false });
     expect(
       validateInitialRelationships({
-        rows: [],
+        rows: [validRow],
         candidates,
-        saved: [{ key: initialRelationshipIntentKey(validRow.values), label: "saved" }],
+        saved: [{ ...otherRowSaved, rowId: "1" }],
       }),
     ).toEqual({ ok: true });
+    expect(
+      validateInitialRelationships({
+        rows: [],
+        candidates,
+        saved: [otherRowSaved],
+      }),
+    ).toEqual({ ok: true });
+
+    const coupleRow = { rowId: "couple", values: coupleForm };
+    expect(
+      validateInitialRelationships({
+        rows: [coupleRow],
+        candidates,
+        couples: [spousePair],
+        saved: [],
+      }),
+    ).toEqual({ ok: true });
+    const coupleDuplicate = {
+      rowId: "single",
+      values: {
+        ...defaultRelationshipFormValues(),
+        relativeMemberId: candidates[0]!.memberId,
+      },
+    };
+    const coupleDupResult = validateInitialRelationships({
+      rows: [coupleRow, coupleDuplicate],
+      candidates,
+      couples: [spousePair],
+      saved: [],
+    });
+    expect(coupleDupResult).toMatchObject({ ok: false });
+    if (!coupleDupResult.ok) {
+      expect(coupleDupResult.errorsByRow["single"]?.relativeMemberId).toBe(
+        MEMBER_RELATIONSHIP_CONTENT.validation.duplicate,
+      );
+    }
+    const partialCoupleSaved = [
+      {
+        key: "couple-partial",
+        rowId: "couple",
+        label: "saved",
+        edge: {
+          kind: "parent_child" as const,
+          fromMemberId: candidates[0]!.memberId,
+          toMemberId: INITIAL_RELATIONSHIP_FOCUS_PLACEHOLDER,
+        },
+      },
+    ];
+    expect(
+      validateInitialRelationships({
+        rows: [coupleRow],
+        candidates,
+        couples: [spousePair],
+        saved: partialCoupleSaved,
+      }),
+    ).toEqual({ ok: true });
+    const coupleOtherRowSaved = validateInitialRelationships({
+      rows: [coupleRow],
+      candidates,
+      couples: [spousePair],
+      saved: [{ ...partialCoupleSaved[0]!, rowId: "other" }],
+    });
+    expect(coupleOtherRowSaved).toMatchObject({ ok: false });
+    if (!coupleOtherRowSaved.ok) {
+      expect(coupleOtherRowSaved.errorsByRow["couple"]?.relativeCoupleId).toBe(
+        MEMBER_RELATIONSHIP_CONTENT.validation.duplicate,
+      );
+    }
   });
 
   it("reads and maps warnings and server field errors", () => {

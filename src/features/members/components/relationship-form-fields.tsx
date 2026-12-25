@@ -5,9 +5,10 @@ import { RELATIONSHIP_LIMITS } from "@/domain/constants/relationships";
 import { TEXT_FIELD_INPUT_CLASSES } from "@/lib/constants/ui/text-field";
 import { joinClassNames } from "@/lib/styles/join-class-names";
 import { MEMBER_RELATIONSHIP_CONTENT } from "../constants/member-relationship-content";
-import type { MemberRelationshipCandidate } from "../types";
+import type { MemberRelationshipCandidate, MemberRelationshipCouple } from "../types";
 import {
   formatRelationshipCandidateLabel,
+  formatRelationshipCoupleLabel,
   relationshipDirectionOptions,
   relationshipFieldId,
   relationshipKindForDirection,
@@ -22,6 +23,7 @@ export type RelationshipFormFieldsProps = {
   idPrefix: string;
   focusLabel: string;
   candidates: readonly MemberRelationshipCandidate[];
+  couples: readonly MemberRelationshipCouple[];
   values: RelationshipFormValues;
   errors?: RelationshipFormErrors;
   disabled?: boolean;
@@ -39,6 +41,7 @@ export function RelationshipFormFields({
   idPrefix,
   focusLabel,
   candidates,
+  couples,
   values,
   errors = {},
   disabled = false,
@@ -50,14 +53,34 @@ export function RelationshipFormFields({
   const fields = content.fields;
   const kind = relationshipKindForDirection(values.direction);
   const directionId = relationshipFieldId(idPrefix, "direction");
-  const relativeId = relationshipFieldId(idPrefix, "relativeMemberId");
+  const isCoupleDirection = values.direction === "focus_is_child_of_couple";
+  const relativeId = relationshipFieldId(
+    idPrefix,
+    isCoupleDirection ? "relativeCoupleId" : "relativeMemberId",
+  );
   const subtypeId = relationshipFieldId(idPrefix, "subtype");
   const roleLabelId = relationshipFieldId(idPrefix, "roleLabel");
-  const relativeError = errors.relativeMemberId;
+  const relativeError = isCoupleDirection ? errors.relativeCoupleId : errors.relativeMemberId;
   const subtypeError = errors.subtype;
   const roleLabelError = errors.roleLabel;
   const directionOptions = relationshipDirectionOptions(focusLabel);
   const subtypeOptions = relationshipSubtypeOptions(values.direction);
+  const targetLabel = isCoupleDirection ? fields.coupleLabel : fields.relativeLabel;
+  const targetPlaceholder = isCoupleDirection
+    ? fields.couplePlaceholder
+    : fields.relativePlaceholder;
+  const targetValue = isCoupleDirection ? values.relativeCoupleId : values.relativeMemberId;
+  const targetDisabled = disabled || (isCoupleDirection && couples.length === 0);
+  const targetOptions = isCoupleDirection
+    ? couples.map((couple) => ({
+        value: couple.coupleId,
+        label: formatRelationshipCoupleLabel(couple),
+      }))
+    : candidates.map((candidate) => ({
+        value: candidate.memberId,
+        label: formatRelationshipCandidateLabel(candidate),
+      }));
+  const noCouplesSelected = isCoupleDirection && couples.length === 0;
 
   return (
     <div className="flex flex-col gap-4">
@@ -84,25 +107,29 @@ export function RelationshipFormFields({
       <div className="grid gap-4 md:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <label htmlFor={relativeId} className="text-label font-medium text-foreground">
-            {fields.relativeLabel}
+            {targetLabel}
           </label>
           <select
             id={relativeId}
-            value={values.relativeMemberId}
-            disabled={disabled}
+            value={targetValue}
+            disabled={targetDisabled}
             aria-required="true"
             aria-invalid={relativeError ? true : undefined}
             aria-describedby={relativeError ? `${relativeId}-error` : undefined}
-            onChange={(event) => onChange({ relativeMemberId: event.target.value })}
+            onChange={(event) =>
+              isCoupleDirection
+                ? onChange({ relativeCoupleId: event.target.value })
+                : onChange({ relativeMemberId: event.target.value })
+            }
             className={joinClassNames(
               TEXT_FIELD_INPUT_CLASSES,
               relativeError ? "border-danger" : "border-input-border",
             )}
           >
-            <option value="">{fields.relativePlaceholder}</option>
-            {candidates.map((candidate) => (
-              <option key={candidate.memberId} value={candidate.memberId}>
-                {formatRelationshipCandidateLabel(candidate)}
+            <option value="">{targetPlaceholder}</option>
+            {targetOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
               </option>
             ))}
           </select>
@@ -114,6 +141,8 @@ export function RelationshipFormFields({
             >
               {relativeError}
             </p>
+          ) : noCouplesSelected ? (
+            <p className="text-meta text-muted">{fields.noCouplesNote}</p>
           ) : null}
         </div>
         <div className="flex flex-col gap-1.5">

@@ -1,5 +1,6 @@
 import type { MemberLifeStatus, MemberRelativeKind } from "@/domain/constants/members";
 import type {
+  PartnerSubtype,
   RelationshipKind,
   RelationshipSubtype,
   RelationshipWarning,
@@ -171,6 +172,12 @@ export type MemberRelationshipCandidate = {
   alias: string | null;
 };
 
+export type MemberRelationshipCouple = {
+  coupleId: string;
+  subtype: PartnerSubtype;
+  members: readonly [MemberRelationshipCandidate, MemberRelationshipCandidate];
+};
+
 export type RelationshipApiView = {
   relationshipId: string;
   familyId: string;
@@ -224,12 +231,14 @@ export type MemberRelationshipRowView = {
 
 export type MemberCreatePageData = {
   relationshipCandidates: MemberRelationshipCandidate[];
+  couples: MemberRelationshipCouple[];
 };
 
 export type MemberRelationshipsPageData = {
   member: { memberId: string; nickname: string };
   treeRevision: number;
   candidates: MemberRelationshipCandidate[];
+  couples: MemberRelationshipCouple[];
   relationships: MemberRelationshipRowView[];
   deletedRelationships: MemberRelationshipRowView[];
   canRestore: boolean;

@@ -13,16 +13,19 @@ import type { ApiFieldError } from "@/lib/api/api-envelope";
 import { MEMBER_RELATIONSHIP_CONTENT } from "../constants/member-relationship-content";
 import type {
   MemberRelationshipCandidate,
+  MemberRelationshipCouple,
   MemberRelationshipRowView,
   RelationshipApiView,
 } from "../types";
 import { parseYearDigits } from "./member-profile-form";
 
-export type RelationshipDirection = "focus_is_child" | "focus_is_parent" | "partner";
+export type RelationshipDirection =
+  "focus_is_child" | "focus_is_child_of_couple" | "focus_is_parent" | "partner";
 
 export type RelationshipFormValues = {
   direction: RelationshipDirection;
   relativeMemberId: string;
+  relativeCoupleId: string;
   subtype: RelationshipSubtype;
   roleLabel: string;
   startedYear: string;
@@ -30,9 +33,22 @@ export type RelationshipFormValues = {
 };
 
 export type RelationshipFormField =
-  "relativeMemberId" | "subtype" | "roleLabel" | "startedYear" | "endedYear";
+  "relativeMemberId" | "relativeCoupleId" | "subtype" | "roleLabel" | "startedYear" | "endedYear";
 
 export type RelationshipFormErrors = Partial<Record<RelationshipFormField, string>>;
+
+export type RelationshipEdgeRef = {
+  kind: RelationshipKind;
+  fromMemberId: string;
+  toMemberId: string;
+};
+
+export type RelationshipCreateIntent = RelationshipEdgeRef & {
+  subtype: RelationshipSubtype;
+  roleLabel: string | null;
+  startedYear?: number | null;
+  endedYear?: number | null;
+};
 
 export type RelationshipEditFormValues = {
   subtype: RelationshipSubtype;
@@ -51,7 +67,9 @@ export type InitialRelationshipRow = {
 
 export type InitialRelationshipSaved = {
   key: string;
+  rowId: string;
   label: string;
+  edge: RelationshipEdgeRef;
 };
 
 export type InitialRelationshipsValidation =
@@ -68,17 +86,17 @@ const validation = content.validation;
 
 export const RELATIONSHIP_ADD_ID_PREFIX = "member-relationship-add";
 export const RELATIONSHIP_EDIT_ID_PREFIX = "member-relationship-edit";
+export const INITIAL_RELATIONSHIP_FOCUS_PLACEHOLDER = "__new_member__";
 
 export const RELATIONSHIP_FIELD_ID_SUFFIX: Record<RelationshipFormField | "direction", string> = {
   direction: "direction",
   relativeMemberId: "relative",
+  relativeCoupleId: "couple",
   subtype: "subtype",
   roleLabel: "role-label",
   startedYear: "started-year",
   endedYear: "ended-year",
 };
-
-const INITIAL_RELATIONSHIP_FOCUS_PLACEHOLDER = "__new_member__";
 
 export function relationshipFieldId(
   prefix: string,
@@ -98,6 +116,10 @@ export function relationshipDirectionOptions(
     {
       value: "focus_is_child",
       label: `${focusLabel} ${content.directionSuffix.focusIsChild}`,
+    },
+    {
+      value: "focus_is_child_of_couple",
+      label: `${focusLabel} ${content.directionSuffix.focusIsChildOfCouple}`,
     },
     {
       value: "focus_is_parent",
@@ -138,6 +160,7 @@ export function defaultRelationshipFormValues(
   return {
     direction,
     relativeMemberId: "",
+    relativeCoupleId: "",
     subtype: normalizeSubtypeForDirection("biological", direction),
     roleLabel: "",
     startedYear: "",
@@ -153,9 +176,12 @@ export function applyRelationshipDirection(
   values: RelationshipFormValues,
   direction: RelationshipDirection,
 ): RelationshipFormValues {
+  const isCouple = direction === "focus_is_child_of_couple";
   return {
     ...values,
     direction,
+    relativeMemberId: isCouple ? "" : values.relativeMemberId,
+    relativeCoupleId: isCouple ? values.relativeCoupleId : "",
     subtype: normalizeSubtypeForDirection(values.subtype, direction),
     ...(direction === "partner" ? {} : { startedYear: "", endedYear: "" }),
   };
@@ -166,6 +192,11 @@ export function formatRelationshipCandidateLabel(candidate: MemberRelationshipCa
   return `${candidate.nickname}${aliasPart}`;
 }
 
+export function formatRelationshipCoupleLabel(couple: MemberRelationshipCouple): string {
+  const [first, second] = couple.members;
+  return `${formatRelationshipCandidateLabel(first)}${content.fields.coupleMemberSeparator}${formatRelationshipCandidateLabel(second)} (${content.subtypeLabels[couple.subtype]})`;
+}
+
 /** Compact Thai label for an initial relationship saved during member creation. */
 export function formatInitialSavedRelationshipLabel(
   values: Pick<RelationshipFormValues, "direction" | "subtype">,
@@ -174,7 +205,7 @@ export function formatInitialSavedRelationshipLabel(
   const focusLabel = content.initial.focusLabel;
   const subtype = content.subtypeLabels[values.subtype];
   const phrase =
-    values.direction === "focus_is_child"
+    values.direction === "focus_is_child" || values.direction === "focus_is_child_of_couple"
       ? `${focusLabel}เป็นลูกของ ${relativeLabel}`
       : values.direction === "focus_is_parent"
         ? `${focusLabel}เป็นพ่อแม่ของ ${relativeLabel}`
@@ -205,7 +236,10 @@ function requireOptionalRelationshipYear(raw: string): number | null {
 
 export function resolveRelationshipEndpoints(params: {
   focusMemberId: string;
-  values: Pick<RelationshipFormValues, "direction" | "relativeMemberId">;
+  values: {
+    direction: Exclude<RelationshipDirection, "focus_is_child_of_couple">;
+    relativeMemberId: string;
+  };
 }): { kind: RelationshipKind; fromMemberId: string; toMemberId: string } {
   const { focusMemberId, values } = params;
   const kind = relationshipKindForDirection(values.direction);
@@ -228,26 +262,141 @@ function partnerYearsFromValues(values: { startedYear: string; endedYear: string
   };
 }
 
-/** Builds a create-relationship POST body from validated initial/add form values. */
+function classifyRelationshipEdgeConflict(
+  candidate: RelationshipEdgeRef,
+  existing: readonly RelationshipEdgeRef[],
+): "none" | "same" | "reverse" {
+  let hasSame = false;
+  let hasReverse = false;
+  for (const edge of existing) {
+    if (edge.kind !== candidate.kind) continue;
+    const sameDirection =
+      edge.fromMemberId === candidate.fromMemberId && edge.toMemberId === candidate.toMemberId;
+    const reverseDirection =
+      edge.fromMemberId === candidate.toMemberId && edge.toMemberId === candidate.fromMemberId;
+    if (candidate.kind === "partner") {
+      if (sameDirection || reverseDirection) hasSame = true;
+      continue;
+    }
+    if (sameDirection) hasSame = true;
+    if (reverseDirection) hasReverse = true;
+  }
+  if (hasSame) return "same";
+  if (hasReverse) return "reverse";
+  return "none";
+}
+
+export function relationshipIntentEdge(
+  intent: Pick<RelationshipCreateIntent, "kind" | "fromMemberId" | "toMemberId">,
+): RelationshipEdgeRef {
+  return {
+    kind: intent.kind,
+    fromMemberId: intent.fromMemberId,
+    toMemberId: intent.toMemberId,
+  };
+}
+
+export function relationshipEdgeKey(edge: RelationshipEdgeRef): string {
+  return `${edge.kind}:${edge.fromMemberId}:${edge.toMemberId}`;
+}
+
+export function relationshipEdgesFromRows(
+  rows: ReadonlyArray<Pick<MemberRelationshipRowView, "kind" | "fromMemberId" | "toMemberId">>,
+): RelationshipEdgeRef[] {
+  return rows.map((row) => ({
+    kind: row.kind,
+    fromMemberId: row.fromMemberId,
+    toMemberId: row.toMemberId,
+  }));
+}
+
+export function isRelationshipIntentSatisfied(
+  intent: Pick<RelationshipCreateIntent, "kind" | "fromMemberId" | "toMemberId">,
+  existingRelationships: ReadonlyArray<
+    Pick<MemberRelationshipRowView, "kind" | "fromMemberId" | "toMemberId">
+  >,
+): boolean {
+  return (
+    classifyRelationshipEdgeConflict(
+      relationshipIntentEdge(intent),
+      relationshipEdgesFromRows(existingRelationships),
+    ) === "same"
+  );
+}
+
+/** Expands a form row into one relationship edge, or two edges for a parent couple. */
+export function buildCreateRelationshipIntents(params: {
+  focusMemberId: string;
+  values: RelationshipFormValues;
+  couples?: readonly MemberRelationshipCouple[];
+}): RelationshipCreateIntent[] {
+  const { focusMemberId, values, couples = [] } = params;
+  const roleLabel = normalizeRoleLabel(values.roleLabel);
+  if (values.direction === "focus_is_child_of_couple") {
+    const couple = couples.find((entry) => entry.coupleId === values.relativeCoupleId);
+    if (!couple) return [];
+    return couple.members.map((member) => ({
+      kind: "parent_child" as const,
+      fromMemberId: member.memberId,
+      toMemberId: focusMemberId,
+      subtype: values.subtype,
+      roleLabel,
+    }));
+  }
+  const endpoints = resolveRelationshipEndpoints({
+    focusMemberId,
+    values: {
+      direction: values.direction,
+      relativeMemberId: values.relativeMemberId,
+    },
+  });
+  const partnerYears = endpoints.kind === "partner" ? partnerYearsFromValues(values) : null;
+  return [
+    {
+      kind: endpoints.kind,
+      fromMemberId: endpoints.fromMemberId,
+      toMemberId: endpoints.toMemberId,
+      subtype: values.subtype,
+      roleLabel,
+      ...(partnerYears ?? {}),
+    },
+  ];
+}
+
+export function buildCreateRelationshipPayloadFromIntent(params: {
+  intent: RelationshipCreateIntent;
+  expectedTreeRevision: number;
+  confirmWarnings?: boolean;
+}): CreateRelationshipInput {
+  const { intent, expectedTreeRevision, confirmWarnings = false } = params;
+  return {
+    ...intent,
+    ...(confirmWarnings ? { confirmWarnings: true } : {}),
+    expectedTreeRevision,
+  };
+}
+
+/** Builds a create-relationship POST body for single-target form values. */
 export function buildCreateRelationshipPayload(params: {
   focusMemberId: string;
   values: RelationshipFormValues;
   expectedTreeRevision: number;
   confirmWarnings?: boolean;
+  couples?: readonly MemberRelationshipCouple[];
 }): CreateRelationshipInput {
-  const { focusMemberId, values, expectedTreeRevision, confirmWarnings = false } = params;
-  const endpoints = resolveRelationshipEndpoints({ focusMemberId, values });
-  const partnerYears = endpoints.kind === "partner" ? partnerYearsFromValues(values) : null;
-  return {
-    kind: endpoints.kind,
-    fromMemberId: endpoints.fromMemberId,
-    toMemberId: endpoints.toMemberId,
-    subtype: values.subtype,
-    roleLabel: normalizeRoleLabel(values.roleLabel),
-    ...(partnerYears ? partnerYears : {}),
-    ...(confirmWarnings ? { confirmWarnings: true } : {}),
-    expectedTreeRevision,
-  };
+  const intents = buildCreateRelationshipIntents({
+    focusMemberId: params.focusMemberId,
+    values: params.values,
+    couples: params.couples,
+  });
+  if (intents.length !== 1 || !intents[0]) {
+    throw new RangeError("Use buildCreateRelationshipIntents for couple parent targets");
+  }
+  return buildCreateRelationshipPayloadFromIntent({
+    intent: intents[0],
+    expectedTreeRevision: params.expectedTreeRevision,
+    confirmWarnings: params.confirmWarnings,
+  });
 }
 
 /** Builds a relationship PATCH body; participants never change on edit. */
@@ -324,51 +473,37 @@ function validateRelationshipShapeFields(params: {
   return Object.keys(errors).length === 0 ? { ok: true } : { ok: false, errors };
 }
 
-function relationshipPairDuplicateMessage(params: {
-  kind: RelationshipKind;
-  focusMemberId: string;
-  relativeMemberId: string;
-  direction: RelationshipDirection;
-  existing: ReadonlyArray<Pick<MemberRelationshipRowView, "kind" | "fromMemberId" | "toMemberId">>;
-}): string | null {
-  const { kind, focusMemberId, relativeMemberId, direction, existing } = params;
-  for (const row of existing) {
-    if (row.kind !== kind) continue;
-    if (kind === "partner") {
-      const involvesPair =
-        (row.fromMemberId === focusMemberId && row.toMemberId === relativeMemberId) ||
-        (row.fromMemberId === relativeMemberId && row.toMemberId === focusMemberId);
-      if (involvesPair) return validation.duplicate;
-      continue;
-    }
-    const endpoints = resolveRelationshipEndpoints({
-      focusMemberId,
-      values: { direction, relativeMemberId },
-    });
-    if (row.fromMemberId === endpoints.fromMemberId && row.toMemberId === endpoints.toMemberId) {
-      return validation.duplicate;
-    }
-    if (row.fromMemberId === endpoints.toMemberId && row.toMemberId === endpoints.fromMemberId) {
-      return validation.reverseParentCycle;
-    }
-  }
-  return null;
-}
+type RelationshipTargetField = "relativeMemberId" | "relativeCoupleId";
 
 /** Client validation for the add-relationship form; mirrors server shape rules. */
 export function validateRelationshipFormValues(params: {
   values: RelationshipFormValues;
   candidates: readonly MemberRelationshipCandidate[];
   focusMemberId: string;
+  couples?: readonly MemberRelationshipCouple[];
   existingRelationships?: ReadonlyArray<
     Pick<MemberRelationshipRowView, "kind" | "fromMemberId" | "toMemberId">
   >;
 }): RelationshipFormErrors {
-  const { values, candidates, focusMemberId, existingRelationships = [] } = params;
+  const { values, candidates, focusMemberId, couples = [], existingRelationships = [] } = params;
   const errors: RelationshipFormErrors = {};
   const kind = relationshipKindForDirection(values.direction);
   const candidateIds = new Set(candidates.map((candidate) => candidate.memberId));
-  if (!values.relativeMemberId) {
+  const isCouple = values.direction === "focus_is_child_of_couple";
+  const targetField: RelationshipTargetField = isCouple ? "relativeCoupleId" : "relativeMemberId";
+  if (isCouple) {
+    const couple = couples.find((entry) => entry.coupleId === values.relativeCoupleId);
+    if (!values.relativeCoupleId) {
+      errors.relativeCoupleId = validation.coupleRequired;
+    } else if (
+      !couple ||
+      couple.members.some(
+        (member) => member.memberId === focusMemberId || !candidateIds.has(member.memberId),
+      )
+    ) {
+      errors.relativeCoupleId = validation.coupleInvalid;
+    }
+  } else if (!values.relativeMemberId) {
     errors.relativeMemberId = validation.relativeRequired;
   } else if (values.relativeMemberId === focusMemberId) {
     errors.relativeMemberId = validation.relativeSelf;
@@ -383,15 +518,27 @@ export function validateRelationshipFormValues(params: {
     endedYear: values.endedYear,
   });
   if (!shape.ok) Object.assign(errors, shape.errors);
-  if (!errors.relativeMemberId && !errors.subtype) {
-    const duplicate = relationshipPairDuplicateMessage({
-      kind,
-      focusMemberId,
-      relativeMemberId: values.relativeMemberId,
-      direction: values.direction,
-      existing: existingRelationships,
-    });
-    if (duplicate) errors.relativeMemberId = duplicate;
+  if (!hasRelationshipErrors(errors)) {
+    const intents = buildCreateRelationshipIntents({ focusMemberId, values, couples });
+    const existingEdges = relationshipEdgesFromRows(existingRelationships);
+    let hasReverse = false;
+    let unsatisfied = 0;
+    for (const intent of intents) {
+      const conflict = classifyRelationshipEdgeConflict(
+        relationshipIntentEdge(intent),
+        existingEdges,
+      );
+      if (conflict === "reverse") {
+        hasReverse = true;
+        break;
+      }
+      if (conflict === "none") unsatisfied += 1;
+    }
+    if (hasReverse) {
+      errors[targetField] = validation.reverseParentCycle;
+    } else if (intents.length > 0 && unsatisfied === 0) {
+      errors[targetField] = validation.duplicate;
+    }
   }
   return errors;
 }
@@ -430,25 +577,27 @@ export function hasRelationshipErrors(errors: object): boolean {
   return Object.keys(errors).length > 0;
 }
 
-export function initialRelationshipIntentKey(values: RelationshipFormValues): string {
-  return `${relationshipKindForDirection(values.direction)}:${values.relativeMemberId}`;
-}
-
 const RELATIONSHIP_FORM_FIELD_ORDER: readonly RelationshipFormField[] = [
   "relativeMemberId",
+  "relativeCoupleId",
   "subtype",
   "roleLabel",
   "startedYear",
   "endedYear",
 ];
 
-/** Validates all pending initial-relationship rows, including duplicates across rows. */
+/**
+ * Validates pending initial-relationship rows. A parent-couple row expands to
+ * two parent-child edges; saved edges from the same row are treated as already
+ * satisfied (partial retry), while duplicate/reversed edges in other rows fail.
+ */
 export function validateInitialRelationships(params: {
   rows: readonly InitialRelationshipRow[];
   candidates: readonly MemberRelationshipCandidate[];
+  couples?: readonly MemberRelationshipCouple[];
   saved?: readonly InitialRelationshipSaved[];
 }): InitialRelationshipsValidation {
-  const { rows, candidates, saved = [] } = params;
+  const { rows, candidates, couples = [], saved = [] } = params;
   if (candidates.length === 0) return { ok: true };
   if (rows.length === 0 && saved.length === 0) {
     return {
@@ -459,31 +608,53 @@ export function validateInitialRelationships(params: {
     };
   }
   const errorsByRow: Record<string, RelationshipFormErrors> = {};
-  const seen = new Map<string, RelationshipDirection>();
-  for (const item of saved) {
-    const direction: RelationshipDirection = item.key.startsWith("partner:")
-      ? "partner"
-      : "focus_is_child";
-    seen.set(item.key, direction);
-  }
+  const seenEdges: RelationshipEdgeRef[] = [];
   let firstInvalid: { rowId: string; field: RelationshipFormField } | null = null;
+
   for (const row of rows) {
     const errors = validateRelationshipFormValues({
       values: row.values,
       candidates,
       focusMemberId: INITIAL_RELATIONSHIP_FOCUS_PLACEHOLDER,
+      couples,
       existingRelationships: [],
     });
-    const kind = relationshipKindForDirection(row.values.direction);
-    const key = initialRelationshipIntentKey(row.values);
-    if (!errors.relativeMemberId && seen.has(key)) {
-      const previousDirection = seen.get(key);
-      errors.relativeMemberId =
-        kind === "parent_child" && previousDirection !== row.values.direction
-          ? validation.reverseParentCycle
-          : validation.duplicate;
+    const isCouple = row.values.direction === "focus_is_child_of_couple";
+    const targetField: RelationshipTargetField = isCouple ? "relativeCoupleId" : "relativeMemberId";
+    if (!hasRelationshipErrors(errors)) {
+      const intents = buildCreateRelationshipIntents({
+        focusMemberId: INITIAL_RELATIONSHIP_FOCUS_PLACEHOLDER,
+        values: row.values,
+        couples,
+      });
+      const rowEdges = intents.map(relationshipIntentEdge);
+      let duplicateMessage: string | null = null;
+      for (const edge of rowEdges) {
+        for (const savedEntry of saved) {
+          const conflict = classifyRelationshipEdgeConflict(edge, [savedEntry.edge]);
+          if (conflict === "same" && savedEntry.rowId !== row.rowId) {
+            duplicateMessage = validation.duplicate;
+            break;
+          }
+          if (conflict === "reverse") {
+            duplicateMessage = validation.reverseParentCycle;
+            break;
+          }
+        }
+        if (duplicateMessage) break;
+        const conflict = classifyRelationshipEdgeConflict(edge, seenEdges);
+        if (conflict === "same") {
+          duplicateMessage = validation.duplicate;
+          break;
+        }
+        if (conflict === "reverse") {
+          duplicateMessage = validation.reverseParentCycle;
+          break;
+        }
+      }
+      if (duplicateMessage) errors[targetField] = duplicateMessage;
+      seenEdges.push(...rowEdges);
     }
-    if (!seen.has(key)) seen.set(key, row.values.direction);
     if (Object.keys(errors).length > 0) {
       errorsByRow[row.rowId] = errors;
       if (!firstInvalid) {
@@ -531,15 +702,24 @@ export function formatRelationshipWarningMessages(codes: readonly string[]): str
 /** Maps server relationship field-error codes into Thai relationship form errors. */
 export function mapRelationshipFieldErrors(
   fieldErrors: readonly ApiFieldError[] | undefined,
-  options: { includeRelative?: boolean } = {},
+  options: {
+    includeRelative?: boolean;
+    relativeField?: RelationshipTargetField;
+  } = {},
 ): { errors: RelationshipFormErrors; hasUnmapped: boolean } {
-  const { includeRelative = true } = options;
+  const { includeRelative = true, relativeField = "relativeMemberId" } = options;
   const errors: RelationshipFormErrors = {};
   let hasUnmapped = false;
   for (const fieldError of fieldErrors ?? []) {
     if (fieldError.field === "toMemberId" || fieldError.field === "fromMemberId") {
-      if (includeRelative) errors.relativeMemberId = validation.relativeInvalid;
-      else hasUnmapped = true;
+      if (includeRelative) {
+        errors[relativeField] =
+          relativeField === "relativeCoupleId"
+            ? validation.coupleInvalid
+            : validation.relativeInvalid;
+      } else {
+        hasUnmapped = true;
+      }
       continue;
     }
     if (fieldError.field === "subtype") {

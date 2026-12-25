@@ -5,7 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { MEMBER_RELATIONSHIP_CONTENT } from "../constants/member-relationship-content";
 import { useMemberRelationshipManager } from "../hooks/use-member-relationship-manager";
-import type { MemberRelationshipCandidate, MemberRelationshipRowView } from "../types";
+import type {
+  MemberRelationshipCandidate,
+  MemberRelationshipCouple,
+  MemberRelationshipRowView,
+} from "../types";
 import {
   formatRelationshipDeletedAt,
   formatRelationshipHeadline,
@@ -24,6 +28,7 @@ export type MemberRelationshipsManagerProps = {
   timeZone: string;
   treeRevision: number;
   candidates: readonly MemberRelationshipCandidate[];
+  couples: readonly MemberRelationshipCouple[];
   relationships: readonly MemberRelationshipRowView[];
   deletedRelationships: readonly MemberRelationshipRowView[];
   canRestore: boolean;
@@ -43,6 +48,7 @@ export function MemberRelationshipsManager({
   timeZone,
   treeRevision,
   candidates,
+  couples,
   relationships,
   deletedRelationships,
   canRestore,
@@ -53,6 +59,7 @@ export function MemberRelationshipsManager({
     memberNickname,
     treeRevision,
     candidates,
+    couples,
     relationships,
     deletedRelationships,
     canRestore,
@@ -252,6 +259,7 @@ export function MemberRelationshipsManager({
                   idPrefix={ADD_ID_PREFIX}
                   focusLabel={memberNickname}
                   candidates={candidates}
+                  couples={couples}
                   values={manager.addValues}
                   errors={manager.addErrors}
                   disabled={manager.fieldsLocked}

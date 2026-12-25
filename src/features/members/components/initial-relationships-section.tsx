@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { MEMBER_RELATIONSHIP_CONTENT } from "../constants/member-relationship-content";
-import type { MemberRelationshipCandidate } from "../types";
+import type { MemberRelationshipCandidate, MemberRelationshipCouple } from "../types";
 import {
   formatRelationshipWarningMessages,
   type InitialRelationshipRow,
@@ -16,6 +16,7 @@ import { RelationshipWarningPanel } from "./relationship-warning-panel";
 
 export type InitialRelationshipsSectionProps = {
   candidates: readonly MemberRelationshipCandidate[];
+  couples: readonly MemberRelationshipCouple[];
   rows: readonly InitialRelationshipRow[];
   errorsByRow: Readonly<Record<string, RelationshipFormErrors>>;
   formError: string | null;
@@ -39,6 +40,7 @@ export type InitialRelationshipsSectionProps = {
  */
 export function InitialRelationshipsSection({
   candidates,
+  couples,
   rows,
   errorsByRow,
   formError,
@@ -103,6 +105,7 @@ export function InitialRelationshipsSection({
           {rows.map((row, index) => {
             const rowErrors = errorsByRow[row.rowId];
             const canRemove = rows.length > 1 || savedRelationships.length > 0;
+            const rowHasSavedEdge = savedRelationships.some((saved) => saved.rowId === row.rowId);
             const idPrefix = `initial-relationship-${row.rowId}`;
             return (
               <div
@@ -125,13 +128,19 @@ export function InitialRelationshipsSection({
                     </Button>
                   ) : null}
                 </div>
+                {rowHasSavedEdge ? (
+                  <p className="rounded-lg border border-gold-soft/70 bg-surface/80 px-3 py-2 text-meta text-ink-2">
+                    {initial.partialRowNote}
+                  </p>
+                ) : null}
                 <RelationshipFormFields
                   idPrefix={idPrefix}
                   focusLabel={initial.focusLabel}
                   candidates={candidates}
+                  couples={couples}
                   values={row.values}
                   errors={rowErrors}
-                  disabled={locked}
+                  disabled={locked || rowHasSavedEdge}
                   onChange={(patch) => onChangeRow(row.rowId, patch)}
                   onDirectionChange={(direction) => onDirectionChange(row.rowId, direction)}
                 />

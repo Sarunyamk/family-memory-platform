@@ -12,22 +12,31 @@ import { MEMBER_LIFE_STATUS_PRESENTATION } from "../constants/member-display";
 import { MEMBER_MANAGEMENT_CONTENT } from "../constants/member-management-content";
 import { MEMBER_RELATIONSHIP_CONTENT } from "../constants/member-relationship-content";
 import { memberProfileFormSchema } from "../schemas/member-profile-form-schema";
-import type { MemberProfileApiView, MemberRelationshipCandidate } from "../types";
+import type {
+  MemberProfileApiView,
+  MemberRelationshipCandidate,
+  MemberRelationshipCouple,
+} from "../types";
 import {
   applyRelationshipDirection,
-  buildCreateRelationshipPayload,
+  buildCreateRelationshipIntents,
+  buildCreateRelationshipPayloadFromIntent,
   createInitialRelationshipRow,
   formatInitialSavedRelationshipLabel,
   formatRelationshipCandidateLabel,
-  initialRelationshipIntentKey,
+  INITIAL_RELATIONSHIP_FOCUS_PLACEHOLDER,
   mapRelationshipFieldErrors,
   readRelationshipWarningCodes,
+  relationshipEdgeKey,
   relationshipFieldId,
+  relationshipIntentEdge,
   validateInitialRelationships,
   type InitialRelationshipRow,
   type InitialRelationshipSaved,
   type InitialRelationshipsValidation,
+  type RelationshipCreateIntent,
   type RelationshipDirection,
+  type RelationshipEdgeRef,
   type RelationshipFormErrors,
   type RelationshipFormValues,
 } from "../utils/member-relationship-form";
@@ -59,6 +68,7 @@ export type UseMemberProfileFormParams = {
   initialValues: MemberProfileFormValues;
   profileRevision?: number;
   relationshipCandidates?: readonly MemberRelationshipCandidate[];
+  relationshipCouples?: readonly MemberRelationshipCouple[];
 };
 
 type CreatedMemberState = {
@@ -69,6 +79,14 @@ type CreatedMemberState = {
 type InitialWarningState = {
   rowId: string;
   codes: string[];
+};
+
+type InitialRelationshipOperation = {
+  row: InitialRelationshipRow;
+  intent: RelationshipCreateIntent;
+  normalizedEdge: RelationshipEdgeRef;
+  operationKey: string;
+  relativeLabel: string;
 };
 
 function withoutRowKey<T>(map: Record<string, T>, rowId: string): Record<string, T> {
@@ -102,6 +120,7 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
     initialValues,
     profileRevision = 1,
     relationshipCandidates = [],
+    relationshipCouples = [],
   } = params;
   const router = useRouter();
   const [expectedRevision, setExpectedRevision] = useState(profileRevision);
@@ -167,6 +186,7 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
     const validation = validateInitialRelationships({
       rows: initialRows,
       candidates: relationshipCandidates,
+      couples: relationshipCouples,
       saved: savedRelationships,
     });
     if (!validation.ok) {
@@ -193,41 +213,89 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
     confirmWarningRowId?: string | null;
   }): Promise<void> {
     let currentRevision = params.created.treeRevision;
-    let pendingRows = [...params.startingRows];
     let saved = [...savedRelationships];
     let confirmRowId = params.confirmWarningRowId ?? null;
     const profilePath = `/families/${encodeURIComponent(familyId)}/members/${encodeURIComponent(params.created.memberId)}`;
 
+    const completedOperationKeys = new Set(
+      saved.map((entry) => `${entry.rowId}|${relationshipEdgeKey(entry.edge)}`),
+    );
+    const rowRemainingCounts = new Map<string, number>();
+    const operations: InitialRelationshipOperation[] = [];
     for (const row of params.startingRows) {
-      const relativeLabel = candidateLabel(row.values.relativeMemberId);
+      const actualIntents = buildCreateRelationshipIntents({
+        focusMemberId: params.created.memberId,
+        values: row.values,
+        couples: relationshipCouples,
+      });
+      const normalizedIntents = buildCreateRelationshipIntents({
+        focusMemberId: INITIAL_RELATIONSHIP_FOCUS_PLACEHOLDER,
+        values: row.values,
+        couples: relationshipCouples,
+      });
+      let remaining = 0;
+      actualIntents.forEach((intent, index) => {
+        const normalizedIntent = normalizedIntents[index];
+        if (!normalizedIntent) return;
+        const normalizedEdge = relationshipIntentEdge(normalizedIntent);
+        const operationKey = `${row.rowId}|${relationshipEdgeKey(normalizedEdge)}`;
+        if (completedOperationKeys.has(operationKey)) return;
+        const otherId =
+          intent.fromMemberId === params.created.memberId ? intent.toMemberId : intent.fromMemberId;
+        operations.push({
+          row,
+          intent,
+          normalizedEdge,
+          operationKey,
+          relativeLabel: candidateLabel(otherId),
+        });
+        remaining += 1;
+      });
+      if (remaining > 0) rowRemainingCounts.set(row.rowId, remaining);
+    }
+    let pendingRows = params.startingRows.filter((row) => rowRemainingCounts.has(row.rowId));
+    if (pendingRows.length !== params.startingRows.length) {
+      setInitialRows(pendingRows);
+    }
+
+    for (const operation of operations) {
+      const confirmWarnings = confirmRowId === operation.row.rowId;
       const result = await requestCreateRelationship({
         familyId,
-        input: buildCreateRelationshipPayload({
-          focusMemberId: params.created.memberId,
-          values: row.values,
+        input: buildCreateRelationshipPayloadFromIntent({
+          intent: operation.intent,
           expectedTreeRevision: currentRevision,
-          confirmWarnings: confirmRowId === row.rowId,
+          confirmWarnings,
         }),
         idempotencyKey: crypto.randomUUID(),
       });
       if (result.ok) {
+        if (confirmWarnings) confirmRowId = null;
         currentRevision = result.data.treeRevision;
         saved = [
           ...saved,
           {
-            key: initialRelationshipIntentKey(row.values),
-            label: formatInitialSavedRelationshipLabel(row.values, relativeLabel),
+            key: operation.operationKey,
+            rowId: operation.row.rowId,
+            label: formatInitialSavedRelationshipLabel(
+              operation.row.values,
+              operation.relativeLabel,
+            ),
+            edge: operation.normalizedEdge,
           },
         ];
-        pendingRows = pendingRows.filter((entry) => entry.rowId !== row.rowId);
-        confirmRowId = null;
+        const remaining = (rowRemainingCounts.get(operation.row.rowId) ?? 1) - 1;
+        rowRemainingCounts.set(operation.row.rowId, remaining);
+        if (remaining === 0) {
+          pendingRows = pendingRows.filter((entry) => entry.rowId !== operation.row.rowId);
+        }
         setCreatedMember({
           memberId: params.created.memberId,
           treeRevision: currentRevision,
         });
         setSavedRelationships(saved);
         setInitialRows(pendingRows);
-        setInitialErrors((current) => withoutRowKey(current, row.rowId));
+        setInitialErrors((current) => withoutRowKey(current, operation.row.rowId));
         setInitialFormError(null);
         setInitialWarning(null);
         continue;
@@ -235,7 +303,7 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
 
       if (result.error.code === "CONFIRM_REQUIRED") {
         setInitialWarning({
-          rowId: row.rowId,
+          rowId: operation.row.rowId,
           codes: readRelationshipWarningCodes(result.error.details),
         });
         setSubmitError(null);
@@ -260,12 +328,15 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
         return;
       }
 
-      const mapped = mapRelationshipFieldErrors(result.error.fieldErrors);
-      setInitialErrors((current) => ({ ...current, [row.rowId]: mapped.errors }));
+      const isCoupleRow = operation.row.values.direction === "focus_is_child_of_couple";
+      const mapped = mapRelationshipFieldErrors(result.error.fieldErrors, {
+        relativeField: isCoupleRow ? "relativeCoupleId" : "relativeMemberId",
+      });
+      setInitialErrors((current) => ({ ...current, [operation.row.rowId]: mapped.errors }));
       setSubmitError(
         mapped.hasUnmapped || Object.keys(mapped.errors).length === 0
-          ? `${MEMBER_RELATIONSHIP_CONTENT.errors.relationRowFailedPrefix}${relativeLabel}${MEMBER_RELATIONSHIP_CONTENT.errors.relationRowFailedSuffix}${formatApiErrorNotice(result.error)}`
-          : `${MEMBER_RELATIONSHIP_CONTENT.errors.validationTitle}: ${relativeLabel}`,
+          ? `${MEMBER_RELATIONSHIP_CONTENT.errors.relationRowFailedPrefix}${operation.relativeLabel}${MEMBER_RELATIONSHIP_CONTENT.errors.relationRowFailedSuffix}${formatApiErrorNotice(result.error)}`
+          : `${MEMBER_RELATIONSHIP_CONTENT.errors.validationTitle}: ${operation.relativeLabel}`,
       );
       setInitialWarning(null);
       setPhase("idle");
@@ -277,7 +348,7 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
       treeRevision: currentRevision,
     });
     setSavedRelationships(saved);
-    setInitialRows(pendingRows);
+    setInitialRows([]);
     setInitialErrors({});
     setInitialFormError(null);
     setInitialWarning(null);
@@ -437,6 +508,7 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
   }
 
   function changeInitialRow(rowId: string, patch: Partial<RelationshipFormValues>): void {
+    if (savedRelationships.some((entry) => entry.rowId === rowId)) return;
     setInitialRows((current) =>
       current.map((row) =>
         row.rowId === rowId ? { ...row, values: { ...row.values, ...patch } } : row,
@@ -448,6 +520,7 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
   }
 
   function changeInitialRowDirection(rowId: string, direction: RelationshipDirection): void {
+    if (savedRelationships.some((entry) => entry.rowId === rowId)) return;
     setInitialRows((current) =>
       current.map((row) =>
         row.rowId === rowId

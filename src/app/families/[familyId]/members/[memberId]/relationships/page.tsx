@@ -50,6 +50,7 @@ export default async function MemberRelationshipsPage({ params }: MemberRelation
           timeZone={context.family.timezone}
           treeRevision={data.treeRevision}
           candidates={data.candidates}
+          couples={data.couples}
           relationships={data.relationships}
           deletedRelationships={data.deletedRelationships}
           canRestore={data.canRestore}

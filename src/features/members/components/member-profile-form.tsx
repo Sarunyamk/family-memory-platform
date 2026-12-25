@@ -12,7 +12,7 @@ import { joinClassNames } from "@/lib/styles/join-class-names";
 import { MEMBER_MANAGEMENT_CONTENT } from "../constants/member-management-content";
 import { MEMBER_RELATIONSHIP_CONTENT } from "../constants/member-relationship-content";
 import { useMemberProfileForm } from "../hooks/use-member-profile-form";
-import type { MemberRelationshipCandidate } from "../types";
+import type { MemberRelationshipCandidate, MemberRelationshipCouple } from "../types";
 import type { MemberProfileFormValues } from "../utils/member-profile-form";
 import { BuddhistYearPicker } from "./buddhist-year-picker";
 import { InitialRelationshipsSection } from "./initial-relationships-section";
@@ -25,6 +25,7 @@ export type MemberProfileFormProps = {
   profileRevision?: number;
   backHref: string;
   relationshipCandidates?: readonly MemberRelationshipCandidate[];
+  relationshipCouples?: readonly MemberRelationshipCouple[];
 };
 
 /**
@@ -40,6 +41,7 @@ export function MemberProfileForm({
   profileRevision,
   backHref,
   relationshipCandidates = [],
+  relationshipCouples = [],
 }: MemberProfileFormProps) {
   const form = useMemberProfileForm({
     mode,
@@ -48,6 +50,7 @@ export function MemberProfileForm({
     initialValues,
     profileRevision,
     relationshipCandidates,
+    relationshipCouples,
   });
   const content = MEMBER_MANAGEMENT_CONTENT;
   const relationshipContent = MEMBER_RELATIONSHIP_CONTENT;
@@ -378,6 +381,7 @@ export function MemberProfileForm({
           {mode === "create" ? (
             <InitialRelationshipsSection
               candidates={relationshipCandidates}
+              couples={relationshipCouples}
               rows={form.initialRows}
               errorsByRow={form.initialErrors}
               formError={form.initialFormError}
