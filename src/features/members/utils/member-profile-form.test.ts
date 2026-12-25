@@ -1,0 +1,177 @@
+import { describe, expect, it } from "vitest";
+import { MEMBER_MANAGEMENT_CONTENT } from "../constants/member-management-content";
+import {
+  EMPTY_MEMBER_PROFILE_FORM_VALUES,
+  buildCreateMemberPayload,
+  buildLatestMemberSummary,
+  buildUpdateMemberProfilePayload,
+  memberProfileToFormValues,
+  parseYearDigits,
+  resolveMemberFieldError,
+  type MemberProfileFormValues,
+} from "./member-profile-form";
+
+const KNOWN_FORM: MemberProfileFormValues = {
+  nickname: "  สมปอง ใจดี ",
+  alias: " พ่อปอง ",
+  birthMode: "known",
+  birthYear: "2505",
+  deathYear: "",
+  lifeStatus: "living",
+  occupation: " ทำสวน ",
+  hobbies: "",
+  catchphrase: "ค่อย ๆ ทำ",
+  likes: "",
+  dislikes: "เสียงดัง",
+  bio: "  ",
+};
+
+describe("member profile form helpers", () => {
+  it("parses digit-only B.E. years and rejects other text", () => {
+    expect(parseYearDigits("2505")).toBe(2505);
+    expect(parseYearDigits(" 2505 ")).toBe(2505);
+    expect(parseYearDigits("")).toBeNull();
+    expect(parseYearDigits("25.5")).toBeNull();
+    expect(parseYearDigits("-1")).toBeNull();
+    expect(parseYearDigits("ปี 2505")).toBeNull();
+  });
+
+  it("builds create payloads for known birth year, optional clearing, and duplicate confirm", () => {
+    expect(buildCreateMemberPayload(KNOWN_FORM)).toEqual({
+      nickname: "สมปอง ใจดี",
+      alias: "พ่อปอง",
+      birthYear: 2505,
+      deathYear: null,
+      lifeStatus: "living",
+      occupation: "ทำสวน",
+      hobbies: null,
+      catchphrase: "ค่อย ๆ ทำ",
+      likes: null,
+      dislikes: "เสียงดัง",
+      bio: null,
+    });
+    expect(buildCreateMemberPayload(KNOWN_FORM, true)).toMatchObject({
+      confirmDuplicateNickname: true,
+    });
+    expect(
+      buildCreateMemberPayload({
+        ...EMPTY_MEMBER_PROFILE_FORM_VALUES,
+        nickname: "ไม่ทราบปี",
+        birthMode: "unknown",
+      }),
+    ).toEqual({
+      nickname: "ไม่ทราบปี",
+      alias: null,
+      birthYearUnknown: true,
+      deathYear: null,
+      lifeStatus: "unknown",
+      occupation: null,
+      hobbies: null,
+      catchphrase: null,
+      likes: null,
+      dislikes: null,
+      bio: null,
+    });
+  });
+
+  it("builds update payloads with expected revision and both birth modes", () => {
+    expect(buildUpdateMemberProfilePayload(KNOWN_FORM, 7)).toEqual({
+      nickname: "สมปอง ใจดี",
+      alias: "พ่อปอง",
+      birthYear: 2505,
+      birthYearUnknown: false,
+      deathYear: null,
+      lifeStatus: "living",
+      occupation: "ทำสวน",
+      hobbies: null,
+      catchphrase: "ค่อย ๆ ทำ",
+      likes: null,
+      dislikes: "เสียงดัง",
+      bio: null,
+      expectedProfileRevision: 7,
+    });
+    expect(
+      buildUpdateMemberProfilePayload(
+        { ...EMPTY_MEMBER_PROFILE_FORM_VALUES, nickname: "เปลี่ยน", birthMode: "unknown" },
+        3,
+      ),
+    ).toMatchObject({ birthYear: null, birthYearUnknown: true, expectedProfileRevision: 3 });
+  });
+
+  it("maps profile API data into form values and latest summaries", () => {
+    const known = memberProfileToFormValues({
+      nickname: "สมปอง",
+      alias: null,
+      birthYear: 2505,
+      birthYearUnknown: false,
+      deathYear: 2550,
+      lifeStatus: "deceased",
+      occupation: null,
+      hobbies: "ปลูกต้นไม้",
+      catchphrase: null,
+      likes: null,
+      dislikes: null,
+      bio: null,
+    });
+    expect(known).toMatchObject({
+      nickname: "สมปอง",
+      alias: "",
+      birthMode: "known",
+      birthYear: "2505",
+      deathYear: "2550",
+      lifeStatus: "deceased",
+      hobbies: "ปลูกต้นไม้",
+    });
+    const unknown = memberProfileToFormValues({
+      nickname: "ไม่ทราบ",
+      alias: "ป้า",
+      birthYear: null,
+      birthYearUnknown: true,
+      deathYear: null,
+      lifeStatus: "unknown",
+      occupation: null,
+      hobbies: null,
+      catchphrase: null,
+      likes: null,
+      dislikes: null,
+      bio: null,
+    });
+    expect(unknown).toMatchObject({ birthMode: "unknown", birthYear: "", deathYear: "" });
+
+    const summary = buildLatestMemberSummary({
+      nickname: "สมปอง",
+      alias: null,
+      birthYear: null,
+      birthYearUnknown: true,
+      deathYear: null,
+      lifeStatus: "living",
+      occupation: null,
+      hobbies: null,
+      catchphrase: null,
+      likes: null,
+      dislikes: null,
+      bio: null,
+    });
+    expect(summary[0]).toEqual({
+      label: MEMBER_MANAGEMENT_CONTENT.latestSummary.nickname,
+      value: "สมปอง",
+    });
+    expect(summary[1]?.value).toBe(MEMBER_MANAGEMENT_CONTENT.emptyValue);
+    expect(summary[2]?.value).toBe(MEMBER_MANAGEMENT_CONTENT.unknownBirthLabel);
+    expect(summary[4]?.value).toBe("มีชีวิต");
+  });
+
+  it("maps server field error codes into Thai form messages", () => {
+    expect(resolveMemberFieldError("deathYear", "BEFORE_BIRTH_YEAR")).toEqual({
+      field: "deathYear",
+      message: MEMBER_MANAGEMENT_CONTENT.validation.deathBeforeBirth,
+    });
+    expect(resolveMemberFieldError("birthYearUnknown", "CONFLICTS_WITH_BIRTH_YEAR")?.field).toBe(
+      "birthYear",
+    );
+    expect(resolveMemberFieldError("nickname", "INVALID_LENGTH")?.message).toBe(
+      MEMBER_MANAGEMENT_CONTENT.validation.nicknameTooLong,
+    );
+    expect(resolveMemberFieldError("unknownField", "INVALID_VALUE")).toBeNull();
+  });
+});
