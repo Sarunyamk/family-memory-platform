@@ -128,6 +128,28 @@ export type MemberImageMutationResult = {
   profileRevision: number;
 };
 
+export type MemberDeleteData = {
+  memberId: string;
+  deletedAt: string;
+  treeRevision: number;
+};
+
+export type MemberRestoreData = {
+  resourceType: "member";
+  resourceId: string;
+  deletedAt: string;
+  deletedByUserId: string | null;
+  originalOwner: { userId: string } | null;
+  refCount: number;
+  restoredAt: string;
+  treeRevision: number;
+};
+
+export type DeletedMemberRestoreItem = {
+  memberId: string;
+  deletedAtLabel: string;
+};
+
 export type MemberGenerationData = {
   memberId: string;
   mode: "computed" | "override";

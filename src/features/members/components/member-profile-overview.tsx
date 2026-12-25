@@ -1,4 +1,5 @@
 import type { MemberProfileDetailView } from "../types";
+import { MemberDeleteSection } from "./member-delete-section";
 import { MemberGenerationManager } from "./member-generation-manager";
 import { MemberImageManager } from "./member-image-manager";
 import { MemberProfileFactsCard } from "./member-profile-facts-card";
@@ -9,6 +10,7 @@ export type MemberProfileOverviewProps = {
   familyId: string;
   canEditImages: boolean;
   canManageGeneration: boolean;
+  canDeleteMember: boolean;
   treeRevision: number;
 };
 
@@ -17,6 +19,7 @@ export function MemberProfileOverview({
   familyId,
   canEditImages,
   canManageGeneration,
+  canDeleteMember,
   treeRevision,
 }: MemberProfileOverviewProps) {
   return (
@@ -51,6 +54,14 @@ export function MemberProfileOverview({
           computedGeneration={member.computedGeneration}
           hasOverride={member.hasOverride}
           generationConflict={member.generationConflict}
+        />
+      ) : null}
+      {canDeleteMember ? (
+        <MemberDeleteSection
+          familyId={familyId}
+          memberId={member.memberId}
+          memberNickname={member.nickname}
+          treeRevision={treeRevision}
         />
       ) : null}
     </section>

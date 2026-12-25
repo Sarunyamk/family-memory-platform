@@ -32,6 +32,7 @@ export default async function MemberProfilePage({ params }: MemberProfilePagePro
   const memories = data.lifeBook.memories.map(buildLifeBookMemoryView);
   const canManageRelationships = context.family.effectiveCapabilities.includes("graph.manage");
   const canManageGeneration = context.family.effectiveCapabilities.includes("graph.manage");
+  const canDeleteMember = context.family.effectiveCapabilities.includes("graph.manage");
   const relationshipsHref = canManageRelationships
     ? `/families/${familyId}/members/${memberId}/relationships`
     : null;
@@ -70,6 +71,7 @@ export default async function MemberProfilePage({ params }: MemberProfilePagePro
               familyId={familyId}
               canEditImages={data.canEditProfile}
               canManageGeneration={canManageGeneration}
+              canDeleteMember={canDeleteMember}
               treeRevision={data.treeRevision}
             />
           }

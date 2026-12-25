@@ -1,0 +1,30 @@
+export const MEMBER_DELETION_CONTENT = {
+  deleteSectionTitle: "ลบสมาชิก",
+  deleteSectionDescription:
+    "ซ่อนสมาชิกนี้ออกจากรายชื่อ ผังครอบครัว และ Life Book โดยข้อมูลยังถูกเก็บไว้กู้คืนได้ภายใน 30 วัน",
+  deleteButton: "ลบสมาชิกนี้",
+  confirmTitle: "ยืนยันการลบสมาชิกนี้?",
+  confirmDescriptionPrefix: "สมาชิก ",
+  confirmDescriptionSuffix:
+    " จะถูกซ่อนจากรายชื่อ ผัง และ Life Book — กู้คืนได้ภายใน 30 วันโดยเจ้าของครอบครัว ผู้ดูแลแพลตฟอร์ม หรือเจ้าของโปรไฟล์ที่ผูกบัญชีไว้",
+  confirmAction: "ยืนยันลบสมาชิก",
+  cancelAction: "ยกเลิก",
+  deletingAction: "กำลังลบ...",
+  deletedNotice: "ลบสมาชิกแล้ว — ข้อมูลถูกซ่อนและสามารถกู้คืนได้ภายใน 30 วัน",
+  treeRootBlockedHint: "สมาชิกนี้เป็นจุดเริ่มต้นของผังครอบครัวหรือกลุ่ม กรุณาเปลี่ยนจุดเริ่มต้นผังก่อนลบ",
+  goToTree: "ไปที่หน้าผังครอบครัว",
+  conflictTitle: "ข้อมูลผังถูกแก้ไขจากที่อื่น",
+  conflictDescription: "ความสัมพันธ์หรือ revision เปลี่ยนไประหว่างลบ กรุณาโหลดข้อมูลล่าสุดแล้วลองอีกครั้ง",
+  refreshLatest: "โหลดข้อมูลล่าสุด",
+  loadingLatest: "กำลังโหลดข้อมูลล่าสุด...",
+  errorTitle: "ลบสมาชิกไม่สำเร็จ",
+  restoreSectionTitle: "สมาชิกที่ถูกลบไว้ (กู้คืนได้)",
+  restoreSectionDescription:
+    "แสดงเฉพาะข้อมูลเมตาของรายการที่ลบภายใน 30 วัน โดยไม่แสดงชื่อ รูป หรือเนื้อหา (blind restore) — เจ้าของครอบครัว ผู้ดูแลแพลตฟอร์ม หรือเจ้าของโปรไฟล์ที่ผูกบัญชีไว้กู้คืนได้",
+  deletedItemLabelPrefix: "สมาชิกที่ถูกลบ #",
+  deletedAtPrefix: "ลบเมื่อ ",
+  restoreAction: "กู้คืนสมาชิก",
+  restoringAction: "กำลังกู้คืน...",
+  restoredNotice: "กู้คืนสมาชิกแล้ว รายชื่อและข้อมูลจะกลับมาแสดงตามสิทธิ์เดิม",
+  restoreErrorTitle: "กู้คืนสมาชิกไม่สำเร็จ",
+} as const;
