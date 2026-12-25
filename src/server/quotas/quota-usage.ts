@@ -9,15 +9,12 @@ export type QuotaUsageResolver = (params: {
   userId: string;
 }) => Promise<QuotaUsageCounts>;
 
-const ZERO_USAGE: QuotaUsageCounts = { boards: 0, memories: 0, capsules: 0 };
-
 let testResolver: QuotaUsageResolver | null = null;
 
 /**
  * Count usage is derived from domain rows (including drafts/archives/sealed
- * items) under the caller's quota lock. Board/Memory/Capsule models land in
- * later tasks, so the foundation returns zero counts until those resolvers
- * are wired to the real tables.
+ * items) under the caller's quota lock. Boards/Capsules models land in later
+ * tasks, so only Memories are counted until those resolvers are wired.
  */
 export async function resolveQuotaUsage(params: {
   db: PrismaClient | Prisma.TransactionClient;
@@ -25,7 +22,10 @@ export async function resolveQuotaUsage(params: {
   userId: string;
 }): Promise<QuotaUsageCounts> {
   if (testResolver) return testResolver(params);
-  return { ...ZERO_USAGE };
+  const memories = await params.db.memory.count({
+    where: { familyId: params.familyId, creatorUserId: params.userId },
+  });
+  return { boards: 0, memories, capsules: 0 };
 }
 
 export function setQuotaUsageResolverForTests(resolver: QuotaUsageResolver | null): void {

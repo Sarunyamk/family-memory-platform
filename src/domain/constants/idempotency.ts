@@ -67,6 +67,8 @@ export const IDEMPOTENCY_ACTIONS = {
   relationshipDelete: "families.relationships.delete",
   relationshipRestore: "families.relationships.restore",
   siblingOrderSet: "families.siblingOrders.set",
+  memoryCreate: "families.memories.create",
+  memoryDraftUpdate: "families.memories.draftUpdate",
   treeRootSet: "families.tree.root.set",
   groupTreeRootSet: "families.groups.tree.root.set",
 } as const;
