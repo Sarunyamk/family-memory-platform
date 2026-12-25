@@ -58,11 +58,9 @@ describe("R2 SigV4 signing", () => {
     });
     expect(result.amzDate).toBe("20261224T000000Z");
     expect(result.signedHeaders["x-amz-date"]).toBe("20261224T000000Z");
-    expect(result.authorization).toContain("Credential=key-id/20261224/auto/s3/aws4_request");
-    expect(result.authorization).toContain(
-      "SignedHeaders=content-type;host;x-amz-content-sha256;x-amz-date",
+    expect(result.authorization).toMatch(
+      /^AWS4-HMAC-SHA256 Credential=key-id\/20261224\/auto\/s3\/aws4_request, SignedHeaders=content-type;host;x-amz-content-sha256;x-amz-date, Signature=[0-9a-f]{64}$/,
     );
-    expect(result.authorization).toMatch(/Signature=[0-9a-f]{64}$/);
   });
 
   it("encodes object keys per RFC3986 path segment", () => {

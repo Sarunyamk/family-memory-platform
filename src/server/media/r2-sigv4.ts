@@ -154,12 +154,9 @@ export function signAwsV4Headers(params: AwsV4SignParams): AwsV4SignedRequest {
     service: params.service,
     secretAccessKey: params.secretAccessKey,
   });
-  headers.authorization = [
-    "AWS4-HMAC-SHA256",
-    `Credential=${params.accessKeyId}/${scope}`,
-    `SignedHeaders=${signedHeaderNames}`,
-    `Signature=${signature}`,
-  ].join(", ");
+  headers.authorization =
+    `AWS4-HMAC-SHA256 Credential=${params.accessKeyId}/${scope}, ` +
+    `SignedHeaders=${signedHeaderNames}, Signature=${signature}`;
   return { authorization: headers.authorization, amzDate, signedHeaders: headers };
 }
 
