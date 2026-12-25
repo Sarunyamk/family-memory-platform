@@ -6,6 +6,7 @@ import { MemberLifeBookSection } from "@/features/members/components/member-life
 import { MemberProfileBookExperience } from "@/features/members/components/member-profile-book-experience";
 import { MemberProfileOverview } from "@/features/members/components/member-profile-overview";
 import { MemberRelativesSection } from "@/features/members/components/member-relatives-section";
+import { MEMBER_MANAGEMENT_CONTENT } from "@/features/members/constants/member-management-content";
 import { loadMemberProfilePageData } from "@/features/members/server/load-member-profile-page-data";
 import { buildLifeBookMemoryView } from "@/features/members/utils/build-life-book-memory-view";
 import { buildMemberProfileDetailView } from "@/features/members/utils/build-member-profile-detail-view";
@@ -29,15 +30,27 @@ export default async function MemberProfilePage({ params }: MemberProfilePagePro
   const profile = buildMemberProfileDetailView(data.lifeBook.member);
   const relatives = buildMemberRelativeGroupViews(data.relatives);
   const memories = data.lifeBook.memories.map(buildLifeBookMemoryView);
+  const canManageRelationships = context.family.effectiveCapabilities.includes("graph.manage");
+  const relationshipsHref = canManageRelationships
+    ? `/families/${familyId}/members/${memberId}/relationships`
+    : null;
 
   return (
     <FamilyAppShell activeNav="members" viewer={context.viewer} family={context.shellFamily}>
       <div className="flex flex-col gap-6 sm:gap-8">
         <div className="flex flex-col gap-3">
-          <div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <ButtonLink href={`/families/${familyId}/members`} variant="ghost">
               ← กลับรายชื่อสมาชิก
             </ButtonLink>
+            {data.canEditProfile ? (
+              <ButtonLink
+                href={`/families/${familyId}/members/${memberId}/edit`}
+                variant="secondary"
+              >
+                {MEMBER_MANAGEMENT_CONTENT.editProfileCta}
+              </ButtonLink>
+            ) : null}
           </div>
           <div className="flex flex-col gap-1">
             <p className="text-meta font-medium text-primary">โปรไฟล์สมาชิก</p>
@@ -57,7 +70,13 @@ export default async function MemberProfilePage({ params }: MemberProfilePagePro
               canEditImages={data.canEditProfile}
             />
           }
-          relatives={<MemberRelativesSection groups={relatives} familyId={familyId} />}
+          relatives={
+            <MemberRelativesSection
+              groups={relatives}
+              familyId={familyId}
+              manageHref={relationshipsHref}
+            />
+          }
           lifeBook={
             memories.length === 0 ? (
               <MemberLifeBookEmpty familyId={familyId} />

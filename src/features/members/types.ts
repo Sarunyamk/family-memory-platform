@@ -1,4 +1,9 @@
 import type { MemberLifeStatus, MemberRelativeKind } from "@/domain/constants/members";
+import type {
+  RelationshipKind,
+  RelationshipSubtype,
+  RelationshipWarning,
+} from "@/domain/constants/relationships";
 import type { LifeBookEventDate, LifeBookLikeInfo } from "@/domain/life-book/life-book-order";
 import type { BadgeTone } from "@/lib/constants/ui/badge";
 
@@ -158,4 +163,74 @@ export type LifeBookMemoryView = {
 export type MemberFilterOption = {
   value: string;
   label: string;
+};
+
+export type MemberRelationshipCandidate = {
+  memberId: string;
+  nickname: string;
+  alias: string | null;
+};
+
+export type RelationshipApiView = {
+  relationshipId: string;
+  familyId: string;
+  kind: RelationshipKind;
+  fromMemberId: string;
+  toMemberId: string;
+  subtype: RelationshipSubtype;
+  roleLabel: string | null;
+  startedYear: number | null;
+  endedYear: number | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type RelationshipMutationData = {
+  relationship: RelationshipApiView;
+  warnings: RelationshipWarning[];
+  treeRevision: number;
+};
+
+export type RelationshipDeleteData = {
+  relationshipId: string;
+  deletedAt: string;
+  treeRevision: number;
+};
+
+export type RelationshipRestoreData = {
+  resourceType: "relationship";
+  resourceId: string;
+  deletedAt: string;
+  deletedByUserId: string | null;
+  originalOwner: null;
+  refCount: number;
+  restoredAt: string;
+  treeRevision: number;
+};
+
+export type MemberRelationshipRowView = {
+  relationshipId: string;
+  kind: RelationshipKind;
+  fromMemberId: string;
+  toMemberId: string;
+  fromNickname: string;
+  toNickname: string;
+  subtype: RelationshipSubtype;
+  roleLabel: string | null;
+  startedYear: number | null;
+  endedYear: number | null;
+  deletedAt: string | null;
+};
+
+export type MemberCreatePageData = {
+  relationshipCandidates: MemberRelationshipCandidate[];
+};
+
+export type MemberRelationshipsPageData = {
+  member: { memberId: string; nickname: string };
+  treeRevision: number;
+  candidates: MemberRelationshipCandidate[];
+  relationships: MemberRelationshipRowView[];
+  deletedRelationships: MemberRelationshipRowView[];
+  canRestore: boolean;
 };

@@ -1,7 +1,9 @@
+import { ButtonLink } from "@/components/ui/button-link";
 import { FamilyAppShell } from "@/features/families/components/family-app-shell";
 import { loadFamilyPageContext } from "@/features/families/server/load-family-page";
 import { MemberListExplorer } from "@/features/members/components/member-list-explorer";
 import { MEMBER_LIFE_STATUS_FILTER_OPTIONS } from "@/features/members/constants/member-display";
+import { MEMBER_MANAGEMENT_CONTENT } from "@/features/members/constants/member-management-content";
 import { loadMemberListPageData } from "@/features/members/server/load-member-list-page-data";
 import { buildGenerationFilterOptions } from "@/features/members/utils/build-generation-filter-options";
 
@@ -21,18 +23,26 @@ export default async function FamilyMembersPage({ params }: FamilyMembersPagePro
     actor: context.session.user,
     familyId,
   });
+  const canCreateMember = context.family.effectiveCapabilities.includes("graph.manage");
 
   return (
     <FamilyAppShell activeNav="members" viewer={context.viewer} family={context.shellFamily}>
       <div className="flex flex-col gap-6 sm:gap-8">
-        <header className="flex flex-col gap-2">
-          <p className="text-meta font-medium text-primary">สมาชิกครอบครัว</p>
-          <h1 className="font-serif text-h1 font-semibold text-foreground sm:text-display">
-            สมาชิกในครอบครัว
-          </h1>
-          <p className="text-body-large text-ink-2">
-            ค้นหาและดูรายชื่อสมาชิกใน {context.family.name} พร้อมโปรไฟล์และ Life Book ของแต่ละคน
-          </p>
+        <header className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-col gap-2">
+            <p className="text-meta font-medium text-primary">สมาชิกครอบครัว</p>
+            <h1 className="font-serif text-h1 font-semibold text-foreground sm:text-display">
+              สมาชิกในครอบครัว
+            </h1>
+            <p className="text-body-large text-ink-2">
+              ค้นหาและดูรายชื่อสมาชิกใน {context.family.name} พร้อมโปรไฟล์และ Life Book ของแต่ละคน
+            </p>
+          </div>
+          {canCreateMember ? (
+            <ButtonLink href={`/families/${familyId}/members/new`} variant="primary">
+              {MEMBER_MANAGEMENT_CONTENT.addMemberCta}
+            </ButtonLink>
+          ) : null}
         </header>
         <MemberListExplorer
           familyId={familyId}

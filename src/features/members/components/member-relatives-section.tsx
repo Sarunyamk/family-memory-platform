@@ -1,13 +1,19 @@
 import { ButtonLink } from "@/components/ui/button-link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { MemberRelativeGroupView } from "../types";
+import { MEMBER_RELATIONSHIP_CONTENT } from "../constants/member-relationship-content";
 
 export type MemberRelativesSectionProps = {
   groups: readonly MemberRelativeGroupView[];
   familyId: string;
+  manageHref?: string | null;
 };
 
-export function MemberRelativesSection({ groups, familyId }: MemberRelativesSectionProps) {
+export function MemberRelativesSection({
+  groups,
+  familyId,
+  manageHref = null,
+}: MemberRelativesSectionProps) {
   return (
     <section aria-labelledby="member-relatives-heading" className="flex flex-col gap-4">
       <h2
@@ -18,8 +24,17 @@ export function MemberRelativesSection({ groups, familyId }: MemberRelativesSect
       </h2>
       <Card>
         <CardHeader>
-          <CardTitle>สมาชิกในครอบครัว</CardTitle>
-          <CardDescription>ความสัมพันธ์จากกราฟครอบครัว แสดงเฉพาะข้อมูลที่คุณมีสิทธิ์เข้าถึง</CardDescription>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex min-w-0 flex-col gap-1">
+              <CardTitle>สมาชิกในครอบครัว</CardTitle>
+              <CardDescription>ความสัมพันธ์จากกราฟครอบครัว แสดงเฉพาะข้อมูลที่คุณมีสิทธิ์เข้าถึง</CardDescription>
+            </div>
+            {manageHref ? (
+              <ButtonLink href={manageHref} variant="secondary">
+                {MEMBER_RELATIONSHIP_CONTENT.manageCta}
+              </ButtonLink>
+            ) : null}
+          </div>
         </CardHeader>
         <CardContent>
           {groups.length === 0 ? (
