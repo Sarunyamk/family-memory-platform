@@ -1,12 +1,12 @@
-# Member Management UI — Growing Roots (Slice 1 + Slice 2 in review)
+# Member Management UI — Growing Roots (Slice 1–2 + child-of-couple option committed)
 
 Type: implementation task (UI increments on IT-008 backend / IT-009 3B UI)
 Phase: Phase 3 / P2
 Owner: OpenCode
 Updated: 2026-12-25
-Dependencies: IT-008 backend routes/schemas, ADR-0050, ADR-0057, ADR-0066, ADR-0067
+Dependencies: IT-008 backend routes/schemas, ADR-0050, ADR-0057, ADR-0066, ADR-0067, ADR-0068
 
-## Committed scope — implemented and committed 2026-12-25 (`efeeb5d`/`42c4429`/`ee9b38e`)
+## Committed scope — Slice 1–2 committed 2026-12-25 (`efeeb5d`/`42c4429`/`ee9b38e`; docs `1c139a4`)
 
 ### Slice 1 (ADR-0066)
 
@@ -29,11 +29,21 @@ Dependencies: IT-008 backend routes/schemas, ADR-0050, ADR-0057, ADR-0066, ADR-0
 - **Shared helpers/components:** `member-relationship-content.ts`, `member-relationship-form.ts` (pure helpers + tests), `relationship-form-fields.tsx`, `relationship-edit-form.tsx`, `relationship-warning-panel.tsx`, `initial-relationships-section.tsx`, `member-relationship-manager.tsx`, `use-member-relationship-manager.ts`, request utils `request-{create,update,delete,restore}-relationship.ts`, `request-family-tree-revision.ts`.
 - **No backend/schema/route changes; no new dependencies; no raw hex; no `if (`/`switch (` in `.tsx`.**
 
+## Slice 2 revision — “child of couple” option (committed 2026-12-25 `1db6c0f`, ADR-0068)
+
+- **ทิศทางใหม่:** `focus_is_child_of_couple` — “สมาชิกใหม่/สมาชิกนี้เป็นลูกของคู่สมรส/คู่ครองหรืออดีตคู่ (เลือกคู่)” เลือกคู่จาก active partner relationships (married/partnered/former ที่ทั้งสองฝั่งยัง active) แสดงเป็น `ชื่อ และ ชื่อ (ประเภทคู่)`
+- **สร้างสอง edge:** แต่ละแถวของคู่ขยายเป็น parent-child 2 รายการ (จากสมาชิกแต่ละคนในคู่ → focus) ส่งตามลำดับด้วย treeRevision ล่าสุด + fresh K1 key; validation ตรวจ required couple/duplicate/cycle และรู้จัก partial satisfaction (edge ที่สำเร็จแล้วของแถวเดิมจะข้าม ไม่สร้างซ้ำ)
+- **Create flow:** saved summary ต่อ edge (rowId|edgeKey), แถวที่สำเร็จบางส่วนคงอยู่พร้อมข้อความ partial + ล็อกฟิลด์ (ลบแถวเพื่อข้ามส่วนที่เหลือได้), retry/confirm ส่งเฉพาะ edge ที่ขาด; ไม่ auto เพิ่มคู่ให้การเลือกพ่อ/แม่คนเดียว
+- **Profile manager add:** `submitAdd` ส่งหลาย intent ตามลำดับ; warning/partial หลัง edge แรกสำเร็จจะคงフォーム/ค่าไว้และยืนยันซ้ำเฉพาะ edge ที่เหลือ รองรับ warning หลายครั้งต่อเนื่อง; คู่ที่มีสมาชิกเป้าหมายเองถูกตัดออกจากตัวเลือก
+- **Loaders/types/helpers:** `loadActivePartnerCouples` (`excludeMemberId` สำหรับ profile), `MemberRelationshipCouple`, `buildCreateRelationshipIntents`/`buildCreateRelationshipPayloadFromIntent`, validation แบบ edge conflict/satisfied, saved entry มี `rowId`+`edge`
+- **ไม่แก้ backend/schema/route/dependency;** UI/validation ยังเป็น client helpers + API เดิม
+
 ## Evidence (local 2026-12-25)
 
 - `pnpm format:check`, `pnpm lint` (0 warnings/errors), `pnpm typecheck`, `pnpm build` → passed.
-- `pnpm test` → **189 passed / 46 skipped** (59 passed / 14 skipped files; +10 vs Slice 1: relationship helper tests 9 + default Buddhist base-year test 1).
-- `pnpm test:e2e` → **11 passed** (rerun after Slice 2 UI).
+- `pnpm test` → **191 passed / 46 skipped** (59 passed / 14 skipped files; committed Slice 1–2 เดิม 189; child-of-couple revision +2 tests).
+- `pnpm test:e2e` → **11 passed** (rerun after child-of-couple revision).
+- **Child-of-couple browser fixture (real API/DB):** create new member as child of couple `สมชาย ใจดี (ปู่ใหญ่) และ สมศรี ใจดี (ย่า) (คู่สมรส)` → POST member 201 + 2×POST relationships 201; tree มี 2 parent-child edges (biological) จากทั้งสองคน; manager ของ new member แสดง 2 แถวพ่อแม่. Manager add couple ให้ `วิภา แสงดี` → 2×POST 201, list 1→3; mobile 390 overflow 0/axe 0. Manager add couple ให้ `อรุณ ใจดี` (มีพ่อแม่สายเลือดเดิม 2) → 409 warning ครั้งแรก, confirm → edge แรก 201 + edge ที่สอง 409 warning ซ้ำ (list 2→3 partial), confirm อีกครั้ง → 201, list 2→4 สำเร็จ/warning หาย; page errors ว่าง. Cleanup: ลบเฉพาะ test member/relations, คืน siblingOrder snapshot + treeRevision 8, เคลียร์ rateLimit, **รักษาสมาชิก `mink` ที่ผู้ใช้สร้างเอง (12 active members) และ deleted relationships เดิม 2 รายการ** (14 active relationships, siblingOrder 1 row).
 - **Slice 1 + year picker browser fixture (earlier evidence, real API/DB):** create validation/toggle/death-before-birth/full create revision 1/redirect, duplicate warning+confirm, edit prefill/update revision 2, 409 conflict adopt→save revision 4, overwrite→revision 6; year picker panel decade navigation/manual invalid/manual valid/clear/create with year 2524; mobile axe 0/overflow 0; no page errors.
 - **Slice 2 browser fixture (real API/DB, logged-in fixture Owner/custodian):**
   - Create page desktop axe 0; mobile 390 overflow 0/axe 0; `ความสัมพันธ์เริ่มต้น (บังคับ)` visible.
@@ -61,3 +71,4 @@ Dependencies: IT-008 backend routes/schemas, ADR-0050, ADR-0057, ADR-0066, ADR-0
 - Candidate picker loads all active members into one `<select>` (no async search/paging yet); edit cannot change participants; deleted list only shows relationships with active endpoints within 30 days; conflicts require manual refresh; no realtime cross-tab sync.
 - Profile page entrance animation can cause transient axe contrast if scanned before it settles; after settle axe 0 (existing behavior, not changed here).
 - Local dev fixture cleanup leaves append-only audit/deletion ledger and idempotency rows; only fixture members/relationships/revision/rate limits were restored.
+- **Child-of-couple option (ADR-0068, committed `1db6c0f`):** available only for the “child of couple” direction (not auto-added when picking a single parent); two parent-child edges are sequential/non-atomic so a warning/error can leave the first edge saved and the second pending (UI shows partial and resumes only the missing edge); editing participants still requires delete + add.
