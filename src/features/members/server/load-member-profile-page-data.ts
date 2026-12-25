@@ -11,6 +11,7 @@ export type MemberProfilePageData = {
   lifeBook: LifeBookResult;
   relatives: MemberRelativeApiGroup[];
   canEditProfile: boolean;
+  treeRevision: number;
 };
 
 export async function loadMemberProfilePageData(params: {
@@ -20,7 +21,7 @@ export async function loadMemberProfilePageData(params: {
 }): Promise<MemberProfilePageData> {
   const db = getPrisma();
   try {
-    const [lifeBook, relatives] = await Promise.all([
+    const [lifeBook, relatives, family] = await Promise.all([
       readLifeBook({
         db,
         actor: params.actor,
@@ -34,6 +35,10 @@ export async function loadMemberProfilePageData(params: {
         familyId: params.familyId,
         memberId: params.memberId,
       }),
+      db.family.findUnique({
+        where: { id: params.familyId },
+        select: { treeRevision: true },
+      }),
     ]);
     const memberRow = await db.member.findFirst({
       where: { id: params.memberId, familyId: params.familyId, deletedAt: null },
@@ -46,7 +51,12 @@ export async function loadMemberProfilePageData(params: {
           member: memberRow,
         })
       : null;
-    return { lifeBook, relatives, canEditProfile: permission !== null };
+    return {
+      lifeBook,
+      relatives,
+      canEditProfile: permission !== null,
+      treeRevision: family?.treeRevision ?? 1,
+    };
   } catch (error) {
     if (error instanceof ApiError) notFound();
     throw error;

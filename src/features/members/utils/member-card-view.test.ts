@@ -85,6 +85,9 @@ describe("member card presentation utils", () => {
       dislikes: "เสียงดังตอนเช้า",
     });
     expect(profile.nickname).toBe("สมชาย");
+    expect(profile.computedGeneration).toBe(2);
+    expect(profile.hasOverride).toBe(false);
+    expect(profile.generationConflict).toBe(false);
     expect(profile.facts).toContainEqual({ label: "ปีเกิด", value: "ไม่ทราบปีเกิด" });
     expect(profile.facts).toContainEqual({ label: "ความชอบ", value: "ต้นมะม่วงหลังบ้าน" });
     expect(profile.facts).toContainEqual({ label: "ไม่ชอบ", value: "เสียงดังตอนเช้า" });

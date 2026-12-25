@@ -1,4 +1,5 @@
 import type { MemberProfileDetailView } from "../types";
+import { MemberGenerationManager } from "./member-generation-manager";
 import { MemberImageManager } from "./member-image-manager";
 import { MemberProfileFactsCard } from "./member-profile-facts-card";
 import { MemberProfileHeaderCard } from "./member-profile-header-card";
@@ -7,12 +8,16 @@ export type MemberProfileOverviewProps = {
   member: MemberProfileDetailView;
   familyId: string;
   canEditImages: boolean;
+  canManageGeneration: boolean;
+  treeRevision: number;
 };
 
 export function MemberProfileOverview({
   member,
   familyId,
   canEditImages,
+  canManageGeneration,
+  treeRevision,
 }: MemberProfileOverviewProps) {
   return (
     <section aria-labelledby="member-profile-overview-heading" className="flex flex-col gap-4">
@@ -35,6 +40,17 @@ export function MemberProfileOverview({
           profileRevision={member.profileRevision}
           portraitMediaId={member.portraitMediaId}
           cardImageMediaId={member.cardImageMediaId}
+        />
+      ) : null}
+      {canManageGeneration ? (
+        <MemberGenerationManager
+          familyId={familyId}
+          memberId={member.memberId}
+          treeRevision={treeRevision}
+          effectiveGeneration={member.effectiveGeneration}
+          computedGeneration={member.computedGeneration}
+          hasOverride={member.hasOverride}
+          generationConflict={member.generationConflict}
         />
       ) : null}
     </section>

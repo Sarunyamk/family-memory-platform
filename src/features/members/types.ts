@@ -105,6 +105,9 @@ export type MemberProfileDetailView = {
   alias: string | null;
   lifeStatus: MemberLifeStatus;
   effectiveGeneration: number;
+  computedGeneration: number;
+  hasOverride: boolean;
+  generationConflict: boolean;
   lifeStatusLabel: string;
   lifeStatusTone: BadgeTone;
   generationLabel: string;
@@ -123,6 +126,16 @@ export type MemberImageMutationResult = {
   imageKind: MemberImageKind;
   mediaId: string | null;
   profileRevision: number;
+};
+
+export type MemberGenerationData = {
+  memberId: string;
+  mode: "computed" | "override";
+  effectiveGeneration: number;
+  computedGeneration: number;
+  hasOverride: boolean;
+  conflict: boolean;
+  treeRevision: number;
 };
 
 export type MemberRelativeEntryView = {
