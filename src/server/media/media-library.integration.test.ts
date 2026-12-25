@@ -136,6 +136,9 @@ describe.runIf(runDbTests)("media library (integration)", () => {
   let memberBId = "";
   let imageOne: Buffer;
   let imageTwo: Buffer;
+  let imageThree: Buffer;
+  let imageFour: Buffer;
+  let imageFive: Buffer;
 
   async function createCredentialUser(username: string): Promise<string> {
     const userId = randomUUID();
@@ -304,6 +307,9 @@ describe.runIf(runDbTests)("media library (integration)", () => {
 
     imageOne = await makeImageBuffer(1);
     imageTwo = await makeImageBuffer(2);
+    imageThree = await makeImageBuffer(3);
+    imageFour = await makeImageBuffer(4);
+    imageFive = await makeImageBuffer(5);
 
     ownerUserId = await createCredentialUser(`${PREFIX}_owner`);
     viewerUserId = await createCredentialUser(`${PREFIX}_viewer`);
@@ -474,7 +480,7 @@ describe.runIf(runDbTests)("media library (integration)", () => {
     const mediaId = await uploadMemberProfileImage({
       memberId: memberAId,
       purpose: "profile_portrait",
-      bytes: imageOne,
+      bytes: imageThree,
       name: "ภาพเดิม",
       photoDate: "2509",
     });
@@ -574,7 +580,7 @@ describe.runIf(runDbTests)("media library (integration)", () => {
     const mediaId = await uploadMemberProfileImage({
       memberId: memberAId,
       purpose: "profile_portrait",
-      bytes: imageOne,
+      bytes: imageFour,
       name: "ภาพสำหรับซ่อน",
       photoDate: "2512",
     });
@@ -826,7 +832,7 @@ describe.runIf(runDbTests)("media library (integration)", () => {
     const mediaId = await uploadMemberProfileImage({
       memberId: memberAId,
       purpose: "profile_portrait",
-      bytes: imageTwo,
+      bytes: imageFive,
       name: "ภาพสำหรับตรวจ replay",
       photoDate: "2513",
     });
