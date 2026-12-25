@@ -3,12 +3,14 @@ import {
   addMemorySceneInputSchema,
   createMemoryInputSchema,
   deleteMemorySceneInputSchema,
+  grantMemoryTagConsentInputSchema,
   memoryAudienceSchema,
   memoryDraftMediaUploadInputSchema,
   memoryEventDateSchema,
   normalizeMemoryAudience,
   normalizeMemoryEventDate,
   reorderMemoryScenesInputSchema,
+  selfUntagMemoryInputSchema,
   toMemoryAudienceView,
   toMemoryEventDateView,
   updateMemoryDraftInputSchema,
@@ -157,6 +159,42 @@ describe("memory domain schemas", () => {
     expect(() =>
       memoryDraftMediaUploadInputSchema.parse({ purpose: "profile_portrait" }),
     ).toThrow();
+  });
+
+  it("validates tag lists, self-untag, and tag consent inputs", () => {
+    const memberId = "11111111-1111-4111-8111-111111111111";
+    expect(
+      updateMemoryDraftInputSchema.parse({
+        tagMemberIds: [memberId],
+        expectedDraftRevision: 2,
+      }),
+    ).toEqual({ tagMemberIds: [memberId], expectedDraftRevision: 2 });
+    expect(
+      updateMemoryDraftInputSchema.parse({ tagMemberIds: [], expectedDraftRevision: 2 }),
+    ).toEqual({ tagMemberIds: [], expectedDraftRevision: 2 });
+    expect(() =>
+      updateMemoryDraftInputSchema.parse({
+        tagMemberIds: [memberId, memberId],
+        expectedDraftRevision: 2,
+      }),
+    ).toThrow();
+    expect(() =>
+      updateMemoryDraftInputSchema.parse({
+        tagMemberIds: Array.from(
+          { length: 51 },
+          (_, index) => `11111111-1111-4111-8111-${String(index).padStart(12, "0")}`,
+        ),
+        expectedDraftRevision: 2,
+      }),
+    ).toThrow();
+    expect(selfUntagMemoryInputSchema.parse({ memberId })).toEqual({ memberId });
+    expect(selfUntagMemoryInputSchema.parse({ memberId, expectedDraftRevision: 3 })).toEqual({
+      memberId,
+      expectedDraftRevision: 3,
+    });
+    expect(() => selfUntagMemoryInputSchema.parse({ memberId, extra: true })).toThrow();
+    expect(grantMemoryTagConsentInputSchema.parse({ memberId })).toEqual({ memberId });
+    expect(() => grantMemoryTagConsentInputSchema.parse({ memberId, extra: true })).toThrow();
   });
 
   it("maps event date and audience values between input, columns, and wire view", () => {

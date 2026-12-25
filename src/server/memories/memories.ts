@@ -8,6 +8,7 @@ import type {
   User,
 } from "@/generated/prisma/client";
 import { MEMORY_AUDIT_ACTIONS, MEMORY_DEFAULTS } from "@/domain/constants/memories";
+import { isMemoryRetagBlocked } from "@/domain/memories/tag-guard";
 import {
   normalizeMemoryAudience,
   normalizeMemoryEventDate,
@@ -37,7 +38,11 @@ import { assertMemoryMediaEligible } from "./memory-media-eligibility";
 export const memoryWithScenesInclude = {
   scenes: {
     include: { media: { select: { type: true } } },
-    orderBy: [{ position: "asc" }, { id: "asc" }],
+    orderBy: [{ position: "asc" as const }, { id: "asc" as const }],
+  },
+  tags: {
+    select: { memberId: true },
+    orderBy: { memberId: "asc" as const },
   },
 } satisfies Prisma.MemoryInclude;
 
@@ -63,6 +68,7 @@ function audienceInputFromRow(memory: Memory): MemoryAudienceInput {
 export function projectMemory(
   memory: Memory,
   scenes: readonly MemorySceneProjectionRow[] = [],
+  tagMemberIds: readonly string[] = [],
 ): MemoryView {
   return {
     memoryId: memory.id,
@@ -80,6 +86,7 @@ export function projectMemory(
     draftRevision: memory.draftRevision,
     publishedRevision: memory.publishedRevision,
     statusRevision: memory.statusRevision,
+    tagMemberIds: [...tagMemberIds].sort(),
     scenes: [...scenes]
       .sort((a, b) => a.position - b.position || a.id.localeCompare(b.id))
       .map((scene) => ({
@@ -95,7 +102,11 @@ export function projectMemory(
 }
 
 export function projectMemoryWithScenes(memory: MemoryWithScenes): MemoryView {
-  return projectMemory(memory, memory.scenes);
+  return projectMemory(
+    memory,
+    memory.scenes,
+    memory.tags.map((tag) => tag.memberId),
+  );
 }
 
 async function assertMemoryAudienceAllowed(params: {
@@ -309,6 +320,50 @@ export async function updateMemoryDraft(params: {
             ).id;
     const eventDate =
       input.eventDate !== undefined ? normalizeMemoryEventDate(input.eventDate) : undefined;
+    const currentTagIds = (
+      await tx.memoryTag.findMany({
+        where: { memoryId: memory.id },
+        select: { memberId: true },
+      })
+    ).map((tag) => tag.memberId);
+    let nextTagIds = currentTagIds;
+    if (input.tagMemberIds !== undefined) {
+      const uniqueTagIds = [...new Set(input.tagMemberIds)];
+      if (uniqueTagIds.length > 0) {
+        const members = await tx.member.findMany({
+          where: { id: { in: uniqueTagIds }, familyId, deletedAt: null },
+          select: { id: true },
+        });
+        if (members.length !== uniqueTagIds.length) {
+          throw validationFailedError([{ field: "tagMemberIds", code: "INVALID_MEMBER" }]);
+        }
+      }
+      const currentSet = new Set(currentTagIds);
+      const addedTagIds = uniqueTagIds.filter((memberId) => !currentSet.has(memberId));
+      if (addedTagIds.length > 0) {
+        const guards = await tx.memoryTagGuard.findMany({
+          where: { memoryId: memory.id, memberId: { in: addedTagIds } },
+          select: { selfUntaggedAt: true, reconsentedAt: true },
+        });
+        if (guards.some((guard) => isMemoryRetagBlocked(guard))) {
+          throw validationFailedError(
+            [{ field: "tagMemberIds", code: "TAG_CONSENT_REQUIRED" }],
+            "สมาชิกที่ถอดแท็กตัวเองต้องให้ความยินยอมก่อนแท็กกลับในรายการเดิม",
+          );
+        }
+      }
+      if (uniqueTagIds.length === 0) {
+        await tx.memoryTag.deleteMany({ where: { memoryId: memory.id } });
+      } else {
+        await tx.memoryTag.deleteMany({
+          where: { memoryId: memory.id, memberId: { notIn: uniqueTagIds } },
+        });
+      }
+      for (const memberId of addedTagIds) {
+        await tx.memoryTag.create({ data: { memoryId: memory.id, memberId } });
+      }
+      nextTagIds = uniqueTagIds;
+    }
     const changedFields = Object.entries(input)
       .filter(([key, value]) => key !== "expectedDraftRevision" && value !== undefined)
       .map(([key]) => key);
@@ -345,6 +400,8 @@ export async function updateMemoryDraft(params: {
       changeSummary: {
         fields: changedFields,
         status: updated.status,
+        tagCountBefore: currentTagIds.length,
+        tagCountAfter: nextTagIds.length,
         draftRevisionBefore: memory.draftRevision,
         draftRevisionAfter: updated.draftRevision,
       },

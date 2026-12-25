@@ -46,6 +46,7 @@ export const MEMORY_LIMITS = {
   imageScenesMax: 20,
   videoScenesMax: 2,
   videoMaxDurationSeconds: 600,
+  tagMembersMax: 50,
 } as const;
 
 export const MEMORY_AUDIT_ACTIONS = {
@@ -55,4 +56,6 @@ export const MEMORY_AUDIT_ACTIONS = {
   memorySceneUpdate: "memory_scene_update",
   memorySceneDelete: "memory_scene_delete",
   memorySceneReorder: "memory_scene_reorder",
+  memorySelfUntag: "memory_self_untag",
+  memoryTagConsent: "memory_tag_consent",
 } as const;

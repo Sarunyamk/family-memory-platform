@@ -44,6 +44,7 @@ describe("projectMemory", () => {
       draftRevision: 2,
       publishedRevision: null,
       statusRevision: 1,
+      tagMemberIds: [],
       scenes: [],
       createdAt: "2026-12-25T00:00:00.000Z",
       updatedAt: "2026-12-25T01:00:00.000Z",
@@ -100,6 +101,18 @@ describe("projectMemory", () => {
         mediaType: "video",
         text: "ภาพที่สอง",
       },
+    ]);
+  });
+
+  it("projects sorted member tag ids", () => {
+    const view = projectMemory(
+      MEMORY_ROW,
+      [],
+      ["99999999-9999-4999-8999-999999999999", "11111111-1111-4111-8111-111111111111"],
+    );
+    expect(view.tagMemberIds).toEqual([
+      "11111111-1111-4111-8111-111111111111",
+      "99999999-9999-4999-8999-999999999999",
     ]);
   });
 });

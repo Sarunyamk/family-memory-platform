@@ -145,6 +145,7 @@ model User {
   profileHelpers             ProfileHelper[]      @relation("ProfileHelperUser")
   treeRootsUpdated           TreeRoot[]           @relation("TreeRootUpdatedBy")
   createdMemories            Memory[]             @relation("MemoryCreator")
+  memoryTagReconsents        MemoryTagGuard[]     @relation("MemoryTagGuardReconsentedBy")
 
   @@map("auth_user")
 }
@@ -806,6 +807,8 @@ model Member {
   invitations       Invitation[]
   relationshipsFrom Relationship[]   @relation("RelationshipFrom")
   relationshipsTo   Relationship[]   @relation("RelationshipTo")
+  memoryTags        MemoryTag[]
+  memoryTagGuards   MemoryTagGuard[]
 
   @@unique([familyId, ownerUserId])
   @@index([familyId, deletedAt])
@@ -976,6 +979,8 @@ model Memory {
   createdAt         DateTime            @default(now()) @db.Timestamptz(3)
   updatedAt         DateTime            @updatedAt @db.Timestamptz(3)
   scenes            MemoryScene[]
+  tags              MemoryTag[]
+  tagGuards         MemoryTagGuard[]
 
   @@index([familyId, status, updatedAt])
   @@index([familyId, creatorUserId])
@@ -997,4 +1002,36 @@ model MemoryScene {
   @@index([memoryId, position])
   @@index([mediaId])
   @@map("memory_scene")
+}
+
+model MemoryTag {
+  id        String   @id @default(uuid()) @db.Uuid
+  memoryId  String   @db.Uuid
+  memory    Memory   @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+  memberId  String   @db.Uuid
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([memoryId, memberId])
+  @@index([memberId])
+  @@map("memory_tag")
+}
+
+model MemoryTagGuard {
+  id                   String    @id @default(uuid()) @db.Uuid
+  memoryId             String    @db.Uuid
+  memory               Memory    @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+  memberId             String    @db.Uuid
+  member               Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  selfUntaggedAt       DateTime  @db.Timestamptz(3)
+  reconsentedAt        DateTime? @db.Timestamptz(3)
+  reconsentedByUserId  String?   @db.Uuid
+  reconsentedBy        User?     @relation("MemoryTagGuardReconsentedBy", fields: [reconsentedByUserId], references: [id], onDelete: SetNull)
+  createdAt            DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@unique([memoryId, memberId])
+  @@index([memberId])
+  @@index([reconsentedByUserId])
+  @@map("memory_tag_guard")
 }

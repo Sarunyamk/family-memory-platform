@@ -103,6 +103,13 @@ export const memoryEventDatePrecisionSchema = z.enum(EVENT_DATE_PRECISIONS);
 const memoryTitleSchema = nullableTrimmedText(MEMORY_LIMITS.titleMaxLength);
 const memoryDescriptionSchema = nullableTrimmedText(MEMORY_LIMITS.descriptionMaxLength);
 const memoryCoverMediaIdSchema = z.string().uuid().nullable().optional();
+const memoryTagMemberIdsSchema = z
+  .array(z.string().uuid())
+  .max(MEMORY_LIMITS.tagMembersMax)
+  .refine((ids) => new Set(ids).size === ids.length, {
+    message: "Duplicate member tags are not allowed",
+  })
+  .optional();
 
 export const createMemoryInputSchema = z
   .object({
@@ -127,6 +134,7 @@ export const updateMemoryDraftInputSchema = z
     format: memoryFormatSchema.optional(),
     audience: memoryAudienceSchema.optional(),
     coverMediaId: memoryCoverMediaIdSchema,
+    tagMemberIds: memoryTagMemberIdsSchema,
     expectedDraftRevision: z.number().int().positive(),
   })
   .strict()
@@ -139,7 +147,8 @@ export const updateMemoryDraftInputSchema = z
       value.theme !== undefined ||
       value.format !== undefined ||
       value.audience !== undefined ||
-      value.coverMediaId !== undefined;
+      value.coverMediaId !== undefined ||
+      value.tagMemberIds !== undefined;
     if (!hasDraftField) {
       context.addIssue({
         code: "custom",
@@ -148,6 +157,19 @@ export const updateMemoryDraftInputSchema = z
       });
     }
   });
+
+export const selfUntagMemoryInputSchema = z
+  .object({
+    memberId: z.string().uuid(),
+    expectedDraftRevision: z.number().int().positive().optional(),
+  })
+  .strict();
+
+export const grantMemoryTagConsentInputSchema = z
+  .object({
+    memberId: z.string().uuid(),
+  })
+  .strict();
 
 export type MemoryEventDateInput = z.infer<typeof memoryEventDateSchema>;
 export type MemoryAudienceInput = z.infer<typeof memoryAudienceSchema>;
@@ -186,6 +208,7 @@ export type MemoryView = {
   draftRevision: number;
   publishedRevision: number | null;
   statusRevision: number;
+  tagMemberIds: string[];
   scenes: MemorySceneView[];
   createdAt: string;
   updatedAt: string;
@@ -264,6 +287,15 @@ export const memoryDraftMediaUploadInputSchema = z
     sourceMetadata: mediaSourceMetadataSchema.optional(),
   })
   .strict();
+
+export type SelfUntagMemoryInput = z.infer<typeof selfUntagMemoryInputSchema>;
+export type GrantMemoryTagConsentInput = z.infer<typeof grantMemoryTagConsentInputSchema>;
+export type MemoryTagConsentView = {
+  memoryId: string;
+  memberId: string;
+  reconsentedAt: string;
+  reconsentedByUserId: string;
+};
 
 export type AddMemorySceneInput = z.infer<typeof addMemorySceneInputSchema>;
 export type UpdateMemorySceneInput = z.infer<typeof updateMemorySceneInputSchema>;
