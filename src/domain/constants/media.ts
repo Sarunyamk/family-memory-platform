@@ -115,9 +115,16 @@ export const MEDIA_AUDIT_ACTIONS = {
   uploadComplete: "media_upload_complete",
   uploadCancel: "media_upload_cancel",
   uploadRetry: "media_upload_retry",
+  uploadDuplicateUseExisting: "media_upload_duplicate_use_existing",
+  uploadDuplicateUploadNew: "media_upload_duplicate_upload_new",
   sourceMetadataUpdate: "media_source_metadata_update",
   sourceHide: "media_source_hide",
   sourceUnhide: "media_source_unhide",
+} as const;
+
+export const MEDIA_DUPLICATE_POLICY = {
+  /** Maximum existing files offered as exact-duplicate candidates. */
+  maxCandidates: 5,
 } as const;
 
 export function isPurposeAllowedForContext(

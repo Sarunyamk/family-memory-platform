@@ -40,6 +40,7 @@ export const IDEMPOTENCY_ACTIONS = {
   mediaUploadComplete: "media.uploads.complete",
   mediaUploadCancel: "media.uploads.cancel",
   mediaUploadRetry: "media.uploads.retry",
+  mediaUploadDuplicateChoice: "media.uploads.duplicateChoice",
   mediaSourceUpdate: "media.source.update",
   mediaSourceHide: "media.source.hide",
   mediaSourceUnhide: "media.source.unhide",

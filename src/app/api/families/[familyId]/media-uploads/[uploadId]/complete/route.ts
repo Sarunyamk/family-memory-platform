@@ -8,9 +8,11 @@ import { apiJsonResponse } from "@/server/http/api-json-response";
 import { guardMutationOrigin } from "@/server/http/guard-mutation-origin";
 import { runApiRoute } from "@/server/http/run-api-route";
 import { executeIdempotentMutation } from "@/server/idempotency/execute-idempotent-mutation";
-import { assertMediaUploadReplayAccess } from "@/server/media/media-authorization";
 import { getMediaObjectStorage } from "@/server/media/media-object-storage-provider";
-import { completeMediaUpload } from "@/server/media/media-uploads";
+import {
+  assertMediaUploadCompleteReplayAccess,
+  completeMediaUpload,
+} from "@/server/media/media-uploads";
 import { authorizeMemberMediaUploadContext } from "@/server/members/member-media-eligibility";
 
 export const dynamic = "force-dynamic";
@@ -37,13 +39,13 @@ export async function POST(request: Request, context: Context): Promise<Response
       required: true,
       payload: { familyId, uploadId },
       targetContext: `${familyId}:${uploadId}`,
-      authorizeReplay: async () => {
-        await assertMediaUploadReplayAccess({
+      authorizeReplay: async (record) => {
+        await assertMediaUploadCompleteReplayAccess({
           db,
           actor,
           familyId,
           uploadId,
-          requireReadyMedia: true,
+          record,
         });
       },
       execute: async () => {
@@ -56,6 +58,9 @@ export async function POST(request: Request, context: Context): Promise<Response
           requestId,
           authorizeContext: authorizeMemberMediaUploadContext,
         });
+        if (data.status === "duplicate_choice_required") {
+          return { data, status: 200 };
+        }
         return {
           data,
           status: 201,

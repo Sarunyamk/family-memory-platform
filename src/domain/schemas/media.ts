@@ -67,6 +67,20 @@ export const mediaAccessInputSchema = z
   })
   .strict();
 
+export const mediaDuplicateChoiceInputSchema = z.discriminatedUnion("choice", [
+  z
+    .object({
+      choice: z.literal("use_existing"),
+      existingMediaId: z.string().uuid(),
+    })
+    .strict(),
+  z
+    .object({
+      choice: z.literal("upload_new"),
+    })
+    .strict(),
+]);
+
 export const listMediaLibraryQuerySchema = z
   .object({
     query: z.string().trim().min(1).max(120).optional(),
@@ -99,6 +113,7 @@ export type MediaSourceMetadata = z.infer<typeof mediaSourceMetadataSchema>;
 export type MediaSourceMetadataInput = z.infer<typeof mediaSourceMetadataSchema>;
 export type InitiateMediaUploadInput = z.infer<typeof initiateMediaUploadInputSchema>;
 export type MediaAccessInput = z.infer<typeof mediaAccessInputSchema>;
+export type MediaDuplicateChoiceInput = z.infer<typeof mediaDuplicateChoiceInputSchema>;
 export type ListMediaLibraryQuery = z.infer<typeof listMediaLibraryQuerySchema>;
 export type UpdateMediaSourceMetadataInput = z.infer<typeof updateMediaSourceMetadataInputSchema>;
 export type MediaVisibilityImpactInput = z.infer<typeof mediaVisibilityImpactInputSchema>;

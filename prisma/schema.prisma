@@ -568,6 +568,9 @@ model Media {
   height            Int?
   durationSeconds   Int?
   sourceMetadata    Json?
+  // SHA-256 of the original uploaded bytes (never the file itself). Used only
+  // for exact duplicate detection within the same Family; null for older rows.
+  inputSha256       String?          @db.VarChar(64)
   revision          Int              @default(1)
   createdAt         DateTime         @default(now()) @db.Timestamptz(3)
   updatedAt         DateTime         @updatedAt @db.Timestamptz(3)
@@ -579,6 +582,7 @@ model Media {
 
   @@index([familyId, createdAt])
   @@index([familyId, status])
+  @@index([familyId, inputSha256])
   @@map("media")
 }
 
