@@ -1,7 +1,7 @@
 # ADR-0061 — Animation System expansion: ambient layer, home scroll story, mascot state machine, motion levels/moods, and DoD
 
 วันที่: 2026-12-25
-สถานะ: proposed-for-review (implemented + local checks ใน working tree; รอผู้ใช้ตรวจ/อนุมัติก่อน commit/push; ไม่เปลี่ยนข้อตัดสินใจผลิตภัณฑ์ v1 ใน [ADR-0046](0046-v1-freeze-and-phase0-gate.md))
+สถานะ: committed+pushed 2026-12-25 (`b71a492`…`3cc63da`) — implemented + local checks; งานที่ยังไม่เสร็จ tracked ที่ [motion-requirements.md](../motion-requirements.md) §15; ไม่เปลี่ยนข้อตัดสินใจผลิตภัณฑ์ v1 ใน [ADR-0046](0046-v1-freeze-and-phase0-gate.md)
 เกี่ยวข้อง: [ADR-0047](0047-mascot-and-motion-design.md), [ADR-0060](0060-shared-polish-home-login-transitions-and-profile-book.md), [motion-requirements.md](../motion-requirements.md), [shared-code-registry.md](../shared-code-registry.md), [coding-conventions.md](../coding-conventions.md)
 
 ## บริบท

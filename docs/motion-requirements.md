@@ -2,6 +2,8 @@
 
 อัปเดต: 2026-12-25 — ขยายจาก reference ผู้ใช้รอบล่าสุด (Ambient Animation, Scroll Storytelling, Mascot Behavior System, Physical Interaction/Modern Skeuomorphism, Signature Animation, Family Tree Animation, Emotional Animation, Easter Eggs, Motion Levels, Definition of Done) ใช้คู่กับ [ADR-0047](adr/0047-mascot-and-motion-design.md), [ADR-0060](adr/0060-shared-polish-home-login-transitions-and-profile-book.md), [ADR-0061](adr/0061-animation-system-ambient-scroll-mascot-and-dod.md), [mascot-design-and-motion.md](mascot-design-and-motion.md), [shared-code-registry.md](shared-code-registry.md)
 
+> **สรุปงาน Motion/Animation ที่ยังทำไม่เสร็จ (กลับมาทำที่นี่):** รวบรวมไว้ที่ §15 Backlog ด้านล่าง — อัปเดตล่าสุด 2026-12-25; ห้ามติ๊กงานที่ยังไม่มีหลักฐาน/ผลรันจริง
+
 ## 1. กติกากลาง
 
 - **Animation เป็นส่วนหนึ่งของ Design System ตั้งแต่ต้น:** ทุกหน้าจอ/flow ใหม่ต้องออกแบบ motion ตั้งแต่วันแรกผ่าน token/state กลาง ไม่ทำเป็นของแถมทีหลัง
@@ -188,7 +190,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 - [ ] User visual review + video/Playwright trace ของ interaction สำคัญ
 - [ ] ได้รับ User Approval ก่อนระบุว่า UI/Motion สมบูรณ์
 
-## 14. หลักฐาน implement รอบ Animation System (2026-12-25, working tree รอตรวจ/ยังไม่ commit)
+## 14. หลักฐาน implement รอบ Animation System (2026-12-25 — committed+pushed `b71a492`…`3cc63da`, ADR-0060/0061)
 
 - Shared tokens: `src/lib/constants/ui/motion.ts` เพิ่ม `MOTION_LEVELS` (instant→cinematic) + `MOTION_MOODS` (playful/celebratory/calm/reflective/neutral) + `motion.test.ts`
 - Ambient: `AmbientBackdrop` (global), `useAmbientActive` (pause offscreen/hidden), `TreeAmbientLeaves`, `.home-clouds`, `.attee-eye` blink + accessory micro-animations; reduced motion ปิดทุก loop
@@ -196,3 +198,82 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 - Home Scroll Story: `HomeScrollStory` + 4 scenes (`HomeTreeScrollScene`, `HomeAlbumScrollScene`, `HomeTimelineScrollScene`, `HomeBookScrollScene`) ใช้ `useScroll`/`useTransform`, 3D book cover + film strip, mascot finale, ย้อนกลับได้
 - Tests: unit **155 passed / 39 skipped** (49 files passed / 12 skipped); e2e **11 passed** (9 เดิม + 2 polish tests ที่อัปเดต assertions journey/ambient/reduced motion); full-stack browser: home 4 scenes/4 timeline steps/ambient/scroll transforms change & reverse/mascot interactive/visibility pause; login normal vs reduced; tree 6 ambient leaves; profile empty state; overflow 0/axe 0 ไม่มี page error
 - ข้อจำกัด: scroll-linked scenes ใช้ได้ใน Chromium/Playwright ที่ทดสอบ ยังไม่วัด mobile GPU/FPS จริง; full page camera journey, tree layout morph transitions, shared-element card-to-book, physical drag/page curl, emotional triggers/easter eggs และ ambient offscreen สำหรับ canvas นอกจอ (มี IntersectionObserver) ยัง Planned; automated axe ไม่ใช่ manual a11y review; CI ยังตรวจไม่ได้ (gh ไม่ได้ login)
+- งานที่ยังไม่เสร็จทั้งหมดถูกยกไปติดตามใน §15 ด้านล่าง (ไม่บล็อกงานถัดไป Member UI Slice 3B-C / Life Book Memories IT-015 แต่ต้องกลับมาทำเมื่อฟีเจอร์ปลายทางพร้อม)
+
+## 15. Backlog — Motion/Animation ที่ยังไม่เสร็จ (อัปเดต 2026-12-25; กลับมาทำที่นี่)
+
+> กติกา: ทำข้อไหนเสร็จให้เปลี่ยน `[ ]` → `[x]` พร้อมหลักฐาน/commit และอัปเดตตาราง §4–§13; **ห้ามติ๊กถ้ายังไม่มีผลรันจริง**. ทุกข้อต้องคง reduced-motion, ไม่บล็อกการอ่าน/แก้ไขข้อมูล, ไม่เพิ่ม dependency/บริการเสียเงินโดยไม่คุยก่อน. งานเหล่านี้เป็น motion enhancement ไม่บล็อกฟังก์ชันหลัก
+
+### 15.1 Family Tree — Must ก่อน (ดู §10)
+
+- [ ] **Node layout interpolation / relayout morph** เมื่อพับ/ขยาย/เปลี่ยน root/group/จัด layout ใหม่: การ์ดเคลื่อนต่อเนื่องไม่กระโดด (แนวทาง React Flow node position interpolation + FLIP; `tree-canvas.tsx`, `build-tree-flow-model.ts`, `use-tree-card-motion.ts`)
+- [ ] **Fold exit/enter morph:** การ์ดลูกหลานย่อ/เคลื่อนกลับหาพ่อแม่ก่อนซ่อน (ตอนนี้ hide nodes + fitView เท่านั้น)
+- [ ] **Camera animation:** เปลี่ยน root/group เป็น camera flight ต่อเนื่อง + fitView; เปลี่ยน group ให้การ์ดที่ใช้ร่วมกันคงตำแหน่งต่อเนื่อง (`TreeBranchSwitcher` remount/fade อยู่)
+- [ ] **Edge draw/fade:** สร้างความสัมพันธ์แล้วเส้นวาดจากต้นทาง→ปลายทาง; ลบแล้วค่อย ๆ หาย (relationship manager UI มีแล้ว — ยังไม่ผูก animation; `TreeRelationshipEdge`)
+- [ ] **Zoom in/out detail reveal:** รายละเอียดบนการ์ดค่อย ๆ ปรากฏ/ลดตาม zoom (ปัจจุบันมี live zoom % และ controls เท่านั้น)
+- [ ] **เลือกบุคคล → highlight เส้นความสัมพันธ์โดยตรง** (ตอนนี้มี selected scale/pulse บนการ์ด)
+- [ ] **Shared-element Card-to-Book:** การ์ดในผัง → หน้า Profile/Life Book (`MemberProfileBookExperience`/`member-book-shell` มี book shell แล้ว; ต้องตัดสินใจ View Transitions vs CSS/Motion shared layout ก่อนเริ่ม)
+- [ ] **เพิ่มสมาชิก → การ์ดแจกจากกองไพ่ + Growing Roots:** กิ่งงอกจากสมาชิกเดิมแล้วการ์ดใหม่ปรากฏ (creation UI + relationship manager มีแล้ว — ยังไม่ผูก motion)
+- [ ] **Outside-branch temporary view / กลับจาก temporary view:** fade/slide + คง viewport/zoom/fold/selected เดิมทำแล้ว — เหลือ visual polish เทียบ prototype และตรวจ reduced motion เมื่อแก้ adjoining canvas
+
+### 15.2 Mascot Behavior System (ดู §7)
+
+- [ ] **ผูก state ที่ยังไม่มี trigger จริง:** `birthday`, `memoryFound`, `timeCapsule`, `goodbye`, `longIdle` (auto idle timer), และ state ตามบริบทของ flow ใหม่ทุกครั้งที่เพิ่มหน้า
+- [ ] **Gaze panning (มองไปรอบ ๆ)** และ **Idle อัตโนมัติ** (นั่งพัก/อ่านหนังสือ/หลับ) — state/accessory มีแล้ว แต่ยังไม่มี timer/trigger
+- [ ] **ตรวจ state wiring ครบทุกหน้า:** `welcome` (login/home), `searching`, `uploading`, `saving`, `success`, `error`, `loading`, `empty` ใช้แล้วในหลาย flow — ตรวจจุดที่ยังใช้ `idle` ทั้งที่ควรเป็น state เฉพาะเมื่อเพิ่ม/แก้ flow
+- [ ] **ตรวจ rapid state transitions/queue ซ้ำ** ใน flow ใหม่ (มี `key={effectiveState}` + reset fix `9d594b1` แล้ว; ต้องทดสอบเมื่อผูก state เพิ่ม)
+
+### 15.3 Ambient Animation (ดู §5)
+
+- [ ] **ภาพถ่ายเด่นลอยขึ้นลงเบา ๆ** ใน Memories/Gallery จริง (รอ IT-015; ตอนนี้มีแค่ decorative photo cards + tree card hover lift)
+- [ ] **Ambient ในหน้าอ่านเรื่องราว Living Stories** หลังมีหน้า (ห้ามใส่ใน Form/Editor)
+- [ ] **Performance/device proof ของ ambient** (mobile GPU, canvas offscreen, hidden tab — มี `useAmbientActive` แล้ว แต่ยังไม่มี device proof)
+
+### 15.4 Physical Interaction / Modern Skeuomorphism + 3D (ดู §8)
+
+- [ ] **ลากการ์ด + rotate ตามแรง + ปล่อย spring**, Card Shuffle (รอ Boards/Memories)
+- [ ] **Fan Spread / Pull-out photo** (Memories album), **Page Curl / Cover Closing** (Life Book IT-015), **Envelope Unfold**, **Film Unroll**, **Lid Opening** (Time Capsule)
+- [ ] **3D realism:** ปัจจุบันเป็น CSS 3D (login door, home book cover, book shell) — ถ้าต้องการสมจริงกว่านี้ (เช่น Three.js/WebGL) **ต้องคุย dependency/น้ำหนัก/perf/fallback ก่อน** (ยังไม่มี paid library/ยังไม่เพิ่ม dependency)
+- [ ] **Polaroid upload appearance** (IT-011 upload manager มี flow แล้ว — พิจารณา animation ตอนอัปโหลดสำเร็จ/ภาพปรากฏ)
+
+### 15.5 Signature Animations (ดู §9)
+
+- [ ] **The Growing Roots (ของจริง):** เพิ่มสมาชิก → กิ่งงอกจากสมาชิกเดิม → การ์ดใบใหม่ปรากฏ (foundation: pathLength บน Home + card entrance stagger; ยังไม่ผูกตอน creation)
+- [ ] **Memory Bloom:** ภาพความทรงจำกระจายออกเหมือนดอกไม้บานใน Gallery/Memory Collection (รอ IT-015)
+- [ ] **Life Comes Alive (เต็มรูปแบบ):** shared-element การ์ดสมาชิก → ปกหนังสือ → เปิดเผยเรื่องราว (`MemberProfileBookExperience` + book shell ทำ partial แล้ว)
+
+### 15.6 Emotional Animation (ดู §11)
+
+- [ ] **Trigger จริงตามเหตุการณ์:** เพิ่มสมาชิกใหม่ (leaf sprout), วันเกิด (cake/confetti), วันครบรอบ, On This Day, พบภาพเก่า, อ่านเรื่องผู้ล่วงลับ (soft fade), เปิด Time Capsule, บันทึกเรื่องแรก
+- [ ] **ใช้ `MOTION_MOODS` จริงใน component:** ตอนนี้ประกาศ/ทดสอบ token ใน `src/lib/constants/ui/motion.ts` แล้ว แต่ยังไม่มี component อ้างอิง (ต้องเลือก mood ตามเหตุการณ์ก่อนใช้)
+
+### 15.7 Easter Eggs & Discovery (ดู §12 — optional ไม่บล็อกฟังก์ชันหลัก)
+
+- [x] แตะอาตี๋ → ตอบสนอง/โบกมือ (ทำแล้วเฉพาะ Home finale; ถ้าจะขยายไปจุดอื่นให้เพิ่มในรายการนี้)
+- [ ] แตะต้นไม้ → ใบไม้ร่วงเล็กน้อย (มี ambient leaves แล้ว แต่ยังไม่ผูก tap)
+- [ ] เปิดเว็บตอนกลางคืน → อาตี๋ในชุดนอน
+- [ ] เปิดในวันเกิด → ลูกโป่งที่ Profile
+- [ ] ช่วงปีใหม่ → ของตกแต่งเทศกาล
+- [ ] เพิ่มความทรงจำแรก → ปลดล็อกภาพต้นอ่อน
+- [ ] กลับมาใช้งานอีกครั้ง → อาตี๋กล่าวต้อนรับ
+- [ ] เปิดอัลบั้มจนถึงหน้าสุดท้าย → ข้อความพิเศษท้ายเล่ม
+
+### 15.8 Motion Levels / Token Adoption (ดู §2–§3)
+
+- [ ] **ใช้ `MOTION_LEVELS` / `MOTION_MOODS` ใน component จริง:** ปัจจุบันถูกอ้างใน `motion.ts` + `motion.test.ts` เท่านั้น; component ยังใช้ `MOTION_DURATIONS`/`MOTION_SPRINGS` เดิม (คงค่าเดิมหรือ map ให้ตรงระดับก่อน refactor)
+
+### 15.9 Definition of Done ที่ยังเปิด (ดู §13)
+
+- [ ] ตรวจ feedback ครบทุก state (hover/press/focus/selected/disabled/loading/success/error/empty) ของ interactive component ใหม่ทุกตัว
+- [ ] Animation หยุด/เปลี่ยนทิศเมื่อกดซ้ำครบทุก interaction (ไม่ใช่แค่ mascot tap)
+- [ ] **Performance มือถือจริง:** LCP/CLS/INP/30fps ของ ambient/scroll/tree transitions (ยังไม่มี device proof)
+- [ ] **User visual review** (desktop + mobile) + **video/Playwright trace** ของ interaction สำคัญ
+- [ ] **ได้รับ User Approval** ก่อนระบุว่า UI/Motion สมบูรณ์
+- [ ] ตรวจ Firefox/Safari/200% zoom/device เพิ่มเติมจากหลักฐาน Chromium/Playwright เดิม
+
+### 15.10 แผนกลับมาทำ (แนะนำลำดับ)
+
+1. เมื่อ **Life Book Memories (IT-015)** พร้อม: Memory Bloom, photo float, Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient/scroll, shared-element Card-to-Book
+2. เมื่อ **Boards (IT-013/014)** พร้อม: drag/rotate/spring, Card Shuffle, Like heart, mood triggers
+3. หลัง **Member UI Slice 3B-C** หรือเมื่อมีรอบ polish: Family Tree layout interpolation/fold morph/edge draw/highlight/zoom reveal/Growing Roots (Must), mascot triggers, `MOTION_LEVELS` adoption
+4. ก่อน go-live/ปิด Phase: mobile performance proof, Firefox/Safari/200% zoom/device, visual review + trace, user approval; ส่วน Time Capsule/Easter eggs เป็น optional ตาม Phase 7
