@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import type { AtteeMascotState } from "@/components/mascot/mascot-state";
+import type { MediaUploadDuplicateCandidate } from "@/features/media/types";
+import { requestMediaUploadDuplicateChoice } from "@/features/media/utils/request-media-upload-duplicate-choice";
 import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import { MEMBER_IMAGE_CONTENT } from "../constants/member-image-content";
 import type { MemberImageKind } from "../types";
@@ -12,9 +15,15 @@ import { requestCompleteMediaUpload } from "../utils/request-complete-media-uplo
 import { requestMemberImageUpload } from "../utils/request-member-image-upload";
 import { requestSetMemberImage } from "../utils/request-set-member-image";
 import { validateMemberImageFile } from "../utils/validate-member-image-file";
-import type { AtteeMascotState } from "@/components/mascot/mascot-state";
 
-export type MemberImageUploadPhase = "idle" | "uploading" | "saving" | "success" | "error";
+export type MemberImageUploadPhase =
+  "idle" | "uploading" | "saving" | "duplicate" | "success" | "error";
+
+export type MemberImageDuplicatePending = {
+  kind: MemberImageKind;
+  uploadId: string;
+  candidates: MediaUploadDuplicateCandidate[];
+};
 
 type PreviewByKind = Record<MemberImageKind, string | null>;
 type MediaIdsByKind = Record<MemberImageKind, string | null>;
@@ -35,7 +44,11 @@ function mascotStateForPhase(phase: MemberImageUploadPhase): AtteeMascotState {
   return "idle";
 }
 
-/** Client state machine for profile portrait/cardImage upload, set, and clear. */
+/**
+ * Client state machine for profile portrait/cardImage upload, duplicate
+ * choice, library reuse, set, and clear. Every mutation re-checks rights and
+ * profile revision on the server.
+ */
 export function useMemberImageManager(params: UseMemberImageManagerParams) {
   const { familyId, memberId, profileRevision, portraitMediaId, cardImageMediaId } = params;
   const router = useRouter();
@@ -55,6 +68,10 @@ export function useMemberImageManager(params: UseMemberImageManagerParams) {
   const [pendingKind, setPendingKind] = useState<MemberImageKind | null>(null);
   const [confirmDeleteKind, setConfirmDeleteKind] = useState<MemberImageKind | null>(null);
   const [pickerKind, setPickerKind] = useState<MemberImageKind | null>(null);
+  const [pendingDuplicate, setPendingDuplicate] = useState<MemberImageDuplicatePending | null>(
+    null,
+  );
+  const [duplicateBusy, setDuplicateBusy] = useState(false);
   const [consentAttestation, setConsentAttestation] = useState(false);
   const [aiGenerated, setAiGenerated] = useState(false);
 
@@ -93,6 +110,49 @@ export function useMemberImageManager(params: UseMemberImageManagerParams) {
     setErrorMessage(message);
     setMessage(null);
     setPendingKind(null);
+    setPendingDuplicate(null);
+    setDuplicateBusy(false);
+  }
+
+  async function persistMemberImage(params: {
+    kind: MemberImageKind;
+    mediaId: string;
+    notice: string;
+    keepPreviewOnSuccess: boolean;
+    closePicker?: boolean;
+  }): Promise<boolean> {
+    const { kind, mediaId, notice, keepPreviewOnSuccess, closePicker = false } = params;
+    const saved = await requestSetMemberImage({
+      familyId,
+      memberId,
+      kind,
+      mediaId,
+      expectedProfileRevision: revisionRef.current,
+      idempotencyKey: crypto.randomUUID(),
+    });
+    if (!saved.ok) {
+      replacePreview(kind, null);
+      setPhase("error");
+      setErrorMessage(
+        `${MEMBER_IMAGE_CONTENT.savingErrorPrefix}${formatApiErrorNotice(saved.error)}`,
+      );
+      setMessage(null);
+      setPendingKind(null);
+      setPendingDuplicate(null);
+      setDuplicateBusy(false);
+      return false;
+    }
+    revisionRef.current = saved.data.profileRevision;
+    if (!keepPreviewOnSuccess) replacePreview(kind, null);
+    setMediaIds((current) => ({ ...current, [kind]: saved.data.mediaId }));
+    setPendingKind(null);
+    setPendingDuplicate(null);
+    setDuplicateBusy(false);
+    if (closePicker) setPickerKind(null);
+    setPhase("success");
+    setMessage(notice);
+    router.refresh();
+    return true;
   }
 
   async function uploadForKind(kind: MemberImageKind, file: File): Promise<void> {
@@ -110,6 +170,8 @@ export function useMemberImageManager(params: UseMemberImageManagerParams) {
     setPendingKind(kind);
     setConfirmDeleteKind(null);
     setPickerKind(null);
+    setPendingDuplicate(null);
+    setDuplicateBusy(false);
     setErrorMessage(null);
     setMessage(null);
     setPhase("uploading");
@@ -162,30 +224,22 @@ export function useMemberImageManager(params: UseMemberImageManagerParams) {
       );
       return;
     }
-
-    const saved = await requestSetMemberImage({
-      familyId,
-      memberId,
-      kind,
-      mediaId: completed.data.mediaId,
-      expectedProfileRevision: revisionRef.current,
-      idempotencyKey: crypto.randomUUID(),
-    });
-    if (!saved.ok) {
-      fail(
+    if (completed.data.status === "duplicate_choice_required") {
+      setPendingDuplicate({
         kind,
-        `${MEMBER_IMAGE_CONTENT.savingErrorPrefix}${formatApiErrorNotice(saved.error)}`,
-        true,
-      );
+        uploadId: completed.data.uploadId,
+        candidates: completed.data.duplicateCandidates,
+      });
+      setPhase("duplicate");
       return;
     }
 
-    revisionRef.current = saved.data.profileRevision;
-    setMediaIds((current) => ({ ...current, [kind]: saved.data.mediaId }));
-    setPendingKind(null);
-    setPhase("success");
-    setMessage(MEMBER_IMAGE_CONTENT.uploadedNotice);
-    router.refresh();
+    await persistMemberImage({
+      kind,
+      mediaId: completed.data.mediaId,
+      notice: MEMBER_IMAGE_CONTENT.uploadedNotice,
+      keepPreviewOnSuccess: true,
+    });
   }
 
   async function removeForKind(kind: MemberImageKind): Promise<void> {
@@ -242,31 +296,86 @@ export function useMemberImageManager(params: UseMemberImageManagerParams) {
     setMessage(null);
     setConfirmDeleteKind(null);
     setPhase("saving");
-    const saved = await requestSetMemberImage({
-      familyId,
-      memberId,
+    return persistMemberImage({
       kind,
       mediaId,
-      expectedProfileRevision: revisionRef.current,
+      notice: MEMBER_IMAGE_CONTENT.librarySelectedNotice,
+      keepPreviewOnSuccess: false,
+      closePicker: true,
+    });
+  }
+
+  async function chooseDuplicateExisting(existingMediaId: string): Promise<void> {
+    const pending = pendingDuplicate;
+    if (!pending || duplicateBusy) return;
+    setDuplicateBusy(true);
+    setErrorMessage(null);
+    setMessage(null);
+    const resolved = await requestMediaUploadDuplicateChoice({
+      familyId,
+      uploadId: pending.uploadId,
+      input: { choice: "use_existing", existingMediaId },
       idempotencyKey: crypto.randomUUID(),
     });
-    if (!saved.ok) {
-      setPhase("error");
+    if (!resolved.ok) {
+      setDuplicateBusy(false);
+      setPhase("duplicate");
       setErrorMessage(
-        `${MEMBER_IMAGE_CONTENT.savingErrorPrefix}${formatApiErrorNotice(saved.error)}`,
+        `${MEMBER_IMAGE_CONTENT.savingErrorPrefix}${formatApiErrorNotice(resolved.error)}`,
       );
-      setPendingKind(null);
-      return false;
+      return;
     }
-    revisionRef.current = saved.data.profileRevision;
-    replacePreview(kind, null);
-    setMediaIds((current) => ({ ...current, [kind]: saved.data.mediaId }));
+    setPendingDuplicate(null);
+    await persistMemberImage({
+      kind: pending.kind,
+      mediaId: resolved.data.mediaId,
+      notice: MEMBER_IMAGE_CONTENT.duplicateUsedExistingNotice,
+      keepPreviewOnSuccess: false,
+    });
+  }
+
+  async function chooseDuplicateUploadNew(): Promise<void> {
+    const pending = pendingDuplicate;
+    if (!pending || duplicateBusy) return;
+    setDuplicateBusy(true);
+    setErrorMessage(null);
+    setMessage(null);
+    setPhase("saving");
+    const resolved = await requestMediaUploadDuplicateChoice({
+      familyId,
+      uploadId: pending.uploadId,
+      input: { choice: "upload_new" },
+      idempotencyKey: crypto.randomUUID(),
+    });
+    if (!resolved.ok) {
+      setDuplicateBusy(false);
+      setPhase("duplicate");
+      setErrorMessage(
+        `${MEMBER_IMAGE_CONTENT.savingErrorPrefix}${formatApiErrorNotice(resolved.error)}`,
+      );
+      return;
+    }
+    setPendingDuplicate(null);
+    await persistMemberImage({
+      kind: pending.kind,
+      mediaId: resolved.data.mediaId,
+      notice: MEMBER_IMAGE_CONTENT.uploadedNotice,
+      keepPreviewOnSuccess: true,
+    });
+  }
+
+  async function cancelDuplicate(): Promise<void> {
+    const pending = pendingDuplicate;
+    if (!pending || duplicateBusy) return;
+    setDuplicateBusy(true);
+    await cancelMediaUpload({ familyId, uploadId: pending.uploadId });
+    replacePreview(pending.kind, null);
+    setPendingDuplicate(null);
+    setDuplicateBusy(false);
     setPendingKind(null);
-    setPickerKind(null);
-    setPhase("success");
-    setMessage(MEMBER_IMAGE_CONTENT.librarySelectedNotice);
-    router.refresh();
-    return true;
+    setPhase("idle");
+    setErrorMessage(null);
+    setMessage(null);
   }
 
   function requestRemove(kind: MemberImageKind): void {
@@ -283,7 +392,7 @@ export function useMemberImageManager(params: UseMemberImageManagerParams) {
     router.refresh();
   }
 
-  const busy = phase === "uploading" || phase === "saving";
+  const busy = phase === "uploading" || phase === "saving" || phase === "duplicate";
 
   return {
     mediaIds,
@@ -295,6 +404,8 @@ export function useMemberImageManager(params: UseMemberImageManagerParams) {
     pendingKind,
     confirmDeleteKind,
     pickerKind,
+    pendingDuplicate,
+    duplicateBusy,
     consentAttestation,
     setConsentAttestation,
     aiGenerated,
@@ -303,6 +414,9 @@ export function useMemberImageManager(params: UseMemberImageManagerParams) {
     openPicker,
     closePicker,
     useLibraryImage,
+    chooseDuplicateExisting,
+    chooseDuplicateUploadNew,
+    cancelDuplicate,
     requestRemove,
     cancelRemove,
     confirmRemove: removeForKind,

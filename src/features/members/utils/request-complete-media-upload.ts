@@ -1,14 +1,14 @@
 import type { ApiEnvelope } from "@/lib/api/api-envelope";
 import { createFallbackApiErrorPayload } from "@/lib/api/api-error-payload";
 import { readApiEnvelope } from "@/lib/api/read-api-envelope";
-import type { MediaUploadCompleteData } from "@/features/media/types";
+import type { MediaUploadCompleteResult } from "@/features/media/types";
 
 /** Completes upload processing (image validation/derivatives) and returns mediaId. */
 export async function requestCompleteMediaUpload(params: {
   familyId: string;
   uploadId: string;
   idempotencyKey: string;
-}): Promise<ApiEnvelope<MediaUploadCompleteData>> {
+}): Promise<ApiEnvelope<MediaUploadCompleteResult>> {
   try {
     const response = await fetch(
       `/api/families/${encodeURIComponent(params.familyId)}/media-uploads/${encodeURIComponent(params.uploadId)}/complete`,
@@ -22,7 +22,7 @@ export async function requestCompleteMediaUpload(params: {
         cache: "no-store",
       },
     );
-    return await readApiEnvelope<MediaUploadCompleteData>(response);
+    return await readApiEnvelope<MediaUploadCompleteResult>(response);
   } catch {
     return {
       ok: false,

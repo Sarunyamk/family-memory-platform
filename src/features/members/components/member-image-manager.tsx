@@ -108,6 +108,8 @@ export function MemberImageManager({
           const hasImage = Boolean(previewUrl || mediaId);
           const confirming = manager.confirmDeleteKind === slot.kind;
           const slotBusy = manager.busy && manager.pendingKind === slot.kind;
+          const duplicate =
+            manager.pendingDuplicate?.kind === slot.kind ? manager.pendingDuplicate : null;
           const inputId = `member-image-file-${slot.kind}`;
           const alt = `${MEMBER_IMAGE_CONTENT.imageAltPrefix} ${memberName} (${slot.label})`;
           const placeholder = (
@@ -121,7 +123,9 @@ export function MemberImageManager({
           const busyLabel =
             manager.phase === "uploading"
               ? MEMBER_IMAGE_CONTENT.uploadingMessage
-              : MEMBER_IMAGE_CONTENT.savingMessage;
+              : manager.phase === "duplicate"
+                ? MEMBER_IMAGE_CONTENT.duplicatePendingLabel
+                : MEMBER_IMAGE_CONTENT.savingMessage;
 
           return (
             <div
@@ -231,6 +235,100 @@ export function MemberImageManager({
               </div>
               {confirming ? (
                 <p className="text-meta text-danger">{MEMBER_IMAGE_CONTENT.removeConfirmMessage}</p>
+              ) : null}
+              {duplicate ? (
+                <div
+                  role="group"
+                  aria-label={MEMBER_IMAGE_CONTENT.duplicateTitle}
+                  className="flex flex-col gap-3 rounded-2xl border border-warning/50 bg-warning-soft/30 p-3"
+                >
+                  <div className="flex flex-col gap-0.5">
+                    <h4 className="font-serif text-label font-semibold text-foreground">
+                      {MEMBER_IMAGE_CONTENT.duplicateTitle}
+                    </h4>
+                    <p className="text-meta text-ink-2">
+                      {MEMBER_IMAGE_CONTENT.duplicateDescription}
+                    </p>
+                  </div>
+                  <ul className="flex flex-col gap-2">
+                    {duplicate.candidates.map((candidate, index) => {
+                      const candidateTitle =
+                        candidate.sourceMetadata.name ??
+                        MEMBER_IMAGE_CONTENT.duplicateCandidateUntitled;
+                      const candidateAlt = `${candidateTitle} (${index + 1})`;
+                      return (
+                        <li
+                          key={candidate.mediaId}
+                          className="flex flex-wrap items-center gap-3 rounded-xl border border-gold-soft/70 bg-surface/90 p-2"
+                        >
+                          <div className="relative h-14 w-12 shrink-0 overflow-hidden rounded-lg border border-gold-soft bg-gold-pale">
+                            <MediaImage
+                              familyId={familyId}
+                              mediaId={candidate.mediaId}
+                              variant="thumbnail"
+                              alt={candidateAlt}
+                              className="h-full w-full object-cover"
+                              fallback={
+                                <span
+                                  aria-hidden="true"
+                                  className="grid h-full w-full place-items-center text-meta text-muted"
+                                >
+                                  รูป
+                                </span>
+                              }
+                              loading="eager"
+                            />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-label font-semibold text-foreground">
+                              {candidateTitle}
+                            </p>
+                            {candidate.sourceMetadata.photoDate ? (
+                              <p className="text-meta text-muted">
+                                {candidate.sourceMetadata.photoDate}
+                              </p>
+                            ) : null}
+                          </div>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            disabled={manager.duplicateBusy}
+                            aria-label={`${MEMBER_IMAGE_CONTENT.duplicateUseExisting}: ${candidateTitle}`}
+                            onClick={() => {
+                              void manager.chooseDuplicateExisting(candidate.mediaId);
+                            }}
+                          >
+                            {MEMBER_IMAGE_CONTENT.duplicateUseExisting}
+                          </Button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="primary"
+                      disabled={manager.duplicateBusy}
+                      onClick={() => {
+                        void manager.chooseDuplicateUploadNew();
+                      }}
+                    >
+                      {manager.duplicateBusy
+                        ? MEMBER_IMAGE_CONTENT.duplicatePendingLabel
+                        : MEMBER_IMAGE_CONTENT.duplicateUploadNew}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      disabled={manager.duplicateBusy}
+                      onClick={() => {
+                        void manager.cancelDuplicate();
+                      }}
+                    >
+                      {MEMBER_IMAGE_CONTENT.duplicateCancel}
+                    </Button>
+                  </div>
+                </div>
               ) : null}
               {manager.pickerKind === slot.kind ? (
                 <MediaLibraryPicker

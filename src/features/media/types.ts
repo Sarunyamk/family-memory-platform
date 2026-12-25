@@ -44,6 +44,44 @@ export type MediaUploadCompleteData = {
   }>;
 };
 
+export type MediaUploadDuplicateCandidate = {
+  mediaId: string;
+  purpose: string;
+  width: number | null;
+  height: number | null;
+  sourceMetadata: {
+    name: string | null;
+    photoDate: string | null;
+  };
+};
+
+export type MediaUploadDuplicateRequiredData = {
+  status: "duplicate_choice_required";
+  uploadId: string;
+  purpose: string;
+  duplicateCandidates: MediaUploadDuplicateCandidate[];
+};
+
+export type MediaUploadCompleteResult = MediaUploadCompleteData | MediaUploadDuplicateRequiredData;
+
+export type MediaUploadDuplicateChoiceUseExistingData = {
+  choice: "use_existing";
+  status: "ready";
+  mediaId: string;
+  type: "image" | "video";
+  purpose: string;
+  mimeType: string;
+  width: number | null;
+  height: number | null;
+};
+
+export type MediaUploadDuplicateChoiceUploadNewData = MediaUploadCompleteData & {
+  choice: "upload_new";
+};
+
+export type MediaUploadDuplicateChoiceResult =
+  MediaUploadDuplicateChoiceUseExistingData | MediaUploadDuplicateChoiceUploadNewData;
+
 export type MediaLibraryStatusFilter = "visible" | "hidden";
 
 export type MediaSourceMetadataView = {
