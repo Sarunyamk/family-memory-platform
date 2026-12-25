@@ -16,6 +16,7 @@ import type { MemberRelationshipCandidate, MemberRelationshipCouple } from "../t
 import type { MemberProfileFormValues } from "../utils/member-profile-form";
 import { BuddhistYearPicker } from "./buddhist-year-picker";
 import { InitialRelationshipsSection } from "./initial-relationships-section";
+import { MemberCreateImageFields } from "./member-create-image-fields";
 
 export type MemberProfileFormProps = {
   mode: "create" | "edit";
@@ -309,6 +310,16 @@ export function MemberProfileForm({
                   </div>
                 </div>
               </fieldset>
+
+              {mode === "create" ? (
+                <MemberCreateImageFields
+                  familyId={familyId}
+                  portraitMediaId={form.createMediaIds.portrait}
+                  cardImageMediaId={form.createMediaIds.cardImage}
+                  disabled={form.isSubmitting}
+                  onMediaChange={form.setCreateMediaId}
+                />
+              ) : null}
 
               <fieldset className="flex flex-col gap-4 border-t border-gold-soft/60 pt-4">
                 <legend className="flex flex-col gap-0.5">

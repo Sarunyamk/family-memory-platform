@@ -13,6 +13,7 @@ import { MEMBER_MANAGEMENT_CONTENT } from "../constants/member-management-conten
 import { MEMBER_RELATIONSHIP_CONTENT } from "../constants/member-relationship-content";
 import { memberProfileFormSchema } from "../schemas/member-profile-form-schema";
 import type {
+  MemberImageKind,
   MemberProfileApiView,
   MemberRelationshipCandidate,
   MemberRelationshipCouple,
@@ -137,6 +138,10 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
   const [savedRelationships, setSavedRelationships] = useState<InitialRelationshipSaved[]>([]);
   const [initialWarning, setInitialWarning] = useState<InitialWarningState | null>(null);
   const [relationshipBusy, setRelationshipBusy] = useState(false);
+  const [createMediaIds, setCreateMediaIds] = useState<Record<MemberImageKind, string | null>>({
+    portrait: null,
+    cardImage: null,
+  });
   const nextRowNumberRef = useRef(2);
 
   const form = useForm<MemberProfileFormValues>({
@@ -169,6 +174,15 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
     let mappedFieldErrors = 0;
     let unmappedFieldErrors = false;
     for (const fieldError of error.fieldErrors ?? []) {
+      if (
+        fieldError.field === "mediaId" ||
+        fieldError.field === "portraitMediaId" ||
+        fieldError.field === "cardImageMediaId"
+      ) {
+        setSubmitError(MEMBER_MANAGEMENT_CONTENT.createImages.invalidSelectionMessage);
+        mappedFieldErrors += 1;
+        continue;
+      }
       const resolved = resolveMemberFieldError(fieldError.field, fieldError.code);
       if (resolved) {
         setError(resolved.field, { type: "server", message: resolved.message });
@@ -205,6 +219,11 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
   function candidateLabel(memberIdValue: string): string {
     const candidate = relationshipCandidates.find((entry) => entry.memberId === memberIdValue);
     return candidate ? formatRelationshipCandidateLabel(candidate) : memberIdValue;
+  }
+
+  function setCreateMediaId(kind: MemberImageKind, mediaId: string | null): void {
+    setCreateMediaIds((current) => ({ ...current, [kind]: mediaId }));
+    setSubmitError(null);
   }
 
   async function runInitialRelationshipSequence(params: {
@@ -389,7 +408,10 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
       setDuplicateWarning(false);
       const result = await requestCreateMember({
         familyId,
-        input: buildCreateMemberPayload(values, confirmDuplicateNickname),
+        input: buildCreateMemberPayload(values, confirmDuplicateNickname, {
+          portraitMediaId: createMediaIds.portrait,
+          cardImageMediaId: createMediaIds.cardImage,
+        }),
       });
       if (result.ok) {
         setDuplicateWarning(false);
@@ -589,5 +611,7 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
     retryInitialRelationships,
     confirmInitialWarning,
     cancelInitialWarning,
+    createMediaIds,
+    setCreateMediaId,
   };
 }

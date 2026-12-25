@@ -94,12 +94,20 @@ function birthFields(values: MemberProfileFormValues): {
   return { birthYear: requireBirthYear(values.birthYear), birthYearUnknown: false };
 }
 
+export type MemberCreateMediaInput = {
+  portraitMediaId?: string | null;
+  cardImageMediaId?: string | null;
+};
+
 /** Builds the create-member request body from validated form values. */
 export function buildCreateMemberPayload(
   values: MemberProfileFormValues,
   confirmDuplicateNickname = false,
+  media: MemberCreateMediaInput = {},
 ): CreateMemberInput {
   const birth = birthFields(values);
+  const portraitMediaId = media.portraitMediaId ?? null;
+  const cardImageMediaId = media.cardImageMediaId ?? null;
   return {
     nickname: values.nickname.trim(),
     alias: optionalText(values.alias),
@@ -114,6 +122,8 @@ export function buildCreateMemberPayload(
     likes: optionalText(values.likes),
     dislikes: optionalText(values.dislikes),
     bio: optionalText(values.bio),
+    ...(portraitMediaId ? { portraitMediaId } : {}),
+    ...(cardImageMediaId ? { cardImageMediaId } : {}),
     ...(confirmDuplicateNickname ? { confirmDuplicateNickname: true } : {}),
   };
 }

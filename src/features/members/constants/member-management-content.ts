@@ -24,6 +24,21 @@ export const MEMBER_MANAGEMENT_CONTENT = {
     storyTitle: "เรื่องราวและตัวตน",
     storyDescription: "ข้อมูลเสริมทั้งหมดไม่บังคับ กรอกภายหลังได้",
   },
+  createImages: {
+    sectionTitle: "รูปโปรไฟล์ (ไม่บังคับ)",
+    sectionDescription:
+      "เลือกรูปที่มีอยู่แล้วในคลังสื่อของครอบครัวตอนสร้างสมาชิกได้ ถ้ายังไม่มีรูปสามารถอัปโหลดเพิ่มภายหลังที่หน้าโปรไฟล์",
+    pickAction: "เลือกรูปจากคลัง",
+    changeAction: "เปลี่ยนรูปจากคลัง",
+    clearAction: "ล้างรูป",
+    emptyLabel: "ยังไม่ได้เลือกรูป",
+    selectedLabel: "เลือกรูปแล้ว",
+    pickerHint: "ใช้รูปเดิมจากคลังได้โดยไม่คัดลอกไฟล์ และเปลี่ยนหรือลบภายหลังได้",
+    uploadLaterNote:
+      "ยังไม่มีรูปในคลัง? สร้างสมาชิกก่อน แล้วอัปโหลดรูปได้ที่หน้าโปรไฟล์สมาชิก (รองรับ JPEG, PNG, WebP และ HEIC/HEIF)",
+    invalidSelectionMessage: "รูปที่เลือกใช้ไม่ได้หรือถูกซ่อนอยู่ กรุณาเลือกรูปใหม่",
+    placeholderLabel: "รูป",
+  },
   fields: {
     nicknameLabel: "ชื่อเล่น (บังคับ)",
     nicknamePlaceholder: "เช่น สมปอง ใจดี",

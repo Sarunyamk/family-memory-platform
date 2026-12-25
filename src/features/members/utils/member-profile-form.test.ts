@@ -74,6 +74,47 @@ describe("member profile form helpers", () => {
     });
   });
 
+  it("includes selected library media ids in create payloads", () => {
+    expect(
+      buildCreateMemberPayload(KNOWN_FORM, false, {
+        portraitMediaId: "11111111-1111-4111-8111-111111111111",
+        cardImageMediaId: null,
+      }),
+    ).toMatchObject({
+      portraitMediaId: "11111111-1111-4111-8111-111111111111",
+    });
+    expect(
+      buildCreateMemberPayload(KNOWN_FORM, true, {
+        portraitMediaId: null,
+        cardImageMediaId: "22222222-2222-4222-8222-222222222222",
+      }),
+    ).toMatchObject({
+      cardImageMediaId: "22222222-2222-4222-8222-222222222222",
+      confirmDuplicateNickname: true,
+    });
+    expect(
+      buildCreateMemberPayload(KNOWN_FORM, false, {
+        portraitMediaId: null,
+        cardImageMediaId: null,
+      }),
+    ).not.toHaveProperty("portraitMediaId");
+    expect(
+      buildCreateMemberPayload(KNOWN_FORM, false, {
+        portraitMediaId: null,
+        cardImageMediaId: null,
+      }),
+    ).not.toHaveProperty("cardImageMediaId");
+    expect(
+      buildCreateMemberPayload(KNOWN_FORM, false, {
+        portraitMediaId: "11111111-1111-4111-8111-111111111111",
+        cardImageMediaId: "22222222-2222-4222-8222-222222222222",
+      }),
+    ).toMatchObject({
+      portraitMediaId: "11111111-1111-4111-8111-111111111111",
+      cardImageMediaId: "22222222-2222-4222-8222-222222222222",
+    });
+  });
+
   it("builds update payloads with expected revision and both birth modes", () => {
     expect(buildUpdateMemberProfilePayload(KNOWN_FORM, 7)).toEqual({
       nickname: "สมปอง ใจดี",
