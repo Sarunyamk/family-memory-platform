@@ -1,7 +1,7 @@
 # ADR-0065 — R2 real upload proof and SigV4 header-auth fix
 
 วันที่: 2026-12-25
-สถานะ: accepted — bugfix + real R2 proof + browser CORS upload proof (working tree; ยังไม่ commit/push; production/proof migration deploy และ HEIC/device ยังเปิด)
+สถานะ: accepted — committed+pushed 2026-12-25 (`c9b6cf8`…`87d7058`, 4 topic commits; production/proof migration deploy และ HEIC/device ยังเปิด)
 เกี่ยวข้อง: [ADR-0032](0032-web-image-primary-and-video-admission.md), [ADR-0048](0048-media-foundation-r2-and-processing-assumptions.md), [ADR-0062](0062-it011-profile-image-management-slice1.md), [ADR-0063](0063-it011-slice2a-media-library-reuse-metadata-hide.md), [ADR-0064](0064-it011-slice2b-duplicate-detection-and-choice.md), [media.md](../media.md), [proof-setup-checklist.md](../proof-setup-checklist.md)
 
 ## บริบท

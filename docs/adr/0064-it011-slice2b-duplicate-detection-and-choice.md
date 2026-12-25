@@ -1,7 +1,7 @@
 # ADR-0064 — IT-011 Slice 2B: Exact duplicate detection and explicit choice on profile upload
 
 วันที่: 2026-12-25
-สถานะ: proposed-for-review (implemented + local checks ใน working tree; รอผู้ใช้ตรวจ/อนุมัติก่อน commit/push)
+สถานะ: accepted — implemented + committed+pushed 2026-12-25 (`c9b6cf8`…`87d7058`, 4 topic commits; ดู ADR-0065 สำหรับ real R2/CORS proof)
 เกี่ยวข้อง: [ADR-0032](0032-web-image-primary-and-video-admission.md), [ADR-0033](0033-media-library-visibility-and-bounded-reuse.md), [ADR-0034](0034-profile-image-sources-and-derived-life-book.md), [ADR-0048](0048-media-foundation-r2-and-processing-assumptions.md), [ADR-0062](0062-it011-profile-image-management-slice1.md), [ADR-0063](0063-it011-slice2a-media-library-reuse-metadata-hide.md), [media.md](../media.md), [requirements.md](../requirements.md)
 
 ## บริบท
