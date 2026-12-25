@@ -13,6 +13,7 @@ import type {
   MemberRelationshipRowView,
 } from "../types";
 import { loadActivePartnerCouples } from "./load-relationship-couples";
+import { loadMemberSiblingGroups } from "./load-member-sibling-groups";
 
 const relationshipSelect = {
   id: true,
@@ -98,7 +99,7 @@ export async function loadMemberRelationshipsPageData(params: {
     });
     if (!member) throw notFoundOrNoAccessError();
 
-    const [members, activeRows, couples] = await Promise.all([
+    const [members, activeRows, couples, siblingGroups] = await Promise.all([
       db.member.findMany({
         where: { familyId: params.familyId, deletedAt: null },
         select: { id: true, nickname: true, alias: true },
@@ -118,6 +119,11 @@ export async function loadMemberRelationshipsPageData(params: {
         db,
         familyId: params.familyId,
         excludeMemberId: params.memberId,
+      }),
+      loadMemberSiblingGroups({
+        db,
+        familyId: params.familyId,
+        memberId: params.memberId,
       }),
     ]);
 
@@ -147,6 +153,7 @@ export async function loadMemberRelationshipsPageData(params: {
       couples,
       relationships: activeRows.map(toRowView),
       deletedRelationships: deletedRows,
+      siblingGroups,
       canRestore,
     };
   } catch (error) {

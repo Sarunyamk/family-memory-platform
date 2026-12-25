@@ -2,6 +2,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { FamilyAppShell } from "@/features/families/components/family-app-shell";
 import { loadFamilyPageContext } from "@/features/families/server/load-family-page";
 import { MemberRelationshipsManager } from "@/features/members/components/member-relationship-manager";
+import { MemberSiblingOrderManager } from "@/features/members/components/member-sibling-order-manager";
 import { MEMBER_RELATIONSHIP_CONTENT } from "@/features/members/constants/member-relationship-content";
 import { loadMemberRelationshipsPageData } from "@/features/members/server/load-member-relationships-page-data";
 
@@ -54,6 +55,12 @@ export default async function MemberRelationshipsPage({ params }: MemberRelation
           relationships={data.relationships}
           deletedRelationships={data.deletedRelationships}
           canRestore={data.canRestore}
+        />
+        <MemberSiblingOrderManager
+          familyId={familyId}
+          memberId={memberId}
+          treeRevision={data.treeRevision}
+          groups={data.siblingGroups}
         />
       </div>
     </FamilyAppShell>

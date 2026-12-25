@@ -327,6 +327,29 @@ export type MemberCreatePageData = {
   couples: MemberRelationshipCouple[];
 };
 
+export type MemberSiblingOrderMember = {
+  memberId: string;
+  nickname: string;
+  alias: string | null;
+};
+
+export type MemberSiblingOrderGroupView = {
+  parentSetKey: string;
+  parentMembers: MemberSiblingOrderMember[];
+  childMembers: MemberSiblingOrderMember[];
+  storedRevision: number | null;
+  memberIsChild: boolean;
+  memberIsParent: boolean;
+};
+
+export type MemberSiblingOrderSaveData = {
+  familyId: string;
+  parentSetKey: string;
+  orderedChildMemberIds: string[];
+  revision: number;
+  treeRevision: number;
+};
+
 export type MemberRelationshipsPageData = {
   member: { memberId: string; nickname: string };
   treeRevision: number;
@@ -334,5 +357,6 @@ export type MemberRelationshipsPageData = {
   couples: MemberRelationshipCouple[];
   relationships: MemberRelationshipRowView[];
   deletedRelationships: MemberRelationshipRowView[];
+  siblingGroups: MemberSiblingOrderGroupView[];
   canRestore: boolean;
 };
