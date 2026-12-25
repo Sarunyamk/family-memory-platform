@@ -1,10 +1,10 @@
-# Member Management UI — Growing Roots (Slice 1–2 + child-of-couple option committed)
+# Member Management UI — Growing Roots (Slice 1–2 + couple + Slice 3A create image picker committed)
 
 Type: implementation task (UI increments on IT-008 backend / IT-009 3B UI)
 Phase: Phase 3 / P2
 Owner: OpenCode
 Updated: 2026-12-25
-Dependencies: IT-008 backend routes/schemas, ADR-0050, ADR-0057, ADR-0066, ADR-0067, ADR-0068
+Dependencies: IT-008 backend routes/schemas, ADR-0050, ADR-0057, ADR-0066, ADR-0067, ADR-0068, ADR-0069
 
 ## Committed scope — Slice 1–2 committed 2026-12-25 (`efeeb5d`/`42c4429`/`ee9b38e`; docs `1c139a4`)
 
@@ -38,12 +38,20 @@ Dependencies: IT-008 backend routes/schemas, ADR-0050, ADR-0057, ADR-0066, ADR-0
 - **Loaders/types/helpers:** `loadActivePartnerCouples` (`excludeMemberId` สำหรับ profile), `MemberRelationshipCouple`, `buildCreateRelationshipIntents`/`buildCreateRelationshipPayloadFromIntent`, validation แบบ edge conflict/satisfied, saved entry มี `rowId`+`edge`
 - **ไม่แก้ backend/schema/route/dependency;** UI/validation ยังเป็น client helpers + API เดิม
 
+## Slice 3A — Profile image picker on create (committed 2026-12-25 `9d4c7a2`, ADR-0069)
+
+- **Create page optional images:** `MemberCreateImageFields` เพิ่ม fieldset `รูปโปรไฟล์ (ไม่บังคับ)` ในหน้า `/members/new` โดยมี 2 ช่อง (`รูปโปรไฟล์` / `รูปการ์ดสมาชิก`) แสดง preview ผ่าน `MediaImage` หรือ placeholder, สถานะ `ยังไม่ได้เลือกรูป` / `เลือกรูปแล้ว`
+- **Library reuse:** ปุ่ม `เลือกรูปจากคลัง` / `เปลี่ยนรูปจากคลัง` เปิด `MediaLibraryPicker` เดิมแบบ inline (visible library + search/load-more); เลือกแล้วเก็บ mediaId ใน state และปิด picker; `ล้างรูป` ล้างช่องนั้น; **ไม่มีการ upload ในหน้า create** เพราะ backend upload ต้องมี memberId (อัปโหลดภายหลังที่หน้าโปรไฟล์)
+- **Payload/state:** `useMemberProfileForm` เก็บ `createMediaIds` แยกจาก RHF; `buildCreateMemberPayload(values, confirmDuplicateNickname, media)` ใส่ `portraitMediaId`/`cardImageMediaId` เฉพาะเมื่อมีค่า; duplicate nickname confirm ใช้ค่าเดิม; `applyApiError` map field error `mediaId`/`portraitMediaId`/`cardImageMediaId` เป็นข้อความไทย; ฟิลด์ถูก disable ระหว่างส่งและซ่อนเมื่อ partial relation state (member สร้างแล้ว)
+- **Backend เดิมไม่แก้:** `POST /members` ตรวจ eligibility/visibility/consentHold ซ้ำและสร้าง `MediaReference` ให้ตอนสร้างสมาชิก; frontend ใช้ `MediaLibraryPicker`/`MediaImage` เดิมทั้งหมด
+
 ## Evidence (local 2026-12-25)
 
 - `pnpm format:check`, `pnpm lint` (0 warnings/errors), `pnpm typecheck`, `pnpm build` → passed.
-- `pnpm test` → **191 passed / 46 skipped** (59 passed / 14 skipped files; committed Slice 1–2 เดิม 189; child-of-couple revision +2 tests).
-- `pnpm test:e2e` → **11 passed** (rerun after child-of-couple revision).
+- `pnpm test` → **192 passed / 46 skipped** (59 passed / 14 skipped files; committed Slice 1–2 189, child-of-couple +2 → 191, Slice 3A create media payload +1 → 192).
+- `pnpm test:e2e` → **11 passed** (rerun after Slice 3A create image picker).
 - **Child-of-couple browser fixture (real API/DB):** create new member as child of couple `สมชาย ใจดี (ปู่ใหญ่) และ สมศรี ใจดี (ย่า) (คู่สมรส)` → POST member 201 + 2×POST relationships 201; tree มี 2 parent-child edges (biological) จากทั้งสองคน; manager ของ new member แสดง 2 แถวพ่อแม่. Manager add couple ให้ `วิภา แสงดี` → 2×POST 201, list 1→3; mobile 390 overflow 0/axe 0. Manager add couple ให้ `อรุณ ใจดี` (มีพ่อแม่สายเลือดเดิม 2) → 409 warning ครั้งแรก, confirm → edge แรก 201 + edge ที่สอง 409 warning ซ้ำ (list 2→3 partial), confirm อีกครั้ง → 201, list 2→4 สำเร็จ/warning หาย; page errors ว่าง. Cleanup: ลบเฉพาะ test member/relations, คืน siblingOrder snapshot + treeRevision 8, เคลียร์ rateLimit, **รักษาสมาชิก `mink` ที่ผู้ใช้สร้างเอง (12 active members) และ deleted relationships เดิม 2 รายการ** (14 active relationships, siblingOrder 1 row).
+- **Slice 3A browser fixture (real API/DB/R2):** `/members/new` แสดง `รูปโปรไฟล์ (ไม่บังคับ)` + 2 ช่อง; เปิด picker ช่อง portrait → เห็น `ภาพครอบครัวตัวอย่างบน R2` → `ใช้รูปนี้` → `เลือกรูปแล้ว`/`เปลี่ยนรูปจากคลัง`/`ล้างรูป` + picker ปิด (preview จริงแสดงใน screenshot); ช่อง cardImage เลือกแล้ว `ล้างรูป` → `ยังไม่ได้เลือกรูป`, portrait ยังเลือกอยู่; มือถือ 390 เปิด picker overflow 0/axe 0; สร้างสมาชิก `ทดสอบ รูปตอนสร้าง` (birth unknown + relation 1 แถว) → POST `/members` 201 + POST `/relationships` 201; DB member `portraitMediaId=35d97fab-8765-46e0-b134-c0570be4334a`, `cardImageMediaId=null`, MediaReference 1 รายการ; หน้าโปรไฟล์แสดงรูปจริง; `pageerror` ว่าง. Cleanup: ลบ test member + 1 relation + 1 MediaReference, media ยังอยู่ 1 รายการ, คืน `treeRevision 12`/siblingOrder 2 แถว/13 active members/17 active relationships ตาม pre-test snapshot (รักษาข้อมูลผู้ใช้ที่เพิ่มระหว่างตรวจ), เคลียร์ rateLimit.
 - **Slice 1 + year picker browser fixture (earlier evidence, real API/DB):** create validation/toggle/death-before-birth/full create revision 1/redirect, duplicate warning+confirm, edit prefill/update revision 2, 409 conflict adopt→save revision 4, overwrite→revision 6; year picker panel decade navigation/manual invalid/manual valid/clear/create with year 2524; mobile axe 0/overflow 0; no page errors.
 - **Slice 2 browser fixture (real API/DB, logged-in fixture Owner/custodian):**
   - Create page desktop axe 0; mobile 390 overflow 0/axe 0; `ความสัมพันธ์เริ่มต้น (บังคับ)` visible.
@@ -57,7 +65,7 @@ Dependencies: IT-008 backend routes/schemas, ADR-0050, ADR-0057, ADR-0066, ADR-0
 
 ## Remaining / Slice 3+
 
-- Image selection/upload on create (upload from profile page after create works today), unsaved-changes warning/draft autosave
+- Image **upload** on create (library selection on create is in review in Slice 3A; upload from profile page after create works today), unsaved-changes warning/draft autosave
 - Generation override UI; profile helpers/custodian management UI; sibling order UI; member delete/restore UI with root-reference block + 30-day window
 - Automated authenticated e2e for create/edit/relationship flows; manual a11y/device/Firefox/Safari/200% zoom/LCP; CI via `gh`
 - Production/proof migration deploy (`20261225030000_it011_media_input_sha256`), HEIC/device proof
@@ -72,3 +80,4 @@ Dependencies: IT-008 backend routes/schemas, ADR-0050, ADR-0057, ADR-0066, ADR-0
 - Profile page entrance animation can cause transient axe contrast if scanned before it settles; after settle axe 0 (existing behavior, not changed here).
 - Local dev fixture cleanup leaves append-only audit/deletion ledger and idempotency rows; only fixture members/relationships/revision/rate limits were restored.
 - **Child-of-couple option (ADR-0068, committed `1db6c0f`):** available only for the “child of couple” direction (not auto-added when picking a single parent); two parent-child edges are sequential/non-atomic so a warning/error can leave the first edge saved and the second pending (UI shows partial and resumes only the missing edge); editing participants still requires delete + add.
+- **Create image picker (ADR-0069, committed `9d4c7a2`):** only selects existing visible Family profile media (no upload before member exists); if media is hidden/held between selection and submit the server rejects and user reselects; no realtime sync of library while form open; same media can be reused for both slots without copying.
