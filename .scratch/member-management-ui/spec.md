@@ -1,10 +1,10 @@
-# Member Management UI — Growing Roots (Slice 1–2 + couple + Slice 3A create image picker committed)
+# Member Management UI — Growing Roots (Slice 1–2 + couple + Slice 3A + Slice 3B-A generation override committed)
 
 Type: implementation task (UI increments on IT-008 backend / IT-009 3B UI)
 Phase: Phase 3 / P2
 Owner: OpenCode
 Updated: 2026-12-25
-Dependencies: IT-008 backend routes/schemas, ADR-0050, ADR-0057, ADR-0066, ADR-0067, ADR-0068, ADR-0069
+Dependencies: IT-008 backend routes/schemas, ADR-0050, ADR-0057, ADR-0066, ADR-0067, ADR-0068, ADR-0069, ADR-0070
 
 ## Committed scope — Slice 1–2 committed 2026-12-25 (`efeeb5d`/`42c4429`/`ee9b38e`; docs `1c139a4`)
 
@@ -45,12 +45,19 @@ Dependencies: IT-008 backend routes/schemas, ADR-0050, ADR-0057, ADR-0066, ADR-0
 - **Payload/state:** `useMemberProfileForm` เก็บ `createMediaIds` แยกจาก RHF; `buildCreateMemberPayload(values, confirmDuplicateNickname, media)` ใส่ `portraitMediaId`/`cardImageMediaId` เฉพาะเมื่อมีค่า; duplicate nickname confirm ใช้ค่าเดิม; `applyApiError` map field error `mediaId`/`portraitMediaId`/`cardImageMediaId` เป็นข้อความไทย; ฟิลด์ถูก disable ระหว่างส่งและซ่อนเมื่อ partial relation state (member สร้างแล้ว)
 - **Backend เดิมไม่แก้:** `POST /members` ตรวจ eligibility/visibility/consentHold ซ้ำและสร้าง `MediaReference` ให้ตอนสร้างสมาชิก; frontend ใช้ `MediaLibraryPicker`/`MediaImage` เดิมทั้งหมด
 
+## Slice 3B-A — Generation override UI (committed 2026-12-25 `c160f48`, ADR-0070)
+
+- **Generation manager:** `MemberGenerationManager` แสดงใน profile overview เฉพาะผู้มี `graph.manage`; `loadMemberProfilePageData` คืน `treeRevision`; `MemberProfileDetailView` เพิ่ม `computedGeneration`/`hasOverride`/`generationConflict`
+- **UI/controls:** สรุป `รุ่นที่ใช้อยู่` / `รุ่นที่คำนวณจากกราฟ` + Badge อัตโนมัติ/กำหนดเอง/ขัดกับกราฟ; input override 1–1,000,000 + ปุ่มบันทึก; ปุ่ม `ใช้รุ่นที่คำนวณอัตโนมัติ` เฉพาะเมื่อมี override; confirm panel เมื่อ backend ตอบ `CONFIRM_REQUIRED` (computed/override) + ปุ่มยืนยันส่ง `confirmConflict:true`; error alert + `โหลดข้อมูลล่าสุด` เมื่อ `REVISION_CONFLICT` (input คงอยู่/ล็อกฟิลด์)
+- **Utils/hook:** `member-generation-form.ts` (`parseGenerationOverride`, payload builders, `readGenerationConflictDetails`) + `useMemberGenerationManager` (snapshot sync `server.treeRevision >= local.treeRevision`, confirm/refresh, mascot states); request util ผ่าน `sendJsonEnvelope` (`PATCH .../generation`, K1); backend IT-008 เดิมไม่แก้
+
 ## Evidence (local 2026-12-25)
 
 - `pnpm format:check`, `pnpm lint` (0 warnings/errors), `pnpm typecheck`, `pnpm build` → passed.
-- `pnpm test` → **192 passed / 46 skipped** (59 passed / 14 skipped files; committed Slice 1–2 189, child-of-couple +2 → 191, Slice 3A create media payload +1 → 192).
-- `pnpm test:e2e` → **11 passed** (rerun after Slice 3A create image picker).
+- `pnpm test` → **195 passed / 46 skipped** (60 passed / 14 skipped files; Slice 3A 192 → Slice 3B-A +3 generation form tests; builder assertions updated).
+- `pnpm test:e2e` → **11 passed** (rerun after Slice 3B-A generation override).
 - **Child-of-couple browser fixture (real API/DB):** create new member as child of couple `สมชาย ใจดี (ปู่ใหญ่) และ สมศรี ใจดี (ย่า) (คู่สมรส)` → POST member 201 + 2×POST relationships 201; tree มี 2 parent-child edges (biological) จากทั้งสองคน; manager ของ new member แสดง 2 แถวพ่อแม่. Manager add couple ให้ `วิภา แสงดี` → 2×POST 201, list 1→3; mobile 390 overflow 0/axe 0. Manager add couple ให้ `อรุณ ใจดี` (มีพ่อแม่สายเลือดเดิม 2) → 409 warning ครั้งแรก, confirm → edge แรก 201 + edge ที่สอง 409 warning ซ้ำ (list 2→3 partial), confirm อีกครั้ง → 201, list 2→4 สำเร็จ/warning หาย; page errors ว่าง. Cleanup: ลบเฉพาะ test member/relations, คืน siblingOrder snapshot + treeRevision 8, เคลียร์ rateLimit, **รักษาสมาชิก `mink` ที่ผู้ใช้สร้างเอง (12 active members) และ deleted relationships เดิม 2 รายการ** (14 active relationships, siblingOrder 1 row).
+- **Slice 3B-A browser fixture (real API/DB):** profile สมปองแสดง manager (`รุ่นที่ใช้อยู่ 2`/`คำนวณจากกราฟ 2`, badge `คำนวณอัตโนมัติ`, input 2); กรอก `0` → error client/no PATCH. External PATCH generation ของวิภา (override 3 + confirmConflict:true) → treeRevision 12→13; UI ส่ง override 5 → 409 REVISION_CONFLICT (alert `ข้อมูลผังถูกแก้ไขจากที่อื่น`, input 5 คงอยู่, ฟิลด์/ปุ่ม disabled, ปุ่ม `โหลดข้อมูลล่าสุด`) → refresh → ใช้งานต่อได้. ส่ง override 5 อีกครั้ง → 409 CONFIRM_REQUIRED (computed 2 / override 5) → confirm → PATCH 200; effective 5/computed 2, badge conflict, ปุ่ม reset ปรากฏ; mobile 390 overflow 0/axe 0; reset computed → PATCH 200; effective 2/computed 2, badge auto, ปุ่ม reset หาย, input 2; API member fields ตรง; desktop axe 0, `pageerror` ว่าง. Cleanup ลบ override ที่สร้าง (วิภา/สมปอง), คืน treeRevision 12, generationState ว่าง, 13 members/17 relations, เคลียร์ rateLimit (รักษาข้อมูลผู้ใช้).
 - **Slice 3A browser fixture (real API/DB/R2):** `/members/new` แสดง `รูปโปรไฟล์ (ไม่บังคับ)` + 2 ช่อง; เปิด picker ช่อง portrait → เห็น `ภาพครอบครัวตัวอย่างบน R2` → `ใช้รูปนี้` → `เลือกรูปแล้ว`/`เปลี่ยนรูปจากคลัง`/`ล้างรูป` + picker ปิด (preview จริงแสดงใน screenshot); ช่อง cardImage เลือกแล้ว `ล้างรูป` → `ยังไม่ได้เลือกรูป`, portrait ยังเลือกอยู่; มือถือ 390 เปิด picker overflow 0/axe 0; สร้างสมาชิก `ทดสอบ รูปตอนสร้าง` (birth unknown + relation 1 แถว) → POST `/members` 201 + POST `/relationships` 201; DB member `portraitMediaId=35d97fab-8765-46e0-b134-c0570be4334a`, `cardImageMediaId=null`, MediaReference 1 รายการ; หน้าโปรไฟล์แสดงรูปจริง; `pageerror` ว่าง. Cleanup: ลบ test member + 1 relation + 1 MediaReference, media ยังอยู่ 1 รายการ, คืน `treeRevision 12`/siblingOrder 2 แถว/13 active members/17 active relationships ตาม pre-test snapshot (รักษาข้อมูลผู้ใช้ที่เพิ่มระหว่างตรวจ), เคลียร์ rateLimit.
 - **Slice 1 + year picker browser fixture (earlier evidence, real API/DB):** create validation/toggle/death-before-birth/full create revision 1/redirect, duplicate warning+confirm, edit prefill/update revision 2, 409 conflict adopt→save revision 4, overwrite→revision 6; year picker panel decade navigation/manual invalid/manual valid/clear/create with year 2524; mobile axe 0/overflow 0; no page errors.
 - **Slice 2 browser fixture (real API/DB, logged-in fixture Owner/custodian):**
@@ -66,7 +73,7 @@ Dependencies: IT-008 backend routes/schemas, ADR-0050, ADR-0057, ADR-0066, ADR-0
 ## Remaining / Slice 3+
 
 - Image **upload** on create (library selection on create is in review in Slice 3A; upload from profile page after create works today), unsaved-changes warning/draft autosave
-- Generation override UI; profile helpers/custodian management UI; sibling order UI; member delete/restore UI with root-reference block + 30-day window
+- Profile helpers/custodian management UI; sibling order UI; member delete/restore UI with root-reference block + 30-day window; **generation override UI อยู่ใน review (Slice 3B-A)**
 - Automated authenticated e2e for create/edit/relationship flows; manual a11y/device/Firefox/Safari/200% zoom/LCP; CI via `gh`
 - Production/proof migration deploy (`20261225030000_it011_media_input_sha256`), HEIC/device proof
 - IT-011 Slice 2C consent hold flow + cleanup/orphan retention + audience (product decisions pending); Life Book Memories IT-015; Boards/Realtime
@@ -80,4 +87,5 @@ Dependencies: IT-008 backend routes/schemas, ADR-0050, ADR-0057, ADR-0066, ADR-0
 - Profile page entrance animation can cause transient axe contrast if scanned before it settles; after settle axe 0 (existing behavior, not changed here).
 - Local dev fixture cleanup leaves append-only audit/deletion ledger and idempotency rows; only fixture members/relationships/revision/rate limits were restored.
 - **Child-of-couple option (ADR-0068, committed `1db6c0f`):** available only for the “child of couple” direction (not auto-added when picking a single parent); two parent-child edges are sequential/non-atomic so a warning/error can leave the first edge saved and the second pending (UI shows partial and resumes only the missing edge); editing participants still requires delete + add.
+- **Generation override (ADR-0070, committed `c160f48`):** visible only for `graph.manage`; conflicting overrides require explicit confirmation and remain in conflict state until reset to computed; `REVISION_CONFLICT` needs manual `โหลดข้อมูลล่าสุด`; no auto-retry/realtime sync.
 - **Create image picker (ADR-0069, committed `9d4c7a2`):** only selects existing visible Family profile media (no upload before member exists); if media is hidden/held between selection and submit the server rejects and user reselects; no realtime sync of library while form open; same media can be reused for both slots without copying.
