@@ -2,8 +2,8 @@
 
 Type: implementation task
 Phase: Phase 5 / P4
-Status: **implementation + UI Slices 1–6D committed; ยังไม่ปิด verification/phase gate**
-Updated: 2026-12-26
+Status: **implementation + UI Slices 1–6D + Slice 2C-3a duplicate uploads implemented; targeted closure smokes ผ่าน; ยังไม่ปิด Phase 5 gate (full suites/device/Motion M2–M3)**
+Updated: 2026-12-27
 Dependencies: ADR-0021/0022/0024/0031/0034/0074–0093, IT-008 Life Book read, IT-011 media context, IT-012 quota/storage
 
 > รายละเอียดสถานะ/งานค้างปัจจุบันดู [docs/STATUS.md](../../docs/STATUS.md) · [docs/PROGRESS.md](../../docs/PROGRESS.md) · [docs/work-plan.md](../../docs/work-plan.md); ไฟล์นี้สรุปหลักฐานของ IT-015.
@@ -48,8 +48,8 @@ Dependencies: ADR-0021/0022/0024/0031/0034/0074–0093, IT-008 Life Book read, I
 
 ## งานที่ยังค้าง (ต้องปิดก่อนไป Boards ตาม work-plan)
 
-1. **Verification closure:** full e2e/integration/axe/device/perf ยังไม่รัน; เก็บ targeted browser smoke/axe ที่ยังขาด เช่น upload ฉากจริง/R2 (หรือ mock ตาม env), picker add/reorder/delete/mobile, multi-scene/video player transition, self-untag edge cases (archived/no-owned-member/401/mobile), targeted axe desktop/mobile list/detail/player; แก้ bug ที่พบ
-2. **IT-011 2C-3a — duplicate/audience สำหรับ Memories uploads:** ปัจจุบัน duplicate detection ทำงานเฉพาะ member profile upload (`findMediaDuplicateCandidates`); memory draft uploads ยังไม่ตรวจ/เลือก use_existing/upload_new; audience/source-target rules ตาม ADR-0033/0034
+1. **Verification closure (updated 2026-12-27):** targeted closure ผ่านรอบนี้ — list/detail desktop/mobile axe 0 + overflow 0; temp draft picker add/reorder/delete, player forward/backward class, per-scene axe 0, mobile axe 0; conflict refresh + mobile/desktop axe 0 (rerun); self-untag/consent/blocked retag (rerun); scene text save/restore; player animation forward/backward + reduced motion (rerun); edge API unauth 401/other member 404/archived 404; duplicate uploads real R2 use_existing/cancel + mocked upload_new UI + integration 4/4. **ยังไม่ได้รัน:** full e2e/integration/axe ทุกหน้า/device, video upload/player transition, persistent real-R2 upload_new (server ผ่าน integration in-memory), Firefox/Safari/200% zoom/real HEIC; พบ/แก้ bug state remount ระหว่าง `router.refresh()` (ADR-0104)
+2. **IT-011 2C-3a — duplicate/audience สำหรับ Memories uploads (DONE 2026-12-27, ADR-0104):** exact-byte duplicate detection/choice สำหรับ `memory_cover`/`memory_scene_image` (Family library profile media + same-memory draft; other memory/hidden/video excluded); UI duplicate prompt/cancel/upload_new; unit +4, integration 4/4, browser smokes ผ่าน — เหลือ consent hold/cleanup/Board/Capsule audience ที่ยังค้างด้านล่าง
 3. **Motion Memories/Life Book ที่ยังค้าง:** M2 (M2.3 memoryFound, M2.4 Like heart bloom, M2.5 checkmark rollout, M2.6 MediaImage load-in, M2.7 notice micro-motion, M2.8 closing card, M2.9 scroll reveal, M2.11 mascot peek), M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient/scroll, Life Comes Alive), M5 token/QA ที่ทำได้ — รายละเอียด [motion-requirements](../../docs/motion-requirements.md) §15.10–§15.11
 4. **หลักฐานที่ยังเปิดจริง:** production/proof migration deploy (`20261225040000`–`20261226010000`), real R2 upload UI flow (scene upload), device/HEIC/video proof, full accessibility/manual review, concurrency/race/edge-case integration tests
 

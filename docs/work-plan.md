@@ -23,8 +23,8 @@
 
 รายการที่ยังค้าง/ต้องปิดก่อนถือว่า Memories เสร็จในขอบเขต implementation + targeted verification:
 
-- **Verification closure:** เก็บ targeted browser smoke/axe ที่ยังขาด: upload ฉากใหม่จริง/R2 (หรือ mocked R2 ตาม env ที่มี), scene picker add/reorder/delete/mobile, multi-scene/video player transition, self-untag edge (archived/no-owned-member/401/mobile), targeted axe desktop/mobile หน้า Memories list/detail/player; targeted e2e/integration เฉพาะ IT-015 ตามความจำเป็น; แก้ bug ที่พบ; อัปเดต `.scratch/it-015/spec.md` + ADR-0093 ให้ตรงจริง
-- **IT-011 2C-3a — Duplicate/audience สำหรับ Memories uploads:** ต่อ duplicate detection/choice (`use_existing`/`upload_new`) ให้ memory draft media uploads + source/target audience checks ตาม ADR-0033/0034 + replay guard + UI path ใน `MemorySceneManager`; tests + targeted smoke
+- **Verification closure (2026-12-27 — targeted closure ผ่าน):** list/detail desktop+mobile axe 0/overflow 0; temp draft picker add/reorder/delete, player forward/backward, per-scene axe 0, mobile axe/overflow 0; conflict refresh+axe 0; self-untag/consent/blocked retag; scene text save/restore; player reduced motion; edge API 401/404; duplicate uploads real R2 use_existing/cancel + mocked upload_new UI; integration media-duplicate 4/4 — ยังเปิดเฉพาะ full e2e/integration/axe/device/perf, video upload/player transition, persistent real-R2 upload_new, Firefox/Safari/200% zoom/HEIC (Phase 6)
+- **IT-011 2C-3a — Duplicate/audience สำหรับ Memories uploads (DONE 2026-12-27, ADR-0104):** memory draft image (`memory_cover`/`memory_scene_image`) exact-byte duplicate detection/choice กับ Family library + same-memory draft; UI duplicate prompt/cancel/upload_new ใน `MemorySceneManager`; replay guards/authorizeContext; state-continuity fix สำหรับ router.refresh remount; unit +4, integration 4/4, browser smokes ผ่าน
 - **คงสถานะเปิดของหลักฐานเต็ม:** full e2e/integration/axe/device/Firefox/Safari/200% zoom/perf ยังเป็น Phase 6 (IT-020) — ไม่อ้างผ่านก่อนรันจริง
 - งาน motion ที่เกี่ยวกับ Memories อยู่ใน 1B ด้านล่าง
 
