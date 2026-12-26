@@ -1,5 +1,7 @@
 # วงจรบัญชี คำเชิญ Family และกลุ่มย่อย
 
+> **สถานะเอกสาร (2026-12-26):** v1 frozen specification ตาม [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md) — เอกสารนี้เป็นข้อกำหนด/แนวทาง ไม่ใช่สถานะงานปัจจุบัน; ถ้อยคำเช่น “ร่าง/กำลังปิดคำถาม/Planned/ยังไม่ freeze” ในเนื้อหาเป็นสถานะ ณ วันที่จัดทำ/ก่อน freeze. สถานะ implement และงานที่เหลือดู [STATUS](STATUS.md) · [PROGRESS](PROGRESS.md) · [work-plan](work-plan.md)
+
 สถานะ: รวมคำตอบที่ยืนยันใน Phase 0.2 วันที่ 2026-12-18; อ่านร่วมกับ [authentication](authentication.md), [requirements](requirements.md) และ ADR-0001/0004–0013 ไม่ใช่การเลือก library หรือเริ่ม code
 
 ## ขอบเขตและสถานะที่แยกกัน

@@ -1,5 +1,7 @@
 # บอร์ด: การแก้ร่วมกันและการกู้จากความขัดแย้ง
 
+> **สถานะเอกสาร (2026-12-26):** v1 frozen specification ตาม [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md) — เอกสารนี้เป็นข้อกำหนด/แนวทาง ไม่ใช่สถานะงานปัจจุบัน; ถ้อยคำเช่น “ร่าง/กำลังปิดคำถาม/Planned/ยังไม่ freeze” ในเนื้อหาเป็นสถานะ ณ วันที่จัดทำ/ก่อน freeze. สถานะ implement และงานที่เหลือดู [STATUS](STATUS.md) · [PROGRESS](PROGRESS.md) · [work-plan](work-plan.md)
+
 > นโยบายลบทั้ง Board/Memories/Capsule เปลี่ยนเป็นยืนยันแล้วถาวรไม่มี trash/restore ตาม [ADR-0031](adr/0031-confirmed-permanent-container-deletion.md). ไม่เปลี่ยน Undo ของวัตถุภายใน Board หรือ metadata/สิทธิ์อ่าน.
 
 สถานะ: ปิดพฤติกรรม realtime และทิศทางส่วนกลางใน [ticket 14](../.scratch/product-docs/issues/14-realtime-collaboration-semantics.md), Phase 0.2 ยังดำเนินต่อ. ใช้ ADR-0019/[ADR-0020](adr/0020-server-authoritative-board-commands.md); แนวทาง transport/provider เลือกแล้ว 2026-12-22 (Cloudflare DO + WebSocket — [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md)) แต่ schema/API/expiry/mechanism และหลักฐานจริงยังเป็นงานปลายทาง ไม่ใช่ Phase 0 exit

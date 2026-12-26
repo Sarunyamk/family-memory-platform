@@ -1,5 +1,7 @@
 # ผังต้นไม้ — สรุปพฤติกรรมและแผนตรวจรับ
 
+> **สถานะเอกสาร (2026-12-26):** v1 frozen specification ตาม [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md) — เอกสารนี้เป็นข้อกำหนด/แนวทาง ไม่ใช่สถานะงานปัจจุบัน; ถ้อยคำเช่น “ร่าง/กำลังปิดคำถาม/Planned/ยังไม่ freeze” ในเนื้อหาเป็นสถานะ ณ วันที่จัดทำ/ก่อน freeze. สถานะ implement และงานที่เหลือดู [STATUS](STATUS.md) · [PROGRESS](PROGRESS.md) · [work-plan](work-plan.md)
+
 อัปเดต 2026-12-19. สถานะ: **สรุปพฤติกรรมที่ผู้ใช้ยืนยันและแผนส่งต่อจาก ticket 12 ไม่ใช่ผลทดสอบ implementation และยังไม่ freeze API/library**. กฎผลิตภัณฑ์อยู่ใน [requirements](requirements.md), [ADR-0014](adr/0014-shared-tree-layout-and-personal-view.md), [ปีเกิด ADR-0015](adr/0015-required-member-birth-year.md) และ [โปรไฟล์ ADR-0016](adr/0016-profile-ownership-and-delegated-editing.md). ตารางตรวจรับเป็นงานที่จะรันภายหลัง ไม่ใช่รายการที่ผ่านแล้ว.
 
 ## 1. โมเดลและขอบเขตที่ตกลงแล้ว

@@ -1,5 +1,7 @@
 # On This Day — ความทรงจำย้อนหลังบนเว็บ
 
+> **สถานะเอกสาร (2026-12-26):** v1 frozen specification ตาม [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md) — เอกสารนี้เป็นข้อกำหนด/แนวทาง ไม่ใช่สถานะงานปัจจุบัน; ถ้อยคำเช่น “ร่าง/กำลังปิดคำถาม/Planned/ยังไม่ freeze” ในเนื้อหาเป็นสถานะ ณ วันที่จัดทำ/ก่อน freeze. สถานะ implement และงานที่เหลือดู [STATUS](STATUS.md) · [PROGRESS](PROGRESS.md) · [work-plan](work-plan.md)
+
 สถานะ: [ticket 17](../.scratch/product-docs/issues/17-on-this-day-line.md) resolvedเฉพาะข้อกำหนดเว็บ/พฤติกรรมตามคำยืนยันผู้ใช้. [ผลทบทวนและงานส่งต่อ](../.scratch/product-docs/on-this-day-review.md). Delivery: after-main-features ตามADR-0026; LINEภายหลัง. Contract/QA/runtimeยังไม่เสร็จ ไม่ใช่ผ่านPhase0หรืออนุมัติcode.
 
 ## สิ่งที่ยืนยัน

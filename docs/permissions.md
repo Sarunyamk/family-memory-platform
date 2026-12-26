@@ -1,5 +1,7 @@
 # ภาพรวม roles และ actions ที่เกี่ยวกับสิทธิ์
 
+> **สถานะเอกสาร (2026-12-26):** v1 frozen specification ตาม [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md) — เอกสารนี้เป็นข้อกำหนด/แนวทาง ไม่ใช่สถานะงานปัจจุบัน; ถ้อยคำเช่น “ร่าง/กำลังปิดคำถาม/Planned/ยังไม่ freeze” ในเนื้อหาเป็นสถานะ ณ วันที่จัดทำ/ก่อน freeze. สถานะ implement และงานที่เหลือดู [STATUS](STATUS.md) · [PROGRESS](PROGRESS.md) · [work-plan](work-plan.md)
+
 > รูปdownload/exportใช้ไฟล์หลักฉบับเว็บที่เก็บจริงตาม [ADR-0032](adr/0032-web-image-primary-and-video-admission.md)/media ไม่ให้สิทธิ์เรียกต้นฉบับความละเอียดเดิมที่ไม่ได้เก็บ. การปรับขนาดไม่เปลี่ยนbody/source visibility/เวลาCapsuleหรือสิทธิ์Metadata.
 
 > พื้นที่ไฟล์เป็นกองกลางFamilyไม่แยกGBคน SAปรับเพดานFamilyภายใต้รวมระบบได้ FOดูแล/ขอเพิ่มไม่ปรับGBเองเว้นมีSA. FO/SAยังปรับจำนวนรายUserตามscopeได้ตามเดิม. พื้นที่เต็มหยุดuploadแต่คงงานเดิมตามสิทธิ์ หน้าพื้นที่ไม่เพิ่มbody access/ข้ามกลุ่ม/เปิดCapsuleก่อนเวลา ตามquotas/ADR-0030;ค่าMB-GBยังรอ23.

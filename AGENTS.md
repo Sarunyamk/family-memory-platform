@@ -2,11 +2,11 @@
 
 ### Start and handoff
 
-Read `docs/STATUS.md` first for the current phase and next action, then follow `docs/agents/workflow.md`. Verify live Git/ticket state before working. Before handing off, update the active ticket and `docs/STATUS.md`; update roadmap phase state only when its gate is met. Keep detailed answers in tickets/ADRs and link them from status rather than duplicating them.
+Read `docs/STATUS.md` first for the current phase and next action, then read `docs/PROGRESS.md` and `docs/work-plan.md` and follow `docs/agents/workflow.md`. Verify live Git/ticket state before working. Before handing off, update the active ticket and `docs/STATUS.md`/`docs/PROGRESS.md`/`docs/work-plan.md` as applicable; update roadmap phase state only when its gate is met. Keep detailed answers in tickets/ADRs and link them from status rather than duplicating them. Current user-approved order (2026-12-26): docs reconciliation → close Memories + Motion before Boards; do not start Boards first.
 
 ### Current requirements
 
-Start with `docs/INDEX.md` and `docs/requirements.md`. Track unresolved decisions in `docs/open-questions.md` and their linked tickets. `Our_Roots_SRS.md` is a preserved baseline, not the current specification on its own. Follow the supersession table in current requirements; do not turn research recommendations or prototype behavior into product decisions.
+Start with `docs/INDEX.md` and `docs/requirements.md`. Current status/roadmap/remaining plan live only in `STATUS.md`, `PROGRESS.md`, `work-plan.md`, `roadmap.md` and current `open-questions.md`; docs marked frozen/historical are specifications/history, not current status. Track unresolved decisions in `docs/open-questions.md` and their linked tickets. `Our_Roots_SRS.md` is a preserved baseline, not the current specification on its own. Follow the supersession table in current requirements; do not turn research recommendations or prototype behavior into product decisions.
 
 ### Before implementation
 
@@ -22,7 +22,7 @@ UI/TSX work ships as small, reviewable **real feature increments** — never big
 
 ### Progress tracking and related docs
 
-After every work item, before asking for review, update [docs/PROGRESS.md](docs/PROGRESS.md) (tick completed checklist items with evidence, update current/next item and pending-review list) and all related docs (STATUS, ADR/spec, README, shared-code-registry, ticket/checklist as applicable). Never tick an item without actual evidence/results, and keep untested/runtime-gate items open. Detail stays in STATUS/tickets/ADRs; PROGRESS is the at-a-glance checklist for the user.
+After every work item, before asking for review, update [docs/PROGRESS.md](docs/PROGRESS.md) (tick completed checklist items with evidence, update current/next item and pending-review list), [docs/work-plan.md](docs/work-plan.md) when scope/status/order changes, and all related docs (STATUS, ADR/spec, README, shared-code-registry, ticket/checklist as applicable). Never tick an item without actual evidence/results, and keep untested/runtime-gate items open. Detail stays in STATUS/tickets/ADRs; PROGRESS is the at-a-glance checklist for the user. Avoid writing transient “working tree awaiting commit” statuses into durable docs after commit.
 
 ### Continuous work, review and commits
 

@@ -1,5 +1,7 @@
 # แผนตรวจรับบอร์ดความทรงจำ
 
+> **สถานะเอกสาร (2026-12-26):** v1 frozen specification ตาม [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md) — เอกสารนี้เป็นข้อกำหนด/แนวทาง ไม่ใช่สถานะงานปัจจุบัน; ถ้อยคำเช่น “ร่าง/กำลังปิดคำถาม/Planned/ยังไม่ freeze” ในเนื้อหาเป็นสถานะ ณ วันที่จัดทำ/ก่อน freeze. สถานะ implement และงานที่เหลือดู [STATUS](STATUS.md) · [PROGRESS](PROGRESS.md) · [work-plan](work-plan.md)
+
 แหล่งข้อกำหนด: [boards](boards.md), [permissions](permissions.md), [requirements](requirements.md), ADR-0017/0018. Ticket หลัก: [13](../.scratch/product-docs/issues/13-board-object-model.md); ผู้รับวิธีทดสอบ/device matrix และหลักฐานจริงคือ [21](../.scratch/product-docs/issues/21-testing-accessibility-performance.md)
 
 สถานะทุกแถว: **Planned — ยังไม่ได้รันกับระบบจริง**. แถวที่อ้าง ticket 14/19/23 ต้องรอ contract ของเรื่องนั้นก่อนเขียน expected result เชิง protocol. ไม่มีผล PASS จากการเขียนตารางนี้หรือจากการรับรีวิว prototype

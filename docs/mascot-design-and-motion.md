@@ -1,5 +1,7 @@
 # Mascot, Motion และลวดลายธีมบอร์ด — v1 design direction
 
+> **สถานะเอกสาร (2026-12-26):** v1 frozen specification ตาม [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md) — เอกสารนี้เป็นข้อกำหนด/แนวทาง ไม่ใช่สถานะงานปัจจุบัน; ถ้อยคำเช่น “ร่าง/กำลังปิดคำถาม/Planned/ยังไม่ freeze” ในเนื้อหาเป็นสถานะ ณ วันที่จัดทำ/ก่อน freeze. สถานะ implement และงานที่เหลือดู [STATUS](STATUS.md) · [PROGRESS](PROGRESS.md) · [work-plan](work-plan.md)
+
 อัปเดต: 2026-12-23 — ผู้ใช้ยืนยันแนวทาง v2 ([ADR-0047](adr/0047-mascot-and-motion-design.md)); ใช้คู่กับ [ui-theme-direction-draft.md](ui-theme-direction-draft.md) (สี/ตัวอักษร/contrast ของ Theme A Modern Heritage 2.0) และ [test-plan-draft.md](test-plan-draft.md). **ยังไม่ implement UI ในรอบเอกสารนี้** — เป็น design/motion spec สำหรับงาน UI ใน Phase 2–5; ภาพต้นแบบตัวการ์ตูน/motion: [docs/design/attee-mascot-concept.html](design/attee-mascot-concept.html); ภาพต้นแบบธีมบอร์ด v2: [docs/design/board-themes-concept.html](design/board-themes-concept.html)
 
 > **อัปเดต implementation 2026-12-24:** เริ่มใช้จริงแล้วบางส่วน — shared `AtteeMascot` (`src/components/mascot/attee-mascot.tsx`, original SVG + idle bob, reduced-motion static), motion tokens (`src/lib/constants/ui/motion.ts`), button/chip squash-stretch, และ motion ของ Family Tree (card entrance/hover tilt, view switch morph, search camera focus, save checkmark, mascot empty/loading) ตาม [motion-requirements.md](motion-requirements.md) + [ADR-0059](adr/0059-real-family-tree-ui-react-flow-and-root-setter.md); ส่วนที่เหลือในตารางยัง Planned ตามหน้าจอ/ฟีเจอร์

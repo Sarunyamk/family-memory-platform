@@ -1,5 +1,7 @@
 # UX Flows — ร่างสำหรับ Phase 0.3
 
+> **สถานะเอกสาร (2026-12-26):** v1 frozen specification ตาม [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md) — เอกสารนี้เป็นข้อกำหนด/แนวทาง ไม่ใช่สถานะงานปัจจุบัน; ถ้อยคำเช่น “ร่าง/กำลังปิดคำถาม/Planned/ยังไม่ freeze” ในเนื้อหาเป็นสถานะ ณ วันที่จัดทำ/ก่อน freeze. สถานะ implement และงานที่เหลือดู [STATUS](STATUS.md) · [PROGRESS](PROGRESS.md) · [work-plan](work-plan.md)
+
 อัปเดต 2026-12-22 — ร่างข้อกำหนด UX flow ที่ยังขาดใน prototype ตาม [requirements](requirements.md), [permissions](permissions.md), ADRs และ contract ร่าง; **ยังไม่ freeze/ยังไม่ทำ UI implementation**; แนวทาง UI library เลือกแล้ว 2026-12-22 (Tailwind 4 + shadcn/ui Base UI + Motion + RHF/Zod + TanStack Query + Zustand — [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md)) แต่หน้าจอ/flow/ข้อความยังไม่ freeze; ข้อเสนอภาพจำ/tokens ดู [ui-theme-direction-draft.md](ui-theme-direction-draft.md) (ยังไม่ freeze). ทุก flow ต้องมี loading/empty/error/conflict/no-permission, focus management และ a11y ตาม ticket 21.
 
 ## 1. เข้าใช้ครั้งแรก / Login / Session

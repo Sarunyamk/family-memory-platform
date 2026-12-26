@@ -1,5 +1,7 @@
 # FR/AC → Task → Test → Milestone Traceability — ร่างสำหรับ Phase 0.3
 
+> **สถานะเอกสาร (2026-12-26):** v1 frozen specification ตาม [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md) — เอกสารนี้เป็นข้อกำหนด/แนวทาง ไม่ใช่สถานะงานปัจจุบัน; ถ้อยคำเช่น “ร่าง/กำลังปิดคำถาม/Planned/ยังไม่ freeze” ในเนื้อหาเป็นสถานะ ณ วันที่จัดทำ/ก่อน freeze. สถานะ implement และงานที่เหลือดู [STATUS](STATUS.md) · [PROGRESS](PROGRESS.md) · [work-plan](work-plan.md)
+
 อัปเดต 2026-12-22 — ร่างสำหรับ [ticket 21](../.scratch/product-docs/issues/21-testing-accessibility-performance.md)/Phase 0.3 ต่อยอดจาก [implementation-tasks-draft.md](implementation-tasks-draft.md) และ [api-trace-matrix.md](api-trace-matrix.md). **ทุกแถวเป็น Planned ยังไม่มี implementation หรือผลทดสอบจริง**; stack/tooling เลือกแนวทางแล้ว (ADR-0035) แต่ยังไม่ freeze owner/วันส่งมอบ/รายละเอียด test matrix.
 
 ## 1. Traceability matrix (FR/AC → IT task → test IDs → milestone)

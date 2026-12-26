@@ -1,53 +1,46 @@
-# Implementation Task Breakdown — ร่างสำหรับ Phase 0.3
+# Implementation Task Inventory — Our Roots
 
-อัปเดต 2026-12-22 — ร่างลำดับงาน implementation; stack/tooling ยืนยันแนวทางแล้ว (ADR-0035: Next.js/TS strict, pnpm, Prisma/Neon, Cloudflare R2/DO, Better Auth, Sharp/FFmpeg, Vitest/Playwright/axe, GitHub Actions) แต่ยังเป็น proposal ให้แตกเป็น tickets จริงหลัง freeze contract/architecture/sign-off และยังไม่มี task ใดเริ่ม. ทุก task ยัง **Planned**; acceptance IDs อ้าง [api-trace-matrix.md](api-trace-matrix.md) และ specs ที่เกี่ยวข้อง.
+> **สถานะเอกสาร (2026-12-26):** ไฟล์นี้เดิมชื่อ `implementation-tasks-draft.md` (ร่าง Phase 0.3) — คงชื่อไฟล์ไว้ไม่ให้ลิงก์เดิมเสีย แต่ปรับปรุงเป็น **ทะเบียนงาน implement ปัจจุบัน** แล้ว; รายละเอียดสถานะ/งานค้างล่าสุดอยู่ใน [STATUS](STATUS.md), [PROGRESS](PROGRESS.md), [work-plan](work-plan.md) และ specs ใต้ `.scratch/`
 
-## 1. หลักการแบ่งงาน
+## สถานะสรุป
 
-- หนึ่ง task = vertical slice ที่ส่งมอบได้พร้อม tests/acceptance; ระบุ FR/AC/spec → task → test IDs → milestone (P1–P5)
-- ทำ Foundation/Tree/Board/Memories ก่อน Should (On This Day/Time Capsule); LINE แยกภายหลัง; Legacy ไม่อยู่ในแผน
-- ห้าม proceed task ที่ต้องใช้ decision ที่ยังไม่ freeze (D1–D4, RF-01–10, technical values, OQ-11/12/13) โดยไม่บันทึก assumption/decision ก่อน
+- **เสร็จ/ใช้งานได้ (มีหลักฐาน commits/tests):** IT-001, IT-002, IT-003, IT-004 (ส่วนหลัก), IT-005 (API/flow), IT-006 (API), IT-007 (API), IT-008, IT-009, IT-010, IT-012 (backend), IT-015 (implementation + UI Slices 1–6D, ยังไม่ปิด verification), Motion ที่ committed (ADR-0094–0103)
+- **บางส่วน/ยังไม่ปิด:** IT-011 (Slice 1–2B done; 2C consent hold/cleanup/audience + Memories duplicate pending), IT-015 (verification closure + duplicates + motion), IT-025 (docs sync ทำต่อเนื่อง)
+- **ยังไม่เริ่ม:** IT-013, IT-014, IT-016, IT-017, IT-018, IT-019, IT-020, IT-021, IT-022, IT-023, IT-024 (audit events บางส่วนมีในโมดูลที่ทำแล้ว แต่ expansion/retention/sign-off ยังไม่เริ่ม)
+- **งาน UI/ops รายการอื่นที่ไม่อยู่ใน IT-001–IT-025:** ระบุใน [work-plan](work-plan.md) เช่น Foundation management UI, Motion M1.2–M5, Phase 6/7
 
-## 2. Task list ร่าง (เรียงตาม Phase 1–7)
+## ทะเบียนงาน IT-001–IT-025
 
-| ID | Phase/Milestone | งาน | ผลลัพธ์/acceptance ที่ผูก |
-| --- | --- | --- | --- |
-| IT-001 | Phase 1 / P1 | Project scaffold + toolchain + lint/typecheck/test/build/CI พื้นฐานตาม ADR-0035/coding-conventions (Next.js App Router/TS strict/pnpm/ESLint+Prettier/Tailwind+shadcn Base UI/Vitest+Playwright+axe/GitHub Actions) | clean checkout รัน local/CI ได้; README setup อัปเดต; ยังไม่มี task นี้เริ่ม |
-| IT-002 | Phase 1 / P1 | Local/dev env/config template (Neon branch/env validation) + secret handling + migration/seed workflow | `.env.example`/ไม่ commit secret; local dev รันได้; MCP/resource provisioning เมื่อผู้ใช้อนุญาต |
-| IT-003 | Phase 2 / P1 | Core schema/migrations/seed: User/Session/Invitation/Family/Group/Membership/CapabilityOverride/CreationGrant | ER/schema review; unique/constraint/invariant tests |
-| IT-004 | Phase 2 / P1 | Auth/session local invite/passphrase/recovery codes/reauth/lockout/revocation | API-C-01/03/05/06, PARAM-01/02, FIELD-03, ROUTE-01–03, authentication tests |
-| IT-005 | Phase 2 / P1 | Invite flow: SA create User/invite, Owner invite existing username, inspect/redeem/reject/revoke/reissue | PRIV?/API-C-01/03, auth/account tests; generic errors; single-use/attempts |
-| IT-006 | Phase 2 / P1 | Family/Group/roles/capability override/creation grant/owner & last-owner/last-SA/Family invariant | CAP-OV-01–14, API-C-02/04/07, PARAM-02/03; audit events |
-| IT-007 | Phase 2 / P1 | Audit log core + idempotency record/cleanup + error envelope/requestId/redaction | API-C-05/06/10, FIELD-01–06, JOB-01–04; retention job hook |
-| IT-008 | Phase 3 / P2 | Member/Profile/helper/custodian + soft delete/restore + tree relations/sibling/generation/root + Life Book read | TR-01–18, LB-01–20, CAP-RS-07/08, FIELD, CLEAN-10, API-C-* |
-| IT-009 | Phase 3 / P2 | Tree read/layout API + performance dataset 300/1,000 members (10 gen) + frontend tree/list/profile | TR acceptance + performance targets (PARAM-07) |
-| IT-010 | Phase 2–3 / P1–P2 | Media foundation: upload context, processing pipeline/readiness/limits/formats, variants, access URL — Sharp + FFmpeg/ffprobe + Cloudflare R2 (ADR-0035) | MED-01–50, URL-EXP-01–04, PARAM-04/06, CLEAN-01–03/07/08; พิสูจน์ HEIC/free-tier/license |
-| IT-011 | Phase 3 / P2 | Media library/reuse/duplicate-choice/source metadata/hide-unhide/consent hold/reference cleanup | MED, CLEAN-01–08/12, ROUTE-06, RF-01/02 |
-| IT-012 | Phase 2–3 / P1–P2 | Quotas/storage accounting/reservation/requests/approve-reject/direct adjust/storage cap | QT-01–26, CLEAN-05/06, API-C-07/08/12, PARAM-03/05/08 |
-| IT-013 | Phase 4 / P3 | Board core: create/metadata/theme/sheet/archive/delete + object CRUD/types/transform/lock/layer/reaction | MBT-01–24, MB-01–08, CLEAN, API-C-* |
-| IT-014 | Phase 4 / P3 | Realtime (Cloudflare Durable Objects + WebSocket): active edit session, commands/ordering/undo-redo, snapshot/catch-up/reconnect, presence, revoke — พิสูจน์ free-tier/capacity | REALTIME-01–06, MBT-25–29, PARAM-07 |
-| IT-015 | Phase 5 / P4 | Memories: draft/scenes/order/audience/category-theme-format, publish/unpublish/archive/delete, Like, self-untag/tag consent | MM-01–18, ST-01–20, LB-11–19, CLEAN, API-C-* |
-| IT-016 | Phase 5–6 / P4 | Security/privacy hardening: CSRF/cookies/CORS/rate limits/redirects/header flags, log/audit redaction | API-C-01–03, cross-cutting §2/§4, URL-EXP-09 |
-| IT-017 | Phase 5–6 / P4 | Export (User/Family/tree PDF) + download auth/audit + retention/cleanup + deletion ledger hooks | URL-EXP-05–10, RF-03, CLEAN-09/11, PARAM-06 |
-| IT-018 | Phase 5–6 / P4 | Privacy request flow (intake/state machine/mapping to existing actions/projection/SLA hooks/audit) | PRIV-01–10, D2 frozen flow, ROUTE-06 |
-| IT-019 | Phase 6 / P4 | Ops jobs/observability: cleanup/retention purge/notification derivation/quota alerts/backup/restore drill **after Ops20/D1–D4 decisions** | JOB-01–04, CLEAN-09–12, PARAM-05/08, Ops20 checklist |
-| IT-020 | Phase 6 / P4 | E2E/realtime/a11y/performance/security test suites + CI gates + release smoke | QA test plan §4/§5, device matrix, PARAM-07 |
-| IT-021 | Phase 6 / P4 | Staging/prod deploy, migration/rollback, monitoring/alerts, backup schedule + restore drill evidence | Ops20 go-live checklist |
-| IT-022 | Phase 7 / P5 | On This Day เว็บ (round/day-month/timezone/dismiss/empty/error/cache) | OTD-01–13, ROUTE-06/CFG |
-| IT-023 | Phase 7 / P5 | Time Capsule: draft/seal/recipient/openAt/cancel/delete, preview/content/opened, notifications, Family-deleted entitlement | CAP-01–34, CAP-RS-01–06, URL-EXP-04/08, PRIV? |
-| IT-024 | Phase 6–7 / P4–P5 | Audit event expansion ตาม D3 + immutable/retention/purge + sign-off evidence | API-C-10, CAP-OV-10, URL-EXP-09, CLEAN-10/11 |
-| IT-025 | ทุก phase | Docs sync: schema/API/UX/test/ops updates, ADRs for frozen conventions, release notes | ทุก PR อัปเดต docs/STATUS/tests |
+| ID | Phase / milestone | งาน | สถานะปัจจุบัน (2026-12-26) | หลักฐาน/อ้างอิง |
+| --- | --- | --- | --- | --- |
+| IT-001 | Phase 1 / P1 | Project scaffold + toolchain + lint/typecheck/test/build/CI | ✅ เสร็จ (local + CI) | commit `792ec65`; CI ผ่าน |
+| IT-002 | Phase 1 / P1 | Local/dev env/config template + secret handling + migration/seed workflow | ✅ เสร็จส่วนหลัก; production/proof env ยังไม่ตั้ง | `.env.example`, `src/server/env.ts`, `prisma.config.ts`; Phase 6 ต่อ |
+| IT-003 | Phase 2 / P1 | Core schema/migrations/seed (Better Auth, Invitation, Family/Group/Membership, CapabilityOverride, CreationGrant, Audit, Idempotency, DeletionLedger) | ✅ เสร็จ | migration `20261223000000_init_core`; integration invariants |
+| IT-004 | Phase 2 / P1 | Auth/session local invite/passphrase/recovery codes/reauth/lockout/revocation | ✅ ส่วนหลักเสร็จ (login/session/dual policy/rate limit/recovery core); recovery redeem endpoint/UI + account session UI ยังไม่ทำ | commit `47d3c8f`; ADR-0009/0044/0058; ENV/ADR-0058 |
+| IT-005 | Phase 2 / P1 | Invite flow: SA create/invite, Owner invite existing username, inspect/redeem/reject/revoke/reissue | ✅ API/flow เสร็จ; admin/owner management UI ยังไม่ทำ | commit `708e593`; routes `/api/auth/invitations/*`, `/api/admin/users/*`, `/api/families/*/invitations/*` |
+| IT-006 | Phase 2 / P1 | Family/Group/roles/capability override/creation grants/owner/last-owner/last-SA/Family invariant | ✅ API/schema เสร็จ; management UI ยังไม่ทำ | commits `711810c`…`87c4696`; ADR-0004–0013 |
+| IT-007 | Phase 2 / P1 | Audit log core + idempotency + error envelope/requestId/redaction | ✅ core/API เสร็จ; audit viewer UI + expansion/retention job ยังไม่ทำ | commits `31992bb`…`0e015c3`; ต่อ IT-024/IT-016 |
+| IT-008 | Phase 3 / P2 | Member/Profile/helper/custodian/relationships/sibling/generation/tree root/Life Book read | ✅ committed + Member Management UI ต่อเนื่อง; purge 30 วันรอ scheduler | commits `297d61f`…`f3e75b5` + ADR-0066–0073 |
+| IT-009 | Phase 3 / P2 | Tree read/layout API + dataset 300/1,000 (10 gen) + frontend tree/list/profile | ✅ API/UI/real tree/group/fold/temp view + motion หลายส่วน; performance/device proof ยังเปิด | commits `eea8862`…`d6dd46d`; ADR-0051; UI commits `662f89f`/`c8668f9`/`417b5fd`; Motion ADR-0059/0060/0061/0099/0101/0103 |
+| IT-010 | Phase 2–3 / P1–P2 | Media foundation: pipeline/readiness/formats/variants/access URL/R2 | ✅ foundation + real R2 upload/CORS proof; device HEIC/iPhone/Android proof ยังเปิด | commits `c801135`…`d6c9ff9`; ADR-0048/0065; evidence log |
+| IT-011 | Phase 3 / P2 | Media library/reuse/duplicate-choice/source metadata/hide-unhide/consent hold/reference cleanup | 🔄 **Partial** — Slice 1, 2A, 2B (profile duplicate) + real R2/CORS proof done; **2C consent-hold workflow/UI, reference cleanup/orphan bytes, duplicate/audience Memories/Board/Capsule pending** | ADR-0062/0063/0064/0065; `.scratch/it-011/spec.md` |
+| IT-012 | Phase 2–3 / P1–P2 | Quotas/storage accounting/reservation/requests/approve-reject/direct adjust/storage cap | ✅ backend/schema เสร็จ; quota/storage UI + cleanup/reconcile/scheduler pending | commits `2102bae`…`3f031f4`; ADR-0049; ต่อ IT-011 2C-2/IT-019 |
+| IT-013 | Phase 4 / P3 | Board core: create/metadata/theme/sheet/archive/delete + object CRUD/types/transform/lock/layer/reaction | ⏳ ยังไม่เริ่ม (รอหลัง Memories + Motion) | [boards](boards.md), [api-action-contract-modules](api-action-contract-modules.md) กลุ่ม D |
+| IT-014 | Phase 4 / P3 | Realtime (Cloudflare DO + WebSocket): edit session, commands/undo-redo, snapshot/catch-up/reconnect, presence, revoke, capacity proof | ⏳ ยังไม่เริ่ม | [board-realtime-contract-draft](board-realtime-contract-draft.md), MBT-25–29/REALTIME-01–06; proof EV-016/018 เป็น baseline |
+| IT-015 | Phase 5 / P4 | Memories: draft/scenes/order/audience/category/theme/format, publish/unpublish/archive/delete, Like, self-untag/consent, UI | 🔄 **Implementation/UI Slices 1–6D เสร็จ + targeted smoke หลายส่วน; ยังไม่ปิด** — verification closure, duplicate/audience Memories, full suites/device/perf, Motion M2/M3 | ADR-0074–0093; `.scratch/it-015/spec.md`; ติดตามใน [work-plan](work-plan.md) |
+| IT-016 | Phase 5–6 / P4 | Security/privacy hardening: CSRF/cookies/CORS/rate limits/redirects/headers, log/audit redaction | ⏳ ยังไม่เริ่ม | [api-cross-cutting-contract](api-cross-cutting-contract.md) §2/§4; [work-plan](work-plan.md) |
+| IT-017 | Phase 5–6 / P4 | Export (User/Family/tree PDF) + download auth/audit + retention/cleanup + deletion ledger hooks | ⏳ ยังไม่เริ่ม | URL-EXP-05–10/RF-03/CLEAN-09/11; [work-plan](work-plan.md) |
+| IT-018 | Phase 5–6 / P4 | Privacy request flow (intake/state machine/mapping/SLA/audit/UI) | ⏳ ยังไม่เริ่ม | [api-privacy-request-flow](api-privacy-request-flow.md), ADR-0037/0041 |
+| IT-019 | Phase 6 / P4 | Ops jobs/observability: cleanup/retention purge/notification derivation/quota alerts/backup/restore drill | ⏳ ยังไม่เริ่ม (รอ Ops20/D1–D4 decisions) | [ops-go-live-draft](ops-go-live-draft.md), JOB-01–04/CLEAN-09–12 |
+| IT-020 | Phase 6 / P4 | E2E/realtime/a11y/performance/security test suites + CI gates + release smoke | ⏳ ยังไม่เริ่ม (targeted tests บางส่วนมีในโมดูล) | [test-plan-draft](test-plan-draft.md), QA21 |
+| IT-021 | Phase 6 / P4 | Staging/prod deploy, migration/rollback, monitoring/alerts, backup schedule + restore drill | ⏳ ยังไม่เริ่ม | Ops20 go-live checklist; production/proof migrations ยังไม่ deploy |
+| IT-022 | Phase 7 / P5 | On This Day เว็บ (round/day-month/timezone/dismiss/empty/error/cache) | ⏳ ยังไม่เริ่ม | [on-this-day](on-this-day.md), OTD-01–13 |
+| IT-023 | Phase 7 / P5 | Time Capsule: draft/seal/recipient/openAt/cancel/delete, preview/content/opened, notifications, Family-deleted entitlement | ⏳ ยังไม่เริ่ม | [time-capsule](time-capsule.md), CAP-01–34, RF-11 mechanism draft |
+| IT-024 | Phase 6–7 / P4–P5 | Audit event expansion ตาม D3 + immutable/retention/purge + sign-off evidence | ⏳ ยังไม่เริ่ม (audit events บางส่วนมีในโค้ดที่ทำแล้ว) | [api-audit-events-draft](api-audit-events-draft.md), ADR-0038 |
+| IT-025 | ทุก phase | Docs sync: schema/API/UX/test/ops updates, ADRs, release notes | 🔄 ทำต่อเนื่อง; รอบล่าสุด Docs Reconciliation 2026-12-26 | [work-plan](work-plan.md) |
 
-## 3. Trace/FR → task → test (pattern ที่ต้องกรอกต่อ task)
+## งานนอกทะเบียน IT ที่ยังต้องปิด (ติดตามใน work-plan)
 
-- แต่ละ task ต้องมี: FR/AC/spec link; scenario IDs (จาก trace matrix); dependencies; risk/assumptions; definition of done; owner; estimated size (หลังประเมิน)
-- ตัวอย่าง mapping: IT-014 → REALTIME-01–06 + MBT-25–29 + `board-realtime-contract-draft.md` + `api-action-contract-modules.md` D
-- ตัวอย่าง mapping: IT-010/011 → MED-01–50 + URL-EXP-01–04 + CLEAN + RF-01/02 + `api-parameter-register.md` media rows
-- รายละเอียด mapping FR/AC → task → test → milestone อยู่ที่ [fr-ac-task-test-trace-draft.md](fr-ac-task-test-trace-draft.md)
-- **ยังไม่ estimate เวลา/คน/ราคา**; stack/tooling เลือกแนวทางแล้ว (ADR-0035) แต่ยังไม่มี task ใดเริ่ม และยังต้องปิด Phase 0 exit/sign-off/proof ก่อน IT-001
-
-## 4. ยังเปิดก่อนเริ่ม task
-
-- D1–D4 product/sign-off, RF-01–10 route freeze, tech values/mechanism (D5), Ops/QA proofs (D6), OQ-11/12/13 facts, privacy/audit details
-- Architecture/data model (`architecture-data-model-draft.md`) ต้องถูก review/freeze และ UX flows ต้องผ่าน review; stack/conventions/scaffold บันทึกแนวทางแล้ว ([ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md), [coding-conventions](coding-conventions.md)) แต่ install/scaffold ต้องรอ Phase 0 gate + sign-off/proof
-- **ไม่มี task ใดเริ่มแล้ว; stack/tooling เลือกแนวทางตาม ADR-0035; ไม่ resolve ticket; ไม่เริ่ม code/install.**
+- **Foundation management UI:** account/session/change-passphrase/recovery-code redeem, admin/SA accounts & invitations, family switcher/settings, groups/roles/capability overrides, quota/storage request & approval, audit viewer
+- **Motion backlog §15:** M1.2–M1.7, M2.1–M2.11, M3, M4 (พร้อม IT-013/014), M5 — รายละเอียด [motion-requirements](motion-requirements.md) §15.10–§15.11
+- **Phase 6 proofs:** production/proof migration deploy, HEIC/iPhone/Android/device proof, free-tier/GB capacity, backup/restore drill, full security/a11y/perf/device evidence

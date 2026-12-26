@@ -1,5 +1,7 @@
 # Checklist เตรียมบัญชี/สิทธิ์เพื่อเริ่มพิสูจน์ (สำหรับเจ้าของโปรเจกต์)
 
+> **สถานะเอกสาร (2026-12-26):** checklist นี้เป็นเอกสารเตรียม Phase 0 (historical); ปัจจุบัน MCP เชื่อมแล้วและ proof บางส่วนรันแล้ว — สถานะ/หลักฐานปัจจุบันดู [proof-evidence-log](proof-evidence-log.md) · [STATUS](STATUS.md) · [work-plan](work-plan.md); production/proof env, HEIC/device, deploy, backup/restore drill ยังเป็นงานเปิดตาม OPEN-02/OPEN-05.
+
 อัปเดต 2026-12-23 — ใช้คู่กับ [phase0-proof-plan-draft.md](phase0-proof-plan-draft.md) และ [proof-evidence-log.md](proof-evidence-log.md). **ผู้ใช้เป็นเจ้าของบัญชี/คีย์ทั้งหมดตาม [ADR-0043](adr/0043-single-owner-custody-and-operator.md); ห้ามส่งรหัสผ่าน/คีย์/connection string ในแชตหรือ commit ลง repo; งบ 0 บาท ไม่สมัคร/อัปเกรด paid plan.**
 
 ## สถานะก่อนหน้า (2026-12-22; บันทึกประวัติ — ปัจจุบันดูหัวข้อ 2026-12-23 ด้านบน)

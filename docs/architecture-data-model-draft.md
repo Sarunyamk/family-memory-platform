@@ -2,6 +2,8 @@
 
 > **v1 frozen 2026-12-23 — [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md):** เอกสารนี้เป็นส่วนหนึ่งของ v1 frozen specification; ข้อความ “ร่าง/ข้อเสนอ/ยังไม่ freeze” ด้านล่างเป็นสถานะก่อน freeze/ประวัติใน git และให้ยึด ADR-0046 กับค่าที่ระบุไว้ในเอกสารนี้เป็นหลัก.
 
+> **สถานะ 2026-12-26:** physical Prisma schema + migrations ถูก implement แล้วใน `prisma/schema.prisma` + ADRs (0048–0050, 0074–0078) และอยู่ระหว่าง Phase 2–5; เอกสารนี้เป็น logical model/reference ไม่ใช่ schema ปัจจุบันทั้งหมด — ถ้อยคำ “ยังไม่ใช่ Prisma schema/migration” ด้านล่างเป็นสถานะก่อน implement.
+
 อัปเดต 2026-12-22 — เอกสารประกอบ [ticket 19](../.scratch/product-docs/issues/19-api-contract.md)/Phase 0.3 ตาม [requirements](requirements.md), [permissions](permissions.md), ADRs และ contract ร่าง. **stack/library เบื้องต้นยืนยันแล้ว (ADR-0035: Next.js/Vercel, Prisma/Neon, Cloudflare R2/DO, Better Auth — ยังรอ OQ-13/proof); sign-off D1–D5 (ADR-0036–0039) บันทึกแล้ว; §5.1 มีข้อเสนอ schema-level S1–S11 (2026-12-22) เพื่อ review/freeze — ยังไม่ใช่ Prisma schema/migration และไม่มี runtime test**.
 
 ## 1. ภาพรวมชั้นระบบ (logical)

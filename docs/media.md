@@ -1,5 +1,7 @@
 # สื่อและไฟล์หลักสำหรับเว็บ (กำลังปิดคำถาม)
 
+> **สถานะเอกสาร (2026-12-26):** v1 frozen specification ตาม [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md) — เอกสารนี้เป็นข้อกำหนด/แนวทาง ไม่ใช่สถานะงานปัจจุบัน; ถ้อยคำเช่น “ร่าง/กำลังปิดคำถาม/Planned/ยังไม่ freeze” ในเนื้อหาเป็นสถานะ ณ วันที่จัดทำ/ก่อน freeze. สถานะ implement และงานที่เหลือดู [STATUS](STATUS.md) · [PROGRESS](PROGRESS.md) · [work-plan](work-plan.md)
+
 สถานะ: งานของ [ticket23](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, owner Codex, Phase0.2. ใช้ [requirements](requirements.md), [quotas](quotas.md) และ [ADR-0032](adr/0032-web-image-primary-and-video-admission.md). แนวทาง processing library ที่ผู้ใช้ยืนยัน 2026-12-22 คือ **Sharp + FFmpeg/ffprobe** ([ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md)) — ยังต้องพิสูจน์ HEIC/decoded bounds/free-tier/Windows/license และยังไม่ freeze schema/API.
 
 ## เก็บรูปและวิดีโอ — ผู้ใช้ยืนยัน

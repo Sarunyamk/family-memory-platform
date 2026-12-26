@@ -1,0 +1,89 @@
+# แผนงานรวมที่เหลือ — Our Roots
+
+อัปเดต: 2026-12-26 — แผนกลางฉบับปัจจุบันสำหรับงานที่ยังเหลือทั้งหมด; ใช้คู่กับ [STATUS](STATUS.md), [PROGRESS](PROGRESS.md), [roadmap](roadmap.md), [requirements](requirements.md), [motion-requirements](motion-requirements.md) §15, [boards](boards.md), [board-acceptance](board-acceptance.md), [board-realtime-contract-draft](board-realtime-contract-draft.md) และ [open-questions](open-questions.md)
+
+## หลักการ
+
+- **ลำดับที่ผู้ใช้อนุมัติ 2026-12-26:** ① เคลียร์เอกสารให้ตรงกัน → ② ปิด Memories + Motion ที่ค้าง → ③ จึงเริ่ม Boards → งานที่เหลือทั้งหมดยังถูกติดตามในไฟล์นี้ ไม่ตกหล่น
+- **หนึ่ง increment = หนึ่ง topic:** ทำเป็น slice เล็ก (types/constants → server/API → utils/hooks → components → route → tests → ADR/เอกสาร), รัน checks เบา (`format:check`, `lint`, `typecheck`, `test`, `build` + targeted smoke ที่จำเป็น), หยุดให้ผู้ใช้ตรวจ/อนุมัติก่อน commit/push และก่อนเริ่ม increment ถัดไป
+- **ไม่เพิ่ม dependency/บริการเสียเงินโดยไม่คุย;** ไม่ลดสิทธิ์/privacy/consent/quota/retention; migration ต้อง apply dev → proof/staging → production ตามลำดับและมีผู้อนุมัติ
+- **ไม่ถือว่าผ่าน** full e2e/integration/axe/device/performance/production gates จนกว่าจะมีหลักฐานรันจริง; targeted smoke ไม่แทน acceptance เต็ม
+
+## ลำดับงาน (Pre-Board Gate → Boards → Release)
+
+### ขั้น 0 — Docs Reconciliation (ทำก่อน; งานล่าสุด)
+
+- ปรับ [STATUS](STATUS.md), [PROGRESS](PROGRESS.md), [roadmap](roadmap.md), [work-plan](work-plan.md) (ไฟล์นี้), [INDEX](INDEX.md), [README](../README.md), [implementation-tasks-draft](implementation-tasks-draft.md), [open-questions](open-questions.md) และเอกสารอ้างอิงให้สถานะตรงกัน
+- ทำเครื่องหมายเอกสารข้อกำหนด/ประวัติให้ชัดเจนว่าไม่ใช่สถานะงานปัจจุบัน; แก้ข้อความขัดกัน เช่น นโยบาย backup (ADR-0045 แทน 5 weekly เดิม), สถานะ “ยังไม่เริ่ม/no scaffold/Planned” ที่ค้างอยู่ในเอกสารเก่า
+- ตรวจ links/format; commit แยก topic (`docs: reconcile project status, roadmap and plan`)
+
+### ขั้น 1 — ปิด Memories + Motion ก่อนไป Boards
+
+#### 1A. Memories closure (IT-015)
+
+รายการที่ยังค้าง/ต้องปิดก่อนถือว่า Memories เสร็จในขอบเขต implementation + targeted verification:
+
+- **Verification closure:** เก็บ targeted browser smoke/axe ที่ยังขาด: upload ฉากใหม่จริง/R2 (หรือ mocked R2 ตาม env ที่มี), scene picker add/reorder/delete/mobile, multi-scene/video player transition, self-untag edge (archived/no-owned-member/401/mobile), targeted axe desktop/mobile หน้า Memories list/detail/player; targeted e2e/integration เฉพาะ IT-015 ตามความจำเป็น; แก้ bug ที่พบ; อัปเดต `.scratch/it-015/spec.md` + ADR-0093 ให้ตรงจริง
+- **IT-011 2C-3a — Duplicate/audience สำหรับ Memories uploads:** ต่อ duplicate detection/choice (`use_existing`/`upload_new`) ให้ memory draft media uploads + source/target audience checks ตาม ADR-0033/0034 + replay guard + UI path ใน `MemorySceneManager`; tests + targeted smoke
+- **คงสถานะเปิดของหลักฐานเต็ม:** full e2e/integration/axe/device/Firefox/Safari/200% zoom/perf ยังเป็น Phase 6 (IT-020) — ไม่อ้างผ่านก่อนรันจริง
+- งาน motion ที่เกี่ยวกับ Memories อยู่ใน 1B ด้านล่าง
+
+#### 1B. Motion backlog §15 (ปิดก่อน Boards)
+
+- **M1 Family Tree — ที่เหลือ:** M1.2 Fold exit/enter morph → M1.3 Camera animation root/group + fitView (decision gate View Transitions vs canvas/FLIP) → M1.4 Edge draw/fade → M1.5 Growing Roots + card deal + expand line growth → M1.6 Shared-element Card-to-Book (decision gate shared layout) → M1.7 Outside-branch polish + reduced-motion audit
+- **M2 Mascot & micro-delight (M2.1–M2.11):** pointer-aware gaze; goodbye wave on sign-out; `memoryFound` หลัง publish สำเร็จ/เปิด memory ใหม่; Like heart bloom หลัง Like/Unlike 200; verified checkmark rollout (memory draft save, scene upload/add, member profile save); MediaImage load-in settle; notice enter/leave micro-motion; scene player closing card; Memory detail scroll reveal; seasonal/time mascot variants (ปีใหม่/สงกรานต์/ลอยกระทง/ชุดนอน 22:00–05:00 local); mascot peek ใน Memory empty/end states — แต่ละข้อเป็น increment ย่อย + unit/smoke/ADR/reduced static; success effect หลัง server ยืนยัน
+- **M3 Memories/Life Book physical & scroll:** Fan Spread / Pull-out photo (มีปุ่ม/list ทางเลือกสำหรับ keyboard/touch), Page Curl / Cover Closing, Living Stories ambient/scroll (หน้าอ่านจริงเท่านั้น), Life Comes Alive ต่อจาก M1.6
+- **M5 token/QA ที่ทำได้ก่อน:** ใช้ `MOTION_LEVELS`/`MOTION_MOODS` ใน component เดิม, DoD §15.9 ที่ตรวจได้ (feedback ครบ state, หยุด/เปลี่ยนทิศเมื่อกดซ้ำ, reduced motion ครบ); device performance (LCP/CLS/INP/30fps), Firefox/Safari/200% zoom/device จริง, visual review/video trace และ user approval เป็นหลักฐานที่ยังเปิดจนถึง Phase 6
+- **M4 Boards motion:** เริ่มพร้อม Boards (ขั้น 2) — drag/rotate/release spring, Card Shuffle, Like heart บนบอร์ด, event mood triggers
+- **หมายเหตุ:** `birthday` trigger ยังรอ Member เก็บวัน/เดือนเกิด (ปัจจุบันเก็บเฉพาะปี พ.ศ.) — ต้องตัดสินใจ product ก่อนผูก; `timeCapsule`/On This Day trigger รอ Phase 7
+
+### ขั้น 2 — Boards IT-013/014 + M4 (เริ่มหลัง Pre-Board Gate)
+
+- **IT-013A:** Board schema/migration + core metadata/theme/sheet-layout/archive/unarchive/delete API + quota/audit/idempotency + ADR assumptions
+- **IT-013B:** Board objects 5 ชนิด (image/text/sticky/member_tag/sticker) + transform/bounds/lock/layer/crop/replace-media + reactions Like/Dislike (ยกเว้น sticker) + MediaReference/audience/state rules + tests
+- **IT-013C:** `/families/[familyId]/boards` real UI space + create/theme/archive/delete states + nav links + media selection context
+- **IT-013D:** Board editor/objects UI มือถือ-first + keyboard/screen-reader alternatives + save/conflict/cancel + **Motion M4 แรก** (drag/rotate/release spring, Like heart)
+- **IT-014A/B/C:** Cloudflare DO + WebSocket foundation (state/snapshot/handshake/event buffer), active edit sessions/commands/undo-redo, presence/reconnect/revoke/client sync; **Motion M4 ที่เหลือ** (Card Shuffle, mood triggers); multi-client tests + **free-tier capacity proof 10 editors/viewers/200 objects**
+- ข้อมูล/acceptance: [boards](boards.md), [board-acceptance](board-acceptance.md) MBT-01–29, [board-realtime-contract-draft](board-realtime-contract-draft.md) REALTIME-01–06
+
+### ขั้น 3 — งานที่เหลือทั้งหมด (ไม่ตกหล่น)
+
+#### Phase 2 Foundation ที่ยังเปิด
+
+- **UI/flow บริหารจัดการ:** account/session/เปลี่ยนรหัส/passphrase + recovery-code redeem (`POST /api/auth/recovery/redeem` ยังไม่มี), SA/FO จัดการบัญชี-คำเชิญ, family switcher/settings (ชื่อ/timezone), groups/roles/membership, capability override catalog, quota/storage request & approval + storage cap, audit viewer
+- **IT-011 Slice 2C:** consent-hold request/withdrawal/approval flow + UI; reference cleanup/orphan retention + bytes accounting/reconcile; duplicate/audience ต่อ Board/Capsule (Memories ทำใน 1A)
+- **IT-016:** security/privacy hardening (CSRF token/Origin/CORS/cookie flags/redirect allowlist/headers/log+audit redaction/rate limits)
+- **Runtime/ops proofs:** free-tier/capacity, production/proof DB migrations, R2/CORS/key rotation, backup/restore drill (Ops20/D1–D4), staging/prod provisioning
+
+#### Phase 5 Memories/Media ที่เหลือ
+
+- **IT-016** security hardening (ด้านบน), **IT-017** export (User/Family/tree PDF + download auth/audit ทุกครั้ง + artifact retention 7 วัน/cleanup + deletion ledger hooks), **IT-018** privacy request flow (unified request/state machine/consent withdraw→hide→consent hold/SLA 7 วัน ตาม ADR-0037/0041), **IT-024** audit expansion/retention ตาม D3 Tier1+2
+- **หลักฐานเต็ม:** full e2e/integration/axe/security/perf/device/real R2 uploads (HEIC/iPhone/Android) ตาม test-plan
+- **Motion:** M2/M3 ส่วนที่เหลือ (ถ้ามี), M5 ที่เหลือ
+
+#### Phase 6 MVP Release Readiness
+
+- **IT-019:** Ops jobs/observability (cleanup/retention purge, notification derivation, quota alerts, backup/restore hooks, reconciliation, internal auth/lease/idempotency, metrics/log redaction) ตาม Ops20/D1–D4
+- **IT-020:** QA suites/CI gates/release smoke — full e2e/integration/axe/security/perf/realtime/device suites ตาม test plan (รวม tree 300/1,000, LCP/CLS/INP/30fps, Firefox/Safari/200% zoom)
+- **IT-021:** staging/prod deploy, migration/rollback, monitoring/alerts, backup schedule (media 1+1, DB weekly 2 snapshots ตาม ADR-0045) + restore drill, go-live checklist
+- **Production/proof migrations + env:** apply migrations ตามลำดับ (dev → proof/staging → production หลัง backup/approval), `.env.example`/validation, Vercel/Neon/R2 config; **HEIC/iPhone/Android/device proof**; Motion M5 device perf/visual/user approval
+
+#### Phase 7 Should Features
+
+- **IT-022 On This Day เว็บ:** OTD-01–13 (round/day-month/timezone/dismiss/empty/error/cache) + UI/tests/ADR
+- **IT-023 Time Capsule:** CAP-01–34 (draft/seal/recipient/openAt/cancel/delete, preview/content/opened, notifications, Family-deleted preserved capsule/RF-11, caps/audience) + Ops jobs/audit + Motion ที่เกี่ยวข้อง (`timeCapsule`, envelope/lid opening, seasonal/easter eggs)
+- **IT-024** audit coverage สำหรับ Phase 7; LINE ไม่อยู่ใน scope (ADR-0025/0026) และไม่ block release
+
+## Decisions / Inputs ที่ต้องขอผู้ใช้หรือ env
+
+1. **IT-011 Slice 2C:** consent-hold flow/approver, cleanup cadence/owner/retention, audience/duplicate rules — ต้องมี decision brief ก่อน implement
+2. **Ops20/D1–D4:** GB/system storage cap, cleanup scheduler/observability/alert thresholds, key custody/runbook, backup/restore drill, staging/production env/access
+3. **Motion decision gates:** M1.3 (View Transitions vs canvas/FLIP) และ M1.6 (Card-to-Book shared layout) — ต้องมี ADR ตัดสินก่อน implement
+4. **Product decision:** `birthday` trigger (Member ต้องเก็บวัน/เดือนเกิดหรือไม่; ปัจจุบันเก็บเฉพาะปี พ.ศ.) — รอ Phase 7/ตัดสินแยก
+5. **Device proof:** เครื่อง iPhone/Android, ไฟล์ HEIC จริง, บัญชีทดสอบ/สิทธิ์ deploy proof (สำหรับ Phase 6)
+
+## กติกาความถูกต้องของเอกสาร
+
+- **แหล่งอ้างอิงสถานะปัจจุบัน:** `STATUS.md`, `PROGRESS.md`, `work-plan.md` (ไฟล์นี้), `roadmap.md` — เอกสารอื่นเป็นข้อกำหนด/สัญญา/ประวัติ; ถ้าเอกสารเก่าเขียน “Planned/ยังไม่เริ่ม/ร่าง” ให้ยึดสถานะปัจจุบันที่ไฟล์ชุดนี้
+- ทุก increment ต้องอัปเดต `PROGRESS`/`STATUS`/`work-plan`/ADR/spec/registry ตามผลกระทบ และไม่เขียนสถานะชั่วคราวแบบ “working tree รอ commit” ในเอกสารหลักหลัง commit เสร็จ
+- ห้ามติ๊ก `[x]` หรือปิด Phase gate ถ้าไม่มีผลรันจริง/หลักฐาน; ระบุข้อจำกัดที่ยังไม่ได้ทดสอบตรงไปตรงมา

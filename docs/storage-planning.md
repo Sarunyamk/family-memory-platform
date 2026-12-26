@@ -1,5 +1,7 @@
 # กรอบวางแผนพื้นที่ไฟล์ — ยังไม่กำหนด GB/พิสูจน์ความจุ (แนวทาง Cloudflare R2 ตาม ADR-0035)
 
+> **สถานะเอกสาร (2026-12-26):** v1 frozen specification ตาม [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md) — เอกสารนี้เป็นข้อกำหนด/แนวทาง ไม่ใช่สถานะงานปัจจุบัน; ถ้อยคำเช่น “ร่าง/กำลังปิดคำถาม/Planned/ยังไม่ freeze” ในเนื้อหาเป็นสถานะ ณ วันที่จัดทำ/ก่อน freeze. สถานะ implement และงานที่เหลือดู [STATUS](STATUS.md) · [PROGRESS](PROGRESS.md) · [work-plan](work-plan.md)
+
 อัปเดต 2026-12-21; งานของ [ticket23](../.scratch/product-docs/issues/23-memory-media-life-book.md) claimed, Phase 0.2. ใช้ [requirements](requirements.md), [quotas](quotas.md), [media](media.md) และ ADR-0030/0032/0033. แนวทาง object storage ที่ผู้ใช้ยืนยัน 2026-12-22 คือ Cloudflare R2 (ADR-0035) แต่ยังไม่ยืนยัน allowance/egress/GB/งบฟรี.
 
 ## ข้อมูลผู้ใช้ที่ได้รับ
