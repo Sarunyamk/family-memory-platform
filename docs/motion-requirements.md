@@ -41,7 +41,7 @@
 | กดปุ่ม | Squash & Stretch | **Implemented:** shared Button/ButtonLink/FilterChip motion-safe active scale |
 | เพิ่มสมาชิก | การ์ดใบใหม่ห้อยเข้าสู่ผัง | Planned (รอ member/relationship creation UI); tree cards มี entrance stagger แล้ว |
 | เปิด Profile | การ์ดขยาย/เปลี่ยนเป็นหนังสือ | **Partial:** `MemberProfileBookExperience` + Life Book book shell; cross-route shared-element Card-to-Book ยัง Planned |
-| เปลี่ยนหน้าหนังสือ | พลิกกระดาษ | Planned (รอ Memories/pagination IT-015) |
+| เปลี่ยนหน้าหนังสือ | พลิกกระดาษ | Planned (รอ Memories/pagination IT-015) ; **Memory Bloom card entrance Implemented 2026-12-26 (ADR-0095)** |
 | อัปโหลดรูป | ภาพค่อย ๆ ปรากฏแบบ Polaroid | Planned (IT-011) |
 | ลาก/ปล่อยรูป | เอียงตามแรงลาก + เด้งกลับ | Planned (Memory Boards Phase 4) |
 | กด Like | หัวใจกระจายออกมา | Planned (Memories/Boards) |
@@ -123,7 +123,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 ## 9. Signature Animations
 
 1. **The Growing Roots** — เพิ่มสมาชิกใหม่แล้วกิ่งค่อย ๆ งอกจากสมาชิกเดิมก่อนการ์ดใหม่ปรากฏ: **Planned** (รอ member/relationship creation UI; มี foundation path draw + tree entrance stagger)
-2. **Memory Bloom** — ภาพความทรงจำกระจายออกเหมือนดอกไม้บานใน Gallery/Collection: **Planned** (รอ Memories/Gallery IT-015)
+2. **Memory Bloom** — ภาพความทรงจำกระจายออกเหมือนดอกไม้บานใน Gallery/Collection: **Implemented (Memories 2026-12-26, ADR-0095):** การ์ด Memories bloom entrance (opacity/translateY/scale + stagger 4 จังหวะ, reflective mood 0.9s, reduced static)
 3. **Life Comes Alive** — การ์ดสมาชิกขยายเป็นปกหนังสือแล้วเปิดเผยเรื่องราว: **Partial** — profile overview expand + Life Book book shell + home 3D book; cross-route shared element ยัง Planned
 
 ## 10. Family Tree Animation เพิ่มเติม
@@ -239,7 +239,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 ### 15.5 Signature Animations (ดู §9)
 
 - [ ] **The Growing Roots (ของจริง):** เพิ่มสมาชิก → กิ่งงอกจากสมาชิกเดิม → การ์ดใบใหม่ปรากฏ (foundation: pathLength บน Home + card entrance stagger; ยังไม่ผูกตอน creation)
-- [ ] **Memory Bloom:** ภาพความทรงจำกระจายออกเหมือนดอกไม้บานใน Gallery/Memory Collection (รอ IT-015)
+- [x] **Memory Bloom:** ภาพความทรงจำกระจายออกเหมือนดอกไม้บานใน Gallery/Memory Collection — Memories list cards bloom entrance (opacity/translateY/scale + stagger, `MOTION_MOODS.reflective`/`MOTION_LEVELS.micro`, reduced static) 2026-12-26, ADR-0095; Fan Spread/Pull-out แยกอยู่ §15.4
 - [ ] **Life Comes Alive (เต็มรูปแบบ):** shared-element การ์ดสมาชิก → ปกหนังสือ → เปิดเผยเรื่องราว (`MemberProfileBookExperience` + book shell ทำ partial แล้ว)
 
 ### 15.6 Emotional Animation (ดู §11)
@@ -260,7 +260,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 
 ### 15.8 Motion Levels / Token Adoption (ดู §2–§3)
 
-- [ ] **ใช้ `MOTION_LEVELS` / `MOTION_MOODS` ใน component จริง:** ปัจจุบันถูกอ้างใน `motion.ts` + `motion.test.ts` เท่านั้น; component ยังใช้ `MOTION_DURATIONS`/`MOTION_SPRINGS` เดิม (คงค่าเดิมหรือ map ให้ตรงระดับก่อน refactor)
+- [ ] **ใช้ `MOTION_LEVELS` / `MOTION_MOODS` ใน component จริง:** เริ่มใช้แล้วใน `buildMemoryBloomStyle` (`MOTION_MOODS.reflective` + `MOTION_LEVELS.micro`, 2026-12-26 ADR-0095); component อื่นยังใช้ `MOTION_DURATIONS`/`MOTION_SPRINGS` เดิม (คงค่าเดิมหรือ map ให้ตรงระดับก่อน refactor)
 
 ### 15.9 Definition of Done ที่ยังเปิด (ดู §13)
 
