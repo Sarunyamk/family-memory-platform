@@ -42,7 +42,7 @@
 | เพิ่มสมาชิก | การ์ดใบใหม่ห้อยเข้าสู่ผัง | Planned (รอ member/relationship creation UI); tree cards มี entrance stagger แล้ว |
 | เปิด Profile | การ์ดขยาย/เปลี่ยนเป็นหนังสือ | **Partial:** `MemberProfileBookExperience` + Life Book book shell; cross-route shared-element Card-to-Book ยัง Planned |
 | เปลี่ยนหน้าหนังสือ | พลิกกระดาษ | Planned (รอ Memories/pagination IT-015) ; **Memory Bloom card entrance Implemented 2026-12-26 (ADR-0095)** |
-| อัปโหลดรูป | ภาพค่อย ๆ ปรากฏแบบ Polaroid | Planned (IT-011) |
+| อัปโหลดรูป | ภาพค่อย ๆ ปรากฏแบบ Polaroid | **Partial (Memories 2026-12-26, ADR-0096):** ฉากใหม่ใน `MemorySceneManager` (อัปโหลด/เลือกจากคลังสื่อ) ปรากฏแบบ polaroid arrival (rotate/scale/opacity + reduced static); Member image upload manager ยัง Planned |
 | ลาก/ปล่อยรูป | เอียงตามแรงลาก + เด้งกลับ | Planned (Memory Boards Phase 4) |
 | กด Like | หัวใจกระจายออกมา | Planned (Memories/Boards) |
 | บันทึกสำเร็จ | Checkmark ถูกวาด | **Implemented (Tree root save):** `TreeSavedNotice`; pattern พร้อมใช้กับ save อื่น |
@@ -234,7 +234,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 - [ ] **ลากการ์ด + rotate ตามแรง + ปล่อย spring**, Card Shuffle (รอ Boards/Memories)
 - [ ] **Fan Spread / Pull-out photo** (Memories album), **Page Curl / Cover Closing** (Life Book IT-015), **Envelope Unfold**, **Film Unroll**, **Lid Opening** (Time Capsule)
 - [ ] **3D realism:** ปัจจุบันเป็น CSS 3D (login door, home book cover, book shell) — ถ้าต้องการสมจริงกว่านี้ (เช่น Three.js/WebGL) **ต้องคุย dependency/น้ำหนัก/perf/fallback ก่อน** (ยังไม่มี paid library/ยังไม่เพิ่ม dependency)
-- [ ] **Polaroid upload appearance** (IT-011 upload manager มี flow แล้ว — พิจารณา animation ตอนอัปโหลดสำเร็จ/ภาพปรากฏ)
+- [ ] **Polaroid upload appearance** — Memories scene add/upload ทำแล้ว (2026-12-26, ADR-0096); Member image upload manager (IT-011) ยังไม่ทำ
 
 ### 15.5 Signature Animations (ดู §9)
 
