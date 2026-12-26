@@ -338,6 +338,13 @@
 - Reuse/behavior: `assertQuotaAllowsNewItem`, `acquireTransactionAdvisoryLock` (`memory:{id}`), `writeAuditEvent`, `executeIdempotentMutation` (K1), `redactMediaUploadResultForReplay`; `MediaReference` ownerType `memory_draft_scene`, ownerId sceneId, slotKey `media`; no new dependency/library
 - Tests/evidence: unit **217 passed/46 skipped** (+5), format/lint/typecheck/build ผ่าน; migration applied dev DB only; HTTP smoke production build + dev DB verified add/insert/patch/reorder/delete/reindex/detail, validation 422/409, MediaReference counts, cap 20→21 `MEDIA_CAP_REACHED`, upload validation 422/404, no page errors; upload complete/R2 จริงไม่ได้ทดสอบใน smoke; e2e/integration/axe ไม่ได้รันตามกฎ lightweight; cleanup restore `memory` 0/`quota` 0/`media_reference` 0/rateLimit cleared (append-only audit/idempotency คงอยู่)
 
+## หมายเหตุ IT-015 Slice 6B — Memory detail page with scenes, tags & like control (2026-12-26, committed 2026-12-26 `333fbee`, ADR-0080)
+
+- Route: `src/app/families/[familyId]/memories/[memoryId]/page.tsx` (Server Component, real `getMemoryDetail` via `loadMemoryDetailPageData`)
+- Features: `src/features/memories/{types.ts,constants/memories-content.ts,hooks/use-memory-like-control.ts,server/load-memory-detail-page-data.ts,components/{memory-like-control.tsx,memory-card.tsx},utils/build-memory-detail-display.ts}`
+- Reuse/behavior: `MediaImage` (poster/preview + placeholder/fallback), `FamilyAppShell`, `ButtonLink`, `Badge`, `FilterChip`, `requestSetMemoryLike`; detail published หรือ draft-only, archived read-only likes; no migration/dependency; no preview/mock; no `if (`/`switch (` in `.tsx`
+- Tests/evidence: unit **229 passed/46 skipped**, format/lint/typecheck/build ผ่าน (0 warnings); browser smoke production build + dev DB verified list→detail/like toggle 1→0→1+API detail/back/archived read-only/mobile 390 no overflow/no page errors; ข้อมูลตัวอย่าง 2 รายการคงไว้; e2e/integration/axe ไม่ได้รันตามกฎ lightweight; ยังไม่มี create/edit/lifecycle/delete/player UI
+
 ## หมายเหตุ IT-015 Slice 6A — Memories list page, navigation & like toggle UI (2026-12-26, committed 2026-12-26 `9a36b55`, ADR-0079)
 
 - Route/pages: `src/app/families/[familyId]/memories/{page.tsx,loading.tsx}` (Server Component, real API list via `loadMemoriesPageData`)
