@@ -8,6 +8,7 @@ import { MEMORIES_CONTENT } from "@/features/memories/constants/memories-content
 import { MemoryDraftMetadataForm } from "@/features/memories/components/memory-draft-metadata-form";
 import { MemoryLifecycleActions } from "@/features/memories/components/memory-lifecycle-actions";
 import { MemorySceneManager } from "@/features/memories/components/memory-scene-manager";
+import { MemoryScenePlayer } from "@/features/memories/components/memory-scene-player";
 import { MemoryLikeControl } from "@/features/memories/components/memory-like-control";
 import { loadMemoryDetailPageData } from "@/features/memories/server/load-memory-detail-page-data";
 import { buildMemoryDetailDisplay } from "@/features/memories/utils/build-memory-detail-display";
@@ -171,6 +172,13 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
           >
             {MEMORIES_CONTENT.detailScenesTitle}
           </h2>
+          {display.scenes.length > 0 ? (
+            <MemoryScenePlayer
+              key={`player-${display.memoryId}-${display.scenes.length}`}
+              familyId={familyId}
+              scenes={display.scenes}
+            />
+          ) : null}
           {display.scenes.length === 0 ? (
             <EmptyState
               title={MEMORIES_CONTENT.detailScenesEmptyTitle}

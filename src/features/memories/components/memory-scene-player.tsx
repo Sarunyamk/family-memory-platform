@@ -1,0 +1,108 @@
+"use client";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { MediaImage } from "@/features/media/components/media-image";
+import { useMediaAccessUrl } from "@/features/media/hooks/use-media-access-url";
+import { MEMORIES_CONTENT } from "../constants/memories-content";
+import { useMemoryScenePlayer } from "../hooks/use-memory-scene-player";
+import type { MemoryDetailSceneDisplay } from "../types";
+
+function PlayerUnavailable() {
+  return (
+    <p className="grid h-full w-full place-items-center bg-gold-pale/70 p-4 text-center text-meta font-medium text-muted">
+      {MEMORIES_CONTENT.playerUnavailable}
+    </p>
+  );
+}
+
+function PlayerVideo({
+  familyId,
+  mediaId,
+  label,
+}: {
+  familyId: string;
+  mediaId: string;
+  label: string;
+}) {
+  const access = useMediaAccessUrl({ familyId, mediaId, variant: "primary" });
+  return access.url && !access.failed ? (
+    <video
+      src={access.url}
+      controls
+      playsInline
+      aria-label={label}
+      className="h-full w-full bg-black object-contain"
+    />
+  ) : (
+    <PlayerUnavailable />
+  );
+}
+
+export type MemoryScenePlayerProps = {
+  familyId: string;
+  scenes: readonly MemoryDetailSceneDisplay[];
+};
+
+export function MemoryScenePlayer({ familyId, scenes }: MemoryScenePlayerProps) {
+  const player = useMemoryScenePlayer(scenes.length);
+  const scene = scenes[player.currentIndex];
+
+  return scenes.length > 0 && scene ? (
+    <section
+      aria-labelledby="memory-player-heading"
+      className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-soft"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 id="memory-player-heading" className="font-serif text-h3 font-semibold text-foreground">
+          {MEMORIES_CONTENT.playerTitle}
+        </h3>
+        <Badge tone="neutral">
+          {`${MEMORIES_CONTENT.playerCounterPrefix} ${player.currentIndex + 1} ${MEMORIES_CONTENT.playerCounterMiddle} ${scenes.length}`}
+        </Badge>
+      </div>
+      <div
+        className={
+          scene.mediaType === "video"
+            ? "relative aspect-video w-full overflow-hidden rounded-xl border border-gold-soft/70 bg-gold-pale/60"
+            : "relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-gold-soft/70 bg-gold-pale/60"
+        }
+      >
+        {scene.mediaId && !scene.unavailableReason ? (
+          scene.mediaType === "video" ? (
+            <PlayerVideo
+              familyId={familyId}
+              mediaId={scene.mediaId}
+              label={`${MEMORIES_CONTENT.detailSceneVideoAltPrefix} ${player.currentIndex + 1}`}
+            />
+          ) : (
+            <MediaImage
+              familyId={familyId}
+              mediaId={scene.mediaId}
+              variant="preview"
+              alt={`${MEMORIES_CONTENT.detailSceneAltPrefix} ${player.currentIndex + 1}`}
+              className="h-full w-full object-contain"
+              fallback={<PlayerUnavailable />}
+            />
+          )
+        ) : (
+          <PlayerUnavailable />
+        )}
+      </div>
+      {scene.text ? <p className="text-body text-ink-2">{scene.text}</p> : null}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={player.isFirst}
+          onClick={player.goPrevious}
+        >
+          {MEMORIES_CONTENT.playerPrevious}
+        </Button>
+        <Button type="button" variant="secondary" disabled={player.isLast} onClick={player.goNext}>
+          {MEMORIES_CONTENT.playerNext}
+        </Button>
+      </div>
+    </section>
+  ) : null;
+}
