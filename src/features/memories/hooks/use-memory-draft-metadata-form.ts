@@ -1,0 +1,63 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { updateMemoryDraftInputSchema } from "@/domain/schemas/memory";
+import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
+import { MEMORIES_CONTENT } from "../constants/memories-content";
+import { requestUpdateMemoryDraft } from "../utils/request-update-memory-draft";
+
+export type DraftMetadataField = "title" | "description" | "category" | "theme" | "format";
+export type DraftMetadataValues = Record<DraftMetadataField, string>;
+
+export function useMemoryDraftMetadataForm(params: {
+  familyId: string;
+  memoryId: string;
+  expectedDraftRevision: number;
+  initialValues: DraftMetadataValues;
+}) {
+  const { familyId, memoryId, expectedDraftRevision, initialValues } = params;
+  const router = useRouter();
+  const [values, setValues] = useState<DraftMetadataValues>(initialValues);
+  const [saving, setSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
+
+  function setField(field: DraftMetadataField, value: string): void {
+    setValues((current) => ({ ...current, [field]: value }));
+  }
+
+  async function submit(): Promise<void> {
+    if (saving) return;
+    setSaving(true);
+    setErrorMessage(null);
+    setNoticeMessage(null);
+    const parsed = updateMemoryDraftInputSchema.safeParse({
+      title: values.title.trim() ? values.title : null,
+      description: values.description.trim() ? values.description : null,
+      category: values.category,
+      theme: values.theme,
+      format: values.format,
+      expectedDraftRevision,
+    });
+    if (!parsed.success) {
+      setSaving(false);
+      setErrorMessage(`${MEMORIES_CONTENT.draftEditErrorPrefix}ข้อมูลไม่ถูกต้อง`);
+      return;
+    }
+    const envelope = await requestUpdateMemoryDraft({
+      familyId,
+      memoryId,
+      input: parsed.data,
+    });
+    setSaving(false);
+    if (!envelope.ok) {
+      setErrorMessage(MEMORIES_CONTENT.draftEditErrorPrefix + formatApiErrorNotice(envelope.error));
+      return;
+    }
+    setNoticeMessage(MEMORIES_CONTENT.draftEditSaved);
+    router.refresh();
+  }
+
+  return { values, setField, saving, errorMessage, noticeMessage, submit };
+}

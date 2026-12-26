@@ -1,0 +1,165 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { TextAreaField } from "@/components/ui/text-area-field";
+import { TextField } from "@/components/ui/text-field";
+import { TEXT_FIELD_INPUT_CLASSES } from "@/lib/constants/ui/text-field";
+import { MEMORIES_CONTENT } from "../constants/memories-content";
+import {
+  useMemoryDraftMetadataForm,
+  type DraftMetadataValues,
+} from "../hooks/use-memory-draft-metadata-form";
+
+const CATEGORY_OPTIONS = [
+  { value: "family_activities", label: MEMORIES_CONTENT.createCategoryFamilyActivities },
+  { value: "travel", label: MEMORIES_CONTENT.createCategoryTravel },
+  { value: "special_occasions", label: MEMORIES_CONTENT.createCategorySpecialOccasions },
+  { value: "daily_life", label: MEMORIES_CONTENT.createCategoryDailyLife },
+  { value: "other", label: MEMORIES_CONTENT.createCategoryOther },
+] as const;
+
+const THEME_OPTIONS = [
+  { value: "photo_book", label: MEMORIES_CONTENT.createThemePhotoBook },
+  { value: "polaroid", label: MEMORIES_CONTENT.createThemePolaroid },
+  { value: "simple", label: MEMORIES_CONTENT.createThemeSimple },
+] as const;
+
+const FORMAT_OPTIONS = [
+  { value: "album", label: MEMORIES_CONTENT.createFormatAlbum },
+  { value: "scene", label: MEMORIES_CONTENT.createFormatScene },
+] as const;
+
+export type MemoryDraftMetadataFormProps = {
+  familyId: string;
+  memoryId: string;
+  expectedDraftRevision: number;
+  initialValues: DraftMetadataValues;
+};
+
+export function MemoryDraftMetadataForm({
+  familyId,
+  memoryId,
+  expectedDraftRevision,
+  initialValues,
+}: MemoryDraftMetadataFormProps) {
+  const control = useMemoryDraftMetadataForm({
+    familyId,
+    memoryId,
+    expectedDraftRevision,
+    initialValues,
+  });
+
+  return (
+    <section
+      aria-labelledby="memory-draft-edit-heading"
+      className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-soft sm:p-5"
+    >
+      <div className="flex flex-col gap-1">
+        <h2
+          id="memory-draft-edit-heading"
+          className="font-serif text-h2 font-semibold text-foreground"
+        >
+          {MEMORIES_CONTENT.draftEditTitle}
+        </h2>
+        <p className="text-meta text-muted">{MEMORIES_CONTENT.draftEditNote}</p>
+      </div>
+      {control.noticeMessage ? (
+        <p
+          role="status"
+          className="rounded-xl border border-success/40 bg-success-soft/60 px-3 py-2.5 text-meta font-medium text-success"
+        >
+          {control.noticeMessage}
+        </p>
+      ) : null}
+      {control.errorMessage ? (
+        <p role="alert" className="text-meta font-medium text-danger">
+          {control.errorMessage}
+        </p>
+      ) : null}
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void control.submit();
+        }}
+      >
+        <TextField
+          id="memory-draft-title"
+          label={MEMORIES_CONTENT.createTitleLabel}
+          maxLength={120}
+          value={control.values.title}
+          onChange={(event) => control.setField("title", event.target.value)}
+        />
+        <TextAreaField
+          id="memory-draft-description"
+          label={MEMORIES_CONTENT.createDescriptionLabel}
+          rows={3}
+          maxLength={2000}
+          value={control.values.description}
+          onChange={(event) => control.setField("description", event.target.value)}
+        />
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="memory-draft-category"
+              className="text-label font-medium text-foreground"
+            >
+              {MEMORIES_CONTENT.createCategoryLabel}
+            </label>
+            <select
+              id="memory-draft-category"
+              className={TEXT_FIELD_INPUT_CLASSES}
+              value={control.values.category}
+              onChange={(event) => control.setField("category", event.target.value)}
+            >
+              {CATEGORY_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="memory-draft-theme" className="text-label font-medium text-foreground">
+              {MEMORIES_CONTENT.createThemeLabel}
+            </label>
+            <select
+              id="memory-draft-theme"
+              className={TEXT_FIELD_INPUT_CLASSES}
+              value={control.values.theme}
+              onChange={(event) => control.setField("theme", event.target.value)}
+            >
+              {THEME_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="memory-draft-format" className="text-label font-medium text-foreground">
+              {MEMORIES_CONTENT.createFormatLabel}
+            </label>
+            <select
+              id="memory-draft-format"
+              className={TEXT_FIELD_INPUT_CLASSES}
+              value={control.values.format}
+              onChange={(event) => control.setField("format", event.target.value)}
+            >
+              {FORMAT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Button type="submit" variant="secondary" disabled={control.saving}>
+            {control.saving ? MEMORIES_CONTENT.draftEditSaving : MEMORIES_CONTENT.draftEditSave}
+          </Button>
+        </div>
+      </form>
+    </section>
+  );
+}

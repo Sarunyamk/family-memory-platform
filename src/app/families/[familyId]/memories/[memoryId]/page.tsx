@@ -5,6 +5,7 @@ import { FamilyAppShell } from "@/features/families/components/family-app-shell"
 import { loadFamilyPageContext } from "@/features/families/server/load-family-page";
 import { MediaImage } from "@/features/media/components/media-image";
 import { MEMORIES_CONTENT } from "@/features/memories/constants/memories-content";
+import { MemoryDraftMetadataForm } from "@/features/memories/components/memory-draft-metadata-form";
 import { MemoryLifecycleActions } from "@/features/memories/components/memory-lifecycle-actions";
 import { MemoryLikeControl } from "@/features/memories/components/memory-like-control";
 import { loadMemoryDetailPageData } from "@/features/memories/server/load-memory-detail-page-data";
@@ -41,6 +42,17 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
   const display = buildMemoryDetailDisplay(data.detail);
   const likes = display.likes;
   const statusTone = display.archived ? "warning" : display.isDraftOnly ? "neutral" : "success";
+  const draft = data.detail.draft;
+  const draftInitialValues = draft
+    ? {
+        title: draft.title ?? "",
+        description: draft.description ?? "",
+        category: draft.category,
+        theme: draft.theme,
+        format: draft.format,
+      }
+    : null;
+  const canEditDraft = draftInitialValues !== null && display.status !== "archived";
 
   return (
     <FamilyAppShell activeNav="stories" viewer={context.viewer} family={context.shellFamily}>
@@ -86,6 +98,16 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
             status={display.status}
             draftRevision={data.detail.draftRevision}
             statusRevision={data.detail.statusRevision}
+          />
+        ) : null}
+
+        {canEditDraft && draftInitialValues ? (
+          <MemoryDraftMetadataForm
+            key={`draft-meta-${data.detail.draftRevision}`}
+            familyId={familyId}
+            memoryId={display.memoryId}
+            expectedDraftRevision={data.detail.draftRevision}
+            initialValues={draftInitialValues}
           />
         ) : null}
 
