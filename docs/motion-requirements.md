@@ -140,7 +140,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 | ลบความสัมพันธ์ | เส้นค่อย ๆ หาย | Should | Planned |
 | ค้นหานอกสาขา | การ์ดปรากฏจากขอบ/พื้นที่ชั่วคราว | Should | **Implemented:** `TreeTemporaryMemberView` fade/slide (reduced static) |
 | กลับจาก Temporary View | กล้องกลับ viewport เดิม | Must | **Implemented:** canvas คง mount ซ่อนไว้ → กลับ viewport/zoom/selected เดิมทันที |
-| Zoom In/Out | รายละเอียดการ์ดค่อย ๆ ปรากฏ/ลด | Should | Planned |
+| Zoom In/Out | รายละเอียดการ์ดค่อย ๆ ปรากฏ/ลด | Should | **Implemented (2026-12-26, ADR-0101):** `getTreeDetailReveal` 0.55–0.85 zoom + CSS vars, life-years details fade/settle, nickname always visible; reduced static always visible |
 | เลือกบุคคล | Highlight เส้นที่เกี่ยวข้อง | Should | **Implemented (2026-12-26, ADR-0099):** `buildTreeFlowModel` mark `highlighted`/`dimmed`; `TreeRelationshipEdge` strokeWidth +0.8 / dimmed opacity 0.28 + 0.2s fade; reduced static |
 | เปิด Profile | Shared-element Card-to-Book | Must | Planned (ดู ADR-0060/0061; ต้องตัดสินใจ View Transitions) |
 | เพิ่มสมาชิก | การ์ดแจกจากกองไพ่ | Should | Planned (รอ creation UI) |
@@ -211,7 +211,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 - [ ] **Fold exit/enter morph:** การ์ดลูกหลานย่อ/เคลื่อนกลับหาพ่อแม่ก่อนซ่อน (ตอนนี้ hide nodes + fitView เท่านั้น)
 - [ ] **Camera animation:** เปลี่ยน root/group เป็น camera flight ต่อเนื่อง + fitView; เปลี่ยน group ให้การ์ดที่ใช้ร่วมกันคงตำแหน่งต่อเนื่อง (`TreeBranchSwitcher` remount/fade อยู่)
 - [ ] **Edge draw/fade:** สร้างความสัมพันธ์แล้วเส้นวาดจากต้นทาง→ปลายทาง; ลบแล้วค่อย ๆ หาย (relationship manager UI มีแล้ว — ยังไม่ผูก animation; `TreeRelationshipEdge`)
-- [ ] **Zoom in/out detail reveal:** รายละเอียดบนการ์ดค่อย ๆ ปรากฏ/ลดตาม zoom (ปัจจุบันมี live zoom % และ controls เท่านั้น)
+- [x] **Zoom in/out detail reveal:** รายละเอียดบนการ์ดค่อย ๆ ปรากฏ/ลดตาม zoom — `getTreeDetailReveal` + CSS variables (`--tree-detail-reveal`/`--tree-detail-shift`), life-years reveal 0.55–0.85 zoom, reduced static visible 2026-12-26, ADR-0101; unit +2, browser smoke ผ่าน
 - [x] **เลือกบุคคล → highlight เส้นความสัมพันธ์โดยตรง** — `buildTreeFlowModel` + `TreeRelationshipEdge` (highlight strokeWidth +0.8, unrelated opacity 0.28, 0.2s fade; reduced static) 2026-12-26, ADR-0099; unit +1, browser smoke ผ่าน
 - [ ] **Shared-element Card-to-Book:** การ์ดในผัง → หน้า Profile/Life Book (`MemberProfileBookExperience`/`member-book-shell` มี book shell แล้ว; ต้องตัดสินใจ View Transitions vs CSS/Motion shared layout ก่อนเริ่ม)
 - [ ] **เพิ่มสมาชิก → การ์ดแจกจากกองไพ่ + Growing Roots:** กิ่งงอกจากสมาชิกเดิมแล้วการ์ดใหม่ปรากฏ (creation UI + relationship manager มีแล้ว — ยังไม่ผูก motion)
