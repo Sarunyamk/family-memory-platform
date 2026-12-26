@@ -10,6 +10,7 @@ import {
   type DraftMetadataValues,
 } from "../hooks/use-memory-draft-metadata-form";
 import type { MemoryMemberOption } from "../types";
+import type { MemoryCreateGroupOption } from "../types";
 
 const CATEGORY_OPTIONS = [
   { value: "family_activities", label: MEMORIES_CONTENT.createCategoryFamilyActivities },
@@ -36,6 +37,7 @@ export type MemoryDraftMetadataFormProps = {
   expectedDraftRevision: number;
   initialValues: DraftMetadataValues & { tagMemberIds: readonly string[] };
   members: readonly MemoryMemberOption[];
+  groups: readonly MemoryCreateGroupOption[];
 };
 
 export function MemoryDraftMetadataForm({
@@ -44,6 +46,7 @@ export function MemoryDraftMetadataForm({
   expectedDraftRevision,
   initialValues,
   members,
+  groups,
 }: MemoryDraftMetadataFormProps) {
   const control = useMemoryDraftMetadataForm({
     familyId,
@@ -156,6 +159,24 @@ export function MemoryDraftMetadataForm({
               ))}
             </select>
           </div>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="memory-draft-audience" className="text-label font-medium text-foreground">
+            {MEMORIES_CONTENT.createAudienceLabel}
+          </label>
+          <select
+            id="memory-draft-audience"
+            className={TEXT_FIELD_INPUT_CLASSES}
+            value={control.values.audienceGroupId}
+            onChange={(event) => control.setField("audienceGroupId", event.target.value)}
+          >
+            <option value="">{MEMORIES_CONTENT.createAudienceFamily}</option>
+            {groups.map((group) => (
+              <option key={group.groupId} value={group.groupId}>
+                {group.name}
+              </option>
+            ))}
+          </select>
         </div>
         <fieldset className="flex flex-col gap-2 rounded-xl border border-border p-3 sm:p-4">
           <legend className="px-1 text-label font-medium text-foreground">

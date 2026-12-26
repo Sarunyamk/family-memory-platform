@@ -7,7 +7,8 @@ import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import { MEMORIES_CONTENT } from "../constants/memories-content";
 import { requestUpdateMemoryDraft } from "../utils/request-update-memory-draft";
 
-export type DraftMetadataField = "title" | "description" | "category" | "theme" | "format";
+export type DraftMetadataField =
+  "title" | "description" | "category" | "theme" | "format" | "audienceGroupId";
 export type DraftMetadataValues = Record<DraftMetadataField, string>;
 
 export function useMemoryDraftMetadataForm(params: {
@@ -45,6 +46,9 @@ export function useMemoryDraftMetadataForm(params: {
       category: values.category,
       theme: values.theme,
       format: values.format,
+      audience: values.audienceGroupId
+        ? { type: "group", groupId: values.audienceGroupId }
+        : "family",
       tagMemberIds: [...tagMemberIds].sort(),
       expectedDraftRevision,
     });

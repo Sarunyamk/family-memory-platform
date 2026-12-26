@@ -52,6 +52,7 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
         category: draft.category,
         theme: draft.theme,
         format: draft.format,
+        audienceGroupId: draft.audience === "family" ? "" : draft.audience.groupId,
         tagMemberIds: draft.tagMemberIds,
       }
     : null;
@@ -112,6 +113,7 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
             expectedDraftRevision={data.detail.draftRevision}
             initialValues={draftInitialValues}
             members={data.members}
+            groups={data.groups}
           />
         ) : null}
 
