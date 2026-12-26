@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button-link";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { MediaImage } from "@/features/media/components/media-image";
 import {
@@ -72,6 +73,13 @@ export function MemoryCard({ familyId, item, likePending, onToggleLike }: Memory
         <p className="text-meta text-muted">
           {`${item.sceneCount} ${MEMORIES_CONTENT.sceneUnit} · ${MEMORIES_CONTENT.tagPrefix} ${item.tagMemberIds.length} ${MEMORIES_CONTENT.tagSuffix}`}
         </p>
+        <ButtonLink
+          href={`/families/${familyId}/memories/${item.memoryId}`}
+          variant="secondary"
+          className="w-full"
+        >
+          {MEMORIES_CONTENT.detailLinkLabel}
+        </ButtonLink>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
           {item.archived ? (
             <p className="text-meta font-medium text-muted">

@@ -1,0 +1,183 @@
+import { Badge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button-link";
+import { EmptyState } from "@/components/ui/empty-state";
+import { FamilyAppShell } from "@/features/families/components/family-app-shell";
+import { loadFamilyPageContext } from "@/features/families/server/load-family-page";
+import { MediaImage } from "@/features/media/components/media-image";
+import { MEMORIES_CONTENT } from "@/features/memories/constants/memories-content";
+import { MemoryLikeControl } from "@/features/memories/components/memory-like-control";
+import { loadMemoryDetailPageData } from "@/features/memories/server/load-memory-detail-page-data";
+import { buildMemoryDetailDisplay } from "@/features/memories/utils/build-memory-detail-display";
+
+export const dynamic = "force-dynamic";
+
+type MemoryDetailPageProps = {
+  params: Promise<{ familyId: string; memoryId: string }>;
+};
+
+function SceneMediaFallback() {
+  return (
+    <span
+      aria-hidden="true"
+      className="grid h-full w-full place-items-center bg-gold-pale/70 p-3 text-center text-meta font-medium text-muted"
+    >
+      {MEMORIES_CONTENT.coverPlaceholder}
+    </span>
+  );
+}
+
+export default async function MemoryDetailPage({ params }: MemoryDetailPageProps) {
+  const { familyId, memoryId } = await params;
+  const context = await loadFamilyPageContext({
+    familyId,
+    nextPath: `/families/${familyId}/memories/${memoryId}`,
+  });
+  const data = await loadMemoryDetailPageData({
+    actor: context.session.user,
+    familyId,
+    memoryId,
+  });
+  const display = buildMemoryDetailDisplay(data.detail);
+  const likes = display.likes;
+  const statusTone = display.archived ? "warning" : display.isDraftOnly ? "neutral" : "success";
+
+  return (
+    <FamilyAppShell activeNav="stories" viewer={context.viewer} family={context.shellFamily}>
+      <div className="flex flex-col gap-6 sm:gap-8">
+        <div>
+          <ButtonLink href={`/families/${familyId}/memories`} variant="ghost">
+            {MEMORIES_CONTENT.backToMemories}
+          </ButtonLink>
+        </div>
+        <header className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-meta font-medium text-primary">{MEMORIES_CONTENT.detailEyebrow}</p>
+            <Badge tone={statusTone}>{display.statusLabel}</Badge>
+          </div>
+          <h1 className="font-serif text-h1 font-semibold text-foreground sm:text-display">
+            {display.title}
+          </h1>
+          <p className="text-body-large text-ink-2">
+            {display.description ?? MEMORIES_CONTENT.detailNoDescription}
+          </p>
+          {display.isDraftOnly ? (
+            <p
+              role="status"
+              className="rounded-xl border border-border bg-gold-pale/50 px-3 py-2.5 text-meta font-medium text-foreground"
+            >
+              {MEMORIES_CONTENT.detailDraftNote}
+            </p>
+          ) : null}
+        </header>
+
+        <div className="flex flex-wrap gap-2">
+          <Badge tone="neutral">{display.eventDateLabel}</Badge>
+          <Badge tone="primary">{display.categoryLabel}</Badge>
+          <Badge tone="neutral">{display.themeLabel}</Badge>
+          <Badge tone="neutral">{display.formatLabel}</Badge>
+          <Badge tone="neutral">{display.audienceLabel}</Badge>
+        </div>
+
+        <section aria-labelledby="memory-detail-tags-heading" className="flex flex-col gap-2">
+          <h2
+            id="memory-detail-tags-heading"
+            className="font-serif text-h2 font-semibold text-foreground"
+          >
+            {MEMORIES_CONTENT.detailTagsTitle}
+          </h2>
+          {data.tagMembers.length > 0 ? (
+            <ul className="flex flex-wrap gap-2">
+              {data.tagMembers.map((member) => (
+                <li key={member.memberId}>
+                  <Badge tone="primary">{member.nickname}</Badge>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-meta text-muted">{MEMORIES_CONTENT.detailTagsEmpty}</p>
+          )}
+        </section>
+
+        {likes ? (
+          <section
+            aria-labelledby="memory-detail-likes-heading"
+            className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-soft"
+          >
+            <h2
+              id="memory-detail-likes-heading"
+              className="font-serif text-h2 font-semibold text-foreground"
+            >
+              {MEMORIES_CONTENT.detailLikesTitle}
+            </h2>
+            <MemoryLikeControl
+              familyId={familyId}
+              memoryId={display.memoryId}
+              initialLikes={likes}
+              canToggle={!display.archived}
+            />
+          </section>
+        ) : null}
+
+        <section aria-labelledby="memory-detail-scenes-heading" className="flex flex-col gap-4">
+          <h2
+            id="memory-detail-scenes-heading"
+            className="font-serif text-h2 font-semibold text-foreground"
+          >
+            {MEMORIES_CONTENT.detailScenesTitle}
+          </h2>
+          {display.scenes.length === 0 ? (
+            <EmptyState
+              title={MEMORIES_CONTENT.detailScenesEmptyTitle}
+              description={MEMORIES_CONTENT.detailScenesEmptyDescription}
+            />
+          ) : (
+            <ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {display.scenes.map((scene, index) => {
+                const sceneNumber = index + 1;
+                const isVideo = scene.mediaType === "video";
+                const canShowMedia = Boolean(scene.mediaId) && !scene.unavailableReason;
+                const altPrefix = isVideo
+                  ? MEMORIES_CONTENT.detailSceneVideoAltPrefix
+                  : MEMORIES_CONTENT.detailSceneAltPrefix;
+                return (
+                  <li key={scene.sceneId}>
+                    <article className="flex h-full flex-col overflow-hidden rounded-[20px] border border-gold-soft/70 bg-surface/95 shadow-soft">
+                      <div
+                        className={
+                          isVideo
+                            ? "relative aspect-video w-full overflow-hidden border-b border-gold-soft/60 bg-gold-pale/60"
+                            : "relative aspect-[4/3] w-full overflow-hidden border-b border-gold-soft/60 bg-gold-pale/60"
+                        }
+                      >
+                        {canShowMedia && scene.mediaId ? (
+                          <MediaImage
+                            familyId={familyId}
+                            mediaId={scene.mediaId}
+                            variant={isVideo ? "poster" : "preview"}
+                            alt={`${altPrefix} ${sceneNumber}`}
+                            className="h-full w-full object-cover"
+                            fallback={<SceneMediaFallback />}
+                          />
+                        ) : (
+                          <p className="grid h-full w-full place-items-center bg-gold-pale/70 p-4 text-center text-meta font-medium text-muted">
+                            {MEMORIES_CONTENT.detailSceneUnavailable}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex flex-1 flex-col gap-1 p-4">
+                        <p className="text-meta text-muted">
+                          {`${MEMORIES_CONTENT.detailScenePositionPrefix} ${sceneNumber}`}
+                        </p>
+                        {scene.text ? <p className="text-body text-ink-2">{scene.text}</p> : null}
+                      </div>
+                    </article>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </section>
+      </div>
+    </FamilyAppShell>
+  );
+}
