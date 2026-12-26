@@ -1,3 +1,5 @@
+import type { MediaPurpose } from "@/domain/constants/media";
+
 export type MediaAccessVariant = "primary" | "thumbnail" | "preview" | "poster" | "download";
 
 export type MediaAccessUrlData = {
@@ -8,7 +10,7 @@ export type MediaAccessUrlData = {
 export type MediaUploadAuthorizationData = {
   uploadId: string;
   status: "uploading";
-  purpose: "profile_portrait" | "profile_card_image";
+  purpose: MediaPurpose;
   uploadAuthorization: {
     url: string;
     method: "PUT";

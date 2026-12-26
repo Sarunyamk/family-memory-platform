@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { MemoryView } from "@/domain/schemas/memory";
+import type { MediaUploadDuplicateCandidate } from "@/features/media/types";
+import { requestMediaUploadDuplicateChoice } from "@/features/media/utils/request-media-upload-duplicate-choice";
 import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import { MEMORIES_CONTENT } from "../constants/memories-content";
 import { putMediaUploadFile } from "@/features/members/utils/put-media-upload-file";
@@ -21,6 +23,11 @@ const SCENE_ARRIVAL_STORAGE_PREFIX = "our-roots:memory-scene-arrival:";
 type StoredSceneArrival = {
   sceneId: string;
   draftRevision: number;
+};
+
+type PendingSceneDuplicate = {
+  uploadId: string;
+  candidates: MediaUploadDuplicateCandidate[];
 };
 
 function readArrivedSceneId(memoryId: string, draftRevision: number): string | null {
@@ -73,7 +80,10 @@ export function useMemorySceneManager(params: {
   const [draftRevision, setDraftRevision] = useState(initialDraftRevision);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [activeUploadId, setActiveUploadId] = useState<string | null>(null);
+  const [pendingDuplicate, setPendingDuplicate] = useState<PendingSceneDuplicate | null>(null);
+  const [duplicateBusy, setDuplicateBusy] = useState(false);
   const [showPicker, setShowPicker] = useState(false);
+  const [propsRevisionSeen, setPropsRevisionSeen] = useState(initialDraftRevision);
   const uploadRunRef = useRef(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
@@ -81,6 +91,19 @@ export function useMemorySceneManager(params: {
   const [arrivedSceneId, setArrivedSceneId] = useState<string | null>(() =>
     readArrivedSceneId(memoryId, initialDraftRevision),
   );
+
+  // Adopt a newer server snapshot without remounting (a remount would drop an
+  // in-flight upload/duplicate prompt if router.refresh lands mid-request).
+  if (initialDraftRevision !== propsRevisionSeen) {
+    setPropsRevisionSeen(initialDraftRevision);
+    if (!pendingId && !pendingDuplicate && initialDraftRevision > draftRevision) {
+      setScenes([...initialScenes]);
+      setDraftRevision(initialDraftRevision);
+      setTextDrafts({});
+      setErrorMessage(null);
+      setNoticeMessage(null);
+    }
+  }
 
   useEffect(() => {
     rememberSceneArrival(memoryId, null, initialDraftRevision);
@@ -96,8 +119,9 @@ export function useMemorySceneManager(params: {
   async function run(
     id: string,
     action: () => ReturnType<typeof requestAddMemoryScene>,
+    allowWhilePending = false,
   ): Promise<boolean> {
-    if (pendingId) return false;
+    if (pendingId && !allowWhilePending) return false;
     const previousScenes = scenes;
     setPendingId(id);
     setErrorMessage(null);
@@ -165,13 +189,73 @@ export function useMemorySceneManager(params: {
   }
 
   async function cancelUpload(): Promise<void> {
-    if (!activeUploadId) return;
+    const uploadId = activeUploadId ?? pendingDuplicate?.uploadId ?? null;
+    if (!uploadId || duplicateBusy) return;
     uploadRunRef.current += 1;
-    const uploadId = activeUploadId;
     setActiveUploadId(null);
+    setPendingDuplicate(null);
+    setDuplicateBusy(false);
     setPendingId(null);
     setNoticeMessage(MEMORIES_CONTENT.sceneUploadCancelled);
     await discardUpload(uploadId);
+  }
+
+  async function addSceneFromResolvedUpload(mediaId: string): Promise<boolean> {
+    setPendingDuplicate(null);
+    setActiveUploadId(null);
+    return run(
+      "add",
+      () =>
+        requestAddMemoryScene({
+          familyId,
+          memoryId,
+          mediaId,
+          expectedDraftRevision: draftRevision,
+        }),
+      true,
+    );
+  }
+
+  async function chooseDuplicateExisting(existingMediaId: string): Promise<void> {
+    const pending = pendingDuplicate;
+    if (!pending || duplicateBusy) return;
+    setDuplicateBusy(true);
+    setErrorMessage(null);
+    setNoticeMessage(null);
+    const resolved = await requestMediaUploadDuplicateChoice({
+      familyId,
+      uploadId: pending.uploadId,
+      input: { choice: "use_existing", existingMediaId },
+      idempotencyKey: globalThis.crypto.randomUUID(),
+    });
+    if (!resolved.ok) {
+      setDuplicateBusy(false);
+      setErrorMessage(MEMORIES_CONTENT.sceneErrorPrefix + formatApiErrorNotice(resolved.error));
+      return;
+    }
+    setDuplicateBusy(false);
+    await addSceneFromResolvedUpload(resolved.data.mediaId);
+  }
+
+  async function chooseDuplicateUploadNew(): Promise<void> {
+    const pending = pendingDuplicate;
+    if (!pending || duplicateBusy) return;
+    setDuplicateBusy(true);
+    setErrorMessage(null);
+    setNoticeMessage(null);
+    const resolved = await requestMediaUploadDuplicateChoice({
+      familyId,
+      uploadId: pending.uploadId,
+      input: { choice: "upload_new" },
+      idempotencyKey: globalThis.crypto.randomUUID(),
+    });
+    if (!resolved.ok) {
+      setDuplicateBusy(false);
+      setErrorMessage(MEMORIES_CONTENT.sceneErrorPrefix + formatApiErrorNotice(resolved.error));
+      return;
+    }
+    setDuplicateBusy(false);
+    await addSceneFromResolvedUpload(resolved.data.mediaId);
   }
 
   async function uploadAndAdd(file: File, consent: boolean): Promise<boolean> {
@@ -182,6 +266,8 @@ export function useMemorySceneManager(params: {
     if (pendingId) return false;
     const run = uploadRunRef.current + 1;
     uploadRunRef.current = run;
+    setPendingDuplicate(null);
+    setDuplicateBusy(false);
     setPendingId("upload");
     setErrorMessage(null);
     setNoticeMessage(null);
@@ -218,17 +304,21 @@ export function useMemorySceneManager(params: {
       idempotencyKey: globalThis.crypto.randomUUID(),
     });
     if (uploadRunRef.current !== run) return false;
-    setActiveUploadId(null);
-    if (!completed.ok || completed.data.status !== "ready") {
+    if (!completed.ok) {
+      setActiveUploadId(null);
       setPendingId(null);
-      setErrorMessage(
-        MEMORIES_CONTENT.sceneErrorPrefix +
-          (completed.ok
-            ? MEMORIES_CONTENT.sceneUploadFailed
-            : formatApiErrorNotice(completed.error)),
-      );
+      setErrorMessage(MEMORIES_CONTENT.sceneErrorPrefix + formatApiErrorNotice(completed.error));
       return false;
     }
+    if (completed.data.status === "duplicate_choice_required") {
+      setActiveUploadId(uploadId);
+      setPendingDuplicate({
+        uploadId,
+        candidates: completed.data.duplicateCandidates,
+      });
+      return false;
+    }
+    setActiveUploadId(null);
     setPendingId(null);
     return addScene(completed.data.mediaId);
   }
@@ -254,6 +344,8 @@ export function useMemorySceneManager(params: {
     rememberSceneArrival(memoryId, null, draftRevision);
     setPendingId(null);
     setActiveUploadId(null);
+    setPendingDuplicate(null);
+    setDuplicateBusy(false);
     setArrivedSceneId(null);
     setShowPicker(false);
     setErrorMessage(null);
@@ -266,6 +358,8 @@ export function useMemorySceneManager(params: {
     scenes,
     arrivedSceneId,
     pendingId,
+    pendingDuplicate,
+    duplicateBusy,
     showPicker,
     errorMessage,
     noticeMessage,
@@ -275,6 +369,8 @@ export function useMemorySceneManager(params: {
     closePicker: () => setShowPicker(false),
     addScene,
     uploadAndAdd,
+    chooseDuplicateExisting,
+    chooseDuplicateUploadNew,
     cancelUpload,
     moveScene,
     saveSceneText,

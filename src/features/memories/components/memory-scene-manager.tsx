@@ -30,7 +30,7 @@ export function MemorySceneManager({
     initialScenes,
     initialDraftRevision,
   });
-  const uploading = control.pendingId === "upload";
+  const uploading = control.pendingId === "upload" && !control.pendingDuplicate;
 
   return (
     <section
@@ -130,6 +130,92 @@ export function MemorySceneManager({
           ) : null}
         </div>
       </div>
+      {control.pendingDuplicate ? (
+        <div
+          role="group"
+          aria-label={MEMORIES_CONTENT.sceneDuplicateTitle}
+          className="flex flex-col gap-3 rounded-xl border border-warning/50 bg-warning-soft/30 p-3"
+        >
+          <div className="flex flex-col gap-0.5">
+            <h3 className="font-serif text-label font-semibold text-foreground">
+              {MEMORIES_CONTENT.sceneDuplicateTitle}
+            </h3>
+            <p className="text-meta text-ink-2">{MEMORIES_CONTENT.sceneDuplicateDescription}</p>
+          </div>
+          <ul className="flex flex-col gap-2">
+            {control.pendingDuplicate.candidates.map((candidate, index) => {
+              const candidateTitle =
+                candidate.sourceMetadata.name ?? MEMORIES_CONTENT.sceneDuplicateCandidateUntitled;
+              return (
+                <li
+                  key={candidate.mediaId}
+                  className="flex flex-wrap items-center gap-3 rounded-xl border border-gold-soft/70 bg-surface/90 p-2"
+                >
+                  <div className="relative h-14 w-12 shrink-0 overflow-hidden rounded-lg border border-gold-soft bg-gold-pale">
+                    <MediaImage
+                      familyId={familyId}
+                      mediaId={candidate.mediaId}
+                      variant="thumbnail"
+                      alt={`${candidateTitle} (${index + 1})`}
+                      className="h-full w-full object-cover"
+                      fallback={
+                        <span
+                          aria-hidden="true"
+                          className="grid h-full w-full place-items-center text-meta text-muted"
+                        >
+                          {MEMORIES_CONTENT.sceneDuplicateCandidateUntitled}
+                        </span>
+                      }
+                      loading="eager"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-label font-semibold text-foreground">
+                      {candidateTitle}
+                    </p>
+                    {candidate.sourceMetadata.photoDate ? (
+                      <p className="text-meta text-muted">{candidate.sourceMetadata.photoDate}</p>
+                    ) : null}
+                  </div>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={control.duplicateBusy}
+                    aria-label={`${MEMORIES_CONTENT.sceneDuplicateUseExisting}: ${candidateTitle}`}
+                    onClick={() => {
+                      void control.chooseDuplicateExisting(candidate.mediaId);
+                    }}
+                  >
+                    {MEMORIES_CONTENT.sceneDuplicateUseExisting}
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="primary"
+              disabled={control.duplicateBusy}
+              onClick={() => {
+                void control.chooseDuplicateUploadNew();
+              }}
+            >
+              {control.duplicateBusy
+                ? MEMORIES_CONTENT.sceneDuplicatePending
+                : MEMORIES_CONTENT.sceneDuplicateUploadNew}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={control.duplicateBusy}
+              onClick={() => void control.cancelUpload()}
+            >
+              {MEMORIES_CONTENT.sceneDuplicateCancel}
+            </Button>
+          </div>
+        </div>
+      ) : null}
       {control.scenes.length === 0 ? (
         <p className="text-meta text-muted">{MEMORIES_CONTENT.sceneManagerEmpty}</p>
       ) : (

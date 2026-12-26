@@ -46,6 +46,7 @@ export async function POST(request: Request, context: Context): Promise<Response
           familyId,
           uploadId,
           record,
+          authorizeContext: authorizeMediaUploadContext,
         });
       },
       execute: async () => {

@@ -129,7 +129,6 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
 
         {canEditDraft && draft ? (
           <MemorySceneManager
-            key={`draft-scenes-${data.detail.draftRevision}`}
             familyId={familyId}
             memoryId={display.memoryId}
             initialScenes={draft.scenes}

@@ -7,6 +7,7 @@ import { MEDIA_AUDIT_ACTIONS } from "@/domain/constants/media";
 import { POST as completeUploadRoute } from "@/app/api/families/[familyId]/media-uploads/[uploadId]/complete/route";
 import { POST as duplicateChoiceRoute } from "@/app/api/families/[familyId]/media-uploads/[uploadId]/duplicate-choice/route";
 import { POST as initiateMemberUploadRoute } from "@/app/api/families/[familyId]/members/[memberId]/media-uploads/route";
+import { POST as initiateMemoryDraftUploadRoute } from "@/app/api/families/[familyId]/memories/[memoryId]/draft/media-uploads/route";
 import { PUT as setMemberImageRoute } from "@/app/api/families/[familyId]/members/[memberId]/images/[imageKind]/route";
 import { resetAuthCacheForTests } from "@/server/auth/config";
 import { handleAuthRequest } from "@/server/auth/handler";
@@ -214,6 +215,7 @@ describe.runIf(runDbTests)("media duplicate detection (integration)", () => {
       });
     }
     if (familyIds.length > 0) {
+      await prisma.memory.deleteMany({ where: { familyId: { in: familyIds } } });
       await prisma.member.updateMany({
         where: { familyId: { in: familyIds } },
         data: { portraitMediaId: null, cardImageMediaId: null },
@@ -259,6 +261,37 @@ describe.runIf(runDbTests)("media duplicate detection (integration)", () => {
     const uploadId = envelope.data?.uploadId;
     const url = envelope.data?.uploadAuthorization.url;
     if (!uploadId || !url) throw new Error("Missing upload authorization");
+    const tempKey = storage.putAtUploadUrl(url, bytes, "image/jpeg");
+    return { uploadId, tempKey };
+  }
+
+  async function initiateMemoryAndPut(
+    memoryId: string,
+    bytes: Buffer,
+    name: string,
+  ): Promise<{ uploadId: string; tempKey: string }> {
+    const initiated = await initiateMemoryDraftUploadRoute(
+      buildRequest("POST", `/api/families/${familyId}/memories/${memoryId}/draft/media-uploads`, {
+        cookie: ownerCookie,
+        body: {
+          purpose: "memory_scene_image",
+          declaredByteSize: bytes.byteLength,
+          declaredMimeType: "image/jpeg",
+          consentAttestation: true,
+          aiGenerated: false,
+          sourceMetadata: { name, photoDate: "2514" },
+        },
+      }),
+      { params: Promise.resolve({ familyId, memoryId }) },
+    );
+    expect(initiated.status).toBe(201);
+    const envelope = await readEnvelope<{
+      uploadId: string;
+      uploadAuthorization: { url: string };
+    }>(initiated);
+    const uploadId = envelope.data?.uploadId;
+    const url = envelope.data?.uploadAuthorization.url;
+    if (!uploadId || !url) throw new Error("Missing memory upload authorization");
     const tempKey = storage.putAtUploadUrl(url, bytes, "image/jpeg");
     return { uploadId, tempKey };
   }
@@ -558,4 +591,90 @@ describe.runIf(runDbTests)("media duplicate detection (integration)", () => {
     });
     expect(status.errorCode).toBeNull();
   }, 120_000);
+
+  it("detects memory draft duplicates from the family library and same memory only", async () => {
+    const imageE = await makeImageBuffer(77);
+    const imageF = await makeImageBuffer(78);
+    const memoryA = await prisma.memory.create({
+      data: { familyId, creatorUserId: ownerUserId, title: `${PREFIX} Memory A` },
+    });
+    const memoryB = await prisma.memory.create({
+      data: { familyId, creatorUserId: ownerUserId, title: `${PREFIX} Memory B` },
+    });
+
+    const profileUpload = await initiateAndPut(imageE, "ภาพโปรไฟล์ต้นฉบับ");
+    const profileComplete = await complete(profileUpload.uploadId);
+    expect(profileComplete.status).toBe(201);
+    if (profileComplete.envelope.data?.status !== "ready") throw new Error("Expected ready");
+    const profileMediaId = profileComplete.envelope.data.mediaId;
+
+    // Family profile library media is offered to a memory draft target.
+    const libraryDuplicate = await initiateMemoryAndPut(memoryA.id, imageE, "ซ้ำกับโปรไฟล์");
+    const libraryDuplicateComplete = await complete(libraryDuplicate.uploadId);
+    expect(libraryDuplicateComplete.status).toBe(200);
+    expect(libraryDuplicateComplete.envelope.data).toMatchObject({
+      status: "duplicate_choice_required",
+      purpose: "memory_scene_image",
+    });
+    const libraryCandidates =
+      libraryDuplicateComplete.envelope.data?.status === "duplicate_choice_required"
+        ? libraryDuplicateComplete.envelope.data.duplicateCandidates
+        : [];
+    expect(libraryCandidates).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ mediaId: profileMediaId, purpose: "profile_portrait" }),
+      ]),
+    );
+    const resolvedLibrary = await choose(libraryDuplicate.uploadId, {
+      choice: "use_existing",
+      existingMediaId: profileMediaId,
+    });
+    expect(resolvedLibrary.status).toBe(200);
+    expect(resolvedLibrary.envelope.data).toMatchObject({
+      choice: "use_existing",
+      mediaId: profileMediaId,
+    });
+
+    // Same-memory draft media is offered; media from another memory is not.
+    const firstMemoryUpload = await initiateMemoryAndPut(memoryA.id, imageF, "ภาพในหน่วยความจำ A");
+    const firstMemoryComplete = await complete(firstMemoryUpload.uploadId);
+    expect(firstMemoryComplete.status).toBe(201);
+    if (firstMemoryComplete.envelope.data?.status !== "ready") throw new Error("Expected ready");
+    const memoryMediaId = firstMemoryComplete.envelope.data.mediaId;
+
+    const sameMemoryDuplicate = await initiateMemoryAndPut(memoryA.id, imageF, "ซ้ำในหน่วยความจำ A");
+    const sameMemoryComplete = await complete(sameMemoryDuplicate.uploadId);
+    expect(sameMemoryComplete.status).toBe(200);
+    expect(sameMemoryComplete.envelope.data?.status).toBe("duplicate_choice_required");
+    const sameMemoryCandidates =
+      sameMemoryComplete.envelope.data?.status === "duplicate_choice_required"
+        ? sameMemoryComplete.envelope.data.duplicateCandidates
+        : [];
+    expect(sameMemoryCandidates).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ mediaId: memoryMediaId, purpose: "memory_scene_image" }),
+      ]),
+    );
+    const resolvedSameMemory = await choose(sameMemoryDuplicate.uploadId, {
+      choice: "use_existing",
+      existingMediaId: memoryMediaId,
+    });
+    expect(resolvedSameMemory.status).toBe(200);
+    expect(resolvedSameMemory.envelope.data).toMatchObject({
+      choice: "use_existing",
+      mediaId: memoryMediaId,
+    });
+
+    const otherMemoryUpload = await initiateMemoryAndPut(memoryB.id, imageF, "ภาพในหน่วยความจำ B");
+    const otherMemoryComplete = await complete(otherMemoryUpload.uploadId);
+    expect(otherMemoryComplete.status).toBe(201);
+    expect(otherMemoryComplete.envelope.data?.status).toBe("ready");
+
+    // Hidden same-memory media is not offered as a duplicate candidate.
+    await prisma.media.update({ where: { id: memoryMediaId }, data: { visibility: "hidden" } });
+    const hiddenCandidateUpload = await initiateMemoryAndPut(memoryA.id, imageF, "ซ่อนแล้ว");
+    const hiddenCandidateComplete = await complete(hiddenCandidateUpload.uploadId);
+    expect(hiddenCandidateComplete.status).toBe(201);
+    expect(hiddenCandidateComplete.envelope.data?.status).toBe("ready");
+  }, 180_000);
 });

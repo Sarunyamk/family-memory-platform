@@ -52,6 +52,13 @@ import {
 import { processMediaBuffer, type ProcessedMedia } from "./media-media-processor";
 import { sha256HexOfBytes } from "./r2-sigv4";
 import { createMediaStoredObjectKey, createMediaTempObjectKey } from "./media-storage-keys";
+import {
+  PROFILE_MEDIA_PURPOSES,
+  duplicateCandidatePurposesForUpload,
+  isDuplicateCandidateForUpload,
+  isProfileDuplicateUpload,
+  supportsDuplicateImageCheck,
+} from "./media-duplicate-policy";
 
 export type MediaUploadLimitsView = {
   maxInputBytes: number;
@@ -199,15 +206,6 @@ function actorRoleSummary(actor: User, roles?: readonly string[]): string {
   return actor.platformRole ?? roles?.[0] ?? "user";
 }
 
-const PROFILE_MEDIA_PURPOSES: readonly MediaPurpose[] = ["profile_portrait", "profile_card_image"];
-
-function isProfileUpload(upload: Pick<MediaUpload, "contextType" | "purpose">): boolean {
-  return (
-    upload.contextType === "member" &&
-    (PROFILE_MEDIA_PURPOSES as readonly string[]).includes(upload.purpose)
-  );
-}
-
 function candidateMetadata(raw: unknown): { name: string | null; photoDate: string | null } {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     return { name: null, photoDate: null };
@@ -238,20 +236,37 @@ function toDuplicateCandidate(media: {
   };
 }
 
+const duplicateCandidateSelect = {
+  id: true,
+  type: true,
+  purpose: true,
+  mimeType: true,
+  width: true,
+  height: true,
+  status: true,
+  visibility: true,
+  consentHold: true,
+  upload: { select: { contextType: true, contextId: true, purpose: true } },
+} satisfies Prisma.MediaSelect;
+
+type DuplicateUploadTarget = Pick<MediaUpload, "contextType" | "contextId" | "purpose">;
+
 /**
- * Exact-byte duplicate lookup for member profile uploads. Only ready,
- * visible, non-hold Family-wide profile files are offered; files from other
- * Families, hidden/held media, and non-profile sources never surface.
+ * Exact-byte duplicate lookup for profile and memory draft image uploads.
+ * Only ready, visible, non-hold files usable for this target are offered;
+ * other Families, hidden/held media, other drafts, and unsupported sources
+ * never surface.
  */
 export async function findMediaDuplicateCandidates(params: {
   db: PrismaClient;
   familyId: string;
-  upload: Pick<MediaUpload, "contextType" | "purpose">;
+  upload: DuplicateUploadTarget;
   inputSha256: string;
 }): Promise<MediaDuplicateCandidateView[]> {
   const { db, familyId, upload, inputSha256 } = params;
-  if (!isProfileUpload(upload)) return [];
-  const candidates = await db.media.findMany({
+  const purposes = duplicateCandidatePurposesForUpload(upload);
+  if (!purposes) return [];
+  const rows = await db.media.findMany({
     where: {
       familyId,
       inputSha256,
@@ -259,19 +274,66 @@ export async function findMediaDuplicateCandidates(params: {
       status: "ready",
       visibility: "visible",
       consentHold: false,
-      purpose: { in: [...PROFILE_MEDIA_PURPOSES] },
+      purpose: { in: [...purposes] },
       upload: {
-        is: {
-          contextType: "member",
-          purpose: { in: [...PROFILE_MEDIA_PURPOSES] },
-        },
+        is: isProfileDuplicateUpload(upload)
+          ? {
+              contextType: "member",
+              purpose: { in: [...PROFILE_MEDIA_PURPOSES] },
+            }
+          : {
+              OR: [
+                {
+                  contextType: "member",
+                  purpose: { in: [...PROFILE_MEDIA_PURPOSES] },
+                },
+                {
+                  contextType: "memory_draft",
+                  contextId: upload.contextId,
+                  purpose: { in: [...purposes] },
+                },
+              ],
+            },
       },
     },
-    select: { id: true, purpose: true, width: true, height: true, sourceMetadata: true },
+    select: {
+      ...duplicateCandidateSelect,
+      sourceMetadata: true,
+    },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: MEDIA_DUPLICATE_POLICY.maxCandidates,
+    take: MEDIA_DUPLICATE_POLICY.maxCandidates * 4,
   });
-  return candidates.map(toDuplicateCandidate);
+  return rows
+    .filter((row) => isDuplicateCandidateForUpload(upload, row))
+    .slice(0, MEDIA_DUPLICATE_POLICY.maxCandidates)
+    .map(toDuplicateCandidate);
+}
+
+async function findEligibleDuplicateCandidate(params: {
+  db: PrismaClient;
+  familyId: string;
+  upload: DuplicateUploadTarget;
+  mediaId: string;
+  inputSha256?: string;
+}) {
+  const { db, familyId, upload, mediaId, inputSha256 } = params;
+  const purposes = duplicateCandidatePurposesForUpload(upload);
+  if (!purposes) return null;
+  const candidate = await db.media.findFirst({
+    where: {
+      id: mediaId,
+      familyId,
+      ...(inputSha256 === undefined ? {} : { inputSha256 }),
+      type: "image",
+      status: "ready",
+      visibility: "visible",
+      consentHold: false,
+      purpose: { in: [...purposes] },
+    },
+    select: duplicateCandidateSelect,
+  });
+  if (!candidate || !isDuplicateCandidateForUpload(upload, candidate)) return null;
+  return candidate;
 }
 
 async function signUploadAuthorization(params: {
@@ -879,7 +941,7 @@ export async function chooseMediaUploadDuplicate(params: {
   if (owner.upload.status !== "uploading") {
     throw stateConflictError("ไม่สามารถเลือกตัวเลือกไฟล์ซ้ำในสถานะนี้ได้");
   }
-  if (!isProfileUpload(owner.upload)) {
+  if (!supportsDuplicateImageCheck(owner.upload)) {
     throw stateConflictError("ไม่พบตัวเลือกไฟล์ซ้ำสำหรับการอัปโหลดนี้");
   }
   if (authorizeContext) {
@@ -924,31 +986,12 @@ export async function chooseMediaUploadDuplicate(params: {
   }
   if (object.size === 0) throw unsupportedMediaTypeError("ไฟล์ว่างเปล่า");
   const inputSha256 = sha256HexOfBytes(object.body);
-  const candidate = await db.media.findFirst({
-    where: {
-      id: input.existingMediaId,
-      familyId,
-      inputSha256,
-      type: "image",
-      status: "ready",
-      visibility: "visible",
-      consentHold: false,
-      purpose: { in: [...PROFILE_MEDIA_PURPOSES] },
-      upload: {
-        is: {
-          contextType: "member",
-          purpose: { in: [...PROFILE_MEDIA_PURPOSES] },
-        },
-      },
-    },
-    select: {
-      id: true,
-      type: true,
-      purpose: true,
-      mimeType: true,
-      width: true,
-      height: true,
-    },
+  const candidate = await findEligibleDuplicateCandidate({
+    db,
+    familyId,
+    upload: owner.upload,
+    mediaId: input.existingMediaId,
+    inputSha256,
   });
   if (!candidate) {
     throw stateConflictError("ไม่สามารถใช้รูปเดิมนี้ได้ กรุณาเลือกอัปโหลดใหม่");
@@ -1008,35 +1051,25 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-async function isVisibleProfileMedia(
-  db: PrismaClient,
-  familyId: string,
-  mediaId: string,
-): Promise<boolean> {
-  const count = await db.media.count({
-    where: {
-      id: mediaId,
-      familyId,
-      type: "image",
-      status: "ready",
-      visibility: "visible",
-      consentHold: false,
-      purpose: { in: [...PROFILE_MEDIA_PURPOSES] },
-      upload: {
-        is: {
-          contextType: "member",
-          purpose: { in: [...PROFILE_MEDIA_PURPOSES] },
-        },
-      },
-    },
+async function isDuplicateCandidateCurrentlyEligible(params: {
+  db: PrismaClient;
+  familyId: string;
+  upload: DuplicateUploadTarget;
+  mediaId: string;
+}): Promise<boolean> {
+  const candidate = await findEligibleDuplicateCandidate({
+    db: params.db,
+    familyId: params.familyId,
+    upload: params.upload,
+    mediaId: params.mediaId,
   });
-  return count === 1;
+  return candidate !== null;
 }
 
 /**
  * Replays of a duplicate-required complete response re-check that every
- * offered candidate is still visible/eligible and the upload is still waiting;
- * hidden/revoked files are never replayed from the stored envelope.
+ * offered candidate is still visible/eligible for the target context and the
+ * upload is still waiting; hidden/revoked files are never replayed.
  */
 export async function assertMediaUploadCompleteReplayAccess(params: {
   db: PrismaClient;
@@ -1044,8 +1077,9 @@ export async function assertMediaUploadCompleteReplayAccess(params: {
   familyId: string;
   uploadId: string;
   record: IdempotencyRecord;
+  authorizeContext?: MediaUploadContextAuthorizer;
 }): Promise<void> {
-  const { db, actor, familyId, uploadId, record } = params;
+  const { db, actor, familyId, uploadId, record, authorizeContext } = params;
   const result = isRecord(record.resultJson) ? record.resultJson : null;
   if (result?.status !== "duplicate_choice_required") {
     await assertMediaUploadReplayAccess({ db, actor, familyId, uploadId, requireReadyMedia: true });
@@ -1062,13 +1096,30 @@ export async function assertMediaUploadCompleteReplayAccess(params: {
   ) {
     throw stateConflictError();
   }
+  if (authorizeContext) {
+    await authorizeContext({
+      db,
+      actor: context.actor,
+      familyId,
+      contextType: upload.contextType,
+      contextId: upload.contextId,
+      purpose: upload.purpose,
+    });
+  }
   const candidates = Array.isArray(result.duplicateCandidates) ? result.duplicateCandidates : [];
   const ids = candidates.flatMap((candidate) =>
     isRecord(candidate) && typeof candidate.mediaId === "string" ? [candidate.mediaId] : [],
   );
   if (ids.length === 0) throw notFoundOrNoAccessError();
   for (const mediaId of ids) {
-    if (!(await isVisibleProfileMedia(db, familyId, mediaId))) {
+    if (
+      !(await isDuplicateCandidateCurrentlyEligible({
+        db,
+        familyId,
+        upload,
+        mediaId,
+      }))
+    ) {
       throw notFoundOrNoAccessError();
     }
   }
@@ -1100,7 +1151,15 @@ export async function assertMediaUploadDuplicateChoiceReplayAccess(params: {
   const result = isRecord(record.resultJson) ? record.resultJson : null;
   if (result?.choice === "use_existing") {
     const mediaId = typeof result.mediaId === "string" ? result.mediaId : "";
-    if (!mediaId || !(await isVisibleProfileMedia(db, familyId, mediaId))) {
+    if (
+      !mediaId ||
+      !(await isDuplicateCandidateCurrentlyEligible({
+        db,
+        familyId,
+        upload,
+        mediaId,
+      }))
+    ) {
       throw notFoundOrNoAccessError();
     }
     return;
