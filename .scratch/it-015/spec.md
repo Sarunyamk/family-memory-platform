@@ -101,6 +101,11 @@ Dependencies: ADR-0021/0022/0024/0031/0034, ADR-0074, IT-008 Life Book read, IT-
 - `MemorySceneManager` + hook + request utils: add from `MediaLibraryPicker` (library media), edit text, delete, move up/down (order), update state from `MemoryView` + refresh, error notice; no upload/player yet
 - Evidence: unit **229 passed/46 skipped**, format/lint/typecheck/build ผ่าน (0 warnings); browser smoke production build/dev DB verified heading/add button/edit text PATCH 200/restore/no page errors; **ไม่ได้รัน e2e/integration/axe; ยังไม่ทดสอบ UI picker add/reorder/delete/mobile**
 
+## Slice 6D-B2b2a — Memory scene player UI (committed 2026-12-26 `07c7048`, ADR-0086)
+
+- `MemoryScenePlayer` + `useMemoryScenePlayer` บนหน้า detail: ปุ่มก่อนหน้า/ถัดไป, counter, ข้อความฉาก, `MediaImage` preview / `useMediaAccessUrl` video controls, placeholder เมื่อไม่พร้อม
+- Evidence: unit **229 passed/46 skipped**, format/lint/typecheck/build ผ่าน (0 warnings); browser smoke production build/dev DB verified heading/counter/disabled prev-next/no page errors; **ไม่ได้รัน e2e/integration/axe; ยังไม่ทดสอบ multi-scene/video/mobile**
+
 ## Next slices (planned; ต้องอนุมัติ scope ก่อนเริ่ม)
 
 1. ~~Slice 2 — scenes/draft media + MediaReference~~ (committed 2026-12-25 `58b0f1c` — ADR-0075)

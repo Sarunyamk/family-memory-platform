@@ -1,0 +1,29 @@
+# ADR-0086 — IT-015 Slice 6D-B2b2a: Memory scene player UI
+
+วันที่: 2026-12-26
+สถานะ: committed 2026-12-26 (`07c7048`) — implemented + local checks; ไม่มี migration ใหม่
+เกี่ยวข้อง: [ADR-0085](0085-it015-slice6d-b2b1-scene-manager-ui.md)
+
+## การตัดสินใจ
+
+- เพิ่ม `MemoryScenePlayer` + `useMemoryScenePlayer` ในหน้า detail แสดงเมื่อมีฉาก
+- เล่นทีละฉากด้วยปุ่ม `ฉากก่อนหน้า`/`ฉากถัดไป` (ไม่ autoplay, เคารพการควบคุมของผู้ใช้) + ตัวนับ `ฉากที่ N จาก M` + ข้อความฉาก
+- ภาพใช้ `MediaImage` (`variant="preview"`); วิดีโอใช้ `useMediaAccessUrl(variant="primary")` + `<video controls playsInline>`; สื่อไม่พร้อม/placeholder แสดงข้อความแทน
+- ไม่มี raw hex/`if (`/`switch (` ใน `.tsx`; ไม่มี dependency/migration
+
+## ไฟล์
+
+- `src/features/memories/{hooks/use-memory-scene-player.ts,components/memory-scene-player.tsx,constants/memories-content.ts}`
+- `src/app/families/[familyId]/memories/[memoryId]/page.tsx`
+- Docs: ADR-0086, spec/STATUS/PROGRESS/README/shared-code-registry
+
+## หลักฐาน
+
+- `pnpm format:check`, `pnpm lint` (0 warnings), `pnpm typecheck`, `pnpm test` (**229 passed / 46 skipped**), `pnpm build` → ผ่าน
+- Browser smoke production build + dev DB (sample `ทริปเชียงใหม่` 1 ฉาก): heading `โหมดเล่นความทรงจำ`, counter `ฉากที่ 1 จาก 1`, ปุ่มก่อนหน้า/ถัดไป disabled, `pageerror` ว่าง
+- ไม่ได้ทดสอบ multi-scene navigation/video playback, mobile 390, axe, e2e/integration
+
+## ข้อจำกัด / งานถัดไป
+
+- ยังไม่มี UI อัปโหลดสื่อใหม่ (`draft/media-uploads`), self-untag/consent UI, event date/audience/cover edit, conflict handling
+- งานถัดไป: IT-015 Slice 6D-B2b2b — media upload UI ใน memory draft
