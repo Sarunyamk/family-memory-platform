@@ -76,6 +76,10 @@ export const IDEMPOTENCY_ACTIONS = {
   memorySceneReorder: "families.memories.scenes.reorder",
   memorySelfUntag: "families.memories.selfUntag",
   memoryTagConsent: "families.memories.tagConsent",
+  memoryPublish: "families.memories.publish",
+  memoryUnpublish: "families.memories.unpublish",
+  memoryArchive: "families.memories.archive",
+  memoryUnarchive: "families.memories.unarchive",
   treeRootSet: "families.tree.root.set",
   groupTreeRootSet: "families.groups.tree.root.set",
 } as const;

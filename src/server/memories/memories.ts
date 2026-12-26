@@ -58,7 +58,9 @@ function roleSummary(membership: Membership): string {
   return membership.roles[0] ?? "family_member";
 }
 
-function audienceInputFromRow(memory: Memory): MemoryAudienceInput {
+export function audienceInputFromRow(
+  memory: Pick<Memory, "audienceType" | "audienceGroupId">,
+): MemoryAudienceInput {
   if (memory.audienceType === "group" && memory.audienceGroupId) {
     return { type: "group", groupId: memory.audienceGroupId };
   }
@@ -109,7 +111,7 @@ export function projectMemoryWithScenes(memory: MemoryWithScenes): MemoryView {
   );
 }
 
-async function assertMemoryAudienceAllowed(params: {
+export async function assertMemoryAudienceAllowed(params: {
   db: Pick<PrismaClient, "group" | "groupMembership">;
   familyId: string;
   creatorUserId: string;
@@ -222,35 +224,6 @@ export async function createMemoryDraft(params: {
     });
     return projectMemory(created);
   }, DB_TRANSACTION_OPTIONS);
-}
-
-/**
- * Reads a Memory for an active Family member. Drafts are visible only to the
- * creator and Family Owners who still pass the draft audience scope; published
- * and archived memories follow the current audience (no Family Owner bypass).
- */
-export async function getMemoryDetail(params: {
-  db: PrismaClient;
-  actor: User;
-  familyId: string;
-  memoryId: string;
-}): Promise<MemoryView> {
-  const { db, actor, familyId, memoryId } = params;
-  if (!isUuid(familyId) || !isUuid(memoryId)) throw notFoundOrNoAccessError();
-  const access = await requireActiveFamilyMembership(db, actor, familyId);
-  const memory = await db.memory.findFirst({
-    where: { id: memoryId, familyId },
-    include: memoryWithScenesInclude,
-  });
-  if (!memory) throw notFoundOrNoAccessError();
-  const permission = await resolveMemoryAccess({
-    db,
-    membership: access.membership,
-    memory,
-    actorUserId: access.actor.id,
-  });
-  if (!permission.canView) throw notFoundOrNoAccessError();
-  return projectMemoryWithScenes(memory);
 }
 
 /**

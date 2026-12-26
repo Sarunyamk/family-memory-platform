@@ -4,11 +4,14 @@ import {
   createMemoryInputSchema,
   deleteMemorySceneInputSchema,
   grantMemoryTagConsentInputSchema,
+  listMemoriesQuerySchema,
   memoryAudienceSchema,
   memoryDraftMediaUploadInputSchema,
   memoryEventDateSchema,
+  memoryLifecycleInputSchema,
   normalizeMemoryAudience,
   normalizeMemoryEventDate,
+  publishMemoryInputSchema,
   reorderMemoryScenesInputSchema,
   selfUntagMemoryInputSchema,
   toMemoryAudienceView,
@@ -241,5 +244,30 @@ describe("memory domain schemas", () => {
       }),
     ).toEqual({ type: "group", groupId: "11111111-1111-4111-8111-111111111111" });
     expect(toMemoryAudienceView({ audienceType: "family", audienceGroupId: null })).toBe("family");
+  });
+
+  it("validates publish, lifecycle, and list query inputs", () => {
+    expect(publishMemoryInputSchema.parse({ expectedDraftRevision: 2 })).toEqual({
+      expectedDraftRevision: 2,
+    });
+    expect(
+      publishMemoryInputSchema.parse({ expectedDraftRevision: 2, confirmExpandAudience: true }),
+    ).toEqual({ expectedDraftRevision: 2, confirmExpandAudience: true });
+    expect(() => publishMemoryInputSchema.parse({ expectedDraftRevision: 0 })).toThrow();
+    expect(() =>
+      publishMemoryInputSchema.parse({ expectedDraftRevision: 2, extra: true }),
+    ).toThrow();
+    expect(memoryLifecycleInputSchema.parse({ expectedStatusRevision: 3 })).toEqual({
+      expectedStatusRevision: 3,
+    });
+    expect(() => memoryLifecycleInputSchema.parse({ expectedStatusRevision: 1.5 })).toThrow();
+    expect(listMemoriesQuerySchema.parse({})).toEqual({});
+    expect(listMemoriesQuerySchema.parse({ limit: "20", status: "archived" })).toEqual({
+      limit: 20,
+      status: "archived",
+    });
+    expect(() => listMemoriesQuerySchema.parse({ limit: "51" })).toThrow();
+    expect(() => listMemoriesQuerySchema.parse({ status: "draft" })).toThrow();
+    expect(() => listMemoriesQuerySchema.parse({ extra: "1" })).toThrow();
   });
 });

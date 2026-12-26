@@ -11,6 +11,7 @@ import type { LifeBookQuery } from "@/domain/schemas/member";
 import { isUuid } from "@/lib/validation/is-uuid";
 import { notFoundOrNoAccessError } from "@/server/http/api-errors";
 import { decodeSignedCursor, encodeSignedCursor } from "@/server/http/signed-cursor";
+import { resolveMemoryLifeBookMemories } from "@/server/memories/memory-read";
 import { requireFamilyReadAccess } from "./member-access";
 import { loadMemberProfileView, type MemberProfileView } from "./member-projection";
 import { z } from "zod";
@@ -36,10 +37,10 @@ const lifeBookCursorSchema = z
 let testResolver: LifeBookMemoryResolver | null = null;
 
 /**
- * Memories/tags/audience/consent are implemented in IT-015. Until then the
- * default resolver returns no cards so Life Book still projects the current
- * profile plus a stable paging envelope; IT-015 replaces this hook with the
- * current-rights query and placeholder projection for hidden source media.
+ * Resolves published/archived published editions tagged with this Member and
+ * visible to the current actor (Family audience or actor's GroupMembership;
+ * no Family Owner group bypass). Drafts/unpublished/draft-only archived items
+ * are never returned; unavailable source media resolves to placeholders.
  */
 export async function resolveLifeBookMemories(params: {
   db: PrismaClient;
@@ -48,7 +49,7 @@ export async function resolveLifeBookMemories(params: {
   memberId: string;
 }): Promise<LifeBookMemoryCandidate[]> {
   if (testResolver) return testResolver(params);
-  return [];
+  return resolveMemoryLifeBookMemories(params);
 }
 
 export function setLifeBookMemoryResolverForTests(resolver: LifeBookMemoryResolver | null): void {

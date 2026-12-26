@@ -6,6 +6,7 @@ import {
   MEMORY_EVENT_YEAR_BOUNDS,
   MEMORY_FORMATS,
   MEMORY_LIMITS,
+  MEMORY_LIST_PAGE,
   MEMORY_STATUSES,
   MEMORY_THEMES,
   type EventDatePrecision,
@@ -287,6 +288,108 @@ export const memoryDraftMediaUploadInputSchema = z
     sourceMetadata: mediaSourceMetadataSchema.optional(),
   })
   .strict();
+
+export const publishMemoryInputSchema = z
+  .object({
+    expectedDraftRevision: z.number().int().positive(),
+    confirmExpandAudience: z.boolean().optional(),
+  })
+  .strict();
+
+export const memoryLifecycleInputSchema = z
+  .object({
+    expectedStatusRevision: z.number().int().positive(),
+  })
+  .strict();
+
+export const listMemoriesQuerySchema = z
+  .object({
+    cursor: z.string().min(1).max(2048).optional(),
+    limit: z.coerce.number().int().min(1).max(MEMORY_LIST_PAGE.maxLimit).optional(),
+    status: z.enum(["published", "archived"]).optional(),
+  })
+  .strict();
+
+export type PublishMemoryInput = z.infer<typeof publishMemoryInputSchema>;
+export type MemoryLifecycleInput = z.infer<typeof memoryLifecycleInputSchema>;
+export type ListMemoriesQuery = z.infer<typeof listMemoriesQuerySchema>;
+
+export type MemoryMediaAvailabilityReason = "not_ready" | "hidden" | "consent_hold";
+
+export type MemoryMediaProjectionView = {
+  mediaId: string | null;
+  placeholder: boolean;
+  reason: MemoryMediaAvailabilityReason | null;
+};
+
+export type MemoryPublishedSceneView = {
+  sceneId: string;
+  position: number;
+  mediaType: "image" | "video" | null;
+  text: string | null;
+  media: MemoryMediaProjectionView;
+};
+
+export type MemoryPublishedEditionView = {
+  memoryId: string;
+  familyId: string;
+  creatorUserId: string;
+  title: string;
+  description: string | null;
+  eventDate: MemoryEventDateView;
+  category: (typeof MEMORY_CATEGORIES)[number];
+  theme: (typeof MEMORY_THEMES)[number];
+  format: (typeof MEMORY_FORMATS)[number];
+  audience: MemoryAudienceView;
+  coverMedia: MemoryMediaProjectionView | null;
+  tagMemberIds: string[];
+  scenes: MemoryPublishedSceneView[];
+  status: "published" | "archived";
+  publishedRevision: number;
+  statusRevision: number;
+  archived: boolean;
+  publishedAt: string;
+  updatedAt: string;
+};
+
+export type MemoryDetailView = {
+  memoryId: string;
+  familyId: string;
+  creatorUserId: string;
+  status: (typeof MEMORY_STATUSES)[number];
+  draftRevision: number;
+  publishedRevision: number | null;
+  statusRevision: number;
+  draft: MemoryView | null;
+  published: MemoryPublishedEditionView | null;
+};
+
+export type MemoryListSummaryView = {
+  memoryId: string;
+  creatorUserId: string;
+  title: string;
+  description: string | null;
+  eventDate: MemoryEventDateView;
+  category: (typeof MEMORY_CATEGORIES)[number];
+  theme: (typeof MEMORY_THEMES)[number];
+  format: (typeof MEMORY_FORMATS)[number];
+  audience: MemoryAudienceView;
+  coverMedia: MemoryMediaProjectionView | null;
+  sceneCount: number;
+  tagMemberIds: string[];
+  status: "published" | "archived";
+  publishedRevision: number;
+  statusRevision: number;
+  archived: boolean;
+  publishedAt: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type MemoryListPageData = {
+  items: MemoryListSummaryView[];
+  pageInfo: { nextCursor: string | null; hasMore: boolean };
+};
 
 export type SelfUntagMemoryInput = z.infer<typeof selfUntagMemoryInputSchema>;
 export type GrantMemoryTagConsentInput = z.infer<typeof grantMemoryTagConsentInputSchema>;

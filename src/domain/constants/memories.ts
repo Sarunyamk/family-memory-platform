@@ -49,6 +49,11 @@ export const MEMORY_LIMITS = {
   tagMembersMax: 50,
 } as const;
 
+export const MEMORY_LIST_PAGE = {
+  defaultLimit: 20,
+  maxLimit: 50,
+} as const;
+
 export const MEMORY_AUDIT_ACTIONS = {
   memoryCreate: "memory_create",
   memoryDraftUpdate: "memory_draft_update",
@@ -58,4 +63,8 @@ export const MEMORY_AUDIT_ACTIONS = {
   memorySceneReorder: "memory_scene_reorder",
   memorySelfUntag: "memory_self_untag",
   memoryTagConsent: "memory_tag_consent",
+  memoryPublish: "memory_publish",
+  memoryUnpublish: "memory_unpublish",
+  memoryArchive: "memory_archive",
+  memoryUnarchive: "memory_unarchive",
 } as const;

@@ -19,6 +19,8 @@ const MEMORY_ROW: Memory = {
   audienceGroupId: null,
   coverMediaId: null,
   status: "draft",
+  archivedFromStatus: null,
+  archivedAt: null,
   draftRevision: 2,
   publishedRevision: null,
   statusRevision: 1,

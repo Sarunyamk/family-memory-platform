@@ -14,6 +14,55 @@ async function isGroupMember(
   return Boolean(membership);
 }
 
+export type MemoryAudienceSource = {
+  audienceType: "family" | "group";
+  audienceGroupId: string | null;
+};
+
+export type MemoryAudienceContext = {
+  isCreator: boolean;
+  isFamilyOwner: boolean;
+  inDraftAudience: boolean;
+  inLiveAudience: boolean;
+  canManageDraft: boolean;
+};
+
+async function inAudience(
+  db: MemoryAccessDb,
+  userId: string,
+  source: MemoryAudienceSource,
+): Promise<boolean> {
+  if (source.audienceType === "family") return true;
+  if (!source.audienceGroupId) return false;
+  return isGroupMember(db, source.audienceGroupId, userId);
+}
+
+/**
+ * Audience/permission context for draft editing, live reading, and lifecycle
+ * actions. Live audience comes from the published edition snapshot; Family
+ * Owners never bypass a group audience.
+ */
+export async function getMemoryAudienceContext(params: {
+  db: MemoryAccessDb;
+  membership: Membership;
+  memory: Pick<Memory, "creatorUserId" | "audienceType" | "audienceGroupId">;
+  edition?: MemoryAudienceSource | null;
+  actorUserId: string;
+}): Promise<MemoryAudienceContext> {
+  const { db, membership, memory, edition, actorUserId } = params;
+  const isCreator = memory.creatorUserId === actorUserId;
+  const isFamilyOwner = membership.roles.includes("family_owner");
+  const inDraftAudience = await inAudience(db, actorUserId, memory);
+  const inLiveAudience = edition ? await inAudience(db, actorUserId, edition) : false;
+  return {
+    isCreator,
+    isFamilyOwner,
+    inDraftAudience,
+    inLiveAudience,
+    canManageDraft: isCreator || (isFamilyOwner && inDraftAudience),
+  };
+}
+
 /**
  * Current-access rules for a Memory: working drafts are visible/editable by
  * their creator or Family Owners who pass the draft audience scope; published

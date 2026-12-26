@@ -3,7 +3,7 @@ import { requireCurrentUserSession } from "@/server/auth/current-session";
 import { getPrisma } from "@/server/db/prisma";
 import { apiJsonResponse } from "@/server/http/api-json-response";
 import { runApiRoute } from "@/server/http/run-api-route";
-import { getMemoryDetail } from "@/server/memories/memories";
+import { getMemoryDetail } from "@/server/memories/memory-read";
 
 export const dynamic = "force-dynamic";
 

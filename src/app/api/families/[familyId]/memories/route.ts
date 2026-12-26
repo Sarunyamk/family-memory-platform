@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { IDEMPOTENCY_ACTIONS } from "@/domain/constants/idempotency";
-import { createMemoryInputSchema } from "@/domain/schemas/memory";
-import { requireFreshUserSession } from "@/server/auth/current-session";
+import { createMemoryInputSchema, listMemoriesQuerySchema } from "@/domain/schemas/memory";
+import { requireCurrentUserSession, requireFreshUserSession } from "@/server/auth/current-session";
 import { getPrisma } from "@/server/db/prisma";
 import { apiJsonResponse } from "@/server/http/api-json-response";
 import { guardMutationOrigin } from "@/server/http/guard-mutation-origin";
@@ -10,10 +10,27 @@ import { readJsonBody } from "@/server/http/read-json-body";
 import { runApiRoute } from "@/server/http/run-api-route";
 import { executeIdempotentMutation } from "@/server/idempotency/execute-idempotent-mutation";
 import { assertMemoryCreateReplayAccess, createMemoryDraft } from "@/server/memories/memories";
+import { listMemories } from "@/server/memories/memory-read";
 
 export const dynamic = "force-dynamic";
 
 type Context = { params: Promise<{ familyId: string }> };
+
+export async function GET(request: Request, context: Context): Promise<Response> {
+  const requestId = randomUUID();
+  return runApiRoute(requestId, async () => {
+    const db = getPrisma();
+    const { user: actor } = await requireCurrentUserSession(request, db);
+    const { familyId } = await context.params;
+    const url = new URL(request.url);
+    const query = parseRequestInput(
+      listMemoriesQuerySchema,
+      Object.fromEntries(url.searchParams.entries()),
+    );
+    const data = await listMemories({ db, actor, familyId, query });
+    return apiJsonResponse(data, requestId);
+  });
+}
 
 export async function POST(request: Request, context: Context): Promise<Response> {
   const requestId = randomUUID();

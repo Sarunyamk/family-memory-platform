@@ -3,8 +3,8 @@ import { MEMORY_AUDIT_ACTIONS } from "@/domain/constants/memories";
 import { isMemoryRetagBlocked } from "@/domain/memories/tag-guard";
 import type {
   GrantMemoryTagConsentInput,
+  MemoryDetailView,
   MemoryTagConsentView,
-  MemoryView,
   SelfUntagMemoryInput,
 } from "@/domain/schemas/memory";
 import { isUuid } from "@/lib/validation/is-uuid";
@@ -17,11 +17,27 @@ import {
   revisionConflictError,
   stateConflictError,
 } from "@/server/http/api-errors";
-import { resolveMemoryAccess } from "./memory-access";
-import { memoryWithScenesInclude, projectMemoryWithScenes } from "./memories";
+import { getMemoryAudienceContext } from "./memory-access";
+import { getMemoryDetail } from "./memory-read";
 
 function roleSummary(membership: { roles: readonly string[] }): string {
   return membership.roles[0] ?? "family_member";
+}
+
+function resolveCurrentVisibility(
+  memory: {
+    status: "draft" | "published" | "archived";
+    archivedFromStatus: "draft" | "published" | "archived" | null;
+  },
+  context: Awaited<ReturnType<typeof getMemoryAudienceContext>>,
+): { canView: boolean; archived: boolean } {
+  if (memory.status === "draft") return { canView: context.canManageDraft, archived: false };
+  if (memory.status === "published") return { canView: context.inLiveAudience, archived: false };
+  return {
+    canView:
+      memory.archivedFromStatus === "published" ? context.inLiveAudience : context.canManageDraft,
+    archived: true,
+  };
 }
 
 export async function selfUntagMemory(params: {
@@ -31,12 +47,12 @@ export async function selfUntagMemory(params: {
   memoryId: string;
   input: SelfUntagMemoryInput;
   requestId: string;
-}): Promise<MemoryView> {
+}): Promise<MemoryDetailView> {
   const { db, actor, familyId, memoryId, input, requestId } = params;
   if (!isUuid(familyId) || !isUuid(memoryId) || !isUuid(input.memberId)) {
     throw notFoundOrNoAccessError();
   }
-  return db.$transaction(async (tx) => {
+  await db.$transaction(async (tx) => {
     await acquireTransactionAdvisoryLock(tx, `memory:${memoryId}`);
     const access = await requireActiveFamilyMembership(tx, actor, familyId);
     const member = await tx.member.findFirst({
@@ -46,36 +62,54 @@ export async function selfUntagMemory(params: {
     if (!member || member.ownerUserId !== access.actor.id) {
       throw notFoundOrNoAccessError();
     }
-    const memory = await tx.memory.findFirst({ where: { id: memoryId, familyId } });
+    const memory = await tx.memory.findFirst({
+      where: { id: memoryId, familyId },
+      include: {
+        publishedEdition: {
+          select: { id: true, tagMemberIds: true, audienceType: true, audienceGroupId: true },
+        },
+      },
+    });
     if (!memory) throw notFoundOrNoAccessError();
-    const permission = await resolveMemoryAccess({
+    const context = await getMemoryAudienceContext({
       db: tx,
       membership: access.membership,
       memory,
+      edition: memory.publishedEdition,
       actorUserId: access.actor.id,
     });
-    if (memory.status === "archived") {
-      if (!permission.canView) throw notFoundOrNoAccessError();
+    const visibility = resolveCurrentVisibility(memory, context);
+    if (!visibility.canView) throw notFoundOrNoAccessError();
+    if (visibility.archived) {
       throw stateConflictError("ความทรงจำที่เก็บเข้าคลังอ่านได้อย่างเดียว");
     }
-    if (!permission.canView) throw notFoundOrNoAccessError();
     if (
       input.expectedDraftRevision !== undefined &&
       memory.draftRevision !== input.expectedDraftRevision
     ) {
       throw revisionConflictError();
     }
-    const tag = await tx.memoryTag.findUnique({
+    const draftTag = await tx.memoryTag.findUnique({
       where: { memoryId_memberId: { memoryId: memory.id, memberId: member.id } },
     });
-    if (!tag) {
-      const current = await tx.memory.findUniqueOrThrow({
-        where: { id: memory.id },
-        include: memoryWithScenesInclude,
-      });
-      return projectMemoryWithScenes(current);
+    const editionHasTag =
+      memory.status === "published" &&
+      Boolean(memory.publishedEdition?.tagMemberIds.includes(member.id));
+    if (!draftTag && !editionHasTag) return;
+
+    if (draftTag) {
+      await tx.memoryTag.delete({ where: { id: draftTag.id } });
     }
-    await tx.memoryTag.delete({ where: { id: tag.id } });
+    if (editionHasTag && memory.publishedEdition) {
+      await tx.memoryPublishedEdition.update({
+        where: { id: memory.publishedEdition.id },
+        data: {
+          tagMemberIds: memory.publishedEdition.tagMemberIds.filter(
+            (tagMemberId) => tagMemberId !== member.id,
+          ),
+        },
+      });
+    }
     const now = new Date();
     await tx.memoryTagGuard.upsert({
       where: { memoryId_memberId: { memoryId: memory.id, memberId: member.id } },
@@ -108,16 +142,14 @@ export async function selfUntagMemory(params: {
       requestId,
       changeSummary: {
         memberId: member.id,
+        removedDraftTag: Boolean(draftTag),
+        removedPublishedEditionTag: editionHasTag,
         draftRevisionBefore: memory.draftRevision,
         draftRevisionAfter: updatedMemory.draftRevision,
       },
     });
-    const refreshed = await tx.memory.findUniqueOrThrow({
-      where: { id: memory.id },
-      include: memoryWithScenesInclude,
-    });
-    return projectMemoryWithScenes(refreshed);
   }, DB_TRANSACTION_OPTIONS);
+  return getMemoryDetail({ db, actor, familyId, memoryId });
 }
 
 export async function grantMemoryTagConsent(params: {
@@ -142,19 +174,27 @@ export async function grantMemoryTagConsent(params: {
     if (!member || member.ownerUserId !== access.actor.id) {
       throw notFoundOrNoAccessError();
     }
-    const memory = await tx.memory.findFirst({ where: { id: memoryId, familyId } });
+    const memory = await tx.memory.findFirst({
+      where: { id: memoryId, familyId },
+      include: {
+        publishedEdition: {
+          select: { audienceType: true, audienceGroupId: true },
+        },
+      },
+    });
     if (!memory) throw notFoundOrNoAccessError();
-    const permission = await resolveMemoryAccess({
+    const context = await getMemoryAudienceContext({
       db: tx,
       membership: access.membership,
       memory,
+      edition: memory.publishedEdition,
       actorUserId: access.actor.id,
     });
-    if (memory.status === "archived") {
-      if (!permission.canView) throw notFoundOrNoAccessError();
+    const visibility = resolveCurrentVisibility(memory, context);
+    if (!visibility.canView) throw notFoundOrNoAccessError();
+    if (visibility.archived) {
       throw stateConflictError("ความทรงจำที่เก็บเข้าคลังอ่านได้อย่างเดียว");
     }
-    if (!permission.canView) throw notFoundOrNoAccessError();
     const guard = await tx.memoryTagGuard.findUnique({
       where: { memoryId_memberId: { memoryId: memory.id, memberId: member.id } },
     });
@@ -212,15 +252,23 @@ async function assertMemorySelfServiceReplayAccess(params: {
   const { db, actor, familyId, memoryId } = params;
   if (!isUuid(familyId) || !isUuid(memoryId)) throw notFoundOrNoAccessError();
   const access = await requireActiveFamilyMembership(db, actor, familyId);
-  const memory = await db.memory.findFirst({ where: { id: memoryId, familyId } });
+  const memory = await db.memory.findFirst({
+    where: { id: memoryId, familyId },
+    include: {
+      publishedEdition: {
+        select: { audienceType: true, audienceGroupId: true },
+      },
+    },
+  });
   if (!memory) throw notFoundOrNoAccessError();
-  const permission = await resolveMemoryAccess({
+  const context = await getMemoryAudienceContext({
     db,
     membership: access.membership,
     memory,
+    edition: memory.publishedEdition,
     actorUserId: access.actor.id,
   });
-  if (!permission.canView) throw notFoundOrNoAccessError();
+  if (!resolveCurrentVisibility(memory, context).canView) throw notFoundOrNoAccessError();
 }
 
 export async function assertMemorySelfUntagReplayAccess(params: {

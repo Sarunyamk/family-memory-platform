@@ -38,6 +38,10 @@ export const API_ERROR_CODES = {
   duplicateNicknameConfirmRequired: "DUPLICATE_NICKNAME_CONFIRM_REQUIRED",
   confirmRequired: "CONFIRM_REQUIRED",
   memberIsTreeRoot: "MEMBER_IS_TREE_ROOT",
+  publishNotReady: "PUBLISH_NOT_READY",
+  publishConfirmRequired: "PUBLISH_CONFIRM_REQUIRED",
+  audienceSourceNotAllowed: "AUDIENCE_SOURCE_NOT_ALLOWED",
+  memoryArchived: "MEMORY_ARCHIVED",
 } as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[keyof typeof API_ERROR_CODES];
@@ -82,4 +86,8 @@ export const API_ERROR_MESSAGES = {
   duplicateNicknameConfirmRequired: "มีสมาชิกชื่อเล่นนี้อยู่แล้ว กรุณายืนยันก่อนสร้าง",
   confirmRequired: "กรุณายืนยันรายการแจ้งเตือนก่อนบันทึก",
   memberIsTreeRoot: "ไม่สามารถลบสมาชิกที่เป็นจุดเริ่มต้นผังได้ กรุณาเปลี่ยนจุดเริ่มต้นก่อน",
+  publishNotReady: "ยังไม่พร้อมเผยแพร่ กรุณาตรวจสอบชื่อ ฉาก และสื่ออีกครั้ง",
+  publishConfirmRequired: "การเปลี่ยนผู้ชมเป็นวงกว้างขึ้นต้องยืนยันก่อนเผยแพร่",
+  audienceSourceNotAllowed: "สื่อบางรายการไม่สามารถเผยแพร่ให้ผู้ชมใหม่ได้",
+  memoryArchived: "ความทรงจำนี้เก็บเข้าคลังแล้ว อ่านได้อย่างเดียว",
 } as const;
