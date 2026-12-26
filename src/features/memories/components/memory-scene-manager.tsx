@@ -99,7 +99,7 @@ export function MemorySceneManager({
           />
           <span>{MEMORIES_CONTENT.sceneUploadConsent}</span>
         </label>
-        <div>
+        <div className="flex flex-wrap gap-3">
           <Button
             type="button"
             variant="primary"
@@ -112,6 +112,11 @@ export function MemorySceneManager({
           >
             {uploading ? MEMORIES_CONTENT.sceneUploading : MEMORIES_CONTENT.sceneUploadButton}
           </Button>
+          {uploading ? (
+            <Button type="button" variant="secondary" onClick={() => void control.cancelUpload()}>
+              {MEMORIES_CONTENT.sceneUploadCancel}
+            </Button>
+          ) : null}
         </div>
       </div>
       {control.scenes.length === 0 ? (

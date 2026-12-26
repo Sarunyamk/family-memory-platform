@@ -168,6 +168,8 @@ export const MEMORIES_CONTENT = {
   sceneUploadButton: "อัปโหลดและเพิ่มฉาก",
   sceneUploading: "กำลังอัปโหลด...",
   sceneUploadFailed: "อัปโหลดไฟล์ไม่สำเร็จ",
+  sceneUploadCancel: "ยกเลิกการอัปโหลด",
+  sceneUploadCancelled: "ยกเลิกการอัปโหลดแล้ว",
   createCancel: "ยกเลิก",
   lifecycleTitle: "จัดการความทรงจำ",
   lifecyclePublish: "เผยแพร่",

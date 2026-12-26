@@ -8,7 +8,7 @@
 
 - เพิ่มส่วนอัปโหลดรูป/วิดีโอใหม่ใน `MemorySceneManager`: file input (`image/jpeg/png/webp/heic/heif`, `video/mp4`), checkbox ยืนยันสิทธิ์, ปุ่ม `อัปโหลดและเพิ่มฉาก`
 - Hook `uploadAndAdd(file, consent)`: ตรวจ consent → `requestMemoryDraftMediaUpload` (`POST .../draft/media-uploads`, K1 key `crypto.randomUUID()`, purpose image/video, `consentAttestation:true`, `aiGenerated:false`) → `putMediaUploadFile` (signed PUT จาก `@/features/members/utils/put-media-upload-file`) → `requestCompleteMediaUpload` (`POST .../media-uploads/{uploadId}/complete`, K2 key) → รับ `mediaId` → `addScene(mediaId)` ผ่าน `POST .../draft/scenes` เดิม
-- Error ทุกช่วงแสดงข้อความรวม; ยังไม่รองรับ duplicate-choice/retry/cancel/consent-hold flow (อยู่ใน 6D-B2b2b2)
+- Error ทุกช่วงแสดงข้อความรวม; ระหว่างอัปโหลดมีปุ่ม `ยกเลิกการอัปโหลด` (เรียก `DELETE /api/families/{familyId}/media-uploads/{uploadId}` และหยุด flow ด้วย run token); PUT ล้มเหลวจะ discard upload best-effort; retry ทำได้โดยเลือกไฟล์เดิมแล้วกดอัปโหลดอีกครั้ง; ยังไม่รองรับ duplicate-choice/consent-hold flow (อยู่ใน 6D-B2b2b2 ถัดไป)
 - ใช้ utils เดิมของ member upload flow ชั่วคราว (ไม่สร้างโค้ดซ้ำ) — ไม่มี dependency/migration; ไม่มี `if (`/`switch (` ใน `.tsx`
 
 ## ไฟล์
@@ -19,7 +19,7 @@
 ## หลักฐาน
 
 - `pnpm format:check`, `pnpm lint` (0 warnings), `pnpm typecheck`, `pnpm test` (**229 passed / 46 skipped**), `pnpm build` → ผ่าน
-- **ยังไม่ได้รัน browser smoke / upload จริงกับ R2** สำหรับ flow นี้; ไม่ได้ทดสอบ duplicate/consent-hold/error UI, video upload, mobile 390, axe, e2e/integration
+- **ยังไม่ได้รัน browser smoke / upload จริงกับ R2** สำหรับ flow นี้; ไม่ได้ทดสอบ cancel/cleanup, duplicate/consent-hold/error UI, video upload, mobile 390, axe, e2e/integration
 
 ## ข้อจำกัด / งานถัดไป
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { MemoryView } from "@/domain/schemas/memory";
 import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import { MEMORIES_CONTENT } from "../constants/memories-content";
@@ -28,7 +28,9 @@ export function useMemorySceneManager(params: {
   const [scenes, setScenes] = useState<MemoryView["scenes"]>([...initialScenes]);
   const [draftRevision, setDraftRevision] = useState(initialDraftRevision);
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [activeUploadId, setActiveUploadId] = useState<string | null>(null);
   const [showPicker, setShowPicker] = useState(false);
+  const uploadRunRef = useRef(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
   const [textDrafts, setTextDrafts] = useState<Record<string, string>>({});
@@ -96,12 +98,36 @@ export function useMemorySceneManager(params: {
     );
   }
 
+  async function discardUpload(uploadId: string): Promise<void> {
+    await fetch(
+      `/api/families/${encodeURIComponent(familyId)}/media-uploads/${encodeURIComponent(uploadId)}`,
+      {
+        method: "DELETE",
+        headers: { accept: "application/json" },
+        credentials: "same-origin",
+        cache: "no-store",
+      },
+    ).catch(() => undefined);
+  }
+
+  async function cancelUpload(): Promise<void> {
+    if (!activeUploadId) return;
+    uploadRunRef.current += 1;
+    const uploadId = activeUploadId;
+    setActiveUploadId(null);
+    setPendingId(null);
+    setNoticeMessage(MEMORIES_CONTENT.sceneUploadCancelled);
+    await discardUpload(uploadId);
+  }
+
   async function uploadAndAdd(file: File, consent: boolean): Promise<boolean> {
     if (!consent) {
       setErrorMessage(MEMORIES_CONTENT.sceneUploadConsentRequired);
       return false;
     }
     if (pendingId) return false;
+    const run = uploadRunRef.current + 1;
+    uploadRunRef.current = run;
     setPendingId("upload");
     setErrorMessage(null);
     setNoticeMessage(null);
@@ -116,22 +142,29 @@ export function useMemorySceneManager(params: {
       setErrorMessage(MEMORIES_CONTENT.sceneErrorPrefix + formatApiErrorNotice(initiate.error));
       return false;
     }
+    const uploadId = initiate.data.uploadId;
+    setActiveUploadId(uploadId);
     const uploaded = await putMediaUploadFile({
       url: initiate.data.uploadAuthorization.url,
       method: initiate.data.uploadAuthorization.method,
       headers: initiate.data.uploadAuthorization.headers,
       file,
     });
+    if (uploadRunRef.current !== run) return false;
     if (!uploaded) {
+      await discardUpload(uploadId);
+      setActiveUploadId(null);
       setPendingId(null);
       setErrorMessage(MEMORIES_CONTENT.sceneErrorPrefix + MEMORIES_CONTENT.sceneUploadFailed);
       return false;
     }
     const completed = await requestCompleteMediaUpload({
       familyId,
-      uploadId: initiate.data.uploadId,
+      uploadId,
       idempotencyKey: globalThis.crypto.randomUUID(),
     });
+    if (uploadRunRef.current !== run) return false;
+    setActiveUploadId(null);
     if (!completed.ok || completed.data.status !== "ready") {
       setPendingId(null);
       setErrorMessage(
@@ -173,6 +206,7 @@ export function useMemorySceneManager(params: {
     closePicker: () => setShowPicker(false),
     addScene,
     uploadAndAdd,
+    cancelUpload,
     moveScene,
     saveSceneText,
     deleteScene,
