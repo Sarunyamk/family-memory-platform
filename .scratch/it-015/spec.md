@@ -126,11 +126,14 @@ Dependencies: ADR-0021/0022/0024/0031/0034, ADR-0074, IT-008 Life Book read, IT-
 ## Slice 6D-B3c — Revision-conflict refresh UI + mobile/axe smoke (committed 2026-12-26 `b1ae8cc`, ADR-0092)
 
 - `useMemoryDraftMetadataForm`/`useMemorySceneManager` เพิ่ม `refreshLatest`; ฟอร์ม draft + scene manager แสดง `role="alert"` พร้อมปุ่ม `โหลดข้อมูลล่าสุด`; unit **231 passed/46 skipped**, format/lint/typecheck/build ผ่าน (0 warnings); targeted browser smoke production build + dev DB ผ่าน (409 conflict + refresh โหลดค่าล่าสุดทั้ง draft/scene, mobile 390 ไม่มี overflow, ปุ่ม 48px, axe WCAG 2.2 AA 0 violations ทั้ง mobile dialog เปิด/desktop, no page errors, restore fixture ครบ); **ไม่ได้รัน e2e/integration ตามกฎ lightweight**; axe/mobile ครอบคลุมเฉพาะหน้า detail/state ที่ทดสอบ; ยังไม่ได้ทดสอบ browser smoke แยกของ audience/event date/cover picker
+## Slice 6D closure verification — audience/event-date/cover picker browser smoke (2026-12-26, working tree รอตรวจ/อนุมัติก่อน commit — ADR-0093)
+
+- Targeted browser smoke production build + dev DB: audience family→group 200/published unchanged; event date day→month 2568/11 200/published unchanged; cover picker เลือกสื่อจริง + clear button + save 200 → coverMediaId set/null/published unchanged; no page errors; restore fixture ครบ; **ไม่มี code change**; ปิดช่องว่าง browser smoke ของ B3a-1/2/3
 ## Next slices (planned; ต้องอนุมัติ scope ก่อนเริ่ม)
 
 1. ~~Slice 2 — scenes/draft media + MediaReference~~ (committed 2026-12-25 `58b0f1c` — ADR-0075)
 2. ~~Slice 3 — tags/self-untag/tag consent~~ (committed 2026-12-26 `4ea273d` — ADR-0076)
 3. ~~Slice 4 — published editions/lifecycle/list/Life Book resolver~~ (committed 2026-12-26 `821f459` — ADR-0077)
 4. ~~Slice 5 — `MemoryLike` PUT/DELETE + counts/visible nicknames ตามสิทธิ์ + permanent delete/no-restore + quota คืนจำนวน + cleanup/reference behavior~~ (committed 2026-12-26 `89f5edb` — ADR-0078)
-5. Slice 6 — UI: ~~6A list + nav + like toggle~~ (committed 2026-12-26 `9a36b55` — ADR-0079) + ~~6B detail + tags + like control~~ (committed 2026-12-26 `333fbee` — ADR-0080) + ~~6C lifecycle/delete actions UI~~ (committed 2026-12-26 `644b015` — ADR-0081) + 6D create/edit/player/conflict/consent states + Motion backlog §15
+5. Slice 6 — UI: ~~6A list + nav + like toggle~~ (committed 2026-12-26 `9a36b55` — ADR-0079) + ~~6B detail + tags + like control~~ (committed 2026-12-26 `333fbee` — ADR-0080) + ~~6C lifecycle/delete actions UI~~ (committed 2026-12-26 `644b015` — ADR-0081) + ~~6D create/edit/player/conflict/consent states~~ (6D-A/B1/B2/B3 ครบ + targeted smoke ปิดแล้ว — ADR-0093) + Motion backlog §15 (ยังไม่ทำ)
 6. Ops/QA: production/proof migration deploy, cleanup/retention, e2e/axe/device/performance proofs เมื่อพร้อม

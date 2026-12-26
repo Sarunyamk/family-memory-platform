@@ -8,3 +8,4 @@
 
 - เพิ่ม select `ผู้ชม` (Family หรือหนึ่งกลุ่มของ Family) ใน `MemoryDraftMetadataForm`; loader โหลด `groups` ของ Family; ส่ง `audience` ผ่าน `PATCH /draft` เดิมพร้อม `expectedDraftRevision`; published edition ยังไม่เปลี่ยนจน publish ใหม่
 - Evidence: `pnpm format:check`, `pnpm lint` (0 warnings), `pnpm typecheck`, `pnpm test` (**229 passed / 46 skipped**), `pnpm build` ผ่าน; ยังไม่ได้รัน browser smoke สำหรับ audience edit/ยังไม่รวม event date/cover/conflict handling
+- อัปเดต 2026-12-26: browser smoke ของ audience edit ผ่านแล้ว — ดู [ADR-0093](0093-it015-slice6d-closure-verification.md)

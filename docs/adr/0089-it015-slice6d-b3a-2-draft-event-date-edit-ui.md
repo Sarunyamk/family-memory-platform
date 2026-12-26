@@ -9,4 +9,4 @@
 - เพิ่มช่อง Event Date ใน `MemoryDraftMetadataForm`: precision unknown/year/month/day (พ.ศ.) + ปี/เดือน/วันตาม precision
 - `DraftMetadataField` เพิ่ม eventPrecision/eventYear/eventMonth/eventDay; payload ส่ง `eventDate` ผ่าน `PATCH /draft` เดิมพร้อม `expectedDraftRevision`; validate ด้วย `updateMemoryDraftInputSchema`
 - published edition ไม่เปลี่ยนจน publish ใหม่; ยังไม่รวม cover media edit
-- Evidence: `pnpm format:check`, `pnpm lint` (0 warnings), `pnpm typecheck`, `pnpm test` (**229 passed / 46 skipped**), `pnpm build` ผ่าน; **ยังไม่ได้รัน browser smoke ของ event date edit**
+- Evidence: `pnpm format:check`, `pnpm lint` (0 warnings), `pnpm typecheck`, `pnpm test` (**229 passed / 46 skipped**), `pnpm build` ผ่าน; **ยังไม่ได้รัน browser smoke ของ event date edit** — อัปเดต 2026-12-26: browser smoke ผ่านแล้ว ดู [ADR-0093](0093-it015-slice6d-closure-verification.md)
