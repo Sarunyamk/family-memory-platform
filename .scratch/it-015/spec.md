@@ -123,6 +123,9 @@ Dependencies: ADR-0021/0022/0024/0031/0034, ADR-0074, IT-008 Life Book read, IT-
 ## Slice 6D-B3b — Self-untag and tag-consent UI (committed 2026-12-26 `88f0ed9`, ADR-0091)
 
 - ส่วนแท็กบนหน้า detail: `MemoryTagActions` + `useMemoryTagActions` — ปุ่มถอดแท็กตัวเอง (confirm dialog) → POST `/self-untag` พร้อม `expectedDraftRevision`; ปุ่มยินยอมให้แท็กอีกครั้ง → POST `/tag-consents`; loader เพิ่ม `viewerTagActions` จาก owned Members + guards (`resolveViewerTagActions` + unit test +2); archived ไม่แสดง actions; unit **231 passed/46 skipped**, format/lint/typecheck/build ผ่าน (0 warnings); browser smoke production build + dev DB ผ่าน (untag/confirm/cancel/pending consent/blocked 422 `TAG_CONSENT_REQUIRED`/consent 200/guard reconsented/no page errors); **ไม่ได้รัน e2e/integration/axe ตามกฎ lightweight**; ยังไม่ทดสอบ archived/no-owned-member/401/mobile
+## Slice 6D-B3c — Revision-conflict refresh UI + mobile/axe smoke (committed 2026-12-26 `b1ae8cc`, ADR-0092)
+
+- `useMemoryDraftMetadataForm`/`useMemorySceneManager` เพิ่ม `refreshLatest`; ฟอร์ม draft + scene manager แสดง `role="alert"` พร้อมปุ่ม `โหลดข้อมูลล่าสุด`; unit **231 passed/46 skipped**, format/lint/typecheck/build ผ่าน (0 warnings); targeted browser smoke production build + dev DB ผ่าน (409 conflict + refresh โหลดค่าล่าสุดทั้ง draft/scene, mobile 390 ไม่มี overflow, ปุ่ม 48px, axe WCAG 2.2 AA 0 violations ทั้ง mobile dialog เปิด/desktop, no page errors, restore fixture ครบ); **ไม่ได้รัน e2e/integration ตามกฎ lightweight**; axe/mobile ครอบคลุมเฉพาะหน้า detail/state ที่ทดสอบ; ยังไม่ได้ทดสอบ browser smoke แยกของ audience/event date/cover picker
 ## Next slices (planned; ต้องอนุมัติ scope ก่อนเริ่ม)
 
 1. ~~Slice 2 — scenes/draft media + MediaReference~~ (committed 2026-12-25 `58b0f1c` — ADR-0075)

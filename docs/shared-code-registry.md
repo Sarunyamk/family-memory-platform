@@ -338,6 +338,11 @@
 - Reuse/behavior: `assertQuotaAllowsNewItem`, `acquireTransactionAdvisoryLock` (`memory:{id}`), `writeAuditEvent`, `executeIdempotentMutation` (K1), `redactMediaUploadResultForReplay`; `MediaReference` ownerType `memory_draft_scene`, ownerId sceneId, slotKey `media`; no new dependency/library
 - Tests/evidence: unit **217 passed/46 skipped** (+5), format/lint/typecheck/build ผ่าน; migration applied dev DB only; HTTP smoke production build + dev DB verified add/insert/patch/reorder/delete/reindex/detail, validation 422/409, MediaReference counts, cap 20→21 `MEDIA_CAP_REACHED`, upload validation 422/404, no page errors; upload complete/R2 จริงไม่ได้ทดสอบใน smoke; e2e/integration/axe ไม่ได้รันตามกฎ lightweight; cleanup restore `memory` 0/`quota` 0/`media_reference` 0/rateLimit cleared (append-only audit/idempotency คงอยู่)
 
+## หมายเหตุ IT-015 Slice 6D-B3c — Revision-conflict refresh UI + mobile/axe smoke (2026-12-26, committed 2026-12-26 `b1ae8cc`, ADR-0092)
+
+- Features: `src/features/memories/{hooks/use-memory-draft-metadata-form.ts,hooks/use-memory-scene-manager.ts,components/memory-draft-metadata-form.tsx,components/memory-scene-manager.tsx,constants/memories-content.ts}`
+- Behavior: error block `role="alert"` + ปุ่ม `โหลดข้อมูลล่าสุด` (`refreshLatest` → `router.refresh()`) ให้ draft form และ scene manager; scene refresh ยกเลิก upload run/ปิด picker/ล้าง text drafts; no migration/dependency; no `if (`/`switch (` ใน `.tsx`
+- Tests/evidence: unit **231 passed/46 skipped**, format/lint/typecheck/build ผ่าน (0 warnings); targeted browser smoke production build + dev DB ผ่าน (draft/scene 409 conflict + refresh โหลดค่าล่าสุด + error หาย + restore 200; mobile 390 overflow 0, ปุ่ม 48px, axe WCAG 2.2 AA 0 violations ทั้ง mobile dialog เปิด/desktop, no page errors; restore fixture ครบ); e2e/integration ไม่ได้รันตามกฎ lightweight
 ## หมายเหตุ IT-015 Slice 6D-B3b — Self-untag and tag-consent UI (2026-12-26, committed 2026-12-26 `88f0ed9`, ADR-0091)
 
 - Features: `src/features/memories/{utils/resolve-viewer-tag-actions.ts(+test),utils/request-memory-tag-actions.ts,hooks/use-memory-tag-actions.ts,components/memory-tag-actions.tsx,server/load-memory-detail-page-data.ts,constants/memories-content.ts}`, `src/app/families/[familyId]/memories/[memoryId]/page.tsx`
