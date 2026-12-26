@@ -2,7 +2,7 @@
 
 อัปเดต: 2026-12-25 — ขยายจาก reference ผู้ใช้รอบล่าสุด (Ambient Animation, Scroll Storytelling, Mascot Behavior System, Physical Interaction/Modern Skeuomorphism, Signature Animation, Family Tree Animation, Emotional Animation, Easter Eggs, Motion Levels, Definition of Done) ใช้คู่กับ [ADR-0047](adr/0047-mascot-and-motion-design.md), [ADR-0060](adr/0060-shared-polish-home-login-transitions-and-profile-book.md), [ADR-0061](adr/0061-animation-system-ambient-scroll-mascot-and-dod.md), [mascot-design-and-motion.md](mascot-design-and-motion.md), [shared-code-registry.md](shared-code-registry.md)
 
-> **สรุปงาน Motion/Animation ที่ยังทำไม่เสร็จ (กลับมาทำที่นี่):** รวบรวมไว้ที่ §15 Backlog ด้านล่าง — อัปเดตล่าสุด 2026-12-26; ห้ามติ๊กงานที่ยังไม่มีหลักฐาน/ผลรันจริง
+> **สรุปงาน Motion/Animation ที่ยังทำไม่เสร็จ (กลับมาทำที่นี่):** รวบรวมไว้ที่ §15 Backlog ด้านล่าง — อัปเดตล่าสุด 2026-12-27; ห้ามติ๊กงานที่ยังไม่มีหลักฐาน/ผลรันจริง
 
 ## 1. กติกากลาง
 
@@ -131,8 +131,8 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 
 | User Action | Animation | Priority | สถานะ |
 | --- | --- | --- | --- |
-| ขยายกิ่งลูกหลาน | เส้นเติบโต + การ์ดปรากฏตามรุ่น | Must | **Partial:** card entrance stagger + fitView; line growth ต่อเนื่อง Planned |
-| พับกิ่งลูกหลาน | การ์ดย่อ/เคลื่อนกลับหาพ่อแม่ | Must | **Partial:** fold ซ่อน nodes + fitView; exit morph Planned |
+| ขยายกิ่งลูกหลาน | เส้นเติบโต + การ์ดปรากฏตามรุ่น | Must | **Partial:** card entrance stagger + fitView (เดิม) + expand enter morph/stagger ตามรุ่น (M1.2, 2026-12-27, ADR-0105); line growth ต่อเนื่อง Planned (M1.4–M1.5) |
+| พับกิ่งลูกหลาน | การ์ดย่อ/เคลื่อนกลับหาพ่อแม่ | Must | **Implemented (2026-12-27, ADR-0105):** hidden cards (ghosts) glide กลับ anchor ของกิ่ง + inner card scale/fade 280ms ก่อน unmount; badge/fitView เหมือนเดิม; reduced motion ซ่อนทันที |
 | เปลี่ยน Group | การ์ดร่วมคงตำแหน่งต่อเนื่อง | Must | Planned (route remount/fade; shared card continuity ต้องออกแบบเพิ่ม) |
 | เปลี่ยน Root | กล้องเคลื่อนหาศูนย์กลางใหม่ | Must | **Partial:** fitView หลังเปลี่ยน revision; camera animation Planned |
 | จัด Layout ใหม่ | การ์ดเคลื่อนต่อเนื่อง | Must | **Implemented (2026-12-26, ADR-0103):** shared cards start at previous layout positions across branch/root remounts and glide to new positions (280ms transform transition); reduced motion jumps to final positions |
@@ -208,7 +208,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 ### 15.1 Family Tree — Must ก่อน (ดู §10)
 
 - [x] **Node layout interpolation / relayout morph** เมื่อพับ/ขยาย/เปลี่ยน root/group/จัด layout ใหม่: การ์ดเคลื่อนต่อเนื่องไม่กระโดด — `selectMorphStartPositions`/`readTreeLayoutPositions`/`saveTreeLayoutPositions` + `useTreeLayoutMorph` + CSS node transform transition 280ms; reduced static 2026-12-26, ADR-0103; unit +2, browser smoke ผ่าน (family→group 15 distinct transforms, reduced 1)
-- [ ] **Fold exit/enter morph:** การ์ดลูกหลานย่อ/เคลื่อนกลับหาพ่อแม่ก่อนซ่อน (ตอนนี้ hide nodes + fitView เท่านั้น)
+- [x] **Fold exit/enter morph:** การ์ดลูกหลานย่อ/เคลื่อนกลับหาพ่อแม่ก่อนซ่อน + ตอนขยายเริ่มจาก anchor/parent ที่เห็นอยู่แล้ว glide ไปตำแหน่งจริงพร้อม stagger ตามรุ่น — `buildCollapseFoldMotion`/`buildExpandFoldMotion` + `useTreeFoldMotion` + CSS fold-exit/enter (ปิด `onlyRenderVisibleElements` ชั่วคราวกัน React Flow cull node ที่ delay สูง) 2026-12-27, ADR-0105; unit +3, browser smoke desktop+mobile ผ่าน (ghost 17 transforms, entering 7 ใบ 16–17 transforms, reduced static, axe/overflow 0)
 - [ ] **Camera animation:** เปลี่ยน root/group เป็น camera flight ต่อเนื่อง + fitView; เปลี่ยน group ให้การ์ดที่ใช้ร่วมกันคงตำแหน่งต่อเนื่อง (`TreeBranchSwitcher` remount/fade อยู่)
 - [ ] **Edge draw/fade:** สร้างความสัมพันธ์แล้วเส้นวาดจากต้นทาง→ปลายทาง; ลบแล้วค่อย ๆ หาย (relationship manager UI มีแล้ว — ยังไม่ผูก animation; `TreeRelationshipEdge`)
 - [x] **Zoom in/out detail reveal:** รายละเอียดบนการ์ดค่อย ๆ ปรากฏ/ลดตาม zoom — `getTreeDetailReveal` + CSS variables (`--tree-detail-reveal`/`--tree-detail-shift`), life-years reveal 0.55–0.85 zoom, reduced static visible 2026-12-26, ADR-0101; unit +2, browser smoke ผ่าน
@@ -272,7 +272,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 - [ ] **ได้รับ User Approval** ก่อนระบุว่า UI/Motion สมบูรณ์
 - [ ] ตรวจ Firefox/Safari/200% zoom/device เพิ่มเติมจากหลักฐาน Chromium/Playwright เดิม
 
-### 15.10 แผนทำ Motion รอบถัดไป (อัปเดต 2026-12-26 — ต้องอนุมัติ scope ก่อนเริ่มแต่ละ increment)
+### 15.10 แผนทำ Motion รอบถัดไป (อัปเดต 2026-12-27 — ต้องอนุมัติ scope ก่อนเริ่มแต่ละ increment)
 
 > แผนนี้ไม่เปลี่ยนสถานะ `[x]` ของ §15.1–§15.9 — รายการที่ยัง `[ ]` คือยังไม่ทำ. ทุก increment ต้องทำเป็น slice เล็ก (code + unit test + targeted browser smoke + ADR + อัปเดตเอกสาร), คง `prefers-reduced-motion` เป็น final static state, ไม่บล็อกการอ่าน/แก้ไขข้อมูล, success effect รอ server ยืนยันก่อน, ใช้ transform/opacity เป็นหลัก, ไม่เพิ่ม dependency/บริการเสียเงินโดยไม่คุยก่อน
 
@@ -283,7 +283,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 | ID | Increment | แนวทาง/ขอบเขต | Acceptance / หลักฐานที่ต้องมี | สถานะ |
 | --- | --- | --- | --- | --- |
 | M1.1 | **Node layout interpolation / relayout morph** | คงตำแหน่ง node ที่แสดงบน canvas แล้ว interpolate ไปตำแหน่งใหม่เมื่อ fold/expand/เปลี่ยน root/group/จัด layout (React Flow node position interpolation + FLIP/transform; ไม่อ่าน/แก้ layout ฝั่ง server) | การ์ดเคลื่อนต่อเนื่องไม่กระโดดในทุกกรณี; fold badge/selection ไม่กระพริบ; reduced motion = ตำแหน่งสุดท้ายทันที; unit + browser smoke fold/expand/root; ไม่มี overflow | Implemented 2026-12-26 (ADR-0103) |
-| M1.2 | **Fold exit/enter morph** | ตอนพับ: การ์ดลูกหลานย่อ/เคลื่อนกลับหาพ่อแม่/จุดเริ่มกิ่งก่อนซ่อน; ตอนขยาย: ย้อนกลับพร้อม stagger ตามรุ่น (ใช้ `compute-tree-fold-view` + exit animation) | พับแล้วไม่มีการ์ดค้าง/กระโดด; badge ซ่อน N คนถูกต้อง; reduced motion ซ่อน/แสดงทันที; browser smoke พับ/ขยาย | Planned |
+| M1.2 | **Fold exit/enter morph** | ตอนพับ: การ์ดลูกหลานย่อ/เคลื่อนกลับหาพ่อแม่/จุดเริ่มกิ่งก่อนซ่อน; ตอนขยาย: ย้อนกลับพร้อม stagger ตามรุ่น (ใช้ `compute-tree-fold-view` + exit animation) | พับแล้วไม่มีการ์ดค้าง/กระโดด; badge ซ่อน N คนถูกต้อง; reduced motion ซ่อน/แสดงทันที; browser smoke พับ/ขยาย | Implemented 2026-12-27 (ADR-0105) |
 | M1.3 | **Camera animation root/group + fitView** | เปลี่ยน root/group เป็น camera flight ต่อเนื่องด้วย motion duration; เปลี่ยน group ผ่าน `TreeBranchSwitcher` ให้การ์ดที่อยู่ทั้งสองสาขาคงตำแหน่ง/เคลื่อนต่อเนื่อง (ต้องตัดสินใจ View Transitions API vs คง canvas ข้าม query/FLIP) | root/group/ปุ่ม fit/จุดเริ่มต้นเคลื่อนต่อเนื่อง; กลับจาก group แล้ว viewport/fold เดิมตาม storage; reduced motion กระโดดทันที; decision note ใน ADR | Planned (มี decision gate) |
 | M1.4 | **Edge draw/fade** | สร้างความสัมพันธ์แล้วเส้นวาดจากต้นทาง→ปลายทาง (stroke dash/pathLength ตาม segment); ลบแล้วค่อย ๆ หาย; ส่ง arrival intent จาก relationship manager (เช่น marker keyed treeRevision/relationshipId) แล้วเล่นบนผัง | วาดเฉพาะเส้นใหม่/เปลี่ยน; ไม่ replay ทั้งผัง; reduced static; unit flow model + browser smoke (ถ้า cross-route ต้องมี fallback) | Planned |
 | M1.5 | **Growing Roots + card deal + expand branch line growth** | เพิ่มสมาชิก/ความสัมพันธ์แล้วกิ่งงอกจากสมาชิกเดิมก่อนการ์ดใหม่ปรากฏ; การ์ดใหม่แจกจากกอง/deck + entrance stagger ตามรุ่น; ขยายกิ่งแล้วเส้นเติบโตต่อเนื่อง; ใช้ pattern arrival marker แบบ `findAddedScene`/Polaroid | กิ่งวาดจาก parent → การ์ดใหม่ปรากฏหลัง server ยืนยัน; reduced motion แสดงการ์ด/เส้นสุดท้ายทันที; browser smoke สร้างสมาชิก/ความสัมพันธ์แล้วกลับผัง | Planned (ผูกกับ §15.1/§15.5) |

@@ -1,6 +1,6 @@
 # สถานะปัจจุบัน / เริ่มทำงานต่อที่นี่
 
-อัปเดต: 2026-12-26
+อัปเดต: 2026-12-27
 
 ไฟล์นี้เป็น snapshot สถานะงานปัจจุบันพร้อมลิงก์ไปรายละเอียด ให้ตรวจ `git status`, `git log` และ [แผนงานรวม / work-plan](work-plan.md) ก่อนลงมือเสมอ; รายละเอียดหลักฐานอยู่ใน [PROGRESS](PROGRESS.md), ADRs และ specs รายโมดูล
 
@@ -20,7 +20,7 @@
 - **Phase 3 — Family Tree & Life Book:** 🔄 core ทำแล้ว (Member/Profile/relations/tree/Life Book/media library/real R2 images/member management UI/tree UI+group+temp view) แต่ยังไม่ปิด phase:
   - **IT-011 Slice 2C:** Memories duplicate uploads (2C-3a) ทำแล้ว 2026-12-27 (ADR-0104); ยังเหลือ consent-hold workflow/UI, reference cleanup/orphan retention/bytes, duplicate/audience ต่อ Board/Capsule
   - Member UI ส่วนที่เหลือ (อัปโหลดรูปใหม่ตอนสร้าง, unsaved-changes warning) และ purge scheduler 30 วัน (Ops/IT-019)
-  - performance/device/a11y proofs; Motion M1.2–M1.7 (Family Tree) และ Card-to-Book/shared element
+  - performance/device/a11y proofs; Motion M1.3–M1.7 (Family Tree) และ Card-to-Book/shared element
 - **Phase 4 — Memory Boards & Realtime:** ⏳ ยังไม่เริ่ม (IT-013 Boards, IT-014 Realtime, Motion M4) — **จะเริ่มหลังปิด Memories + Motion ตามคำสั่งผู้ใช้ 2026-12-26**
 - **Phase 5 — Memories:** 🔄 backend + UI Slices 1–6D + IT-011 2C-3a duplicate uploads + targeted closure smokes ทำแล้ว แต่ยังไม่ปิด:
   - ยังเปิด: full e2e/integration/axe/device/perf, video upload/player transition, persistent real-R2 `upload_new` browser proof
@@ -31,19 +31,21 @@
 
 ## งานล่าสุด
 
-- **IT-011 Slice 2C-3a + Memories closure (2026-12-27 — รอตรวจ/อนุมัติ commit, ADR-0104):**
-  - duplicate detection/choice สำหรับ memory draft image uploads (`memory_cover`/`memory_scene_image`) จาก Family library + same-memory draft; generalized replay guards; UI duplicate prompt/cancel/upload_new ใน `MemorySceneManager`; state-continuity fix กัน `router.refresh()` remount ทำ upload state หาย
-  - unit +4 (**252 passed/47 skipped**), targeted `media-duplicate.integration.test.ts` **4/4 passed** (~451s), targeted browser smokes production build + dev DB ผ่าน (real R2 use_existing/cancel, mocked upload_new UI, mobile overflow 0; list/detail desktop+mobile axe 0/overflow 0; picker add/reorder/delete + player forward/backward + mobile axe 0; conflict refresh/axe; self-untag/consent/blocked retag; scene text; player reduced motion; edge API 401/404); format/lint/typecheck/build ผ่าน (0 warnings); no page errors
-  - **ยังไม่ได้รัน:** full e2e/integration/axe/device/perf, video upload/player transition, persistent real-R2 upload_new browser smoke
+- **Motion backlog M1.2 — Fold exit/enter morph (2026-12-27 — committed `7813de5` (code), ADR-0105):**
+  - ตอนพับ: การ์ดลูกหลานที่ถูกซ่อนกลายเป็น ghost ชั่วคราว เคลื่อนกลับ anchor ของกิ่ง + inner card scale/fade 280ms ก่อน unmount; badge `ซ่อน N คน` / fitView อัปเดตทันที
+  - ตอนขยาย: การ์ดที่เปิดใหม่ mount ที่ anchor/nearest visible parent แล้ว glide ไปตำแหน่ง layout พร้อม stagger ตามรุ่น (`70ms`/รุ่น + `28ms`/ลำดับพี่น้อง); reduced motion ซ่อน/แสดงทันที
+  - `buildCollapseFoldMotion`/`buildExpandFoldMotion` + `useTreeFoldMotion` + CSS fold-exit/enter; ปิด `onlyRenderVisibleElements` ชั่วคราวระหว่าง fold motion กัน React Flow cull การ์ดที่ย้ายออกนอก viewport ก่อน fitView (แก้บั๊กการ์ด delay สูงกระโดด)
+  - unit +3 (**255 passed / 47 skipped**, 80 passed / 14 skipped files), `format:check`/`lint` (0 warnings)/`typecheck`/`build` ผ่าน; targeted browser smoke production build + dev DB ผ่าน (desktop: 9→2→9, ghost 7 ใบ 17 transforms, entering 7 ใบ 16–17 transforms + delays 0–168ms, reduced static; mobile 390: 5→2→9 rendered, overflow 0, axe 0 ทั้ง 3 สถานะ); no page errors
+  - **ยังไม่ได้รัน:** full e2e/integration/axe/device/perf, Firefox/Safari/200% zoom; browser smoke ครอบคลุม root branch (nested branch + focus expansion anchor มี unit test)
+- **IT-011 Slice 2C-3a + Memories closure:** committed `f7c72f3` (code) + `45277ca` (docs, ADR-0104), pushed `main` — duplicate detection/choice สำหรับ memory draft image uploads (Family library + same-memory; exact SHA-256; UI duplicate prompt/cancel/upload_new), generalized replay guards, state-continuity fix กัน `router.refresh()` remount ทำ upload state หาย; unit +4 (252 passed), targeted integration 4/4, targeted browser/closure smokes ผ่าน; ยังเปิด full suites/device, video upload/player, persistent real-R2 `upload_new` browser proof
 - **Docs reconciliation:** committed `e73d840`, pushed `main` — เอกสารชุดสถานะ/แผน/INDEX/README/implementation inventory/specs ตรงกันแล้ว
 - **Motion backlog M1.1 — Family Tree layout interpolation / relayout morph:** committed `d8d2693` (code) + `eb2285d` (docs, ADR-0103); pushed `main`
 
 ## ลำดับถัดไป (ตามคำสั่งผู้ใช้ 2026-12-26)
 
-1. **รออนุมัติ commit** งาน Memories closure + IT-011 Slice 2C-3a (feat + docs/ADR-0104 แยก topic)
-2. **ปิด Motion ก่อนไป Boards:** M1.2 fold exit/enter → M1.3 camera root/group (decision gate) → M1.4 edge draw/fade → M1.5 Growing Roots/card deal/expand line → M1.6 Card-to-Book (decision gate) → M1.7 outside-branch polish/reduced audit; Memories/Life Book M2 (M2.1–M2.11) และ M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
-3. **จึงเริ่ม Boards:** IT-013 Board core/UI + Motion M4 → IT-014 Realtime + capacity proof
-4. **งานค้างอื่นที่ติดตามต่อ (ไม่ตกหล่น):** IT-011 Slice 2C consent hold/cleanup, Foundation management UI (account/admin/family/groups/roles/capability/quota/audit), IT-016 security, IT-017 export, IT-018 privacy flow, IT-024 audit, Phase 6 Ops/QA/deploy/restore drill/production-proof migrations/HEIC-device proof, Phase 7 On This Day/Time Capsule — รายละเอียดใน [work-plan](work-plan.md)
+1. **ปิด Motion ก่อนไป Boards:** เริ่ม **M1.3 camera animation root/group + fitView** (decision gate View Transitions vs canvas/FLIP) → M1.4 edge draw/fade → M1.5 Growing Roots/card deal/expand line → M1.6 Card-to-Book (decision gate) → M1.7 outside-branch polish/reduced audit; Memories/Life Book M2 (M2.1–M2.11) และ M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
+2. **จึงเริ่ม Boards:** IT-013 Board core/UI + Motion M4 → IT-014 Realtime + capacity proof
+3. **งานค้างอื่นที่ติดตามต่อ (ไม่ตกหล่น):** IT-011 Slice 2C consent hold/cleanup, Foundation management UI (account/admin/family/groups/roles/capability/quota/audit), IT-016 security, IT-017 export, IT-018 privacy flow, IT-024 audit, Phase 6 Ops/QA/deploy/restore drill/production-proof migrations/HEIC-device proof, Phase 7 On This Day/Time Capsule — รายละเอียดใน [work-plan](work-plan.md)
 
 ## ต้องตัดสินใจ/รอปัจจัยภายนอก
 

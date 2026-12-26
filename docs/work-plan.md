@@ -1,6 +1,6 @@
 # แผนงานรวมที่เหลือ — Our Roots
 
-อัปเดต: 2026-12-26 — แผนกลางฉบับปัจจุบันสำหรับงานที่ยังเหลือทั้งหมด; ใช้คู่กับ [STATUS](STATUS.md), [PROGRESS](PROGRESS.md), [roadmap](roadmap.md), [requirements](requirements.md), [motion-requirements](motion-requirements.md) §15, [boards](boards.md), [board-acceptance](board-acceptance.md), [board-realtime-contract-draft](board-realtime-contract-draft.md) และ [open-questions](open-questions.md)
+อัปเดต: 2026-12-27 — แผนกลางฉบับปัจจุบันสำหรับงานที่ยังเหลือทั้งหมด; ใช้คู่กับ [STATUS](STATUS.md), [PROGRESS](PROGRESS.md), [roadmap](roadmap.md), [requirements](requirements.md), [motion-requirements](motion-requirements.md) §15, [boards](boards.md), [board-acceptance](board-acceptance.md), [board-realtime-contract-draft](board-realtime-contract-draft.md) และ [open-questions](open-questions.md)
 
 ## หลักการ
 
@@ -24,13 +24,14 @@
 รายการที่ยังค้าง/ต้องปิดก่อนถือว่า Memories เสร็จในขอบเขต implementation + targeted verification:
 
 - **Verification closure (2026-12-27 — targeted closure ผ่าน):** list/detail desktop+mobile axe 0/overflow 0; temp draft picker add/reorder/delete, player forward/backward, per-scene axe 0, mobile axe/overflow 0; conflict refresh+axe 0; self-untag/consent/blocked retag; scene text save/restore; player reduced motion; edge API 401/404; duplicate uploads real R2 use_existing/cancel + mocked upload_new UI; integration media-duplicate 4/4 — ยังเปิดเฉพาะ full e2e/integration/axe/device/perf, video upload/player transition, persistent real-R2 upload_new, Firefox/Safari/200% zoom/HEIC (Phase 6)
-- **IT-011 2C-3a — Duplicate/audience สำหรับ Memories uploads (DONE 2026-12-27, ADR-0104):** memory draft image (`memory_cover`/`memory_scene_image`) exact-byte duplicate detection/choice กับ Family library + same-memory draft; UI duplicate prompt/cancel/upload_new ใน `MemorySceneManager`; replay guards/authorizeContext; state-continuity fix สำหรับ router.refresh remount; unit +4, integration 4/4, browser smokes ผ่าน
+- **IT-011 2C-3a — Duplicate/audience สำหรับ Memories uploads (DONE 2026-12-27, ADR-0104, committed `f7c72f3` + `45277ca`):** memory draft image (`memory_cover`/`memory_scene_image`) exact-byte duplicate detection/choice กับ Family library + same-memory draft; UI duplicate prompt/cancel/upload_new ใน `MemorySceneManager`; replay guards/authorizeContext; state-continuity fix สำหรับ router.refresh remount; unit +4, integration 4/4, browser smokes ผ่าน
 - **คงสถานะเปิดของหลักฐานเต็ม:** full e2e/integration/axe/device/Firefox/Safari/200% zoom/perf ยังเป็น Phase 6 (IT-020) — ไม่อ้างผ่านก่อนรันจริง
 - งาน motion ที่เกี่ยวกับ Memories อยู่ใน 1B ด้านล่าง
 
 #### 1B. Motion backlog §15 (ปิดก่อน Boards)
 
-- **M1 Family Tree — ที่เหลือ:** M1.2 Fold exit/enter morph → M1.3 Camera animation root/group + fitView (decision gate View Transitions vs canvas/FLIP) → M1.4 Edge draw/fade → M1.5 Growing Roots + card deal + expand line growth → M1.6 Shared-element Card-to-Book (decision gate shared layout) → M1.7 Outside-branch polish + reduced-motion audit
+- **M1 Family Tree — ทำแล้ว:** M1.1 layout interpolation/relayout morph (ADR-0103, `d8d2693`); M1.2 fold exit/enter morph (ADR-0105, committed `7813de5`, 2026-12-27 — ghost glide กลับ anchor + scale/fade, expand glide จาก anchor พร้อม stagger ตามรุ่น, reduced static, smoke desktop+mobile ผ่าน)
+- **M1 Family Tree — ที่เหลือ:** M1.3 Camera animation root/group + fitView (decision gate View Transitions vs canvas/FLIP) → M1.4 Edge draw/fade → M1.5 Growing Roots + card deal + expand line growth → M1.6 Shared-element Card-to-Book (decision gate shared layout) → M1.7 Outside-branch polish + reduced-motion audit
 - **M2 Mascot & micro-delight (M2.1–M2.11):** pointer-aware gaze; goodbye wave on sign-out; `memoryFound` หลัง publish สำเร็จ/เปิด memory ใหม่; Like heart bloom หลัง Like/Unlike 200; verified checkmark rollout (memory draft save, scene upload/add, member profile save); MediaImage load-in settle; notice enter/leave micro-motion; scene player closing card; Memory detail scroll reveal; seasonal/time mascot variants (ปีใหม่/สงกรานต์/ลอยกระทง/ชุดนอน 22:00–05:00 local); mascot peek ใน Memory empty/end states — แต่ละข้อเป็น increment ย่อย + unit/smoke/ADR/reduced static; success effect หลัง server ยืนยัน
 - **M3 Memories/Life Book physical & scroll:** Fan Spread / Pull-out photo (มีปุ่ม/list ทางเลือกสำหรับ keyboard/touch), Page Curl / Cover Closing, Living Stories ambient/scroll (หน้าอ่านจริงเท่านั้น), Life Comes Alive ต่อจาก M1.6
 - **M5 token/QA ที่ทำได้ก่อน:** ใช้ `MOTION_LEVELS`/`MOTION_MOODS` ใน component เดิม, DoD §15.9 ที่ตรวจได้ (feedback ครบ state, หยุด/เปลี่ยนทิศเมื่อกดซ้ำ, reduced motion ครบ); device performance (LCP/CLS/INP/30fps), Firefox/Safari/200% zoom/device จริง, visual review/video trace และ user approval เป็นหลักฐานที่ยังเปิดจนถึง Phase 6

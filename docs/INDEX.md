@@ -1,6 +1,6 @@
 # ดัชนีเอกสาร Our Roots (Documentation Index)
 
-อัปเดต: 2026-12-26 — ดัชนีนี้แยก **สถานะงานปัจจุบัน**, **ข้อกำหนด/สัญญา v1 frozen** และ **เอกสารประวัติ/r่าง** เพื่อไม่ให้สถานะขัดกัน; เอกสารเก่าที่ยังใช้ชื่อ `*-draft.md` คงชื่อไว้ไม่ให้ลิงก์เดิมเสีย
+อัปเดต: 2026-12-27 — ดัชนีนี้แยก **สถานะงานปัจจุบัน**, **ข้อกำหนด/สัญญา v1 frozen** และ **เอกสารประวัติ/r่าง** เพื่อไม่ให้สถานะขัดกัน; เอกสารเก่าที่ยังใช้ชื่อ `*-draft.md` คงชื่อไว้ไม่ให้ลิงก์เดิมเสีย
 
 ## อ่านก่อนเริ่มงาน
 
@@ -22,7 +22,7 @@
 | [แผนงานรวม / Work Plan](work-plan.md) | แผนงานที่เหลือทั้งหมด: docs reconciliation → ปิด Memories + Motion → Boards IT-013/014 + M4 → Phase 2/5/6/7 ที่เหลือ + decisions |
 | [roadmap](roadmap.md) | Phase 0–7, เกณฑ์ผ่าน, ความสัมพันธ์กับ milestone P0–P5 |
 | [open-questions](open-questions.md) | Decisions/inputs ที่ยังเปิดจริง (OPEN-01–06) + ประวัติ OQ เดิมที่ resolved แล้ว |
-| [implementation-tasks-draft](implementation-tasks-draft.md) | ทะเบียน IT-001–IT-025 สถานะปัจจุบัน (ชื่อไฟล์เดิม; ปรับปรุง 2026-12-26) |
+| [implementation-tasks-draft](implementation-tasks-draft.md) | ทะเบียน IT-001–IT-025 สถานะปัจจุบัน (ชื่อไฟล์เดิม; ปรับปรุง 2026-12-27) |
 | [README หลัก](../README.md) | ภาพรวมโปรเจกต์ วิธีติดตั้ง/รัน/ทดสอบ และลิงก์เอกสาร |
 
 ## 2. ข้อกำหนดและสเปกโมดูล (v1 frozen 2026-12-23 ตาม ADR-0046)
@@ -54,7 +54,7 @@
 
 ## 4. ADRs และเอกสารอ้างอิงอื่น
 
-- [ADRs (docs/adr/)](adr/) — ADR-0001 ถึง ADR-0103; product decisions, stack/conventions, implementation assumptions และ motion increments (ล่าสุด ADR-0103 Family Tree layout morph)
+- [ADRs (docs/adr/)](adr/) — ADR-0001 ถึง ADR-0105; product decisions, stack/conventions, implementation assumptions และ motion increments (ล่าสุด ADR-0105 Family Tree fold exit/enter morph)
 - [GLOSSARY.md](../GLOSSARY.md) — คำศัพท์โดเมนกลาง
 - [Our_Roots_SRS.md](../Our_Roots_SRS.md) — SRS baseline เดิม มีข้อความที่ถูกแทนที่; ไม่ใช่ข้อกำหนดปัจจุบันโดยลำพัง
 - [prototype/README.md](../prototype/README.md) · [prototype/tests/README.md](../prototype/tests/README.md) — prototype HTML mock + 15 tests เดิม; เป็น reference/UX ไม่ใช่ production หรือ acceptance evidence
