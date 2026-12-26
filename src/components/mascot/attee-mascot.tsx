@@ -89,6 +89,7 @@ export function AtteeMascot({
       aria-label={interactive ? interactionLabel : undefined}
       aria-hidden={ariaHidden}
       data-mascot-state={effectiveState}
+      data-mascot-active={active ? "true" : "false"}
       onClick={interactive ? handleActivate : undefined}
       onKeyDown={interactive ? handleKeyDown : undefined}
       className={joinClassNames(
@@ -395,14 +396,18 @@ export function AtteeMascot({
           stroke-linecap="round"
         />
         <g className="attee-eye">
-          <ellipse cx="118" cy="160" rx="13" ry="17" fill="var(--or-attee-ink)" />
-          <circle cx="113" cy="153" r="5.5" fill="var(--or-surface)" />
-          <circle cx="124" cy="167" r="2.6" fill="var(--or-surface)" />
+          <g className="attee-eye-gaze">
+            <ellipse cx="118" cy="160" rx="13" ry="17" fill="var(--or-attee-ink)" />
+            <circle cx="113" cy="153" r="5.5" fill="var(--or-surface)" />
+            <circle cx="124" cy="167" r="2.6" fill="var(--or-surface)" />
+          </g>
         </g>
         <g className="attee-eye">
-          <ellipse cx="182" cy="160" rx="13" ry="17" fill="var(--or-attee-ink)" />
-          <circle cx="177" cy="153" r="5.5" fill="var(--or-surface)" />
-          <circle cx="188" cy="167" r="2.6" fill="var(--or-surface)" />
+          <g className="attee-eye-gaze">
+            <ellipse cx="182" cy="160" rx="13" ry="17" fill="var(--or-attee-ink)" />
+            <circle cx="177" cy="153" r="5.5" fill="var(--or-surface)" />
+            <circle cx="188" cy="167" r="2.6" fill="var(--or-surface)" />
+          </g>
         </g>
         <ellipse cx="102" cy="188" rx="13" ry="7" fill="var(--or-attee-blush)" opacity=".45" />
         <ellipse cx="198" cy="188" rx="13" ry="7" fill="var(--or-attee-blush)" opacity=".45" />

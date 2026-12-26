@@ -1127,9 +1127,23 @@
   transform-origin: center;
 }
 
+.attee-eye-gaze {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .attee-eye {
     animation: att-e-blink 5.4s ease-in-out infinite;
+  }
+
+  [data-mascot-state="idle"] .attee-eye-gaze,
+  [data-mascot-state="longIdle"] .attee-eye-gaze {
+    animation: att-e-gaze 11s ease-in-out infinite;
+  }
+
+  [data-mascot-active="false"] .attee-eye-gaze {
+    animation-play-state: paused;
   }
 
   .att-e-accessory--wave {
@@ -1151,6 +1165,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .attee-eye,
+  .attee-eye-gaze,
   .attee-accessory {
     animation: none !important;
   }
@@ -1164,6 +1179,25 @@
   }
   95% {
     transform: scaleY(0.08);
+  }
+}
+
+@keyframes att-e-gaze {
+  0%,
+  14%,
+  40%,
+  54%,
+  80%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  34% {
+    transform: translateX(-3.2px);
+  }
+  60%,
+  74% {
+    transform: translateX(3.2px);
   }
 }
 

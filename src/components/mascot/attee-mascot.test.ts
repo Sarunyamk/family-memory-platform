@@ -59,4 +59,16 @@ describe("AtteeMascot", () => {
     expect(longIdleSource).toContain('document.addEventListener("pointerdown", reset');
     expect(longIdleSource).toContain('document.addEventListener("keydown", reset');
   });
+
+  it("pans idle mascot eyes with active visibility pausing and reduced-motion off", () => {
+    const css = fs.readFileSync(new URL("../../app/globals.css", import.meta.url), "utf8");
+    expect(source.match(/attee-eye-gaze/g)?.length).toBe(2);
+    expect(source).toContain("data-mascot-active");
+    expect(css).toContain("@keyframes att-e-gaze");
+    expect(css).toContain('[data-mascot-active="false"] .attee-eye-gaze');
+    expect(css).toContain('[data-mascot-state="idle"] .attee-eye-gaze');
+    expect(css).toMatch(
+      /@media \(prefers-reduced-motion: reduce\) \{\s*\.attee-eye,\s*\.attee-eye-gaze,/,
+    );
+  });
 });
