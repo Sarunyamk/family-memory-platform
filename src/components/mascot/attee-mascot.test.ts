@@ -3,11 +3,16 @@ import { describe, expect, it } from "vitest";
 import {
   ATTEE_MASCOT_BEHAVIORS,
   ATTEE_MASCOT_DEFAULT_LABELS,
+  ATTEE_MASCOT_LONG_IDLE_MS,
   ATTEE_MASCOT_STATES,
 } from "./mascot-state";
 
 const source = fs.readFileSync(new URL("./attee-mascot.tsx", import.meta.url), "utf8");
 const stateSource = fs.readFileSync(new URL("./mascot-state.ts", import.meta.url), "utf8");
+const longIdleSource = fs.readFileSync(
+  new URL("./use-mascot-long-idle.ts", import.meta.url),
+  "utf8",
+);
 
 describe("AtteeMascot", () => {
   it("includes the separated arms-down layer from the v2 mascot concept", () => {
@@ -42,5 +47,16 @@ describe("AtteeMascot", () => {
     expect(source).toContain('role={interactive ? "button" : undefined}');
     expect(source).toContain("attee-eye");
     expect(source).toContain("<AtteeMascotAccessory");
+  });
+
+  it("auto-settles idle mascots into longIdle with activity and visibility resets", () => {
+    expect(ATTEE_MASCOT_LONG_IDLE_MS).toBeGreaterThan(0);
+    expect(source).toContain("useMascotLongIdle");
+    expect(source).toContain("longIdleAfterMs");
+    expect(source).toContain("motionKey");
+    expect(longIdleSource).toContain("ATTEE_MASCOT_LONG_IDLE_MS");
+    expect(longIdleSource).toContain("setLongIdle");
+    expect(longIdleSource).toContain('document.addEventListener("pointerdown", reset');
+    expect(longIdleSource).toContain('document.addEventListener("keydown", reset');
   });
 });

@@ -5,7 +5,12 @@ import { motion, useReducedMotion } from "motion/react";
 import { useAmbientActive } from "@/components/motion/use-ambient-active";
 import { joinClassNames } from "@/lib/styles/join-class-names";
 import { AtteeMascotAccessory } from "./attee-mascot-accessory";
-import { ATTEE_MASCOT_BEHAVIORS, type AtteeMascotState } from "./mascot-state";
+import {
+  ATTEE_MASCOT_BEHAVIORS,
+  ATTEE_MASCOT_LONG_IDLE_MS,
+  type AtteeMascotState,
+} from "./mascot-state";
+import { useMascotLongIdle } from "./use-mascot-long-idle";
 
 function isActivationKey(key: string): boolean {
   return key === "Enter" || key === " ";
@@ -25,6 +30,8 @@ export type AtteeMascotProps = {
   label?: string;
   state?: AtteeMascotState;
   interactive?: boolean;
+  /** Inactivity delay before an idle mascot drifts into longIdle (0 disables). */
+  longIdleAfterMs?: number;
 };
 
 /**
@@ -39,11 +46,19 @@ export function AtteeMascot({
   label,
   state = "idle",
   interactive = false,
+  longIdleAfterMs = ATTEE_MASCOT_LONG_IDLE_MS,
 }: AtteeMascotProps) {
   const reduceMotion = useReducedMotion();
   const { ref, active } = useAmbientActive<HTMLDivElement>();
   const [reacting, setReacting] = useState(false);
-  const effectiveState = reacting ? "welcome" : state;
+  const longIdle = useMascotLongIdle({
+    active,
+    enabled: state === "idle",
+    reacting,
+    delayMs: longIdleAfterMs,
+  });
+  const effectiveState = reacting ? "welcome" : longIdle ? "longIdle" : state;
+  const motionKey = effectiveState === "longIdle" ? "idle" : effectiveState;
   const behavior = ATTEE_MASCOT_BEHAVIORS[effectiveState];
   const shouldAnimate = active && !reduceMotion;
   const ariaHidden = interactive ? undefined : label ? undefined : true;
@@ -67,7 +82,7 @@ export function AtteeMascot({
 
   return (
     <motion.div
-      key={effectiveState}
+      key={motionKey}
       ref={ref}
       role={interactive ? "button" : undefined}
       tabIndex={interactive ? 0 : undefined}

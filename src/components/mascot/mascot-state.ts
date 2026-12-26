@@ -19,6 +19,9 @@ export const ATTEE_MASCOT_STATES = [
 
 export type AtteeMascotState = (typeof ATTEE_MASCOT_STATES)[number];
 
+/** Inactivity delay before an idle mascot drifts into longIdle (zzz). */
+export const ATTEE_MASCOT_LONG_IDLE_MS = 20000;
+
 export type AtteeMascotAccessory =
   | "wave"
   | "magnifier"
