@@ -11,6 +11,11 @@ export type MemoryLikeToggleData = MemoryLikeStateView;
 export type { MemoryLikeStateView };
 export type MemoryListStatusFilter = "all" | "published" | "archived";
 
+export type MemoryCreateGroupOption = {
+  groupId: string;
+  name: string;
+};
+
 export type MemoryDetailSceneDisplay = {
   sceneId: string;
   mediaId: string | null;

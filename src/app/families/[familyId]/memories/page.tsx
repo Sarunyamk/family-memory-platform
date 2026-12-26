@@ -1,3 +1,4 @@
+import { ButtonLink } from "@/components/ui/button-link";
 import { FamilyAppShell } from "@/features/families/components/family-app-shell";
 import { loadFamilyPageContext } from "@/features/families/server/load-family-page";
 import { MemoriesExplorer } from "@/features/memories/components/memories-explorer";
@@ -30,14 +31,19 @@ export default async function FamilyMemoriesPage({
   return (
     <FamilyAppShell activeNav="stories" viewer={context.viewer} family={context.shellFamily}>
       <div className="flex flex-col gap-6 sm:gap-8">
-        <header className="flex flex-col gap-2">
-          <p className="text-meta font-medium text-primary">{MEMORIES_CONTENT.eyebrow}</p>
-          <h1 className="font-serif text-h1 font-semibold text-foreground sm:text-display">
-            {MEMORIES_CONTENT.title}
-          </h1>
-          <p className="text-body-large text-ink-2">
-            {`${MEMORIES_CONTENT.description} · ${context.family.name}`}
-          </p>
+        <header className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-col gap-2">
+            <p className="text-meta font-medium text-primary">{MEMORIES_CONTENT.eyebrow}</p>
+            <h1 className="font-serif text-h1 font-semibold text-foreground sm:text-display">
+              {MEMORIES_CONTENT.title}
+            </h1>
+            <p className="text-body-large text-ink-2">
+              {`${MEMORIES_CONTENT.description} · ${context.family.name}`}
+            </p>
+          </div>
+          <ButtonLink href={`/families/${familyId}/memories/new`} variant="primary">
+            {MEMORIES_CONTENT.createCta}
+          </ButtonLink>
         </header>
         {deletedNotice ? (
           <p
