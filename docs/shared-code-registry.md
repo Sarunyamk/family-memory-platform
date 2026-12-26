@@ -338,6 +338,11 @@
 - Reuse/behavior: `assertQuotaAllowsNewItem`, `acquireTransactionAdvisoryLock` (`memory:{id}`), `writeAuditEvent`, `executeIdempotentMutation` (K1), `redactMediaUploadResultForReplay`; `MediaReference` ownerType `memory_draft_scene`, ownerId sceneId, slotKey `media`; no new dependency/library
 - Tests/evidence: unit **217 passed/46 skipped** (+5), format/lint/typecheck/build ผ่าน; migration applied dev DB only; HTTP smoke production build + dev DB verified add/insert/patch/reorder/delete/reindex/detail, validation 422/409, MediaReference counts, cap 20→21 `MEDIA_CAP_REACHED`, upload validation 422/404, no page errors; upload complete/R2 จริงไม่ได้ทดสอบใน smoke; e2e/integration/axe ไม่ได้รันตามกฎ lightweight; cleanup restore `memory` 0/`quota` 0/`media_reference` 0/rateLimit cleared (append-only audit/idempotency คงอยู่)
 
+## หมายเหตุ IT-015 Slice 6D-B3a-1 — Edit draft audience UI (2026-12-26, committed 2026-12-26 `c87d28f`, ADR-0088)
+
+- Features: `src/features/memories/{server/load-memory-detail-page-data.ts,hooks/use-memory-draft-metadata-form.ts,components/memory-draft-metadata-form.tsx}`, `src/app/families/[familyId]/memories/[memoryId]/page.tsx`
+- Behavior: select ผู้ชม Family/กลุ่ม + loader groups + `audience` ใน PATCH /draft เดิม; no migration/dependency
+- Tests/evidence: unit **229 passed/46 skipped**, format/lint/typecheck/build ผ่าน (0 warnings); ยังไม่ได้รัน browser smoke
 ## หมายเหตุ IT-015 Slice 6D-B2b2b1 — Draft scene media upload UI (2026-12-26, committed 2026-12-26 `df660b1`, ADR-0087)
 
 - Features: `src/features/memories/{utils/request-memory-draft-media-upload.ts,hooks/use-memory-scene-manager.ts,components/memory-scene-manager.tsx,constants/memories-content.ts}`
