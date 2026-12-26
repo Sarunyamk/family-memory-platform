@@ -19,7 +19,7 @@
 ## หลักฐาน
 
 - `pnpm format:check`, `pnpm lint` (0 warnings), `pnpm typecheck`, `pnpm test` (**229 passed / 46 skipped**), `pnpm build` → ผ่าน
-- **ยังไม่ได้รัน browser smoke / upload จริงกับ R2** สำหรับ flow นี้; ไม่ได้ทดสอบ cancel/cleanup, duplicate/consent-hold/error UI, video upload, mobile 390, axe, e2e/integration
+- Browser smoke production build + dev DB/R2 (2026-12-26): login → detail → เลือกไฟล์ `media-sample.jpg` + consent → ปุ่มอัปโหลด → initiate/PUT/complete/POST scenes 200 → ฉากเพิ่ม 1→2 → ลบฉากคืน 2→1 → ลบ media record/variants/upload ที่สร้าง (sceneDeleted/mediaDeleted true) → `pageerror` ว่าง; **R2 object ของไฟล์ทดสอบอาจยังเหลือ 1 object เล็ก (cleanup ภายหลัง)**; ยังไม่ได้ทดสอบ cancel ระหว่าง upload, duplicate/consent-hold/error UI, video upload, mobile 390, axe, e2e/integration
 
 ## ข้อจำกัด / งานถัดไป
 
