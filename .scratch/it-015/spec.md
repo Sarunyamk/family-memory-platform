@@ -120,6 +120,9 @@ Dependencies: ADR-0021/0022/0024/0031/0034, ADR-0074, IT-008 Life Book read, IT-
 ## Slice 6D-B3a-3 — Edit draft cover media UI (committed 2026-12-26 `81a1085`, ADR-0090)
 
 - Cover Media preview + เลือกจาก `MediaLibraryPicker` + ล้างรูปปก ใน draft metadata form; PATCH /draft เดิม; unit **229 passed/46 skipped**, format/lint/typecheck/build ผ่าน (0 warnings); **ยังไม่ได้รัน browser smoke**
+## Slice 6D-B3b — Self-untag and tag-consent UI (committed 2026-12-26 `88f0ed9`, ADR-0091)
+
+- ส่วนแท็กบนหน้า detail: `MemoryTagActions` + `useMemoryTagActions` — ปุ่มถอดแท็กตัวเอง (confirm dialog) → POST `/self-untag` พร้อม `expectedDraftRevision`; ปุ่มยินยอมให้แท็กอีกครั้ง → POST `/tag-consents`; loader เพิ่ม `viewerTagActions` จาก owned Members + guards (`resolveViewerTagActions` + unit test +2); archived ไม่แสดง actions; unit **231 passed/46 skipped**, format/lint/typecheck/build ผ่าน (0 warnings); browser smoke production build + dev DB ผ่าน (untag/confirm/cancel/pending consent/blocked 422 `TAG_CONSENT_REQUIRED`/consent 200/guard reconsented/no page errors); **ไม่ได้รัน e2e/integration/axe ตามกฎ lightweight**; ยังไม่ทดสอบ archived/no-owned-member/401/mobile
 ## Next slices (planned; ต้องอนุมัติ scope ก่อนเริ่ม)
 
 1. ~~Slice 2 — scenes/draft media + MediaReference~~ (committed 2026-12-25 `58b0f1c` — ADR-0075)

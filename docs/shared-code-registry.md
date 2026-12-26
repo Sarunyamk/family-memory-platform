@@ -338,6 +338,11 @@
 - Reuse/behavior: `assertQuotaAllowsNewItem`, `acquireTransactionAdvisoryLock` (`memory:{id}`), `writeAuditEvent`, `executeIdempotentMutation` (K1), `redactMediaUploadResultForReplay`; `MediaReference` ownerType `memory_draft_scene`, ownerId sceneId, slotKey `media`; no new dependency/library
 - Tests/evidence: unit **217 passed/46 skipped** (+5), format/lint/typecheck/build ผ่าน; migration applied dev DB only; HTTP smoke production build + dev DB verified add/insert/patch/reorder/delete/reindex/detail, validation 422/409, MediaReference counts, cap 20→21 `MEDIA_CAP_REACHED`, upload validation 422/404, no page errors; upload complete/R2 จริงไม่ได้ทดสอบใน smoke; e2e/integration/axe ไม่ได้รันตามกฎ lightweight; cleanup restore `memory` 0/`quota` 0/`media_reference` 0/rateLimit cleared (append-only audit/idempotency คงอยู่)
 
+## หมายเหตุ IT-015 Slice 6D-B3b — Self-untag and tag-consent UI (2026-12-26, committed 2026-12-26 `88f0ed9`, ADR-0091)
+
+- Features: `src/features/memories/{utils/resolve-viewer-tag-actions.ts(+test),utils/request-memory-tag-actions.ts,hooks/use-memory-tag-actions.ts,components/memory-tag-actions.tsx,server/load-memory-detail-page-data.ts,constants/memories-content.ts}`, `src/app/families/[familyId]/memories/[memoryId]/page.tsx`
+- Behavior: self-untag พร้อม confirm + `expectedDraftRevision`; tag consent แยกจาก retag; archived ซ่อน actions; ใช้ API เดิม Slice 3 (`/self-untag`, `/tag-consents`) + `isMemoryRetagBlocked`; no migration/dependency; no `if (`/`switch (` ใน `.tsx`
+- Tests/evidence: unit **231 passed/46 skipped** (+2), format/lint/typecheck/build ผ่าน (0 warnings); browser smoke production build + dev DB ผ่าน (untag/confirm/cancel/blocked 422/consent 200/guard reconsented/no page errors, fixture restored); e2e/integration/axe ไม่ได้รันตามกฎ lightweight
 ## หมายเหตุ IT-015 Slice 6D-B3a-1 — Edit draft audience UI (2026-12-26, committed 2026-12-26 `c87d28f`, ADR-0088)
 
 - Features: `src/features/memories/{server/load-memory-detail-page-data.ts,hooks/use-memory-draft-metadata-form.ts,components/memory-draft-metadata-form.tsx}`, `src/app/families/[familyId]/memories/[memoryId]/page.tsx`
