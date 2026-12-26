@@ -146,6 +146,7 @@ model User {
   treeRootsUpdated           TreeRoot[]           @relation("TreeRootUpdatedBy")
   createdMemories            Memory[]             @relation("MemoryCreator")
   memoryTagReconsents        MemoryTagGuard[]     @relation("MemoryTagGuardReconsentedBy")
+  memoryLikes                MemoryLike[]
 
   @@map("auth_user")
 }
@@ -987,6 +988,7 @@ model Memory {
   tags              MemoryTag[]
   tagGuards         MemoryTagGuard[]
   publishedEdition  MemoryPublishedEdition?
+  likes             MemoryLike[]
 
   @@index([familyId, status, updatedAt])
   @@index([familyId, creatorUserId])
@@ -1040,6 +1042,19 @@ model MemoryTagGuard {
   @@index([memberId])
   @@index([reconsentedByUserId])
   @@map("memory_tag_guard")
+}
+
+model MemoryLike {
+  id        String   @id @default(uuid()) @db.Uuid
+  memoryId  String   @db.Uuid
+  memory    Memory   @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([memoryId, userId])
+  @@index([userId])
+  @@map("memory_like")
 }
 
 model MemoryPublishedEdition {

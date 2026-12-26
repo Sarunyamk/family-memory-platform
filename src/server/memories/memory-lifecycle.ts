@@ -14,12 +14,17 @@ import { requireActiveFamilyMembership } from "@/server/families/family-access";
 import { ApiError } from "@/server/http/api-error";
 import {
   forbiddenError,
+  memoryArchivedError,
   notFoundOrNoAccessError,
   revisionConflictError,
   stateConflictError,
   validationFailedError,
 } from "@/server/http/api-errors";
-import { getMemoryAudienceContext, type MemoryAudienceContext } from "./memory-access";
+import {
+  assertMemoryLifecyclePermission,
+  getMemoryAudienceContext,
+  resolveMemoryLifecyclePermission,
+} from "./memory-access";
 import { assertMemoryMediaEligible } from "./memory-media-eligibility";
 import { getMemoryDetail } from "./memory-read";
 import { assertMemoryAudienceAllowed, audienceInputFromRow } from "./memories";
@@ -55,14 +60,6 @@ function audienceSourceNotAllowedError(): ApiError {
   });
 }
 
-function memoryArchivedError(): ApiError {
-  return new ApiError({
-    status: 409,
-    code: API_ERROR_CODES.memoryArchived,
-    message: API_ERROR_MESSAGES.memoryArchived,
-  });
-}
-
 function requiresExpansionConfirmation(
   previous: { audienceType: "family" | "group"; audienceGroupId: string | null },
   next: { audienceType: "family" | "group"; audienceGroupId: string | null },
@@ -88,35 +85,6 @@ type LifecycleMemory = Prisma.MemoryGetPayload<{
     };
   };
 }>;
-
-function resolveLifecyclePermission(params: {
-  memory: Pick<LifecycleMemory, "status" | "archivedFromStatus">;
-  context: MemoryAudienceContext;
-}): { canView: boolean; canManage: boolean } {
-  const { memory, context } = params;
-  if (memory.status === "draft") {
-    return { canView: context.canManageDraft, canManage: context.canManageDraft };
-  }
-  if (memory.status === "published") {
-    return {
-      canView: context.inLiveAudience,
-      canManage: context.inLiveAudience && context.canManageDraft,
-    };
-  }
-  if (memory.archivedFromStatus === "published") {
-    return {
-      canView: context.inLiveAudience,
-      canManage: context.inLiveAudience && context.canManageDraft,
-    };
-  }
-  return { canView: context.canManageDraft, canManage: context.canManageDraft };
-}
-
-function assertLifecyclePermission(permission: { canView: boolean; canManage: boolean }): void {
-  if (permission.canManage) return;
-  if (!permission.canView) throw notFoundOrNoAccessError();
-  throw forbiddenError();
-}
 
 async function loadLifecycleMemory(
   tx: Prisma.TransactionClient,
@@ -193,7 +161,7 @@ export async function publishMemory(params: {
       actorUserId: access.actor.id,
     });
     if (memory.status === "archived") {
-      const permission = resolveLifecyclePermission({ memory, context });
+      const permission = resolveMemoryLifecyclePermission({ memory, context });
       if (!permission.canView) throw notFoundOrNoAccessError();
       throw memoryArchivedError();
     }
@@ -426,16 +394,16 @@ export async function unpublishMemory(params: {
       actorUserId: access.actor.id,
     });
     if (memory.status === "archived") {
-      const permission = resolveLifecyclePermission({ memory, context });
+      const permission = resolveMemoryLifecyclePermission({ memory, context });
       if (!permission.canView) throw notFoundOrNoAccessError();
       throw memoryArchivedError();
     }
     if (memory.status !== "published") {
-      const permission = resolveLifecyclePermission({ memory, context });
+      const permission = resolveMemoryLifecyclePermission({ memory, context });
       if (!permission.canView) throw notFoundOrNoAccessError();
       throw stateConflictError("ความทรงจำนี้ยังไม่ได้เผยแพร่");
     }
-    assertLifecyclePermission({
+    assertMemoryLifecyclePermission({
       canView: context.inLiveAudience,
       canManage: context.inLiveAudience && context.canManageDraft,
     });
@@ -489,12 +457,12 @@ export async function archiveMemory(params: {
       actorUserId: access.actor.id,
     });
     if (memory.status === "archived") {
-      const permission = resolveLifecyclePermission({ memory, context });
+      const permission = resolveMemoryLifecyclePermission({ memory, context });
       if (!permission.canView) throw notFoundOrNoAccessError();
       throw stateConflictError("ความทรงจำนี้เก็บเข้าคลังอยู่แล้ว");
     }
-    const permission = resolveLifecyclePermission({ memory, context });
-    assertLifecyclePermission(permission);
+    const permission = resolveMemoryLifecyclePermission({ memory, context });
+    assertMemoryLifecyclePermission(permission);
     if (memory.statusRevision !== input.expectedStatusRevision) {
       throw revisionConflictError();
     }
@@ -551,12 +519,12 @@ export async function unarchiveMemory(params: {
       actorUserId: access.actor.id,
     });
     if (memory.status !== "archived") {
-      const permission = resolveLifecyclePermission({ memory, context });
+      const permission = resolveMemoryLifecyclePermission({ memory, context });
       if (!permission.canView) throw notFoundOrNoAccessError();
       throw stateConflictError("ความทรงจำนี้ไม่ได้อยู่ในคลัง");
     }
-    const permission = resolveLifecyclePermission({ memory, context });
-    assertLifecyclePermission(permission);
+    const permission = resolveMemoryLifecyclePermission({ memory, context });
+    assertMemoryLifecyclePermission(permission);
     if (memory.statusRevision !== input.expectedStatusRevision) {
       throw revisionConflictError();
     }
@@ -636,6 +604,6 @@ export async function assertMemoryLifecycleReplayAccess(params: {
     edition: memory.publishedEdition,
     actorUserId: access.actor.id,
   });
-  const permission = resolveLifecyclePermission({ memory, context });
+  const permission = resolveMemoryLifecyclePermission({ memory, context });
   if (!permission.canView || !context.canManageDraft) throw notFoundOrNoAccessError();
 }

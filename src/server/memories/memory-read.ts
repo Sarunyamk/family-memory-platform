@@ -7,6 +7,7 @@ import {
   toMemoryEventDateView,
   type ListMemoriesQuery,
   type MemoryDetailView,
+  type MemoryLikeStateView,
   type MemoryListPageData,
   type MemoryListSummaryView,
   type MemoryPublishedEditionView,
@@ -16,6 +17,7 @@ import { requireActiveFamilyMembership } from "@/server/families/family-access";
 import { notFoundOrNoAccessError } from "@/server/http/api-errors";
 import { decodeSignedCursor, encodeSignedCursor } from "@/server/http/signed-cursor";
 import { getMemoryAudienceContext } from "./memory-access";
+import { loadMemoryLikeInfoMap, loadMemoryLikeState } from "./memory-likes";
 import { memoryWithScenesInclude, projectMemoryWithScenes } from "./memories";
 import {
   loadMemoryMediaMap,
@@ -159,6 +161,7 @@ export async function getMemoryDetail(params: {
   if (!draftVisible && !publishedVisible) throw notFoundOrNoAccessError();
 
   let published: MemoryPublishedEditionView | null = null;
+  let likes: MemoryLikeStateView | null = null;
   if (publishedVisible && edition) {
     const mediaById = await loadMemoryMediaMap({
       db,
@@ -176,6 +179,14 @@ export async function getMemoryDetail(params: {
       mediaById,
       activeTagMemberIds,
     });
+    likes = await loadMemoryLikeState({
+      db,
+      memoryId: memory.id,
+      familyId,
+      audienceType: edition.audienceType,
+      audienceGroupId: edition.audienceGroupId,
+      viewerUserId: access.actor.id,
+    });
   }
   return {
     memoryId: memory.id,
@@ -187,6 +198,7 @@ export async function getMemoryDetail(params: {
     statusRevision: memory.statusRevision,
     draft: draftVisible ? projectMemoryWithScenes(memory) : null,
     published,
+    likes,
   };
 }
 
@@ -263,6 +275,16 @@ export async function listMemories(params: {
   });
   const coverIds = pageRows.map((row) => resolvePublishedCoverMediaId(row, row.scenes));
   const mediaById = await loadMemoryMediaMap({ db, familyId, mediaIds: coverIds });
+  const likeInfoByMemoryId = await loadMemoryLikeInfoMap({
+    db,
+    familyId,
+    targets: pageRows.map((row) => ({
+      memoryId: row.memoryId,
+      audienceType: row.audienceType,
+      audienceGroupId: row.audienceGroupId,
+    })),
+    viewerUserId: access.actor.id,
+  });
   const items: MemoryListSummaryView[] = pageRows.map((row) => {
     const coverId = resolvePublishedCoverMediaId(row, row.scenes);
     return {
@@ -280,6 +302,7 @@ export async function listMemories(params: {
       tagMemberIds: [...row.tagMemberIds]
         .filter((memberId) => activeTagMemberIds.has(memberId))
         .sort(),
+      likeInfo: likeInfoByMemoryId.get(row.memoryId) ?? { count: 0, likedByViewer: false },
       status: row.memory.status === "archived" ? "archived" : "published",
       publishedRevision: row.publishedRevision,
       statusRevision: row.memory.statusRevision,
@@ -345,6 +368,8 @@ export async function resolveMemoryLifeBookMemories(params: {
       eventMonth: true,
       eventDay: true,
       coverMediaId: true,
+      audienceType: true,
+      audienceGroupId: true,
       scenes: {
         select: { id: true, position: true, mediaId: true },
         orderBy: [{ position: "asc" }, { id: "asc" }],
@@ -354,6 +379,16 @@ export async function resolveMemoryLifeBookMemories(params: {
   });
   const coverIds = editions.map((edition) => resolvePublishedCoverMediaId(edition, edition.scenes));
   const mediaById = await loadMemoryMediaMap({ db, familyId, mediaIds: coverIds });
+  const likeInfoByMemoryId = await loadMemoryLikeInfoMap({
+    db,
+    familyId,
+    targets: editions.map((edition) => ({
+      memoryId: edition.memoryId,
+      audienceType: edition.audienceType,
+      audienceGroupId: edition.audienceGroupId,
+    })),
+    viewerUserId: actor.id,
+  });
   return editions.map((edition) => {
     const coverId = resolvePublishedCoverMediaId(edition, edition.scenes);
     const projection = coverId ? projectMemoryMedia(mediaById.get(coverId), familyId) : null;
@@ -369,7 +404,7 @@ export async function resolveMemoryLifeBookMemories(params: {
           }
         : null,
       archived: edition.memory.status === "archived",
-      likeInfo: null,
+      likeInfo: likeInfoByMemoryId.get(edition.memoryId) ?? { count: 0, likedByViewer: false },
       createdAt: edition.memory.createdAt,
     };
   });

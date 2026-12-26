@@ -3,6 +3,7 @@ import {
   addMemorySceneInputSchema,
   createMemoryInputSchema,
   deleteMemorySceneInputSchema,
+  deleteMemoryInputSchema,
   grantMemoryTagConsentInputSchema,
   listMemoriesQuerySchema,
   memoryAudienceSchema,
@@ -261,6 +262,19 @@ describe("memory domain schemas", () => {
       expectedStatusRevision: 3,
     });
     expect(() => memoryLifecycleInputSchema.parse({ expectedStatusRevision: 1.5 })).toThrow();
+    expect(
+      deleteMemoryInputSchema.parse({ confirmPermanent: true, expectedStatusRevision: 4 }),
+    ).toEqual({ confirmPermanent: true, expectedStatusRevision: 4 });
+    expect(() =>
+      deleteMemoryInputSchema.parse({ confirmPermanent: false, expectedStatusRevision: 4 }),
+    ).toThrow();
+    expect(() =>
+      deleteMemoryInputSchema.parse({
+        confirmPermanent: true,
+        expectedStatusRevision: 4,
+        extra: 1,
+      }),
+    ).toThrow();
     expect(listMemoriesQuerySchema.parse({})).toEqual({});
     expect(listMemoriesQuerySchema.parse({ limit: "20", status: "archived" })).toEqual({
       limit: 20,

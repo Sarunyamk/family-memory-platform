@@ -80,6 +80,7 @@ export const IDEMPOTENCY_ACTIONS = {
   memoryUnpublish: "families.memories.unpublish",
   memoryArchive: "families.memories.archive",
   memoryUnarchive: "families.memories.unarchive",
+  memoryDelete: "families.memories.delete",
   treeRootSet: "families.tree.root.set",
   groupTreeRootSet: "families.groups.tree.root.set",
 } as const;

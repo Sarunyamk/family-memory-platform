@@ -67,4 +67,7 @@ export const MEMORY_AUDIT_ACTIONS = {
   memoryUnpublish: "memory_unpublish",
   memoryArchive: "memory_archive",
   memoryUnarchive: "memory_unarchive",
+  memoryLike: "memory_like",
+  memoryUnlike: "memory_unlike",
+  memoryDelete: "memory_delete",
 } as const;

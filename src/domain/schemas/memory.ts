@@ -302,6 +302,13 @@ export const memoryLifecycleInputSchema = z
   })
   .strict();
 
+export const deleteMemoryInputSchema = z
+  .object({
+    confirmPermanent: z.literal(true),
+    expectedStatusRevision: z.number().int().positive(),
+  })
+  .strict();
+
 export const listMemoriesQuerySchema = z
   .object({
     cursor: z.string().min(1).max(2048).optional(),
@@ -312,6 +319,7 @@ export const listMemoriesQuerySchema = z
 
 export type PublishMemoryInput = z.infer<typeof publishMemoryInputSchema>;
 export type MemoryLifecycleInput = z.infer<typeof memoryLifecycleInputSchema>;
+export type DeleteMemoryInput = z.infer<typeof deleteMemoryInputSchema>;
 export type ListMemoriesQuery = z.infer<typeof listMemoriesQuerySchema>;
 
 export type MemoryMediaAvailabilityReason = "not_ready" | "hidden" | "consent_hold";
@@ -352,6 +360,21 @@ export type MemoryPublishedEditionView = {
   updatedAt: string;
 };
 
+export type MemoryLikeInfoView = {
+  count: number;
+  likedByViewer: boolean;
+};
+
+export type MemoryLikerView = {
+  userId: string;
+  username: string;
+};
+
+export type MemoryLikeStateView = MemoryLikeInfoView & {
+  memoryId: string;
+  likedBy: MemoryLikerView[];
+};
+
 export type MemoryDetailView = {
   memoryId: string;
   familyId: string;
@@ -362,6 +385,7 @@ export type MemoryDetailView = {
   statusRevision: number;
   draft: MemoryView | null;
   published: MemoryPublishedEditionView | null;
+  likes: MemoryLikeStateView | null;
 };
 
 export type MemoryListSummaryView = {
@@ -377,6 +401,7 @@ export type MemoryListSummaryView = {
   coverMedia: MemoryMediaProjectionView | null;
   sceneCount: number;
   tagMemberIds: string[];
+  likeInfo: MemoryLikeInfoView;
   status: "published" | "archived";
   publishedRevision: number;
   statusRevision: number;

@@ -1,4 +1,5 @@
 import type { Memory, Membership, PrismaClient } from "@/generated/prisma/client";
+import { forbiddenError, notFoundOrNoAccessError } from "@/server/http/api-errors";
 
 export type MemoryAccessDb = Pick<PrismaClient, "groupMembership">;
 
@@ -26,6 +27,50 @@ export type MemoryAudienceContext = {
   inLiveAudience: boolean;
   canManageDraft: boolean;
 };
+
+export type MemoryLifecyclePermission = {
+  canView: boolean;
+  canManage: boolean;
+};
+
+/**
+ * Current-access rules for lifecycle actions (publish/unpublish/archive/
+ * unarchive/delete). Drafts use draft manage rights; published and
+ * archived-from-published follow the live audience and require draft manage
+ * rights too (Family Owners never bypass a group audience). Archived drafts
+ * stay manageable only by draft managers.
+ */
+export function resolveMemoryLifecyclePermission(params: {
+  memory: {
+    status: "draft" | "published" | "archived";
+    archivedFromStatus: "draft" | "published" | "archived" | null;
+  };
+  context: MemoryAudienceContext;
+}): MemoryLifecyclePermission {
+  const { memory, context } = params;
+  if (memory.status === "draft") {
+    return { canView: context.canManageDraft, canManage: context.canManageDraft };
+  }
+  if (memory.status === "published") {
+    return {
+      canView: context.inLiveAudience,
+      canManage: context.inLiveAudience && context.canManageDraft,
+    };
+  }
+  if (memory.archivedFromStatus === "published") {
+    return {
+      canView: context.inLiveAudience,
+      canManage: context.inLiveAudience && context.canManageDraft,
+    };
+  }
+  return { canView: context.canManageDraft, canManage: context.canManageDraft };
+}
+
+export function assertMemoryLifecyclePermission(permission: MemoryLifecyclePermission): void {
+  if (permission.canManage) return;
+  if (!permission.canView) throw notFoundOrNoAccessError();
+  throw forbiddenError();
+}
 
 async function inAudience(
   db: MemoryAccessDb,

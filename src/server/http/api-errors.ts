@@ -299,3 +299,11 @@ export function memberIsTreeRootError(
     details: { references },
   });
 }
+
+export function memoryArchivedError(): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.memoryArchived,
+    message: API_ERROR_MESSAGES.memoryArchived,
+  });
+}
