@@ -53,6 +53,13 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
         theme: draft.theme,
         format: draft.format,
         audienceGroupId: draft.audience === "family" ? "" : draft.audience.groupId,
+        eventPrecision: draft.eventDate.precision,
+        eventYear: draft.eventDate.precision === "unknown" ? "" : String(draft.eventDate.year),
+        eventMonth:
+          draft.eventDate.precision === "month" || draft.eventDate.precision === "day"
+            ? String(draft.eventDate.month)
+            : "",
+        eventDay: draft.eventDate.precision === "day" ? String(draft.eventDate.day) : "",
         tagMemberIds: draft.tagMemberIds,
       }
     : null;

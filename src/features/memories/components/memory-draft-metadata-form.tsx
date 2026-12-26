@@ -54,6 +54,10 @@ export function MemoryDraftMetadataForm({
     expectedDraftRevision,
     initialValues,
   });
+  const precision = control.values.eventPrecision;
+  const needsYear = precision !== "unknown";
+  const needsMonth = precision === "month" || precision === "day";
+  const needsDay = precision === "day";
 
   return (
     <section
@@ -104,6 +108,61 @@ export function MemoryDraftMetadataForm({
           value={control.values.description}
           onChange={(event) => control.setField("description", event.target.value)}
         />
+        <div className="flex flex-col gap-3 rounded-xl border border-border p-3 sm:p-4">
+          <label
+            htmlFor="memory-draft-event-precision"
+            className="text-label font-medium text-foreground"
+          >
+            {MEMORIES_CONTENT.createEventDateLabel}
+          </label>
+          <select
+            id="memory-draft-event-precision"
+            className={TEXT_FIELD_INPUT_CLASSES}
+            value={precision}
+            onChange={(event) => control.setField("eventPrecision", event.target.value)}
+          >
+            <option value="unknown">{MEMORIES_CONTENT.createEventDateUnknown}</option>
+            <option value="year">{MEMORIES_CONTENT.createEventDateYear}</option>
+            <option value="month">{MEMORIES_CONTENT.createEventDateMonth}</option>
+            <option value="day">{MEMORIES_CONTENT.createEventDateDay}</option>
+          </select>
+          {needsYear ? (
+            <TextField
+              id="memory-draft-event-year"
+              label={MEMORIES_CONTENT.createYearLabel}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={9999}
+              value={control.values.eventYear}
+              onChange={(event) => control.setField("eventYear", event.target.value)}
+            />
+          ) : null}
+          {needsMonth ? (
+            <TextField
+              id="memory-draft-event-month"
+              label={MEMORIES_CONTENT.createMonthLabel}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={12}
+              value={control.values.eventMonth}
+              onChange={(event) => control.setField("eventMonth", event.target.value)}
+            />
+          ) : null}
+          {needsDay ? (
+            <TextField
+              id="memory-draft-event-day"
+              label={MEMORIES_CONTENT.createDayLabel}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={31}
+              value={control.values.eventDay}
+              onChange={(event) => control.setField("eventDay", event.target.value)}
+            />
+          ) : null}
+        </div>
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="flex flex-col gap-1.5">
             <label

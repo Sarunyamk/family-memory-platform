@@ -8,7 +8,16 @@ import { MEMORIES_CONTENT } from "../constants/memories-content";
 import { requestUpdateMemoryDraft } from "../utils/request-update-memory-draft";
 
 export type DraftMetadataField =
-  "title" | "description" | "category" | "theme" | "format" | "audienceGroupId";
+  | "title"
+  | "description"
+  | "category"
+  | "theme"
+  | "format"
+  | "audienceGroupId"
+  | "eventPrecision"
+  | "eventYear"
+  | "eventMonth"
+  | "eventDay";
 export type DraftMetadataValues = Record<DraftMetadataField, string>;
 
 export function useMemoryDraftMetadataForm(params: {
@@ -40,7 +49,21 @@ export function useMemoryDraftMetadataForm(params: {
     setSaving(true);
     setErrorMessage(null);
     setNoticeMessage(null);
+    const precision = values.eventPrecision;
+    const toNumber = (value: string) => (value.trim() ? Number(value) : undefined);
+    const eventDate =
+      precision === "unknown"
+        ? undefined
+        : {
+            precision,
+            year: toNumber(values.eventYear),
+            ...(precision === "month" || precision === "day"
+              ? { month: toNumber(values.eventMonth) }
+              : {}),
+            ...(precision === "day" ? { day: toNumber(values.eventDay) } : {}),
+          };
     const parsed = updateMemoryDraftInputSchema.safeParse({
+      ...(eventDate ? { eventDate } : {}),
       title: values.title.trim() ? values.title : null,
       description: values.description.trim() ? values.description : null,
       category: values.category,
