@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { MediaImage } from "@/features/media/components/media-image";
 import { MediaLibraryPicker } from "@/features/media/components/media-library-picker";
+import { useState } from "react";
 import { MEMORIES_CONTENT } from "../constants/memories-content";
 import { useMemorySceneManager } from "../hooks/use-memory-scene-manager";
 import type { MemoryView } from "@/domain/schemas/memory";
@@ -21,12 +22,15 @@ export function MemorySceneManager({
   initialScenes,
   initialDraftRevision,
 }: MemorySceneManagerProps) {
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [uploadConsent, setUploadConsent] = useState(false);
   const control = useMemorySceneManager({
     familyId,
     memoryId,
     initialScenes,
     initialDraftRevision,
   });
+  const uploading = control.pendingId === "upload";
 
   return (
     <section
@@ -72,6 +76,44 @@ export function MemorySceneManager({
           onClose={control.closePicker}
         />
       ) : null}
+      <div className="flex flex-col gap-2 rounded-xl border border-border p-3">
+        <label
+          htmlFor="memory-scene-upload-file"
+          className="text-label font-medium text-foreground"
+        >
+          {MEMORIES_CONTENT.sceneUploadLabel}
+        </label>
+        <input
+          id="memory-scene-upload-file"
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/heic,image/heif,video/mp4"
+          className="min-h-12 w-full text-meta text-foreground"
+          onChange={(event) => setUploadFile(event.target.files?.[0] ?? null)}
+        />
+        <label className="flex min-h-12 cursor-pointer items-start gap-3 text-meta text-foreground">
+          <input
+            type="checkbox"
+            className="mt-1 size-5 accent-primary"
+            checked={uploadConsent}
+            onChange={(event) => setUploadConsent(event.target.checked)}
+          />
+          <span>{MEMORIES_CONTENT.sceneUploadConsent}</span>
+        </label>
+        <div>
+          <Button
+            type="button"
+            variant="primary"
+            disabled={control.pendingId !== null || !uploadFile}
+            onClick={() => {
+              void (uploadFile
+                ? control.uploadAndAdd(uploadFile, uploadConsent)
+                : Promise.resolve(false));
+            }}
+          >
+            {uploading ? MEMORIES_CONTENT.sceneUploading : MEMORIES_CONTENT.sceneUploadButton}
+          </Button>
+        </div>
+      </div>
       {control.scenes.length === 0 ? (
         <p className="text-meta text-muted">{MEMORIES_CONTENT.sceneManagerEmpty}</p>
       ) : (

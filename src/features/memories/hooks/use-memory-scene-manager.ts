@@ -5,6 +5,9 @@ import { useState } from "react";
 import type { MemoryView } from "@/domain/schemas/memory";
 import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import { MEMORIES_CONTENT } from "../constants/memories-content";
+import { putMediaUploadFile } from "@/features/members/utils/put-media-upload-file";
+import { requestCompleteMediaUpload } from "@/features/members/utils/request-complete-media-upload";
+import { requestMemoryDraftMediaUpload } from "../utils/request-memory-draft-media-upload";
 import {
   requestAddMemoryScene,
   requestDeleteMemoryScene,
@@ -93,6 +96,56 @@ export function useMemorySceneManager(params: {
     );
   }
 
+  async function uploadAndAdd(file: File, consent: boolean): Promise<boolean> {
+    if (!consent) {
+      setErrorMessage(MEMORIES_CONTENT.sceneUploadConsentRequired);
+      return false;
+    }
+    if (pendingId) return false;
+    setPendingId("upload");
+    setErrorMessage(null);
+    setNoticeMessage(null);
+    const initiate = await requestMemoryDraftMediaUpload({
+      familyId,
+      memoryId,
+      file,
+      idempotencyKey: globalThis.crypto.randomUUID(),
+    });
+    if (!initiate.ok) {
+      setPendingId(null);
+      setErrorMessage(MEMORIES_CONTENT.sceneErrorPrefix + formatApiErrorNotice(initiate.error));
+      return false;
+    }
+    const uploaded = await putMediaUploadFile({
+      url: initiate.data.uploadAuthorization.url,
+      method: initiate.data.uploadAuthorization.method,
+      headers: initiate.data.uploadAuthorization.headers,
+      file,
+    });
+    if (!uploaded) {
+      setPendingId(null);
+      setErrorMessage(MEMORIES_CONTENT.sceneErrorPrefix + MEMORIES_CONTENT.sceneUploadFailed);
+      return false;
+    }
+    const completed = await requestCompleteMediaUpload({
+      familyId,
+      uploadId: initiate.data.uploadId,
+      idempotencyKey: globalThis.crypto.randomUUID(),
+    });
+    if (!completed.ok || completed.data.status !== "ready") {
+      setPendingId(null);
+      setErrorMessage(
+        MEMORIES_CONTENT.sceneErrorPrefix +
+          (completed.ok
+            ? MEMORIES_CONTENT.sceneUploadFailed
+            : formatApiErrorNotice(completed.error)),
+      );
+      return false;
+    }
+    setPendingId(null);
+    return addScene(completed.data.mediaId);
+  }
+
   async function deleteScene(sceneId: string): Promise<void> {
     await run(sceneId, () =>
       requestDeleteMemoryScene({
@@ -119,6 +172,7 @@ export function useMemorySceneManager(params: {
     openPicker: () => setShowPicker(true),
     closePicker: () => setShowPicker(false),
     addScene,
+    uploadAndAdd,
     moveScene,
     saveSceneText,
     deleteScene,
