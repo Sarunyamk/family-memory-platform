@@ -141,7 +141,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 | ค้นหานอกสาขา | การ์ดปรากฏจากขอบ/พื้นที่ชั่วคราว | Should | **Implemented:** `TreeTemporaryMemberView` fade/slide (reduced static) |
 | กลับจาก Temporary View | กล้องกลับ viewport เดิม | Must | **Implemented:** canvas คง mount ซ่อนไว้ → กลับ viewport/zoom/selected เดิมทันที |
 | Zoom In/Out | รายละเอียดการ์ดค่อย ๆ ปรากฏ/ลด | Should | Planned |
-| เลือกบุคคล | Highlight เส้นที่เกี่ยวข้อง | Should | Planned |
+| เลือกบุคคล | Highlight เส้นที่เกี่ยวข้อง | Should | **Implemented (2026-12-26, ADR-0099):** `buildTreeFlowModel` mark `highlighted`/`dimmed`; `TreeRelationshipEdge` strokeWidth +0.8 / dimmed opacity 0.28 + 0.2s fade; reduced static |
 | เปิด Profile | Shared-element Card-to-Book | Must | Planned (ดู ADR-0060/0061; ต้องตัดสินใจ View Transitions) |
 | เพิ่มสมาชิก | การ์ดแจกจากกองไพ่ | Should | Planned (รอ creation UI) |
 
@@ -212,7 +212,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 - [ ] **Camera animation:** เปลี่ยน root/group เป็น camera flight ต่อเนื่อง + fitView; เปลี่ยน group ให้การ์ดที่ใช้ร่วมกันคงตำแหน่งต่อเนื่อง (`TreeBranchSwitcher` remount/fade อยู่)
 - [ ] **Edge draw/fade:** สร้างความสัมพันธ์แล้วเส้นวาดจากต้นทาง→ปลายทาง; ลบแล้วค่อย ๆ หาย (relationship manager UI มีแล้ว — ยังไม่ผูก animation; `TreeRelationshipEdge`)
 - [ ] **Zoom in/out detail reveal:** รายละเอียดบนการ์ดค่อย ๆ ปรากฏ/ลดตาม zoom (ปัจจุบันมี live zoom % และ controls เท่านั้น)
-- [ ] **เลือกบุคคล → highlight เส้นความสัมพันธ์โดยตรง** (ตอนนี้มี selected scale/pulse บนการ์ด)
+- [x] **เลือกบุคคล → highlight เส้นความสัมพันธ์โดยตรง** — `buildTreeFlowModel` + `TreeRelationshipEdge` (highlight strokeWidth +0.8, unrelated opacity 0.28, 0.2s fade; reduced static) 2026-12-26, ADR-0099; unit +1, browser smoke ผ่าน
 - [ ] **Shared-element Card-to-Book:** การ์ดในผัง → หน้า Profile/Life Book (`MemberProfileBookExperience`/`member-book-shell` มี book shell แล้ว; ต้องตัดสินใจ View Transitions vs CSS/Motion shared layout ก่อนเริ่ม)
 - [ ] **เพิ่มสมาชิก → การ์ดแจกจากกองไพ่ + Growing Roots:** กิ่งงอกจากสมาชิกเดิมแล้วการ์ดใหม่ปรากฏ (creation UI + relationship manager มีแล้ว — ยังไม่ผูก motion)
 - [ ] **Outside-branch temporary view / กลับจาก temporary view:** fade/slide + คง viewport/zoom/fold/selected เดิมทำแล้ว — เหลือ visual polish เทียบ prototype และตรวจ reduced motion เมื่อแก้ adjoining canvas

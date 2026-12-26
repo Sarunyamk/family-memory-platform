@@ -261,6 +261,12 @@
 - Behavior: กรอบรูปโปรไฟล์/การ์ดสมาชิกเล่น Polaroid arrival หลัง `persistMemberImage` สำเร็จ (upload/library/duplicate-choice), ล้าง arrival เมื่อเริ่ม/error/ลบ/refresh; transform/opacity only; reduced motion static; no migration/dependency
 - Tests/evidence: unit **241 passed/46 skipped** (+2), format/lint/typecheck/build ผ่าน (0 warnings); targeted browser smoke production build + dev DB ผ่าน (library pick portrait → PUT 200 → animation 0.6s/mid-frame opacity 0.881/translateY -1.69 → settled identity; delete → class หาย+DB null; reduced motion none; no page errors; restore member/rateLimit ครบ); e2e/integration ไม่ได้รันรอบนี้
 
+## หมายเหตุ Motion backlog §15.1 — Family Tree edge highlight for selected member (2026-12-26, committed 2026-12-26 `a755e58`, ADR-0099)
+
+- Features: `src/features/tree/utils/build-tree-flow-model.ts` (+test), `src/features/tree/types.ts` (`highlighted`/`dimmed`), `src/features/tree/components/tree-relationship-edge.tsx`, `src/app/globals.css` (`.our-tree-edge.is-dimmed` + motion-safe opacity transition)
+- Behavior: edges tied to selected member highlighted (strokeWidth +0.8), unrelated edges dimmed opacity 0.28 with 0.2s fade under motion-safe; reduced motion static; no geometry/ARIA change; no migration/dependency
+- Tests/evidence: unit **242 passed/46 skipped** (+1), format/lint/typecheck/build ผ่าน (0 warnings); targeted browser smoke production build + dev DB ผ่าน (initial 6 highlighted/3 dimmed; click สมปอง → 2 highlighted/7 dimmed, stroke 3 vs 2.2, dimmed opacity 0.28, transition 0.2s; reduced motion duration 1e-05s, no page errors); e2e/integration/axe ไม่ได้รันรอบนี้
+
 ## เอกสารที่เกี่ยวข้อง
 
 - [coding-conventions.md](coding-conventions.md)
