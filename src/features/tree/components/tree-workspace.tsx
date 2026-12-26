@@ -9,6 +9,7 @@ import type {
   TreeBranchFoldControl,
   TreeDirectoryMember,
   TreeFocusRequest,
+  TreeFoldMotionDescriptor,
   TreeMemberView,
   TreeRootCandidate,
   TreeViewMode,
@@ -25,6 +26,12 @@ import {
   countHiddenByCollapsedBranches,
   countMembersAffectedByBranchToggle,
 } from "../utils/compute-tree-fold-view";
+import {
+  buildCollapseFoldMotion,
+  buildExpandFoldMotion,
+  collectMissingMembers,
+  collectNewMembers,
+} from "../utils/build-tree-fold-motion";
 import { expandTreeFoldsForMember } from "../utils/expand-tree-folds-for-member";
 import {
   readStoredCollapsedBranchKeys,
@@ -74,10 +81,12 @@ export function TreeWorkspace({
   const [focusRequest, setFocusRequest] = useState<TreeFocusRequest | null>(null);
   const [temporaryMemberId, setTemporaryMemberId] = useState<string | null>(null);
   const [foldFitNonce, setFoldFitNonce] = useState(0);
+  const [foldMotion, setFoldMotion] = useState<TreeFoldMotionDescriptor | null>(null);
   const [collapsedKeys, setCollapsedKeys] = useState<string[]>(() =>
     buildDefaultCollapsedBranchKeys(tree),
   );
   const focusSequence = useRef(0);
+  const foldMotionSequence = useRef(0);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -184,12 +193,42 @@ export function TreeWorkspace({
   }
 
   function handleToggleFold(branchKey: string): void {
-    const isCollapsed = collapsedKeys.includes(branchKey);
-    applyCollapsedKeys(
-      isCollapsed
+    const branch = foldView.branches.find((item) => item.key === branchKey);
+    const nextKeys = branch
+      ? branch.collapsed
         ? collapsedKeys.filter((key) => key !== branchKey)
-        : [...collapsedKeys, branchKey],
-    );
+        : [...collapsedKeys, branchKey]
+      : collapsedKeys;
+    const nextView = computeTreeFoldView({ tree, collapsedKeys: nextKeys });
+    const anchorMember = branch
+      ? (tree.members.find((member) => member.memberId === branch.representativeParentId) ?? null)
+      : null;
+    const nonce = foldMotionSequence.current + 1;
+    const descriptor =
+      branch && anchorMember && !reduceMotion
+        ? branch.collapsed
+          ? buildExpandFoldMotion({
+              nonce,
+              tree,
+              revealedMembers: collectNewMembers({
+                before: foldView.visibleMembers,
+                after: nextView.visibleMembers,
+              }),
+              visibleBeforeIds: new Set(foldView.visibleMembers.map((member) => member.memberId)),
+              anchorPosition: anchorMember.position,
+            })
+          : buildCollapseFoldMotion({
+              nonce,
+              hiddenMembers: collectMissingMembers({
+                before: foldView.visibleMembers,
+                after: nextView.visibleMembers,
+              }),
+              anchorPosition: anchorMember.position,
+            })
+        : null;
+    foldMotionSequence.current = descriptor ? nonce : foldMotionSequence.current;
+    setFoldMotion(descriptor);
+    applyCollapsedKeys(nextKeys);
     setFoldFitNonce((value) => value + 1);
   }
 
@@ -201,6 +240,23 @@ export function TreeWorkspace({
   function handleFocusMember(memberId: string): void {
     setTemporaryMemberId(null);
     const expanded = expandTreeFoldsForMember({ tree, collapsedKeys, memberId });
+    const nextView = computeTreeFoldView({ tree, collapsedKeys: expanded });
+    const revealed = collectNewMembers({
+      before: foldView.visibleMembers,
+      after: nextView.visibleMembers,
+    });
+    const canAnimate = !reduceMotion && revealed.length > 0;
+    const nonce = foldMotionSequence.current + 1;
+    const descriptor = canAnimate
+      ? buildExpandFoldMotion({
+          nonce,
+          tree,
+          revealedMembers: revealed,
+          visibleBeforeIds: new Set(foldView.visibleMembers.map((member) => member.memberId)),
+        })
+      : null;
+    foldMotionSequence.current = descriptor ? nonce : foldMotionSequence.current;
+    setFoldMotion(descriptor);
     applyCollapsedKeys(expanded);
     setSelectedMemberId(memberId);
     focusSequence.current += 1;
@@ -295,6 +351,7 @@ export function TreeWorkspace({
                   focusRequest={focusRequest}
                   foldBadges={foldBadges}
                   foldFitNonce={foldFitNonce}
+                  foldMotion={foldMotion}
                   foldControls={selectedFoldControls}
                   onToggleFold={handleToggleFold}
                   onSelectMember={handleSelectMember}

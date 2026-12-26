@@ -13,7 +13,14 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { MOTION_EASING } from "@/lib/constants/ui/motion";
 import { TREE_CONTENT } from "../constants/tree-content";
-import type { FamilyTreeData, TreeFlowEdge, TreeFlowNode, TreeFocusRequest } from "../types";
+import type {
+  FamilyTreeData,
+  TreeFlowEdge,
+  TreeFlowNode,
+  TreeFocusRequest,
+  TreeFoldMotionDescriptor,
+} from "../types";
+import { useTreeFoldMotion } from "../hooks/use-tree-fold-motion";
 import { useTreeLayoutMorph } from "../hooks/use-tree-layout-morph";
 import { applyInitialTreeViewport } from "../utils/apply-initial-tree-viewport";
 import { buildTreeFlowModel } from "../utils/build-tree-flow-model";
@@ -41,6 +48,7 @@ export type TreeCanvasProps = {
   focusRequest: TreeFocusRequest | null;
   foldBadgeByMemberId?: Readonly<Record<string, number>>;
   foldFitNonce?: number;
+  foldMotion?: TreeFoldMotionDescriptor | null;
   onSelectMember: (memberId: string) => void;
 };
 
@@ -50,6 +58,7 @@ export function TreeCanvas({
   focusRequest,
   foldBadgeByMemberId,
   foldFitNonce,
+  foldMotion = null,
   onSelectMember,
 }: TreeCanvasProps) {
   const instance = useReactFlow<TreeFlowNode, TreeFlowEdge>();
@@ -63,6 +72,11 @@ export function TreeCanvas({
   const layoutMorph = useTreeLayoutMorph({
     familyId: tree.familyId,
     nodes: model.nodes,
+    reduceMotion: Boolean(reduceMotion),
+  });
+  const foldMotionState = useTreeFoldMotion({
+    nodes: layoutMorph.displayNodes,
+    foldMotion,
     reduceMotion: Boolean(reduceMotion),
   });
 
@@ -126,6 +140,8 @@ export function TreeCanvas({
     <div
       ref={stageRef}
       data-tree-layout-morphing={layoutMorph.hasMorphStarts ? "true" : "false"}
+      data-tree-fold-exiting={foldMotionState.hasFoldExit ? "true" : "false"}
+      data-tree-fold-entering={foldMotionState.hasFoldEnter ? "true" : "false"}
       className="our-tree-stage flex h-[min(72vh,660px)] min-h-[480px] w-full flex-col overflow-hidden rounded-[22px] border border-gold-soft/70 bg-surface shadow-card"
     >
       <div
@@ -135,7 +151,7 @@ export function TreeCanvas({
       >
         <div className="our-tree-flow">
           <ReactFlow<TreeFlowNode, TreeFlowEdge>
-            nodes={layoutMorph.displayNodes}
+            nodes={foldMotionState.displayNodes}
             edges={model.edges}
             nodeTypes={TREE_NODE_TYPES}
             edgeTypes={TREE_EDGE_TYPES}
@@ -158,7 +174,9 @@ export function TreeCanvas({
             maxZoom={2.2}
             fitViewOptions={{ padding: getTreeFitPadding(), maxZoom: 1 }}
             proOptions={{ hideAttribution: true }}
-            onlyRenderVisibleElements
+            onlyRenderVisibleElements={
+              !foldMotionState.hasFoldEnter && !foldMotionState.hasFoldExit
+            }
           >
             <Background
               variant={BackgroundVariant.Dots}

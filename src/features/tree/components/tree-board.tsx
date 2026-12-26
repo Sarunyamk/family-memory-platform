@@ -1,4 +1,9 @@
-import type { FamilyTreeData, TreeBranchFoldControl, TreeFocusRequest } from "../types";
+import type {
+  FamilyTreeData,
+  TreeBranchFoldControl,
+  TreeFocusRequest,
+  TreeFoldMotionDescriptor,
+} from "../types";
 import { TreeCanvas } from "./tree-canvas";
 import { TreeMemberDetail } from "./tree-member-detail";
 
@@ -10,6 +15,7 @@ export type TreeBoardProps = {
   focusRequest: TreeFocusRequest | null;
   foldBadges: Readonly<Record<string, number>>;
   foldFitNonce: number;
+  foldMotion: TreeFoldMotionDescriptor | null;
   foldControls: readonly TreeBranchFoldControl[];
   onToggleFold: (branchKey: string) => void;
   onSelectMember: (memberId: string) => void;
@@ -24,6 +30,7 @@ export function TreeBoard({
   focusRequest,
   foldBadges,
   foldFitNonce,
+  foldMotion,
   foldControls,
   onToggleFold,
   onSelectMember,
@@ -37,6 +44,7 @@ export function TreeBoard({
         focusRequest={focusRequest}
         foldBadgeByMemberId={foldBadges}
         foldFitNonce={foldFitNonce}
+        foldMotion={foldMotion}
         onSelectMember={onSelectMember}
       />
       <TreeMemberDetail

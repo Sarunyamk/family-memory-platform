@@ -161,6 +161,24 @@ export type TreeFocusRequest = {
   nonce: number;
 };
 
+export type TreeFoldPosition = {
+  x: number;
+  y: number;
+};
+
+export type TreeFoldMotionDescriptor =
+  | {
+      kind: "collapse";
+      nonce: number;
+      targets: Record<string, TreeFoldPosition>;
+    }
+  | {
+      kind: "expand";
+      nonce: number;
+      starts: Record<string, TreeFoldPosition>;
+      delaysMs: Record<string, number>;
+    };
+
 export type StoredTreeViewport = {
   x: number;
   y: number;

@@ -63,3 +63,8 @@ export const TREE_LEGEND_ITEMS: ReadonlyArray<{
 export const TREE_STORAGE_PREFIX = "ourroots:tree:viewport:";
 
 export const TREE_MOTION_DURATION_MS = 280;
+
+/** Stagger newly revealed fold generations when the branch expands. */
+export const TREE_FOLD_GENERATION_STAGGER_MS = 70;
+/** Small sibling stagger inside one generation so waves stay legible. */
+export const TREE_FOLD_SIBLING_STAGGER_MS = 28;

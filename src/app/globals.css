@@ -263,6 +263,31 @@
 @media (prefers-reduced-motion: no-preference) {
   .our-tree-flow .react-flow__node-member {
     transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: var(--tree-fold-enter-delay, 0ms);
+  }
+  .our-tree-flow .react-flow__node-member.our-tree-node--fold-enter {
+    z-index: 4;
+  }
+  .our-tree-flow .react-flow__node-member.our-tree-node--fold-exit {
+    z-index: 5;
+  }
+  .our-tree-flow .react-flow__node-member.our-tree-node--fold-exit .our-tree-card {
+    animation: our-tree-fold-card-exit 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+.our-tree-flow .react-flow__node-member.our-tree-node--fold-exit {
+  pointer-events: none;
+}
+
+@keyframes our-tree-fold-card-exit {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.72);
   }
 }
 
