@@ -338,6 +338,12 @@
 - Reuse/behavior: `assertQuotaAllowsNewItem`, `acquireTransactionAdvisoryLock` (`memory:{id}`), `writeAuditEvent`, `executeIdempotentMutation` (K1), `redactMediaUploadResultForReplay`; `MediaReference` ownerType `memory_draft_scene`, ownerId sceneId, slotKey `media`; no new dependency/library
 - Tests/evidence: unit **217 passed/46 skipped** (+5), format/lint/typecheck/build ผ่าน; migration applied dev DB only; HTTP smoke production build + dev DB verified add/insert/patch/reorder/delete/reindex/detail, validation 422/409, MediaReference counts, cap 20→21 `MEDIA_CAP_REACHED`, upload validation 422/404, no page errors; upload complete/R2 จริงไม่ได้ทดสอบใน smoke; e2e/integration/axe ไม่ได้รันตามกฎ lightweight; cleanup restore `memory` 0/`quota` 0/`media_reference` 0/rateLimit cleared (append-only audit/idempotency คงอยู่)
 
+## หมายเหตุ IT-015 Slice 6D-B2a — Edit draft member tags UI (2026-12-26, committed 2026-12-26 `d6d7813`, ADR-0084)
+
+- Features: `src/features/memories/{types.ts,constants/memories-content.ts,components/memory-draft-metadata-form.tsx,hooks/use-memory-draft-metadata-form.ts,server/load-memory-detail-page-data.ts}`, `src/app/families/[familyId]/memories/[memoryId]/page.tsx`
+- Reuse/behavior: checkbox Members (48px label rows) + `toggleTag` + `tagMemberIds` sorted in existing PATCH `/draft`; loader returns `members`/`tagMembers`; no migration/dependency; no `if (`/`switch (` ใน `.tsx`
+- Tests/evidence: unit **229 passed/46 skipped**, format/lint/typecheck/build ผ่าน (0 warnings); browser smoke production build/dev DB verified untag/PATCH 200/restore/no page errors; e2e/integration/axe ไม่ได้รันตามกฎ lightweight
+
 ## หมายเหตุ IT-015 Slice 6D-B1 — Edit draft metadata UI (2026-12-26, committed 2026-12-26 `4ae003a`, ADR-0083)
 
 - Features: `src/features/memories/{components/memory-draft-metadata-form.tsx,hooks/use-memory-draft-metadata-form.ts,utils/request-update-memory-draft.ts,constants/memories-content.ts}`, `src/app/families/[familyId]/memories/[memoryId]/page.tsx`
