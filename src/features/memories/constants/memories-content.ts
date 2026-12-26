@@ -101,4 +101,67 @@ export const MEMORIES_CONTENT = {
   detailLikesErrorPrefix: "ดำเนินการถูกใจไม่สำเร็จ: ",
   detailDraftNote: "รายการนี้เป็นฉบับร่าง ผู้ชมทั่วไปยังไม่เห็นจนกว่าจะเผยแพร่",
   detailNoDescription: "ยังไม่มีคำอธิบาย",
+  lifecycleTitle: "จัดการความทรงจำ",
+  lifecyclePublish: "เผยแพร่",
+  lifecycleUnpublish: "ยกเลิกการเผยแพร่",
+  lifecycleArchive: "เก็บเข้าคลัง",
+  lifecycleUnarchive: "เปิดกลับจากคลัง",
+  lifecycleDelete: "ลบถาวร",
+  lifecycleWorking: "กำลังดำเนินการ...",
+  lifecycleCancel: "ยกเลิก",
+  lifecycleConfirm: "ยืนยัน",
+  lifecycleRefresh: "โหลดข้อมูลล่าสุด",
+  lifecyclePublishSuccess: "เผยแพร่ความทรงจำแล้ว",
+  lifecycleUnpublishSuccess: "ยกเลิกการเผยแพร่แล้ว รายการถูกซ่อนจากผู้ชมจนกว่าจะเผยแพร่อีกครั้ง",
+  lifecycleArchiveSuccess: "เก็บความทรงจำเข้าคลังแล้ว อ่านได้อย่างเดียวจนกว่าจะเปิดกลับ",
+  lifecycleUnarchiveSuccess: "เปิดกลับจากคลังแล้ว",
+  lifecycleDeleteSuccess: "ลบความทรงจำถาวรแล้ว",
+  listDeletedNotice: "ลบความทรงจำถาวรแล้ว",
+  lifecycleErrorPrefix: "ดำเนินการไม่สำเร็จ: ",
+  confirmUnpublishTitle: "ยืนยันยกเลิกการเผยแพร่",
+  confirmUnpublishDescription:
+    "ผู้ชมจะไม่เห็นรายการนี้และยอดถูกใจจนกว่าจะเผยแพร่อีกครั้ง ข้อมูลฉบับเผยแพร่เดิมยังถูกเก็บไว้",
+  confirmArchiveTitle: "ยืนยันเก็บเข้าคลัง",
+  confirmArchiveDescription: "รายการจะอ่านได้อย่างเดียวและเพิ่มหรือยกเลิกถูกใจไม่ได้จนกว่าจะเปิดกลับจากคลัง",
+  confirmDeleteTitle: "ยืนยันลบถาวร",
+  confirmDeleteDescription: "ลบความทรงจำนี้ถาวร กู้คืนไม่ได้ รวมถึงฉาก แท็ก และยอดถูกใจ แต่ไม่ลบไฟล์สื่อที่ใช้ที่อื่น",
 } as const;
+
+export type MemoryLifecycleAction = "publish" | "unpublish" | "archive" | "unarchive" | "delete";
+
+export const MEMORY_LIFECYCLE_LABEL: Record<MemoryLifecycleAction, string> = {
+  publish: MEMORIES_CONTENT.lifecyclePublish,
+  unpublish: MEMORIES_CONTENT.lifecycleUnpublish,
+  archive: MEMORIES_CONTENT.lifecycleArchive,
+  unarchive: MEMORIES_CONTENT.lifecycleUnarchive,
+  delete: MEMORIES_CONTENT.lifecycleDelete,
+};
+
+export const MEMORY_LIFECYCLE_CONFIRM: Partial<
+  Record<MemoryLifecycleAction, { title: string; description: string; confirmLabel: string }>
+> = {
+  unpublish: {
+    title: MEMORIES_CONTENT.confirmUnpublishTitle,
+    description: MEMORIES_CONTENT.confirmUnpublishDescription,
+    confirmLabel: MEMORIES_CONTENT.lifecycleUnpublish,
+  },
+  archive: {
+    title: MEMORIES_CONTENT.confirmArchiveTitle,
+    description: MEMORIES_CONTENT.confirmArchiveDescription,
+    confirmLabel: MEMORIES_CONTENT.lifecycleArchive,
+  },
+  delete: {
+    title: MEMORIES_CONTENT.confirmDeleteTitle,
+    description: MEMORIES_CONTENT.confirmDeleteDescription,
+    confirmLabel: MEMORIES_CONTENT.lifecycleDelete,
+  },
+};
+
+export const MEMORY_LIFECYCLE_ACTIONS_BY_STATUS: Record<
+  "draft" | "published" | "archived",
+  readonly MemoryLifecycleAction[]
+> = {
+  draft: ["publish", "archive", "delete"],
+  published: ["unpublish", "archive", "delete"],
+  archived: ["unarchive", "delete"],
+};

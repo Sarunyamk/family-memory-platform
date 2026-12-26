@@ -28,9 +28,11 @@ export type MemoryDetailDisplay = {
   themeLabel: string;
   formatLabel: string;
   audienceLabel: string;
+  status: "draft" | "published" | "archived";
   statusLabel: string;
   archived: boolean;
   isDraftOnly: boolean;
+  canManage: boolean;
   scenes: MemoryDetailSceneDisplay[];
   likes: MemoryLikeStateView | null;
 };

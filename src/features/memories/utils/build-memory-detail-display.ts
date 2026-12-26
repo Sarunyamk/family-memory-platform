@@ -22,12 +22,14 @@ export function buildMemoryDetailDisplay(detail: MemoryDetailView): MemoryDetail
       themeLabel: resolveMemoryThemeLabel(published.theme),
       formatLabel: resolveMemoryFormatLabel(published.format),
       audienceLabel: resolveMemoryAudienceLabel(published.audience),
+      status: detail.status,
       statusLabel:
         detail.status === "archived"
           ? MEMORIES_CONTENT.archivedBadge
           : MEMORIES_CONTENT.detailPublishedTitle,
       archived: detail.status === "archived",
       isDraftOnly: false,
+      canManage: detail.draft !== null,
       scenes: published.scenes.map((scene) => ({
         sceneId: scene.sceneId,
         mediaId: scene.media.mediaId,
@@ -49,9 +51,11 @@ export function buildMemoryDetailDisplay(detail: MemoryDetailView): MemoryDetail
       themeLabel: resolveMemoryThemeLabel(draft.theme),
       formatLabel: resolveMemoryFormatLabel(draft.format),
       audienceLabel: resolveMemoryAudienceLabel(draft.audience),
+      status: detail.status,
       statusLabel: MEMORIES_CONTENT.detailDraftTitle,
       archived: false,
       isDraftOnly: true,
+      canManage: true,
       scenes: draft.scenes.map((scene) => ({
         sceneId: scene.sceneId,
         mediaId: scene.mediaId,

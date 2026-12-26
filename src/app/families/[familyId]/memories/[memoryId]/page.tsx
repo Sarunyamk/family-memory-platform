@@ -5,6 +5,7 @@ import { FamilyAppShell } from "@/features/families/components/family-app-shell"
 import { loadFamilyPageContext } from "@/features/families/server/load-family-page";
 import { MediaImage } from "@/features/media/components/media-image";
 import { MEMORIES_CONTENT } from "@/features/memories/constants/memories-content";
+import { MemoryLifecycleActions } from "@/features/memories/components/memory-lifecycle-actions";
 import { MemoryLikeControl } from "@/features/memories/components/memory-like-control";
 import { loadMemoryDetailPageData } from "@/features/memories/server/load-memory-detail-page-data";
 import { buildMemoryDetailDisplay } from "@/features/memories/utils/build-memory-detail-display";
@@ -77,6 +78,16 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
           <Badge tone="neutral">{display.formatLabel}</Badge>
           <Badge tone="neutral">{display.audienceLabel}</Badge>
         </div>
+
+        {display.canManage ? (
+          <MemoryLifecycleActions
+            familyId={familyId}
+            memoryId={display.memoryId}
+            status={display.status}
+            draftRevision={data.detail.draftRevision}
+            statusRevision={data.detail.statusRevision}
+          />
+        ) : null}
 
         <section aria-labelledby="memory-detail-tags-heading" className="flex flex-col gap-2">
           <h2

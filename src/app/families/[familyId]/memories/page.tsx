@@ -8,10 +8,16 @@ export const dynamic = "force-dynamic";
 
 type FamilyMemoriesPageProps = {
   params: Promise<{ familyId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default async function FamilyMemoriesPage({ params }: FamilyMemoriesPageProps) {
+export default async function FamilyMemoriesPage({
+  params,
+  searchParams,
+}: FamilyMemoriesPageProps) {
   const { familyId } = await params;
+  const resolvedSearchParams = await searchParams;
+  const deletedNotice = resolvedSearchParams.memoryDeleted === "1";
   const context = await loadFamilyPageContext({
     familyId,
     nextPath: `/families/${familyId}/memories`,
@@ -33,6 +39,14 @@ export default async function FamilyMemoriesPage({ params }: FamilyMemoriesPageP
             {`${MEMORIES_CONTENT.description} · ${context.family.name}`}
           </p>
         </header>
+        {deletedNotice ? (
+          <p
+            role="status"
+            className="rounded-xl border border-success/40 bg-success-soft/60 px-3 py-2.5 text-meta font-medium text-success"
+          >
+            {MEMORIES_CONTENT.listDeletedNotice}
+          </p>
+        ) : null}
         <MemoriesExplorer
           familyId={familyId}
           initialItems={data.list.items}
