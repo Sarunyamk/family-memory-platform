@@ -281,6 +281,12 @@
 - Behavior: รายละเอียด life-years บนการ์ด reveal ต่อเนื่องตาม zoom 0.55–0.85 (opacity+translateY ผ่าน CSS variables บน stage, อัปเดตผ่าน ref ไม่ re-render); nickname แสดงเสมอ; reduced motion รายละเอียด visible/static เสมอ; no migration/dependency; no `if (` ใน `.tsx`
 - Tests/evidence: unit **245 passed/46 skipped** (+2), format/lint/typecheck/build ผ่าน (0 warnings); targeted browser smoke production build + dev DB ผ่าน (67%→opacity 0.41, 56%→0.036, 47%→0, 97%→1; reduced reveal 0 แต่ opacity 1/transform none/transition 1e-05s; no page errors); e2e/integration/axe ไม่ได้รันรอบนี้
 
+## หมายเหตุ Motion backlog §15.2 — AtteeMascot gaze panning (2026-12-26, committed 2026-12-26 `ace8185`, ADR-0102)
+
+- Features: `src/components/mascot/attee-mascot.tsx` (`attee-eye-gaze` x2 + `data-mascot-active`), `src/app/globals.css` (`@keyframes att-e-gaze` + idle/longIdle + paused + reduced-motion), `src/components/mascot/attee-mascot.test.ts` (+1 test)
+- Behavior: gaze panning 11s translateX ±3.2px เฉพาะ `[data-mascot-state="idle"/"longIdle"]`; หยุดด้วย `[data-mascot-active="false"]` เมื่อ offscreen/hidden; reduced motion none; ไม่แตะ state/accessory เดิม; no migration/dependency
+- Tests/evidence: unit **246 passed/46 skipped** (+1), format/lint/typecheck/build ผ่าน (0 warnings); targeted browser smoke production build + dev DB ผ่าน (2 eyes, att-e-gaze running 11s, phase -3.2px/+3.2px, offscreen paused → visible running, reduced none, no page errors); e2e/integration/axe ไม่ได้รันรอบนี้
+
 ## เอกสารที่เกี่ยวข้อง
 
 - [coding-conventions.md](coding-conventions.md)

@@ -60,7 +60,7 @@
 | Background | รูปทรงธรรมชาติเคลื่อนช้า ๆ | **Implemented:** `AmbientBackdrop` blobs/leaves/sunlight (global, fixed behind content) |
 | ต้นไม้ | ใบไม้ไหวตามลม | **Implemented (Home):** tree scroll scene leaves + `HomeStory`; pages อื่น planned |
 | Family Tree | ใบไม้เล็ก ๆ เคลื่อนไหวบริเวณกิ่ง | **Implemented:** `TreeAmbientLeaves` 6 ใบใน canvas, pause นอก viewport/ซ่อน tab |
-| Mascot | หายใจ กะพริบตา มองรอบ ๆ | **Implemented:** `AtteeMascot` breathing/bob + CSS eye blink + accessory variants; gaze panning planned |
+| Mascot | หายใจ กะพริบตา มองรอบ ๆ | **Implemented:** `AtteeMascot` breathing/bob + CSS eye blink + accessory variants; gaze panning (`att-e-gaze` 11s, idle/longIdle, pause offscreen/hidden, reduced static) 2026-12-26 ADR-0102 |
 | ภาพถ่ายเด่น | ลอยขึ้นลงเบา ๆ | **Implemented (Memories 2026-12-26, ADR-0094):** Memories list covers + detail scene photos + player photo (`AmbientPhotoFloat`; pause offscreen/hidden; reduced static); tree cards hover lift; decorative photo cards ใน scroll scene; Gallery page ยังไม่มี |
 | แสงแดด | แสงเปลี่ยนความเข้มช้า ๆ | **Implemented:** `.ambient-sunlight` alternate opacity/scale |
 | หน้าแรก | เมฆเคลื่อนผ่านฉากหลัง | **Implemented:** `.home-clouds` 3 ก้อน drifting ใน hero |
@@ -220,7 +220,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 ### 15.2 Mascot Behavior System (ดู §7)
 
 - [ ] **ผูก state ที่ยังไม่มี trigger จริง:** `birthday`, `memoryFound`, `timeCapsule`, `goodbye` (ส่วน `longIdle` auto idle timer ทำแล้ว 2026-12-26 ADR-0100) และ state ตามบริบทของ flow ใหม่ทุกครั้งที่เพิ่มหน้า
-- [ ] **Gaze panning (มองไปรอบ ๆ)** และ **Idle อัตโนมัติ** (นั่งพัก/อ่านหนังสือ/หลับ) — Idle อัตโนมัติ (`longIdle` timer 20s + activity/visibility reset) ทำแล้ว 2026-12-26 ADR-0100; gaze panning ยังไม่ทำ
+- [x] **Gaze panning (มองไปรอบ ๆ)** และ **Idle อัตโนมัติ** (นั่งพัก/อ่านหนังสือ/หลับ) — Idle อัตโนมัติ (`longIdle` timer 20s + activity/visibility reset) ADR-0100; gaze panning (`att-e-gaze` 11s เฉพาะ idle/longIdle, pause offscreen/hidden, reduced static) ADR-0102 — 2026-12-26
 - [ ] **ตรวจ state wiring ครบทุกหน้า:** `welcome` (login/home), `searching`, `uploading`, `saving`, `success`, `error`, `loading`, `empty` ใช้แล้วในหลาย flow — ตรวจจุดที่ยังใช้ `idle` ทั้งที่ควรเป็น state เฉพาะเมื่อเพิ่ม/แก้ flow
 - [ ] **ตรวจ rapid state transitions/queue ซ้ำ** ใน flow ใหม่ (มี `key={effectiveState}` + reset fix `9d594b1` แล้ว; ต้องทดสอบเมื่อผูก state เพิ่ม)
 
