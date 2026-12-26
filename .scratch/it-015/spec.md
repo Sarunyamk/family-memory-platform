@@ -114,6 +114,9 @@ Dependencies: ADR-0021/0022/0024/0031/0034, ADR-0074, IT-008 Life Book read, IT-
 ## Slice 6D-B3a-1 — Edit draft audience UI (committed 2026-12-26 `c87d28f`, ADR-0088)
 
 - Select ผู้ชม (Family/กลุ่ม) ใน draft metadata form; loader ส่ง groups; PATCH /draft เดิม; published unchanged; unit **229 passed/46 skipped**, format/lint/typecheck/build ผ่าน (0 warnings); **ยังไม่ได้รัน browser smoke; ยังไม่รวม event date/cover/conflict**
+## Slice 6D-B3a-2 — Edit draft Event Date UI (committed 2026-12-26 `200d220`, ADR-0089)
+
+- ช่อง Event Date precision unknown/year/month/day + ปี/เดือน/วัน พ.ศ. ใน draft metadata form; PATCH /draft เดิม; published unchanged; unit **229 passed/46 skipped**, format/lint/typecheck/build ผ่าน (0 warnings); **ยังไม่ได้รัน browser smoke; ยังไม่รวม cover/conflict**
 ## Next slices (planned; ต้องอนุมัติ scope ก่อนเริ่ม)
 
 1. ~~Slice 2 — scenes/draft media + MediaReference~~ (committed 2026-12-25 `58b0f1c` — ADR-0075)
