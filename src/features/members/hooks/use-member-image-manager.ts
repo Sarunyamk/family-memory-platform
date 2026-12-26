@@ -74,6 +74,7 @@ export function useMemberImageManager(params: UseMemberImageManagerParams) {
   const [duplicateBusy, setDuplicateBusy] = useState(false);
   const [consentAttestation, setConsentAttestation] = useState(false);
   const [aiGenerated, setAiGenerated] = useState(false);
+  const [arrivedKind, setArrivedKind] = useState<MemberImageKind | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -106,6 +107,7 @@ export function useMemberImageManager(params: UseMemberImageManagerParams) {
 
   function fail(kind: MemberImageKind, message: string, clearPreview: boolean): void {
     if (clearPreview) replacePreview(kind, null);
+    setArrivedKind(null);
     setPhase("error");
     setErrorMessage(message);
     setMessage(null);
@@ -150,6 +152,7 @@ export function useMemberImageManager(params: UseMemberImageManagerParams) {
     setDuplicateBusy(false);
     if (closePicker) setPickerKind(null);
     setPhase("success");
+    setArrivedKind(kind);
     setMessage(notice);
     router.refresh();
     return true;
@@ -167,6 +170,7 @@ export function useMemberImageManager(params: UseMemberImageManagerParams) {
     }
 
     replacePreview(kind, URL.createObjectURL(file));
+    setArrivedKind(null);
     setPendingKind(kind);
     setConfirmDeleteKind(null);
     setPickerKind(null);
@@ -243,6 +247,7 @@ export function useMemberImageManager(params: UseMemberImageManagerParams) {
   }
 
   async function removeForKind(kind: MemberImageKind): Promise<void> {
+    setArrivedKind(null);
     setPendingKind(kind);
     setPickerKind(null);
     setErrorMessage(null);
@@ -291,6 +296,7 @@ export function useMemberImageManager(params: UseMemberImageManagerParams) {
   }
 
   async function useLibraryImage(kind: MemberImageKind, mediaId: string): Promise<boolean> {
+    setArrivedKind(null);
     setPendingKind(kind);
     setErrorMessage(null);
     setMessage(null);
@@ -389,6 +395,7 @@ export function useMemberImageManager(params: UseMemberImageManagerParams) {
   }
 
   function refreshLatest(): void {
+    setArrivedKind(null);
     router.refresh();
   }
 
@@ -397,6 +404,7 @@ export function useMemberImageManager(params: UseMemberImageManagerParams) {
   return {
     mediaIds,
     previewByKind,
+    arrivedKind,
     phase,
     busy,
     message,

@@ -7,9 +7,11 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { MEMBER_IMAGE_ACCEPT } from "@/features/media/constants/media-ui";
 import { MediaImage } from "@/features/media/components/media-image";
 import { MediaLibraryPicker } from "@/features/media/components/media-library-picker";
+import { joinClassNames } from "@/lib/styles/join-class-names";
 import { MEMBER_IMAGE_CONTENT } from "../constants/member-image-content";
 import { useMemberImageManager } from "../hooks/use-member-image-manager";
 import type { MemberImageKind } from "../types";
+import { isMemberImageArrivalActive } from "../utils/is-member-image-arrival-active";
 
 const IMAGE_SLOTS: ReadonlyArray<{
   kind: MemberImageKind;
@@ -108,6 +110,11 @@ export function MemberImageManager({
           const hasImage = Boolean(previewUrl || mediaId);
           const confirming = manager.confirmDeleteKind === slot.kind;
           const slotBusy = manager.busy && manager.pendingKind === slot.kind;
+          const arrived = isMemberImageArrivalActive({
+            arrivedKind: manager.arrivedKind,
+            kind: slot.kind,
+            hasImage,
+          });
           const duplicate =
             manager.pendingDuplicate?.kind === slot.kind ? manager.pendingDuplicate : null;
           const inputId = `member-image-file-${slot.kind}`;
@@ -133,7 +140,13 @@ export function MemberImageManager({
               className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-background/40 p-3"
             >
               <div className="flex items-start gap-3">
-                <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-[20px_20px_8px_8px] border border-gold-soft bg-gold-pale">
+                <div
+                  className={joinClassNames(
+                    "relative h-24 w-20 shrink-0 overflow-hidden rounded-[20px_20px_8px_8px] border border-gold-soft bg-gold-pale",
+                    arrived && "member-image-polaroid",
+                  )}
+                  data-image-arrival={arrived ? "polaroid" : undefined}
+                >
                   {previewUrl ? (
                     <Image
                       src={previewUrl}
