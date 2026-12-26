@@ -60,6 +60,7 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
             ? String(draft.eventDate.month)
             : "",
         eventDay: draft.eventDate.precision === "day" ? String(draft.eventDate.day) : "",
+        coverMediaId: draft.coverMediaId ?? "",
         tagMemberIds: draft.tagMemberIds,
       }
     : null;

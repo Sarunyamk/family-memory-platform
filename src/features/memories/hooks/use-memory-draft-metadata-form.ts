@@ -17,7 +17,8 @@ export type DraftMetadataField =
   | "eventPrecision"
   | "eventYear"
   | "eventMonth"
-  | "eventDay";
+  | "eventDay"
+  | "coverMediaId";
 export type DraftMetadataValues = Record<DraftMetadataField, string>;
 
 export function useMemoryDraftMetadataForm(params: {
@@ -72,6 +73,7 @@ export function useMemoryDraftMetadataForm(params: {
       audience: values.audienceGroupId
         ? { type: "group", groupId: values.audienceGroupId }
         : "family",
+      coverMediaId: values.coverMediaId ? values.coverMediaId : null,
       tagMemberIds: [...tagMemberIds].sort(),
       expectedDraftRevision,
     });

@@ -3,12 +3,15 @@
 import { Button } from "@/components/ui/button";
 import { TextAreaField } from "@/components/ui/text-area-field";
 import { TextField } from "@/components/ui/text-field";
+import { MediaImage } from "@/features/media/components/media-image";
+import { MediaLibraryPicker } from "@/features/media/components/media-library-picker";
 import { TEXT_FIELD_INPUT_CLASSES } from "@/lib/constants/ui/text-field";
 import { MEMORIES_CONTENT } from "../constants/memories-content";
 import {
   useMemoryDraftMetadataForm,
   type DraftMetadataValues,
 } from "../hooks/use-memory-draft-metadata-form";
+import { useState } from "react";
 import type { MemoryMemberOption } from "../types";
 import type { MemoryCreateGroupOption } from "../types";
 
@@ -58,6 +61,8 @@ export function MemoryDraftMetadataForm({
   const needsYear = precision !== "unknown";
   const needsMonth = precision === "month" || precision === "day";
   const needsDay = precision === "day";
+  const [showCoverPicker, setShowCoverPicker] = useState(false);
+  const coverMediaId = control.values.coverMediaId;
 
   return (
     <section
@@ -236,6 +241,50 @@ export function MemoryDraftMetadataForm({
               </option>
             ))}
           </select>
+        </div>
+        <div className="flex flex-col gap-2 rounded-xl border border-border p-3 sm:p-4">
+          <p className="text-label font-medium text-foreground">
+            {MEMORIES_CONTENT.draftCoverLabel}
+          </p>
+          {coverMediaId ? (
+            <div className="relative aspect-[4/3] w-full max-w-sm overflow-hidden rounded-lg border border-gold-soft bg-gold-pale/60">
+              <MediaImage
+                familyId={familyId}
+                mediaId={coverMediaId}
+                variant="preview"
+                alt={MEMORIES_CONTENT.draftCoverLabel}
+                className="h-full w-full object-cover"
+                fallback={<span />}
+              />
+            </div>
+          ) : (
+            <p className="text-meta text-muted">{MEMORIES_CONTENT.draftCoverNone}</p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="secondary" onClick={() => setShowCoverPicker(true)}>
+              {MEMORIES_CONTENT.draftCoverChoose}
+            </Button>
+            {coverMediaId ? (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => control.setField("coverMediaId", "")}
+              >
+                {MEMORIES_CONTENT.draftCoverClear}
+              </Button>
+            ) : null}
+          </div>
+          {showCoverPicker ? (
+            <MediaLibraryPicker
+              familyId={familyId}
+              onSelect={async (mediaId) => {
+                control.setField("coverMediaId", mediaId);
+                setShowCoverPicker(false);
+                return true;
+              }}
+              onClose={() => setShowCoverPicker(false)}
+            />
+          ) : null}
         </div>
         <fieldset className="flex flex-col gap-2 rounded-xl border border-border p-3 sm:p-4">
           <legend className="px-1 text-label font-medium text-foreground">
