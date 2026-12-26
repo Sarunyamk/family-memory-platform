@@ -338,6 +338,14 @@
 - Reuse/behavior: `assertQuotaAllowsNewItem`, `acquireTransactionAdvisoryLock` (`memory:{id}`), `writeAuditEvent`, `executeIdempotentMutation` (K1), `redactMediaUploadResultForReplay`; `MediaReference` ownerType `memory_draft_scene`, ownerId sceneId, slotKey `media`; no new dependency/library
 - Tests/evidence: unit **217 passed/46 skipped** (+5), format/lint/typecheck/build ผ่าน; migration applied dev DB only; HTTP smoke production build + dev DB verified add/insert/patch/reorder/delete/reindex/detail, validation 422/409, MediaReference counts, cap 20→21 `MEDIA_CAP_REACHED`, upload validation 422/404, no page errors; upload complete/R2 จริงไม่ได้ทดสอบใน smoke; e2e/integration/axe ไม่ได้รันตามกฎ lightweight; cleanup restore `memory` 0/`quota` 0/`media_reference` 0/rateLimit cleared (append-only audit/idempotency คงอยู่)
 
+## หมายเหตุ IT-015 Slice 6A — Memories list page, navigation & like toggle UI (2026-12-26, committed 2026-12-26 `9a36b55`, ADR-0079)
+
+- Route/pages: `src/app/families/[familyId]/memories/{page.tsx,loading.tsx}` (Server Component, real API list via `loadMemoriesPageData`)
+- Features: `src/features/memories/{types.ts,constants/memories-content.ts,hooks/use-memories-explorer.ts,server/load-memories-page-data.ts,components/{memories-explorer,memories-toolbar,memory-card}.tsx,utils/{build-memories-query-string,build-memories-query-string.test,format-memory-event-date,format-memory-event-date.test,request-list-memories,request-set-memory-like}.ts}`
+- Navigation: `src/features/families/{constants/family-content.ts,utils/build-family-nav-items.ts,utils/build-family-nav-items.test.ts,components/family-card.tsx}` (nav `ความทรงจำ` id `stories` + FamilyCard link)
+- Reuse/behavior: `FamilyAppShell`, `MediaImage` (cover thumbnail + fallback), `AtteeMascot`, `FilterChip` (48px aria-pressed), `EmptyState`, `Button`, `Badge`, `getJsonEnvelope`/`sendJsonEnvelope`; real list/like APIs; no preview/mock routes, no raw hex, no `if (`/`switch (` in `.tsx`; no new dependency/library
+- Tests/evidence: unit **229 passed/46 skipped** (+2), format/lint/typecheck/build ผ่าน; browser smoke production build + dev DB (seed 2 memories ผ่าน API) verified desktop 1280 + mobile 390 cards/nav active/tabs/load state/Life Book like summary/like toggle + API detail/no overflow/no page errors; fixture restore หลัง smoke; e2e/integration/axe ไม่ได้รันตามกฎ lightweight; ยังไม่มี create/detail/editor/player/lifecycle/delete UI
+
 ## หมายเหตุ IT-015 Slice 5 — Memory likes & confirmed permanent delete (2026-12-26, committed 2026-12-26 `89f5edb`, ADR-0078)
 
 - Schema/migration: `prisma/migrations/20261226010000_it015_memory_likes/migration.sql` (table `memory_like`: memoryId FK memory cascade, userId FK auth_user cascade, createdAt, unique `(memoryId,userId)`, index userId; apply dev DB `foundation_dev` แล้ว production/proof ยังไม่ deploy), `prisma/schema.prisma` relations `Memory.likes`/`User.memoryLikes`

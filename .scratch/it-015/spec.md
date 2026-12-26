@@ -58,11 +58,20 @@ Dependencies: ADR-0021/0022/0024/0031/0034, ADR-0074, IT-008 Life Book read, IT-
 - **Evidence:** unit **227 passed / 46 skipped** (68 passed / 14 skipped files; +2: `memory-likes.test.ts` 2 + delete schema assertions), format/lint/typecheck/build ผ่าน; HTTP smoke production build + dev DB verified draft 404/published like idempotency+detail/list/Life Book/liker rights filtering/unlike idempotency/archived 409/unpublish hide/republish retain/group non-member 404/delete validation+stale+204+cascade refs+Media kept+quota 3→2+ledger/audit+replay 204+second key 404/unauth 401/no page errors; fixture restore memory/likes/scenes/edition/refs/tags/guards/quota/temp users/membership/media/rateLimit ครบ (append-only audit/idempotency/ledger คงอยู่); **ไม่ได้รัน e2e/integration/axe ตามกฎ lightweight**; ยังไม่ทดสอบ non-creator/FO delete 403/404, Inactive actor API, concurrency, orphan cleanup bytes, production/proof deploy
 - **ยังไม่ทำ:** UI/player, orphan cleanup scheduler, production/proof migration deploy
 
+## Slice 6A — Memories list page, navigation, and like toggle UI (committed 2026-12-26 `9a36b55`, ADR-0079)
+
+- **Route/nav:** `/families/[familyId]/memories` Server Component (`dynamic="force-dynamic"`) + `loading.tsx` skeleton; `FamilyAppShell activeNav="stories"`; เพิ่ม nav `ความทรงจำ` (`id: "stories"`, icon เดิม) ใน `buildFamilyNavItems` + ปุ่มใน `FamilyCard`
+- **Data/API:** `loadMemoriesPageData` เรียก `listMemories` limit 12 ตรง; client `requestListMemories` (`GET .../memories?status=...&cursor&limit`) + `requestSetMemoryLike` (`PUT/DELETE .../like`)
+- **UI:** `MemoriesExplorer`/`useMemoriesExplorer` — tabs ทั้งหมด/เผยแพร่/เก็บถาวร (`FilterChip`), loading/error/empty/load-more states, cursor load more, stale response protection; `MemoryCard` แสดง cover ผ่าน `MediaImage` (fallback placeholder), วันที่ พ.ศ. ตาม precision, title/description, badges หมวด/ธีม/รูปแบบ/ผู้ชม, จำนวนฉาก/แท็ก, archived read-only like summary; published like toggle อัปเดต `likeInfo` จาก API response; ไม่มี raw hex/`if (`/`switch (` ใน `.tsx`
+- **Life Book:** การ์ด Life Book แสดง `likeInfo` จาก Slice 5 (`ถูกใจ N ครั้ง`) โดยไม่แก้ component เพิ่ม
+- **Evidence:** unit **229 passed / 46 skipped** (70 passed / 14 skipped files; +2: build-memories-query-string + format-memory-event-date), format/lint/typecheck/build ผ่าน; browser smoke production build + dev DB (seed 2 memories ผ่าน API) verified desktop 2 cards/nav active/like toggle ถูกใจ 0→ถูกใจแล้ว 1↔0→1 + API detail/Life Book ถูกใจ 1 ครั้ง/tabs archived read-only + published filter/mobile 390 no overflow + 4 bottom nav links + chip 48px + no page errors; fixture restore หลัง smoke; **ไม่ได้รัน e2e/integration/axe ตามกฎ lightweight**; ยังไม่มี create/detail/editor/player/delete UI
+- **ยังไม่ทำ:** Slice 6B/6C — create draft, edit metadata/scenes/tags, publish/lifecycle/delete UI, detail/editor/player, conflict/consent states, motion backlog §15, axe/device proofs
+
 ## Next slices (planned; ต้องอนุมัติ scope ก่อนเริ่ม)
 
 1. ~~Slice 2 — scenes/draft media + MediaReference~~ (committed 2026-12-25 `58b0f1c` — ADR-0075)
 2. ~~Slice 3 — tags/self-untag/tag consent~~ (committed 2026-12-26 `4ea273d` — ADR-0076)
 3. ~~Slice 4 — published editions/lifecycle/list/Life Book resolver~~ (committed 2026-12-26 `821f459` — ADR-0077)
 4. ~~Slice 5 — `MemoryLike` PUT/DELETE + counts/visible nicknames ตามสิทธิ์ + permanent delete/no-restore + quota คืนจำนวน + cleanup/reference behavior~~ (committed 2026-12-26 `89f5edb` — ADR-0078)
-5. Slice 6 — UI: `/families/[familyId]/memories` list/create/detail/editor (album/scene view), Life Book integration, conflict/consent states; Motion backlog ที่เกี่ยวกับ Memories (`docs/motion-requirements.md` §15)
+5. Slice 6 — UI: ~~6A list + nav + like toggle~~ (committed 2026-12-26 `9a36b55` — ADR-0079) + 6B/6C create/detail/editor/player/lifecycle/delete/conflict/consent states + Motion backlog §15
 6. Ops/QA: production/proof migration deploy, cleanup/retention, e2e/axe/device/performance proofs เมื่อพร้อม
