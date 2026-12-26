@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AmbientPhotoFloat } from "@/components/motion/ambient-photo-float";
 import { MediaImage } from "@/features/media/components/media-image";
 import { useMediaAccessUrl } from "@/features/media/hooks/use-media-access-url";
 import { MEMORIES_CONTENT } from "../constants/memories-content";
@@ -76,14 +77,20 @@ export function MemoryScenePlayer({ familyId, scenes }: MemoryScenePlayerProps) 
               label={`${MEMORIES_CONTENT.detailSceneVideoAltPrefix} ${player.currentIndex + 1}`}
             />
           ) : (
-            <MediaImage
-              familyId={familyId}
-              mediaId={scene.mediaId}
-              variant="preview"
-              alt={`${MEMORIES_CONTENT.detailSceneAltPrefix} ${player.currentIndex + 1}`}
-              className="h-full w-full object-contain"
-              fallback={<PlayerUnavailable />}
-            />
+            <AmbientPhotoFloat
+              key={scene.sceneId}
+              variant={player.currentIndex}
+              className="relative h-full w-full"
+            >
+              <MediaImage
+                familyId={familyId}
+                mediaId={scene.mediaId}
+                variant="preview"
+                alt={`${MEMORIES_CONTENT.detailSceneAltPrefix} ${player.currentIndex + 1}`}
+                className="h-full w-full object-contain"
+                fallback={<PlayerUnavailable />}
+              />
+            </AmbientPhotoFloat>
           )
         ) : (
           <PlayerUnavailable />

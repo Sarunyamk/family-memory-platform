@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState } from "@/components/ui/empty-state";
+import { AmbientPhotoFloat } from "@/components/motion/ambient-photo-float";
 import { FamilyAppShell } from "@/features/families/components/family-app-shell";
 import { loadFamilyPageContext } from "@/features/families/server/load-family-page";
 import { MediaImage } from "@/features/media/components/media-image";
@@ -224,14 +225,27 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
                         }
                       >
                         {canShowMedia && scene.mediaId ? (
-                          <MediaImage
-                            familyId={familyId}
-                            mediaId={scene.mediaId}
-                            variant={isVideo ? "poster" : "preview"}
-                            alt={`${altPrefix} ${sceneNumber}`}
-                            className="h-full w-full object-cover"
-                            fallback={<SceneMediaFallback />}
-                          />
+                          isVideo ? (
+                            <MediaImage
+                              familyId={familyId}
+                              mediaId={scene.mediaId}
+                              variant="poster"
+                              alt={`${altPrefix} ${sceneNumber}`}
+                              className="h-full w-full object-cover"
+                              fallback={<SceneMediaFallback />}
+                            />
+                          ) : (
+                            <AmbientPhotoFloat variant={index} className="relative h-full w-full">
+                              <MediaImage
+                                familyId={familyId}
+                                mediaId={scene.mediaId}
+                                variant="preview"
+                                alt={`${altPrefix} ${sceneNumber}`}
+                                className="h-full w-full object-cover"
+                                fallback={<SceneMediaFallback />}
+                              />
+                            </AmbientPhotoFloat>
+                          )
                         ) : (
                           <p className="grid h-full w-full place-items-center bg-gold-pale/70 p-4 text-center text-meta font-medium text-muted">
                             {MEMORIES_CONTENT.detailSceneUnavailable}

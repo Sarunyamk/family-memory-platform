@@ -916,6 +916,50 @@
   }
 }
 
+/* Gentle photo float for read-only Memories surfaces (list covers, detail scenes, player) */
+@keyframes ambient-photo-float {
+  from {
+    transform: translate3d(0, -4px, 0) rotate(-0.4deg) scale(1.03);
+  }
+  to {
+    transform: translate3d(0, 4px, 0) rotate(0.4deg) scale(1.03);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ambient-photo-float {
+    transform-origin: center;
+    will-change: transform;
+    animation: ambient-photo-float 9s ease-in-out infinite alternate;
+  }
+
+  .ambient-photo-float--1 {
+    animation-duration: 10s;
+    animation-delay: -3s;
+  }
+
+  .ambient-photo-float--2 {
+    animation-duration: 11s;
+    animation-delay: -6s;
+  }
+
+  .ambient-photo-float--3 {
+    animation-duration: 12s;
+    animation-delay: -2s;
+  }
+
+  .ambient-photo-float[data-ambient-paused="true"] {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-photo-float {
+    animation: none;
+    transform: none;
+  }
+}
+
 /* Mascot State Machine micro-kernels */
 .attee-eye {
   transform-box: fill-box;

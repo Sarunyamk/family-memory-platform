@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button-link";
 import { FilterChip } from "@/components/ui/filter-chip";
+import { AmbientPhotoFloat } from "@/components/motion/ambient-photo-float";
 import { MediaImage } from "@/features/media/components/media-image";
 import {
   MEMORIES_CONTENT,
@@ -28,9 +29,16 @@ export type MemoryCardProps = {
   item: MemoryListItemView;
   likePending: boolean;
   onToggleLike: (memoryId: string) => void;
+  floatVariant?: number;
 };
 
-export function MemoryCard({ familyId, item, likePending, onToggleLike }: MemoryCardProps) {
+export function MemoryCard({
+  familyId,
+  item,
+  likePending,
+  onToggleLike,
+  floatVariant = 0,
+}: MemoryCardProps) {
   const coverId = item.coverMedia?.mediaId ?? null;
   const title = item.title;
   const likeLabel = item.likeInfo.likedByViewer
@@ -41,14 +49,16 @@ export function MemoryCard({ familyId, item, likePending, onToggleLike }: Memory
     <article className="flex h-full flex-col overflow-hidden rounded-[20px] border border-gold-soft/70 bg-surface/95 shadow-soft">
       <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-gold-soft/60 bg-gold-pale/60">
         {coverId ? (
-          <MediaImage
-            familyId={familyId}
-            mediaId={coverId}
-            variant="thumbnail"
-            alt={`${MEMORIES_CONTENT.coverAltPrefix}: ${title}`}
-            className="h-full w-full object-cover"
-            fallback={<MemoryCoverFallback />}
-          />
+          <AmbientPhotoFloat variant={floatVariant} className="relative h-full w-full">
+            <MediaImage
+              familyId={familyId}
+              mediaId={coverId}
+              variant="thumbnail"
+              alt={`${MEMORIES_CONTENT.coverAltPrefix}: ${title}`}
+              className="h-full w-full object-cover"
+              fallback={<MemoryCoverFallback />}
+            />
+          </AmbientPhotoFloat>
         ) : (
           <MemoryCoverFallback />
         )}

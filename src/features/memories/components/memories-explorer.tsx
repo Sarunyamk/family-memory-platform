@@ -103,13 +103,14 @@ export function MemoriesExplorer({
       {showGrid ? (
         <>
           <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {explorer.items.map((item) => (
+            {explorer.items.map((item, index) => (
               <li key={item.memoryId}>
                 <MemoryCard
                   familyId={familyId}
                   item={item}
                   likePending={explorer.likePendingId === item.memoryId}
                   onToggleLike={handleToggleLike}
+                  floatVariant={index}
                 />
               </li>
             ))}
