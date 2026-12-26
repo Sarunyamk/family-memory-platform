@@ -272,9 +272,64 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 - [ ] **ได้รับ User Approval** ก่อนระบุว่า UI/Motion สมบูรณ์
 - [ ] ตรวจ Firefox/Safari/200% zoom/device เพิ่มเติมจากหลักฐาน Chromium/Playwright เดิม
 
-### 15.10 แผนกลับมาทำ (แนะนำลำดับ)
+### 15.10 แผนทำ Motion รอบถัดไป (อัปเดต 2026-12-26 — ต้องอนุมัติ scope ก่อนเริ่มแต่ละ increment)
 
-1. เมื่อ **Life Book Memories (IT-015)** พร้อม: Memory Bloom, photo float, Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient/scroll, shared-element Card-to-Book
-2. เมื่อ **Boards (IT-013/014)** พร้อม: drag/rotate/spring, Card Shuffle, Like heart, mood triggers
-3. หลัง **Member UI Slice 3B-C** หรือเมื่อมีรอบ polish: Family Tree layout interpolation/fold morph/edge draw/highlight/zoom reveal/Growing Roots (Must), mascot triggers, `MOTION_LEVELS` adoption
-4. ก่อน go-live/ปิด Phase: mobile performance proof, Firefox/Safari/200% zoom/device, visual review + trace, user approval; ส่วน Time Capsule/Easter eggs เป็น optional ตาม Phase 7
+> แผนนี้ไม่เปลี่ยนสถานะ `[x]` ของ §15.1–§15.9 — รายการที่ยัง `[ ]` คือยังไม่ทำ. ทุก increment ต้องทำเป็น slice เล็ก (code + unit test + targeted browser smoke + ADR + อัปเดตเอกสาร), คง `prefers-reduced-motion` เป็น final static state, ไม่บล็อกการอ่าน/แก้ไขข้อมูล, success effect รอ server ยืนยันก่อน, ใช้ transform/opacity เป็นหลัก, ไม่เพิ่ม dependency/บริการเสียเงินโดยไม่คุยก่อน
+
+**ลำดับที่แนะนำ:** M1 Family Tree (Must ก่อน) → M2 Mascot & micro-delight → M3 Memories/Life Book physical & scroll → M4 Boards (IT-013/014) → M5 Token adoption + QA/device proof
+
+#### M1 — Family Tree Motion (Must ก่อน; รายการติดตามใน §15.1)
+
+| ID | Increment | แนวทาง/ขอบเขต | Acceptance / หลักฐานที่ต้องมี | สถานะ |
+| --- | --- | --- | --- | --- |
+| M1.1 | **Node layout interpolation / relayout morph** | คงตำแหน่ง node ที่แสดงบน canvas แล้ว interpolate ไปตำแหน่งใหม่เมื่อ fold/expand/เปลี่ยน root/group/จัด layout (React Flow node position interpolation + FLIP/transform; ไม่อ่าน/แก้ layout ฝั่ง server) | การ์ดเคลื่อนต่อเนื่องไม่กระโดดในทุกกรณี; fold badge/selection ไม่กระพริบ; reduced motion = ตำแหน่งสุดท้ายทันที; unit + browser smoke fold/expand/root; ไม่มี overflow | Planned |
+| M1.2 | **Fold exit/enter morph** | ตอนพับ: การ์ดลูกหลานย่อ/เคลื่อนกลับหาพ่อแม่/จุดเริ่มกิ่งก่อนซ่อน; ตอนขยาย: ย้อนกลับพร้อม stagger ตามรุ่น (ใช้ `compute-tree-fold-view` + exit animation) | พับแล้วไม่มีการ์ดค้าง/กระโดด; badge ซ่อน N คนถูกต้อง; reduced motion ซ่อน/แสดงทันที; browser smoke พับ/ขยาย | Planned |
+| M1.3 | **Camera animation root/group + fitView** | เปลี่ยน root/group เป็น camera flight ต่อเนื่องด้วย motion duration; เปลี่ยน group ผ่าน `TreeBranchSwitcher` ให้การ์ดที่อยู่ทั้งสองสาขาคงตำแหน่ง/เคลื่อนต่อเนื่อง (ต้องตัดสินใจ View Transitions API vs คง canvas ข้าม query/FLIP) | root/group/ปุ่ม fit/จุดเริ่มต้นเคลื่อนต่อเนื่อง; กลับจาก group แล้ว viewport/fold เดิมตาม storage; reduced motion กระโดดทันที; decision note ใน ADR | Planned (มี decision gate) |
+| M1.4 | **Edge draw/fade** | สร้างความสัมพันธ์แล้วเส้นวาดจากต้นทาง→ปลายทาง (stroke dash/pathLength ตาม segment); ลบแล้วค่อย ๆ หาย; ส่ง arrival intent จาก relationship manager (เช่น marker keyed treeRevision/relationshipId) แล้วเล่นบนผัง | วาดเฉพาะเส้นใหม่/เปลี่ยน; ไม่ replay ทั้งผัง; reduced static; unit flow model + browser smoke (ถ้า cross-route ต้องมี fallback) | Planned |
+| M1.5 | **Growing Roots + card deal + expand branch line growth** | เพิ่มสมาชิก/ความสัมพันธ์แล้วกิ่งงอกจากสมาชิกเดิมก่อนการ์ดใหม่ปรากฏ; การ์ดใหม่แจกจากกอง/deck + entrance stagger ตามรุ่น; ขยายกิ่งแล้วเส้นเติบโตต่อเนื่อง; ใช้ pattern arrival marker แบบ `findAddedScene`/Polaroid | กิ่งวาดจาก parent → การ์ดใหม่ปรากฏหลัง server ยืนยัน; reduced motion แสดงการ์ด/เส้นสุดท้ายทันที; browser smoke สร้างสมาชิก/ความสัมพันธ์แล้วกลับผัง | Planned (ผูกกับ §15.1/§15.5) |
+| M1.6 | **Shared-element Card-to-Book** | การ์ดในผัง → หน้า Profile/Life Book (`MemberProfileBookExperience`/book shell); **decision gate:** View Transitions API vs CSS/Motion shared layout + fallback cross-fade | เลือกแนวทางพร้อม ADR ก่อนเริ่ม; มี fallback/reduced static; ไม่พัง back/forward และ deep link; browser smoke desktop/mobile | Planned (มี decision gate) |
+| M1.7 | **Outside-branch temporary view polish + canvas reduced-motion audit** | เทียบ prototype, เก็บรายละเอียด fade/slide ตอนเปิด/กลับ temp view, ตรวจ reduced motion/overflow หลังแก้ canvas ข้างเคียง | visual/reduced/overflow ผ่าน; ไม่เปลี่ยน viewport/zoom/fold/selected เดิม | Planned (Should) |
+
+#### M2 — Mascot & micro-delight (ไอเดียที่เสนอเพิ่ม §15.11 + ต่อยอด §15.2)
+
+1. Pointer-aware gaze → mascot goodbye → memoryFound after publish → Like heart bloom → verified checkmark rollout → MediaImage load-in → notice micro-motion → scene player closing card → scroll reveal → seasonal variants (รายละเอียด checkbox ใน §15.11)
+2. ทุกตัวต้องไม่บังคับ interaction/ไม่กลบเนื้อหา, เคารพ reduced motion, ไม่รอ animation ก่อนทำ mutation และ success effect ต้องเกิดหลัง server 200 เท่านั้น
+3. ก่อนเพิ่ม state trigger ใหม่ ให้ตรวจ state wiring/rapid transition ใน §15.2 และอัปเดต `mascot-state.ts` labels/behavior ถ้าจำเป็น
+
+#### M3 — Memories / Life Book physical & scroll (ต่อจาก §15.3–§15.5)
+
+1. **Fan Spread / Pull-out photo** ใน Memories scene album/gallery (interaction แยกจาก auto animation; ต้องมีปุ่ม/list ทางเลือกสำหรับ touch/keyboard)
+2. **Page Curl / Cover Closing** ใน Life Book/Memory reader (CSS 3D + fallback; reduced motion เป็นการเปลี่ยนหน้าทันที)
+3. **Living Stories ambient/scroll** เมื่อมีหน้าอ่านเรื่องราวจริง (ห้ามใส่ใน Form/Editor)
+4. **Life Comes Alive** ต่อเนื่องจาก Card-to-Book (§M1.6)
+
+#### M4 — Boards (IT-013/014 — หลังมีฟีเจอร์บอร์ดจริง)
+
+1. Drag/rotate ตามแรง + ปล่อย spring, Card Shuffle, Like heart บนบอร์ด, mood triggers ตามเหตุการณ์ (ดู §8/§11/§4)
+
+#### M5 — Token adoption + QA / device proof (ก่อนปิด Phase / go-live)
+
+1. ใช้ `MOTION_LEVELS`/`MOTION_MOODS` ใน component เดิมที่ยังใช้ `MOTION_DURATIONS`/`MOTION_SPRINGS` (คงค่าเดิมหรือ map ให้ตรงระดับก่อน refactor)
+2. ตรวจ DoD §15.9 ให้ครบ: feedback ทุก state, หยุด/เปลี่ยนทิศเมื่อกดซ้ำ, performance มือถือจริง (LCP/CLS/INP/30fps), Firefox/Safari/200% zoom/device, visual review + Playwright trace/video, user approval
+
+### 15.11 ไอเดีย Motion/Animation ที่เสนอเพิ่ม (2026-12-26 — ยังไม่เริ่ม ต้องอนุมัติ scope)
+
+> ไอเดียใหม่ที่ยังไม่ลงใน checklist §15.1–§15.9; ทุกข้อเป็น motion enhancement ไม่บล็อกฟังก์ชันหลัก และต้องมี unit/smoke + ADR เมื่อเริ่มทำ
+
+- [ ] **M2.1 Pointer-aware mascot gaze:** เมื่อ `idle`/`longIdle` และ pointer เป็น mouse ให้ตาจ้องตาม pointer แบบจำกัดมุม (±ไม่เกิน 4 SVG units) แล้วกลับสู่ `att-e-gaze` เดิม; touch/reduced motion ใช้ scripted gaze/static; pause offscreen/hidden
+- [ ] **M2.2 Mascot goodbye wave on sign-out:** ก่อนออกจากระบบแสดงท่า `goodbye` สั้น ๆ (≤600ms หรือใช้ timeout fallback) โดยไม่หน่วงการ logout; reduced motion/logout ล่าช้า = ข้ามทันที
+- [ ] **M2.3 Mascot `memoryFound` after successful publish / first memory moment:** หลัง publish สำเร็จ (server 200) หรือเปิดความทรงจำที่เพิ่งเผยแพร่ แสดง mascot `memoryFound` แบบไม่บังคับ/ไม่กลบเนื้อหา (เช่น badge/inline notice); ต้องเลือก surface ตอนเริ่ม increment
+- [ ] **M2.4 Like heart bloom:** เมื่อ Like/Unlike สำเร็จ (200) ให้หัวใจ/ปุ่ม Like เต้นเบา ๆ + ตัวเลขเปลี่ยน (ของเดิม §4 “กด Like → หัวใจกระจายออกมา”); Memories list + detail; reduced static; ห้ามเล่นก่อน server ยืนยัน
+- [ ] **M2.5 Verified checkmark rollout:** ใช้ pattern checkmark วาดหลัง server ยืนยัน (`TreeSavedNotice`) กับ memory draft save, scene upload/add complete, member profile save — ควบคู่ notice ข้อความเดิม; reduced static
+- [ ] **M2.6 MediaImage load-in settle:** เมื่อ signed image โหลดสำเร็จ ให้ fade/scale เบา ๆ จาก fallback (ไม่ใช้ blur filter เพื่อเลี่ยงต้นทุน GPU); reduced static; ใช้กับ Memories/Members/Tree โดยไม่ทำให้ layout shift
+- [ ] **M2.7 Notice enter/leave micro-motion:** status/error notice (role=status/alert) fade/slide เบา ๆ แบบ motion-safe โดยไม่หน่วงการอ่าน/aria-live; reduced static; ใช้กับ notice ที่มีอยู่
+- [ ] **M2.8 Scene player closing card:** ฉากสุดท้ายแสดง “จบความทรงจำ” แบบ fade-in พร้อมปุ่มกลับรายการ/ถูกใจ (ต่อยอดข้อความพิเศษท้ายอัลบั้มใน §15.7); reduced static; ไม่บังคับผู้ใช้
+- [ ] **M2.9 Memory detail scroll reveal:** ใช้ `ScrollReveal` กับส่วนอ่านอย่างเดียวของหน้า Memory detail (header/player/scenes) แบบ once; ห้ามใช้ในฟอร์ม/editor; reduced static
+- [ ] **M2.10 Seasonal & time-based mascot variants (ต่อยอด §15.7):** accessory ธีมปีใหม่/สงกรานต์/ลอยกระทง และชุดนอนช่วงกลางคืน (22:00–05:00) แบบ local-time; เป็น optional/easter egg, reduced static, ไม่มี asset ภายนอก/ค่าใช้จ่าย
+- [ ] **M2.11 Mascot peek on Memory empty/end states:** ใช้ mascot state `memoryFound`/`empty` ใน Memories empty state หรือท้าย player ตามบริบท (ตรวจ state wiring §15.2 ก่อนใช้; ต้องไม่ซ้ำกับ M2.3/M2.8)
+
+**หมายเหตุการพึ่งพา/การตัดสินใจ:**
+- `birthday` trigger ต้องมีวัน/เดือนเกิดของ Member ซึ่งข้อมูลปัจจุบันเก็บเพียงปีเกิด พ.ศ. → รอการตัดสินใจ product/Phase 7 ก่อนผูก trigger (มี accessory `cake` พร้อมแล้ว)
+- `timeCapsule`/On This Day อยู่ใน Phase 7 (ยังไม่มีหน้า)
+- M1.3 (camera/group continuity) และ M1.6 (Card-to-Book) ต้องมี ADR ตัดสินใจเรื่อง View Transitions/FLIP ก่อนลงมือ
+- ทุกข้อใน M1–M2 ต้องรักษา `prefers-reduced-motion`, ไม่เพิ่ม dependency เสียเงิน, และไม่ถือว่า device/visual proof ผ่านจนกว่าจะรันจริง
