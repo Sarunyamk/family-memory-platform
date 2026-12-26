@@ -19,7 +19,10 @@
 ## หลักฐาน
 
 - `pnpm format:check`, `pnpm lint` (0 warnings), `pnpm typecheck`, `pnpm test` (**229 passed / 46 skipped**), `pnpm build` → ผ่าน
-- Browser smoke production build + dev DB/R2 (2026-12-26): login → detail → เลือกไฟล์ `media-sample.jpg` + consent → ปุ่มอัปโหลด → initiate/PUT/complete/POST scenes 200 → ฉากเพิ่ม 1→2 → ลบฉากคืน 2→1 → ลบ media record/variants/upload ที่สร้าง (sceneDeleted/mediaDeleted true) → `pageerror` ว่าง; **R2 object ของไฟล์ทดสอบอาจยังเหลือ 1 object เล็ก (cleanup ภายหลัง)**; ยังไม่ได้ทดสอบ cancel ระหว่าง upload, duplicate/consent-hold/error UI, video upload, mobile 390, axe, e2e/integration
+- Browser smoke production build + dev DB/R2 (2026-12-26) ครบ 2 รอบ:
+  - **Cancel during upload:** route hold PUT ภายนอก → initiate 200 → กด `ยกเลิกการอัปโหลด` → notice `ยกเลิกการอัปโหลดแล้ว` → `media_upload.status = cancelled`, ฉากใน draft ไม่เปลี่ยน, `pageerror` ว่าง
+  - **Video upload:** อัปโหลด `proof-test.mp4` + consent → initiate/PUT/complete/POST scenes 200 → ฉากเพิ่ม 1→2 (`mediaType: video`) → ลบฉากคืน + ลบ media/upload/variant record (`cleaned: true`) → `pageerror` ว่าง
+  - หมายเหตุ: object บน R2 ของไฟล์ทดสอบ (jpg/video) อาจยังเหลือ 2 object เล็ก ต้อง cleanup ภายหลัง; ยังไม่ได้ทดสอบ duplicate/consent-hold error UI, mobile 390, axe, e2e/integration
 
 ## ข้อจำกัด / งานถัดไป
 
