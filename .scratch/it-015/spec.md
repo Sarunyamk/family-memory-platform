@@ -86,6 +86,11 @@ Dependencies: ADR-0021/0022/0024/0031/0034, ADR-0074, IT-008 Life Book read, IT-
 - Route `/families/[familyId]/memories/new` + CTA `สร้างความทรงจำ`; `MemoryCreateForm` + `useMemoryCreateForm` + `requestCreateMemory`; ฟิลด์ title/description/event date precision/category/theme/format/audience group; validate `createMemoryInputSchema`; สำเร็จไป detail ฉบับร่าง
 - Evidence: unit **229 passed/46 skipped**, format/lint/typecheck/build ผ่าน (0 warnings); browser smoke production build + dev DB verified CTA→form→draft detail/cleanup API 204/no page errors; **ไม่ได้รัน e2e/integration/axe; ยังไม่มี edit/scenes/tags/upload/player UI**
 
+## Slice 6D-B1 — Edit draft metadata on detail page (committed 2026-12-26 `4ae003a`, ADR-0083)
+
+- ฟอร์ม `MemoryDraftMetadataForm` + hook + `requestUpdateMemoryDraft` บนหน้า detail (แสดงเมื่อมี draft และไม่ archived): title/description/category/theme/format + `expectedDraftRevision` → PATCH `/draft` → notice + refresh; published snapshot ไม่เปลี่ยนจน publish ใหม่
+- Evidence: unit **229 passed / 46 skipped**, format/lint/typecheck/build ผ่าน (0 warnings); browser smoke production build + dev DB verified save draft title/category + notice + published unchanged + restore draft title/no page errors; **ไม่ได้รัน e2e/integration/axe; ยังไม่รวม event date/audience/cover/scenes/tags/player**
+
 ## Next slices (planned; ต้องอนุมัติ scope ก่อนเริ่ม)
 
 1. ~~Slice 2 — scenes/draft media + MediaReference~~ (committed 2026-12-25 `58b0f1c` — ADR-0075)
