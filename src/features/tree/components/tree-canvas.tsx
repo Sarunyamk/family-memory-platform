@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Background,
   BackgroundVariant,
@@ -17,6 +17,7 @@ import type { FamilyTreeData, TreeFlowEdge, TreeFlowNode, TreeFocusRequest } fro
 import { applyInitialTreeViewport } from "../utils/apply-initial-tree-viewport";
 import { buildTreeFlowModel } from "../utils/build-tree-flow-model";
 import { getTreeFitPadding } from "../utils/get-tree-fit-padding";
+import { getTreeDetailReveal, getTreeDetailShiftPx } from "../utils/get-tree-detail-reveal";
 import { getTreeMemberCenter } from "../utils/get-tree-member-center";
 import {
   getTreeMotionDuration,
@@ -52,14 +53,22 @@ export function TreeCanvas({
 }: TreeCanvasProps) {
   const instance = useReactFlow<TreeFlowNode, TreeFlowEdge>();
   const reduceMotion = useReducedMotion();
+  const stageRef = useRef<HTMLDivElement>(null);
   const [hintVisible, setHintVisible] = useState(true);
   const model = useMemo(
     () => buildTreeFlowModel({ tree, selectedMemberId, foldBadgeByMemberId }),
     [tree, selectedMemberId, foldBadgeByMemberId],
   );
 
+  function applyTreeDetailReveal(zoom: number): void {
+    stageRef.current?.style.setProperty("--tree-detail-reveal", String(getTreeDetailReveal(zoom)));
+    stageRef.current?.style.setProperty("--tree-detail-shift", `${getTreeDetailShiftPx(zoom)}px`);
+  }
+
   function handleInit(flow: ReactFlowInstance<TreeFlowNode, TreeFlowEdge>): void {
-    void applyInitialTreeViewport({ flow, familyId: tree.familyId, tree });
+    void applyInitialTreeViewport({ flow, familyId: tree.familyId, tree }).then(() => {
+      applyTreeDetailReveal(flow.getZoom());
+    });
   }
 
   function dismissHint(): void {
@@ -108,7 +117,10 @@ export function TreeCanvas({
   }, [focusRequest, instance, tree.members, tree.summary.layout]);
 
   return (
-    <div className="our-tree-stage flex h-[min(72vh,660px)] min-h-[480px] w-full flex-col overflow-hidden rounded-[22px] border border-gold-soft/70 bg-surface shadow-card">
+    <div
+      ref={stageRef}
+      className="our-tree-stage flex h-[min(72vh,660px)] min-h-[480px] w-full flex-col overflow-hidden rounded-[22px] border border-gold-soft/70 bg-surface shadow-card"
+    >
       <div
         role="region"
         aria-label={TREE_CONTENT.canvasLabel}
@@ -126,9 +138,11 @@ export function TreeCanvas({
               onSelectMember(node.data.memberId);
             }}
             onMoveStart={dismissHint}
-            onMoveEnd={(_event, viewport) =>
-              saveStoredTreeViewport(tree.familyId, viewport, getTreeStorageScopeKey(tree.context))
-            }
+            onMove={(_event, viewport) => applyTreeDetailReveal(viewport.zoom)}
+            onMoveEnd={(_event, viewport) => {
+              applyTreeDetailReveal(viewport.zoom);
+              saveStoredTreeViewport(tree.familyId, viewport, getTreeStorageScopeKey(tree.context));
+            }}
             nodesDraggable={false}
             nodesConnectable={false}
             edgesFocusable={false}

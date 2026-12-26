@@ -94,7 +94,7 @@ export function TreeMemberNode({ data }: NodeProps<TreeFlowNode>) {
           <p className="max-w-full truncate font-serif text-[17px] font-bold leading-tight text-foreground">
             {data.nickname}
           </p>
-          <p className="flex max-w-full items-center gap-1 text-meta leading-tight text-ink-2">
+          <p className="our-tree-card__details flex max-w-full items-center gap-1 text-meta leading-tight text-ink-2">
             {data.isDeceased ? (
               <span className="our-tree-card__memorial" aria-hidden="true">
                 ✦

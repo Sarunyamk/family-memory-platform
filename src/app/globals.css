@@ -285,6 +285,26 @@
   opacity: 0.28;
 }
 
+.our-tree-card__details {
+  opacity: var(--tree-detail-reveal, 1);
+  transform: translateY(var(--tree-detail-shift, 0px));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .our-tree-card__details {
+    transition:
+      opacity 0.12s ease-out,
+      transform 0.12s ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .our-tree-card__details {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .our-tree-edge {
     transition: opacity 0.2s ease;
