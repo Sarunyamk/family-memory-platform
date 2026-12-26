@@ -14,17 +14,24 @@ export function useMemoryDraftMetadataForm(params: {
   familyId: string;
   memoryId: string;
   expectedDraftRevision: number;
-  initialValues: DraftMetadataValues;
+  initialValues: DraftMetadataValues & { tagMemberIds: readonly string[] };
 }) {
   const { familyId, memoryId, expectedDraftRevision, initialValues } = params;
   const router = useRouter();
   const [values, setValues] = useState<DraftMetadataValues>(initialValues);
+  const [tagMemberIds, setTagMemberIds] = useState<string[]>([...initialValues.tagMemberIds]);
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
 
   function setField(field: DraftMetadataField, value: string): void {
     setValues((current) => ({ ...current, [field]: value }));
+  }
+
+  function toggleTag(memberId: string): void {
+    setTagMemberIds((current) =>
+      current.includes(memberId) ? current.filter((id) => id !== memberId) : [...current, memberId],
+    );
   }
 
   async function submit(): Promise<void> {
@@ -38,6 +45,7 @@ export function useMemoryDraftMetadataForm(params: {
       category: values.category,
       theme: values.theme,
       format: values.format,
+      tagMemberIds: [...tagMemberIds].sort(),
       expectedDraftRevision,
     });
     if (!parsed.success) {
@@ -59,5 +67,14 @@ export function useMemoryDraftMetadataForm(params: {
     router.refresh();
   }
 
-  return { values, setField, saving, errorMessage, noticeMessage, submit };
+  return {
+    values,
+    setField,
+    tagMemberIds,
+    toggleTag,
+    saving,
+    errorMessage,
+    noticeMessage,
+    submit,
+  };
 }

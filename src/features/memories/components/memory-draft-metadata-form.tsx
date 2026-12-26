@@ -9,6 +9,7 @@ import {
   useMemoryDraftMetadataForm,
   type DraftMetadataValues,
 } from "../hooks/use-memory-draft-metadata-form";
+import type { MemoryMemberOption } from "../types";
 
 const CATEGORY_OPTIONS = [
   { value: "family_activities", label: MEMORIES_CONTENT.createCategoryFamilyActivities },
@@ -33,7 +34,8 @@ export type MemoryDraftMetadataFormProps = {
   familyId: string;
   memoryId: string;
   expectedDraftRevision: number;
-  initialValues: DraftMetadataValues;
+  initialValues: DraftMetadataValues & { tagMemberIds: readonly string[] };
+  members: readonly MemoryMemberOption[];
 };
 
 export function MemoryDraftMetadataForm({
@@ -41,6 +43,7 @@ export function MemoryDraftMetadataForm({
   memoryId,
   expectedDraftRevision,
   initialValues,
+  members,
 }: MemoryDraftMetadataFormProps) {
   const control = useMemoryDraftMetadataForm({
     familyId,
@@ -154,6 +157,31 @@ export function MemoryDraftMetadataForm({
             </select>
           </div>
         </div>
+        <fieldset className="flex flex-col gap-2 rounded-xl border border-border p-3 sm:p-4">
+          <legend className="px-1 text-label font-medium text-foreground">
+            {MEMORIES_CONTENT.draftTagsLabel}
+          </legend>
+          <p className="text-meta text-muted">{MEMORIES_CONTENT.draftTagsHint}</p>
+          <ul className="grid gap-1 sm:grid-cols-2">
+            {members.map((member) => (
+              <li key={member.memberId}>
+                <label
+                  htmlFor={`memory-draft-tag-${member.memberId}`}
+                  className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md px-2 text-body text-foreground hover:bg-gold-pale/50"
+                >
+                  <input
+                    id={`memory-draft-tag-${member.memberId}`}
+                    type="checkbox"
+                    className="size-5 accent-primary"
+                    checked={control.tagMemberIds.includes(member.memberId)}
+                    onChange={() => control.toggleTag(member.memberId)}
+                  />
+                  <span>{member.nickname}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
         <div className="flex flex-wrap gap-3">
           <Button type="submit" variant="secondary" disabled={control.saving}>
             {control.saving ? MEMORIES_CONTENT.draftEditSaving : MEMORIES_CONTENT.draftEditSave}

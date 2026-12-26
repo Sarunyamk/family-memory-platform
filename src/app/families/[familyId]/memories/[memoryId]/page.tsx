@@ -50,6 +50,7 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
         category: draft.category,
         theme: draft.theme,
         format: draft.format,
+        tagMemberIds: draft.tagMemberIds,
       }
     : null;
   const canEditDraft = draftInitialValues !== null && display.status !== "archived";
@@ -108,6 +109,7 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
             memoryId={display.memoryId}
             expectedDraftRevision={data.detail.draftRevision}
             initialValues={draftInitialValues}
+            members={data.members}
           />
         ) : null}
 

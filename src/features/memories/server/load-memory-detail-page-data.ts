@@ -7,6 +7,7 @@ import { getMemoryDetail } from "@/server/memories/memory-read";
 export type MemoryDetailPageData = {
   detail: MemoryDetailView;
   tagMembers: Array<{ memberId: string; nickname: string }>;
+  members: Array<{ memberId: string; nickname: string }>;
 };
 
 /** Server initial data for a single Memory detail page. */
@@ -19,25 +20,22 @@ export async function loadMemoryDetailPageData(params: {
   const db = getPrisma();
   try {
     const detail = await getMemoryDetail({ db, actor, familyId, memoryId });
-    const tagMemberIds = [
-      ...new Set(
-        (detail.published?.tagMemberIds ?? detail.draft?.tagMemberIds ?? []).filter(Boolean),
-      ),
-    ];
-    const members =
-      tagMemberIds.length > 0
-        ? await db.member.findMany({
-            where: { id: { in: tagMemberIds }, familyId, deletedAt: null },
-            select: { id: true, nickname: true },
-            orderBy: [{ nickname: "asc" }, { id: "asc" }],
-          })
-        : [];
+    const tagIds = new Set(
+      (detail.published?.tagMemberIds ?? detail.draft?.tagMemberIds ?? []).filter(Boolean),
+    );
+    const familyMembers = await db.member.findMany({
+      where: { familyId, deletedAt: null },
+      select: { id: true, nickname: true },
+      orderBy: [{ nickname: "asc" }, { id: "asc" }],
+    });
+    const members = familyMembers.map((member) => ({
+      memberId: member.id,
+      nickname: member.nickname,
+    }));
     return {
       detail,
-      tagMembers: members.map((member) => ({
-        memberId: member.id,
-        nickname: member.nickname,
-      })),
+      tagMembers: members.filter((member) => tagIds.has(member.memberId)),
+      members,
     };
   } catch (error) {
     if (error instanceof ApiError) notFound();

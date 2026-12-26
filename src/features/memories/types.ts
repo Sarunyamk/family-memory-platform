@@ -11,6 +11,11 @@ export type MemoryLikeToggleData = MemoryLikeStateView;
 export type { MemoryLikeStateView };
 export type MemoryListStatusFilter = "all" | "published" | "archived";
 
+export type MemoryMemberOption = {
+  memberId: string;
+  nickname: string;
+};
+
 export type MemoryCreateGroupOption = {
   groupId: string;
   name: string;
