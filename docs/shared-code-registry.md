@@ -338,6 +338,12 @@
 - Reuse/behavior: `assertQuotaAllowsNewItem`, `acquireTransactionAdvisoryLock` (`memory:{id}`), `writeAuditEvent`, `executeIdempotentMutation` (K1), `redactMediaUploadResultForReplay`; `MediaReference` ownerType `memory_draft_scene`, ownerId sceneId, slotKey `media`; no new dependency/library
 - Tests/evidence: unit **217 passed/46 skipped** (+5), format/lint/typecheck/build ผ่าน; migration applied dev DB only; HTTP smoke production build + dev DB verified add/insert/patch/reorder/delete/reindex/detail, validation 422/409, MediaReference counts, cap 20→21 `MEDIA_CAP_REACHED`, upload validation 422/404, no page errors; upload complete/R2 จริงไม่ได้ทดสอบใน smoke; e2e/integration/axe ไม่ได้รันตามกฎ lightweight; cleanup restore `memory` 0/`quota` 0/`media_reference` 0/rateLimit cleared (append-only audit/idempotency คงอยู่)
 
+## หมายเหตุ IT-015 Slice 6C — Memory lifecycle & permanent delete actions UI (2026-12-26, committed 2026-12-26 `644b015`, ADR-0081)
+
+- Features: `src/features/memories/{constants/memories-content.ts,types.ts,utils/{build-memory-detail-display,request-memory-lifecycle,request-delete-memory}.ts,hooks/use-memory-lifecycle-actions.ts,components/memory-lifecycle-actions.tsx}`, `src/app/families/[familyId]/memories/{page.tsx,[memoryId]/page.tsx}`
+- Reuse/behavior: `sendJsonEnvelope` + fetch 204 handling, `router.push`/`router.refresh`, `Button`/confirm `role=alertdialog`, lifecycle APIs เดิม (K2 `crypto.randomUUID()`), list banner จาก `memoryDeleted=1`; no backend/schema/migration/dependency; no `if (`/`switch (` ใน `.tsx`
+- Tests/evidence: unit **229 passed/46 skipped**, format/lint/typecheck/build ผ่าน (0 warnings); browser smoke production build/dev DB verified lifecycle/delete flows + redirect/notice/API 404/no page errors; ข้อมูลตัวอย่าง 2 รายการคงไว้; e2e/integration/axe ไม่ได้รันตามกฎ lightweight
+
 ## หมายเหตุ IT-015 Slice 6B — Memory detail page with scenes, tags & like control (2026-12-26, committed 2026-12-26 `333fbee`, ADR-0080)
 
 - Route: `src/app/families/[familyId]/memories/[memoryId]/page.tsx` (Server Component, real `getMemoryDetail` via `loadMemoryDetailPageData`)
