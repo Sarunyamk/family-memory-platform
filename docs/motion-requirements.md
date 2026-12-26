@@ -42,6 +42,7 @@
 | เพิ่มสมาชิก | การ์ดใบใหม่ห้อยเข้าสู่ผัง | Planned (รอ member/relationship creation UI); tree cards มี entrance stagger แล้ว |
 | เปิด Profile | การ์ดขยาย/เปลี่ยนเป็นหนังสือ | **Partial:** `MemberProfileBookExperience` + Life Book book shell; cross-route shared-element Card-to-Book ยัง Planned |
 | เปลี่ยนหน้าหนังสือ | พลิกกระดาษ | Planned (รอ Memories/pagination IT-015) ; **Memory Bloom card entrance Implemented 2026-12-26 (ADR-0095)** |
+| เปลี่ยนฉากใน Memory Player | เลื่อน/เฟดตามทิศทางก่อนหน้า-ถัดไป | **Implemented (Memories 2026-12-26, ADR-0097):** `memory-player-forward`/`memory-player-backward` 0.3s fade+translateX ±14px; reduced static |
 | อัปโหลดรูป | ภาพค่อย ๆ ปรากฏแบบ Polaroid | **Partial (Memories 2026-12-26, ADR-0096):** ฉากใหม่ใน `MemorySceneManager` (อัปโหลด/เลือกจากคลังสื่อ) ปรากฏแบบ polaroid arrival (rotate/scale/opacity + reduced static); Member image upload manager ยัง Planned |
 | ลาก/ปล่อยรูป | เอียงตามแรงลาก + เด้งกลับ | Planned (Memory Boards Phase 4) |
 | กด Like | หัวใจกระจายออกมา | Planned (Memories/Boards) |
