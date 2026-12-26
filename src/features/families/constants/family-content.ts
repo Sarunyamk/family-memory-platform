@@ -2,6 +2,7 @@ export const FAMILY_NAV_LABELS = {
   home: "หน้าหลัก",
   members: "สมาชิก",
   tree: "แผนผัง",
+  memories: "ความทรงจำ",
 } as const;
 
 export const FAMILY_CONTENT = {
@@ -13,6 +14,7 @@ export const FAMILY_CONTENT = {
   familyTimezonePrefix: "เขตเวลา",
   familyMembersLinkLabel: "ดูสมาชิกในครอบครัว",
   familyTreeLinkLabel: "ดูแผนผังครอบครัว",
+  familyMemoriesLinkLabel: "ความทรงจำ",
   familyMediaLinkLabel: "คลังสื่อ",
   familyNoRoleLabel: "ผู้ดูแลระบบแพลตฟอร์ม",
   accountTitle: "บัญชีของฉัน",

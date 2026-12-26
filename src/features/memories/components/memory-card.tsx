@@ -1,0 +1,92 @@
+import { Badge } from "@/components/ui/badge";
+import { FilterChip } from "@/components/ui/filter-chip";
+import { MediaImage } from "@/features/media/components/media-image";
+import {
+  MEMORIES_CONTENT,
+  resolveMemoryAudienceLabel,
+  resolveMemoryCategoryLabel,
+  resolveMemoryFormatLabel,
+  resolveMemoryThemeLabel,
+} from "../constants/memories-content";
+import type { MemoryListItemView } from "../types";
+import { formatMemoryEventDate } from "../utils/format-memory-event-date";
+
+function MemoryCoverFallback() {
+  return (
+    <span
+      aria-hidden="true"
+      className="grid h-full w-full place-items-center bg-gold-pale/70 font-serif text-h2 font-semibold text-primary/80"
+    >
+      {MEMORIES_CONTENT.coverPlaceholder}
+    </span>
+  );
+}
+
+export type MemoryCardProps = {
+  familyId: string;
+  item: MemoryListItemView;
+  likePending: boolean;
+  onToggleLike: (memoryId: string) => void;
+};
+
+export function MemoryCard({ familyId, item, likePending, onToggleLike }: MemoryCardProps) {
+  const coverId = item.coverMedia?.mediaId ?? null;
+  const title = item.title;
+  const likeLabel = item.likeInfo.likedByViewer
+    ? MEMORIES_CONTENT.likeActionSelected
+    : MEMORIES_CONTENT.likeAction;
+
+  return (
+    <article className="flex h-full flex-col overflow-hidden rounded-[20px] border border-gold-soft/70 bg-surface/95 shadow-soft">
+      <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-gold-soft/60 bg-gold-pale/60">
+        {coverId ? (
+          <MediaImage
+            familyId={familyId}
+            mediaId={coverId}
+            variant="thumbnail"
+            alt={`${MEMORIES_CONTENT.coverAltPrefix}: ${title}`}
+            className="h-full w-full object-cover"
+            fallback={<MemoryCoverFallback />}
+          />
+        ) : (
+          <MemoryCoverFallback />
+        )}
+        <div className="absolute left-2 top-2 flex flex-wrap gap-1.5">
+          {item.archived ? <Badge tone="warning">{MEMORIES_CONTENT.archivedBadge}</Badge> : null}
+          <Badge tone="neutral">{resolveMemoryFormatLabel(item.format)}</Badge>
+        </div>
+      </div>
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <div className="flex flex-col gap-1">
+          <p className="text-meta text-muted">{formatMemoryEventDate(item.eventDate)}</p>
+          <h3 className="line-clamp-2 font-serif text-h3 font-semibold text-foreground">{title}</h3>
+          {item.description ? (
+            <p className="line-clamp-2 text-meta text-muted">{item.description}</p>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          <Badge tone="primary">{resolveMemoryCategoryLabel(item.category)}</Badge>
+          <Badge tone="neutral">{resolveMemoryThemeLabel(item.theme)}</Badge>
+          <Badge tone="neutral">{resolveMemoryAudienceLabel(item.audience)}</Badge>
+        </div>
+        <p className="text-meta text-muted">
+          {`${item.sceneCount} ${MEMORIES_CONTENT.sceneUnit} · ${MEMORIES_CONTENT.tagPrefix} ${item.tagMemberIds.length} ${MEMORIES_CONTENT.tagSuffix}`}
+        </p>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+          {item.archived ? (
+            <p className="text-meta font-medium text-muted">
+              {`${MEMORIES_CONTENT.favoriteSummaryPrefix} ${item.likeInfo.count} ${MEMORIES_CONTENT.favoriteSummarySuffix} · ${MEMORIES_CONTENT.archivedLikeReadOnly}`}
+            </p>
+          ) : (
+            <FilterChip
+              pressed={item.likeInfo.likedByViewer}
+              onClick={() => onToggleLike(item.memoryId)}
+            >
+              {likePending ? MEMORIES_CONTENT.likeSaving : `${likeLabel} ${item.likeInfo.count}`}
+            </FilterChip>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}

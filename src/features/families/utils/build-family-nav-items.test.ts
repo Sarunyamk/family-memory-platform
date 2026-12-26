@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 import { buildFamilyNavItems, buildHomeOnlyNavItems } from "./build-family-nav-items";
 
 describe("buildFamilyNavItems", () => {
-  it("links home, the member directory, and the family tree", () => {
+  it("links home, the member directory, the family tree, and memories", () => {
     expect(buildFamilyNavItems("family-1")).toEqual([
       { id: "home", label: "หน้าหลัก", href: "/" },
       { id: "members", label: "สมาชิก", href: "/families/family-1/members" },
       { id: "tree", label: "แผนผัง", href: "/families/family-1/tree" },
+      { id: "stories", label: "ความทรงจำ", href: "/families/family-1/memories" },
     ]);
   });
 
