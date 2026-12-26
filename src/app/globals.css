@@ -1018,6 +1018,48 @@
   }
 }
 
+/* Scene player prev/next directional transition */
+@keyframes memory-player-forward {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes memory-player-backward {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .memory-player-scene--forward {
+    animation: memory-player-forward 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .memory-player-scene--backward {
+    animation: memory-player-backward 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memory-player-scene--forward,
+  .memory-player-scene--backward {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* Mascot State Machine micro-kernels */
 .attee-eye {
   transform-box: fill-box;

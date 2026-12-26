@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { AmbientPhotoFloat } from "@/components/motion/ambient-photo-float";
 import { MediaImage } from "@/features/media/components/media-image";
 import { useMediaAccessUrl } from "@/features/media/hooks/use-media-access-url";
+import { joinClassNames } from "@/lib/styles/join-class-names";
 import { MEMORIES_CONTENT } from "../constants/memories-content";
 import { useMemoryScenePlayer } from "../hooks/use-memory-scene-player";
 import type { MemoryDetailSceneDisplay } from "../types";
@@ -48,6 +49,12 @@ export type MemoryScenePlayerProps = {
 export function MemoryScenePlayer({ familyId, scenes }: MemoryScenePlayerProps) {
   const player = useMemoryScenePlayer(scenes.length);
   const scene = scenes[player.currentIndex];
+  const sceneMotionClass =
+    player.direction === "forward"
+      ? "memory-player-scene--forward"
+      : player.direction === "backward"
+        ? "memory-player-scene--backward"
+        : null;
 
   return scenes.length > 0 && scene ? (
     <section
@@ -63,40 +70,41 @@ export function MemoryScenePlayer({ familyId, scenes }: MemoryScenePlayerProps) 
         </Badge>
       </div>
       <div
-        className={
-          scene.mediaType === "video"
-            ? "relative aspect-video w-full overflow-hidden rounded-xl border border-gold-soft/70 bg-gold-pale/60"
-            : "relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-gold-soft/70 bg-gold-pale/60"
-        }
+        key={scene.sceneId}
+        className={joinClassNames("memory-player-scene flex flex-col gap-3", sceneMotionClass)}
       >
-        {scene.mediaId && !scene.unavailableReason ? (
-          scene.mediaType === "video" ? (
-            <PlayerVideo
-              familyId={familyId}
-              mediaId={scene.mediaId}
-              label={`${MEMORIES_CONTENT.detailSceneVideoAltPrefix} ${player.currentIndex + 1}`}
-            />
-          ) : (
-            <AmbientPhotoFloat
-              key={scene.sceneId}
-              variant={player.currentIndex}
-              className="relative h-full w-full"
-            >
-              <MediaImage
+        <div
+          className={
+            scene.mediaType === "video"
+              ? "relative aspect-video w-full overflow-hidden rounded-xl border border-gold-soft/70 bg-gold-pale/60"
+              : "relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-gold-soft/70 bg-gold-pale/60"
+          }
+        >
+          {scene.mediaId && !scene.unavailableReason ? (
+            scene.mediaType === "video" ? (
+              <PlayerVideo
                 familyId={familyId}
                 mediaId={scene.mediaId}
-                variant="preview"
-                alt={`${MEMORIES_CONTENT.detailSceneAltPrefix} ${player.currentIndex + 1}`}
-                className="h-full w-full object-contain"
-                fallback={<PlayerUnavailable />}
+                label={`${MEMORIES_CONTENT.detailSceneVideoAltPrefix} ${player.currentIndex + 1}`}
               />
-            </AmbientPhotoFloat>
-          )
-        ) : (
-          <PlayerUnavailable />
-        )}
+            ) : (
+              <AmbientPhotoFloat variant={player.currentIndex} className="relative h-full w-full">
+                <MediaImage
+                  familyId={familyId}
+                  mediaId={scene.mediaId}
+                  variant="preview"
+                  alt={`${MEMORIES_CONTENT.detailSceneAltPrefix} ${player.currentIndex + 1}`}
+                  className="h-full w-full object-contain"
+                  fallback={<PlayerUnavailable />}
+                />
+              </AmbientPhotoFloat>
+            )
+          ) : (
+            <PlayerUnavailable />
+          )}
+        </div>
+        {scene.text ? <p className="text-body text-ink-2">{scene.text}</p> : null}
       </div>
-      {scene.text ? <p className="text-body text-ink-2">{scene.text}</p> : null}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button
           type="button"
