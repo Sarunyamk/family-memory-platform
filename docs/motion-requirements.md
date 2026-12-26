@@ -2,7 +2,7 @@
 
 อัปเดต: 2026-12-25 — ขยายจาก reference ผู้ใช้รอบล่าสุด (Ambient Animation, Scroll Storytelling, Mascot Behavior System, Physical Interaction/Modern Skeuomorphism, Signature Animation, Family Tree Animation, Emotional Animation, Easter Eggs, Motion Levels, Definition of Done) ใช้คู่กับ [ADR-0047](adr/0047-mascot-and-motion-design.md), [ADR-0060](adr/0060-shared-polish-home-login-transitions-and-profile-book.md), [ADR-0061](adr/0061-animation-system-ambient-scroll-mascot-and-dod.md), [mascot-design-and-motion.md](mascot-design-and-motion.md), [shared-code-registry.md](shared-code-registry.md)
 
-> **สรุปงาน Motion/Animation ที่ยังทำไม่เสร็จ (กลับมาทำที่นี่):** รวบรวมไว้ที่ §15 Backlog ด้านล่าง — อัปเดตล่าสุด 2026-12-25; ห้ามติ๊กงานที่ยังไม่มีหลักฐาน/ผลรันจริง
+> **สรุปงาน Motion/Animation ที่ยังทำไม่เสร็จ (กลับมาทำที่นี่):** รวบรวมไว้ที่ §15 Backlog ด้านล่าง — อัปเดตล่าสุด 2026-12-26; ห้ามติ๊กงานที่ยังไม่มีหลักฐาน/ผลรันจริง
 
 ## 1. กติกากลาง
 
@@ -60,7 +60,7 @@
 | ต้นไม้ | ใบไม้ไหวตามลม | **Implemented (Home):** tree scroll scene leaves + `HomeStory`; pages อื่น planned |
 | Family Tree | ใบไม้เล็ก ๆ เคลื่อนไหวบริเวณกิ่ง | **Implemented:** `TreeAmbientLeaves` 6 ใบใน canvas, pause นอก viewport/ซ่อน tab |
 | Mascot | หายใจ กะพริบตา มองรอบ ๆ | **Implemented:** `AtteeMascot` breathing/bob + CSS eye blink + accessory variants; gaze panning planned |
-| ภาพถ่ายเด่น | ลอยขึ้นลงเบา ๆ | **Partial:** tree cards hover lift; decorative photo cards ใน scroll scene; Memories photos Planned |
+| ภาพถ่ายเด่น | ลอยขึ้นลงเบา ๆ | **Implemented (Memories 2026-12-26, ADR-0094):** Memories list covers + detail scene photos + player photo (`AmbientPhotoFloat`; pause offscreen/hidden; reduced static); tree cards hover lift; decorative photo cards ใน scroll scene; Gallery page ยังไม่มี |
 | แสงแดด | แสงเปลี่ยนความเข้มช้า ๆ | **Implemented:** `.ambient-sunlight` alternate opacity/scale |
 | หน้าแรก | เมฆเคลื่อนผ่านฉากหลัง | **Implemented:** `.home-clouds` 3 ก้อน drifting ใน hero |
 | Idle State | อาตี๋นั่งพัก/อ่านหนังสือ/หลับ | **Partial:** `longIdle`/`saving` behaviors + zzz/book accessories; auto long-idle timer Planned |
@@ -200,7 +200,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 - ข้อจำกัด: scroll-linked scenes ใช้ได้ใน Chromium/Playwright ที่ทดสอบ ยังไม่วัด mobile GPU/FPS จริง; full page camera journey, tree layout morph transitions, shared-element card-to-book, physical drag/page curl, emotional triggers/easter eggs และ ambient offscreen สำหรับ canvas นอกจอ (มี IntersectionObserver) ยัง Planned; automated axe ไม่ใช่ manual a11y review; CI ยังตรวจไม่ได้ (gh ไม่ได้ login)
 - งานที่ยังไม่เสร็จทั้งหมดถูกยกไปติดตามใน §15 ด้านล่าง (ไม่บล็อกงานถัดไป Member UI Slice 3B-C / Life Book Memories IT-015 แต่ต้องกลับมาทำเมื่อฟีเจอร์ปลายทางพร้อม)
 
-## 15. Backlog — Motion/Animation ที่ยังไม่เสร็จ (อัปเดต 2026-12-25; กลับมาทำที่นี่)
+## 15. Backlog — Motion/Animation ที่ยังไม่เสร็จ (อัปเดต 2026-12-26; กลับมาทำที่นี่)
 
 > กติกา: ทำข้อไหนเสร็จให้เปลี่ยน `[ ]` → `[x]` พร้อมหลักฐาน/commit และอัปเดตตาราง §4–§13; **ห้ามติ๊กถ้ายังไม่มีผลรันจริง**. ทุกข้อต้องคง reduced-motion, ไม่บล็อกการอ่าน/แก้ไขข้อมูล, ไม่เพิ่ม dependency/บริการเสียเงินโดยไม่คุยก่อน. งานเหล่านี้เป็น motion enhancement ไม่บล็อกฟังก์ชันหลัก
 
@@ -225,7 +225,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 
 ### 15.3 Ambient Animation (ดู §5)
 
-- [ ] **ภาพถ่ายเด่นลอยขึ้นลงเบา ๆ** ใน Memories/Gallery จริง (รอ IT-015; ตอนนี้มีแค่ decorative photo cards + tree card hover lift)
+- [x] **ภาพถ่ายเด่นลอยขึ้นลงเบา ๆ** ใน Memories/Gallery จริง — Memories list covers + detail scene photos + player photo (`AmbientPhotoFloat`, pause offscreen/hidden, reduced static) 2026-12-26, ADR-0094; Gallery page ยังไม่มีหน้า
 - [ ] **Ambient ในหน้าอ่านเรื่องราว Living Stories** หลังมีหน้า (ห้ามใส่ใน Form/Editor)
 - [ ] **Performance/device proof ของ ambient** (mobile GPU, canvas offscreen, hidden tab — มี `useAmbientActive` แล้ว แต่ยังไม่มี device proof)
 
