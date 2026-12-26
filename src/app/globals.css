@@ -281,6 +281,16 @@
   overflow: visible;
 }
 
+.our-tree-edge.is-dimmed {
+  opacity: 0.28;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .our-tree-edge {
+    transition: opacity 0.2s ease;
+  }
+}
+
 .our-tree-flow .react-flow__edgelabel-renderer {
   z-index: 10;
 }

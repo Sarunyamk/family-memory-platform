@@ -212,6 +212,29 @@ describe("buildTreeFlowModel", () => {
     expect(JSON.stringify(model.edges)).not.toContain("คู่สมรส");
   });
 
+  it("highlights edges directly tied to the selected member and dims unrelated edges", () => {
+    const childSelected = buildTreeFlowModel({ tree: TREE, selectedMemberId: "child-1" });
+    const partner = childSelected.edges.find((edge) => edge.id === "rel-partner");
+    expect(partner?.data).toMatchObject({ highlighted: false, dimmed: true });
+    const childBranch = childSelected.edges.find((edge) => edge.id === "parent-branch:child-1");
+    expect(childBranch?.data).toMatchObject({ highlighted: true, dimmed: false });
+    const siblingBranch = childSelected.edges.find((edge) => edge.id === "parent-branch:child-2");
+    expect(siblingBranch?.data).toMatchObject({ highlighted: false, dimmed: true });
+
+    const parentSelected = buildTreeFlowModel({ tree: TREE, selectedMemberId: "root-a" });
+    const partnerForParent = parentSelected.edges.find((edge) => edge.id === "rel-partner");
+    expect(partnerForParent?.data).toMatchObject({ highlighted: true, dimmed: false });
+    const ownChild = parentSelected.edges.find((edge) => edge.id === "parent-branch:child-1");
+    expect(ownChild?.data).toMatchObject({ highlighted: true, dimmed: false });
+    const otherParentChild = parentSelected.edges.find(
+      (edge) => edge.id === "parent-branch:child-2",
+    );
+    expect(otherParentChild?.data).toMatchObject({ highlighted: false, dimmed: true });
+
+    const noneSelected = buildTreeFlowModel({ tree: TREE, selectedMemberId: null });
+    expect(noneSelected.edges.every((edge) => edge.data?.highlighted === undefined)).toBe(true);
+  });
+
   it("routes children from the partner line midpoint through a shared sibling bus without edge labels", () => {
     const busTree: FamilyTreeData = {
       ...TREE,

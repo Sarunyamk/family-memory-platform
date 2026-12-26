@@ -165,6 +165,16 @@ export function buildTreeFlowModel(params: {
     const data: TreeRelationshipEdgeData = {
       tone: "partner",
       segments: [{ path, dash: TREE_EDGE_DASH[relationship.subtype] }],
+      ...(selectedMemberId
+        ? {
+            highlighted:
+              selectedMemberId === relationship.fromMemberId ||
+              selectedMemberId === relationship.toMemberId,
+            dimmed:
+              selectedMemberId !== relationship.fromMemberId &&
+              selectedMemberId !== relationship.toMemberId,
+          }
+        : {}),
     };
     partnerPairs.add([left.memberId, right.memberId].sort().join("|"));
     edges.push({
@@ -277,9 +287,16 @@ export function buildTreeFlowModel(params: {
       const subtype = target?.subtypes[0] ?? "unknown";
       if (target) {
         const path = `M ${formatCoord(anchorX)} ${formatCoord(anchorY)} V ${formatCoord(busY)} H ${formatCoord(target.x)} V ${formatCoord(target.endY)}`;
+        const branchHighlighted =
+          selectedMemberId !== null &&
+          (selectedMemberId === target.entry.child.memberId ||
+            group.parentIds.includes(selectedMemberId));
         const data: TreeRelationshipEdgeData = {
           tone: "parent",
           segments: [{ path, dash: TREE_EDGE_DASH[subtype] }],
+          ...(selectedMemberId
+            ? { highlighted: branchHighlighted, dimmed: !branchHighlighted }
+            : {}),
         };
         edges.push({
           id: `parent-branch:${target.entry.child.memberId}`,
@@ -299,6 +316,7 @@ export function buildTreeFlowModel(params: {
 
     // Shared neutral stem + sibling bus, then one styled arrow branch per child.
     const stemPath = `M ${formatCoord(anchorX)} ${formatCoord(anchorY)} V ${formatCoord(busY)} M ${formatCoord(busMinX)} ${formatCoord(busY)} H ${formatCoord(busMaxX)}`;
+    const stemHighlighted = selectedMemberId !== null && group.parentIds.includes(selectedMemberId);
     edges.push({
       id: `parent-stem:${groupKey}`,
       type: "relationship",
@@ -306,7 +324,11 @@ export function buildTreeFlowModel(params: {
       target: firstChild.child.memberId,
       sourceHandle: "bottom",
       targetHandle: "top",
-      data: { tone: "trunk", segments: [{ path: stemPath }] },
+      data: {
+        tone: "trunk",
+        segments: [{ path: stemPath }],
+        ...(selectedMemberId ? { highlighted: stemHighlighted, dimmed: !stemHighlighted } : {}),
+      },
       selectable: false,
       focusable: false,
     });
@@ -318,6 +340,10 @@ export function buildTreeFlowModel(params: {
         endY: target.endY,
         subtypes: target.subtypes,
       });
+      const branchHighlighted =
+        selectedMemberId !== null &&
+        (selectedMemberId === target.entry.child.memberId ||
+          group.parentIds.includes(selectedMemberId));
       edges.push({
         id: `parent-branch:${target.entry.child.memberId}`,
         type: "relationship",
@@ -325,7 +351,13 @@ export function buildTreeFlowModel(params: {
         target: target.entry.child.memberId,
         sourceHandle: "bottom",
         targetHandle: "top",
-        data: { tone: "parent", segments },
+        data: {
+          tone: "parent",
+          segments,
+          ...(selectedMemberId
+            ? { highlighted: branchHighlighted, dimmed: !branchHighlighted }
+            : {}),
+        },
         markerEnd: arrowMarker,
         selectable: false,
         focusable: false,

@@ -150,6 +150,8 @@ export type TreeFlowNode = Node<TreeMemberNodeData, "member">;
 export type TreeRelationshipEdgeData = {
   tone: "parent" | "partner" | "trunk";
   segments: Array<{ path: string; dash?: string }>;
+  highlighted?: boolean;
+  dimmed?: boolean;
 };
 
 export type TreeFlowEdge = Edge<TreeRelationshipEdgeData, "relationship">;
