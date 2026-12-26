@@ -10,6 +10,7 @@ import { MemoryLifecycleActions } from "@/features/memories/components/memory-li
 import { MemorySceneManager } from "@/features/memories/components/memory-scene-manager";
 import { MemoryScenePlayer } from "@/features/memories/components/memory-scene-player";
 import { MemoryLikeControl } from "@/features/memories/components/memory-like-control";
+import { MemoryTagActions } from "@/features/memories/components/memory-tag-actions";
 import { loadMemoryDetailPageData } from "@/features/memories/server/load-memory-detail-page-data";
 import { buildMemoryDetailDisplay } from "@/features/memories/utils/build-memory-detail-display";
 
@@ -152,6 +153,15 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
             </ul>
           ) : (
             <p className="text-meta text-muted">{MEMORIES_CONTENT.detailTagsEmpty}</p>
+          )}
+          {display.archived ? null : (
+            <MemoryTagActions
+              familyId={familyId}
+              memoryId={display.memoryId}
+              expectedDraftRevision={data.detail.draftRevision}
+              selfUntagMembers={data.viewerTagActions.selfUntagMembers}
+              pendingTagConsents={data.viewerTagActions.pendingTagConsents}
+            />
           )}
         </section>
 
