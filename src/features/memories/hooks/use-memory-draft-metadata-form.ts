@@ -96,6 +96,13 @@ export function useMemoryDraftMetadataForm(params: {
     router.refresh();
   }
 
+  function refreshLatest(): void {
+    if (saving) return;
+    setErrorMessage(null);
+    setNoticeMessage(null);
+    router.refresh();
+  }
+
   return {
     values,
     setField,
@@ -105,5 +112,6 @@ export function useMemoryDraftMetadataForm(params: {
     errorMessage,
     noticeMessage,
     submit,
+    refreshLatest,
   };
 }

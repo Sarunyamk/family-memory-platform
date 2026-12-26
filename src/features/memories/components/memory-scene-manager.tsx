@@ -52,9 +52,20 @@ export function MemorySceneManager({
         </p>
       ) : null}
       {control.errorMessage ? (
-        <p role="alert" className="text-meta font-medium text-danger">
-          {control.errorMessage}
-        </p>
+        <div
+          role="alert"
+          className="flex flex-wrap items-center gap-3 rounded-xl border border-danger/40 bg-danger-soft/40 px-3 py-2.5"
+        >
+          <p className="text-meta font-medium text-danger">{control.errorMessage}</p>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={control.pendingId !== null}
+            onClick={control.refreshLatest}
+          >
+            {MEMORIES_CONTENT.conflictRefresh}
+          </Button>
+        </div>
       ) : null}
       <div>
         <Button

@@ -194,6 +194,18 @@ export function useMemorySceneManager(params: {
     setTextDrafts((current) => ({ ...current, [sceneId]: value }));
   }
 
+  function refreshLatest(): void {
+    if (pendingId) return;
+    uploadRunRef.current += 1;
+    setPendingId(null);
+    setActiveUploadId(null);
+    setShowPicker(false);
+    setErrorMessage(null);
+    setNoticeMessage(null);
+    setTextDrafts({});
+    router.refresh();
+  }
+
   return {
     scenes,
     pendingId,
@@ -210,5 +222,6 @@ export function useMemorySceneManager(params: {
     moveScene,
     saveSceneText,
     deleteScene,
+    refreshLatest,
   };
 }

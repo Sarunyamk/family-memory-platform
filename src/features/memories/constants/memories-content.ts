@@ -161,6 +161,7 @@ export const MEMORIES_CONTENT = {
   draftEditSaving: "กำลังบันทึก...",
   draftEditSaved: "บันทึกข้อมูลฉบับร่างแล้ว",
   draftEditErrorPrefix: "บันทึกฉบับร่างไม่สำเร็จ: ",
+  conflictRefresh: "โหลดข้อมูลล่าสุด",
   draftTagsLabel: "แท็กสมาชิกในความทรงจำนี้",
   draftTagsHint: "เลือกสมาชิกที่เกี่ยวข้องได้หลายคน แท็กไม่เพิ่มสิทธิ์ดูหรือแก้รายการ",
   draftCoverLabel: "รูปปกความทรงจำ",
