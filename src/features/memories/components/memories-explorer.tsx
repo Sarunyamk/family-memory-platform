@@ -110,7 +110,7 @@ export function MemoriesExplorer({
                   item={item}
                   likePending={explorer.likePendingId === item.memoryId}
                   onToggleLike={handleToggleLike}
-                  floatVariant={index}
+                  itemIndex={index}
                 />
               </li>
             ))}

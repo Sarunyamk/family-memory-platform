@@ -11,6 +11,7 @@ import {
   resolveMemoryThemeLabel,
 } from "../constants/memories-content";
 import type { MemoryListItemView } from "../types";
+import { buildMemoryBloomStyle } from "../utils/build-memory-bloom-style";
 import { formatMemoryEventDate } from "../utils/format-memory-event-date";
 
 function MemoryCoverFallback() {
@@ -29,7 +30,7 @@ export type MemoryCardProps = {
   item: MemoryListItemView;
   likePending: boolean;
   onToggleLike: (memoryId: string) => void;
-  floatVariant?: number;
+  itemIndex?: number;
 };
 
 export function MemoryCard({
@@ -37,7 +38,7 @@ export function MemoryCard({
   item,
   likePending,
   onToggleLike,
-  floatVariant = 0,
+  itemIndex = 0,
 }: MemoryCardProps) {
   const coverId = item.coverMedia?.mediaId ?? null;
   const title = item.title;
@@ -46,10 +47,13 @@ export function MemoryCard({
     : MEMORIES_CONTENT.likeAction;
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-[20px] border border-gold-soft/70 bg-surface/95 shadow-soft">
+    <article
+      style={buildMemoryBloomStyle(itemIndex)}
+      className="memory-bloom flex h-full flex-col overflow-hidden rounded-[20px] border border-gold-soft/70 bg-surface/95 shadow-soft"
+    >
       <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-gold-soft/60 bg-gold-pale/60">
         {coverId ? (
-          <AmbientPhotoFloat variant={floatVariant} className="relative h-full w-full">
+          <AmbientPhotoFloat variant={itemIndex} className="relative h-full w-full">
             <MediaImage
               familyId={familyId}
               mediaId={coverId}
