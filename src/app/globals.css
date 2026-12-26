@@ -987,6 +987,37 @@
   }
 }
 
+/* Polaroid arrival for newly added/uploaded draft scenes */
+@keyframes scene-polaroid-arrive {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) rotate(-2.4deg) scale(0.96);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-4px) rotate(1.2deg) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .memory-scene-polaroid {
+    transform-origin: center;
+    animation: scene-polaroid-arrive 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memory-scene-polaroid {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* Mascot State Machine micro-kernels */
 .attee-eye {
   transform-box: fill-box;

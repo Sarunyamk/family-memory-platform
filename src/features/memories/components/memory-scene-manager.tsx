@@ -137,10 +137,12 @@ export function MemorySceneManager({
           {control.scenes.map((scene, index) => {
             const textValue = control.textDrafts[scene.sceneId] ?? scene.text ?? "";
             const pending = control.pendingId === scene.sceneId;
+            const arrived = control.arrivedSceneId === scene.sceneId;
             return (
               <li
                 key={scene.sceneId}
-                className="flex flex-col gap-3 rounded-xl border border-border p-3 sm:flex-row"
+                data-scene-arrival={arrived ? "polaroid" : undefined}
+                className={`flex flex-col gap-3 rounded-xl border border-border p-3 sm:flex-row${arrived ? " memory-scene-polaroid" : ""}`}
               >
                 <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-lg border border-gold-soft bg-gold-pale/60 sm:w-40">
                   <MediaImage

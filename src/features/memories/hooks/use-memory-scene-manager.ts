@@ -1,19 +1,63 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { MemoryView } from "@/domain/schemas/memory";
 import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import { MEMORIES_CONTENT } from "../constants/memories-content";
 import { putMediaUploadFile } from "@/features/members/utils/put-media-upload-file";
 import { requestCompleteMediaUpload } from "@/features/members/utils/request-complete-media-upload";
 import { requestMemoryDraftMediaUpload } from "../utils/request-memory-draft-media-upload";
+import { findAddedScene } from "../utils/find-added-scene";
 import {
   requestAddMemoryScene,
   requestDeleteMemoryScene,
   requestReorderMemoryScenes,
   requestUpdateMemoryScene,
 } from "../utils/request-memory-scenes";
+
+const SCENE_ARRIVAL_STORAGE_PREFIX = "our-roots:memory-scene-arrival:";
+
+type StoredSceneArrival = {
+  sceneId: string;
+  draftRevision: number;
+};
+
+function readArrivedSceneId(memoryId: string, draftRevision: number): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(SCENE_ARRIVAL_STORAGE_PREFIX + memoryId);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StoredSceneArrival>;
+    if (typeof parsed.sceneId === "string" && parsed.draftRevision === draftRevision) {
+      return parsed.sceneId;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function rememberSceneArrival(
+  memoryId: string,
+  sceneId: string | null,
+  draftRevision: number,
+): void {
+  if (typeof window === "undefined") return;
+  try {
+    const key = SCENE_ARRIVAL_STORAGE_PREFIX + memoryId;
+    if (sceneId) {
+      window.sessionStorage.setItem(
+        key,
+        JSON.stringify({ sceneId, draftRevision } satisfies StoredSceneArrival),
+      );
+    } else {
+      window.sessionStorage.removeItem(key);
+    }
+  } catch {
+    // Storage can be unavailable in private/locked contexts; motion is optional.
+  }
+}
 
 export type SceneManagerMemory = Pick<MemoryView, "scenes" | "draftRevision">;
 
@@ -34,10 +78,18 @@ export function useMemorySceneManager(params: {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
   const [textDrafts, setTextDrafts] = useState<Record<string, string>>({});
+  const [arrivedSceneId, setArrivedSceneId] = useState<string | null>(() =>
+    readArrivedSceneId(memoryId, initialDraftRevision),
+  );
 
-  function apply(view: MemoryView): void {
+  useEffect(() => {
+    rememberSceneArrival(memoryId, null, initialDraftRevision);
+  }, [memoryId, initialDraftRevision]);
+
+  function apply(view: MemoryView, arrivedId: string | null): void {
     setScenes(view.scenes);
     setDraftRevision(view.draftRevision);
+    rememberSceneArrival(memoryId, arrivedId, view.draftRevision);
     router.refresh();
   }
 
@@ -46,6 +98,7 @@ export function useMemorySceneManager(params: {
     action: () => ReturnType<typeof requestAddMemoryScene>,
   ): Promise<boolean> {
     if (pendingId) return false;
+    const previousScenes = scenes;
     setPendingId(id);
     setErrorMessage(null);
     setNoticeMessage(null);
@@ -55,7 +108,8 @@ export function useMemorySceneManager(params: {
       setErrorMessage(MEMORIES_CONTENT.sceneErrorPrefix + formatApiErrorNotice(envelope.error));
       return false;
     }
-    apply(envelope.data);
+    const addedScene = findAddedScene(previousScenes, envelope.data.scenes);
+    apply(envelope.data, addedScene?.sceneId ?? null);
     setNoticeMessage(MEMORIES_CONTENT.sceneSavedNotice);
     return true;
   }
@@ -197,8 +251,10 @@ export function useMemorySceneManager(params: {
   function refreshLatest(): void {
     if (pendingId) return;
     uploadRunRef.current += 1;
+    rememberSceneArrival(memoryId, null, draftRevision);
     setPendingId(null);
     setActiveUploadId(null);
+    setArrivedSceneId(null);
     setShowPicker(false);
     setErrorMessage(null);
     setNoticeMessage(null);
@@ -208,6 +264,7 @@ export function useMemorySceneManager(params: {
 
   return {
     scenes,
+    arrivedSceneId,
     pendingId,
     showPicker,
     errorMessage,
