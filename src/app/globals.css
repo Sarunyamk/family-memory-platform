@@ -1548,6 +1548,124 @@
   }
 }
 
+/* Member Life Book reader (page curl / cover closing) */
+.our-life-book-stage {
+  perspective: 1100px;
+}
+
+.our-life-book {
+  transform-style: preserve-3d;
+}
+
+.our-life-book-cover {
+  z-index: 2;
+  transform-origin: left center;
+  transform: rotateY(0deg);
+  backface-visibility: hidden;
+  transition: transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.our-life-book[data-life-book-open="true"] .our-life-book-cover {
+  transform: rotateY(-108deg);
+}
+
+.our-life-book-cover-surface {
+  border: 1px solid color-mix(in srgb, var(--or-gold-decor) 55%, var(--or-border));
+  background: linear-gradient(
+    135deg,
+    var(--or-gold-pale) 0%,
+    var(--or-surface) 45%,
+    var(--or-gold-pale) 100%
+  );
+  box-shadow: var(--or-shadow-card);
+}
+
+.our-life-book-pages {
+  z-index: 1;
+  perspective: 1100px;
+}
+
+.our-life-book-page {
+  transform-origin: left center;
+  backface-visibility: hidden;
+}
+
+.our-life-book-page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--or-ink) 22%, transparent),
+    transparent 48%
+  );
+}
+
+@keyframes our-life-book-page-next {
+  from {
+    opacity: 0.55;
+    transform: rotateY(26deg) translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: rotateY(0deg) translateX(0);
+  }
+}
+
+@keyframes our-life-book-page-prev {
+  from {
+    opacity: 0.55;
+    transform: rotateY(-22deg) translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: rotateY(0deg) translateX(0);
+  }
+}
+
+@keyframes our-life-book-curl-shadow {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .our-life-book-page--next {
+    animation: our-life-book-page-next 460ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .our-life-book-page--prev {
+    animation: our-life-book-page-prev 460ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .our-life-book-page--next::after,
+  .our-life-book-page--prev::after {
+    animation: our-life-book-curl-shadow 460ms ease-out both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .our-life-book-cover {
+    transition: none;
+  }
+
+  .our-life-book-page--next,
+  .our-life-book-page--prev {
+    animation: none;
+  }
+
+  .our-life-book-page--next::after,
+  .our-life-book-page--prev::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 /* Memory scene fan spread / pull-out album */
 @keyframes our-scene-fan-open {
   from {

@@ -1,0 +1,15 @@
+export const MEMBER_LIFE_BOOK_CONTENT = {
+  readerTitle: "หนังสือความทรงจำ",
+  readerCoverEyebrow: "Life Book",
+  readerHint: "เปิดหนังสือเพื่อพลิกอ่านทีละเรื่อง หรือใช้รายการการ์ดด้านล่างเป็นทางเลือกได้เสมอ",
+  readerOpen: "เปิดหนังสืออ่านทีละเรื่อง",
+  readerClose: "ปิดหนังสือ",
+  readerCountPrefix: "รวม",
+  readerCountSuffix: "เรื่อง",
+  readerPagePrefix: "หน้า",
+  readerPageMiddle: "จาก",
+  readerPrevious: "หน้าก่อนหน้า",
+  readerNext: "หน้าถัดไป",
+  readerArchivedBadge: "เก็บถาวร",
+  readerDetailLink: "ดูรายละเอียดความทรงจำ",
+} as const;

@@ -14,6 +14,7 @@ export type ButtonProps = {
   onClick?: () => void;
   title?: string;
   "aria-label"?: string;
+  "aria-expanded"?: boolean;
 };
 
 /** Native button primitive; anchor actions use `ButtonLink`. */
@@ -27,6 +28,7 @@ export function Button({
   onClick,
   title,
   "aria-label": ariaLabel,
+  "aria-expanded": ariaExpanded,
 }: ButtonProps) {
   return (
     <button
@@ -36,6 +38,7 @@ export function Button({
       onClick={onClick}
       title={title}
       aria-label={ariaLabel}
+      aria-expanded={ariaExpanded}
     >
       {children}
     </button>

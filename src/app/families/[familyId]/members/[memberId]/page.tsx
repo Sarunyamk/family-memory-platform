@@ -102,7 +102,7 @@ export default async function MemberProfilePage({ params, searchParams }: Member
             memories.length === 0 ? (
               <MemberLifeBookEmpty familyId={familyId} />
             ) : (
-              <MemberLifeBookSection memories={memories} />
+              <MemberLifeBookSection familyId={familyId} memories={memories} />
             )
           }
         />
