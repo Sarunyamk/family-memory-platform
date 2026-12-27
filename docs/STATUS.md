@@ -25,12 +25,21 @@
 - **Phase 5 — Memories:** 🔄 backend + UI Slices 1–6D + IT-011 2C-3a duplicate uploads + targeted closure smokes ทำแล้ว แต่ยังไม่ปิด:
   - ยังเปิด: full e2e/integration/axe/device/perf, video upload/player transition, persistent real-R2 `upload_new` browser proof
   - IT-016 security/privacy; IT-017 export; IT-018 privacy request; IT-024 audit expansion
-  - Memories/Life Book motion M2/M3
+  - Memories/Life Book motion M2/M3 — M2.1 Pointer-aware mascot gaze committed `c417252` (ADR-0111); เหลือ M2.2–M2.11 และ M3
 - **Phase 6 — MVP Release Readiness:** ⏳ ยังไม่เริ่ม (IT-019 Ops jobs, IT-020 QA suites, IT-021 staging/prod deploy + backup/restore drill; production/proof migration deploy; HEIC/iPhone/Android/device proofs; Motion M5)
 - **Phase 7 — Should Features:** ⏳ ยังไม่เริ่ม (IT-022 On This Day เว็บ, IT-023 Time Capsule; audit/motion ที่เกี่ยวข้อง); LINE ไม่อยู่ใน scope (ADR-0025/0026)
 
 ## งานล่าสุด
 
+- **Motion backlog M2.1 — Pointer-aware AtteeMascot gaze (2026-12-27 — committed `c417252` (code), ADR-0111):**
+  - `src/components/mascot/mascot-pointer-gaze.ts` (+`.test.ts`): `resolveMascotPointerGazeAnchor` (แนวดวงตา 50% x, 160/420 y), `computeMascotPointerGazeOffset` (radial clamp ≤4 SVG units, เต็มที่ 220px, truncate 2 ตำแหน่งไม่ให้เกิน clamp), `isMascotPointerGazePointerType` (`"mouse"` เท่านั้น); unit +4
+  - `src/components/mascot/use-mascot-pointer-gaze.ts`: effect เฉพาะ `active && enabled && !reduceMotion`; ฟัง `pointermove`/`pointerdown` (window, passive) + `mouseout` + `blur`; rAF throttle; mouse move ตั้ง `data-mascot-gaze="pointer"` + `--attee-gaze-x/y` บน mascot root; non-mouse/leave/blur/cleanup ล้าง attr/vars/cancel rAF; touch/reduced/offscreen/state อื่นกลับ scripted/static
+  - `attee-mascot.tsx`: เรียก `useMascotPointerGaze` เมื่อ `effectiveState === "idle" || effectiveState === "longIdle"`; `globals.css`: `[data-mascot-gaze="pointer"] .attee-eye-gaze { animation: none; transform: translate(var(--attee-gaze-x, 0px), var(--attee-gaze-y, 0px)); }` ใน motion-safe block; `attee-mascot.test.ts` +1 wiring test; no API/schema/dependency ใหม่
+  - unit +5 (**282 passed / 47 skipped**, 86 passed / 14 skipped files), `format:check`/`lint` (0 warnings)/`typecheck`/`build` ผ่าน; targeted browser smoke production build + dev DB (`smoke-motion-mascot-pointer-gaze.mjs`, member edit page) ผ่าน:
+    - desktop 1280×1000: initial `att-e-gaze` running; mouse ใกล้ → `data-mascot-gaze="pointer"`, animation none, offset `tx=-2.72/ty=1.27`; ไกล → `tx=-3.94/ty=0.66` magnitude 3.995 ≤4; ฝั่งตรงข้าม → `tx=1.51/ty=0.01`; mouseout กลับ `att-e-gaze` running; pointer mode + scroll offscreen → active false/attr cleared/`att-e-gaze` paused; scroll กลับ → running; touch pointermove → scripted; longIdle (20s, zzz visible) ยัง track pointer (`tx=-2.18,ty=1.09` → `1.51,-1`) แล้ว touch → scripted; overflow 0; no page errors
+    - mobile 390×844 touch: tap + touch pointermove → ไม่มี pointer gaze/CSS vars, ยัง `att-e-gaze`; overflow 0; no page errors
+    - reduced desktop: หลังขยับ mouse → ไม่มี attr/vars, `animationName: none`, transform none, running animations 0; overflow 0; no page errors
+  - **ยังไม่ได้รัน:** full e2e/integration/axe/device/perf, Firefox/Safari/200% zoom, real-device visual/frame-rate proof; pen/stylus browser, tab hidden ระหว่าง pointer mode (ใช้ offscreen แทน), mascot idle หลายตัวพร้อมกัน, state เปลี่ยนระหว่าง pointer mode
 - **Motion backlog M1.7 — Outside-branch temporary view polish + Family Tree canvas reduced-motion audit (2026-12-27 — committed `ca9483b` (code), ADR-0110):**
   - `tree-temporary-view-motion.ts` (+`.test.ts`): `buildTreeTemporaryViewMotion` (enter fade/slide/scale 220ms, exit fade/slide 180ms, reduced static duration 0) + `buildTreeBoardReturnMotion` (canvas fade กลับ 220ms, reduced instant); constants ใน `tree-display.ts`
   - `TreeTemporaryMemberView`: paper-sheet visual polish (`.our-tree-temp-panel` soft gold glow + `.our-tree-temp-sheet` gradient/inset border), ปุ่มย้อนกลับมีไอคอน+mobile 48px, header flex-wrap ปุ่มขวาบนบน desktop, CTA โปรไฟล์เต็มความกว้าง, `scroll-mt` กัน sticky header; ส่ง `exit` ให้ `AnimatePresence`
@@ -85,7 +94,7 @@
 
 ## ลำดับถัดไป (ตามคำสั่งผู้ใช้ 2026-12-26)
 
-1. **ปิด Motion ก่อนไป Boards:** เริ่ม **M2.1 Pointer-aware mascot gaze** (M1.1–M1.7 ครบแล้ว; M1.7 committed `ca9483b`, ADR-0110) → M2.2–M2.11 → Memories/Life Book M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
+1. **ปิด Motion ก่อนไป Boards:** เริ่ม **M2.2 Mascot goodbye wave on sign-out** (M2.1 Pointer-aware mascot gaze committed `c417252`, ADR-0111; M1.1–M1.7 ครบแล้ว) → M2.3–M2.11 → Memories/Life Book M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
 2. **จึงเริ่ม Boards:** IT-013 Board core/UI + Motion M4 → IT-014 Realtime + capacity proof
 3. **งานค้างอื่นที่ติดตามต่อ (ไม่ตกหล่น):** IT-011 Slice 2C consent hold/cleanup, Foundation management UI (account/admin/family/groups/roles/capability/quota/audit), IT-016 security, IT-017 export, IT-018 privacy flow, IT-024 audit, Phase 6 Ops/QA/deploy/restore drill/production-proof migrations/HEIC-device proof, Phase 7 On This Day/Time Capsule — รายละเอียดใน [work-plan](work-plan.md)
 

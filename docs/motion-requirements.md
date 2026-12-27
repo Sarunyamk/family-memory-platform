@@ -60,7 +60,7 @@
 | Background | รูปทรงธรรมชาติเคลื่อนช้า ๆ | **Implemented:** `AmbientBackdrop` blobs/leaves/sunlight (global, fixed behind content) |
 | ต้นไม้ | ใบไม้ไหวตามลม | **Implemented (Home):** tree scroll scene leaves + `HomeStory`; pages อื่น planned |
 | Family Tree | ใบไม้เล็ก ๆ เคลื่อนไหวบริเวณกิ่ง | **Implemented:** `TreeAmbientLeaves` 6 ใบใน canvas, pause นอก viewport/ซ่อน tab |
-| Mascot | หายใจ กะพริบตา มองรอบ ๆ | **Implemented:** `AtteeMascot` breathing/bob + CSS eye blink + accessory variants; gaze panning (`att-e-gaze` 11s, idle/longIdle, pause offscreen/hidden, reduced static) 2026-12-26 ADR-0102 |
+| Mascot | หายใจ กะพริบตา มองรอบ ๆ | **Implemented:** `AtteeMascot` breathing/bob + CSS eye blink + accessory variants; gaze panning (`att-e-gaze` 11s, idle/longIdle, pause offscreen/hidden, reduced static) 2026-12-26 ADR-0102; pointer-aware gaze (mouse pointer follows ≤4 SVG units ใน idle/longIdle, touch/reduced/offscreen กลับ scripted/static) 2026-12-27 ADR-0111 |
 | ภาพถ่ายเด่น | ลอยขึ้นลงเบา ๆ | **Implemented (Memories 2026-12-26, ADR-0094):** Memories list covers + detail scene photos + player photo (`AmbientPhotoFloat`; pause offscreen/hidden; reduced static); tree cards hover lift; decorative photo cards ใน scroll scene; Gallery page ยังไม่มี |
 | แสงแดด | แสงเปลี่ยนความเข้มช้า ๆ | **Implemented:** `.ambient-sunlight` alternate opacity/scale |
 | หน้าแรก | เมฆเคลื่อนผ่านฉากหลัง | **Implemented:** `.home-clouds` 3 ก้อน drifting ใน hero |
@@ -220,7 +220,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 ### 15.2 Mascot Behavior System (ดู §7)
 
 - [ ] **ผูก state ที่ยังไม่มี trigger จริง:** `birthday`, `memoryFound`, `timeCapsule`, `goodbye` (ส่วน `longIdle` auto idle timer ทำแล้ว 2026-12-26 ADR-0100) และ state ตามบริบทของ flow ใหม่ทุกครั้งที่เพิ่มหน้า
-- [x] **Gaze panning (มองไปรอบ ๆ)** และ **Idle อัตโนมัติ** (นั่งพัก/อ่านหนังสือ/หลับ) — Idle อัตโนมัติ (`longIdle` timer 20s + activity/visibility reset) ADR-0100; gaze panning (`att-e-gaze` 11s เฉพาะ idle/longIdle, pause offscreen/hidden, reduced static) ADR-0102 — 2026-12-26
+- [x] **Gaze panning (มองไปรอบ ๆ)** และ **Idle อัตโนมัติ** (นั่งพัก/อ่านหนังสือ/หลับ) — Idle อัตโนมัติ (`longIdle` timer 20s + activity/visibility reset) ADR-0100; gaze panning (`att-e-gaze` 11s เฉพาะ idle/longIdle, pause offscreen/hidden, reduced static) ADR-0102 — 2026-12-26; pointer-aware gaze (M2.1, mouse `pointerType` เท่านั้น, radial clamp ≤4 SVG units จากแนวดวงตา, CSS vars `--attee-gaze-x/y` + `data-mascot-gaze="pointer"`, กลับ scripted เมื่อออก/touch/blur/offscreen/reduced) 2026-12-27, ADR-0111
 - [ ] **ตรวจ state wiring ครบทุกหน้า:** `welcome` (login/home), `searching`, `uploading`, `saving`, `success`, `error`, `loading`, `empty` ใช้แล้วในหลาย flow — ตรวจจุดที่ยังใช้ `idle` ทั้งที่ควรเป็น state เฉพาะเมื่อเพิ่ม/แก้ flow
 - [ ] **ตรวจ rapid state transitions/queue ซ้ำ** ใน flow ใหม่ (มี `key={effectiveState}` + reset fix `9d594b1` แล้ว; ต้องทดสอบเมื่อผูก state เพิ่ม)
 
@@ -316,7 +316,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 
 > ไอเดียใหม่ที่ยังไม่ลงใน checklist §15.1–§15.9; ทุกข้อเป็น motion enhancement ไม่บล็อกฟังก์ชันหลัก และต้องมี unit/smoke + ADR เมื่อเริ่มทำ
 
-- [ ] **M2.1 Pointer-aware mascot gaze:** เมื่อ `idle`/`longIdle` และ pointer เป็น mouse ให้ตาจ้องตาม pointer แบบจำกัดมุม (±ไม่เกิน 4 SVG units) แล้วกลับสู่ `att-e-gaze` เดิม; touch/reduced motion ใช้ scripted gaze/static; pause offscreen/hidden
+- [x] **M2.1 Pointer-aware mascot gaze:** เมื่อ `idle`/`longIdle` และ pointer เป็น mouse ให้ตาจ้องตาม pointer แบบจำกัดมุม (±ไม่เกิน 4 SVG units) แล้วกลับสู่ `att-e-gaze` เดิม; touch/reduced motion ใช้ scripted gaze/static; pause offscreen/hidden — `mascot-pointer-gaze.ts` (anchor แนวดวงตา + radial clamp 4 units) + `useMascotPointerGaze` (window pointermove/pointerdown/mouseout/blur, rAF, CSS vars) + `AtteeMascot` wiring + CSS `[data-mascot-gaze="pointer"] .attee-eye-gaze` 2026-12-27, ADR-0111; unit +5, browser smoke desktop (idle+longIdle+leave+offscreen+touch) / mobile touch / reduced ผ่าน
 - [ ] **M2.2 Mascot goodbye wave on sign-out:** ก่อนออกจากระบบแสดงท่า `goodbye` สั้น ๆ (≤600ms หรือใช้ timeout fallback) โดยไม่หน่วงการ logout; reduced motion/logout ล่าช้า = ข้ามทันที
 - [ ] **M2.3 Mascot `memoryFound` after successful publish / first memory moment:** หลัง publish สำเร็จ (server 200) หรือเปิดความทรงจำที่เพิ่งเผยแพร่ แสดง mascot `memoryFound` แบบไม่บังคับ/ไม่กลบเนื้อหา (เช่น badge/inline notice); ต้องเลือก surface ตอนเริ่ม increment
 - [ ] **M2.4 Like heart bloom:** เมื่อ Like/Unlike สำเร็จ (200) ให้หัวใจ/ปุ่ม Like เต้นเบา ๆ + ตัวเลขเปลี่ยน (ของเดิม §4 “กด Like → หัวใจกระจายออกมา”); Memories list + detail; reduced static; ห้ามเล่นก่อน server ยืนยัน
@@ -331,5 +331,5 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 **หมายเหตุการพึ่งพา/การตัดสินใจ:**
 - `birthday` trigger ต้องมีวัน/เดือนเกิดของ Member ซึ่งข้อมูลปัจจุบันเก็บเพียงปีเกิด พ.ศ. → รอการตัดสินใจ product/Phase 7 ก่อนผูก trigger (มี accessory `cake` พร้อมแล้ว)
 - `timeCapsule`/On This Day อยู่ใน Phase 7 (ยังไม่มีหน้า)
-- M1.3 (ADR-0106) และ M1.6 (ADR-0109) resolved: เลือก CSS/Motion/canvas ที่มีอยู่ + fallback ไม่ใช้ View Transitions API เป็นแนวทางหลัก (ลด browser/async-navigation complexity และไม่ต้องมีโค้ดสองชุด); M1.1–M1.7 ครบแล้ว (M1.7 ADR-0110) — ถัดไป M2.1 Pointer-aware mascot gaze → M2.2–M2.11/M3/M5
+- M1.3 (ADR-0106) และ M1.6 (ADR-0109) resolved: เลือก CSS/Motion/canvas ที่มีอยู่ + fallback ไม่ใช้ View Transitions API เป็นแนวทางหลัก (ลด browser/async-navigation complexity และไม่ต้องมีโค้ดสองชุด); M1.1–M1.7 ครบแล้ว (M1.7 ADR-0110); M2.1 Pointer-aware mascot gaze committed `c417252` 2026-12-27 (ADR-0111) — ถัดไป M2.2 Mascot goodbye wave on sign-out → M2.3–M2.11 → M3 → M5
 - ทุกข้อใน M1–M2 ต้องรักษา `prefers-reduced-motion`, ไม่เพิ่ม dependency เสียเงิน, และไม่ถือว่า device/visual proof ผ่านจนกว่าจะรันจริง
