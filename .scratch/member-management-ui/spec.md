@@ -25,6 +25,10 @@ Dependencies: IT-008 backend routes/schemas, ADR-0050, ADR-0057, ADR-0066–0073
 - Real API/DB browser fixtures (production build) ครอบคลุม create/duplicate/edit/conflict, initial relation/warning/partial-state, manager add/edit/delete/restore/conflict, couple option partial warnings, image picker + DB MediaReference, generation override conflict/confirm/reset, member root-block/delete/blind-list/restore, helpers/custodian add/remove/confirm/SA set, sibling order move/cancel/conflict/save, mobile 390 overflow 0 + axe 0 ในหลาย flow; append-only audit/idempotency/ledger rows remain
 - รายละเอียดหลักฐาน/limitations ต่อ slice อยู่ใน ADRs 0066–0073
 
+## Motion revisions
+
+- **Verified checkmark notices (ADR-0115, 2026-12-27, committed `26e224f`):** profile edit/create redirect to profile with `?profileSaved=1` / `?profileCreated=1` shows shared `VerifiedNotice` (“บันทึกโปรไฟล์สมาชิกแล้ว” / “สร้างโปรไฟล์สมาชิกแล้ว”); `MemberImageManager` success message uses the same checkmark notice; reduced motion static; smoke ผ่าน desktop edit+restore, mobile draft flow
+
 ## Remaining / limitations
 
 - **Image upload on create** (currently only library reuse; upload from profile page after create works) และ **unsaved-changes warning/draft autosave** ยังไม่ทำ
