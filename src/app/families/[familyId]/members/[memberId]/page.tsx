@@ -1,3 +1,4 @@
+import { VerifiedNotice } from "@/components/motion/verified-notice";
 import { ButtonLink } from "@/components/ui/button-link";
 import { FamilyAppShell } from "@/features/families/components/family-app-shell";
 import { loadFamilyPageContext } from "@/features/families/server/load-family-page";
@@ -16,10 +17,18 @@ export const dynamic = "force-dynamic";
 
 type MemberProfilePageProps = {
   params: Promise<{ familyId: string; memberId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default async function MemberProfilePage({ params }: MemberProfilePageProps) {
+export default async function MemberProfilePage({ params, searchParams }: MemberProfilePageProps) {
   const { familyId, memberId } = await params;
+  const resolvedSearchParams = await searchParams;
+  const profileNoticeMessage =
+    resolvedSearchParams.profileCreated === "1"
+      ? MEMBER_MANAGEMENT_CONTENT.profileCreatedNotice
+      : resolvedSearchParams.profileSaved === "1"
+        ? MEMBER_MANAGEMENT_CONTENT.profileSavedNotice
+        : null;
   const nextPath = `/families/${familyId}/members/${memberId}`;
   const context = await loadFamilyPageContext({ familyId, nextPath });
   const data = await loadMemberProfilePageData({
@@ -64,6 +73,12 @@ export default async function MemberProfilePage({ params }: MemberProfilePagePro
             </p>
           </div>
         </div>
+        {profileNoticeMessage ? (
+          <VerifiedNotice
+            message={profileNoticeMessage}
+            className="rounded-xl border border-success/40 bg-success-soft/60 px-3 py-2.5"
+          />
+        ) : null}
         <MemberProfileBookExperience
           overview={
             <MemberProfileOverview

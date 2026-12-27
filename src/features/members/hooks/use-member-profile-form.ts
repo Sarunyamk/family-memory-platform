@@ -385,7 +385,7 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
       memberId: params.created.memberId,
       treeRevision: currentRevision,
     });
-    router.push(profilePath);
+    router.push(`${profilePath}?profileCreated=1`);
     router.refresh();
   }
 
@@ -459,7 +459,7 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
     if (result.ok) {
       setPhase("success");
       router.push(
-        `/families/${encodeURIComponent(familyId)}/members/${encodeURIComponent(memberId)}`,
+        `/families/${encodeURIComponent(familyId)}/members/${encodeURIComponent(memberId)}?profileSaved=1`,
       );
       router.refresh();
       return;

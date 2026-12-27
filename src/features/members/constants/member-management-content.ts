@@ -11,6 +11,8 @@ export const MEMBER_MANAGEMENT_CONTENT = {
   createSubmit: "สร้างสมาชิก",
   editSubmit: "บันทึกโปรไฟล์",
   submitting: "กำลังบันทึก...",
+  profileCreatedNotice: "สร้างโปรไฟล์สมาชิกแล้ว",
+  profileSavedNotice: "บันทึกโปรไฟล์สมาชิกแล้ว",
   backToMembers: "← กลับรายชื่อสมาชิก",
   backToProfile: "← กลับโปรไฟล์สมาชิก",
   privacyNote: "ไม่เก็บชื่อจริง นามสกุล หรือวันเกิดเต็ม เก็บเฉพาะชื่อเล่น ฉายา ปี พ.ศ. และข้อมูลที่ครอบครัวช่วยกันจดจำ",

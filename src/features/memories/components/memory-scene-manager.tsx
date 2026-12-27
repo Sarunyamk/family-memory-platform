@@ -1,5 +1,6 @@
 "use client";
 
+import { VerifiedNotice } from "@/components/motion/verified-notice";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { MediaImage } from "@/features/media/components/media-image";
@@ -47,9 +48,13 @@ export function MemorySceneManager({
         <p className="text-meta text-muted">{MEMORIES_CONTENT.sceneManagerNote}</p>
       </div>
       {control.noticeMessage ? (
-        <p role="status" className="text-meta font-medium text-success">
-          {control.noticeMessage}
-        </p>
+        control.noticeVerified ? (
+          <VerifiedNotice message={control.noticeMessage} />
+        ) : (
+          <p role="status" className="text-meta font-medium text-success">
+            {control.noticeMessage}
+          </p>
+        )
       ) : null}
       {control.errorMessage ? (
         <div

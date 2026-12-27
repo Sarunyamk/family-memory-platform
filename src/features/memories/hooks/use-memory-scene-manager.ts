@@ -87,6 +87,7 @@ export function useMemorySceneManager(params: {
   const uploadRunRef = useRef(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
+  const [noticeVerified, setNoticeVerified] = useState(false);
   const [textDrafts, setTextDrafts] = useState<Record<string, string>>({});
   const [arrivedSceneId, setArrivedSceneId] = useState<string | null>(() =>
     readArrivedSceneId(memoryId, initialDraftRevision),
@@ -102,6 +103,7 @@ export function useMemorySceneManager(params: {
       setTextDrafts({});
       setErrorMessage(null);
       setNoticeMessage(null);
+      setNoticeVerified(false);
     }
   }
 
@@ -126,6 +128,7 @@ export function useMemorySceneManager(params: {
     setPendingId(id);
     setErrorMessage(null);
     setNoticeMessage(null);
+    setNoticeVerified(false);
     const envelope = await action();
     setPendingId(null);
     if (!envelope.ok) {
@@ -135,6 +138,7 @@ export function useMemorySceneManager(params: {
     const addedScene = findAddedScene(previousScenes, envelope.data.scenes);
     apply(envelope.data, addedScene?.sceneId ?? null);
     setNoticeMessage(MEMORIES_CONTENT.sceneSavedNotice);
+    setNoticeVerified(true);
     return true;
   }
 
@@ -197,6 +201,7 @@ export function useMemorySceneManager(params: {
     setDuplicateBusy(false);
     setPendingId(null);
     setNoticeMessage(MEMORIES_CONTENT.sceneUploadCancelled);
+    setNoticeVerified(false);
     await discardUpload(uploadId);
   }
 
@@ -222,6 +227,7 @@ export function useMemorySceneManager(params: {
     setDuplicateBusy(true);
     setErrorMessage(null);
     setNoticeMessage(null);
+    setNoticeVerified(false);
     const resolved = await requestMediaUploadDuplicateChoice({
       familyId,
       uploadId: pending.uploadId,
@@ -243,6 +249,7 @@ export function useMemorySceneManager(params: {
     setDuplicateBusy(true);
     setErrorMessage(null);
     setNoticeMessage(null);
+    setNoticeVerified(false);
     const resolved = await requestMediaUploadDuplicateChoice({
       familyId,
       uploadId: pending.uploadId,
@@ -271,6 +278,7 @@ export function useMemorySceneManager(params: {
     setPendingId("upload");
     setErrorMessage(null);
     setNoticeMessage(null);
+    setNoticeVerified(false);
     const initiate = await requestMemoryDraftMediaUpload({
       familyId,
       memoryId,
@@ -350,6 +358,7 @@ export function useMemorySceneManager(params: {
     setShowPicker(false);
     setErrorMessage(null);
     setNoticeMessage(null);
+    setNoticeVerified(false);
     setTextDrafts({});
     router.refresh();
   }
@@ -363,6 +372,7 @@ export function useMemorySceneManager(params: {
     showPicker,
     errorMessage,
     noticeMessage,
+    noticeVerified,
     textDrafts,
     setTextDraft,
     openPicker: () => setShowPicker(true),

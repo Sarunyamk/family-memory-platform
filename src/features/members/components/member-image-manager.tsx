@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { AtteeMascot } from "@/components/mascot/attee-mascot";
+import { VerifiedNotice } from "@/components/motion/verified-notice";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { MEMBER_IMAGE_ACCEPT } from "@/features/media/constants/media-ui";
@@ -366,13 +367,10 @@ export function MemberImageManager({
         </div>
       ) : null}
       {manager.message ? (
-        <p
-          role="status"
-          aria-live="polite"
-          className="rounded-xl border border-success/40 bg-success-soft/60 px-3 py-2.5 text-meta font-medium text-success"
-        >
-          {manager.message}
-        </p>
+        <VerifiedNotice
+          message={manager.message}
+          className="rounded-xl border border-success/40 bg-success-soft/60 px-3 py-2.5"
+        />
       ) : null}
     </section>
   );

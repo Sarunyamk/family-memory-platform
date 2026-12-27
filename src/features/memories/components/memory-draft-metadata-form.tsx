@@ -1,5 +1,6 @@
 "use client";
 
+import { VerifiedNotice } from "@/components/motion/verified-notice";
 import { Button } from "@/components/ui/button";
 import { TextAreaField } from "@/components/ui/text-area-field";
 import { TextField } from "@/components/ui/text-field";
@@ -79,12 +80,10 @@ export function MemoryDraftMetadataForm({
         <p className="text-meta text-muted">{MEMORIES_CONTENT.draftEditNote}</p>
       </div>
       {control.noticeMessage ? (
-        <p
-          role="status"
-          className="rounded-xl border border-success/40 bg-success-soft/60 px-3 py-2.5 text-meta font-medium text-success"
-        >
-          {control.noticeMessage}
-        </p>
+        <VerifiedNotice
+          message={control.noticeMessage}
+          className="rounded-xl border border-success/40 bg-success-soft/60 px-3 py-2.5"
+        />
       ) : null}
       {control.errorMessage ? (
         <div
