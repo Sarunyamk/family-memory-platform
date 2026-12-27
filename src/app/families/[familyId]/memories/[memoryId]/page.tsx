@@ -12,6 +12,7 @@ import { MemoryLifecycleActions } from "@/features/memories/components/memory-li
 import { MemorySceneAlbumFan } from "@/features/memories/components/memory-scene-album-fan";
 import { MemorySceneManager } from "@/features/memories/components/memory-scene-manager";
 import { MemoryScenePlayer } from "@/features/memories/components/memory-scene-player";
+import { MemoryStoryAmbientScroll } from "@/features/memories/components/memory-story-ambient-scroll";
 import { MemoryLikeControl } from "@/features/memories/components/memory-like-control";
 import { MemoryLikeProvider } from "@/features/memories/components/memory-like-provider";
 import { MemoryMascotPeek } from "@/features/memories/components/memory-mascot-peek";
@@ -71,10 +72,12 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
       }
     : null;
   const canEditDraft = draftInitialValues !== null && display.status !== "archived";
+  const storyReaderMode = !display.isDraftOnly;
 
   return (
     <FamilyAppShell activeNav="stories" viewer={context.viewer} family={context.shellFamily}>
-      <div className="flex flex-col gap-6 sm:gap-8">
+      {storyReaderMode ? <MemoryStoryAmbientScroll /> : null}
+      <div className="relative z-10 flex flex-col gap-6 sm:gap-8">
         <div>
           <ButtonLink href={`/families/${familyId}/memories`} variant="ghost">
             {MEMORIES_CONTENT.backToMemories}

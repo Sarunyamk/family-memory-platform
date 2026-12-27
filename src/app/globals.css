@@ -1548,6 +1548,171 @@
   }
 }
 
+/* Memory story reader ambient layer + scroll progress */
+.our-story-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.our-story-ambient::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  background:
+    radial-gradient(
+      circle at 84% 12%,
+      color-mix(in srgb, var(--or-gold-pale) 72%, transparent) 0%,
+      transparent 38%
+    ),
+    radial-gradient(
+      circle at 10% 82%,
+      color-mix(in srgb, var(--or-primary-soft) 58%, transparent) 0%,
+      transparent 42%
+    );
+}
+
+.our-story-ambient[data-ambient-paused="true"] .our-story-mote {
+  animation-play-state: paused !important;
+}
+
+.our-story-ambient-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.our-story-progress {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  pointer-events: none;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--or-gold-decor), var(--or-primary));
+  z-index: 40;
+}
+
+@media (min-width: 768px) {
+  .our-story-progress {
+    left: 16rem;
+  }
+}
+
+.our-story-mote {
+  position: absolute;
+  display: block;
+  opacity: 0.34;
+  border-radius: 100% 0 100% 0;
+  background: color-mix(in srgb, var(--or-attee-leaf) 58%, transparent);
+}
+
+.our-story-mote--one {
+  top: 14%;
+  left: 3%;
+  width: 20px;
+  height: 11px;
+  --story-mote-rotate: -18deg;
+  --story-drift-x: 18px;
+  --story-drift-y: 26px;
+  --story-mote-duration: 13s;
+}
+
+.our-story-mote--two {
+  top: 28%;
+  right: 5%;
+  width: 14px;
+  height: 8px;
+  --story-mote-rotate: 24deg;
+  --story-drift-x: -14px;
+  --story-drift-y: 20px;
+  --story-mote-duration: 16s;
+}
+
+.our-story-mote--three {
+  bottom: 22%;
+  left: 7%;
+  width: 16px;
+  height: 9px;
+  --story-mote-rotate: 12deg;
+  --story-drift-x: 12px;
+  --story-drift-y: -22px;
+  --story-mote-duration: 15s;
+}
+
+.our-story-mote--four {
+  right: 8%;
+  bottom: 10%;
+  width: 22px;
+  height: 12px;
+  --story-mote-rotate: -28deg;
+  --story-drift-x: -18px;
+  --story-drift-y: -26px;
+  --story-mote-duration: 18s;
+}
+
+.our-story-mote--gold-one,
+.our-story-mote--gold-two {
+  border-radius: 999px;
+  opacity: 0.4;
+  background: var(--or-gold);
+}
+
+.our-story-mote--gold-one {
+  top: 48%;
+  left: 12%;
+  width: 9px;
+  height: 9px;
+  --story-mote-rotate: 0deg;
+  --story-drift-x: 10px;
+  --story-drift-y: -16px;
+  --story-mote-duration: 11s;
+}
+
+.our-story-mote--gold-two {
+  top: 12%;
+  right: 14%;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  opacity: 0.35;
+  background: var(--or-primary);
+  --story-mote-rotate: 0deg;
+  --story-drift-x: -8px;
+  --story-drift-y: 18px;
+  --story-mote-duration: 14s;
+}
+
+@keyframes our-story-mote-drift {
+  from {
+    transform: translate3d(0, 0, 0) rotate(var(--story-mote-rotate, 0deg));
+  }
+  to {
+    transform: translate3d(var(--story-drift-x, 12px), var(--story-drift-y, 18px), 0)
+      rotate(calc(var(--story-mote-rotate, 0deg) + 16deg));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .our-story-mote {
+    animation: our-story-mote-drift var(--story-mote-duration, 14s) ease-in-out infinite alternate;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .our-story-progress {
+    opacity: 0;
+    transform: none !important;
+  }
+
+  .our-story-mote {
+    animation: none;
+  }
+}
+
 /* Member Life Book reader (page curl / cover closing) */
 .our-life-book-stage {
   perspective: 1100px;
