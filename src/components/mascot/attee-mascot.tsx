@@ -11,6 +11,7 @@ import {
   type AtteeMascotState,
 } from "./mascot-state";
 import { useMascotLongIdle } from "./use-mascot-long-idle";
+import { useMascotPointerGaze } from "./use-mascot-pointer-gaze";
 
 function isActivationKey(key: string): boolean {
   return key === "Enter" || key === " ";
@@ -59,6 +60,13 @@ export function AtteeMascot({
   });
   const effectiveState = reacting ? "welcome" : longIdle ? "longIdle" : state;
   const motionKey = effectiveState === "longIdle" ? "idle" : effectiveState;
+  const pointerGazeEnabled = effectiveState === "idle" || effectiveState === "longIdle";
+  useMascotPointerGaze({
+    active,
+    enabled: pointerGazeEnabled,
+    reduceMotion: Boolean(reduceMotion),
+    containerRef: ref,
+  });
   const behavior = ATTEE_MASCOT_BEHAVIORS[effectiveState];
   const shouldAnimate = active && !reduceMotion;
   const ariaHidden = interactive ? undefined : label ? undefined : true;

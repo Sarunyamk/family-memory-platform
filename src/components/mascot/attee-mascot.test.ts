@@ -13,6 +13,10 @@ const longIdleSource = fs.readFileSync(
   new URL("./use-mascot-long-idle.ts", import.meta.url),
   "utf8",
 );
+const pointerGazeSource = fs.readFileSync(
+  new URL("./use-mascot-pointer-gaze.ts", import.meta.url),
+  "utf8",
+);
 
 describe("AtteeMascot", () => {
   it("includes the separated arms-down layer from the v2 mascot concept", () => {
@@ -69,6 +73,22 @@ describe("AtteeMascot", () => {
     expect(css).toContain('[data-mascot-state="idle"] .attee-eye-gaze');
     expect(css).toMatch(
       /@media \(prefers-reduced-motion: reduce\) \{\s*\.attee-eye,\s*\.attee-eye-gaze,/,
+    );
+  });
+
+  it("wires mouse pointer gaze for idle states with scripted fallback and cleanup", () => {
+    const css = fs.readFileSync(new URL("../../app/globals.css", import.meta.url), "utf8");
+    expect(source).toContain("useMascotPointerGaze");
+    expect(source).toContain('effectiveState === "idle" || effectiveState === "longIdle"');
+    expect(source).toContain("reduceMotion: Boolean(reduceMotion)");
+    expect(pointerGazeSource).toContain('MASCOT_GAZE_ATTRIBUTE = "data-mascot-gaze"');
+    expect(pointerGazeSource).toContain('addEventListener("pointermove"');
+    expect(pointerGazeSource).toContain('addEventListener("mouseout"');
+    expect(pointerGazeSource).toContain('addEventListener("blur"');
+    expect(pointerGazeSource).toContain("if (!active || !enabled || reduceMotion)");
+    expect(pointerGazeSource).toContain("removeAttribute(MASCOT_GAZE_ATTRIBUTE)");
+    expect(css).toMatch(
+      /\[data-mascot-gaze="pointer"\] \.attee-eye-gaze \{\s*animation: none;\s*transform: translate\(var\(--attee-gaze-x, 0px\), var\(--attee-gaze-y, 0px\)\);/,
     );
   });
 });

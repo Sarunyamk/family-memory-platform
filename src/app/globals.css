@@ -1376,6 +1376,11 @@
     animation-play-state: paused;
   }
 
+  [data-mascot-gaze="pointer"] .attee-eye-gaze {
+    animation: none;
+    transform: translate(var(--attee-gaze-x, 0px), var(--attee-gaze-y, 0px));
+  }
+
   .att-e-accessory--wave {
     animation: att-e-wave 1.4s ease-in-out infinite;
   }
