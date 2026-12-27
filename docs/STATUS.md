@@ -25,12 +25,25 @@
 - **Phase 5 — Memories:** 🔄 backend + UI Slices 1–6D + IT-011 2C-3a duplicate uploads + targeted closure smokes ทำแล้ว แต่ยังไม่ปิด:
   - ยังเปิด: full e2e/integration/axe/device/perf, video upload/player transition, persistent real-R2 `upload_new` browser proof
   - IT-016 security/privacy; IT-017 export; IT-018 privacy request; IT-024 audit expansion
-  - Memories/Life Book motion M2/M3 — M2.1 committed `c417252` (ADR-0111); M2.2 committed `e95a24e` (ADR-0112); M2.3 Mascot `memoryFound` หลัง publish สำเร็จ committed `9d9a964` (ADR-0113); เหลือ M2.4–M2.11 และ M3
+  - Memories/Life Book motion M2/M3 — M2.1 committed `c417252` (ADR-0111); M2.2 committed `e95a24e` (ADR-0112); M2.3 committed `9d9a964` (ADR-0113); M2.4 Like heart bloom หลัง Like/Unlike 200 committed `d373d76` (ADR-0114); เหลือ M2.5–M2.11 และ M3
 - **Phase 6 — MVP Release Readiness:** ⏳ ยังไม่เริ่ม (IT-019 Ops jobs, IT-020 QA suites, IT-021 staging/prod deploy + backup/restore drill; production/proof migration deploy; HEIC/iPhone/Android/device proofs; Motion M5)
 - **Phase 7 — Should Features:** ⏳ ยังไม่เริ่ม (IT-022 On This Day เว็บ, IT-023 Time Capsule; audit/motion ที่เกี่ยวข้อง); LINE ไม่อยู่ใน scope (ADR-0025/0026)
 
 ## งานล่าสุด
 
+- **Motion backlog M2.4 — Like heart bloom after confirmed Like/Unlike (2026-12-27 — committed `d373d76` (code), ADR-0114):**
+  - `memory-like-bloom.ts` (+`.test.ts`): `MemoryLikeBloom` + `nextMemoryLikeBloom` (nonce เพิ่มหลัง server 200 เท่านั้น); unit +2
+  - `memory-like-chip.tsx`: shared `MemoryLikeChip` (FilterChip + heart SVG + 3 sparks) ใช้ทั้ง `MemoryCard` (list) และ `MemoryLikeControl` (detail); `data-like-bloom`/`data-like-bloom-nonce`/`data-like-state`, keyed inner span ให้ animation replay โดย focus อยู่ที่ปุ่ม
+  - `use-memory-like-control.ts`: `bloom` state update หลัง success; `use-memories-explorer.ts`: `likeBloomByMemoryId` map update ต่อ memory หลัง success + clear ตอน filter/reload; error/pending ไม่เปลี่ยน nonce/ไม่เล่น animation
+  - `globals.css`: heart beat 420ms (`our-like-heart-beat`) + spark burst 480ms (`our-like-spark-burst`) เฉพาะ liked, heart color ตาม state; reduced motion = animation none + ซ่อน sparks (static)
+  - docs: ADR-0114 + motion-requirements (§4/§15.11) + STATUS/PROGRESS/work-plan/roadmap/README/INDEX/implementation-tasks/registry/it-015 spec
+  - unit +2 (**289 passed / 47 skipped**, 89 passed / 14 skipped files), `format:check`/`lint` (0 warnings)/`typecheck`/`build` ผ่าน; targeted browser smoke production build + dev DB (`smoke-motion-like-heart-bloom.mjs`; สร้าง published memory ชั่วคราวและลบทุก case) ผ่าน:
+    - desktop list: pending route 350ms → “กำลังบันทึก...”, nonce 0/no active bloom/0 response; PUT 200 → “ถูกใจแล้ว 1”, nonce 1, heart `our-like-heart-beat`, 3 sparks `our-like-spark-burst`, bloom animations 4; DELETE 200 → “ถูกใจ 0”, nonce 2 unliked, heart beat, sparks none; error 503 → alert, nonce ยัง 2, animations 0, pressed/count ไม่เปลี่ยน; overflow 0; axe main 0; no page errors
+    - desktop detail: pending “กำลังบันทึก... 0”; PUT 200 → “ถูกใจแล้ว 1”, liked bloom + liker username; DELETE 200 → “ถูกใจ 0”, unliked bloom + “ยังไม่มีใครถูกใจ”; overflow 0; axe main 0; no page errors
+    - reduced desktop detail: pressed/count update, nonce 1 liked, heart/spark animation none, spark display none, bloom animations 0; overflow 0; no page errors
+    - mobile 390×844 touch list: “ถูกใจแล้ว 1”, nonce 1 liked, heart beat + sparks, overflow 0, axe main 0; screenshot ตรวจแล้ว; no page errors
+    - cleanup temp memories ผ่าน API; fixture กลับเหลือ 2 memories เดิม
+  - **ยังไม่ได้รัน:** full e2e/integration/axe full-page/device/perf, Firefox/Safari/200% zoom, real-device visual/frame-rate; desktop screenshot; reduced-motion list; unlike failure; filter/reload clearing bloom ใน browser; keyboard focus retention ระหว่าง remount; axe scope `main`
 - **Motion backlog M2.3 — AtteeMascot `memoryFound` after successful Memory publish (2026-12-27 — committed `9d9a964` (code), ADR-0113):**
   - Decision: เลือก surface **inline success notice ใน `MemoryLifecycleActions` บน Memory detail หลัง publish 200** (ไม่เลือก cross-route “เปิดความทรงจำที่เพิ่งเผยแพร่”); mascot เป็น decorative `aria-hidden` ใน banner `role="status"` เดิม ไม่บัง/ไม่กลบเนื้อหา; แสดงเฉพาะ publish success, action อื่น/error ไม่แสดง
   - `src/features/memories/utils/memory-found-notice.ts` (+`.test.ts`): `shouldShowMemoryFoundMascot({noticeMessage, noticeAction})` → true เฉพาะ publish + มี notice; unit +2
@@ -117,7 +130,7 @@
 
 ## ลำดับถัดไป (ตามคำสั่งผู้ใช้ 2026-12-26)
 
-1. **ปิด Motion ก่อนไป Boards:** เริ่ม **M2.4 Like heart bloom หลัง Like/Unlike 200** (M2.3 Mascot `memoryFound` หลัง publish สำเร็จ committed `9d9a964`, ADR-0113; M2.2 committed `e95a24e`, ADR-0112; M2.1 committed `c417252`, ADR-0111; M1.1–M1.7 ครบแล้ว) → M2.5–M2.11 → Memories/Life Book M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
+1. **ปิด Motion ก่อนไป Boards:** เริ่ม **M2.5 Verified checkmark rollout** (memory draft save, scene upload/add, member profile save) (M2.4 Like heart bloom committed `d373d76`, ADR-0114; M2.3 committed `9d9a964`, ADR-0113; M2.2 committed `e95a24e`, ADR-0112; M2.1 committed `c417252`, ADR-0111; M1.1–M1.7 ครบแล้ว) → M2.6–M2.11 → Memories/Life Book M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
 2. **จึงเริ่ม Boards:** IT-013 Board core/UI + Motion M4 → IT-014 Realtime + capacity proof
 3. **งานค้างอื่นที่ติดตามต่อ (ไม่ตกหล่น):** IT-011 Slice 2C consent hold/cleanup, Foundation management UI (account/admin/family/groups/roles/capability/quota/audit), IT-016 security, IT-017 export, IT-018 privacy flow, IT-024 audit, Phase 6 Ops/QA/deploy/restore drill/production-proof migrations/HEIC-device proof, Phase 7 On This Day/Time Capsule — รายละเอียดใน [work-plan](work-plan.md)
 
