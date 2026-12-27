@@ -9,6 +9,7 @@ import { MediaImage } from "@/features/media/components/media-image";
 import { MEMORIES_CONTENT } from "@/features/memories/constants/memories-content";
 import { MemoryDraftMetadataForm } from "@/features/memories/components/memory-draft-metadata-form";
 import { MemoryLifecycleActions } from "@/features/memories/components/memory-lifecycle-actions";
+import { MemorySceneAlbumFan } from "@/features/memories/components/memory-scene-album-fan";
 import { MemorySceneManager } from "@/features/memories/components/memory-scene-manager";
 import { MemoryScenePlayer } from "@/features/memories/components/memory-scene-player";
 import { MemoryLikeControl } from "@/features/memories/components/memory-like-control";
@@ -199,13 +200,16 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
               {MEMORIES_CONTENT.detailScenesTitle}
             </h2>
             {display.scenes.length > 0 ? (
-              <ScrollReveal delay={0.04}>
-                <MemoryScenePlayer
-                  key={`player-${display.memoryId}-${display.scenes.length}`}
-                  familyId={familyId}
-                  scenes={display.scenes}
-                />
-              </ScrollReveal>
+              <>
+                <ScrollReveal delay={0.04}>
+                  <MemoryScenePlayer
+                    key={`player-${display.memoryId}-${display.scenes.length}`}
+                    familyId={familyId}
+                    scenes={display.scenes}
+                  />
+                </ScrollReveal>
+                <MemorySceneAlbumFan familyId={familyId} scenes={display.scenes} />
+              </>
             ) : null}
             {display.scenes.length === 0 ? (
               <ScrollReveal delay={0.08}>
