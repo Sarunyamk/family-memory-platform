@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { MOTION_DURATIONS, MOTION_SPRINGS } from "@/lib/constants/ui/motion";
+import { MOTION_MOODS } from "@/lib/constants/ui/motion";
 import { joinClassNames } from "@/lib/styles/join-class-names";
 
 export type VerifiedNoticeProps = {
@@ -30,7 +30,11 @@ export function VerifiedNotice({ message, className }: VerifiedNoticeProps) {
         className="size-6 shrink-0"
         initial={reduceMotion ? false : { scale: 0.6, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={reduceMotion ? { duration: 0 } : MOTION_SPRINGS.check}
+        transition={
+          reduceMotion
+            ? { duration: 0 }
+            : { duration: MOTION_MOODS.playful.seconds, ease: MOTION_MOODS.playful.ease }
+        }
       >
         <circle
           cx="12"
@@ -50,8 +54,9 @@ export function VerifiedNotice({ message, className }: VerifiedNoticeProps) {
           initial={reduceMotion ? false : { pathLength: 0 }}
           animate={{ pathLength: 1 }}
           transition={{
-            duration: reduceMotion ? 0 : MOTION_DURATIONS.check,
+            duration: reduceMotion ? 0 : MOTION_MOODS.playful.seconds,
             delay: reduceMotion ? 0 : 0.08,
+            ease: MOTION_MOODS.playful.ease,
           }}
         />
       </motion.svg>

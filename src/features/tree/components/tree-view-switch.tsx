@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { joinClassNames } from "@/lib/styles/join-class-names";
-import { MOTION_SPRINGS } from "@/lib/constants/ui/motion";
+import { MOTION_MOODS } from "@/lib/constants/ui/motion";
 import { TREE_CONTENT } from "../constants/tree-content";
 import type { TreeViewMode } from "../types";
 
@@ -54,7 +54,9 @@ function ListIcon() {
 /** Segmented card/list switch with a morphing active pill. */
 export function TreeViewSwitch({ value, onChange }: TreeViewSwitchProps) {
   const reduceMotion = useReducedMotion();
-  const pillTransition = reduceMotion ? { duration: 0 } : MOTION_SPRINGS.pill;
+  const pillTransition = reduceMotion
+    ? { duration: 0 }
+    : { duration: MOTION_MOODS.calm.seconds, ease: MOTION_MOODS.calm.ease };
   return (
     <div
       role="group"

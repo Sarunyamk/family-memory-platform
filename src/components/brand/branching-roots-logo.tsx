@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { MOTION_DURATIONS, MOTION_EASING, MOTION_SPRINGS } from "@/lib/constants/ui/motion";
+import { MOTION_EASING, MOTION_LEVELS, MOTION_MOODS } from "@/lib/constants/ui/motion";
 import { joinClassNames } from "@/lib/styles/join-class-names";
 
 export type BranchingRootsLogoProps = {
@@ -33,7 +33,7 @@ export function BranchingRootsLogo({
   className,
 }: BranchingRootsLogoProps) {
   const reduceMotion = useReducedMotion();
-  const draw = (delay: number, duration: number = MOTION_DURATIONS.branch) => ({
+  const draw = (delay: number, duration: number = MOTION_LEVELS.signature.seconds) => ({
     pathLength: 1,
     opacity: 1,
     transition: {
@@ -42,7 +42,10 @@ export function BranchingRootsLogo({
         delay: reduceMotion ? 0 : delay,
         ease: MOTION_EASING.out,
       },
-      opacity: { duration: reduceMotion ? 0 : 0.15, delay: reduceMotion ? 0 : delay },
+      opacity: {
+        duration: reduceMotion ? 0 : MOTION_LEVELS.micro.seconds,
+        delay: reduceMotion ? 0 : delay,
+      },
     },
   });
   const drawInitial = (line = false) =>
@@ -76,7 +79,7 @@ export function BranchingRootsLogo({
             strokeWidth="4.5"
             strokeLinecap="round"
             initial={drawInitial()}
-            animate={draw(path.delay, 0.5)}
+            animate={draw(path.delay)}
           />
         ))}
         <motion.path
@@ -85,7 +88,7 @@ export function BranchingRootsLogo({
           strokeWidth="6.5"
           strokeLinecap="round"
           initial={drawInitial()}
-          animate={draw(0.12, 0.55)}
+          animate={draw(0.12)}
         />
         {BRANCH_PATHS.map((branch) => (
           <motion.path
@@ -115,7 +118,13 @@ export function BranchingRootsLogo({
             initial={reduceMotion ? false : { scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={
-              reduceMotion ? { duration: 0 } : { ...MOTION_SPRINGS.gentle, delay: leaf.delay }
+              reduceMotion
+                ? { duration: 0 }
+                : {
+                    duration: MOTION_MOODS.playful.seconds,
+                    delay: leaf.delay,
+                    ease: MOTION_MOODS.playful.ease,
+                  }
             }
           />
         ))}

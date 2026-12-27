@@ -1,3 +1,7 @@
+/**
+ * @deprecated Legacy compatibility tokens kept for older docs/tests. Runtime
+ * components adopt `MOTION_LEVELS` and `MOTION_MOODS` instead.
+ */
 export const MOTION_DURATIONS = {
   micro: 0.15,
   panel: 0.22,
@@ -44,6 +48,10 @@ export const MOTION_EASING = {
   out: [0.2, 0.8, 0.2, 1] as const,
 } as const;
 
+/**
+ * @deprecated Legacy spring compatibility tokens. Runtime components express
+ * springs inline from `MOTION_LEVELS`/`MOTION_MOODS` durations plus bounce feel.
+ */
 export const MOTION_SPRINGS = {
   card: { type: "spring", stiffness: 320, damping: 24, mass: 0.8 },
   cardTilt: { stiffness: 220, damping: 22, mass: 0.6 },

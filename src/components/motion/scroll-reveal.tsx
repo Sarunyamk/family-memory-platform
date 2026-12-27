@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { MOTION_DURATIONS, MOTION_EASING } from "@/lib/constants/ui/motion";
+import { MOTION_EASING, MOTION_LEVELS } from "@/lib/constants/ui/motion";
 import { joinClassNames } from "@/lib/styles/join-class-names";
 
 export type ScrollRevealProps = {
@@ -23,7 +23,7 @@ export function ScrollReveal({ children, className, delay = 0 }: ScrollRevealPro
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{
-        duration: reduceMotion ? 0 : MOTION_DURATIONS.activity,
+        duration: reduceMotion ? 0 : MOTION_LEVELS.signature.seconds,
         delay: reduceMotion ? 0 : delay,
         ease: MOTION_EASING.out,
       }}

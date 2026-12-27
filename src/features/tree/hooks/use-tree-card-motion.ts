@@ -4,18 +4,26 @@ import type { PointerEvent } from "react";
 import { useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import {
   MOTION_ENTRANCE_MAX_INDEX,
-  MOTION_SPRINGS,
+  MOTION_MOODS,
   MOTION_STAGGER_SECONDS,
 } from "@/lib/constants/ui/motion";
 
 const TILT_MAX_DEGREES = 8;
 const ENTRANCE_Y = 22;
 const ENTRANCE_SCALE = 0.92;
-const ENTRANCE_OPACITY_DURATION = 0.22;
 const SELECTED_SCALE = 1.04;
 const HOVER_SCALE = 1.035;
 const HOVER_SELECTED_SCALE = 1.06;
 const HOVER_LIFT_Y = -5;
+const CARD_SPRING = {
+  type: "spring" as const,
+  duration: MOTION_MOODS.playful.seconds,
+  bounce: 0.2,
+};
+const TILT_SPRING = {
+  duration: MOTION_MOODS.calm.seconds,
+  bounce: 0.1,
+};
 
 /**
  * Card-level motion: spring entrance with a short stagger, pointer tilt on
@@ -26,8 +34,8 @@ export function useTreeCardMotion(params: { entranceIndex: number; selected: boo
   const reduceMotion = useReducedMotion();
   const rotateXTarget = useMotionValue(0);
   const rotateYTarget = useMotionValue(0);
-  const rotateX = useSpring(rotateXTarget, MOTION_SPRINGS.cardTilt);
-  const rotateY = useSpring(rotateYTarget, MOTION_SPRINGS.cardTilt);
+  const rotateX = useSpring(rotateXTarget, TILT_SPRING);
+  const rotateY = useSpring(rotateYTarget, TILT_SPRING);
   const reduce = Boolean(reduceMotion);
   const delay = reduce
     ? 0
@@ -55,12 +63,9 @@ export function useTreeCardMotion(params: { entranceIndex: number; selected: boo
     outerTransition: reduce
       ? { duration: 0 }
       : {
-          type: "spring" as const,
-          stiffness: MOTION_SPRINGS.card.stiffness,
-          damping: MOTION_SPRINGS.card.damping,
-          mass: MOTION_SPRINGS.card.mass,
+          ...CARD_SPRING,
           delay,
-          opacity: { duration: ENTRANCE_OPACITY_DURATION, delay },
+          opacity: { duration: MOTION_MOODS.neutral.seconds, delay },
         },
     innerAnimate: { scale: reduce ? 1 : params.selected ? SELECTED_SCALE : 1 },
     innerWhileHover: reduce
@@ -72,10 +77,7 @@ export function useTreeCardMotion(params: { entranceIndex: number; selected: boo
     innerTransition: reduce
       ? { duration: 0 }
       : {
-          type: "spring" as const,
-          stiffness: MOTION_SPRINGS.card.stiffness,
-          damping: MOTION_SPRINGS.card.damping,
-          mass: MOTION_SPRINGS.card.mass,
+          ...CARD_SPRING,
         },
     tiltStyle: reduce
       ? undefined

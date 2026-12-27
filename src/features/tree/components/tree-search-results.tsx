@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { MOTION_EASING } from "@/lib/constants/ui/motion";
+import { MOTION_MOODS } from "@/lib/constants/ui/motion";
 import { TREE_CONTENT } from "../constants/tree-content";
 import type { TreeDirectoryMember, TreeMemberView } from "../types";
 import { buildTreeMemberCardDisplay } from "../utils/build-tree-member-card-view";
@@ -56,7 +56,10 @@ export function TreeSearchResults({
       aria-label={TREE_CONTENT.searchResultsLabel}
       initial={reduceMotion ? false : { opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reduceMotion ? 0 : 0.2, ease: MOTION_EASING.out }}
+      transition={{
+        duration: reduceMotion ? 0 : MOTION_MOODS.neutral.seconds,
+        ease: MOTION_MOODS.neutral.ease,
+      }}
       className="flex flex-col gap-3 rounded-[22px] border border-gold-soft/70 bg-surface/95 p-4 shadow-soft backdrop-blur"
     >
       <p role="status" aria-live="polite" className="text-label font-semibold text-foreground">

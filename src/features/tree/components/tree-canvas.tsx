@@ -11,7 +11,7 @@ import {
   type ReactFlowInstance,
 } from "@xyflow/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { MOTION_EASING } from "@/lib/constants/ui/motion";
+import { MOTION_MOODS } from "@/lib/constants/ui/motion";
 import { TREE_CONTENT } from "../constants/tree-content";
 import type {
   FamilyTreeData,
@@ -242,7 +242,10 @@ export function TreeCanvas({
               initial={reduceMotion ? false : { opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: reduceMotion ? 0 : 0.22, ease: MOTION_EASING.out }}
+              transition={{
+                duration: reduceMotion ? 0 : MOTION_MOODS.neutral.seconds,
+                ease: MOTION_MOODS.neutral.ease,
+              }}
               className="pointer-events-none absolute left-1/2 top-3 z-20 w-max max-w-[92%] -translate-x-1/2 rounded-pill bg-primary/90 px-4 py-1.5 text-center text-meta leading-snug text-primary-foreground shadow-soft"
             >
               {TREE_CONTENT.treeHint}

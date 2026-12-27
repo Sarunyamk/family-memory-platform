@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState } from "@/components/ui/empty-state";
-import { MOTION_EASING } from "@/lib/constants/ui/motion";
+import { MOTION_MOODS } from "@/lib/constants/ui/motion";
 import { TREE_CONTENT } from "../constants/tree-content";
 import type { FamilyTreeData, TreeBranchFoldControl } from "../types";
 import { handleTreeCardProfileLinkClick } from "@/features/members/utils/card-to-book-intent";
@@ -47,7 +47,10 @@ export function TreeMemberDetail({
       aria-label={TREE_CONTENT.profileFactsHeading}
       initial={reduceMotion ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reduceMotion ? 0 : 0.22, ease: MOTION_EASING.out }}
+      transition={{
+        duration: reduceMotion ? 0 : MOTION_MOODS.neutral.seconds,
+        ease: MOTION_MOODS.neutral.ease,
+      }}
       className="flex flex-col gap-4 rounded-[22px] border border-gold-soft/70 bg-surface p-4 shadow-soft sm:flex-row sm:items-start sm:p-5"
     >
       <TreeMemberPortrait

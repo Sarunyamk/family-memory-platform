@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { MOTION_DURATIONS, MOTION_EASING } from "@/lib/constants/ui/motion";
+import { MOTION_EASING, MOTION_LEVELS, MOTION_MOODS } from "@/lib/constants/ui/motion";
 import { MEMBER_LIFE_BOOK_CONTENT } from "../constants/member-life-book-content";
 import { MemberProfileBookContext } from "../hooks/member-profile-book-context";
 import { useMemberProfileBookHandoff } from "../hooks/use-member-profile-book-handoff";
@@ -36,8 +36,8 @@ export function MemberProfileBookExperience({
           initial={reduceMotion ? false : { opacity: 0, scale: 0.965, y: 16 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{
-            duration: reduceMotion ? 0 : 0.36,
-            ease: MOTION_EASING.out,
+            duration: reduceMotion ? 0 : MOTION_MOODS.calm.seconds,
+            ease: MOTION_MOODS.calm.ease,
           }}
         >
           {overview}
@@ -47,8 +47,8 @@ export function MemberProfileBookExperience({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{
-            duration: reduceMotion ? 0 : MOTION_DURATIONS.panel,
-            ease: MOTION_EASING.out,
+            duration: reduceMotion ? 0 : MOTION_MOODS.neutral.seconds,
+            ease: MOTION_MOODS.neutral.ease,
           }}
         >
           {relatives}
@@ -59,7 +59,7 @@ export function MemberProfileBookExperience({
           whileInView={{ scale: 1, y: 0 }}
           viewport={{ once: true, amount: 0.12 }}
           transition={{
-            duration: reduceMotion ? 0 : MOTION_DURATIONS.book,
+            duration: reduceMotion ? 0 : MOTION_LEVELS.signature.seconds,
             ease: MOTION_EASING.out,
           }}
         >

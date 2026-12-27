@@ -24,7 +24,9 @@ describe("memory detail scroll reveal", () => {
     expect(scrollRevealSource).toContain("viewport={{ once: true, amount: 0.2 }}");
     expect(scrollRevealSource).toContain("initial={reduceMotion ? false : { opacity: 0, y: 18 }}");
     expect(scrollRevealSource).toContain("whileInView={{ opacity: 1, y: 0 }}");
-    expect(scrollRevealSource).toContain("duration: reduceMotion ? 0 : MOTION_DURATIONS.activity");
+    expect(scrollRevealSource).toContain(
+      "duration: reduceMotion ? 0 : MOTION_LEVELS.signature.seconds",
+    );
     expect(scrollRevealSource).not.toContain("blur(");
     expect(css).toMatch(
       /@media \(prefers-reduced-motion: reduce\) \{\s*\[data-scroll-reveal="true"\] \{\s*opacity: 1 !important;\s*transform: none !important;\s*\}\s*\}/,

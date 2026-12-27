@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { MOTION_DURATIONS, MOTION_EASING } from "@/lib/constants/ui/motion";
+import { MOTION_MOODS } from "@/lib/constants/ui/motion";
 
 export type PageTransitionProps = {
   children: ReactNode;
@@ -22,8 +22,8 @@ export function PageTransition({ children }: PageTransitionProps) {
       initial={reduceMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{
-        duration: reduceMotion ? 0 : MOTION_DURATIONS.page,
-        ease: MOTION_EASING.out,
+        duration: reduceMotion ? 0 : MOTION_MOODS.neutral.seconds,
+        ease: MOTION_MOODS.neutral.ease,
       }}
     >
       {children}

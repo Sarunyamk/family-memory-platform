@@ -31,7 +31,7 @@ describe("VerifiedNotice", () => {
     expect(source).toContain("pathLength: 0");
     expect(source).toContain("pathLength: 1");
     expect(source).toContain("reduceMotion ? false");
-    expect(source).toContain("duration: reduceMotion ? 0 : MOTION_DURATIONS.check");
+    expect(source).toContain("duration: reduceMotion ? 0 : MOTION_MOODS.playful.seconds");
     expect(treeSavedNoticeSource).toContain("<VerifiedNotice");
   });
 

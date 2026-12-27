@@ -46,7 +46,7 @@ import {
 import { resolveMemberArrivalFolds } from "../utils/tree-member-arrival";
 import { buildTreeBoardReturnMotion } from "../utils/tree-temporary-view-motion";
 import { getTreeStorageScopeKey } from "../utils/tree-viewport-storage";
-import { MOTION_EASING } from "@/lib/constants/ui/motion";
+import { MOTION_MOODS } from "@/lib/constants/ui/motion";
 import { TreeBoard } from "./tree-board";
 import { TreeHiddenMembersNote } from "./tree-hidden-members-note";
 import { TreeMemberList } from "./tree-member-list";
@@ -399,7 +399,10 @@ export function TreeWorkspace({
           initial={reduceMotion ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={reduceMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
-          transition={{ duration: reduceMotion ? 0 : 0.2, ease: MOTION_EASING.out }}
+          transition={{
+            duration: reduceMotion ? 0 : MOTION_MOODS.neutral.seconds,
+            ease: MOTION_MOODS.neutral.ease,
+          }}
           className="flex flex-col gap-4"
         >
           {isTreeView ? (
