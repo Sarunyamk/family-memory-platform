@@ -25,12 +25,22 @@
 - **Phase 5 — Memories:** 🔄 backend + UI Slices 1–6D + IT-011 2C-3a duplicate uploads + targeted closure smokes ทำแล้ว แต่ยังไม่ปิด:
   - ยังเปิด: full e2e/integration/axe/device/perf, video upload/player transition, persistent real-R2 `upload_new` browser proof
   - IT-016 security/privacy; IT-017 export; IT-018 privacy request; IT-024 audit expansion
-  - Memories/Life Book motion M2/M3 — M2.1 committed `c417252` (ADR-0111); M2.2 committed `e95a24e` (ADR-0112); M2.3 committed `9d9a964` (ADR-0113); M2.4 committed `d373d76` (ADR-0114); M2.5 committed `26e224f` (ADR-0115); M2.6 committed `569eaf3` (ADR-0116); M2.7 Notice enter/leave micro-motion committed `a19899f` (ADR-0117); เหลือ M2.8–M2.11 และ M3
+  - Memories/Life Book motion M2/M3 — M2.1 committed `c417252` (ADR-0111); M2.2 committed `e95a24e` (ADR-0112); M2.3 committed `9d9a964` (ADR-0113); M2.4 committed `d373d76` (ADR-0114); M2.5 committed `26e224f` (ADR-0115); M2.6 committed `569eaf3` (ADR-0116); M2.7 Notice enter/leave micro-motion committed `a19899f` (ADR-0117); M2.8 Scene player closing card committed `5a8a2a1` 2026-12-27 (ADR-0118); เหลือ M2.9–M2.11 และ M3
 - **Phase 6 — MVP Release Readiness:** ⏳ ยังไม่เริ่ม (IT-019 Ops jobs, IT-020 QA suites, IT-021 staging/prod deploy + backup/restore drill; production/proof migration deploy; HEIC/iPhone/Android/device proofs; Motion M5)
 - **Phase 7 — Should Features:** ⏳ ยังไม่เริ่ม (IT-022 On This Day เว็บ, IT-023 Time Capsule; audit/motion ที่เกี่ยวข้อง); LINE ไม่อยู่ใน scope (ADR-0025/0026)
 
 ## งานล่าสุด
 
+- **Motion backlog M2.8 — Scene player closing card (2026-12-27 — committed `5a8a2a1` (code), ADR-0118):**
+  - `MemoryScenePlayer` แสดง `MemorySceneClosingCard` ต่อท้ายเมื่อฉากสุดท้าย (`player.isLast`): หัวข้อ “จบความทรงจำ”, ข้อความ “ขอบคุณที่อ่านจนจบ”, ปุ่มกลับรายการ (`ButtonLink` → `/families/[familyId]/memories`) + ปุ่มถูกใจ; CSS `.our-closing-card` + `@keyframes our-closing-card-in` (opacity 0→1, translateY 8px→0, 300ms) motion-safe; reduced static; CSS-only ไม่บังคับผู้ใช้/ไม่มี auto-redirect
+  - Shared Like state: `MemoryLikeProvider` + `MemoryLikeContext` ใช้ `useMemoryLikeControl` ครั้งเดียวระหว่างส่วน Like กับการ์ด closing; pending/bloom sync; error แยก `sectionError`/`closingError` (closing error แสดงเฉพาะใน closing card); archived แสดง read-only badge; draft-only ไม่มี Like; `MemoryLikeControl` อ่าน context
+  - `memory-scene-closing-card.test.ts` +2 tests: CSS fade/rise/reduced/no blur + wiring; unit +2 (**297 passed / 47 skipped**, 93 passed / 14 skipped files), `format:check`/`lint` (0 warnings)/`typecheck`/`build` ผ่าน
+  - targeted browser smoke production build + dev DB (`smoke-motion-closing-card.mjs`; fixture memory `ทริปเชียงใหม่` + แทรก published scene ที่ 2 ชั่วคราวแล้วลบ, restore Like state) ผ่าน:
+    - desktop 1280×1000: ฉาก 1 ไม่มี card; `ฉากถัดไป` → ฉาก 2 card `our-closing-card-in` 0.3s, mid opacity 0.682/translateY 2.55px → settled opacity 1/identity, animationend 300ms; heading/note/back href/48px + Like 48px; Like sync สองปุ่ม (pending → 200 → toggled ทั้งคู่ nonce 1; กดจากส่วนบน → กลับสถานะเดิม nonce 2); error 503 จาก closing แสดง alert เฉพาะ closing, pressed/nonce ไม่เปลี่ยน, bloom animations 0; overflow 0; axe main 0; no page errors
+    - reduced desktop: animationName none, 0 animations, opacity 1/transform none, heading/back/Like ครบ; overflow 0; no page errors
+    - mobile 390×844 touch: fade-in/rise (`opacity 0.225`, translateY 6.20px) → settled; box 33–357 ใน viewport, ปุ่ม 48px ทั้งคู่; overflow 0; axe main 0; screenshot ตรวจแล้ว; no page errors
+    - draft-only: closing card มี heading/back โดยไม่มีปุ่ม Like/ส่วน Like; overflow 0; axe main 0; no page errors; cleanup fixture published scenes 1 / family memories 2
+  - **ยังไม่ได้รัน:** full e2e/integration/axe full-page/device/perf, Firefox/Safari/200% zoom, real-device visual/frame-rate; video scene closing card; archived read-only ใน browser; click-through กลับรายการจริง (ตรวจ href เท่านั้น); reduced เฉพาะ desktop; performance/visual regression เต็มรูปแบบ
 - **Motion backlog M2.7 — Notice enter/leave micro-motion (2026-12-27 — committed `a19899f` (code), ADR-0117):**
   - `globals.css`: `@keyframes our-notice-in` (opacity 0→1, translateY -6px→0, 220ms cubic-bezier(0.2,0.8,0.2,1)) + `.our-notice-reveal` under motion-safe; reduced `animation:none; opacity:1; transform:none`; CSS-only ไม่มี JS/delay/`display:none` → ข้อความ mount ทันที aria-live/role อ่านได้ทันที
   - เพิ่ม class `our-notice-reveal` กับ notice เดิม (conditional status/error banner) โดยไม่แก้ข้อความ/role/aria-live: `VerifiedNotice` + Memories 7 components, Members 6 managers/form, Tree root setter, Auth error summary/sign-out, Media picker/explorer; ไม่แตะ field-level errors/persistent live-region/skeletons
@@ -164,7 +174,7 @@
 
 ## ลำดับถัดไป (ตามคำสั่งผู้ใช้ 2026-12-26)
 
-1. **ปิด Motion ก่อนไป Boards:** เริ่ม **M2.8 Scene player closing card** (M2.7 Notice enter/leave micro-motion committed `a19899f`, ADR-0117; M2.6 committed `569eaf3`, ADR-0116; M2.5 committed `26e224f`, ADR-0115; M2.4 committed `d373d76`, ADR-0114; M2.3 committed `9d9a964`, ADR-0113; M2.2 committed `e95a24e`, ADR-0112; M2.1 committed `c417252`, ADR-0111; M1.1–M1.7 ครบแล้ว) → M2.9–M2.11 → Memories/Life Book M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
+1. **ปิด Motion ก่อนไป Boards:** เริ่ม **M2.9 Memory detail scroll reveal** (M2.8 Scene player closing card committed `5a8a2a1`, ADR-0118; M2.7 Notice enter/leave micro-motion committed `a19899f`, ADR-0117; M2.6 committed `569eaf3`, ADR-0116; M2.5 committed `26e224f`, ADR-0115; M2.4 committed `d373d76`, ADR-0114; M2.3 committed `9d9a964`, ADR-0113; M2.2 committed `e95a24e`, ADR-0112; M2.1 committed `c417252`, ADR-0111; M1.1–M1.7 ครบแล้ว) → M2.10–M2.11 → Memories/Life Book M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
 2. **จึงเริ่ม Boards:** IT-013 Board core/UI + Motion M4 → IT-014 Realtime + capacity proof
 3. **งานค้างอื่นที่ติดตามต่อ (ไม่ตกหล่น):** IT-011 Slice 2C consent hold/cleanup, Foundation management UI (account/admin/family/groups/roles/capability/quota/audit), IT-016 security, IT-017 export, IT-018 privacy flow, IT-024 audit, Phase 6 Ops/QA/deploy/restore drill/production-proof migrations/HEIC-device proof, Phase 7 On This Day/Time Capsule — รายละเอียดใน [work-plan](work-plan.md)
 

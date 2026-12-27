@@ -54,7 +54,7 @@
 
 ## 4. ADRs และเอกสารอ้างอิงอื่น
 
-- [ADRs (docs/adr/)](adr/) — ADR-0001 ถึง ADR-0117; product decisions, stack/conventions, implementation assumptions และ motion increments (ล่าสุด ADR-0117 Notice enter/leave micro-motion, committed `a19899f`)
+- [ADRs (docs/adr/)](adr/) — ADR-0001 ถึง ADR-0118; product decisions, stack/conventions, implementation assumptions และ motion increments (ล่าสุด ADR-0118 Scene player closing card, committed `5a8a2a1`)
 - [GLOSSARY.md](../GLOSSARY.md) — คำศัพท์โดเมนกลาง
 - [Our_Roots_SRS.md](../Our_Roots_SRS.md) — SRS baseline เดิม มีข้อความที่ถูกแทนที่; ไม่ใช่ข้อกำหนดปัจจุบันโดยลำพัง
 - [prototype/README.md](../prototype/README.md) · [prototype/tests/README.md](../prototype/tests/README.md) — prototype HTML mock + 15 tests เดิม; เป็น reference/UX ไม่ใช่ production หรือ acceptance evidence
