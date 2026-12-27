@@ -20,7 +20,7 @@
 - **Phase 3 — Family Tree & Life Book:** 🔄 core ทำแล้ว (Member/Profile/relations/tree/Life Book/media library/real R2 images/member management UI/tree UI+group+temp view) แต่ยังไม่ปิด phase:
   - **IT-011 Slice 2C:** Memories duplicate uploads (2C-3a) ทำแล้ว 2026-12-27 (ADR-0104); ยังเหลือ consent-hold workflow/UI, reference cleanup/orphan retention/bytes, duplicate/audience ต่อ Board/Capsule
   - Member UI ส่วนที่เหลือ (อัปโหลดรูปใหม่ตอนสร้าง, unsaved-changes warning) และ purge scheduler 30 วัน (Ops/IT-019)
-  - performance/device/a11y proofs; Motion M1.4–M1.7 (Family Tree) และ Card-to-Book/shared element
+  - performance/device/a11y proofs; Motion M1.5–M1.7 (Family Tree) และ Card-to-Book/shared element
 - **Phase 4 — Memory Boards & Realtime:** ⏳ ยังไม่เริ่ม (IT-013 Boards, IT-014 Realtime, Motion M4) — **จะเริ่มหลังปิด Memories + Motion ตามคำสั่งผู้ใช้ 2026-12-26**
 - **Phase 5 — Memories:** 🔄 backend + UI Slices 1–6D + IT-011 2C-3a duplicate uploads + targeted closure smokes ทำแล้ว แต่ยังไม่ปิด:
   - ยังเปิด: full e2e/integration/axe/device/perf, video upload/player transition, persistent real-R2 `upload_new` browser proof
@@ -31,7 +31,14 @@
 
 ## งานล่าสุด
 
-- **Motion backlog M1.3 — Camera animation root/group + fitView (2026-12-27 — committed `8610d57` (code), ADR-0106):**
+- **Motion backlog M1.4 — Edge draw/fade (2026-12-27 — committed `688a8a7` (code), ADR-0107):**
+  - Cross-route arrival intent: `recordTreeEdgeArrival` บันทึก added/removed relationship ids + treeRevision จาก relationship manager (create/restore = added, delete = removed) หลัง server สำเร็จ; tree consume ครั้งเดียวแล้วล้าง; snapshot edge geometry (id/tone/segments/relationshipIds) เก็บแยก Family/scope ใน sessionStorage
+  - `computeTreeEdgeArrivalMotion` จำกัดเฉพาะ edge ที่เกี่ยวกับ added/removed ids (ไม่ replay ทั้งผัง); `useTreeEdgeArrival` จัดการ layout-effect consume/snapshot + timeout; `TreeRelationshipEdge` วาด overlay stroke-dashoffset 360ms เฉพาะ edge ใหม่/เปลี่ยน; `TreeEdgeGhosts` (ViewportPortal snapshot) fade ghost opacity 280ms เฉพาะ edge ที่ลบ; `buildTreeFlowModel` เติม `relationshipIds` ทุก edge (partner/parent branch/stem รวม parent partner relationships)
+  - reduced motion: consume intent + snapshot แต่ไม่มี draw/ghost/arrival flag; ถ้าไม่มี snapshot (เข้า tree ครั้งแรก) ยัง draw added edges ได้แต่ข้าม fade ghost (fallback)
+  - unit +5 (**264 passed / 47 skipped**, 82 passed / 14 skipped files), `format:check`/`lint` (0 warnings)/`typecheck`/`build` ผ่าน; targeted browser smoke production build + dev DB ผ่าน (desktop: create partner ผ่าน UI → draw 20 frames/20 distinct dashoffset `1→0`/เฉพาะ edge ใหม่/base ซ่อนระหว่างวาด; delete ผ่าน UI → ghost 13 frames/13 opacity `1→0`/เฉพาะ edge เดิม/edge count 10→9; reduced restore → ไม่มี motion, edge นิ่ง opacity 1; intent ถูกล้างทุกครั้ง; cleanup fixture แล้ว; no page errors)
+  - regression smokes: fold desktop + M1.3 camera smoke ผ่านบน build เดียวกัน
+  - **ยังไม่ได้รัน:** full e2e/integration/axe/device/perf, Firefox/Safari/200% zoom, mobile/axe รอบนี้, edit subtype animation, multi-edge UI, cross-route deletion โดยไม่มี snapshot, browser back/forward; ghost ใช้ geometry จาก snapshot เดิมระหว่างการ์ด re-layout
+- **Motion backlog M1.3 — Camera animation root/group + fitView (2026-12-27 — committed `8610d57` (code) + `226a395` (docs, ADR-0106)):**
   - Decision note: คง React Flow canvas เดียวข้าม `?group=`/`treeRevision` + animated viewport (ไม่ใช้ View Transitions API; เก็บไปพิจารณาที่ M1.6); server data เดิม (`router.push`/`router.refresh`) เป็น authoritative
   - เอา remount key ออกจาก `FamilyTreeExperience`; `useTreeIdentityReset` reset state/โหลด fold storage ตาม scope; `useTreeCameraMotion` + `resolveTreeFitViewport` เปลี่ยน group → stored viewport ของ scope นั้นหรือ fit/readable root, เปลี่ยน root → camera flight fit/readable root ใหม่; บันทึก viewport ต่อ scope; ปิด `onlyRenderVisibleElements` ระหว่าง camera motion กันการ์ดร่วมหลุด DOM
   - shared cards เคลื่อนต่อเนื่องด้วย CSS transform 280ms; ปุ่ม fit/go-to-root เดินต่อเนื่อง; reduced motion jump ทันที (duration 0, transition `1e-05s`); initial load ยัง restore แบบ instant
@@ -52,7 +59,7 @@
 
 ## ลำดับถัดไป (ตามคำสั่งผู้ใช้ 2026-12-26)
 
-1. **ปิด Motion ก่อนไป Boards:** เริ่ม **M1.4 edge draw/fade** → M1.5 Growing Roots/card deal/expand line → M1.6 Card-to-Book (decision gate View Transitions vs CSS/Motion shared layout) → M1.7 outside-branch polish/reduced audit; Memories/Life Book M2 (M2.1–M2.11) และ M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
+1. **ปิด Motion ก่อนไป Boards:** เริ่ม **M1.5 Growing Roots/card deal/expand line** → M1.6 Card-to-Book (decision gate View Transitions vs CSS/Motion shared layout) → M1.7 outside-branch polish/reduced audit; Memories/Life Book M2 (M2.1–M2.11) และ M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
 2. **จึงเริ่ม Boards:** IT-013 Board core/UI + Motion M4 → IT-014 Realtime + capacity proof
 3. **งานค้างอื่นที่ติดตามต่อ (ไม่ตกหล่น):** IT-011 Slice 2C consent hold/cleanup, Foundation management UI (account/admin/family/groups/roles/capability/quota/audit), IT-016 security, IT-017 export, IT-018 privacy flow, IT-024 audit, Phase 6 Ops/QA/deploy/restore drill/production-proof migrations/HEIC-device proof, Phase 7 On This Day/Time Capsule — รายละเอียดใน [work-plan](work-plan.md)
 
