@@ -64,7 +64,7 @@ export function MemberCustodyManager({ familyId, memberId, custody }: MemberCust
       {manager.errorMessage ? (
         <div
           role="alert"
-          className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-danger/40 bg-danger-soft/50 p-3 text-meta text-danger"
+          className="our-notice-reveal flex flex-wrap items-start justify-between gap-3 rounded-xl border border-danger/40 bg-danger-soft/50 p-3 text-meta text-danger"
         >
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <p className="font-semibold">
@@ -89,7 +89,7 @@ export function MemberCustodyManager({ familyId, memberId, custody }: MemberCust
         <p
           role="status"
           aria-live="polite"
-          className="rounded-xl border border-success/40 bg-success-soft/60 px-3 py-2.5 text-meta font-medium text-success"
+          className="our-notice-reveal rounded-xl border border-success/40 bg-success-soft/60 px-3 py-2.5 text-meta font-medium text-success"
         >
           {manager.notice}
         </p>

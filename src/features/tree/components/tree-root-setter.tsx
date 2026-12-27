@@ -142,7 +142,7 @@ export function TreeRootSetter({
         </div>
       </div>
       {errorMessage ? (
-        <p role="alert" className="text-meta font-medium text-danger">
+        <p role="alert" className="our-notice-reveal text-meta font-medium text-danger">
           {errorMessage}
         </p>
       ) : null}

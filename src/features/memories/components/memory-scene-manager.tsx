@@ -51,7 +51,7 @@ export function MemorySceneManager({
         control.noticeVerified ? (
           <VerifiedNotice message={control.noticeMessage} />
         ) : (
-          <p role="status" className="text-meta font-medium text-success">
+          <p role="status" className="our-notice-reveal text-meta font-medium text-success">
             {control.noticeMessage}
           </p>
         )
@@ -59,7 +59,7 @@ export function MemorySceneManager({
       {control.errorMessage ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center gap-3 rounded-xl border border-danger/40 bg-danger-soft/40 px-3 py-2.5"
+          className="our-notice-reveal flex flex-wrap items-center gap-3 rounded-xl border border-danger/40 bg-danger-soft/40 px-3 py-2.5"
         >
           <p className="text-meta font-medium text-danger">{control.errorMessage}</p>
           <Button

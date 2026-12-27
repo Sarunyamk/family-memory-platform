@@ -96,7 +96,7 @@ export function MemberProfileForm({
           {form.submitError ? (
             <div
               role="alert"
-              className="rounded-xl border border-danger/40 bg-danger-soft/50 p-3 text-meta text-danger"
+              className="our-notice-reveal rounded-xl border border-danger/40 bg-danger-soft/50 p-3 text-meta text-danger"
             >
               <p className="font-semibold">{errorTitle}</p>
               <p className="mt-0.5">{form.submitError}</p>
@@ -105,7 +105,7 @@ export function MemberProfileForm({
           {form.duplicateWarning ? (
             <div
               role="alert"
-              className="flex flex-col gap-2 rounded-xl border border-warning/50 bg-warning-soft/50 p-3 text-meta text-ink-2"
+              className="our-notice-reveal flex flex-col gap-2 rounded-xl border border-warning/50 bg-warning-soft/50 p-3 text-meta text-ink-2"
             >
               <p className="font-semibold text-foreground">{content.duplicateTitle}</p>
               <p>{content.duplicateDescription}</p>
@@ -126,7 +126,7 @@ export function MemberProfileForm({
           {form.conflictLatest ? (
             <div
               role="alert"
-              className="flex flex-col gap-3 rounded-xl border border-warning/50 bg-warning-soft/40 p-3 text-meta text-ink-2"
+              className="our-notice-reveal flex flex-col gap-3 rounded-xl border border-warning/50 bg-warning-soft/40 p-3 text-meta text-ink-2"
             >
               <div className="flex flex-col gap-1">
                 <p className="font-semibold text-foreground">{content.conflictTitle}</p>

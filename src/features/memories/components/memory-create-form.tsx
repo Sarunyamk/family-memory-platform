@@ -51,7 +51,7 @@ export function MemoryCreateForm({ familyId, groups }: MemoryCreateFormProps) {
       {control.errorMessage ? (
         <p
           role="alert"
-          className="rounded-xl border border-danger/40 bg-danger-soft/40 px-3 py-2.5 text-meta font-medium text-danger"
+          className="our-notice-reveal rounded-xl border border-danger/40 bg-danger-soft/40 px-3 py-2.5 text-meta font-medium text-danger"
         >
           {control.errorMessage}
         </p>

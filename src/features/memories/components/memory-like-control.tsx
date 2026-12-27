@@ -46,7 +46,7 @@ export function MemoryLikeControl({
         </p>
       </div>
       {control.error ? (
-        <p role="alert" className="text-meta font-medium text-danger">
+        <p role="alert" className="our-notice-reveal text-meta font-medium text-danger">
           {`${MEMORIES_CONTENT.detailLikesErrorPrefix}${control.error}`}
         </p>
       ) : null}

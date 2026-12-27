@@ -11,7 +11,7 @@ export function SignOutButton() {
   return (
     <div className="flex w-full flex-col gap-2" data-signout-phase={phase}>
       {error ? (
-        <p role="alert" className="text-meta font-medium text-danger">
+        <p role="alert" className="our-notice-reveal text-meta font-medium text-danger">
           {error}
         </p>
       ) : null}

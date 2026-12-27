@@ -88,7 +88,7 @@ export function MediaLibraryExplorer({
           {showError ? (
             <div
               role="alert"
-              className="flex flex-col items-center gap-3 rounded-2xl border border-danger/40 bg-danger-soft/40 p-5 text-center"
+              className="our-notice-reveal flex flex-col items-center gap-3 rounded-2xl border border-danger/40 bg-danger-soft/40 p-5 text-center"
             >
               <AtteeMascot size="md" state="error" className="mx-auto" />
               <p className="font-serif text-h3 font-semibold text-foreground">
@@ -128,7 +128,10 @@ export function MediaLibraryExplorer({
                 onOpen={setSelectedMediaId}
               />
               {explorer.loadMoreError ? (
-                <p role="alert" className="text-center text-meta font-medium text-danger">
+                <p
+                  role="alert"
+                  className="our-notice-reveal text-center text-meta font-medium text-danger"
+                >
                   {`${MEDIA_LIBRARY_CONTENT.loadMoreErrorPrefix}${explorer.loadMoreError}`}
                 </p>
               ) : null}

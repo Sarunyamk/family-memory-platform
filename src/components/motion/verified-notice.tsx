@@ -20,7 +20,7 @@ export function VerifiedNotice({ message, className }: VerifiedNoticeProps) {
       role="status"
       aria-live="polite"
       className={joinClassNames(
-        "flex items-center gap-2 text-meta font-medium text-success",
+        "our-notice-reveal flex items-center gap-2 text-meta font-medium text-success",
         className,
       )}
     >

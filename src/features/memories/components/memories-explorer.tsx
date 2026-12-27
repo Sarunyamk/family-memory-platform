@@ -66,7 +66,7 @@ export function MemoriesExplorer({
         resultCount={explorer.items.length}
       />
       {explorer.likeError ? (
-        <p role="alert" className="text-meta font-medium text-danger">
+        <p role="alert" className="our-notice-reveal text-meta font-medium text-danger">
           {`${MEMORIES_CONTENT.likeErrorPrefix}${explorer.likeError}`}
         </p>
       ) : null}
@@ -81,7 +81,7 @@ export function MemoriesExplorer({
       {showError ? (
         <div
           role="alert"
-          className="flex flex-col items-center gap-3 rounded-2xl border border-danger/40 bg-danger-soft/40 p-5 text-center"
+          className="our-notice-reveal flex flex-col items-center gap-3 rounded-2xl border border-danger/40 bg-danger-soft/40 p-5 text-center"
         >
           <AtteeMascot size="md" state="error" className="mx-auto" />
           <p className="font-serif text-h3 font-semibold text-foreground">
@@ -117,7 +117,10 @@ export function MemoriesExplorer({
             ))}
           </ul>
           {explorer.loadMoreError ? (
-            <p role="alert" className="text-center text-meta font-medium text-danger">
+            <p
+              role="alert"
+              className="our-notice-reveal text-center text-meta font-medium text-danger"
+            >
               {`${MEMORIES_CONTENT.loadMoreErrorPrefix}${explorer.loadMoreError}`}
             </p>
           ) : null}

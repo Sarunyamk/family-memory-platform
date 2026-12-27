@@ -358,7 +358,7 @@ export function MemberImageManager({
       {manager.errorMessage ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-danger/40 bg-danger-soft/50 px-3 py-2.5 text-meta font-medium text-danger"
+          className="our-notice-reveal flex flex-wrap items-center justify-between gap-2 rounded-xl border border-danger/40 bg-danger-soft/50 px-3 py-2.5 text-meta font-medium text-danger"
         >
           <span>{manager.errorMessage}</span>
           <Button type="button" variant="secondary" onClick={manager.refreshLatest}>

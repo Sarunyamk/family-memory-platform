@@ -56,7 +56,7 @@ export function MemoryLifecycleActions({
       {actions.noticeMessage ? (
         <div
           role="status"
-          className="flex flex-wrap items-center gap-3 rounded-xl border border-success/40 bg-success-soft/60 px-3 py-2.5 text-meta font-medium text-success"
+          className="our-notice-reveal flex flex-wrap items-center gap-3 rounded-xl border border-success/40 bg-success-soft/60 px-3 py-2.5 text-meta font-medium text-success"
         >
           {showMemoryFound ? (
             <AtteeMascot size="sm" state="memoryFound" className="shrink-0" />
@@ -67,7 +67,7 @@ export function MemoryLifecycleActions({
       {actions.errorMessage ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center gap-3 rounded-xl border border-danger/40 bg-danger-soft/40 px-3 py-2.5"
+          className="our-notice-reveal flex flex-wrap items-center gap-3 rounded-xl border border-danger/40 bg-danger-soft/40 px-3 py-2.5"
         >
           <p className="text-meta font-medium text-danger">
             {`${MEMORIES_CONTENT.lifecycleErrorPrefix}${actions.errorMessage}`}
