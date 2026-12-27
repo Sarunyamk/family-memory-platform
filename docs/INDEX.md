@@ -21,7 +21,7 @@
 | [PROGRESS](PROGRESS.md) | Checklist ภาพรวม Phase + Motion ที่ทำแล้ว/ค้าง + หลักฐานที่ยังเปิด |
 | [แผนงานรวม / Work Plan](work-plan.md) | แผนงานที่เหลือทั้งหมด: docs reconciliation → ปิด Memories + Motion → Boards IT-013/014 + M4 → Phase 2/5/6/7 ที่เหลือ + decisions |
 | [roadmap](roadmap.md) | Phase 0–7, เกณฑ์ผ่าน, ความสัมพันธ์กับ milestone P0–P5 |
-| [open-questions](open-questions.md) | Decisions/inputs ที่ยังเปิดจริง (OPEN-01–06) + ประวัติ OQ เดิมที่ resolved แล้ว |
+| [open-questions](open-questions.md) | Decisions/inputs ที่ยังเปิดจริง (OPEN-01–02, 04–06; OPEN-03 resolved ADR-0109) + ประวัติ OQ เดิมที่ resolved แล้ว |
 | [implementation-tasks-draft](implementation-tasks-draft.md) | ทะเบียน IT-001–IT-025 สถานะปัจจุบัน (ชื่อไฟล์เดิม; ปรับปรุง 2026-12-27) |
 | [README หลัก](../README.md) | ภาพรวมโปรเจกต์ วิธีติดตั้ง/รัน/ทดสอบ และลิงก์เอกสาร |
 
@@ -54,7 +54,7 @@
 
 ## 4. ADRs และเอกสารอ้างอิงอื่น
 
-- [ADRs (docs/adr/)](adr/) — ADR-0001 ถึง ADR-0108; product decisions, stack/conventions, implementation assumptions และ motion increments (ล่าสุด ADR-0108 Family Tree Growing Roots + card deal)
+- [ADRs (docs/adr/)](adr/) — ADR-0001 ถึง ADR-0109; product decisions, stack/conventions, implementation assumptions และ motion increments (ล่าสุด ADR-0109 Shared-element Card-to-Book)
 - [GLOSSARY.md](../GLOSSARY.md) — คำศัพท์โดเมนกลาง
 - [Our_Roots_SRS.md](../Our_Roots_SRS.md) — SRS baseline เดิม มีข้อความที่ถูกแทนที่; ไม่ใช่ข้อกำหนดปัจจุบันโดยลำพัง
 - [prototype/README.md](../prototype/README.md) · [prototype/tests/README.md](../prototype/tests/README.md) — prototype HTML mock + 15 tests เดิม; เป็น reference/UX ไม่ใช่ production หรือ acceptance evidence

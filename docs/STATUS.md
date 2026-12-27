@@ -20,7 +20,7 @@
 - **Phase 3 — Family Tree & Life Book:** 🔄 core ทำแล้ว (Member/Profile/relations/tree/Life Book/media library/real R2 images/member management UI/tree UI+group+temp view) แต่ยังไม่ปิด phase:
   - **IT-011 Slice 2C:** Memories duplicate uploads (2C-3a) ทำแล้ว 2026-12-27 (ADR-0104); ยังเหลือ consent-hold workflow/UI, reference cleanup/orphan retention/bytes, duplicate/audience ต่อ Board/Capsule
   - Member UI ส่วนที่เหลือ (อัปโหลดรูปใหม่ตอนสร้าง, unsaved-changes warning) และ purge scheduler 30 วัน (Ops/IT-019)
-  - performance/device/a11y proofs; Motion M1.6–M1.7 (Family Tree) และ Card-to-Book/shared element
+  - performance/device/a11y proofs; Motion M1.6 Card-to-Book ทำแล้ว 2026-12-27 (ADR-0109, committed `d7769ca`); เหลือ M1.7 Outside-branch temporary view polish + canvas reduced-motion audit
 - **Phase 4 — Memory Boards & Realtime:** ⏳ ยังไม่เริ่ม (IT-013 Boards, IT-014 Realtime, Motion M4) — **จะเริ่มหลังปิด Memories + Motion ตามคำสั่งผู้ใช้ 2026-12-26**
 - **Phase 5 — Memories:** 🔄 backend + UI Slices 1–6D + IT-011 2C-3a duplicate uploads + targeted closure smokes ทำแล้ว แต่ยังไม่ปิด:
   - ยังเปิด: full e2e/integration/axe/device/perf, video upload/player transition, persistent real-R2 `upload_new` browser proof
@@ -31,6 +31,15 @@
 
 ## งานล่าสุด
 
+- **Motion backlog M1.6 — Shared-element Card-to-Book (2026-12-27 — committed `d7769ca` (code), ADR-0109):**
+  - Decision note: เลือก **CSS/Motion FLIP + stored source rect + fallback** (ไม่ใช้ View Transitions API) — เก็บ rect การ์ดในผังแบบ one-shot (sessionStorage TTL 30s) เมื่อกด “เปิดโปรไฟล์และ Life Book” แบบ plain left click แล้ว profile header card ทำ inverse FLIP translate/scale → settle 360ms; deep link/refresh/back-forward/ไม่มี rect/reduced motion = static; modifier/middle click ไม่จับ rect
+  - `src/features/members/utils/card-to-book-intent.ts` (+`.test.ts`): `storeTreeCardToBookIntent`/`captureTreeCardToBookIntent`/`consumeTreeCardToBookIntent`/`buildCardToBookStartStyle`/`handleTreeCardProfileLinkClick` + constants (`CARD_TO_BOOK_DURATION_MS=360`, `CARD_TO_BOOK_INTENT_TTL_MS=30s`); capture หา `.react-flow__node[data-id="..."] .our-tree-card` และ clamp center เข้า viewport เมื่อการ์ดเลื่อนพ้นจอ; consume แบบ one-shot + TTL; click guard รับเฉพาะ plain left click แท็บเดิม
+  - `src/features/members/hooks/use-card-to-book-flight.ts` + `src/features/members/components/member-profile-shared-card.tsx`: consume intent ใน layout effect, วัด target rect, state `initial` (inline transform, ยังไม่ใส่ transition) → 2 rAF → `settling` (class `our-card-to-book-flight` + identity style) → clear ที่ `transitionend` transform หรือ timeout 440ms; `MemberProfileOverview` ครอบ `MemberProfileHeaderCard`; `ButtonLink` รับ `MouseEvent` onClick; `TreeMemberDetail` แนบ handler; CSS `.our-card-to-book-flight` 360ms + reduced-motion none
+  - unit +4 (**274 passed / 47 skipped**, 84 passed / 14 skipped files), `format:check`/`lint` (0 warnings)/`typecheck`/`build` ผ่าน; targeted browser smokes production build + dev DB ผ่าน:
+    - desktop 1280×1000 (`smoke-motion-card-to-book.mjs`): source card 109×143 → profile target 470×158, `transitionstart transform` 1 ครั้ง duration `0.36s`, start matrix `matrix(0.24, 0, 0, 0.94, -166.08, -396.69)`, `transitionend` elapsed 360ms, หลังจบไม่มี attr/class/intent, profile main axe 0 + overflow 0; refresh/forward fallback 0 flight events; reduced motion consume intent 0 events; no page errors
+    - mobile 390×844 touch (`smoke-motion-card-to-book-mobile.mjs`): card 127×165 → target 358×158, `transitionstart transform` 1 ครั้ง duration `0.36s`, start matrix `matrix(0.37, 0, 0, 1.09, -72.53, -485.65)`, หลังจบไม่มี attr/class/intent, overflow 0, profile main axe 0; no page errors
+  - หมายเหตุ: full-page axe ที่ profile ยังพบ `label-content-name-mismatch` เดิมที่ account link ใน app shell (`aria-label` username ไม่ตรง visible text) — นอก scope M1.6; smoke จึง scope axe ที่ `main`
+  - **ยังไม่ได้รัน:** full e2e/integration/axe/device/perf, Firefox/Safari/200% zoom, mobile reduced motion, modifier/middle-click/new-tab โดยตรง, bfcache back-forward โดยเฉพาะ (ทดสอบ full reload forward), Life Book cover shared element, real-device frame rate
 - **Motion backlog M1.5 — Growing Roots + card deal + expand branch line growth (2026-12-27 — committed `037b1d4` (code), ADR-0108):**
   - Member arrival marker (`recordTreeMemberArrival` จาก member creation UI หลัง server สำเร็จ) + edge arrival intent ของ initial relationships; `resolveMemberArrivalFolds` ขยาย folded branch ที่ซ่อนสมาชิกใหม่และ consume marker; `buildTreeMemberDealPlan` คำนวณ deck ใต้ bounds ผัง + stagger ตามรุ่น/พี่น้อง (`lead 160ms + 70ms/รุ่น + 28ms/ลำดับ`); `useTreeMemberArrivalMotion` + `TreeCardDeck` (ViewportPortal) + CSS deal card; `TreeCanvas` ready gate หลัง initial viewport, `data-tree-deal`
   - Expand branch line growth: `computeTreeFoldEdgeGrowthEdgeIds` + `useTreeEdgeArrival` fold-motion growth ใช้ draw overlay เดิม (ADR-0107) กับ edge ที่ถูกเปิด; reduced motion ไม่มี motion/class/deck
@@ -65,7 +74,7 @@
 
 ## ลำดับถัดไป (ตามคำสั่งผู้ใช้ 2026-12-26)
 
-1. **ปิด Motion ก่อนไป Boards:** เริ่ม **M1.6 Card-to-Book (decision gate: View Transitions vs CSS/Motion shared layout + fallback)** → M1.7 outside-branch polish/reduced audit; Memories/Life Book M2 (M2.1–M2.11) และ M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
+1. **ปิด Motion ก่อนไป Boards:** เริ่ม **M1.7 Outside-branch temporary view polish + canvas reduced-motion audit** (M1.6 Card-to-Book committed `d7769ca`, ADR-0109) → Memories/Life Book M2 (M2.1–M2.11) และ M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
 2. **จึงเริ่ม Boards:** IT-013 Board core/UI + Motion M4 → IT-014 Realtime + capacity proof
 3. **งานค้างอื่นที่ติดตามต่อ (ไม่ตกหล่น):** IT-011 Slice 2C consent hold/cleanup, Foundation management UI (account/admin/family/groups/roles/capability/quota/audit), IT-016 security, IT-017 export, IT-018 privacy flow, IT-024 audit, Phase 6 Ops/QA/deploy/restore drill/production-proof migrations/HEIC-device proof, Phase 7 On This Day/Time Capsule — รายละเอียดใน [work-plan](work-plan.md)
 
@@ -73,7 +82,7 @@
 
 - **IT-011 Slice 2C:** consent-hold flow/approver, cleanup/orphan retention/cadence/owner, audience rules
 - **Ops20/D1–D4:** GB/system storage cap, cleanup scheduler, alert/observability, key custody, backup/restore drill, staging/production env
-- **Motion decision gate:** M1.6 (Card-to-Book shared layout — View Transitions vs CSS/Motion + fallback); M1.3 resolved ใน ADR-0106 (คง canvas + animated viewport, ไม่ใช้ View Transitions)
+- **Motion decision gate:** M1.3 resolved ใน ADR-0106 (คง canvas + animated viewport, ไม่ใช้ View Transitions); M1.6 resolved ใน ADR-0109 (CSS/Motion FLIP + stored source rect + fallback, ไม่ใช้ View Transitions API) — ไม่เหลือ decision gate ของ Motion M1 ก่อน M1.7; birthday trigger ยังเป็น product decision (OPEN-04)
 - **Device/proof inputs:** เครื่อง iPhone/Android, ไฟล์ HEIC จริง, production/proof migration deploy (ต้องมี env/สิทธิ์/อนุมัติ)
 - รายละเอียดคำถามที่ยังเปิด: [open-questions.md](open-questions.md)
 

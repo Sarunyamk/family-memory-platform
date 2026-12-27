@@ -125,7 +125,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 
 1. **The Growing Roots** — เพิ่มสมาชิกใหม่แล้วกิ่งค่อย ๆ งอกจากสมาชิกเดิมก่อนการ์ดใหม่ปรากฏ: **Implemented (2026-12-27, ADR-0108)** — member creation บันทึก arrival marker, กิ่งใหม่วาดจาก parent (ADR-0107) ก่อนการ์ด deal จาก deck พร้อม stagger ตามรุ่น; reduced static
 2. **Memory Bloom** — ภาพความทรงจำกระจายออกเหมือนดอกไม้บานใน Gallery/Collection: **Implemented (Memories 2026-12-26, ADR-0095):** การ์ด Memories bloom entrance (opacity/translateY/scale + stagger 4 จังหวะ, reflective mood 0.9s, reduced static)
-3. **Life Comes Alive** — การ์ดสมาชิกขยายเป็นปกหนังสือแล้วเปิดเผยเรื่องราว: **Partial** — profile overview expand + Life Book book shell + home 3D book; cross-route shared element ยัง Planned
+3. **Life Comes Alive** — การ์ดสมาชิกขยายเป็นปกหนังสือแล้วเปิดเผยเรื่องราว: **Partial** — profile overview expand + Life Book book shell + home 3D book; tree card → profile header shared-element FLIP ทำแล้ว (2026-12-27, ADR-0109); full book-cover morph/cross-route ยัง Planned
 
 ## 10. Family Tree Animation เพิ่มเติม
 
@@ -142,7 +142,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 | กลับจาก Temporary View | กล้องกลับ viewport เดิม | Must | **Implemented:** canvas คง mount ซ่อนไว้ → กลับ viewport/zoom/selected เดิมทันที |
 | Zoom In/Out | รายละเอียดการ์ดค่อย ๆ ปรากฏ/ลด | Should | **Implemented (2026-12-26, ADR-0101):** `getTreeDetailReveal` 0.55–0.85 zoom + CSS vars, life-years details fade/settle, nickname always visible; reduced static always visible |
 | เลือกบุคคล | Highlight เส้นที่เกี่ยวข้อง | Should | **Implemented (2026-12-26, ADR-0099):** `buildTreeFlowModel` mark `highlighted`/`dimmed`; `TreeRelationshipEdge` strokeWidth +0.8 / dimmed opacity 0.28 + 0.2s fade; reduced static |
-| เปิด Profile | Shared-element Card-to-Book | Must | Planned (ดู ADR-0060/0061; ต้องตัดสินใจ View Transitions) |
+| เปิด Profile | Shared-element Card-to-Book | Must | **Implemented (2026-12-27, ADR-0109):** tree card rect captured on plain click → profile header card FLIP inverse transform (translate/scale) → settle 360ms; fallback static สำหรับ deep link/refresh/back-forward/no-rect; reduced static; ไม่ใช้ View Transitions API |
 | เพิ่มสมาชิก | การ์ดแจกจากกองไพ่ | Should | **Implemented (2026-12-27, ADR-0108):** การ์ดใหม่เริ่มที่ deck stack ใต้ผัง (ซ่อนระหว่าง lead 160ms) แล้ว deal ไปตำแหน่งจริง 360ms พร้อม stagger ตามรุ่น/พี่น้อง; ลูกหลานที่ถูกพับถูกขยายให้เห็น; reduced static |
 
 ข้อเน้น: **Layout Transition สำคัญมาก** — เมื่อพับกิ่ง/เปลี่ยน Root การ์ดไม่ควรกระโดดทันที; ต้องออกแบบ node position interpolation/FLIP ร่วมกับ React Flow และ camera fitView ต่อไป
@@ -213,7 +213,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 - [x] **Edge draw/fade:** สร้างความสัมพันธ์แล้วเส้นวาดจากต้นทาง→ปลายทาง; ลบแล้วค่อย ๆ หาย — `computeTreeEdgeArrivalMotion`/`recordTreeEdgeArrival` + `useTreeEdgeArrival` + `TreeRelationshipEdge` draw overlay + `TreeEdgeGhosts` (ViewportPortal snapshot) 2026-12-27, ADR-0107; unit +5, browser smoke ผ่าน (create partner: 20 draw frames/dashoffset 1→0/เฉพาะ edge ใหม่; delete: 13 ghost frames/opacity 1→0/เฉพาะ edge เดิม; reduced static; regression fold+camera smokes ผ่าน)
 - [x] **Zoom in/out detail reveal:** รายละเอียดบนการ์ดค่อย ๆ ปรากฏ/ลดตาม zoom — `getTreeDetailReveal` + CSS variables (`--tree-detail-reveal`/`--tree-detail-shift`), life-years reveal 0.55–0.85 zoom, reduced static visible 2026-12-26, ADR-0101; unit +2, browser smoke ผ่าน
 - [x] **เลือกบุคคล → highlight เส้นความสัมพันธ์โดยตรง** — `buildTreeFlowModel` + `TreeRelationshipEdge` (highlight strokeWidth +0.8, unrelated opacity 0.28, 0.2s fade; reduced static) 2026-12-26, ADR-0099; unit +1, browser smoke ผ่าน
-- [ ] **Shared-element Card-to-Book:** การ์ดในผัง → หน้า Profile/Life Book (`MemberProfileBookExperience`/`member-book-shell` มี book shell แล้ว; ต้องตัดสินใจ View Transitions vs CSS/Motion shared layout ก่อนเริ่ม)
+- [x] **Shared-element Card-to-Book:** การ์ดในผัง → หน้า Profile overview header card — `captureTreeCardToBookIntent`/`consumeTreeCardToBookIntent`/`buildCardToBookStartStyle` + `useCardToBookFlight` + `MemberProfileSharedCard` FLIP 360ms; fallback/deep-link/back-forward/reduced static; เลือก CSS/Motion FLIP ไม่ใช้ View Transitions API (ADR-0109, 2026-12-27); unit +4, browser smoke desktop+mobile ผ่าน
 - [x] **เพิ่มสมาชิก → การ์ดแจกจากกองไพ่ + Growing Roots:** กิ่งงอกจากสมาชิกเดิมแล้วการ์ดใหม่ปรากฏ — `recordTreeMemberArrival` + `resolveMemberArrivalFolds` + `useTreeMemberArrivalMotion` + `TreeCardDeck` + fold edge growth 2026-12-27, ADR-0108; unit +6, browser smoke ผ่าน (create member UI → branch draw 1 edge + deck/deal transform deck→final + events; expand 8 edges draw + 7 fold-enter; reduced static)
 - [ ] **Outside-branch temporary view / กลับจาก temporary view:** fade/slide + คง viewport/zoom/fold/selected เดิมทำแล้ว — เหลือ visual polish เทียบ prototype และตรวจ reduced motion เมื่อแก้ adjoining canvas
 
@@ -241,7 +241,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 
 - [x] **The Growing Roots (ของจริง):** เพิ่มสมาชิก → กิ่งงอกจากสมาชิกเดิม → การ์ดใบใหม่ปรากฏ — member creation UI/relationship manager บันทึก arrival markers หลัง server สำเร็จ; กิ่งวาดผ่าน edge draw overlay; การ์ด deal จาก deck พร้อม stagger ตามรุ่น; reduced static 2026-12-27, ADR-0108
 - [x] **Memory Bloom:** ภาพความทรงจำกระจายออกเหมือนดอกไม้บานใน Gallery/Memory Collection — Memories list cards bloom entrance (opacity/translateY/scale + stagger, `MOTION_MOODS.reflective`/`MOTION_LEVELS.micro`, reduced static) 2026-12-26, ADR-0095; Fan Spread/Pull-out แยกอยู่ §15.4
-- [ ] **Life Comes Alive (เต็มรูปแบบ):** shared-element การ์ดสมาชิก → ปกหนังสือ → เปิดเผยเรื่องราว (`MemberProfileBookExperience` + book shell ทำ partial แล้ว)
+- [ ] **Life Comes Alive (เต็มรูปแบบ):** shared-element การ์ดสมาชิก → ปกหนังสือ → เปิดเผยเรื่องราว (`MemberProfileBookExperience` + book shell ทำ partial แล้ว; tree card → profile header FLIP ทำแล้ว 2026-12-27, ADR-0109; เหลือ morph ต่อเนื่องถึง Life Book cover/เปิดเรื่อง)
 
 ### 15.6 Emotional Animation (ดู §11)
 
@@ -287,7 +287,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 | M1.3 | **Camera animation root/group + fitView** | เปลี่ยน root/group เป็น camera flight ต่อเนื่องด้วย motion duration; เปลี่ยน group ผ่าน `TreeBranchSwitcher` ให้การ์ดที่อยู่ทั้งสองสาขาคงตำแหน่ง/เคลื่อนต่อเนื่อง (decision: คง canvas + animated viewport, ไม่ใช้ View Transitions API) | root/group/ปุ่ม fit/จุดเริ่มต้นเคลื่อนต่อเนื่อง; กลับจาก group แล้ว viewport/fold เดิมตาม storage; reduced motion กระโดดทันที; decision note ใน ADR | Implemented 2026-12-27 (ADR-0106) |
 | M1.4 | **Edge draw/fade** | สร้างความสัมพันธ์แล้วเส้นวาดจากต้นทาง→ปลายทาง (stroke dash/pathLength ตาม segment); ลบแล้วค่อย ๆ หาย; ส่ง arrival intent จาก relationship manager (เช่น marker keyed treeRevision/relationshipId) แล้วเล่นบนผัง | วาดเฉพาะเส้นใหม่/เปลี่ยน; ไม่ replay ทั้งผัง; reduced static; unit flow model + browser smoke (ถ้า cross-route ต้องมี fallback) | Implemented 2026-12-27 (ADR-0107) |
 | M1.5 | **Growing Roots + card deal + expand branch line growth** | เพิ่มสมาชิก/ความสัมพันธ์แล้วกิ่งงอกจากสมาชิกเดิมก่อนการ์ดใหม่ปรากฏ; การ์ดใหม่แจกจากกอง/deck + entrance stagger ตามรุ่น; ขยายกิ่งแล้วเส้นเติบโตต่อเนื่อง; ใช้ pattern arrival marker แบบ `findAddedScene`/Polaroid | กิ่งวาดจาก parent → การ์ดใหม่ปรากฏหลัง server ยืนยัน; reduced motion แสดงการ์ด/เส้นสุดท้ายทันที; browser smoke สร้างสมาชิก/ความสัมพันธ์แล้วกลับผัง | Implemented 2026-12-27 (ADR-0108) |
-| M1.6 | **Shared-element Card-to-Book** | การ์ดในผัง → หน้า Profile/Life Book (`MemberProfileBookExperience`/book shell); **decision gate:** View Transitions API vs CSS/Motion shared layout + fallback cross-fade | เลือกแนวทางพร้อม ADR ก่อนเริ่ม; มี fallback/reduced static; ไม่พัง back/forward และ deep link; browser smoke desktop/mobile | Planned (มี decision gate) |
+| M1.6 | **Shared-element Card-to-Book** | การ์ดในผัง → หน้า Profile/Life Book (`MemberProfileBookExperience`/book shell); **decision: CSS/Motion FLIP + fallback ไม่ใช้ View Transitions API** | เลือกแนวทางพร้อม ADR ก่อนเริ่ม; มี fallback/reduced static; ไม่พัง back/forward และ deep link; browser smoke desktop/mobile | Implemented 2026-12-27 (ADR-0109) |
 | M1.7 | **Outside-branch temporary view polish + canvas reduced-motion audit** | เทียบ prototype, เก็บรายละเอียด fade/slide ตอนเปิด/กลับ temp view, ตรวจ reduced motion/overflow หลังแก้ canvas ข้างเคียง | visual/reduced/overflow ผ่าน; ไม่เปลี่ยน viewport/zoom/fold/selected เดิม | Planned (Should) |
 
 #### M2 — Mascot & micro-delight (ไอเดียที่เสนอเพิ่ม §15.11 + ต่อยอด §15.2)
@@ -331,5 +331,5 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 **หมายเหตุการพึ่งพา/การตัดสินใจ:**
 - `birthday` trigger ต้องมีวัน/เดือนเกิดของ Member ซึ่งข้อมูลปัจจุบันเก็บเพียงปีเกิด พ.ศ. → รอการตัดสินใจ product/Phase 7 ก่อนผูก trigger (มี accessory `cake` พร้อมแล้ว)
 - `timeCapsule`/On This Day อยู่ใน Phase 7 (ยังไม่มีหน้า)
-- M1.3 (camera/group continuity) resolved ใน ADR-0106: คง canvas + animated viewport ไม่ใช้ View Transitions API; M1.6 (Card-to-Book) ยังต้องมี ADR ตัดสินใจเรื่อง View Transitions vs CSS/Motion shared layout ก่อนลงมือ
+- M1.3 (ADR-0106) และ M1.6 (ADR-0109) resolved: เลือก CSS/Motion/canvas ที่มีอยู่ + fallback ไม่ใช้ View Transitions API เป็นแนวทางหลัก (ลด browser/async-navigation complexity และไม่ต้องมีโค้ดสองชุด)
 - ทุกข้อใน M1–M2 ต้องรักษา `prefers-reduced-motion`, ไม่เพิ่ม dependency เสียเงิน, และไม่ถือว่า device/visual proof ผ่านจนกว่าจะรันจริง
