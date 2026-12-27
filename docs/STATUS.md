@@ -25,12 +25,23 @@
 - **Phase 5 — Memories:** 🔄 backend + UI Slices 1–6D + IT-011 2C-3a duplicate uploads + targeted closure smokes ทำแล้ว แต่ยังไม่ปิด:
   - ยังเปิด: full e2e/integration/axe/device/perf, video upload/player transition, persistent real-R2 `upload_new` browser proof
   - IT-016 security/privacy; IT-017 export; IT-018 privacy request; IT-024 audit expansion
-  - Memories/Life Book motion M2/M3 — M2.1 Pointer-aware mascot gaze committed `c417252` (ADR-0111); เหลือ M2.2–M2.11 และ M3
+  - Memories/Life Book motion M2/M3 — M2.1 committed `c417252` (ADR-0111); M2.2 Mascot goodbye wave on sign-out committed `e95a24e` (ADR-0112); เหลือ M2.3–M2.11 และ M3
 - **Phase 6 — MVP Release Readiness:** ⏳ ยังไม่เริ่ม (IT-019 Ops jobs, IT-020 QA suites, IT-021 staging/prod deploy + backup/restore drill; production/proof migration deploy; HEIC/iPhone/Android/device proofs; Motion M5)
 - **Phase 7 — Should Features:** ⏳ ยังไม่เริ่ม (IT-022 On This Day เว็บ, IT-023 Time Capsule; audit/motion ที่เกี่ยวข้อง); LINE ไม่อยู่ใน scope (ADR-0025/0026)
 
 ## งานล่าสุด
 
+- **Motion backlog M2.2 — AtteeMascot goodbye wave on sign-out (2026-12-27 — committed `e95a24e` (code), ADR-0112):**
+  - `src/features/auth/utils/sign-out-goodbye.ts` (+`.test.ts`): `SIGN_OUT_GOODBYE_DURATION_MS = 600`, `getSignOutGoodbyeRemainingMs({startedAt, now, reduceMotion})` (cap 600ms, reduced/invalid → 0, slow logout → 0); unit +3
+  - `useSignOut`: request เริ่มทันทีพร้อม animation; state `goodbye` + effect timer ล้างที่ 600ms (timeout fallback); สำเร็จรอเฉพาะ remaining แล้ว `window.location.assign("/")`; ล้มเหลวยกเลิก goodbye/error/คืนปุ่มทันที; reduced motion ไม่แสดง goodbye/ไม่รอ
+  - `SignOutButton`: `AtteeMascot` sm idle→goodbye + wave + label, ปุ่ม disabled “กำลังออกจากระบบ...”, wrapper `data-signout-phase` (`idle`/`goodbye`/`pending`); docs ADR-0112 + motion-requirements/STATUS/PROGRESS/work-plan/roadmap/README/INDEX/implementation-tasks/registry
+  - unit +3 (**285 passed / 47 skipped**, 87 passed / 14 skipped files), `format:check`/`lint` (0 warnings)/`typecheck`/`build` ผ่าน; targeted browser smoke production build + dev DB (`smoke-motion-mascot-signout-goodbye.mjs`) ผ่าน:
+    - desktop fast mocked 60ms: request เริ่ม 49ms หลัง click, goodbye + wave + label ปรากฏ 59ms, navigate `/` 664ms; ปุ่ม disabled ข้อความถูกต้อง; overflow 0; no page errors
+    - desktop slow mocked 1000ms: goodbye ถูกล้างเป็น pending/idle ที่ 664ms ระหว่างรอ (path `/account`), navigate 1063ms (ไม่มี extra 600ms); no page errors
+    - desktop failure mocked 503 (120ms): error alert แสดง 279ms, phase/mascot idle, ปุ่มกลับมากดได้, path `/account`; no page errors
+    - reduced motion desktop (150ms): ระหว่าง pending เป็น pending/idle ไม่มี goodbye; navigate 202ms; no page errors
+    - mobile 390×844 touch + real sign-out: overflow 0; goodbye+wave visible การ์ดกว้าง 316px; real POST sign-out ~3887ms — ที่ ~700ms ระหว่างรอเป็น pending/idle (goodbye ถูกล้าง ≤600ms); navigate 8ms หลัง response (รวม 3895ms); `/account` หลังออกจากระบบ → `/login?next=%2Faccount`; no page errors
+  - **ยังไม่ได้รัน:** full e2e/integration/axe/device/perf, Firefox/Safari/200% zoom, real-device visual/frame-rate; double-click โดยตรง (ปุ่ม disabled ระหว่าง pending), axe รอบนี้, desktop screenshot
 - **Motion backlog M2.1 — Pointer-aware AtteeMascot gaze (2026-12-27 — committed `c417252` (code), ADR-0111):**
   - `src/components/mascot/mascot-pointer-gaze.ts` (+`.test.ts`): `resolveMascotPointerGazeAnchor` (แนวดวงตา 50% x, 160/420 y), `computeMascotPointerGazeOffset` (radial clamp ≤4 SVG units, เต็มที่ 220px, truncate 2 ตำแหน่งไม่ให้เกิน clamp), `isMascotPointerGazePointerType` (`"mouse"` เท่านั้น); unit +4
   - `src/components/mascot/use-mascot-pointer-gaze.ts`: effect เฉพาะ `active && enabled && !reduceMotion`; ฟัง `pointermove`/`pointerdown` (window, passive) + `mouseout` + `blur`; rAF throttle; mouse move ตั้ง `data-mascot-gaze="pointer"` + `--attee-gaze-x/y` บน mascot root; non-mouse/leave/blur/cleanup ล้าง attr/vars/cancel rAF; touch/reduced/offscreen/state อื่นกลับ scripted/static
@@ -94,7 +105,7 @@
 
 ## ลำดับถัดไป (ตามคำสั่งผู้ใช้ 2026-12-26)
 
-1. **ปิด Motion ก่อนไป Boards:** เริ่ม **M2.2 Mascot goodbye wave on sign-out** (M2.1 Pointer-aware mascot gaze committed `c417252`, ADR-0111; M1.1–M1.7 ครบแล้ว) → M2.3–M2.11 → Memories/Life Book M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
+1. **ปิด Motion ก่อนไป Boards:** เริ่ม **M2.3 Mascot `memoryFound` หลัง publish สำเร็จ/เปิด memory ใหม่** (M2.2 Mascot goodbye wave on sign-out committed `e95a24e`, ADR-0112; M2.1 committed `c417252`, ADR-0111; M1.1–M1.7 ครบแล้ว) → M2.4–M2.11 → Memories/Life Book M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
 2. **จึงเริ่ม Boards:** IT-013 Board core/UI + Motion M4 → IT-014 Realtime + capacity proof
 3. **งานค้างอื่นที่ติดตามต่อ (ไม่ตกหล่น):** IT-011 Slice 2C consent hold/cleanup, Foundation management UI (account/admin/family/groups/roles/capability/quota/audit), IT-016 security, IT-017 export, IT-018 privacy flow, IT-024 audit, Phase 6 Ops/QA/deploy/restore drill/production-proof migrations/HEIC-device proof, Phase 7 On This Day/Time Capsule — รายละเอียดใน [work-plan](work-plan.md)
 
