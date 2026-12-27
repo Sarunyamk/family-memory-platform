@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import type { ButtonSize, ButtonVariant } from "@/lib/constants/ui/button";
 import { getButtonClassName } from "@/lib/styles/button-classes";
 
@@ -11,7 +11,7 @@ export type ButtonLinkProps = {
   children: ReactNode;
   href: string;
   disabled?: boolean;
-  onClick?: () => void;
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
   title?: string;
   "aria-label"?: string;
   "aria-current"?: "page";

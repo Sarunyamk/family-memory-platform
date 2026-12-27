@@ -914,6 +914,21 @@
 }
 
 /* Member profile → Life Book book surface */
+.our-card-to-book-flight {
+  position: relative;
+  z-index: 3;
+  transition:
+    transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .our-card-to-book-flight {
+    transition: none;
+  }
+}
+
 .member-book-shell {
   position: relative;
   padding: clamp(1rem, 2.6vw, 1.85rem);

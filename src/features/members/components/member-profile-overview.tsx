@@ -5,6 +5,7 @@ import { MemberGenerationManager } from "./member-generation-manager";
 import { MemberImageManager } from "./member-image-manager";
 import { MemberProfileFactsCard } from "./member-profile-facts-card";
 import { MemberProfileHeaderCard } from "./member-profile-header-card";
+import { MemberProfileSharedCard } from "./member-profile-shared-card";
 
 export type MemberProfileOverviewProps = {
   member: MemberProfileDetailView;
@@ -34,7 +35,9 @@ export function MemberProfileOverview({
         ข้อมูลสมาชิก
       </h2>
       <div className="grid gap-5 lg:grid-cols-2">
-        <MemberProfileHeaderCard member={member} familyId={familyId} />
+        <MemberProfileSharedCard familyId={familyId} memberId={member.memberId}>
+          <MemberProfileHeaderCard member={member} familyId={familyId} />
+        </MemberProfileSharedCard>
         <MemberProfileFactsCard member={member} />
       </div>
       {canEditImages ? (

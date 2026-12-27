@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { MOTION_EASING } from "@/lib/constants/ui/motion";
 import { TREE_CONTENT } from "../constants/tree-content";
 import type { FamilyTreeData, TreeBranchFoldControl } from "../types";
+import { handleTreeCardProfileLinkClick } from "@/features/members/utils/card-to-book-intent";
 import { buildTreeMemberCardDisplay } from "../utils/build-tree-member-card-view";
 import { buildTreeRelationshipSummaries } from "../utils/build-tree-relationship-summaries";
 import { TreeMemberPortrait } from "./tree-member-portrait";
@@ -138,6 +139,12 @@ export function TreeMemberDetail({
               href={`/families/${familyId}/members/${member.memberId}`}
               variant="secondary"
               className="w-full"
+              onClick={(event) =>
+                handleTreeCardProfileLinkClick(event, {
+                  familyId,
+                  memberId: member.memberId,
+                })
+              }
             >
               {TREE_CONTENT.profileLinkLabel}
             </ButtonLink>
