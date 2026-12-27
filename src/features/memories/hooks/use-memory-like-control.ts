@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import type { MemoryLikeStateView } from "../types";
+import { nextMemoryLikeBloom, type MemoryLikeBloom } from "../utils/memory-like-bloom";
 import { requestSetMemoryLike } from "../utils/request-set-memory-like";
 
 export function useMemoryLikeControl(params: {
@@ -13,6 +14,7 @@ export function useMemoryLikeControl(params: {
 }) {
   const { familyId, memoryId, initialLikes, canToggle } = params;
   const [likes, setLikes] = useState<MemoryLikeStateView>(initialLikes);
+  const [bloom, setBloom] = useState<MemoryLikeBloom | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,6 +32,7 @@ export function useMemoryLikeControl(params: {
       return;
     }
     setLikes(envelope.data);
+    setBloom((previous) => nextMemoryLikeBloom(previous, envelope.data.likedByViewer));
   }
 
   function toggleLike(): void {
@@ -37,5 +40,5 @@ export function useMemoryLikeControl(params: {
     void performToggle();
   }
 
-  return { likes, pending, error, toggleLike };
+  return { likes, bloom, pending, error, toggleLike };
 }

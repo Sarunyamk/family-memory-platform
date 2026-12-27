@@ -1247,6 +1247,114 @@
   }
 }
 
+/* Like heart bloom — replays only after server-confirmed Like/Unlike */
+.our-like-bloom {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.our-like-heart {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: center;
+}
+
+[data-like-state="liked"] .our-like-heart {
+  color: var(--or-accent);
+}
+
+[data-like-state="unliked"] .our-like-heart {
+  color: color-mix(in srgb, var(--or-accent) 42%, var(--or-ink-2));
+}
+
+.our-like-spark {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--or-accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.our-like-spark--one {
+  --like-spark-x: 9px;
+  --like-spark-y: -9px;
+  left: 52%;
+  top: 36%;
+}
+
+.our-like-spark--two {
+  --like-spark-x: -10px;
+  --like-spark-y: -6px;
+  left: 38%;
+  top: 38%;
+}
+
+.our-like-spark--three {
+  --like-spark-x: 1px;
+  --like-spark-y: -12px;
+  left: 48%;
+  top: 30%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .our-like-bloom--active .our-like-heart {
+    animation: our-like-heart-beat 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .our-like-bloom--active[data-like-bloom="liked"] .our-like-spark {
+    animation: our-like-spark-burst 480ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .our-like-bloom,
+  .our-like-heart,
+  .our-like-spark {
+    animation: none !important;
+  }
+
+  .our-like-spark {
+    display: none;
+  }
+}
+
+@keyframes our-like-heart-beat {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.32);
+  }
+  65% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes our-like-spark-burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--like-spark-x), var(--like-spark-y)) scale(1);
+  }
+}
+
 /* Polaroid arrival for newly added/uploaded draft scenes */
 @keyframes scene-polaroid-arrive {
   0% {

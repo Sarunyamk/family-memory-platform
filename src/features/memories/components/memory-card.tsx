@@ -1,6 +1,5 @@
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button-link";
-import { FilterChip } from "@/components/ui/filter-chip";
 import { AmbientPhotoFloat } from "@/components/motion/ambient-photo-float";
 import { MediaImage } from "@/features/media/components/media-image";
 import {
@@ -13,6 +12,8 @@ import {
 import type { MemoryListItemView } from "../types";
 import { buildMemoryBloomStyle } from "../utils/build-memory-bloom-style";
 import { formatMemoryEventDate } from "../utils/format-memory-event-date";
+import type { MemoryLikeBloom } from "../utils/memory-like-bloom";
+import { MemoryLikeChip } from "./memory-like-chip";
 
 function MemoryCoverFallback() {
   return (
@@ -29,6 +30,7 @@ export type MemoryCardProps = {
   familyId: string;
   item: MemoryListItemView;
   likePending: boolean;
+  likeBloom?: MemoryLikeBloom | null;
   onToggleLike: (memoryId: string) => void;
   itemIndex?: number;
 };
@@ -37,6 +39,7 @@ export function MemoryCard({
   familyId,
   item,
   likePending,
+  likeBloom = null,
   onToggleLike,
   itemIndex = 0,
 }: MemoryCardProps) {
@@ -100,12 +103,14 @@ export function MemoryCard({
               {`${MEMORIES_CONTENT.favoriteSummaryPrefix} ${item.likeInfo.count} ${MEMORIES_CONTENT.favoriteSummarySuffix} · ${MEMORIES_CONTENT.archivedLikeReadOnly}`}
             </p>
           ) : (
-            <FilterChip
+            <MemoryLikeChip
               pressed={item.likeInfo.likedByViewer}
-              onClick={() => onToggleLike(item.memoryId)}
-            >
-              {likePending ? MEMORIES_CONTENT.likeSaving : `${likeLabel} ${item.likeInfo.count}`}
-            </FilterChip>
+              label={
+                likePending ? MEMORIES_CONTENT.likeSaving : `${likeLabel} ${item.likeInfo.count}`
+              }
+              bloom={likeBloom}
+              onToggle={() => onToggleLike(item.memoryId)}
+            />
           )}
         </div>
       </div>

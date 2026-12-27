@@ -1,10 +1,10 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { FilterChip } from "@/components/ui/filter-chip";
 import { MEMORIES_CONTENT } from "../constants/memories-content";
 import { useMemoryLikeControl } from "../hooks/use-memory-like-control";
 import type { MemoryLikeStateView } from "../types";
+import { MemoryLikeChip } from "./memory-like-chip";
 
 export type MemoryLikeControlProps = {
   familyId: string;
@@ -30,9 +30,12 @@ export function MemoryLikeControl({
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
         {canToggle ? (
-          <FilterChip pressed={control.likes.likedByViewer} onClick={control.toggleLike}>
-            {`${buttonLabel} ${control.likes.count}`}
-          </FilterChip>
+          <MemoryLikeChip
+            pressed={control.likes.likedByViewer}
+            label={`${buttonLabel} ${control.likes.count}`}
+            bloom={control.bloom}
+            onToggle={control.toggleLike}
+          />
         ) : (
           <Badge tone="neutral">
             {`${MEMORIES_CONTENT.favoriteSummaryPrefix} ${control.likes.count} ${MEMORIES_CONTENT.favoriteSummarySuffix} · ${MEMORIES_CONTENT.detailLikesReadOnly}`}

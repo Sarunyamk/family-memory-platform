@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import { MEMORY_LIST_PAGE_SIZE } from "../constants/memories-content";
 import type { MemoryListItemView, MemoryListPageInfo, MemoryListStatusFilter } from "../types";
+import { nextMemoryLikeBloom, type MemoryLikeBloom } from "../utils/memory-like-bloom";
 import { requestListMemories } from "../utils/request-list-memories";
 import { requestSetMemoryLike } from "../utils/request-set-memory-like";
 
@@ -35,6 +36,9 @@ export function useMemoriesExplorer({
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
   const [likePendingId, setLikePendingId] = useState<string | null>(null);
   const [likeError, setLikeError] = useState<string | null>(null);
+  const [likeBloomByMemoryId, setLikeBloomByMemoryId] = useState<Record<string, MemoryLikeBloom>>(
+    {},
+  );
   const requestSequence = useRef(0);
   const lastFilterKey = useRef<string | null>(null);
 
@@ -53,6 +57,7 @@ export function useMemoriesExplorer({
     setErrorMessage(null);
     setLoadMoreError(null);
     setLikeError(null);
+    setLikeBloomByMemoryId({});
     setLoadingMore(false);
 
     void (async () => {
@@ -131,6 +136,10 @@ export function useMemoriesExplorer({
           : item,
       ),
     );
+    setLikeBloomByMemoryId((current) => ({
+      ...current,
+      [memoryId]: nextMemoryLikeBloom(current[memoryId] ?? null, envelope.data.likedByViewer),
+    }));
   }
 
   function retry(): void {
@@ -149,6 +158,7 @@ export function useMemoriesExplorer({
     loadMore,
     likePendingId,
     likeError,
+    likeBloomByMemoryId,
     toggleLike,
     retry,
   };
