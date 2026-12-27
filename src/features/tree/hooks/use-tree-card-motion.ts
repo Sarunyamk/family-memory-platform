@@ -77,12 +77,14 @@ export function useTreeCardMotion(params: { entranceIndex: number; selected: boo
           damping: MOTION_SPRINGS.card.damping,
           mass: MOTION_SPRINGS.card.mass,
         },
-    tiltStyle: {
-      rotateX,
-      rotateY,
-      transformPerspective: 900,
-    },
-    onPointerMove: handlePointerMove,
-    onPointerLeave: handlePointerLeave,
+    tiltStyle: reduce
+      ? undefined
+      : {
+          rotateX,
+          rotateY,
+          transformPerspective: 900,
+        },
+    onPointerMove: reduce ? undefined : handlePointerMove,
+    onPointerLeave: reduce ? undefined : handlePointerLeave,
   };
 }

@@ -44,6 +44,7 @@ import {
   saveStoredCollapsedBranchKeys,
 } from "../utils/tree-fold-storage";
 import { resolveMemberArrivalFolds } from "../utils/tree-member-arrival";
+import { buildTreeBoardReturnMotion } from "../utils/tree-temporary-view-motion";
 import { getTreeStorageScopeKey } from "../utils/tree-viewport-storage";
 import { MOTION_EASING } from "@/lib/constants/ui/motion";
 import { TreeBoard } from "./tree-board";
@@ -90,6 +91,7 @@ export function TreeWorkspace({
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(defaultSelectedMemberId);
   const [focusRequest, setFocusRequest] = useState<TreeFocusRequest | null>(null);
   const [temporaryMemberId, setTemporaryMemberId] = useState<string | null>(null);
+  const [temporaryViewClosing, setTemporaryViewClosing] = useState(false);
   const [foldFitNonce, setFoldFitNonce] = useState(0);
   const [foldMotion, setFoldMotion] = useState<TreeFoldMotionDescriptor | null>(null);
   const [memberArrival, setMemberArrival] = useState<TreeMemberArrivalEvent | null>(null);
@@ -110,6 +112,7 @@ export function TreeWorkspace({
       setSelectedMemberId(defaultSelectedMemberId);
       setFocusRequest(null);
       setTemporaryMemberId(null);
+      setTemporaryViewClosing(false);
       setFoldFitNonce(0);
       setFoldMotion(null);
       setMemberArrival(null);
@@ -179,6 +182,8 @@ export function TreeWorkspace({
     () => outsideMembers.find((member) => member.memberId === temporaryMemberId) ?? null,
     [outsideMembers, temporaryMemberId],
   );
+  const boardReturnMotion = buildTreeBoardReturnMotion(Boolean(reduceMotion));
+  const boardHidden = temporaryMember !== null || (temporaryViewClosing && !reduceMotion);
 
   const foldView = useMemo(
     () => computeTreeFoldView({ tree, collapsedKeys }),
@@ -292,11 +297,13 @@ export function TreeWorkspace({
 
   function handleViewModeChange(nextMode: TreeViewMode): void {
     setTemporaryMemberId(null);
+    setTemporaryViewClosing(false);
     setViewMode(nextMode);
   }
 
   function handleFocusMember(memberId: string): void {
     setTemporaryMemberId(null);
+    setTemporaryViewClosing(false);
     const expanded = expandTreeFoldsForMember({ tree, collapsedKeys, memberId });
     const nextView = computeTreeFoldView({ tree, collapsedKeys: expanded });
     const revealed = collectNewMembers({
@@ -322,14 +329,20 @@ export function TreeWorkspace({
   }
 
   function handleOpenTemporaryMember(memberId: string): void {
+    setTemporaryViewClosing(false);
     setTemporaryMemberId(memberId);
   }
 
   function handleCloseTemporaryMember(): void {
     setTemporaryMemberId(null);
+    setTemporaryViewClosing(true);
     window.setTimeout(() => {
       document.getElementById("tree-search")?.focus();
     }, 0);
+  }
+
+  function handleTemporaryViewExitComplete(): void {
+    setTemporaryViewClosing(false);
   }
 
   function handleShowInTree(memberId: string): void {
@@ -402,7 +415,13 @@ export function TreeWorkspace({
                   onOpenTemporaryMember={handleOpenTemporaryMember}
                 />
               ) : null}
-              <div className={temporaryMember ? "hidden" : "flex flex-col gap-4"}>
+              <motion.div
+                initial={false}
+                animate={boardHidden ? boardReturnMotion.hidden : boardReturnMotion.visible}
+                transition={boardReturnMotion.transition}
+                data-tree-board-stage="true"
+                className={boardHidden ? "hidden" : "flex flex-col gap-4"}
+              >
                 <TreeBoard
                   familyId={familyId}
                   tree={tree}
@@ -418,15 +437,17 @@ export function TreeWorkspace({
                   onSelectMember={handleSelectMember}
                   onCloseDetail={handleCloseDetail}
                 />
-              </div>
-              {temporaryMember ? (
-                <TreeTemporaryMemberView
-                  key={temporaryMember.memberId}
-                  familyId={familyId}
-                  member={temporaryMember}
-                  onBack={handleCloseTemporaryMember}
-                />
-              ) : null}
+              </motion.div>
+              <AnimatePresence initial={false} onExitComplete={handleTemporaryViewExitComplete}>
+                {temporaryMember ? (
+                  <TreeTemporaryMemberView
+                    key={temporaryMember.memberId}
+                    familyId={familyId}
+                    member={temporaryMember}
+                    onBack={handleCloseTemporaryMember}
+                  />
+                ) : null}
+              </AnimatePresence>
             </>
           ) : (
             <TreeMemberList

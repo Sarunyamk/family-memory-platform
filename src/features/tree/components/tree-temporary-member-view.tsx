@@ -5,10 +5,10 @@ import { motion, useReducedMotion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
-import { MOTION_EASING } from "@/lib/constants/ui/motion";
 import { TREE_CONTENT } from "../constants/tree-content";
 import type { TreeDirectoryMember } from "../types";
 import { buildTreeMemberCardDisplay } from "../utils/build-tree-member-card-view";
+import { buildTreeTemporaryViewMotion } from "../utils/tree-temporary-view-motion";
 import { TreeMemberPortrait } from "./tree-member-portrait";
 
 export type TreeTemporaryMemberViewProps = {
@@ -28,6 +28,7 @@ export function TreeTemporaryMemberView({
   onBack,
 }: TreeTemporaryMemberViewProps) {
   const reduceMotion = useReducedMotion();
+  const motionSpec = buildTreeTemporaryViewMotion(Boolean(reduceMotion));
   const display = buildTreeMemberCardDisplay(member, {
     rootMemberIds: [],
     selectedMemberId: null,
@@ -45,13 +46,14 @@ export function TreeTemporaryMemberView({
       id="tree-temporary-view"
       tabIndex={-1}
       aria-labelledby="tree-temporary-heading"
-      initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reduceMotion ? 0 : 0.22, ease: MOTION_EASING.out }}
-      className="flex flex-col gap-4 rounded-[22px] border border-gold-soft/70 bg-surface p-4 shadow-soft outline-none focus-visible:ring-2 focus-visible:ring-focus sm:p-5"
+      initial={motionSpec.initial}
+      animate={motionSpec.animate}
+      exit={{ ...motionSpec.exit, transition: motionSpec.exitTransition }}
+      transition={motionSpec.transition}
+      className="our-tree-temp-panel flex scroll-mt-20 flex-col gap-4 rounded-[22px] border border-gold-soft/70 p-4 shadow-soft outline-none focus-visible:ring-2 focus-visible:ring-focus sm:p-5 md:scroll-mt-4"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex min-w-0 flex-[1_1_15rem] flex-col gap-1">
           <p className="text-meta font-medium text-primary">{TREE_CONTENT.temporaryViewEyebrow}</p>
           <h2
             id="tree-temporary-heading"
@@ -61,11 +63,21 @@ export function TreeTemporaryMemberView({
           </h2>
           <p className="text-body text-ink-2">{TREE_CONTENT.temporaryViewDescription}</p>
         </div>
-        <Button type="button" variant="secondary" onClick={onBack}>
+        <Button type="button" variant="secondary" onClick={onBack} className="shrink-0">
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4">
+            <path
+              d="M15 5l-7 7 7 7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
           {TREE_CONTENT.temporaryViewBackLabel}
         </Button>
       </div>
-      <div className="flex flex-col gap-4 rounded-2xl border border-gold-soft/70 bg-background/40 p-3 sm:flex-row sm:items-start sm:p-4">
+      <div className="our-tree-temp-sheet flex flex-col gap-4 rounded-2xl p-3 sm:flex-row sm:items-start sm:p-4">
         <TreeMemberPortrait
           initial={display.initial}
           variant={display.portraitVariant}
@@ -113,6 +125,7 @@ export function TreeTemporaryMemberView({
             <ButtonLink
               href={`/families/${familyId}/members/${member.memberId}`}
               variant="secondary"
+              className="w-full"
             >
               {TREE_CONTENT.profileLinkLabel}
             </ButtonLink>

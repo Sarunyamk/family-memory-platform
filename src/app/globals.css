@@ -501,6 +501,35 @@
   z-index: 10;
 }
 
+/* Outside-branch temporary member view: heritage paper sheet + soft corner glow */
+.our-tree-temp-panel {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 92% 0%,
+      color-mix(in srgb, var(--or-gold-pale) 70%, transparent) 0,
+      transparent 46%
+    ),
+    var(--or-surface);
+}
+
+.our-tree-temp-sheet {
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--or-gold-decor) 40%, var(--or-border));
+  background: linear-gradient(160deg, var(--or-surface) 0%, var(--or-gold-pale) 100%);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--or-gold-decor) 24%, transparent);
+}
+
+.our-tree-temp-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid color-mix(in srgb, var(--or-gold-decor) 22%, transparent);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
 .our-tree-card {
   position: relative;
   overflow: visible;

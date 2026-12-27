@@ -85,3 +85,7 @@ export const TREE_DEAL_SIBLING_STAGGER_MS = 28;
 export const TREE_DEAL_BUFFER_MS = 100;
 /** How long the workspace keeps a consumed member arrival event. */
 export const TREE_MEMBER_ARRIVAL_EVENT_TTL_MS = 4000;
+/** Outside-branch temporary view enter/exit and canvas return choreography. */
+export const TREE_TEMP_VIEW_ENTER_DURATION_MS = 220;
+export const TREE_TEMP_VIEW_EXIT_DURATION_MS = 180;
+export const TREE_TEMP_VIEW_BOARD_RETURN_MS = 220;
