@@ -29,6 +29,7 @@ Dependencies: IT-008 backend routes/schemas, ADR-0050, ADR-0057, ADR-0066–0073
 
 - **Verified checkmark notices (ADR-0115, 2026-12-27, committed `26e224f`):** profile edit/create redirect to profile with `?profileSaved=1` / `?profileCreated=1` shows shared `VerifiedNotice` (“บันทึกโปรไฟล์สมาชิกแล้ว” / “สร้างโปรไฟล์สมาชิกแล้ว”); `MemberImageManager` success message uses the same checkmark notice; reduced motion static; smoke ผ่าน desktop edit+restore, mobile draft flow
 - **MediaImage load-in settle (ADR-0116, 2026-12-27, committed `569eaf3`):** `MediaImage` keeps fallback underneath and settles signed image with opacity/scale 420ms (no blur, reduced static, no layout shift) — member avatars/profile images use this shared component
+- **Notice enter/leave micro-motion (ADR-0117, 2026-12-27, committed `a19899f`):** member manager/form status & error notices use CSS `.our-notice-reveal` fade/slide 220ms (motion-safe, reduced static, aria-live not delayed)
 
 ## Remaining / limitations
 

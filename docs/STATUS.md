@@ -25,12 +25,23 @@
 - **Phase 5 — Memories:** 🔄 backend + UI Slices 1–6D + IT-011 2C-3a duplicate uploads + targeted closure smokes ทำแล้ว แต่ยังไม่ปิด:
   - ยังเปิด: full e2e/integration/axe/device/perf, video upload/player transition, persistent real-R2 `upload_new` browser proof
   - IT-016 security/privacy; IT-017 export; IT-018 privacy request; IT-024 audit expansion
-  - Memories/Life Book motion M2/M3 — M2.1 committed `c417252` (ADR-0111); M2.2 committed `e95a24e` (ADR-0112); M2.3 committed `9d9a964` (ADR-0113); M2.4 committed `d373d76` (ADR-0114); M2.5 committed `26e224f` (ADR-0115); M2.6 MediaImage load-in settle committed `569eaf3` (ADR-0116); เหลือ M2.7–M2.11 และ M3
+  - Memories/Life Book motion M2/M3 — M2.1 committed `c417252` (ADR-0111); M2.2 committed `e95a24e` (ADR-0112); M2.3 committed `9d9a964` (ADR-0113); M2.4 committed `d373d76` (ADR-0114); M2.5 committed `26e224f` (ADR-0115); M2.6 committed `569eaf3` (ADR-0116); M2.7 Notice enter/leave micro-motion committed `a19899f` (ADR-0117); เหลือ M2.8–M2.11 และ M3
 - **Phase 6 — MVP Release Readiness:** ⏳ ยังไม่เริ่ม (IT-019 Ops jobs, IT-020 QA suites, IT-021 staging/prod deploy + backup/restore drill; production/proof migration deploy; HEIC/iPhone/Android/device proofs; Motion M5)
 - **Phase 7 — Should Features:** ⏳ ยังไม่เริ่ม (IT-022 On This Day เว็บ, IT-023 Time Capsule; audit/motion ที่เกี่ยวข้อง); LINE ไม่อยู่ใน scope (ADR-0025/0026)
 
 ## งานล่าสุด
 
+- **Motion backlog M2.7 — Notice enter/leave micro-motion (2026-12-27 — committed `a19899f` (code), ADR-0117):**
+  - `globals.css`: `@keyframes our-notice-in` (opacity 0→1, translateY -6px→0, 220ms cubic-bezier(0.2,0.8,0.2,1)) + `.our-notice-reveal` under motion-safe; reduced `animation:none; opacity:1; transform:none`; CSS-only ไม่มี JS/delay/`display:none` → ข้อความ mount ทันที aria-live/role อ่านได้ทันที
+  - เพิ่ม class `our-notice-reveal` กับ notice เดิม (conditional status/error banner) โดยไม่แก้ข้อความ/role/aria-live: `VerifiedNotice` + Memories 7 components, Members 6 managers/form, Tree root setter, Auth error summary/sign-out, Media picker/explorer; ไม่แตะ field-level errors/persistent live-region/skeletons
+  - `notice-reveal.test.ts` +2 tests: CSS keyframes/motion-safe/reduced + consumer wiring + no blur/display:none/animation-delay
+  - docs: ADR-0117 + motion-requirements (§15.11) + STATUS/PROGRESS/work-plan/roadmap/README/INDEX/implementation-tasks/registry/it-015/member spec
+  - unit +2 (**295 passed / 47 skipped**, 92 passed / 14 skipped files), `format:check`/`lint` (0 warnings)/`typecheck`/`build` ผ่าน; targeted browser smoke production build + dev DB (`smoke-motion-notice-reveal.mjs`) ผ่าน:
+    - desktop alert (Memories like error 503): `p[role=alert].our-notice-reveal` ปรากฏทันทีพร้อมข้อความ, animationName `our-notice-in`, duration 0.22s; trace เห็น fade/slide เช่น opacity 0.30/translateY -4.17px → 0.83/-1.02px → final opacity 1/identity; animationstart/end elapsed 220ms; ข้อความอยู่ใน DOM ระหว่าง animation; overflow 0; no page errors
+    - desktop status (VerifiedNotice draft save): `div[role=status].our-notice-reveal` aria-live polite, มีทั้ง notice-in และ checkmark animation; trace fade/slide + animationend 220ms; หลังจบ opacity 1/identity; overflow 0; cleanup draft; no page errors
+    - reduced desktop alert: animationName none, animations 0, opacity 1/transform none, events [], frames static; ข้อความแสดงทันที; overflow 0; no page errors
+    - mobile 390×844 alert: fade/slide frames + animationend 220ms + ข้อความระหว่าง animation; notice อยู่ใน viewport, overflow 0; screenshot ตรวจแล้ว (error สีแดงในหน้า Memories); no page errors
+  - **ยังไม่ได้รัน:** full e2e/integration/axe full-page/device/perf, Firefox/Safari/200% zoom, real-device visual/frame-rate; browser smoke ครอบ 2 representative notices (alert/status) + unit source ครอบ consumer อื่น; ไม่ได้ทดสอบทุก notice ที่ patch ใน browser; field-level errors/persistent live-region/skeleton ไม่ได้ animate; ไม่มี desktop screenshot; reduced เฉพาะ alert; performance/visual regression เต็มรูปแบบ
 - **Motion backlog M2.6 — MediaImage load-in settle (2026-12-27 — committed `569eaf3` (code), ADR-0116):**
   - `MediaImage`: คง fallback ใน `.our-media-fallback` (`display: contents`, `aria-hidden` เมื่อ image แสดง) ใต้ signed image; image mount ด้วย `our-media-image` (`opacity:0; transform: scale(0.985)`) → `onLoad` + double rAF ตั้ง `settledUrl` → `our-media-image--settled` (`opacity:1; transform:none`) transition opacity/transform 420ms cubic-bezier(0.2,0.8,0.2,1); ไม่มี blur; `onError`/failed fallback เดิม; URL เปลี่ยนเริ่ม pending ใหม่
   - `globals.css`: `.our-media-fallback`/`.our-media-image`/`.our-media-image--settled` + reduced-motion override (`opacity:1; transform:none; transition:none`)
@@ -153,7 +164,7 @@
 
 ## ลำดับถัดไป (ตามคำสั่งผู้ใช้ 2026-12-26)
 
-1. **ปิด Motion ก่อนไป Boards:** เริ่ม **M2.7 Notice enter/leave micro-motion** (M2.6 MediaImage load-in settle committed `569eaf3`, ADR-0116; M2.5 committed `26e224f`, ADR-0115; M2.4 committed `d373d76`, ADR-0114; M2.3 committed `9d9a964`, ADR-0113; M2.2 committed `e95a24e`, ADR-0112; M2.1 committed `c417252`, ADR-0111; M1.1–M1.7 ครบแล้ว) → M2.8–M2.11 → Memories/Life Book M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
+1. **ปิด Motion ก่อนไป Boards:** เริ่ม **M2.8 Scene player closing card** (M2.7 Notice enter/leave micro-motion committed `a19899f`, ADR-0117; M2.6 committed `569eaf3`, ADR-0116; M2.5 committed `26e224f`, ADR-0115; M2.4 committed `d373d76`, ADR-0114; M2.3 committed `9d9a964`, ADR-0113; M2.2 committed `e95a24e`, ADR-0112; M2.1 committed `c417252`, ADR-0111; M1.1–M1.7 ครบแล้ว) → M2.9–M2.11 → Memories/Life Book M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
 2. **จึงเริ่ม Boards:** IT-013 Board core/UI + Motion M4 → IT-014 Realtime + capacity proof
 3. **งานค้างอื่นที่ติดตามต่อ (ไม่ตกหล่น):** IT-011 Slice 2C consent hold/cleanup, Foundation management UI (account/admin/family/groups/roles/capability/quota/audit), IT-016 security, IT-017 export, IT-018 privacy flow, IT-024 audit, Phase 6 Ops/QA/deploy/restore drill/production-proof migrations/HEIC-device proof, Phase 7 On This Day/Time Capsule — รายละเอียดใน [work-plan](work-plan.md)
 
