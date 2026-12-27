@@ -1,6 +1,6 @@
 # คำถามที่ยังเปิด / Decisions ที่รออยู่
 
-อัปเดต: 2026-12-26 — เอกสารนี้แยก **ข้อตัดสินใจที่ยังเปิดอยู่จริง** ออกจากประวัติ OQ เดิม; รายละเอียดสถานะงานอยู่ใน [STATUS](STATUS.md) และ [work-plan](work-plan.md)
+อัปเดต: 2026-12-27 — เอกสารนี้แยก **ข้อตัดสินใจที่ยังเปิดอยู่จริง** ออกจากประวัติ OQ เดิม; รายละเอียดสถานะงานอยู่ใน [STATUS](STATUS.md) และ [work-plan](work-plan.md)
 
 ## สถานะรวม
 
@@ -14,7 +14,7 @@
 | --- | --- | --- | --- | --- |
 | OPEN-01 | **IT-011 Slice 2C — consent hold & cleanup** | flow ขอ/ถอน/อนุมัติ/ปลด consent hold (ใครทำได้/หลักฐาน/แจ้งเตือน), unhide ต้องผ่านอะไร, retention/cleanup cadence/owner, reference cleanup/orphan + bytes accounting; audience/duplicate ต่อ Board/Capsule | ผู้ใช้ product + Ops | [ADR-0033](adr/0033-media-library-visibility-and-bounded-reuse.md), [ADR-0037](adr/0037-privacy-consent-request-flow.md), [media](media.md), [work-plan](work-plan.md) ขั้น 1A/3 |
 | OPEN-02 | **Ops20 / D1–D4 runtime & capacity** | GB/system storage cap, cleanup scheduler cadence/lease/owner, alert/observability thresholds, key custody/runbook, backup/restore drill (media 1+1, DB 2 weekly snapshots ตาม ADR-0045), staging/production env/access, free-tier capacity proof | ผู้ใช้ Project Owner + Ops | [ops-go-live-draft](ops-go-live-draft.md), [ADR-0045](adr/0045-backup-policy-media-one-plus-one-db-two-weekly.md), [test-plan-draft](test-plan-draft.md), [work-plan](work-plan.md) Phase 6 |
-| OPEN-03 | **Motion decision gates** | M1.3 Camera root/group: View Transitions API vs คง canvas/FLIP; M1.6 Card-to-Book: View Transitions vs CSS/Motion shared layout + fallback | ผู้ใช้/ผู้อนุมัติ ADR | [motion-requirements](motion-requirements.md) §15.10, [work-plan](work-plan.md) ขั้น 1B |
+| OPEN-03 | **Motion decision gates** | M1.6 Card-to-Book: View Transitions vs CSS/Motion shared layout + fallback (M1.3 camera root/group resolved ใน ADR-0106: คง React Flow canvas + animated viewport, ไม่ใช้ View Transitions API) | ผู้ใช้/ผู้อนุมัติ ADR | [motion-requirements](motion-requirements.md) §15.10, [ADR-0106](adr/0106-motion-tree-camera-root-group.md), [work-plan](work-plan.md) ขั้น 1B |
 | OPEN-04 | **Birthday trigger product decision** | Member ปัจจุบันเก็บเพียงปีเกิด พ.ศ. (ไม่เก็บวัน/เดือน) — ถ้าต้องการ mascot `birthday` trigger ต้องตัดสินว่าจะเก็บวัน/เดือนเกิดหรือไม่/อย่างไร (ADR-0015/0002) | ผู้ใช้ product | [motion-requirements](motion-requirements.md) §15.11, [requirements](requirements.md) |
 | OPEN-05 | **Device / proof inputs** | เครื่อง iPhone/Android จริง, ไฟล์ HEIC/HEIF/วิดีโอตัวอย่างจริง, บัญชี/สิทธิ์สำหรับ proof/staging/production, อนุมัติ production migration deploy | ผู้ใช้ Project Owner | [work-plan](work-plan.md) Phase 6, [proof-setup-checklist](proof-setup-checklist.md), [test-plan-draft](test-plan-draft.md) |
 | OPEN-06 | **Runtime values ที่ยังเป็น baseline รอพิสูจน์** | ค่า rate-limit/lease/TTL/capacity บางค่าเป็น v1 candidate/provisional ต้องพิสูจน์กับ environment จริง (ไม่ใช่ blocker ของ Phase 0) | Ops/QA/ผู้ใช้ | [api-parameter-register](api-parameter-register.md), [cross-cutting contract](api-cross-cutting-contract.md), [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md) §5 |

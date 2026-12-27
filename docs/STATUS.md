@@ -20,7 +20,7 @@
 - **Phase 3 — Family Tree & Life Book:** 🔄 core ทำแล้ว (Member/Profile/relations/tree/Life Book/media library/real R2 images/member management UI/tree UI+group+temp view) แต่ยังไม่ปิด phase:
   - **IT-011 Slice 2C:** Memories duplicate uploads (2C-3a) ทำแล้ว 2026-12-27 (ADR-0104); ยังเหลือ consent-hold workflow/UI, reference cleanup/orphan retention/bytes, duplicate/audience ต่อ Board/Capsule
   - Member UI ส่วนที่เหลือ (อัปโหลดรูปใหม่ตอนสร้าง, unsaved-changes warning) และ purge scheduler 30 วัน (Ops/IT-019)
-  - performance/device/a11y proofs; Motion M1.3–M1.7 (Family Tree) และ Card-to-Book/shared element
+  - performance/device/a11y proofs; Motion M1.4–M1.7 (Family Tree) และ Card-to-Book/shared element
 - **Phase 4 — Memory Boards & Realtime:** ⏳ ยังไม่เริ่ม (IT-013 Boards, IT-014 Realtime, Motion M4) — **จะเริ่มหลังปิด Memories + Motion ตามคำสั่งผู้ใช้ 2026-12-26**
 - **Phase 5 — Memories:** 🔄 backend + UI Slices 1–6D + IT-011 2C-3a duplicate uploads + targeted closure smokes ทำแล้ว แต่ยังไม่ปิด:
   - ยังเปิด: full e2e/integration/axe/device/perf, video upload/player transition, persistent real-R2 `upload_new` browser proof
@@ -31,7 +31,16 @@
 
 ## งานล่าสุด
 
-- **Motion backlog M1.2 — Fold exit/enter morph (2026-12-27 — committed `7813de5` (code), ADR-0105):**
+- **Motion backlog M1.3 — Camera animation root/group + fitView (2026-12-27 — committed `8610d57` (code), ADR-0106):**
+  - Decision note: คง React Flow canvas เดียวข้าม `?group=`/`treeRevision` + animated viewport (ไม่ใช้ View Transitions API; เก็บไปพิจารณาที่ M1.6); server data เดิม (`router.push`/`router.refresh`) เป็น authoritative
+  - เอา remount key ออกจาก `FamilyTreeExperience`; `useTreeIdentityReset` reset state/โหลด fold storage ตาม scope; `useTreeCameraMotion` + `resolveTreeFitViewport` เปลี่ยน group → stored viewport ของ scope นั้นหรือ fit/readable root, เปลี่ยน root → camera flight fit/readable root ใหม่; บันทึก viewport ต่อ scope; ปิด `onlyRenderVisibleElements` ระหว่าง camera motion กันการ์ดร่วมหลุด DOM
+  - shared cards เคลื่อนต่อเนื่องด้วย CSS transform 280ms; ปุ่ม fit/go-to-root เดินต่อเนื่อง; reduced motion jump ทันที (duration 0, transition `1e-05s`); initial load ยัง restore แบบ instant
+  - unit +4 (**259 passed / 47 skipped**, 81 passed / 14 skipped files), `format:check`/`lint` (0 warnings)/`typecheck`/`build` ผ่าน; targeted browser smoke production build + dev DB ผ่าน:
+    - desktop: family→group (15 distinct viewports, shared card 16 transforms, same canvas), กลับ family ตาม stored viewport `{0.7,60,90}`, seed group stored `{0.82,150,40}` ตรง, fold restore (`ซ่อน 7 คน` + viewport เดิม), fit 18 / go-to-root 17 viewport frames, root save PUT 200 (camera 14 viewports + shared 14 transforms + root ใหม่ + restore fixture ผ่าน), reduced motion 2 distinct viewports jump 58ms/no camera flag; no page errors
+    - mobile 390×844 touch: family→group 15 distinct viewports/shared 18 transforms, overflow 0 + axe 0; reduced กลับ family jump, overflow 0 + axe 0; no page errors
+  - regression smokes: fold desktop+mobile smokes ผ่านบน build เดียวกัน
+  - **ยังไม่ได้รัน:** full e2e/integration/axe/device/perf, Firefox/Safari/200% zoom; rapid switch ระหว่าง animation, browser back/forward, group switch ขณะ list view, nested fold + camera; initial load ไม่มี entrance camera flight
+- **Motion backlog M1.2 — Fold exit/enter morph (2026-12-27 — committed `7813de5` (code) + `dd35f3e` (docs, ADR-0105)):**
   - ตอนพับ: การ์ดลูกหลานที่ถูกซ่อนกลายเป็น ghost ชั่วคราว เคลื่อนกลับ anchor ของกิ่ง + inner card scale/fade 280ms ก่อน unmount; badge `ซ่อน N คน` / fitView อัปเดตทันที
   - ตอนขยาย: การ์ดที่เปิดใหม่ mount ที่ anchor/nearest visible parent แล้ว glide ไปตำแหน่ง layout พร้อม stagger ตามรุ่น (`70ms`/รุ่น + `28ms`/ลำดับพี่น้อง); reduced motion ซ่อน/แสดงทันที
   - `buildCollapseFoldMotion`/`buildExpandFoldMotion` + `useTreeFoldMotion` + CSS fold-exit/enter; ปิด `onlyRenderVisibleElements` ชั่วคราวระหว่าง fold motion กัน React Flow cull การ์ดที่ย้ายออกนอก viewport ก่อน fitView (แก้บั๊กการ์ด delay สูงกระโดด)
@@ -43,7 +52,7 @@
 
 ## ลำดับถัดไป (ตามคำสั่งผู้ใช้ 2026-12-26)
 
-1. **ปิด Motion ก่อนไป Boards:** เริ่ม **M1.3 camera animation root/group + fitView** (decision gate View Transitions vs canvas/FLIP) → M1.4 edge draw/fade → M1.5 Growing Roots/card deal/expand line → M1.6 Card-to-Book (decision gate) → M1.7 outside-branch polish/reduced audit; Memories/Life Book M2 (M2.1–M2.11) และ M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
+1. **ปิด Motion ก่อนไป Boards:** เริ่ม **M1.4 edge draw/fade** → M1.5 Growing Roots/card deal/expand line → M1.6 Card-to-Book (decision gate View Transitions vs CSS/Motion shared layout) → M1.7 outside-branch polish/reduced audit; Memories/Life Book M2 (M2.1–M2.11) และ M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
 2. **จึงเริ่ม Boards:** IT-013 Board core/UI + Motion M4 → IT-014 Realtime + capacity proof
 3. **งานค้างอื่นที่ติดตามต่อ (ไม่ตกหล่น):** IT-011 Slice 2C consent hold/cleanup, Foundation management UI (account/admin/family/groups/roles/capability/quota/audit), IT-016 security, IT-017 export, IT-018 privacy flow, IT-024 audit, Phase 6 Ops/QA/deploy/restore drill/production-proof migrations/HEIC-device proof, Phase 7 On This Day/Time Capsule — รายละเอียดใน [work-plan](work-plan.md)
 
@@ -51,7 +60,7 @@
 
 - **IT-011 Slice 2C:** consent-hold flow/approver, cleanup/orphan retention/cadence/owner, audience rules
 - **Ops20/D1–D4:** GB/system storage cap, cleanup scheduler, alert/observability, key custody, backup/restore drill, staging/production env
-- **Motion decision gates:** M1.3 (View Transitions vs canvas/FLIP), M1.6 (Card-to-Book shared layout)
+- **Motion decision gate:** M1.6 (Card-to-Book shared layout — View Transitions vs CSS/Motion + fallback); M1.3 resolved ใน ADR-0106 (คง canvas + animated viewport, ไม่ใช้ View Transitions)
 - **Device/proof inputs:** เครื่อง iPhone/Android, ไฟล์ HEIC จริง, production/proof migration deploy (ต้องมี env/สิทธิ์/อนุมัติ)
 - รายละเอียดคำถามที่ยังเปิด: [open-questions.md](open-questions.md)
 

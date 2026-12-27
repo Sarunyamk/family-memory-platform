@@ -30,8 +30,8 @@
 
 #### 1B. Motion backlog §15 (ปิดก่อน Boards)
 
-- **M1 Family Tree — ทำแล้ว:** M1.1 layout interpolation/relayout morph (ADR-0103, `d8d2693`); M1.2 fold exit/enter morph (ADR-0105, committed `7813de5`, 2026-12-27 — ghost glide กลับ anchor + scale/fade, expand glide จาก anchor พร้อม stagger ตามรุ่น, reduced static, smoke desktop+mobile ผ่าน)
-- **M1 Family Tree — ที่เหลือ:** M1.3 Camera animation root/group + fitView (decision gate View Transitions vs canvas/FLIP) → M1.4 Edge draw/fade → M1.5 Growing Roots + card deal + expand line growth → M1.6 Shared-element Card-to-Book (decision gate shared layout) → M1.7 Outside-branch polish + reduced-motion audit
+- **M1 Family Tree — ทำแล้ว:** M1.1 layout interpolation/relayout morph (ADR-0103, `d8d2693`); M1.2 fold exit/enter morph (ADR-0105, committed `7813de5`); M1.3 camera animation root/group + fitView (ADR-0106, 2026-12-27 — คง React Flow canvas ข้าม group/root + animated viewport/stored viewport/fold restore, reduced jump, smoke desktop+mobile ผ่าน; ไม่ใช้ View Transitions API)
+- **M1 Family Tree — ที่เหลือ:** M1.4 Edge draw/fade → M1.5 Growing Roots + card deal + expand line growth → M1.6 Shared-element Card-to-Book (decision gate shared layout) → M1.7 Outside-branch polish + reduced-motion audit
 - **M2 Mascot & micro-delight (M2.1–M2.11):** pointer-aware gaze; goodbye wave on sign-out; `memoryFound` หลัง publish สำเร็จ/เปิด memory ใหม่; Like heart bloom หลัง Like/Unlike 200; verified checkmark rollout (memory draft save, scene upload/add, member profile save); MediaImage load-in settle; notice enter/leave micro-motion; scene player closing card; Memory detail scroll reveal; seasonal/time mascot variants (ปีใหม่/สงกรานต์/ลอยกระทง/ชุดนอน 22:00–05:00 local); mascot peek ใน Memory empty/end states — แต่ละข้อเป็น increment ย่อย + unit/smoke/ADR/reduced static; success effect หลัง server ยืนยัน
 - **M3 Memories/Life Book physical & scroll:** Fan Spread / Pull-out photo (มีปุ่ม/list ทางเลือกสำหรับ keyboard/touch), Page Curl / Cover Closing, Living Stories ambient/scroll (หน้าอ่านจริงเท่านั้น), Life Comes Alive ต่อจาก M1.6
 - **M5 token/QA ที่ทำได้ก่อน:** ใช้ `MOTION_LEVELS`/`MOTION_MOODS` ใน component เดิม, DoD §15.9 ที่ตรวจได้ (feedback ครบ state, หยุด/เปลี่ยนทิศเมื่อกดซ้ำ, reduced motion ครบ); device performance (LCP/CLS/INP/30fps), Firefox/Safari/200% zoom/device จริง, visual review/video trace และ user approval เป็นหลักฐานที่ยังเปิดจนถึง Phase 6
@@ -79,7 +79,7 @@
 
 1. **IT-011 Slice 2C:** consent-hold flow/approver, cleanup cadence/owner/retention, audience/duplicate rules — ต้องมี decision brief ก่อน implement
 2. **Ops20/D1–D4:** GB/system storage cap, cleanup scheduler/observability/alert thresholds, key custody/runbook, backup/restore drill, staging/production env/access
-3. **Motion decision gates:** M1.3 (View Transitions vs canvas/FLIP) และ M1.6 (Card-to-Book shared layout) — ต้องมี ADR ตัดสินก่อน implement
+3. **Motion decision gate:** M1.6 (Card-to-Book shared layout — View Transitions vs CSS/Motion + fallback) — ต้องมี ADR ตัดสินก่อน implement; M1.3 resolved ใน ADR-0106 (คง canvas + animated viewport, ไม่ใช้ View Transitions)
 4. **Product decision:** `birthday` trigger (Member ต้องเก็บวัน/เดือนเกิดหรือไม่; ปัจจุบันเก็บเฉพาะปี พ.ศ.) — รอ Phase 7/ตัดสินแยก
 5. **Device proof:** เครื่อง iPhone/Android, ไฟล์ HEIC จริง, บัญชีทดสอบ/สิทธิ์ deploy proof (สำหรับ Phase 6)
 
