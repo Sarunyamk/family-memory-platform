@@ -2,6 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AmbientPhotoFloat } from "@/components/motion/ambient-photo-float";
+import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { FamilyAppShell } from "@/features/families/components/family-app-shell";
 import { loadFamilyPageContext } from "@/features/families/server/load-family-page";
 import { MediaImage } from "@/features/media/components/media-image";
@@ -77,34 +78,36 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
             {MEMORIES_CONTENT.backToMemories}
           </ButtonLink>
         </div>
-        <header className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-meta font-medium text-primary">{MEMORIES_CONTENT.detailEyebrow}</p>
-            <Badge tone={statusTone}>{display.statusLabel}</Badge>
-          </div>
-          <h1 className="font-serif text-h1 font-semibold text-foreground sm:text-display">
-            {display.title}
-          </h1>
-          <p className="text-body-large text-ink-2">
-            {display.description ?? MEMORIES_CONTENT.detailNoDescription}
-          </p>
-          {display.isDraftOnly ? (
-            <p
-              role="status"
-              className="rounded-xl border border-border bg-gold-pale/50 px-3 py-2.5 text-meta font-medium text-foreground"
-            >
-              {MEMORIES_CONTENT.detailDraftNote}
+        <ScrollReveal className="flex flex-col gap-6 sm:gap-8">
+          <header className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-meta font-medium text-primary">{MEMORIES_CONTENT.detailEyebrow}</p>
+              <Badge tone={statusTone}>{display.statusLabel}</Badge>
+            </div>
+            <h1 className="font-serif text-h1 font-semibold text-foreground sm:text-display">
+              {display.title}
+            </h1>
+            <p className="text-body-large text-ink-2">
+              {display.description ?? MEMORIES_CONTENT.detailNoDescription}
             </p>
-          ) : null}
-        </header>
+            {display.isDraftOnly ? (
+              <p
+                role="status"
+                className="rounded-xl border border-border bg-gold-pale/50 px-3 py-2.5 text-meta font-medium text-foreground"
+              >
+                {MEMORIES_CONTENT.detailDraftNote}
+              </p>
+            ) : null}
+          </header>
 
-        <div className="flex flex-wrap gap-2">
-          <Badge tone="neutral">{display.eventDateLabel}</Badge>
-          <Badge tone="primary">{display.categoryLabel}</Badge>
-          <Badge tone="neutral">{display.themeLabel}</Badge>
-          <Badge tone="neutral">{display.formatLabel}</Badge>
-          <Badge tone="neutral">{display.audienceLabel}</Badge>
-        </div>
+          <div className="flex flex-wrap gap-2">
+            <Badge tone="neutral">{display.eventDateLabel}</Badge>
+            <Badge tone="primary">{display.categoryLabel}</Badge>
+            <Badge tone="neutral">{display.themeLabel}</Badge>
+            <Badge tone="neutral">{display.formatLabel}</Badge>
+            <Badge tone="neutral">{display.audienceLabel}</Badge>
+          </div>
+        </ScrollReveal>
 
         {display.canManage ? (
           <MemoryLifecycleActions
@@ -195,75 +198,86 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
               {MEMORIES_CONTENT.detailScenesTitle}
             </h2>
             {display.scenes.length > 0 ? (
-              <MemoryScenePlayer
-                key={`player-${display.memoryId}-${display.scenes.length}`}
-                familyId={familyId}
-                scenes={display.scenes}
-              />
+              <ScrollReveal delay={0.04}>
+                <MemoryScenePlayer
+                  key={`player-${display.memoryId}-${display.scenes.length}`}
+                  familyId={familyId}
+                  scenes={display.scenes}
+                />
+              </ScrollReveal>
             ) : null}
             {display.scenes.length === 0 ? (
-              <EmptyState
-                title={MEMORIES_CONTENT.detailScenesEmptyTitle}
-                description={MEMORIES_CONTENT.detailScenesEmptyDescription}
-              />
+              <ScrollReveal delay={0.08}>
+                <EmptyState
+                  title={MEMORIES_CONTENT.detailScenesEmptyTitle}
+                  description={MEMORIES_CONTENT.detailScenesEmptyDescription}
+                />
+              </ScrollReveal>
             ) : (
-              <ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {display.scenes.map((scene, index) => {
-                  const sceneNumber = index + 1;
-                  const isVideo = scene.mediaType === "video";
-                  const canShowMedia = Boolean(scene.mediaId) && !scene.unavailableReason;
-                  const altPrefix = isVideo
-                    ? MEMORIES_CONTENT.detailSceneVideoAltPrefix
-                    : MEMORIES_CONTENT.detailSceneAltPrefix;
-                  return (
-                    <li key={scene.sceneId}>
-                      <article className="flex h-full flex-col overflow-hidden rounded-[20px] border border-gold-soft/70 bg-surface/95 shadow-soft">
-                        <div
-                          className={
-                            isVideo
-                              ? "relative aspect-video w-full overflow-hidden border-b border-gold-soft/60 bg-gold-pale/60"
-                              : "relative aspect-[4/3] w-full overflow-hidden border-b border-gold-soft/60 bg-gold-pale/60"
-                          }
-                        >
-                          {canShowMedia && scene.mediaId ? (
-                            isVideo ? (
-                              <MediaImage
-                                familyId={familyId}
-                                mediaId={scene.mediaId}
-                                variant="poster"
-                                alt={`${altPrefix} ${sceneNumber}`}
-                                className="h-full w-full object-cover"
-                                fallback={<SceneMediaFallback />}
-                              />
-                            ) : (
-                              <AmbientPhotoFloat variant={index} className="relative h-full w-full">
+              <ScrollReveal delay={0.08}>
+                <ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                  {display.scenes.map((scene, index) => {
+                    const sceneNumber = index + 1;
+                    const isVideo = scene.mediaType === "video";
+                    const canShowMedia = Boolean(scene.mediaId) && !scene.unavailableReason;
+                    const altPrefix = isVideo
+                      ? MEMORIES_CONTENT.detailSceneVideoAltPrefix
+                      : MEMORIES_CONTENT.detailSceneAltPrefix;
+                    return (
+                      <li key={scene.sceneId}>
+                        <article className="flex h-full flex-col overflow-hidden rounded-[20px] border border-gold-soft/70 bg-surface/95 shadow-soft">
+                          <div
+                            className={
+                              isVideo
+                                ? "relative aspect-video w-full overflow-hidden border-b border-gold-soft/60 bg-gold-pale/60"
+                                : "relative aspect-[4/3] w-full overflow-hidden border-b border-gold-soft/60 bg-gold-pale/60"
+                            }
+                          >
+                            {canShowMedia && scene.mediaId ? (
+                              isVideo ? (
                                 <MediaImage
                                   familyId={familyId}
                                   mediaId={scene.mediaId}
-                                  variant="preview"
+                                  variant="poster"
                                   alt={`${altPrefix} ${sceneNumber}`}
                                   className="h-full w-full object-cover"
                                   fallback={<SceneMediaFallback />}
                                 />
-                              </AmbientPhotoFloat>
-                            )
-                          ) : (
-                            <p className="grid h-full w-full place-items-center bg-gold-pale/70 p-4 text-center text-meta font-medium text-muted">
-                              {MEMORIES_CONTENT.detailSceneUnavailable}
+                              ) : (
+                                <AmbientPhotoFloat
+                                  variant={index}
+                                  className="relative h-full w-full"
+                                >
+                                  <MediaImage
+                                    familyId={familyId}
+                                    mediaId={scene.mediaId}
+                                    variant="preview"
+                                    alt={`${altPrefix} ${sceneNumber}`}
+                                    className="h-full w-full object-cover"
+                                    fallback={<SceneMediaFallback />}
+                                  />
+                                </AmbientPhotoFloat>
+                              )
+                            ) : (
+                              <p className="grid h-full w-full place-items-center bg-gold-pale/70 p-4 text-center text-meta font-medium text-muted">
+                                {MEMORIES_CONTENT.detailSceneUnavailable}
+                              </p>
+                            )}
+                          </div>
+                          <div className="flex flex-1 flex-col gap-1 p-4">
+                            <p className="text-meta text-muted">
+                              {`${MEMORIES_CONTENT.detailScenePositionPrefix} ${sceneNumber}`}
                             </p>
-                          )}
-                        </div>
-                        <div className="flex flex-1 flex-col gap-1 p-4">
-                          <p className="text-meta text-muted">
-                            {`${MEMORIES_CONTENT.detailScenePositionPrefix} ${sceneNumber}`}
-                          </p>
-                          {scene.text ? <p className="text-body text-ink-2">{scene.text}</p> : null}
-                        </div>
-                      </article>
-                    </li>
-                  );
-                })}
-              </ol>
+                            {scene.text ? (
+                              <p className="text-body text-ink-2">{scene.text}</p>
+                            ) : null}
+                          </div>
+                        </article>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </ScrollReveal>
             )}
           </section>
         </MemoryLikeProvider>

@@ -17,6 +17,7 @@ export function ScrollReveal({ children, className, delay = 0 }: ScrollRevealPro
 
   return (
     <motion.div
+      data-scroll-reveal="true"
       className={joinClassNames(className)}
       initial={reduceMotion ? false : { opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}

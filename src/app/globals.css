@@ -1537,6 +1537,14 @@
   }
 }
 
+/* ScrollReveal reduced-motion final state before/after hydration */
+@media (prefers-reduced-motion: reduce) {
+  [data-scroll-reveal="true"] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 /* Mascot State Machine micro-kernels */
 .attee-eye {
   transform-box: fill-box;
