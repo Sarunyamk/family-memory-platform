@@ -12,4 +12,5 @@ export const MEMBER_LIFE_BOOK_CONTENT = {
   readerNext: "หน้าถัดไป",
   readerArchivedBadge: "เก็บถาวร",
   readerDetailLink: "ดูรายละเอียดความทรงจำ",
+  openFromCard: "เปิด Life Book",
 } as const;

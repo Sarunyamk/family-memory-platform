@@ -89,6 +89,7 @@ export default async function MemberProfilePage({ params, searchParams }: Member
               canDeleteMember={canDeleteMember}
               custody={data.custody}
               treeRevision={data.treeRevision}
+              hasLifeBook={memories.length > 0}
             />
           }
           relatives={

@@ -15,6 +15,7 @@ export type MemberProfileOverviewProps = {
   canDeleteMember: boolean;
   custody: MemberCustodyData | null;
   treeRevision: number;
+  hasLifeBook?: boolean;
 };
 
 export function MemberProfileOverview({
@@ -25,6 +26,7 @@ export function MemberProfileOverview({
   canDeleteMember,
   custody,
   treeRevision,
+  hasLifeBook = false,
 }: MemberProfileOverviewProps) {
   return (
     <section aria-labelledby="member-profile-overview-heading" className="flex flex-col gap-4">
@@ -36,7 +38,7 @@ export function MemberProfileOverview({
       </h2>
       <div className="grid gap-5 lg:grid-cols-2">
         <MemberProfileSharedCard familyId={familyId} memberId={member.memberId}>
-          <MemberProfileHeaderCard member={member} familyId={familyId} />
+          <MemberProfileHeaderCard member={member} familyId={familyId} hasLifeBook={hasLifeBook} />
         </MemberProfileSharedCard>
         <MemberProfileFactsCard member={member} />
       </div>

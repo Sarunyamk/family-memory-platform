@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
+import { MemberProfileBookContext } from "./member-profile-book-context";
 import {
   resolveLifeBookTurnDirection,
   type LifeBookTurnDirection,
@@ -23,13 +24,22 @@ export function useMemberLifeBookReader(memoryCount: number, reduceMotion: boole
   const isFirst = safeIndex <= 0;
   const isLast = memoryCount <= 1 || safeIndex >= memoryCount - 1;
 
-  function openBook(): void {
+  const openBook = useCallback((): void => {
     setPageIndex(0);
     setTurnDirection(null);
     setTurnNonce((value) => value + 1);
     setClosing(false);
     setOpen(true);
-  }
+  }, []);
+  const bookHandoff = useContext(MemberProfileBookContext);
+
+  useEffect(() => {
+    if (!bookHandoff) return;
+    bookHandoff.registerLifeBookOpen(openBook);
+    return () => {
+      bookHandoff.registerLifeBookOpen(null);
+    };
+  }, [bookHandoff, openBook]);
 
   function closeBook(): void {
     if (!open || closing) return;

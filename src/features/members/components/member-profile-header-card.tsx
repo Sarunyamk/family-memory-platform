@@ -2,13 +2,16 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { MemberProfileDetailView } from "../types";
 import { MemberAvatar } from "./member-avatar";
+import { MemberLifeBookOpenTrigger } from "./member-life-book-open-trigger";
 
 export function MemberProfileHeaderCard({
   member,
   familyId,
+  hasLifeBook = false,
 }: {
   member: MemberProfileDetailView;
   familyId: string;
+  hasLifeBook?: boolean;
 }) {
   return (
     <Card className="h-full">
@@ -34,8 +37,9 @@ export function MemberProfileHeaderCard({
           </div>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col gap-3">
         {member.bio ? <p className="text-body text-ink-2">{member.bio}</p> : null}
+        {hasLifeBook ? <MemberLifeBookOpenTrigger /> : null}
       </CardContent>
     </Card>
   );

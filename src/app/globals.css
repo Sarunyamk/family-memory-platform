@@ -1006,6 +1006,32 @@
   }
 }
 
+/* Member profile → Life Book handoff (M3.4) */
+.our-book-handoff {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  overflow: hidden;
+  border-radius: var(--or-radius-lg);
+  text-align: center;
+  pointer-events: none;
+  transform-origin: top left;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .our-book-handoff {
+    display: none;
+  }
+}
+
 /* Site-wide ambient layer (paused offscreen/hidden, disabled under reduced motion) */
 .ambient-backdrop {
   position: fixed;
