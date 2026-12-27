@@ -8,6 +8,7 @@ import { useMemoriesExplorer } from "../hooks/use-memories-explorer";
 import type { MemoryListItemView, MemoryListPageInfo, MemoryListStatusFilter } from "../types";
 import { MemoriesToolbar } from "./memories-toolbar";
 import { MemoryCard } from "./memory-card";
+import { MemoryMascotPeek } from "./memory-mascot-peek";
 
 export type MemoriesExplorerProps = {
   familyId: string;
@@ -95,7 +96,7 @@ export function MemoriesExplorer({
       ) : null}
       {showEmpty ? (
         <EmptyState
-          illustration={<AtteeMascot size="md" state="empty" className="mx-auto" />}
+          illustration={<MemoryMascotPeek />}
           title={emptyTitle}
           description={emptyDescription}
         />

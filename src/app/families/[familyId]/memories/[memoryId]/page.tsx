@@ -13,6 +13,7 @@ import { MemorySceneManager } from "@/features/memories/components/memory-scene-
 import { MemoryScenePlayer } from "@/features/memories/components/memory-scene-player";
 import { MemoryLikeControl } from "@/features/memories/components/memory-like-control";
 import { MemoryLikeProvider } from "@/features/memories/components/memory-like-provider";
+import { MemoryMascotPeek } from "@/features/memories/components/memory-mascot-peek";
 import { MemoryTagActions } from "@/features/memories/components/memory-tag-actions";
 import { loadMemoryDetailPageData } from "@/features/memories/server/load-memory-detail-page-data";
 import { buildMemoryDetailDisplay } from "@/features/memories/utils/build-memory-detail-display";
@@ -209,6 +210,7 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
             {display.scenes.length === 0 ? (
               <ScrollReveal delay={0.08}>
                 <EmptyState
+                  illustration={<MemoryMascotPeek />}
                   title={MEMORIES_CONTENT.detailScenesEmptyTitle}
                   description={MEMORIES_CONTENT.detailScenesEmptyDescription}
                 />
