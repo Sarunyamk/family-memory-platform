@@ -31,11 +31,13 @@ export function useMemoryLifecycleActions(params: {
   const [confirmAction, setConfirmAction] = useState<MemoryLifecycleAction | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
+  const [noticeAction, setNoticeAction] = useState<MemoryLifecycleAction | null>(null);
 
   async function executeAction(action: MemoryLifecycleAction): Promise<void> {
     setPendingAction(action);
     setErrorMessage(null);
     setNoticeMessage(null);
+    setNoticeAction(null);
     const idempotencyKey = globalThis.crypto.randomUUID();
     if (action === "delete") {
       const envelope = await requestDeleteMemory({
@@ -74,6 +76,7 @@ export function useMemoryLifecycleActions(params: {
       return;
     }
     setNoticeMessage(SUCCESS_MESSAGE[action]);
+    setNoticeAction(action);
     router.refresh();
   }
 
@@ -83,6 +86,7 @@ export function useMemoryLifecycleActions(params: {
       setConfirmAction(action);
       setErrorMessage(null);
       setNoticeMessage(null);
+      setNoticeAction(null);
       return;
     }
     void executeAction(action);
@@ -102,6 +106,7 @@ export function useMemoryLifecycleActions(params: {
   function refreshLatest(): void {
     setErrorMessage(null);
     setNoticeMessage(null);
+    setNoticeAction(null);
     router.refresh();
   }
 
@@ -110,6 +115,7 @@ export function useMemoryLifecycleActions(params: {
     confirmAction,
     errorMessage,
     noticeMessage,
+    noticeAction,
     requestAction,
     cancelConfirm,
     confirmPending,

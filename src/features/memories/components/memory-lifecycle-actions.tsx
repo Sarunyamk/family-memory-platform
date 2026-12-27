@@ -1,5 +1,6 @@
 "use client";
 
+import { AtteeMascot } from "@/components/mascot/attee-mascot";
 import { Button } from "@/components/ui/button";
 import {
   MEMORIES_CONTENT,
@@ -8,6 +9,7 @@ import {
   MEMORY_LIFECYCLE_LABEL,
 } from "../constants/memories-content";
 import { useMemoryLifecycleActions } from "../hooks/use-memory-lifecycle-actions";
+import { shouldShowMemoryFoundMascot } from "../utils/memory-found-notice";
 
 export type MemoryLifecycleActionsProps = {
   familyId: string;
@@ -35,6 +37,10 @@ export function MemoryLifecycleActions({
     ? MEMORY_LIFECYCLE_CONFIRM[actions.confirmAction]
     : undefined;
   const isWorking = actions.pendingAction !== null;
+  const showMemoryFound = shouldShowMemoryFoundMascot({
+    noticeMessage: actions.noticeMessage,
+    noticeAction: actions.noticeAction,
+  });
 
   return (
     <section
@@ -48,12 +54,15 @@ export function MemoryLifecycleActions({
         {MEMORIES_CONTENT.lifecycleTitle}
       </h2>
       {actions.noticeMessage ? (
-        <p
+        <div
           role="status"
-          className="rounded-xl border border-success/40 bg-success-soft/60 px-3 py-2.5 text-meta font-medium text-success"
+          className="flex flex-wrap items-center gap-3 rounded-xl border border-success/40 bg-success-soft/60 px-3 py-2.5 text-meta font-medium text-success"
         >
-          {actions.noticeMessage}
-        </p>
+          {showMemoryFound ? (
+            <AtteeMascot size="sm" state="memoryFound" className="shrink-0" />
+          ) : null}
+          <p className="min-w-0 flex-1">{actions.noticeMessage}</p>
+        </div>
       ) : null}
       {actions.errorMessage ? (
         <div
