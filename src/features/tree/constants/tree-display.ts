@@ -68,3 +68,9 @@ export const TREE_MOTION_DURATION_MS = 280;
 export const TREE_FOLD_GENERATION_STAGGER_MS = 70;
 /** Small sibling stagger inside one generation so waves stay legible. */
 export const TREE_FOLD_SIBLING_STAGGER_MS = 28;
+/** Relationship arrival: new/changed edges draw along their path. */
+export const TREE_EDGE_DRAW_DURATION_MS = 360;
+/** Relationship removal: old edge ghosts fade before unmounting. */
+export const TREE_EDGE_FADE_DURATION_MS = 280;
+/** Grace period before clearing relationship arrival motion state. */
+export const TREE_EDGE_ARRIVAL_BUFFER_MS = 100;

@@ -39,6 +39,7 @@ import { requestCreateRelationship } from "../utils/request-create-relationship"
 import { requestDeleteRelationship } from "../utils/request-delete-relationship";
 import { requestRestoreRelationship } from "../utils/request-restore-relationship";
 import { requestUpdateRelationship } from "../utils/request-update-relationship";
+import { recordTreeEdgeArrival } from "@/features/tree/utils/tree-edge-arrival";
 
 export type MemberRelationshipManagerParams = {
   familyId: string;
@@ -295,6 +296,12 @@ export function useMemberRelationshipManager(params: MemberRelationshipManagerPa
         return;
       }
       currentRevision = result.data.treeRevision;
+      recordTreeEdgeArrival({
+        familyId,
+        relationshipId: result.data.relationship.relationshipId,
+        action: "added",
+        treeRevision: result.data.treeRevision,
+      });
       confirmFirst = false;
       const otherMemberId =
         intent.fromMemberId === memberId ? intent.toMemberId : intent.fromMemberId;
@@ -433,6 +440,12 @@ export function useMemberRelationshipManager(params: MemberRelationshipManagerPa
       idempotencyKey: crypto.randomUUID(),
     });
     if (result.ok) {
+      recordTreeEdgeArrival({
+        familyId,
+        relationshipId,
+        action: "removed",
+        treeRevision: result.data.treeRevision,
+      });
       const nextDeleted = canRestore
         ? [
             { ...row, deletedAt: result.data.deletedAt },
@@ -472,6 +485,12 @@ export function useMemberRelationshipManager(params: MemberRelationshipManagerPa
       idempotencyKey: crypto.randomUUID(),
     });
     if (result.ok) {
+      recordTreeEdgeArrival({
+        familyId,
+        relationshipId,
+        action: "added",
+        treeRevision: result.data.treeRevision,
+      });
       const restored: MemberRelationshipRowView = { ...row, deletedAt: null };
       commitSnapshot({
         treeRevision: result.data.treeRevision,

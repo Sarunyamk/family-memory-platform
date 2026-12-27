@@ -150,8 +150,23 @@ export type TreeFlowNode = Node<TreeMemberNodeData, "member">;
 export type TreeRelationshipEdgeData = {
   tone: "parent" | "partner" | "trunk";
   segments: Array<{ path: string; dash?: string }>;
+  relationshipIds: string[];
+  motion?: "draw";
   highlighted?: boolean;
   dimmed?: boolean;
+};
+
+export type TreeEdgeArrivalIntent = {
+  treeRevision: number;
+  addedRelationshipIds: string[];
+  removedRelationshipIds: string[];
+};
+
+export type TreeEdgeSnapshot = {
+  id: string;
+  tone: "parent" | "partner" | "trunk";
+  segments: Array<{ path: string; dash?: string }>;
+  relationshipIds: string[];
 };
 
 export type TreeFlowEdge = Edge<TreeRelationshipEdgeData, "relationship">;

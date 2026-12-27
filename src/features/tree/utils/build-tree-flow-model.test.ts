@@ -315,6 +315,47 @@ describe("buildTreeFlowModel", () => {
     expect(getTreeRootCenter(TREE)).toEqual({ x: 219, y: 150 });
   });
 
+  it("tags edges with source relationship ids for arrival classification", () => {
+    const model = buildTreeFlowModel({ tree: TREE, selectedMemberId: null });
+    expect(model.edges.find((edge) => edge.id === "rel-partner")?.data?.relationshipIds).toEqual([
+      "rel-partner",
+    ]);
+    expect(
+      model.edges.find((edge) => edge.id === "parent-branch:child-1")?.data?.relationshipIds,
+    ).toEqual(["rel-parent-a"]);
+
+    const coupleParentsTree: FamilyTreeData = {
+      ...TREE,
+      relationships: [
+        ...TREE.relationships.slice(0, 1),
+        {
+          relationshipId: "pc-a",
+          kind: "parent_child",
+          fromMemberId: "root-a",
+          toMemberId: "child-1",
+          subtype: "biological",
+          roleLabel: null,
+          startedYear: null,
+          endedYear: null,
+        },
+        {
+          relationshipId: "pc-b",
+          kind: "parent_child",
+          fromMemberId: "root-b",
+          toMemberId: "child-1",
+          subtype: "adoptive",
+          roleLabel: null,
+          startedYear: null,
+          endedYear: null,
+        },
+      ],
+    };
+    const coupleModel = buildTreeFlowModel({ tree: coupleParentsTree, selectedMemberId: null });
+    expect(
+      coupleModel.edges.find((edge) => edge.id === "parent-branch:child-1")?.data?.relationshipIds,
+    ).toEqual(["pc-a", "pc-b", "rel-partner"]);
+  });
+
   it("builds readable relationship sentences for the selected member", () => {
     expect(buildTreeRelationshipSummaries(TREE, "child-1")).toEqual([
       "สมชาย เป็นพ่อแม่ของ สมปอง — พ่อแม่สายเลือด (พ่อ)",

@@ -21,6 +21,7 @@ import type {
   TreeFoldMotionDescriptor,
 } from "../types";
 import { useTreeCameraMotion } from "../hooks/use-tree-camera-motion";
+import { useTreeEdgeArrival } from "../hooks/use-tree-edge-arrival";
 import { useTreeFoldMotion } from "../hooks/use-tree-fold-motion";
 import { useTreeLayoutMorph } from "../hooks/use-tree-layout-morph";
 import { applyInitialTreeViewport } from "../utils/apply-initial-tree-viewport";
@@ -29,6 +30,7 @@ import { getTreeFitPadding } from "../utils/get-tree-fit-padding";
 import { getTreeDetailReveal, getTreeDetailShiftPx } from "../utils/get-tree-detail-reveal";
 import { getTreeMemberCenter } from "../utils/get-tree-member-center";
 import { TREE_CAMERA_MAX_ZOOM, TREE_CAMERA_MIN_ZOOM } from "../utils/tree-camera-viewport";
+import { applyTreeEdgeArrivalDraw } from "../utils/tree-edge-arrival";
 import {
   getTreeMotionDuration,
   getTreeStorageScopeKey,
@@ -36,6 +38,7 @@ import {
 } from "../utils/tree-viewport-storage";
 import { TreeAmbientLeaves } from "./tree-ambient-leaves";
 import { TreeCanvasControls } from "./tree-canvas-controls";
+import { TreeEdgeGhosts } from "./tree-edge-ghosts";
 import { TreeLegend } from "./tree-legend";
 import { TreeMemberNode } from "./tree-member-node";
 import { TreeRelationshipEdge } from "./tree-relationship-edge";
@@ -87,6 +90,18 @@ export function TreeCanvas({
     canvasRef,
     reduceMotion: Boolean(reduceMotion),
   });
+  const scopeKey = getTreeStorageScopeKey(tree.context);
+  const edgeArrival = useTreeEdgeArrival({
+    familyId: tree.familyId,
+    scopeKey,
+    treeRevision: tree.treeRevision,
+    edges: model.edges,
+    reduceMotion: Boolean(reduceMotion),
+  });
+  const displayEdges = useMemo(
+    () => applyTreeEdgeArrivalDraw(model.edges, edgeArrival.drawEdgeIds),
+    [model.edges, edgeArrival.drawEdgeIds],
+  );
 
   function applyTreeDetailReveal(zoom: number): void {
     stageRef.current?.style.setProperty("--tree-detail-reveal", String(getTreeDetailReveal(zoom)));
@@ -151,6 +166,7 @@ export function TreeCanvas({
       data-tree-fold-exiting={foldMotionState.hasFoldExit ? "true" : "false"}
       data-tree-fold-entering={foldMotionState.hasFoldEnter ? "true" : "false"}
       data-tree-camera-motion={cameraMotion.cameraMotionActive ? "true" : "false"}
+      data-tree-edge-arrival={edgeArrival.active ? "true" : "false"}
       className="our-tree-stage flex h-[min(72vh,660px)] min-h-[480px] w-full flex-col overflow-hidden rounded-[22px] border border-gold-soft/70 bg-surface shadow-card"
     >
       <div
@@ -162,7 +178,7 @@ export function TreeCanvas({
         <div className="our-tree-flow">
           <ReactFlow<TreeFlowNode, TreeFlowEdge>
             nodes={foldMotionState.displayNodes}
-            edges={model.edges}
+            edges={displayEdges}
             nodeTypes={TREE_NODE_TYPES}
             edgeTypes={TREE_EDGE_TYPES}
             onInit={handleInit}
@@ -196,6 +212,7 @@ export function TreeCanvas({
               size={1}
               color="var(--or-gold-decor)"
             />
+            <TreeEdgeGhosts edges={edgeArrival.fadeEdges} />
           </ReactFlow>
         </div>
         <TreeAmbientLeaves />

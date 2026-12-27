@@ -24,6 +24,14 @@ function formatCoord(value: number): string {
   return String(Math.round(value * 100) / 100);
 }
 
+function collectRelationshipIds(relationships: readonly TreeRelationshipView[]): string[] {
+  const ids: string[] = [];
+  for (const relationship of relationships) {
+    if (!ids.includes(relationship.relationshipId)) ids.push(relationship.relationshipId);
+  }
+  return ids;
+}
+
 function buildNodeAriaLabel(data: TreeMemberNodeData): string {
   const aliasPart = data.alias ? ` ฉายา ${data.alias}` : "";
   const rootPart = data.isRoot ? " จุดเริ่มต้นผัง" : "";
@@ -165,6 +173,7 @@ export function buildTreeFlowModel(params: {
     const data: TreeRelationshipEdgeData = {
       tone: "partner",
       segments: [{ path, dash: TREE_EDGE_DASH[relationship.subtype] }],
+      relationshipIds: [relationship.relationshipId],
       ...(selectedMemberId
         ? {
             highlighted:
@@ -258,6 +267,17 @@ export function buildTreeFlowModel(params: {
       partneredLeft && partneredRight
         ? partnerLineY(partneredLeft)
         : parentMembers.reduce((max, member) => Math.max(max, bottomY(member)), 0);
+    const parentIdSet = new Set(group.parentIds);
+    const parentPartnerRelationships = tree.relationships.filter(
+      (relationship) =>
+        relationship.kind === "partner" &&
+        parentIdSet.has(relationship.fromMemberId) &&
+        parentIdSet.has(relationship.toMemberId),
+    );
+    const groupRelationshipIds = collectRelationshipIds([
+      ...group.children.flatMap((entry) => entry.relationships),
+      ...parentPartnerRelationships,
+    ]);
 
     const targets = group.children
       .map((entry) => ({
@@ -294,6 +314,7 @@ export function buildTreeFlowModel(params: {
         const data: TreeRelationshipEdgeData = {
           tone: "parent",
           segments: [{ path, dash: TREE_EDGE_DASH[subtype] }],
+          relationshipIds: groupRelationshipIds,
           ...(selectedMemberId
             ? { highlighted: branchHighlighted, dimmed: !branchHighlighted }
             : {}),
@@ -327,6 +348,7 @@ export function buildTreeFlowModel(params: {
       data: {
         tone: "trunk",
         segments: [{ path: stemPath }],
+        relationshipIds: groupRelationshipIds,
         ...(selectedMemberId ? { highlighted: stemHighlighted, dimmed: !stemHighlighted } : {}),
       },
       selectable: false,
@@ -354,6 +376,10 @@ export function buildTreeFlowModel(params: {
         data: {
           tone: "parent",
           segments,
+          relationshipIds: collectRelationshipIds([
+            ...target.entry.relationships,
+            ...parentPartnerRelationships,
+          ]),
           ...(selectedMemberId
             ? { highlighted: branchHighlighted, dimmed: !branchHighlighted }
             : {}),

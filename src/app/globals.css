@@ -336,9 +336,63 @@
   }
 }
 
+.our-tree-edge__draw-path,
+.our-tree-edge-ghost-path {
+  pointer-events: none;
+}
+
+.our-tree-edge__draw-path {
+  opacity: 0;
+}
+
+.our-tree-edge-ghost-path {
+  opacity: 0;
+}
+
+.our-tree-edge-ghosts {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .our-tree-edge {
     transition: opacity 0.2s ease;
+  }
+  .our-tree-edge--draw .our-tree-edge__base {
+    opacity: 0;
+  }
+  .our-tree-edge__draw-path {
+    opacity: 1;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: our-tree-edge-draw 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .our-tree-edge-ghost-path {
+    opacity: 1;
+    animation: our-tree-edge-fade 280ms ease-out both;
+  }
+}
+
+@keyframes our-tree-edge-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes our-tree-edge-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
   }
 }
 
