@@ -291,6 +291,107 @@
   }
 }
 
+.our-tree-node--deal-pending .our-tree-card,
+.our-tree-node--deal-enter .our-tree-card {
+  opacity: 0;
+}
+
+.our-tree-node--deal-enter {
+  z-index: 6;
+}
+
+.our-tree-deck {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 64px;
+  height: 84px;
+  margin-left: -32px;
+  margin-top: -42px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+}
+
+.our-tree-deck__card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 64px;
+  height: 84px;
+  border: 1.5px solid var(--or-gold-decor);
+  border-radius: 10px;
+  background: linear-gradient(160deg, var(--or-surface) 0%, var(--or-gold-pale) 100%);
+  box-shadow: 0 6px 14px rgb(38 59 49 / 0.18);
+}
+
+.our-tree-deck__card::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid color-mix(in srgb, var(--or-gold-decor) 36%, transparent);
+  border-radius: 7px;
+}
+
+.our-tree-deck__card:nth-child(1) {
+  transform: translate(0, 0) rotate(-3deg);
+  z-index: 4;
+}
+
+.our-tree-deck__card:nth-child(2) {
+  transform: translate(5px, 2px) rotate(2deg);
+  z-index: 3;
+}
+
+.our-tree-deck__card:nth-child(3) {
+  transform: translate(-5px, 3px) rotate(-7deg);
+  z-index: 2;
+}
+
+.our-tree-deck__card:nth-child(4) {
+  transform: translate(2px, 5px) rotate(5deg);
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .our-tree-flow .react-flow__node-member.our-tree-node--deal-enter {
+    transition-duration: 360ms;
+    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .our-tree-node--deal-enter .our-tree-card {
+    opacity: 0;
+    animation: our-tree-deal-card 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: var(--tree-deal-delay, 0ms);
+  }
+  .our-tree-deck {
+    opacity: 1;
+    animation: our-tree-deck-in 160ms ease-out both;
+  }
+}
+
+@keyframes our-tree-deal-card {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) rotate(-7deg) scale(0.86);
+  }
+  22% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes our-tree-deck-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .our-tree-flow .react-flow__node-member:focus-visible {
   outline: 2px solid var(--or-focus);
   outline-offset: 4px;

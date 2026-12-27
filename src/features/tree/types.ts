@@ -194,6 +194,27 @@ export type TreeFoldMotionDescriptor =
       delaysMs: Record<string, number>;
     };
 
+export type TreeMemberArrivalIntent = {
+  treeRevision: number;
+  memberIds: string[];
+};
+
+export type TreeMemberArrivalEvent = {
+  nonce: number;
+  memberIds: string[];
+};
+
+export type TreeMemberDeal = {
+  memberId: string;
+  start: TreeFoldPosition;
+  delayMs: number;
+};
+
+export type TreeMemberDealPlan = {
+  deckCenter: TreeFoldPosition;
+  deals: TreeMemberDeal[];
+};
+
 export type StoredTreeViewport = {
   x: number;
   y: number;

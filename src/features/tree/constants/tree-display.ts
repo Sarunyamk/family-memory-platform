@@ -74,3 +74,14 @@ export const TREE_EDGE_DRAW_DURATION_MS = 360;
 export const TREE_EDGE_FADE_DURATION_MS = 280;
 /** Grace period before clearing relationship arrival motion state. */
 export const TREE_EDGE_ARRIVAL_BUFFER_MS = 100;
+/** New member arrival: branch starts first, then the card is dealt from the deck. */
+export const TREE_DEAL_BRANCH_LEAD_MS = 160;
+/** Card deal transition/animation duration. */
+export const TREE_DEAL_DURATION_MS = 360;
+/** Stagger new member cards by generation and sibling order. */
+export const TREE_DEAL_GENERATION_STAGGER_MS = 70;
+export const TREE_DEAL_SIBLING_STAGGER_MS = 28;
+/** Grace period before clearing member deal motion state. */
+export const TREE_DEAL_BUFFER_MS = 100;
+/** How long the workspace keeps a consumed member arrival event. */
+export const TREE_MEMBER_ARRIVAL_EVENT_TTL_MS = 4000;

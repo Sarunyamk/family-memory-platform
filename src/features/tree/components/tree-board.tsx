@@ -3,6 +3,7 @@ import type {
   TreeBranchFoldControl,
   TreeFocusRequest,
   TreeFoldMotionDescriptor,
+  TreeMemberArrivalEvent,
 } from "../types";
 import { TreeCanvas } from "./tree-canvas";
 import { TreeMemberDetail } from "./tree-member-detail";
@@ -16,6 +17,7 @@ export type TreeBoardProps = {
   foldBadges: Readonly<Record<string, number>>;
   foldFitNonce: number;
   foldMotion: TreeFoldMotionDescriptor | null;
+  memberArrival?: TreeMemberArrivalEvent | null;
   foldControls: readonly TreeBranchFoldControl[];
   onToggleFold: (branchKey: string) => void;
   onSelectMember: (memberId: string) => void;
@@ -31,6 +33,7 @@ export function TreeBoard({
   foldBadges,
   foldFitNonce,
   foldMotion,
+  memberArrival = null,
   foldControls,
   onToggleFold,
   onSelectMember,
@@ -45,6 +48,7 @@ export function TreeBoard({
         foldBadgeByMemberId={foldBadges}
         foldFitNonce={foldFitNonce}
         foldMotion={foldMotion}
+        memberArrival={memberArrival}
         onSelectMember={onSelectMember}
       />
       <TreeMemberDetail

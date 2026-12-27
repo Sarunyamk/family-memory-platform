@@ -52,6 +52,8 @@ import {
 } from "../utils/member-profile-form";
 import { readConflictLatestMember } from "../utils/read-conflict-latest-member";
 import { requestCreateMember } from "../utils/request-create-member";
+import { recordTreeEdgeArrival } from "@/features/tree/utils/tree-edge-arrival";
+import { recordTreeMemberArrival } from "@/features/tree/utils/tree-member-arrival";
 import { requestCreateRelationship } from "../utils/request-create-relationship";
 import { requestFamilyTreeRevision } from "../utils/request-family-tree-revision";
 import { requestUpdateMemberProfile } from "../utils/request-update-member-profile";
@@ -291,6 +293,12 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
       if (result.ok) {
         if (confirmWarnings) confirmRowId = null;
         currentRevision = result.data.treeRevision;
+        recordTreeEdgeArrival({
+          familyId,
+          relationshipId: result.data.relationship.relationshipId,
+          action: "added",
+          treeRevision: result.data.treeRevision,
+        });
         saved = [
           ...saved,
           {
@@ -372,6 +380,11 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
     setInitialFormError(null);
     setInitialWarning(null);
     setPhase("success");
+    recordTreeMemberArrival({
+      familyId,
+      memberId: params.created.memberId,
+      treeRevision: currentRevision,
+    });
     router.push(profilePath);
     router.refresh();
   }

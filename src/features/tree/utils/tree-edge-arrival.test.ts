@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { TreeEdgeSnapshot, TreeFlowEdge, TreeRelationshipEdgeData } from "../types";
-import { applyTreeEdgeArrivalDraw, computeTreeEdgeArrivalMotion } from "./tree-edge-arrival";
+import {
+  applyTreeEdgeArrivalDraw,
+  computeTreeEdgeArrivalMotion,
+  computeTreeFoldEdgeGrowthEdgeIds,
+} from "./tree-edge-arrival";
 
 function nextEdge(
   id: string,
@@ -122,5 +126,39 @@ describe("tree edge arrival motion", () => {
     expect(displayEdges[0]?.data?.motion).toBe("draw");
     expect(displayEdges[1]?.data?.motion).toBeUndefined();
     expect(edges[0]?.data?.motion).toBeUndefined();
+  });
+
+  it("grows only edges that appear or change geometry when a branch expands", () => {
+    const previousEdges = [
+      previousEdge("parent-branch:a", ["rel-a"], [{ path: "M 0 0 V 20" }]),
+      previousEdge(
+        "parent-stem:a|b",
+        ["rel-a", "rel-b"],
+        [{ path: "M 5 0 V 10 M 0 10 H 10" }],
+        "trunk",
+      ),
+    ];
+    const nextEdges = [
+      nextEdge("parent-branch:a", ["rel-a"], [{ path: "M 0 0 V 20" }]),
+      nextEdge(
+        "parent-stem:a|b",
+        ["rel-a", "rel-b"],
+        [{ path: "M 5 0 V 10 M 0 10 H 30" }],
+        "trunk",
+      ),
+      nextEdge("parent-branch:new", ["rel-new"], [{ path: "M 20 10 V 40" }]),
+    ];
+    expect(computeTreeFoldEdgeGrowthEdgeIds({ previousEdges, nextEdges })).toEqual([
+      "parent-stem:a|b",
+      "parent-branch:new",
+    ]);
+    expect(
+      computeTreeFoldEdgeGrowthEdgeIds({
+        previousEdges,
+        nextEdges: previousEdges
+          .slice(0, 1)
+          .map((edge) => nextEdge(edge.id, edge.relationshipIds, edge.segments, edge.tone)),
+      }),
+    ).toEqual([]);
   });
 });

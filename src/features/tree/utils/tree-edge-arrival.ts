@@ -273,3 +273,25 @@ export function applyTreeEdgeArrivalDraw(
     ids.has(edge.id) && edge.data ? { ...edge, data: { ...edge.data, motion: "draw" } } : edge,
   );
 }
+
+/**
+ * Fold expansion line growth: edges that appear or change geometry when a
+ * branch unfolds grow from their source, while unchanged edges stay static.
+ */
+export function computeTreeFoldEdgeGrowthEdgeIds(params: {
+  previousEdges: readonly TreeEdgeSnapshot[];
+  nextEdges: readonly TreeFlowEdge[];
+}): string[] {
+  const { previousEdges, nextEdges } = params;
+  const previousById = new Map(previousEdges.map((edge) => [edge.id, edge]));
+  const growthIds: string[] = [];
+  for (const edge of nextEdges) {
+    const data = edge.data;
+    if (!data || data.segments.length === 0) continue;
+    const previous = previousById.get(edge.id);
+    if (!previous || !segmentsEqual(previous.segments, data.segments)) {
+      growthIds.push(edge.id);
+    }
+  }
+  return growthIds;
+}

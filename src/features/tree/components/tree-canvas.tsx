@@ -19,11 +19,13 @@ import type {
   TreeFlowNode,
   TreeFocusRequest,
   TreeFoldMotionDescriptor,
+  TreeMemberArrivalEvent,
 } from "../types";
 import { useTreeCameraMotion } from "../hooks/use-tree-camera-motion";
 import { useTreeEdgeArrival } from "../hooks/use-tree-edge-arrival";
 import { useTreeFoldMotion } from "../hooks/use-tree-fold-motion";
 import { useTreeLayoutMorph } from "../hooks/use-tree-layout-morph";
+import { useTreeMemberArrivalMotion } from "../hooks/use-tree-member-arrival-motion";
 import { applyInitialTreeViewport } from "../utils/apply-initial-tree-viewport";
 import { buildTreeFlowModel } from "../utils/build-tree-flow-model";
 import { getTreeFitPadding } from "../utils/get-tree-fit-padding";
@@ -38,6 +40,7 @@ import {
 } from "../utils/tree-viewport-storage";
 import { TreeAmbientLeaves } from "./tree-ambient-leaves";
 import { TreeCanvasControls } from "./tree-canvas-controls";
+import { TreeCardDeck } from "./tree-card-deck";
 import { TreeEdgeGhosts } from "./tree-edge-ghosts";
 import { TreeLegend } from "./tree-legend";
 import { TreeMemberNode } from "./tree-member-node";
@@ -54,6 +57,7 @@ export type TreeCanvasProps = {
   foldBadgeByMemberId?: Readonly<Record<string, number>>;
   foldFitNonce?: number;
   foldMotion?: TreeFoldMotionDescriptor | null;
+  memberArrival?: TreeMemberArrivalEvent | null;
   onSelectMember: (memberId: string) => void;
 };
 
@@ -64,6 +68,7 @@ export function TreeCanvas({
   foldBadgeByMemberId,
   foldFitNonce,
   foldMotion = null,
+  memberArrival = null,
   onSelectMember,
 }: TreeCanvasProps) {
   const instance = useReactFlow<TreeFlowNode, TreeFlowEdge>();
@@ -71,6 +76,7 @@ export function TreeCanvas({
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const [hintVisible, setHintVisible] = useState(true);
+  const [canvasReady, setCanvasReady] = useState(false);
   const model = useMemo(
     () => buildTreeFlowModel({ tree, selectedMemberId, foldBadgeByMemberId }),
     [tree, selectedMemberId, foldBadgeByMemberId],
@@ -90,6 +96,13 @@ export function TreeCanvas({
     canvasRef,
     reduceMotion: Boolean(reduceMotion),
   });
+  const memberDeal = useTreeMemberArrivalMotion({
+    nodes: foldMotionState.displayNodes,
+    tree,
+    arrival: memberArrival,
+    reduceMotion: Boolean(reduceMotion),
+    ready: canvasReady,
+  });
   const scopeKey = getTreeStorageScopeKey(tree.context);
   const edgeArrival = useTreeEdgeArrival({
     familyId: tree.familyId,
@@ -97,6 +110,8 @@ export function TreeCanvas({
     treeRevision: tree.treeRevision,
     edges: model.edges,
     reduceMotion: Boolean(reduceMotion),
+    foldMotion,
+    ready: canvasReady,
   });
   const displayEdges = useMemo(
     () => applyTreeEdgeArrivalDraw(model.edges, edgeArrival.drawEdgeIds),
@@ -111,6 +126,9 @@ export function TreeCanvas({
   function handleInit(flow: ReactFlowInstance<TreeFlowNode, TreeFlowEdge>): void {
     void applyInitialTreeViewport({ flow, familyId: tree.familyId, tree }).then(() => {
       applyTreeDetailReveal(flow.getZoom());
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => setCanvasReady(true));
+      });
     });
   }
 
@@ -167,6 +185,7 @@ export function TreeCanvas({
       data-tree-fold-entering={foldMotionState.hasFoldEnter ? "true" : "false"}
       data-tree-camera-motion={cameraMotion.cameraMotionActive ? "true" : "false"}
       data-tree-edge-arrival={edgeArrival.active ? "true" : "false"}
+      data-tree-deal={memberDeal.dealing ? "true" : "false"}
       className="our-tree-stage flex h-[min(72vh,660px)] min-h-[480px] w-full flex-col overflow-hidden rounded-[22px] border border-gold-soft/70 bg-surface shadow-card"
     >
       <div
@@ -177,7 +196,7 @@ export function TreeCanvas({
       >
         <div className="our-tree-flow">
           <ReactFlow<TreeFlowNode, TreeFlowEdge>
-            nodes={foldMotionState.displayNodes}
+            nodes={memberDeal.displayNodes}
             edges={displayEdges}
             nodeTypes={TREE_NODE_TYPES}
             edgeTypes={TREE_EDGE_TYPES}
@@ -213,6 +232,7 @@ export function TreeCanvas({
               color="var(--or-gold-decor)"
             />
             <TreeEdgeGhosts edges={edgeArrival.fadeEdges} />
+            <TreeCardDeck center={memberDeal.deckCenter} />
           </ReactFlow>
         </div>
         <TreeAmbientLeaves />

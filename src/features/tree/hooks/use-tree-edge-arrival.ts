@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   TREE_EDGE_ARRIVAL_BUFFER_MS,
   TREE_EDGE_DRAW_DURATION_MS,
   TREE_EDGE_FADE_DURATION_MS,
 } from "../constants/tree-display";
-import type { TreeEdgeSnapshot, TreeFlowEdge } from "../types";
+import type { TreeEdgeSnapshot, TreeFlowEdge, TreeFoldMotionDescriptor } from "../types";
 import {
   clearTreeEdgeArrival,
   computeTreeEdgeArrivalMotion,
+  computeTreeFoldEdgeGrowthEdgeIds,
   readTreeEdgeArrival,
   readTreeEdgeSnapshot,
   saveTreeEdgeSnapshot,
@@ -41,27 +42,50 @@ export function useTreeEdgeArrival(params: {
   treeRevision: number;
   edges: TreeFlowEdge[];
   reduceMotion: boolean;
+  foldMotion?: TreeFoldMotionDescriptor | null;
+  ready: boolean;
 }): { drawEdgeIds: readonly string[]; fadeEdges: readonly TreeEdgeSnapshot[]; active: boolean } {
-  const { familyId, scopeKey, treeRevision, edges, reduceMotion } = params;
+  const {
+    familyId,
+    scopeKey,
+    treeRevision,
+    edges,
+    reduceMotion,
+    foldMotion = null,
+    ready,
+  } = params;
   const identityKey = `${familyId}:${scopeKey}:${treeRevision}`;
   const [arrival, setArrival] = useState<TreeEdgeArrivalState | null>(null);
+  const foldNonceRef = useRef(0);
 
   useIsomorphicLayoutEffect(() => {
     const motionEnabled = !reduceMotion && getTreeMotionDuration() > 0;
     const intent = readTreeEdgeArrival(familyId);
+    if (intent && !ready) return;
+    const previousEdges = readTreeEdgeSnapshot(familyId, scopeKey) ?? [];
+    const foldExpanded = foldMotion?.kind === "expand" && foldMotion.nonce !== foldNonceRef.current;
+    if (foldMotion) foldNonceRef.current = foldMotion.nonce;
+    let drawEdgeIds: string[] = [];
+    let fadeEdges: TreeEdgeSnapshot[] = [];
     if (intent) {
-      const previousEdges = readTreeEdgeSnapshot(familyId, scopeKey) ?? [];
       const motion = computeTreeEdgeArrivalMotion({ previousEdges, nextEdges: edges, intent });
       clearTreeEdgeArrival(familyId);
-      if (motionEnabled && (motion.drawEdgeIds.length > 0 || motion.fadeEdges.length > 0)) {
-        arrivalSequence += 1;
-        setArrival({
-          key: identityKey,
-          nonce: arrivalSequence,
-          drawEdgeIds: motion.drawEdgeIds,
-          fadeEdges: motion.fadeEdges,
-        });
+      drawEdgeIds = [...motion.drawEdgeIds];
+      fadeEdges = [...motion.fadeEdges];
+    }
+    if (foldExpanded) {
+      for (const edgeId of computeTreeFoldEdgeGrowthEdgeIds({ previousEdges, nextEdges: edges })) {
+        if (!drawEdgeIds.includes(edgeId)) drawEdgeIds.push(edgeId);
       }
+    }
+    if (motionEnabled && (drawEdgeIds.length > 0 || fadeEdges.length > 0)) {
+      arrivalSequence += 1;
+      setArrival({
+        key: identityKey,
+        nonce: arrivalSequence,
+        drawEdgeIds,
+        fadeEdges,
+      });
     }
     saveTreeEdgeSnapshot(familyId, scopeKey, edges);
     setArrival((current) => {
@@ -70,7 +94,7 @@ export function useTreeEdgeArrival(params: {
       if (!motionEnabled) return null;
       return current;
     });
-  }, [familyId, scopeKey, identityKey, edges, reduceMotion]);
+  }, [familyId, scopeKey, identityKey, edges, reduceMotion, foldMotion, ready]);
 
   const activeArrival = arrival && arrival.key === identityKey ? arrival : null;
   const arrivalNonce = activeArrival?.nonce ?? null;

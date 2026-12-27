@@ -1,15 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { TREE_CONTENT } from "../constants/tree-content";
-import { TREE_FILTER_ALL_VALUE, TREE_LIFE_STATUS_FILTER_OPTIONS } from "../constants/tree-display";
+import {
+  TREE_FILTER_ALL_VALUE,
+  TREE_LIFE_STATUS_FILTER_OPTIONS,
+  TREE_MEMBER_ARRIVAL_EVENT_TTL_MS,
+} from "../constants/tree-display";
 import type {
   FamilyTreeData,
   TreeBranchFoldControl,
   TreeDirectoryMember,
   TreeFocusRequest,
   TreeFoldMotionDescriptor,
+  TreeMemberArrivalEvent,
   TreeMemberView,
   TreeRootCandidate,
   TreeViewMode,
@@ -38,6 +43,7 @@ import {
   readStoredCollapsedBranchKeys,
   saveStoredCollapsedBranchKeys,
 } from "../utils/tree-fold-storage";
+import { resolveMemberArrivalFolds } from "../utils/tree-member-arrival";
 import { getTreeStorageScopeKey } from "../utils/tree-viewport-storage";
 import { MOTION_EASING } from "@/lib/constants/ui/motion";
 import { TreeBoard } from "./tree-board";
@@ -48,6 +54,8 @@ import { TreeRootUnset } from "./tree-root-unset";
 import { TreeSearchResults } from "./tree-search-results";
 import { TreeTemporaryMemberView } from "./tree-temporary-member-view";
 import { TreeToolbar } from "./tree-toolbar";
+
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export type TreeWorkspaceProps = {
   familyId: string;
@@ -84,11 +92,13 @@ export function TreeWorkspace({
   const [temporaryMemberId, setTemporaryMemberId] = useState<string | null>(null);
   const [foldFitNonce, setFoldFitNonce] = useState(0);
   const [foldMotion, setFoldMotion] = useState<TreeFoldMotionDescriptor | null>(null);
+  const [memberArrival, setMemberArrival] = useState<TreeMemberArrivalEvent | null>(null);
   const [collapsedKeys, setCollapsedKeys] = useState<string[]>(() =>
     buildDefaultCollapsedBranchKeys(tree),
   );
   const focusSequence = useRef(0);
   const foldMotionSequence = useRef(0);
+  const memberArrivalSequence = useRef(0);
 
   useTreeIdentityReset({
     identity: identityKey,
@@ -102,19 +112,47 @@ export function TreeWorkspace({
       setTemporaryMemberId(null);
       setFoldFitNonce(0);
       setFoldMotion(null);
+      setMemberArrival(null);
       setCollapsedKeys(
         readStoredCollapsedBranchKeys(familyId, scopeKey) ?? buildDefaultCollapsedBranchKeys(tree),
       );
     },
   });
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const stored = readStoredCollapsedBranchKeys(familyId, scopeKey);
-      setCollapsedKeys(stored ?? buildDefaultCollapsedBranchKeys(tree));
-    }, 0);
-    return () => window.clearTimeout(timer);
+  useIsomorphicLayoutEffect(() => {
+    const stored = readStoredCollapsedBranchKeys(familyId, scopeKey);
+    const resolved = resolveMemberArrivalFolds({
+      familyId,
+      scopeKey,
+      tree,
+      baseCollapsedKeys: stored ?? buildDefaultCollapsedBranchKeys(tree),
+    });
+    setCollapsedKeys((current) =>
+      current.length === resolved.collapsedKeys.length &&
+      current.every((key, index) => key === resolved.collapsedKeys[index])
+        ? current
+        : resolved.collapsedKeys,
+    );
+    setMemberArrival((current) =>
+      resolved.arrivedMemberIds.length > 0
+        ? {
+            nonce: (memberArrivalSequence.current += 1),
+            memberIds: resolved.arrivedMemberIds,
+          }
+        : current,
+    );
   }, [familyId, scopeKey, tree]);
+
+  useEffect(() => {
+    const timer =
+      memberArrival !== null
+        ? window.setTimeout(() => setMemberArrival(null), TREE_MEMBER_ARRIVAL_EVENT_TTL_MS)
+        : null;
+    return () => {
+      const cancel = timer !== null ? window.clearTimeout : () => undefined;
+      cancel(timer ?? 0);
+    };
+  }, [memberArrival]);
 
   const generationOptions = useMemo(
     () => buildTreeGenerationFilterOptions(tree.members),
@@ -374,6 +412,7 @@ export function TreeWorkspace({
                   foldBadges={foldBadges}
                   foldFitNonce={foldFitNonce}
                   foldMotion={foldMotion}
+                  memberArrival={memberArrival}
                   foldControls={selectedFoldControls}
                   onToggleFold={handleToggleFold}
                   onSelectMember={handleSelectMember}
