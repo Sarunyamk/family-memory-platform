@@ -186,6 +186,8 @@ export const MEMORIES_CONTENT = {
   playerCounterMiddle: "จาก",
   playerUnavailable: "สื่อนี้ยังไม่พร้อมหรือถูกซ่อนอยู่",
   playerVideoUnsupported: "ไม่สามารถโหลดวิดีโอได้",
+  playerClosingTitle: "จบความทรงจำ",
+  playerClosingNote: "ขอบคุณที่อ่านจนจบ",
   sceneUploadLabel: "อัปโหลดรูปหรือวิดีโอใหม่เป็นฉาก",
   sceneUploadConsent: "ข้าพเจ้ามีสิทธิ์อัปโหลดไฟล์นี้และยินยอมให้ใช้ในความทรงจำนี้",
   sceneUploadConsentRequired: "กรุณายืนยันสิทธิ์ก่อนอัปโหลดไฟล์",

@@ -9,6 +9,7 @@ import { joinClassNames } from "@/lib/styles/join-class-names";
 import { MEMORIES_CONTENT } from "../constants/memories-content";
 import { useMemoryScenePlayer } from "../hooks/use-memory-scene-player";
 import type { MemoryDetailSceneDisplay } from "../types";
+import { MemorySceneClosingCard } from "./memory-scene-closing-card";
 
 function PlayerUnavailable() {
   return (
@@ -118,6 +119,7 @@ export function MemoryScenePlayer({ familyId, scenes }: MemoryScenePlayerProps) 
           {MEMORIES_CONTENT.playerNext}
         </Button>
       </div>
+      {player.isLast ? <MemorySceneClosingCard familyId={familyId} /> : null}
     </section>
   ) : null;
 }

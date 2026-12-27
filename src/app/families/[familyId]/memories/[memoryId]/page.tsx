@@ -11,6 +11,7 @@ import { MemoryLifecycleActions } from "@/features/memories/components/memory-li
 import { MemorySceneManager } from "@/features/memories/components/memory-scene-manager";
 import { MemoryScenePlayer } from "@/features/memories/components/memory-scene-player";
 import { MemoryLikeControl } from "@/features/memories/components/memory-like-control";
+import { MemoryLikeProvider } from "@/features/memories/components/memory-like-provider";
 import { MemoryTagActions } from "@/features/memories/components/memory-tag-actions";
 import { loadMemoryDetailPageData } from "@/features/memories/server/load-memory-detail-page-data";
 import { buildMemoryDetailDisplay } from "@/features/memories/utils/build-memory-detail-display";
@@ -165,105 +166,107 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
           )}
         </section>
 
-        {likes ? (
-          <section
-            aria-labelledby="memory-detail-likes-heading"
-            className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-soft"
-          >
+        <MemoryLikeProvider
+          familyId={familyId}
+          memoryId={display.memoryId}
+          initialLikes={likes}
+          canToggle={!display.archived}
+        >
+          {likes ? (
+            <section
+              aria-labelledby="memory-detail-likes-heading"
+              className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-soft"
+            >
+              <h2
+                id="memory-detail-likes-heading"
+                className="font-serif text-h2 font-semibold text-foreground"
+              >
+                {MEMORIES_CONTENT.detailLikesTitle}
+              </h2>
+              <MemoryLikeControl />
+            </section>
+          ) : null}
+
+          <section aria-labelledby="memory-detail-scenes-heading" className="flex flex-col gap-4">
             <h2
-              id="memory-detail-likes-heading"
+              id="memory-detail-scenes-heading"
               className="font-serif text-h2 font-semibold text-foreground"
             >
-              {MEMORIES_CONTENT.detailLikesTitle}
+              {MEMORIES_CONTENT.detailScenesTitle}
             </h2>
-            <MemoryLikeControl
-              familyId={familyId}
-              memoryId={display.memoryId}
-              initialLikes={likes}
-              canToggle={!display.archived}
-            />
-          </section>
-        ) : null}
-
-        <section aria-labelledby="memory-detail-scenes-heading" className="flex flex-col gap-4">
-          <h2
-            id="memory-detail-scenes-heading"
-            className="font-serif text-h2 font-semibold text-foreground"
-          >
-            {MEMORIES_CONTENT.detailScenesTitle}
-          </h2>
-          {display.scenes.length > 0 ? (
-            <MemoryScenePlayer
-              key={`player-${display.memoryId}-${display.scenes.length}`}
-              familyId={familyId}
-              scenes={display.scenes}
-            />
-          ) : null}
-          {display.scenes.length === 0 ? (
-            <EmptyState
-              title={MEMORIES_CONTENT.detailScenesEmptyTitle}
-              description={MEMORIES_CONTENT.detailScenesEmptyDescription}
-            />
-          ) : (
-            <ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {display.scenes.map((scene, index) => {
-                const sceneNumber = index + 1;
-                const isVideo = scene.mediaType === "video";
-                const canShowMedia = Boolean(scene.mediaId) && !scene.unavailableReason;
-                const altPrefix = isVideo
-                  ? MEMORIES_CONTENT.detailSceneVideoAltPrefix
-                  : MEMORIES_CONTENT.detailSceneAltPrefix;
-                return (
-                  <li key={scene.sceneId}>
-                    <article className="flex h-full flex-col overflow-hidden rounded-[20px] border border-gold-soft/70 bg-surface/95 shadow-soft">
-                      <div
-                        className={
-                          isVideo
-                            ? "relative aspect-video w-full overflow-hidden border-b border-gold-soft/60 bg-gold-pale/60"
-                            : "relative aspect-[4/3] w-full overflow-hidden border-b border-gold-soft/60 bg-gold-pale/60"
-                        }
-                      >
-                        {canShowMedia && scene.mediaId ? (
-                          isVideo ? (
-                            <MediaImage
-                              familyId={familyId}
-                              mediaId={scene.mediaId}
-                              variant="poster"
-                              alt={`${altPrefix} ${sceneNumber}`}
-                              className="h-full w-full object-cover"
-                              fallback={<SceneMediaFallback />}
-                            />
-                          ) : (
-                            <AmbientPhotoFloat variant={index} className="relative h-full w-full">
+            {display.scenes.length > 0 ? (
+              <MemoryScenePlayer
+                key={`player-${display.memoryId}-${display.scenes.length}`}
+                familyId={familyId}
+                scenes={display.scenes}
+              />
+            ) : null}
+            {display.scenes.length === 0 ? (
+              <EmptyState
+                title={MEMORIES_CONTENT.detailScenesEmptyTitle}
+                description={MEMORIES_CONTENT.detailScenesEmptyDescription}
+              />
+            ) : (
+              <ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {display.scenes.map((scene, index) => {
+                  const sceneNumber = index + 1;
+                  const isVideo = scene.mediaType === "video";
+                  const canShowMedia = Boolean(scene.mediaId) && !scene.unavailableReason;
+                  const altPrefix = isVideo
+                    ? MEMORIES_CONTENT.detailSceneVideoAltPrefix
+                    : MEMORIES_CONTENT.detailSceneAltPrefix;
+                  return (
+                    <li key={scene.sceneId}>
+                      <article className="flex h-full flex-col overflow-hidden rounded-[20px] border border-gold-soft/70 bg-surface/95 shadow-soft">
+                        <div
+                          className={
+                            isVideo
+                              ? "relative aspect-video w-full overflow-hidden border-b border-gold-soft/60 bg-gold-pale/60"
+                              : "relative aspect-[4/3] w-full overflow-hidden border-b border-gold-soft/60 bg-gold-pale/60"
+                          }
+                        >
+                          {canShowMedia && scene.mediaId ? (
+                            isVideo ? (
                               <MediaImage
                                 familyId={familyId}
                                 mediaId={scene.mediaId}
-                                variant="preview"
+                                variant="poster"
                                 alt={`${altPrefix} ${sceneNumber}`}
                                 className="h-full w-full object-cover"
                                 fallback={<SceneMediaFallback />}
                               />
-                            </AmbientPhotoFloat>
-                          )
-                        ) : (
-                          <p className="grid h-full w-full place-items-center bg-gold-pale/70 p-4 text-center text-meta font-medium text-muted">
-                            {MEMORIES_CONTENT.detailSceneUnavailable}
+                            ) : (
+                              <AmbientPhotoFloat variant={index} className="relative h-full w-full">
+                                <MediaImage
+                                  familyId={familyId}
+                                  mediaId={scene.mediaId}
+                                  variant="preview"
+                                  alt={`${altPrefix} ${sceneNumber}`}
+                                  className="h-full w-full object-cover"
+                                  fallback={<SceneMediaFallback />}
+                                />
+                              </AmbientPhotoFloat>
+                            )
+                          ) : (
+                            <p className="grid h-full w-full place-items-center bg-gold-pale/70 p-4 text-center text-meta font-medium text-muted">
+                              {MEMORIES_CONTENT.detailSceneUnavailable}
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex flex-1 flex-col gap-1 p-4">
+                          <p className="text-meta text-muted">
+                            {`${MEMORIES_CONTENT.detailScenePositionPrefix} ${sceneNumber}`}
                           </p>
-                        )}
-                      </div>
-                      <div className="flex flex-1 flex-col gap-1 p-4">
-                        <p className="text-meta text-muted">
-                          {`${MEMORIES_CONTENT.detailScenePositionPrefix} ${sceneNumber}`}
-                        </p>
-                        {scene.text ? <p className="text-body text-ink-2">{scene.text}</p> : null}
-                      </div>
-                    </article>
-                  </li>
-                );
-              })}
-            </ol>
-          )}
-        </section>
+                          {scene.text ? <p className="text-body text-ink-2">{scene.text}</p> : null}
+                        </div>
+                      </article>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </section>
+        </MemoryLikeProvider>
       </div>
     </FamilyAppShell>
   );

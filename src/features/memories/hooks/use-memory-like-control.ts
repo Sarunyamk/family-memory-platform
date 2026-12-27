@@ -6,6 +6,13 @@ import type { MemoryLikeStateView } from "../types";
 import { nextMemoryLikeBloom, type MemoryLikeBloom } from "../utils/memory-like-bloom";
 import { requestSetMemoryLike } from "../utils/request-set-memory-like";
 
+export type MemoryLikeToggleSource = "section" | "closing";
+
+type MemoryLikeToggleError = {
+  source: MemoryLikeToggleSource;
+  message: string;
+};
+
 export function useMemoryLikeControl(params: {
   familyId: string;
   memoryId: string;
@@ -16,9 +23,9 @@ export function useMemoryLikeControl(params: {
   const [likes, setLikes] = useState<MemoryLikeStateView>(initialLikes);
   const [bloom, setBloom] = useState<MemoryLikeBloom | null>(null);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<MemoryLikeToggleError | null>(null);
 
-  async function performToggle(): Promise<void> {
+  async function performToggle(source: MemoryLikeToggleSource): Promise<void> {
     setPending(true);
     setError(null);
     const envelope = await requestSetMemoryLike({
@@ -28,17 +35,25 @@ export function useMemoryLikeControl(params: {
     });
     setPending(false);
     if (!envelope.ok) {
-      setError(formatApiErrorNotice(envelope.error));
+      setError({ source, message: formatApiErrorNotice(envelope.error) });
       return;
     }
     setLikes(envelope.data);
     setBloom((previous) => nextMemoryLikeBloom(previous, envelope.data.likedByViewer));
   }
 
-  function toggleLike(): void {
+  function toggleLike(source: MemoryLikeToggleSource = "section"): void {
     if (!canToggle || pending) return;
-    void performToggle();
+    void performToggle(source);
   }
 
-  return { likes, bloom, pending, error, toggleLike };
+  return {
+    likes,
+    bloom,
+    pending,
+    canToggle,
+    sectionError: error?.source === "section" ? error.message : null,
+    closingError: error?.source === "closing" ? error.message : null,
+    toggleLike,
+  };
 }

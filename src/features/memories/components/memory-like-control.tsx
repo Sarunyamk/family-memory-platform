@@ -1,40 +1,28 @@
 "use client";
 
+import { useContext } from "react";
 import { Badge } from "@/components/ui/badge";
 import { MEMORIES_CONTENT } from "../constants/memories-content";
-import { useMemoryLikeControl } from "../hooks/use-memory-like-control";
-import type { MemoryLikeStateView } from "../types";
+import { MemoryLikeContext } from "../hooks/memory-like-context";
 import { MemoryLikeChip } from "./memory-like-chip";
 
-export type MemoryLikeControlProps = {
-  familyId: string;
-  memoryId: string;
-  initialLikes: MemoryLikeStateView;
-  canToggle: boolean;
-};
-
-export function MemoryLikeControl({
-  familyId,
-  memoryId,
-  initialLikes,
-  canToggle,
-}: MemoryLikeControlProps) {
-  const control = useMemoryLikeControl({ familyId, memoryId, initialLikes, canToggle });
-  const buttonLabel = control.pending
+export function MemoryLikeControl() {
+  const control = useContext(MemoryLikeContext);
+  const buttonLabel = control?.pending
     ? MEMORIES_CONTENT.likeSaving
-    : control.likes.likedByViewer
+    : control?.likes.likedByViewer
       ? MEMORIES_CONTENT.likeActionSelected
       : MEMORIES_CONTENT.likeAction;
 
-  return (
+  return control ? (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        {canToggle ? (
+        {control.canToggle ? (
           <MemoryLikeChip
             pressed={control.likes.likedByViewer}
             label={`${buttonLabel} ${control.likes.count}`}
             bloom={control.bloom}
-            onToggle={control.toggleLike}
+            onToggle={() => control.toggleLike("section")}
           />
         ) : (
           <Badge tone="neutral">
@@ -45,9 +33,9 @@ export function MemoryLikeControl({
           {`${MEMORIES_CONTENT.favoriteSummaryPrefix} ${control.likes.count} ${MEMORIES_CONTENT.favoriteSummarySuffix}`}
         </p>
       </div>
-      {control.error ? (
+      {control.sectionError ? (
         <p role="alert" className="our-notice-reveal text-meta font-medium text-danger">
-          {`${MEMORIES_CONTENT.detailLikesErrorPrefix}${control.error}`}
+          {`${MEMORIES_CONTENT.detailLikesErrorPrefix}${control.sectionError}`}
         </p>
       ) : null}
       <div className="flex flex-col gap-1">
@@ -67,5 +55,5 @@ export function MemoryLikeControl({
         )}
       </div>
     </div>
-  );
+  ) : null;
 }
