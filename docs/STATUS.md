@@ -25,12 +25,24 @@
 - **Phase 5 — Memories:** 🔄 backend + UI Slices 1–6D + IT-011 2C-3a duplicate uploads + targeted closure smokes ทำแล้ว แต่ยังไม่ปิด:
   - ยังเปิด: full e2e/integration/axe/device/perf, video upload/player transition, persistent real-R2 `upload_new` browser proof
   - IT-016 security/privacy; IT-017 export; IT-018 privacy request; IT-024 audit expansion
-  - Memories/Life Book motion M2/M3 — M2.1 committed `c417252` (ADR-0111); M2.2 Mascot goodbye wave on sign-out committed `e95a24e` (ADR-0112); เหลือ M2.3–M2.11 และ M3
+  - Memories/Life Book motion M2/M3 — M2.1 committed `c417252` (ADR-0111); M2.2 committed `e95a24e` (ADR-0112); M2.3 Mascot `memoryFound` หลัง publish สำเร็จ committed `9d9a964` (ADR-0113); เหลือ M2.4–M2.11 และ M3
 - **Phase 6 — MVP Release Readiness:** ⏳ ยังไม่เริ่ม (IT-019 Ops jobs, IT-020 QA suites, IT-021 staging/prod deploy + backup/restore drill; production/proof migration deploy; HEIC/iPhone/Android/device proofs; Motion M5)
 - **Phase 7 — Should Features:** ⏳ ยังไม่เริ่ม (IT-022 On This Day เว็บ, IT-023 Time Capsule; audit/motion ที่เกี่ยวข้อง); LINE ไม่อยู่ใน scope (ADR-0025/0026)
 
 ## งานล่าสุด
 
+- **Motion backlog M2.3 — AtteeMascot `memoryFound` after successful Memory publish (2026-12-27 — committed `9d9a964` (code), ADR-0113):**
+  - Decision: เลือก surface **inline success notice ใน `MemoryLifecycleActions` บน Memory detail หลัง publish 200** (ไม่เลือก cross-route “เปิดความทรงจำที่เพิ่งเผยแพร่”); mascot เป็น decorative `aria-hidden` ใน banner `role="status"` เดิม ไม่บัง/ไม่กลบเนื้อหา; แสดงเฉพาะ publish success, action อื่น/error ไม่แสดง
+  - `src/features/memories/utils/memory-found-notice.ts` (+`.test.ts`): `shouldShowMemoryFoundMascot({noticeMessage, noticeAction})` → true เฉพาะ publish + มี notice; unit +2
+  - `use-memory-lifecycle-actions.ts`: เพิ่ม `noticeAction`, เคลียร์เมื่อเริ่ม action/confirm/refresh, ตั้งพร้อม `noticeMessage` เมื่อสำเร็จ; `memory-lifecycle-actions.tsx`: banner `role="status"` แสดง `AtteeMascot size="sm" state="memoryFound"` (photo accessory) เฉพาะ publish success + ข้อความเดิม
+  - docs: ADR-0113 + motion-requirements (§15.2/§15.11) + STATUS/PROGRESS/work-plan/roadmap/README/INDEX/implementation-tasks/registry
+  - unit +2 (**287 passed / 47 skipped**, 88 passed / 14 skipped files), `format:check`/`lint` (0 warnings)/`typecheck`/`build` ผ่าน; targeted browser smoke production build + dev DB (`smoke-motion-mascot-memory-found.mjs`) ผ่าน:
+    - desktop 1280×1000 success (real publish, route หน่วง 350ms): ระหว่าง pending ไม่มี mascot/notice; response 200 → mascot ปรากฏ ~130ms หลัง response, notice “เผยแพร่ความทรงจำแล้ว”, mascot 69×96 อยู่ภายใน notice 918×118, photo accessory มีจริง, `aria-hidden="true"`, 2 running animations; overflow 0; axe main 0; no page errors
+    - desktop failure 503: error alert, ไม่มี mascot, ปุ่มเผยแพร่กลับกดได้, overflow 0; no page errors
+    - reduced desktop: mascot + notice แสดง, transform none, animations 0, eyes/accessory animation none; overflow 0; no page errors
+    - mobile 390×844 touch: notice + mascot 69×96 ภายใน notice 324×118, overflow 0, axe main 0; screenshot ตรวจแล้ว; no page errors
+    - cleanup: ลบ draft memory ที่ทดสอบผ่าน API — fixture กลับเหลือ 2 memories เดิม (`ทริปเชียงใหม่` published, `วันเกิดคุณยาย` archived)
+  - **ยังไม่ได้รัน:** full e2e/integration/axe full-page/device/perf, Firefox/Safari/200% zoom, real-device visual/frame-rate; desktop screenshot; surface “เปิดความทรงจำที่เพิ่งเผยแพร่”; action ต่อเนื่อง publish→unpublish ใน browser; axe scope `main`
 - **Motion backlog M2.2 — AtteeMascot goodbye wave on sign-out (2026-12-27 — committed `e95a24e` (code), ADR-0112):**
   - `src/features/auth/utils/sign-out-goodbye.ts` (+`.test.ts`): `SIGN_OUT_GOODBYE_DURATION_MS = 600`, `getSignOutGoodbyeRemainingMs({startedAt, now, reduceMotion})` (cap 600ms, reduced/invalid → 0, slow logout → 0); unit +3
   - `useSignOut`: request เริ่มทันทีพร้อม animation; state `goodbye` + effect timer ล้างที่ 600ms (timeout fallback); สำเร็จรอเฉพาะ remaining แล้ว `window.location.assign("/")`; ล้มเหลวยกเลิก goodbye/error/คืนปุ่มทันที; reduced motion ไม่แสดง goodbye/ไม่รอ
@@ -105,7 +117,7 @@
 
 ## ลำดับถัดไป (ตามคำสั่งผู้ใช้ 2026-12-26)
 
-1. **ปิด Motion ก่อนไป Boards:** เริ่ม **M2.3 Mascot `memoryFound` หลัง publish สำเร็จ/เปิด memory ใหม่** (M2.2 Mascot goodbye wave on sign-out committed `e95a24e`, ADR-0112; M2.1 committed `c417252`, ADR-0111; M1.1–M1.7 ครบแล้ว) → M2.4–M2.11 → Memories/Life Book M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
+1. **ปิด Motion ก่อนไป Boards:** เริ่ม **M2.4 Like heart bloom หลัง Like/Unlike 200** (M2.3 Mascot `memoryFound` หลัง publish สำเร็จ committed `9d9a964`, ADR-0113; M2.2 committed `e95a24e`, ADR-0112; M2.1 committed `c417252`, ADR-0111; M1.1–M1.7 ครบแล้ว) → M2.5–M2.11 → Memories/Life Book M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
 2. **จึงเริ่ม Boards:** IT-013 Board core/UI + Motion M4 → IT-014 Realtime + capacity proof
 3. **งานค้างอื่นที่ติดตามต่อ (ไม่ตกหล่น):** IT-011 Slice 2C consent hold/cleanup, Foundation management UI (account/admin/family/groups/roles/capability/quota/audit), IT-016 security, IT-017 export, IT-018 privacy flow, IT-024 audit, Phase 6 Ops/QA/deploy/restore drill/production-proof migrations/HEIC-device proof, Phase 7 On This Day/Time Capsule — รายละเอียดใน [work-plan](work-plan.md)
 
