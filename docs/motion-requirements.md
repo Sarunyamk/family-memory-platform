@@ -20,9 +20,9 @@
 | Level | ช่วงเวลา | ใช้กับ | สถานะ |
 | --- | --- | --- | --- |
 | Instant Feedback | 0–100 ms | focus, สีปุ่ม, input, สถานะตอบสนองทันที | token `MOTION_LEVELS.instant` |
-| Micro-interaction | 100–250 ms | button, checkbox, toggle, hover, chip | token `MOTION_LEVELS.micro`; shared primitives ใช้แล้ว |
-| Component Transition | 200–400 ms | modal, tab, menu, accordion, filter, page fade | token `MOTION_LEVELS.component`; page/toolbar/panel ใช้แล้ว |
-| Signature Interaction | 400–800 ms | card-to-book, tree growth, page flip | token `MOTION_LEVELS.signature`; บางส่วนใช้กับ logo/book/branch |
+| Micro-interaction | 100–250 ms | button, checkbox, toggle, hover, chip | token `MOTION_LEVELS.micro`; shared primitives + logo opacity (ADR-0126) ใช้แล้ว |
+| Component Transition | 200–400 ms | modal, tab, menu, accordion, filter, page fade | token `MOTION_LEVELS.component`; page/toolbar/panel + mood neutral/calm ใช้แล้ว (ADR-0126) |
+| Signature Interaction | 400–800 ms | card-to-book, tree growth, page flip | token `MOTION_LEVELS.signature`; logo/branch/scroll reveal/book shell ใช้แล้ว (ADR-0126) |
 | Cinematic Experience | 800–2,000 ms หรือผูกกับ scroll | Homepage journey, Time Capsule, celebration | token `MOTION_LEVELS.cinematic`; ใช้กับ scroll scenes บางฉาก |
 | Ambient (แยกประเภท) | ต่อเนื่อง (2.8–36s loops) | background, leaves, clouds, sunlight, mascot idle | CSS ambient animations + pause hooks |
 
@@ -252,7 +252,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 ### 15.6 Emotional Animation (ดู §11)
 
 - [ ] **Trigger จริงตามเหตุการณ์:** เพิ่มสมาชิกใหม่ (leaf sprout), วันเกิด (cake/confetti), วันครบรอบ, On This Day, พบภาพเก่า, อ่านเรื่องผู้ล่วงลับ (soft fade), เปิด Time Capsule, บันทึกเรื่องแรก
-- [ ] **ใช้ `MOTION_MOODS` จริงใน component:** ตอนนี้ประกาศ/ทดสอบ token ใน `src/lib/constants/ui/motion.ts` แล้ว แต่ยังไม่มี component อ้างอิง (ต้องเลือก mood ตามเหตุการณ์ก่อนใช้)
+- [x] **ใช้ `MOTION_MOODS` จริงใน component:** `buildMemoryBloomStyle` (`reflective`, ADR-0095) + M5.1 token adoption (`neutral`/`calm`/`playful` ใน PageTransition, profile book experience, VerifiedNotice, logo, tree/card/nav pills, ADR-0126, 2026-12-27) — เลือก mood ตามเหตุการณ์ ไม่ใช้ speed เดียวทุกจุด
 
 ### 15.7 Easter Eggs & Discovery (ดู §12 — optional ไม่บล็อกฟังก์ชันหลัก)
 
@@ -267,7 +267,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 
 ### 15.8 Motion Levels / Token Adoption (ดู §2–§3)
 
-- [ ] **ใช้ `MOTION_LEVELS` / `MOTION_MOODS` ใน component จริง:** เริ่มใช้แล้วใน `buildMemoryBloomStyle` (`MOTION_MOODS.reflective` + `MOTION_LEVELS.micro`, 2026-12-26 ADR-0095); component อื่นยังใช้ `MOTION_DURATIONS`/`MOTION_SPRINGS` เดิม (คงค่าเดิมหรือ map ให้ตรงระดับก่อน refactor)
+- [x] **ใช้ `MOTION_LEVELS` / `MOTION_MOODS` ใน component จริง:** เริ่มใช้ใน `buildMemoryBloomStyle` (`MOTION_MOODS.reflective` + `MOTION_LEVELS.micro`, 2026-12-26 ADR-0095); M5.1 เปลี่ยน component/hook เดิมที่ใช้ `MOTION_DURATIONS`/`MOTION_SPRINGS` + literal durations เป็น `MOTION_LEVELS`/`MOTION_MOODS` ทั้งหมด (PageTransition neutral, ScrollReveal signature, MemberProfileBookExperience calm/neutral/signature, VerifiedNotice playful, BranchingRootsLogo signature/micro/playful, NavActiveIndicator/TreeViewSwitch calm, tree inline neutral, useTreeCardMotion playful/calm/neutral; คง legacy tokens เป็น deprecated เฉย ๆ ไม่มี runtime import) 2026-12-27, ADR-0126; unit +2 (322 passed), browser smoke home/profile/tree/reduced + regression smokes ผ่าน
 
 ### 15.9 Definition of Done ที่ยังเปิด (ดู §13)
 
@@ -315,8 +315,8 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 
 #### M5 — Token adoption + QA / device proof (ก่อนปิด Phase / go-live)
 
-1. ใช้ `MOTION_LEVELS`/`MOTION_MOODS` ใน component เดิมที่ยังใช้ `MOTION_DURATIONS`/`MOTION_SPRINGS` (คงค่าเดิมหรือ map ให้ตรงระดับก่อน refactor)
-2. ตรวจ DoD §15.9 ให้ครบ: feedback ทุก state, หยุด/เปลี่ยนทิศเมื่อกดซ้ำ, performance มือถือจริง (LCP/CLS/INP/30fps), Firefox/Safari/200% zoom/device, visual review + Playwright trace/video, user approval
+1. ใช้ `MOTION_LEVELS`/`MOTION_MOODS` ใน component เดิมที่ยังใช้ `MOTION_DURATIONS`/`MOTION_SPRINGS` (คงค่าเดิมหรือ map ให้ตรงระดับก่อน refactor) — **Implemented 2026-12-27 (ADR-0126, M5.1):** runtime component/hook ทั้งหมดใช้ `MOTION_LEVELS`/`MOTION_MOODS` (deprecated legacy tokens ไม่ถูก import; บังคับด้วย unit test), spring สำคัญแปลงเป็น duration/bounce จาก mood; unit +2, smoke home/profile/tree/reduced + regression ผ่าน
+2. ตรวจ DoD §15.9 ให้ครบ: feedback ทุก state, หยุด/เปลี่ยนทิศเมื่อกดซ้ำ, performance มือถือจริง (LCP/CLS/INP/30fps), Firefox/Safari/200% zoom/device, visual review + Playwright trace/video, user approval — **ยังเปิด:** M5.2 feedback/repeat-direction audit ทำได้ก่อน Boards; device/performance/Firefox/Safari/visual review/trace/user approval อยู่ Phase 6
 
 ### 15.11 ไอเดีย Motion/Animation ที่เสนอเพิ่ม (2026-12-26 — ยังไม่เริ่ม ต้องอนุมัติ scope)
 
@@ -337,5 +337,5 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 **หมายเหตุการพึ่งพา/การตัดสินใจ:**
 - `birthday` trigger ต้องมีวัน/เดือนเกิดของ Member ซึ่งข้อมูลปัจจุบันเก็บเพียงปีเกิด พ.ศ. → รอการตัดสินใจ product/Phase 7 ก่อนผูก trigger (มี accessory `cake` พร้อมแล้ว)
 - `timeCapsule`/On This Day อยู่ใน Phase 7 (ยังไม่มีหน้า)
-- M1.3 (ADR-0106) และ M1.6 (ADR-0109) resolved: เลือก CSS/Motion/canvas ที่มีอยู่ + fallback ไม่ใช้ View Transitions API เป็นแนวทางหลัก (ลด browser/async-navigation complexity และไม่ต้องมีโค้ดสองชุด); M1.1–M1.7 ครบแล้ว (M1.7 ADR-0110); M2.1 Pointer-aware mascot gaze committed `c417252` (ADR-0111); M2.2 Mascot goodbye wave on sign-out committed `e95a24e` (ADR-0112); M2.3 Mascot `memoryFound` หลัง publish สำเร็จ committed `9d9a964` (ADR-0113); M2.4 Like heart bloom หลัง Like/Unlike 200 committed `d373d76` (ADR-0114); M2.5 Verified checkmark rollout committed `26e224f` (ADR-0115); M2.6 MediaImage load-in settle committed `569eaf3` (ADR-0116); M2.7 Notice enter/leave micro-motion committed `a19899f` (ADR-0117); M2.8 Scene player closing card committed `5a8a2a1` (ADR-0118); M2.9 Memory detail scroll reveal committed `a9b6fd3` (ADR-0119); M2.10 Seasonal & time-based mascot variants committed `5327535` (ADR-0120); M2.11 Mascot peek on Memory empty states committed `1bf0088` (ADR-0121) — M2.1–M2.11 ครบแล้ว; M3.1 Memory scene fan spread & pull-out photo committed `53efa35` (ADR-0122); M3.2 Life Book reader page curl & cover closing committed `fbd6b67` (ADR-0123); M3.3 Living Stories ambient/scroll committed `634bf69` 2026-12-27 (ADR-0124); M3.4 Life Comes Alive committed `41e2c97` 2026-12-27 (ADR-0125) → M5 token/QA ส่วนที่ทำได้ก่อน; Boards IT-013/014 + M4 หลังปิด Memories + Motion
+- M1.3 (ADR-0106) และ M1.6 (ADR-0109) resolved: เลือก CSS/Motion/canvas ที่มีอยู่ + fallback ไม่ใช้ View Transitions API เป็นแนวทางหลัก (ลด browser/async-navigation complexity และไม่ต้องมีโค้ดสองชุด); M1.1–M1.7 ครบแล้ว (M1.7 ADR-0110); M2.1 Pointer-aware mascot gaze committed `c417252` (ADR-0111); M2.2 Mascot goodbye wave on sign-out committed `e95a24e` (ADR-0112); M2.3 Mascot `memoryFound` หลัง publish สำเร็จ committed `9d9a964` (ADR-0113); M2.4 Like heart bloom หลัง Like/Unlike 200 committed `d373d76` (ADR-0114); M2.5 Verified checkmark rollout committed `26e224f` (ADR-0115); M2.6 MediaImage load-in settle committed `569eaf3` (ADR-0116); M2.7 Notice enter/leave micro-motion committed `a19899f` (ADR-0117); M2.8 Scene player closing card committed `5a8a2a1` (ADR-0118); M2.9 Memory detail scroll reveal committed `a9b6fd3` (ADR-0119); M2.10 Seasonal & time-based mascot variants committed `5327535` (ADR-0120); M2.11 Mascot peek on Memory empty states committed `1bf0088` (ADR-0121) — M2.1–M2.11 ครบแล้ว; M3.1 Memory scene fan spread & pull-out photo committed `53efa35` (ADR-0122); M3.2 Life Book reader page curl & cover closing committed `fbd6b67` (ADR-0123); M3.3 Living Stories ambient/scroll committed `634bf69` 2026-12-27 (ADR-0124); M3.4 Life Comes Alive committed `41e2c97` 2026-12-27 (ADR-0125); M5.1 token adoption committed `6015863` 2026-12-27 (ADR-0126) → M5.2 feedback/repeat-direction audit → Boards IT-013/014 + M4 หลังปิด Memories + Motion
 - ทุกข้อใน M1–M3 ต้องรักษา `prefers-reduced-motion`, ไม่เพิ่ม dependency เสียเงิน, และไม่ถือว่า device/visual proof ผ่านจนกว่าจะรันจริง
