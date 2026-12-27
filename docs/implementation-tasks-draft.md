@@ -4,10 +4,10 @@
 
 ## สถานะสรุป
 
-- **เสร็จ/ใช้งานได้ (มีหลักฐาน commits/tests):** IT-001, IT-002, IT-003, IT-004 (ส่วนหลัก), IT-005 (API/flow), IT-006 (API), IT-007 (API), IT-008, IT-009, IT-010, IT-012 (backend), IT-015 (implementation + UI Slices 1–6D + Slice 2C-3a + targeted closure; ยังไม่ปิด Phase 5 gate), Motion ที่ committed (ADR-0094–0103, 0105–0108) + M1.6 shared-element Card-to-Book (ADR-0109, 2026-12-27, committed `d7769ca`)
+- **เสร็จ/ใช้งานได้ (มีหลักฐาน commits/tests):** IT-001, IT-002, IT-003, IT-004 (ส่วนหลัก), IT-005 (API/flow), IT-006 (API), IT-007 (API), IT-008, IT-009, IT-010, IT-012 (backend), IT-015 (implementation + UI Slices 1–6D + Slice 2C-3a + targeted closure; ยังไม่ปิด Phase 5 gate), Motion ที่ committed (ADR-0094–0103, 0105–0110) + M1.7 outside-branch temporary view polish + canvas reduced audit (ADR-0110, 2026-12-27, committed `ca9483b`)
 - **บางส่วน/ยังไม่ปิด:** IT-011 (Slice 1–2B + 2C-3a Memories duplicate done; 2C consent hold/cleanup/Board/Capsule pending), IT-015 (full suites/device/perf + Motion M2/M3), IT-025 (docs sync ทำต่อเนื่อง)
 - **ยังไม่เริ่ม:** IT-013, IT-014, IT-016, IT-017, IT-018, IT-019, IT-020, IT-021, IT-022, IT-023, IT-024 (audit events บางส่วนมีในโมดูลที่ทำแล้ว แต่ expansion/retention/sign-off ยังไม่เริ่ม)
-- **งาน UI/ops รายการอื่นที่ไม่อยู่ใน IT-001–IT-025:** ระบุใน [work-plan](work-plan.md) เช่น Foundation management UI, Motion M1.7–M5, Phase 6/7
+- **งาน UI/ops รายการอื่นที่ไม่อยู่ใน IT-001–IT-025:** ระบุใน [work-plan](work-plan.md) เช่น Foundation management UI, Motion M2–M5, Phase 6/7
 
 ## ทะเบียนงาน IT-001–IT-025
 
@@ -21,7 +21,7 @@
 | IT-006 | Phase 2 / P1 | Family/Group/roles/capability override/creation grants/owner/last-owner/last-SA/Family invariant | ✅ API/schema เสร็จ; management UI ยังไม่ทำ | commits `711810c`…`87c4696`; ADR-0004–0013 |
 | IT-007 | Phase 2 / P1 | Audit log core + idempotency + error envelope/requestId/redaction | ✅ core/API เสร็จ; audit viewer UI + expansion/retention job ยังไม่ทำ | commits `31992bb`…`0e015c3`; ต่อ IT-024/IT-016 |
 | IT-008 | Phase 3 / P2 | Member/Profile/helper/custodian/relationships/sibling/generation/tree root/Life Book read | ✅ committed + Member Management UI ต่อเนื่อง; purge 30 วันรอ scheduler | commits `297d61f`…`f3e75b5` + ADR-0066–0073 |
-| IT-009 | Phase 3 / P2 | Tree read/layout API + dataset 300/1,000 (10 gen) + frontend tree/list/profile | ✅ API/UI/real tree/group/fold/temp view + motion M1.1–M1.6 committed (M1.6 Card-to-Book `d7769ca`); performance/device proof ยังเปิด | commits `eea8862`…`d6dd46d`; ADR-0051; UI commits `662f89f`/`c8668f9`/`417b5fd`; Motion ADR-0059/0060/0061/0099/0101/0103/0105/0106/0107/0108/0109 |
+| IT-009 | Phase 3 / P2 | Tree read/layout API + dataset 300/1,000 (10 gen) + frontend tree/list/profile | ✅ API/UI/real tree/group/fold/temp view + motion M1.1–M1.7 (M1.7 `ca9483b`); performance/device proof ยังเปิด | commits `eea8862`…`d6dd46d`; ADR-0051; UI commits `662f89f`/`c8668f9`/`417b5fd`; Motion ADR-0059/0060/0061/0099/0101/0103/0105/0106/0107/0108/0109/0110 |
 | IT-010 | Phase 2–3 / P1–P2 | Media foundation: pipeline/readiness/formats/variants/access URL/R2 | ✅ foundation + real R2 upload/CORS proof; device HEIC/iPhone/Android proof ยังเปิด | commits `c801135`…`d6c9ff9`; ADR-0048/0065; evidence log |
 | IT-011 | Phase 3 / P2 | Media library/reuse/duplicate-choice/source metadata/hide-unhide/consent hold/reference cleanup | 🔄 **Partial** — Slice 1, 2A, 2B + **2C-3a Memories duplicate (ADR-0104)** + real R2/CORS proof done; **2C consent-hold workflow/UI, reference cleanup/orphan bytes, duplicate/audience Board/Capsule pending** | ADR-0062/0063/0064/0065/0104; `.scratch/it-011/spec.md` |
 | IT-012 | Phase 2–3 / P1–P2 | Quotas/storage accounting/reservation/requests/approve-reject/direct adjust/storage cap | ✅ backend/schema เสร็จ; quota/storage UI + cleanup/reconcile/scheduler pending | commits `2102bae`…`3f031f4`; ADR-0049; ต่อ IT-011 2C-2/IT-019 |
@@ -37,10 +37,10 @@
 | IT-022 | Phase 7 / P5 | On This Day เว็บ (round/day-month/timezone/dismiss/empty/error/cache) | ⏳ ยังไม่เริ่ม | [on-this-day](on-this-day.md), OTD-01–13 |
 | IT-023 | Phase 7 / P5 | Time Capsule: draft/seal/recipient/openAt/cancel/delete, preview/content/opened, notifications, Family-deleted entitlement | ⏳ ยังไม่เริ่ม | [time-capsule](time-capsule.md), CAP-01–34, RF-11 mechanism draft |
 | IT-024 | Phase 6–7 / P4–P5 | Audit event expansion ตาม D3 + immutable/retention/purge + sign-off evidence | ⏳ ยังไม่เริ่ม (audit events บางส่วนมีในโค้ดที่ทำแล้ว) | [api-audit-events-draft](api-audit-events-draft.md), ADR-0038 |
-| IT-025 | ทุก phase | Docs sync: schema/API/UX/test/ops updates, ADRs, release notes | 🔄 ทำต่อเนื่อง; รอบล่าสุด Motion M1.6 + M1.5 closure docs (ADR-0108/0109) | [work-plan](work-plan.md) |
+| IT-025 | ทุก phase | Docs sync: schema/API/UX/test/ops updates, ADRs, release notes | 🔄 ทำต่อเนื่อง; รอบล่าสุด Motion M1.7 + M1.6 closure docs (ADR-0109/0110) | [work-plan](work-plan.md) |
 
 ## งานนอกทะเบียน IT ที่ยังต้องปิด (ติดตามใน work-plan)
 
 - **Foundation management UI:** account/session/change-passphrase/recovery-code redeem, admin/SA accounts & invitations, family switcher/settings, groups/roles/capability overrides, quota/storage request & approval, audit viewer
-- **Motion backlog §15:** M1.7, M2.1–M2.11, M3, M4 (พร้อม IT-013/014), M5 — รายละเอียด [motion-requirements](motion-requirements.md) §15.10–§15.11
+- **Motion backlog §15:** M2.1–M2.11, M3, M4 (พร้อม IT-013/014), M5 — รายละเอียด [motion-requirements](motion-requirements.md) §15.10–§15.11
 - **Phase 6 proofs:** production/proof migration deploy, HEIC/iPhone/Android/device proof, free-tier/GB capacity, backup/restore drill, full security/a11y/perf/device evidence

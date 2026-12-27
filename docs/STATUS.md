@@ -20,7 +20,7 @@
 - **Phase 3 — Family Tree & Life Book:** 🔄 core ทำแล้ว (Member/Profile/relations/tree/Life Book/media library/real R2 images/member management UI/tree UI+group+temp view) แต่ยังไม่ปิด phase:
   - **IT-011 Slice 2C:** Memories duplicate uploads (2C-3a) ทำแล้ว 2026-12-27 (ADR-0104); ยังเหลือ consent-hold workflow/UI, reference cleanup/orphan retention/bytes, duplicate/audience ต่อ Board/Capsule
   - Member UI ส่วนที่เหลือ (อัปโหลดรูปใหม่ตอนสร้าง, unsaved-changes warning) และ purge scheduler 30 วัน (Ops/IT-019)
-  - performance/device/a11y proofs; Motion M1.6 Card-to-Book ทำแล้ว 2026-12-27 (ADR-0109, committed `d7769ca`); เหลือ M1.7 Outside-branch temporary view polish + canvas reduced-motion audit
+  - performance/device/a11y proofs; Motion M1.1–M1.7 ครบแล้ว — M1.7 Outside-branch temporary view polish + canvas reduced-motion audit committed `ca9483b` (ADR-0110)
 - **Phase 4 — Memory Boards & Realtime:** ⏳ ยังไม่เริ่ม (IT-013 Boards, IT-014 Realtime, Motion M4) — **จะเริ่มหลังปิด Memories + Motion ตามคำสั่งผู้ใช้ 2026-12-26**
 - **Phase 5 — Memories:** 🔄 backend + UI Slices 1–6D + IT-011 2C-3a duplicate uploads + targeted closure smokes ทำแล้ว แต่ยังไม่ปิด:
   - ยังเปิด: full e2e/integration/axe/device/perf, video upload/player transition, persistent real-R2 `upload_new` browser proof
@@ -31,6 +31,17 @@
 
 ## งานล่าสุด
 
+- **Motion backlog M1.7 — Outside-branch temporary view polish + Family Tree canvas reduced-motion audit (2026-12-27 — committed `ca9483b` (code), ADR-0110):**
+  - `tree-temporary-view-motion.ts` (+`.test.ts`): `buildTreeTemporaryViewMotion` (enter fade/slide/scale 220ms, exit fade/slide 180ms, reduced static duration 0) + `buildTreeBoardReturnMotion` (canvas fade กลับ 220ms, reduced instant); constants ใน `tree-display.ts`
+  - `TreeTemporaryMemberView`: paper-sheet visual polish (`.our-tree-temp-panel` soft gold glow + `.our-tree-temp-sheet` gradient/inset border), ปุ่มย้อนกลับมีไอคอน+mobile 48px, header flex-wrap ปุ่มขวาบนบน desktop, CTA โปรไฟล์เต็มความกว้าง, `scroll-mt` กัน sticky header; ส่ง `exit` ให้ `AnimatePresence`
+  - `TreeWorkspace`: `temporaryViewClosing` + `motion.div` board wrapper (`data-tree-board-stage`) ซ่อน board ระหว่าง temp exit แล้ว fade กลับ; canvas ยัง mount ต่อเนื่อง → viewport/zoom/fold/selected คงเดิม; focus เข้า temp view / กลับ `#tree-search`
+  - **Canvas reduced audit:** `useTreeCardMotion` ไม่ส่ง tilt style/handler เมื่อ reduced; ตรวจ motion อื่นบน canvas (layout morph, fold, camera, edge draw/ghost, zoom reveal, deal/deck, selected ring, ambient leaves, controls/hint/search/detail) static/instant ครบ; no dependency/schema/API ใหม่
+  - unit +3 (**277 passed / 47 skipped**, 85 passed / 14 skipped files), `format:check`/`lint` (0 warnings)/`typecheck`/`build` ผ่าน; targeted browser smoke production build + dev DB (`smoke-motion-tree-temp-view.mjs`, axe scoped `main`) ผ่าน:
+    - desktop 1280×1000: fold (`ซ่อน 7 คน`, 2 nodes) + zoom 120% → temp open 12 frames enter, ปุ่มกลับ 140×48 ขวาบน, profile CTA ≥48, focus `#tree-temporary-view`, axe 0/overflow 0; close 19 frames exit + board fade → focus `#tree-search`, state (viewport style/zoom 120%/selected/nodes 2/fold chip/label) เท่าเดิมทุกค่า; axe 0/overflow 0; no page errors
+    - mobile 390×844 touch: enter 15 frames, section top 143 ใต้ sticky header 65, overflow 0, axe 0; close 27 frames exit+board fade, state คงเดิม; 320×700 temp open overflow 0; no page errors
+    - reduced desktop: leaf animation none, card transform none/0 animations, selected ring none, details opacity 1/transform none, running animations 0, stage motion attrs false; temp open/close static (opacity 1/transform none, 1 unique frame), board opacity 1; state คงเดิม; axe 0/overflow 0; no page errors
+    - reduced mobile: static open/close, board opacity 1, state คงเดิม, overflow 0, axe 0; no page errors
+  - **ยังไม่ได้รัน:** full e2e/integration/axe full-page/device/perf, Firefox/Safari/200% zoom, real-device visual/video trace, manual screen reader/keyboard traversal; reduced mobile ไม่ได้เก็บ frame trace; edge flow เปิด temp แล้วกด “ดูในผัง” / เปิดซ้ำระหว่าง exit; axe scope `main` (pre-existing account link `label-content-name-mismatch` ใน app shell)
 - **Motion backlog M1.6 — Shared-element Card-to-Book (2026-12-27 — committed `d7769ca` (code), ADR-0109):**
   - Decision note: เลือก **CSS/Motion FLIP + stored source rect + fallback** (ไม่ใช้ View Transitions API) — เก็บ rect การ์ดในผังแบบ one-shot (sessionStorage TTL 30s) เมื่อกด “เปิดโปรไฟล์และ Life Book” แบบ plain left click แล้ว profile header card ทำ inverse FLIP translate/scale → settle 360ms; deep link/refresh/back-forward/ไม่มี rect/reduced motion = static; modifier/middle click ไม่จับ rect
   - `src/features/members/utils/card-to-book-intent.ts` (+`.test.ts`): `storeTreeCardToBookIntent`/`captureTreeCardToBookIntent`/`consumeTreeCardToBookIntent`/`buildCardToBookStartStyle`/`handleTreeCardProfileLinkClick` + constants (`CARD_TO_BOOK_DURATION_MS=360`, `CARD_TO_BOOK_INTENT_TTL_MS=30s`); capture หา `.react-flow__node[data-id="..."] .our-tree-card` และ clamp center เข้า viewport เมื่อการ์ดเลื่อนพ้นจอ; consume แบบ one-shot + TTL; click guard รับเฉพาะ plain left click แท็บเดิม
@@ -74,7 +85,7 @@
 
 ## ลำดับถัดไป (ตามคำสั่งผู้ใช้ 2026-12-26)
 
-1. **ปิด Motion ก่อนไป Boards:** เริ่ม **M1.7 Outside-branch temporary view polish + canvas reduced-motion audit** (M1.6 Card-to-Book committed `d7769ca`, ADR-0109) → Memories/Life Book M2 (M2.1–M2.11) และ M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
+1. **ปิด Motion ก่อนไป Boards:** เริ่ม **M2.1 Pointer-aware mascot gaze** (M1.1–M1.7 ครบแล้ว; M1.7 committed `ca9483b`, ADR-0110) → M2.2–M2.11 → Memories/Life Book M3 (Fan Spread/Pull-out, Page Curl/Cover Closing, Living Stories ambient, Life Comes Alive); M5 token/QA ส่วนที่ทำได้ก่อน — รายละเอียดใน [work-plan](work-plan.md)
 2. **จึงเริ่ม Boards:** IT-013 Board core/UI + Motion M4 → IT-014 Realtime + capacity proof
 3. **งานค้างอื่นที่ติดตามต่อ (ไม่ตกหล่น):** IT-011 Slice 2C consent hold/cleanup, Foundation management UI (account/admin/family/groups/roles/capability/quota/audit), IT-016 security, IT-017 export, IT-018 privacy flow, IT-024 audit, Phase 6 Ops/QA/deploy/restore drill/production-proof migrations/HEIC-device proof, Phase 7 On This Day/Time Capsule — รายละเอียดใน [work-plan](work-plan.md)
 
@@ -82,7 +93,7 @@
 
 - **IT-011 Slice 2C:** consent-hold flow/approver, cleanup/orphan retention/cadence/owner, audience rules
 - **Ops20/D1–D4:** GB/system storage cap, cleanup scheduler, alert/observability, key custody, backup/restore drill, staging/production env
-- **Motion decision gate:** M1.3 resolved ใน ADR-0106 (คง canvas + animated viewport, ไม่ใช้ View Transitions); M1.6 resolved ใน ADR-0109 (CSS/Motion FLIP + stored source rect + fallback, ไม่ใช้ View Transitions API) — ไม่เหลือ decision gate ของ Motion M1 ก่อน M1.7; birthday trigger ยังเป็น product decision (OPEN-04)
+- **Motion decision gate:** M1.3 resolved ใน ADR-0106 (คง canvas + animated viewport, ไม่ใช้ View Transitions); M1.6 resolved ใน ADR-0109 (CSS/Motion FLIP + stored source rect + fallback, ไม่ใช้ View Transitions API) — ไม่เหลือ decision gate ของ Motion M1 (M1.1–M1.7 ครบ; M1.7 committed `ca9483b`); birthday trigger ยังเป็น product decision (OPEN-04)
 - **Device/proof inputs:** เครื่อง iPhone/Android, ไฟล์ HEIC จริง, production/proof migration deploy (ต้องมี env/สิทธิ์/อนุมัติ)
 - รายละเอียดคำถามที่ยังเปิด: [open-questions.md](open-questions.md)
 
