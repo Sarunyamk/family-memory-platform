@@ -2,9 +2,9 @@
 
 Type: implementation task
 Phase: Phase 3 / P2
-Status: **API/layout + real UI + preview retirement committed; performance/device proofs และ Motion M1.5–M1.7 ยังเปิด**
+Status: **API/layout + real UI + preview retirement committed; performance/device proofs และ Motion M1.6–M1.7 ยังเปิด**
 Updated: 2026-12-27
-Dependencies: ADR-0014–0016, ADR-0051–0059, ADR-0060–0061, ADR-0099/0101/0103/0105/0106/0107
+Dependencies: ADR-0014–0016, ADR-0051–0059, ADR-0060–0061, ADR-0099/0101/0103/0105/0106/0107/0108
 
 > สถานะงาน/ลำดับปัจจุบันดู [docs/STATUS.md](../../docs/STATUS.md) · [docs/PROGRESS.md](../../docs/PROGRESS.md) · [docs/work-plan.md](../../docs/work-plan.md); ไฟล์นี้สรุป implementation/หลักฐานของ IT-009.
 
@@ -22,12 +22,12 @@ Dependencies: ADR-0014–0016, ADR-0051–0059, ADR-0060–0061, ADR-0099/0101/0
 - Real app shell + members list/profile/relatives/Life Book (ADR-0057): `/`, `/account`, `/families/[familyId]/members` (server initial + client API search/filter/load-more), `/members/[memberId]`.
 - Real Family Tree UI (ADR-0059, commits `662f89f`, `c8668f9`, `417b5fd`): `/families/[familyId]/tree` React Flow renderer using server positions, portrait cards 156×204 paper-cut style, paper stage/controls/zoom %/legend, search visible branch + focus, list view grouped by generation + filters, hidden note, root unset root setter (`PUT /tree/root`, K1 + expectedTreeRevision), group context `?group=<groupId>` + `TreeBranchSwitcher` + group root setter, folding per parent-set with badge `ซ่อน N คน` + persisted fold storage per scope, viewport persistence per scope, outside-branch search + temporary member view + restore exact viewport/fold/selection, revision-conflict UX + refresh.
 - Member Management UI (ADR-0066–0073): create/edit profile + Buddhist year picker, mandatory initial relationships, profile relationship manager, child-of-couple option, create-page profile image picker, generation override, member soft delete + blind restore list, profile helpers/custodian management, sibling/child order.
-- Motion related to tree: shared tokens (`MOTION_LEVELS`/`MOTION_MOODS`/durations/springs), `AtteeMascot` 14 states + accessories, button/FilterChip squash, page/scroll reveal, NavActiveIndicator, login door, profile book shell, tree ambient leaves, card entrance/hover tilt/selected spring, view switch morph, search focus pulse, save checkmark, edge highlight (ADR-0099), zoom detail reveal (ADR-0101), mascot long-idle 20s (ADR-0100), gaze panning (ADR-0102), layout morph M1.1 (ADR-0103, `d8d2693` + docs `eb2285d`), fold exit/enter morph M1.2 (ADR-0105, committed `7813de5`), camera animation root/group + fitView M1.3 (ADR-0106, คง canvas + animated viewport, committed `8610d57`), edge draw/fade M1.4 (ADR-0107, cross-route arrival marker + draw/fade ghost, committed `688a8a7`).
+- Motion related to tree: shared tokens (`MOTION_LEVELS`/`MOTION_MOODS`/durations/springs), `AtteeMascot` 14 states + accessories, button/FilterChip squash, page/scroll reveal, NavActiveIndicator, login door, profile book shell, tree ambient leaves, card entrance/hover tilt/selected spring, view switch morph, search focus pulse, save checkmark, edge highlight (ADR-0099), zoom detail reveal (ADR-0101), mascot long-idle 20s (ADR-0100), gaze panning (ADR-0102), layout morph M1.1 (ADR-0103, `d8d2693` + docs `eb2285d`), fold exit/enter morph M1.2 (ADR-0105, committed `7813de5`), camera animation root/group + fitView M1.3 (ADR-0106, คง canvas + animated viewport, committed `8610d57`), edge draw/fade M1.4 (ADR-0107, cross-route arrival marker + draw/fade ghost, committed `688a8a7`), growing roots + card deal + expand line growth M1.5 (ADR-0108, deck deal/branch draw/fold edge growth, committed `037b1d4`).
 
 ## งานที่ยังค้าง
 
 - **Performance/device/a11y proofs:** tree 300/1,000 on production-like environment (p95 target 800 ms ยังไม่ผ่าน local/dev), LCP/CLS/INP/30fps, Firefox/Safari/200% zoom, full e2e/integration/axe
-- **Motion M1.5–M1.7:** Growing Roots + card deal + expand line growth; shared-element Card-to-Book (decision gate); outside-branch polish + canvas reduced-motion audit
+- **Motion M1.6–M1.7:** shared-element Card-to-Book (decision gate); outside-branch polish + canvas reduced-motion audit
 - **Future interactive relations:** update/subtype-change animation และ motion polish ของ relationship manager (M1.4 create/delete ทำแล้ว); grouping/motion polish
 - **อื่น ๆ:** M2/M3/M5 ตาม [motion-requirements](../../docs/motion-requirements.md); IT-011 Slice 2C; Phase 6/7
 

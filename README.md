@@ -2,7 +2,7 @@
 
 **Our Roots** (`family-memory-platform`) เป็นเว็บแอปสำหรับครอบครัวขนาดใหญ่หลายรุ่น ใช้บันทึกความสัมพันธ์ในครอบครัว ความทรงจำ รูปภาพ และวิดีโอ ให้ญาติทุกรุ่นดูและร่วมกันรักษาเรื่องราวของครอบครัว โดยไม่ผูกบัญชีกับอีเมลหรือ LINE และตั้งเป้าใช้งานบนบริการฟรี (งบ 0 บาท)
 
-> **สถานะล่าสุด (2026-12-27):** Phase 0 (ข้อกำหนด/สัญญา v1 frozen) และ Phase 1 (scaffold/CI) ✅; Phase 2/3/5 อยู่ระหว่างทำและยังไม่ผ่าน gate; Phase 4 (Boards/Realtime) ยังไม่เริ่ม — จะเริ่มหลังปิด Memories + Motion ตามคำสั่งผู้ใช้; Phase 6–7 ยังไม่เริ่ม. งานล่าสุด: Motion M1.3 Camera animation root/group + fitView committed `8610d57` + docs `226a395` (ADR-0106); Motion M1.4 Edge draw/fade committed `688a8a7` (ADR-0107). ดู [STATUS](docs/STATUS.md) · [PROGRESS](docs/PROGRESS.md) · [work-plan](docs/work-plan.md) · [roadmap](docs/roadmap.md)
+> **สถานะล่าสุด (2026-12-27):** Phase 0 (ข้อกำหนด/สัญญา v1 frozen) และ Phase 1 (scaffold/CI) ✅; Phase 2/3/5 อยู่ระหว่างทำและยังไม่ผ่าน gate; Phase 4 (Boards/Realtime) ยังไม่เริ่ม — จะเริ่มหลังปิด Memories + Motion ตามคำสั่งผู้ใช้; Phase 6–7 ยังไม่เริ่ม. งานล่าสุด: Motion M1.3 Camera animation root/group + fitView committed `8610d57` + docs `226a395` (ADR-0106); Motion M1.4 Edge draw/fade committed `688a8a7` + docs `cad8112` (ADR-0107); Motion M1.5 Growing Roots + card deal + expand line growth committed `037b1d4` (ADR-0108). ดู [STATUS](docs/STATUS.md) · [PROGRESS](docs/PROGRESS.md) · [work-plan](docs/work-plan.md) · [roadmap](docs/roadmap.md)
 
 ## Project Overview
 
@@ -20,7 +20,7 @@
 | Members / Profile / Life Book | ✅ Member CRUD/relationships/generation/helpers/custodian/sibling order/delete-restore, profile images + media library, real tree UI (family/group/fold/search/list/temp view), Life Book base; ยังขาด IT-011 Slice 2C consent/cleanup/audience, polish บางส่วน และ device/perf proof |
 | Memories | ✅ backend + UI Slices 1–6D (draft/scenes/tags/audience/publish/lifecycle/Like/delete/player) + IT-011 2C-3a duplicate uploads + targeted closure smokes; ยังไม่ปิด: full suites/device/perf, video upload/player, persistent real-R2 `upload_new`, IT-011 2C consent hold/cleanup, motion M2/M3 |
 | Memory Boards & Realtime | ⏳ ยังไม่เริ่ม (IT-013/014 + Motion M4) |
-| Motion | ✅ ADR-0094–0107 (photo float, Memory Bloom, Polaroid arrivals, player transition, tree edge highlight/zoom reveal/layout morph/fold exit-enter/camera root-group/edge draw-fade, mascot long-idle/gaze; M1.3 committed `8610d57`; M1.4 committed `688a8a7`); ยังค้าง M1.5–M1.7, M2, M3, M4, M5 |
+| Motion | ✅ ADR-0094–0108 (photo float, Memory Bloom, Polaroid arrivals, player transition, tree edge highlight/zoom reveal/layout morph/fold exit-enter/camera root-group/edge draw-fade/growing roots+card deal, mascot long-idle/gaze; M1.4 committed `688a8a7`; M1.5 committed `037b1d4`); ยังค้าง M1.6–M1.7, M2, M3, M4, M5 |
 | Export / Privacy / On This Day / Time Capsule | ⏳ ยังไม่เริ่ม (IT-017/018/022/023) |
 | Prototype | HTML/CSS/JS mock + localStorage + 15 tests เดิม — ใช้ดูแนวทาง UI เท่านั้น ไม่ใช่ระบบจริง |
 
