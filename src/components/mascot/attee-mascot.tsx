@@ -5,12 +5,14 @@ import { motion, useReducedMotion } from "motion/react";
 import { useAmbientActive } from "@/components/motion/use-ambient-active";
 import { joinClassNames } from "@/lib/styles/join-class-names";
 import { AtteeMascotAccessory } from "./attee-mascot-accessory";
+import { AtteeMascotOccasionOverlay } from "./attee-mascot-occasion-overlay";
 import {
   ATTEE_MASCOT_BEHAVIORS,
   ATTEE_MASCOT_LONG_IDLE_MS,
   type AtteeMascotState,
 } from "./mascot-state";
 import { useMascotLongIdle } from "./use-mascot-long-idle";
+import { useMascotOccasion } from "./use-mascot-occasion";
 import { useMascotPointerGaze } from "./use-mascot-pointer-gaze";
 
 function isActivationKey(key: string): boolean {
@@ -61,6 +63,7 @@ export function AtteeMascot({
   const effectiveState = reacting ? "welcome" : longIdle ? "longIdle" : state;
   const motionKey = effectiveState === "longIdle" ? "idle" : effectiveState;
   const pointerGazeEnabled = effectiveState === "idle" || effectiveState === "longIdle";
+  const occasion = useMascotOccasion(active);
   useMascotPointerGaze({
     active,
     enabled: pointerGazeEnabled,
@@ -98,6 +101,7 @@ export function AtteeMascot({
       aria-hidden={ariaHidden}
       data-mascot-state={effectiveState}
       data-mascot-active={active ? "true" : "false"}
+      data-mascot-occasion={occasion ?? undefined}
       onClick={interactive ? handleActivate : undefined}
       onKeyDown={interactive ? handleKeyDown : undefined}
       className={joinClassNames(
@@ -575,6 +579,7 @@ export function AtteeMascot({
             strokeLinecap="round"
           />
         </g>
+        <AtteeMascotOccasionOverlay occasion={occasion} />
         <AtteeMascotAccessory accessory={behavior.accessory} />
       </svg>
     </motion.div>

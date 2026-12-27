@@ -58,6 +58,9 @@
   --or-attee-glasses: #d7a84e;
   --or-attee-bracelet: #c44d3f;
   --or-attee-bead: #e6b85a;
+  --or-attee-pajama: #5f72a8;
+  --or-attee-pajama-dark: #435585;
+  --or-attee-pajama-star: #f6e3ad;
 
   --or-shadow-soft: 0 4px 14px rgb(38 59 49 / 0.07);
   --or-shadow-card: 0 10px 30px rgb(38 59 49 / 0.1);
@@ -1554,6 +1557,17 @@
 .attee-eye-gaze {
   transform-box: fill-box;
   transform-origin: center;
+}
+
+/* Seasonal/time easter-egg mascot variants (static, local palette) */
+[data-mascot-occasion="night"] {
+  --or-attee-shirt: var(--or-attee-pajama);
+  --or-attee-shirt-dark: var(--or-attee-pajama-dark);
+  --or-attee-pants: var(--or-attee-pajama-dark);
+  --or-attee-pants-dark: var(--or-attee-pajama);
+  --or-attee-cap: var(--or-attee-pajama);
+  --or-attee-cap-dark: var(--or-attee-pajama-dark);
+  --or-attee-brim: var(--or-attee-pajama-dark);
 }
 
 @media (prefers-reduced-motion: no-preference) {
