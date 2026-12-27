@@ -20,6 +20,7 @@ import type {
   TreeFocusRequest,
   TreeFoldMotionDescriptor,
 } from "../types";
+import { useTreeCameraMotion } from "../hooks/use-tree-camera-motion";
 import { useTreeFoldMotion } from "../hooks/use-tree-fold-motion";
 import { useTreeLayoutMorph } from "../hooks/use-tree-layout-morph";
 import { applyInitialTreeViewport } from "../utils/apply-initial-tree-viewport";
@@ -27,6 +28,7 @@ import { buildTreeFlowModel } from "../utils/build-tree-flow-model";
 import { getTreeFitPadding } from "../utils/get-tree-fit-padding";
 import { getTreeDetailReveal, getTreeDetailShiftPx } from "../utils/get-tree-detail-reveal";
 import { getTreeMemberCenter } from "../utils/get-tree-member-center";
+import { TREE_CAMERA_MAX_ZOOM, TREE_CAMERA_MIN_ZOOM } from "../utils/tree-camera-viewport";
 import {
   getTreeMotionDuration,
   getTreeStorageScopeKey,
@@ -64,6 +66,7 @@ export function TreeCanvas({
   const instance = useReactFlow<TreeFlowNode, TreeFlowEdge>();
   const reduceMotion = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
   const [hintVisible, setHintVisible] = useState(true);
   const model = useMemo(
     () => buildTreeFlowModel({ tree, selectedMemberId, foldBadgeByMemberId }),
@@ -77,6 +80,11 @@ export function TreeCanvas({
   const foldMotionState = useTreeFoldMotion({
     nodes: layoutMorph.displayNodes,
     foldMotion,
+    reduceMotion: Boolean(reduceMotion),
+  });
+  const cameraMotion = useTreeCameraMotion({
+    tree,
+    canvasRef,
     reduceMotion: Boolean(reduceMotion),
   });
 
@@ -142,9 +150,11 @@ export function TreeCanvas({
       data-tree-layout-morphing={layoutMorph.hasMorphStarts ? "true" : "false"}
       data-tree-fold-exiting={foldMotionState.hasFoldExit ? "true" : "false"}
       data-tree-fold-entering={foldMotionState.hasFoldEnter ? "true" : "false"}
+      data-tree-camera-motion={cameraMotion.cameraMotionActive ? "true" : "false"}
       className="our-tree-stage flex h-[min(72vh,660px)] min-h-[480px] w-full flex-col overflow-hidden rounded-[22px] border border-gold-soft/70 bg-surface shadow-card"
     >
       <div
+        ref={canvasRef}
         role="region"
         aria-label={TREE_CONTENT.canvasLabel}
         className="our-tree-canvas relative min-h-0 flex-1"
@@ -170,12 +180,14 @@ export function TreeCanvas({
             nodesConnectable={false}
             edgesFocusable={false}
             selectNodesOnDrag={false}
-            minZoom={0.18}
-            maxZoom={2.2}
+            minZoom={TREE_CAMERA_MIN_ZOOM}
+            maxZoom={TREE_CAMERA_MAX_ZOOM}
             fitViewOptions={{ padding: getTreeFitPadding(), maxZoom: 1 }}
             proOptions={{ hideAttribution: true }}
             onlyRenderVisibleElements={
-              !foldMotionState.hasFoldEnter && !foldMotionState.hasFoldExit
+              !foldMotionState.hasFoldEnter &&
+              !foldMotionState.hasFoldExit &&
+              !cameraMotion.cameraMotionActive
             }
           >
             <Background

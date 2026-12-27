@@ -1,5 +1,6 @@
 import type { ReactFlowInstance } from "@xyflow/react";
 import type { FamilyTreeData, TreeFlowEdge, TreeFlowNode } from "../types";
+import { getTreeReadableMinZoom } from "./tree-camera-viewport";
 import { getTreeFitPadding } from "./get-tree-fit-padding";
 import { getTreeRootCenter } from "./get-tree-root-center";
 import {
@@ -7,15 +8,6 @@ import {
   readStoredTreeViewport,
   saveStoredTreeViewport,
 } from "./tree-viewport-storage";
-
-const TREE_NARROW_MIN_ZOOM = 0.78;
-const TREE_DESKTOP_MIN_ZOOM = 0.58;
-const NARROW_VIEWPORT_MAX_WIDTH = 767;
-
-function resolveInitialMinZoom(): number {
-  const isNarrow = typeof window !== "undefined" && window.innerWidth <= NARROW_VIEWPORT_MAX_WIDTH;
-  return isNarrow ? TREE_NARROW_MIN_ZOOM : TREE_DESKTOP_MIN_ZOOM;
-}
 
 /**
  * Restores the device viewport when present, otherwise fits the branch and
@@ -36,7 +28,7 @@ export async function applyInitialTreeViewport(params: {
   }
 
   await flow.fitView({ padding: getTreeFitPadding(), maxZoom: 1 });
-  const minZoom = resolveInitialMinZoom();
+  const minZoom = getTreeReadableMinZoom(window.innerWidth);
   const fittedZoom = flow.getZoom();
   if (fittedZoom >= minZoom) return;
 

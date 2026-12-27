@@ -33,6 +33,7 @@ import {
   collectNewMembers,
 } from "../utils/build-tree-fold-motion";
 import { expandTreeFoldsForMember } from "../utils/expand-tree-folds-for-member";
+import { useTreeIdentityReset } from "../hooks/use-tree-identity-reset";
 import {
   readStoredCollapsedBranchKeys,
   saveStoredCollapsedBranchKeys,
@@ -71,13 +72,14 @@ export function TreeWorkspace({
   const reduceMotion = useReducedMotion();
   const scopeKey = getTreeStorageScopeKey(tree.context);
   const rootGroupId = tree.context.rootContext === "group" ? tree.context.groupContext : null;
+  const identityKey = `${scopeKey}:${tree.treeRevision}`;
+  const defaultSelectedMemberId =
+    tree.context.rootMemberIds[0] ?? tree.members[0]?.memberId ?? null;
   const [viewMode, setViewMode] = useState<TreeViewMode>("tree");
   const [query, setQuery] = useState("");
   const [generation, setGeneration] = useState(TREE_FILTER_ALL_VALUE);
   const [lifeStatus, setLifeStatus] = useState(TREE_FILTER_ALL_VALUE);
-  const [selectedMemberId, setSelectedMemberId] = useState<string | null>(
-    tree.context.rootMemberIds[0] ?? tree.members[0]?.memberId ?? null,
-  );
+  const [selectedMemberId, setSelectedMemberId] = useState<string | null>(defaultSelectedMemberId);
   const [focusRequest, setFocusRequest] = useState<TreeFocusRequest | null>(null);
   const [temporaryMemberId, setTemporaryMemberId] = useState<string | null>(null);
   const [foldFitNonce, setFoldFitNonce] = useState(0);
@@ -88,13 +90,31 @@ export function TreeWorkspace({
   const focusSequence = useRef(0);
   const foldMotionSequence = useRef(0);
 
+  useTreeIdentityReset({
+    identity: identityKey,
+    reset: () => {
+      setViewMode("tree");
+      setQuery("");
+      setGeneration(TREE_FILTER_ALL_VALUE);
+      setLifeStatus(TREE_FILTER_ALL_VALUE);
+      setSelectedMemberId(defaultSelectedMemberId);
+      setFocusRequest(null);
+      setTemporaryMemberId(null);
+      setFoldFitNonce(0);
+      setFoldMotion(null);
+      setCollapsedKeys(
+        readStoredCollapsedBranchKeys(familyId, scopeKey) ?? buildDefaultCollapsedBranchKeys(tree),
+      );
+    },
+  });
+
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const stored = readStoredCollapsedBranchKeys(familyId, scopeKey);
-      setCollapsedKeys((current) => stored ?? current);
+      setCollapsedKeys(stored ?? buildDefaultCollapsedBranchKeys(tree));
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [familyId, scopeKey]);
+  }, [familyId, scopeKey, tree]);
 
   const generationOptions = useMemo(
     () => buildTreeGenerationFilterOptions(tree.members),
@@ -287,6 +307,7 @@ export function TreeWorkspace({
 
   return tree.context.rootState === "unset" ? (
     <TreeRootUnset
+      key={scopeKey}
       familyId={familyId}
       groupId={rootGroupId}
       treeRevision={tree.treeRevision}
@@ -312,6 +333,7 @@ export function TreeWorkspace({
       />
       {canManageRoot && rootCandidates.length > 0 ? (
         <TreeRootSettings
+          key={scopeKey}
           familyId={familyId}
           groupId={rootGroupId}
           treeRevision={tree.treeRevision}

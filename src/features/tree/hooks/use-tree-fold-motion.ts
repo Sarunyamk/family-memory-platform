@@ -36,7 +36,9 @@ export function useTreeFoldMotion(params: {
   const [state, setState] = useState<TreeFoldMotionState>(INITIAL_STATE);
   const [previousNodes, setPreviousNodes] = useState<TreeFlowNode[]>([]);
 
-  if (foldMotion && foldMotion.nonce !== state.nonce) {
+  if (!foldMotion && (state.ghosts.length > 0 || state.enter !== null)) {
+    setState({ nonce: state.nonce, ghosts: [], enter: null });
+  } else if (foldMotion && foldMotion.nonce !== state.nonce) {
     if (reduceMotion) {
       setState({ nonce: foldMotion.nonce, ghosts: [], enter: null });
     } else if (foldMotion.kind === "collapse") {

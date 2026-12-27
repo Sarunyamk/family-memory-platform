@@ -66,7 +66,6 @@ export default async function FamilyTreePage({ params, searchParams }: FamilyTre
           activeGroupId={data.activeGroupId}
         />
         <FamilyTreeExperience
-          key={`${data.activeGroupId ?? "family"}-${data.tree.treeRevision}`}
           familyId={familyId}
           tree={data.tree}
           outsideMembers={data.outsideMembers}
