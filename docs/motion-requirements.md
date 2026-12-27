@@ -117,8 +117,8 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 | สับเปลี่ยนการ์ด | Card Shuffle | Planned |
 | เปิดกองภาพถ่าย | Fan Spread | **Implemented (Memories 2026-12-27, ADR-0122):** `MemorySceneAlbumFan` ใน Memory detail — ปุ่ม “เปิดพัดภาพ” → การ์ดฉากกระจายเป็นพัด (our-scene-fan-open 420ms, transform/opacity, reduced static) + list เดิมเป็นทางเลือก |
 | หยิบภาพจากอัลบั้ม | Pull-out | **Implemented (Memories 2026-12-27, ADR-0122):** เลือกการ์ด (click/tap/Enter/Space) → ดึงออกกลางหน้ากลาง `translateY(-24px) scale(1.08)` z-index สูงสุด + caption `role=status`; reduced เปลี่ยนทันที |
-| พลิกหนังสือ | Page Curl + Shadow | Planned (IT-015) |
-| ปิดหนังสือ | Cover Closing | Planned |
+| พลิกหนังสือ | Page Curl + Shadow | **Implemented (2026-12-27, ADR-0123):** `MemberLifeBookReader` พลิกหน้า Life Book ด้วย CSS 3D `rotateY` 26°/-22° + opacity/shadow overlay 460ms เฉพาะ motion-safe; reduced เปลี่ยนทันที |
+| ปิดหนังสือ | Cover Closing | **Implemented (2026-12-27, ADR-0123):** cover หมุน `rotateY(-108° ↔ 0°)` 460ms + closing timer/immediate reduced; reader ปิดเป็นค่าเริ่มต้น, list การ์ดเดิมยังเป็นทางเลือก |
 | เปิดซองจดหมาย | Envelope Unfold | Planned |
 | ดึงม้วนฟิล์ม | Film Unroll | **Partial:** decorative film strip ใน home journey; จริง Planned |
 | เปิดกล่อง | Lid Opening | Planned (Time Capsule) |
@@ -238,7 +238,8 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 
 - [ ] **ลากการ์ด + rotate ตามแรง + ปล่อย spring**, Card Shuffle (รอ Boards/Memories)
 - [x] **Fan Spread / Pull-out photo** (Memories album) — optional `MemorySceneAlbumFan` ระหว่าง player กับ scene grid เดิม; open button, per-scene button + `aria-pressed`, caption `role=status`, list เดิมคงอยู่, CSS-only animation/reduced static, `buildSceneFanStyle` clamp spread 104px/angle 16°; 2026-12-27, ADR-0122; unit +4 (308 passed), browser smoke desktop click/keyboard/reduced + mobile touch ผ่าน (axe main 0, overflow 0)
-- [ ] **Page Curl / Cover Closing** (Life Book IT-015), **Envelope Unfold**, **Film Unroll**, **Lid Opening** (Time Capsule)
+- [x] **Page Curl / Cover Closing** (Life Book reader) — `MemberLifeBookReader` + `useMemberLifeBookReader` + `resolveLifeBookTurnDirection`; ปุ่มเปิด/ปิดหนังสือ (`aria-expanded`), prev/next, status หน้า X จาก N, CSS 3D page curl 460ms + `::after` curl shadow, cover เปิด/ปิด `rotateY(-108°/0°)` 460ms, reduced instant/static; list การ์ด Life Book เดิมยังเป็น fallback; 2026-12-27, ADR-0123; unit +4 (312 passed), browser smoke desktop click+close/reduced/mobile touch ผ่าน (axe main 0, overflow 0)
+- [ ] **Envelope Unfold**, **Film Unroll**, **Lid Opening** (Time Capsule)
 - [ ] **3D realism:** ปัจจุบันเป็น CSS 3D (login door, home book cover, book shell) — ถ้าต้องการสมจริงกว่านี้ (เช่น Three.js/WebGL) **ต้องคุย dependency/น้ำหนัก/perf/fallback ก่อน** (ยังไม่มี paid library/ยังไม่เพิ่ม dependency)
 - [x] **Polaroid upload appearance** — Memories scene add/upload (2026-12-26, ADR-0096) + Member profile image หลังบันทึกสำเร็จ (2026-12-26, ADR-0098); reduced static; ยังไม่มี device performance proof (อยู่ §15.3/§15.9)
 
@@ -304,7 +305,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 #### M3 — Memories / Life Book physical & scroll (ต่อจาก §15.3–§15.5)
 
 1. **Fan Spread / Pull-out photo** ใน Memories scene album/gallery (interaction แยกจาก auto animation; ต้องมีปุ่ม/list ทางเลือกสำหรับ touch/keyboard) — **Implemented 2026-12-27 (ADR-0122):** `MemorySceneAlbumFan` + `buildSceneFanStyle`; open/close button, card buttons click/tap/Enter, pull-out + caption, existing list alternative, reduced static; unit +4, smoke desktop/reduced/mobile ผ่าน
-2. **Page Curl / Cover Closing** ใน Life Book/Memory reader (CSS 3D + fallback; reduced motion เป็นการเปลี่ยนหน้าทันที)
+2. **Page Curl / Cover Closing** ใน Life Book/Memory reader (CSS 3D + fallback; reduced motion เป็นการเปลี่ยนหน้าทันที) — **Implemented 2026-12-27 (ADR-0123):** `MemberLifeBookReader` ใน Member profile Life Book; open/close cover 3D, prev/next page curl + shadow, status counter, list เดิม fallback, reduced instant; unit +4, smoke desktop/reduced/mobile ผ่าน
 3. **Living Stories ambient/scroll** เมื่อมีหน้าอ่านเรื่องราวจริง (ห้ามใส่ใน Form/Editor)
 4. **Life Comes Alive** ต่อเนื่องจาก Card-to-Book (§M1.6)
 
@@ -336,5 +337,5 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 **หมายเหตุการพึ่งพา/การตัดสินใจ:**
 - `birthday` trigger ต้องมีวัน/เดือนเกิดของ Member ซึ่งข้อมูลปัจจุบันเก็บเพียงปีเกิด พ.ศ. → รอการตัดสินใจ product/Phase 7 ก่อนผูก trigger (มี accessory `cake` พร้อมแล้ว)
 - `timeCapsule`/On This Day อยู่ใน Phase 7 (ยังไม่มีหน้า)
-- M1.3 (ADR-0106) และ M1.6 (ADR-0109) resolved: เลือก CSS/Motion/canvas ที่มีอยู่ + fallback ไม่ใช้ View Transitions API เป็นแนวทางหลัก (ลด browser/async-navigation complexity และไม่ต้องมีโค้ดสองชุด); M1.1–M1.7 ครบแล้ว (M1.7 ADR-0110); M2.1 Pointer-aware mascot gaze committed `c417252` (ADR-0111); M2.2 Mascot goodbye wave on sign-out committed `e95a24e` (ADR-0112); M2.3 Mascot `memoryFound` หลัง publish สำเร็จ committed `9d9a964` (ADR-0113); M2.4 Like heart bloom หลัง Like/Unlike 200 committed `d373d76` (ADR-0114); M2.5 Verified checkmark rollout committed `26e224f` (ADR-0115); M2.6 MediaImage load-in settle committed `569eaf3` (ADR-0116); M2.7 Notice enter/leave micro-motion committed `a19899f` (ADR-0117); M2.8 Scene player closing card committed `5a8a2a1` (ADR-0118); M2.9 Memory detail scroll reveal committed `a9b6fd3` (ADR-0119); M2.10 Seasonal & time-based mascot variants committed `5327535` (ADR-0120); M2.11 Mascot peek on Memory empty states committed `1bf0088` (ADR-0121) — M2.1–M2.11 ครบแล้ว; M3.1 Memory scene fan spread & pull-out photo committed `53efa35` (ADR-0122) — ถัดไป M3.2 Page Curl / Cover Closing → M3.3 Living Stories ambient → M3.4 Life Comes Alive → M5; Boards IT-013/014 + M4 หลังปิด Memories + Motion
+- M1.3 (ADR-0106) และ M1.6 (ADR-0109) resolved: เลือก CSS/Motion/canvas ที่มีอยู่ + fallback ไม่ใช้ View Transitions API เป็นแนวทางหลัก (ลด browser/async-navigation complexity และไม่ต้องมีโค้ดสองชุด); M1.1–M1.7 ครบแล้ว (M1.7 ADR-0110); M2.1 Pointer-aware mascot gaze committed `c417252` (ADR-0111); M2.2 Mascot goodbye wave on sign-out committed `e95a24e` (ADR-0112); M2.3 Mascot `memoryFound` หลัง publish สำเร็จ committed `9d9a964` (ADR-0113); M2.4 Like heart bloom หลัง Like/Unlike 200 committed `d373d76` (ADR-0114); M2.5 Verified checkmark rollout committed `26e224f` (ADR-0115); M2.6 MediaImage load-in settle committed `569eaf3` (ADR-0116); M2.7 Notice enter/leave micro-motion committed `a19899f` (ADR-0117); M2.8 Scene player closing card committed `5a8a2a1` (ADR-0118); M2.9 Memory detail scroll reveal committed `a9b6fd3` (ADR-0119); M2.10 Seasonal & time-based mascot variants committed `5327535` (ADR-0120); M2.11 Mascot peek on Memory empty states committed `1bf0088` (ADR-0121) — M2.1–M2.11 ครบแล้ว; M3.1 Memory scene fan spread & pull-out photo committed `53efa35` (ADR-0122); M3.2 Life Book reader page curl & cover closing committed `fbd6b67` (ADR-0123) — ถัดไป M3.3 Living Stories ambient → M3.4 Life Comes Alive → M5; Boards IT-013/014 + M4 หลังปิด Memories + Motion
 - ทุกข้อใน M1–M3 ต้องรักษา `prefers-reduced-motion`, ไม่เพิ่ม dependency เสียเงิน, และไม่ถือว่า device/visual proof ผ่านจนกว่าจะรันจริง
