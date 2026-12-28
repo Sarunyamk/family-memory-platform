@@ -21,7 +21,7 @@
 | [PROGRESS](PROGRESS.md) | Checklist ภาพรวม Phase + Motion ที่ทำแล้ว/ค้าง + หลักฐานที่ยังเปิด |
 | [แผนงานรวม / Work Plan](work-plan.md) | แผนงานที่เหลือทั้งหมด: docs reconciliation (เสร็จ 2026-12-28) → Memories + Motion/Visual M6 บนหน้าจอเดิม (birth data ADR-0130 → M6.8 Life Book → M6.1/M6.2 Living Tree → M6.3/M6.4/M6.6) → Boards IT-013/014 + M4 → Phase 2/5/6/7 ที่เหลือ + Phase 7 Motion (M6.5) + decisions |
 | [roadmap](roadmap.md) | Phase 0–7, เกณฑ์ผ่าน, ความสัมพันธ์กับ milestone P0–P5 |
-| [open-questions](open-questions.md) | Decisions/inputs ที่ยังเปิดจริง (OPEN-01–02, 05–06) + OPEN-03 (M1.3/M1.6 resolved ADR-0106/0109; M6 visual/Life Book options รอผู้ใช้ยืนยัน) + OPEN-04 resolved ADR-0130 + ประวัติ OQ เดิมที่ resolved แล้ว |
+| [open-questions](open-questions.md) | Decisions/inputs ที่ยังเปิดจริง (OPEN-01–02, 05–06) + OPEN-03 (M1.3/M1.6 resolved ADR-0106/0109; M6.1/M6.2/M6.8 ยืนยันแนวทางแล้ว 2026-12-28) + OPEN-04 resolved ADR-0130 + ประวัติ OQ เดิมที่ resolved แล้ว |
 | [implementation-tasks-draft](implementation-tasks-draft.md) | ทะเบียน IT-001–IT-025 สถานะปัจจุบัน (ชื่อไฟล์เดิม; ปรับปรุง 2026-12-28) |
 | [README หลัก](../README.md) | ภาพรวมโปรเจกต์ วิธีติดตั้ง/รัน/ทดสอบ และลิงก์เอกสาร |
 

@@ -43,13 +43,19 @@
   - `smoke-motion-life-comes-alive.mjs` (M3.4; no mutation, cleanup 2 memories): Life Comes Alive CTA คลิกการ์ด → overlay morph → เปิดปกหนังสือใหม่สำเร็จ (desktop minCoverDelta ~1.3px, mobile ~0.5px, reduced instant), axe/overflow 0
 - **ไม่ได้รัน:** full e2e/integration/axe full-page/device/perf, Firefox/Safari/200% zoom, real-device visual/frame-rate; manual screen-reader review; keyboard-only visual review ของ spread; ภาพหน้าปกโหลดช้า/error fallback ใน browser แยก (มี BookPagePlate fallback + MediaImage fallback เดิม); book หลายหน้า >2 ใน browser (M3.2 smoke 2 หน้าผ่าน); performance/CLS/GPU ของ spread/transform
 
-## ทิศทางถัดไป — M6.8 Life Book book-realism upgrade (planned, ยังไม่เปลี่ยนจนผู้ใช้ยืนยัน)
+## ทิศทางถัดไป — M6.8 Life Book Shelf + book-realism upgrade (แนวทาง A — ยืนยันแล้ว 2026-12-28; ยังไม่เริ่ม implement)
 
-- ผู้ใช้ 2026-12-28 ขอให้ Life Book “เหมือนหนังสือจริงมากกว่านี้” และเสนอพิจารณาเต็มจอ/ใหญ่ขึ้น/เสียงเปิดหนังสือ/ปัดพลิกหน้า; ให้ research reference (เช่น scrolltide.co) และเสนอแนวทางก่อน — **ยังไม่แก้ increment นี้จนกว่าผู้ใช้ยืนยัน**
-- บันทึกแผนเป็น **M6.8** ใน [ADR-0128](0128-motion-priority-and-living-tree-plan.md): fullscreen/larger book stage, spine shift, layered paper edges, drag/swipe + click + keyboard + buttons, ribbon bookmark, opt-in sound (mute, no autoplay), reduced motion instant/static; คง data hooks/fallback/handoff เดิม
+- ผู้ใช้ 2026-12-28 ขอให้ Life Book “เหมือนหนังสือจริงมากกว่านี้” และเพิ่มแนวคิด **ชั้นหนังสือ Life Book ของครอบครัว (Bookshelf)** — หนังสือแต่ละเล่ม = Life Book ของสมาชิก 1 คน; หลังดู reference (Scrolltide Bookshelf/Quarto และอื่น ๆ) ผู้ใช้เลือก **แนวทาง A: CSS 3D + Motion shelf** ก่อน (ไม่ใช้ WebGL/Three.js ใน increment นี้; B/C เป็น progressive enhancement อนาคต)
+- บันทึก scope ที่ยืนยันแล้วใน [ADR-0128](0128-motion-priority-and-living-tree-plan.md) M6.8:
+  - **หน้าใหม่ระดับครอบครัว:** `/families/[familyId]/life-books` + ลิงก์จาก nav/FamilyCard
+  - **หนังสือทุกเล่ม = สมาชิก active 1 คน** (รวมคนที่ยังไม่มีความทรงจำ = หนังสือปกว่าง/สมุดใหม่ + empty state; จำนวน/เนื้อหาตามสิทธิ์ผู้ชม)
+  - ชั้นหนังสือ CSS 3D+Motion มีแสง/เงา/ความลึก; hover/tap หนังสือขยับ/หยิบออก → เปิด **overlay เต็มจอ** เป็นหนังสือจริง (หน้าคู่ ≥640px / หน้าเดียว mobile), ปก/สันหนา, layered paper edges, spine shift, gutter shadow, ribbon bookmark, ลาก/ปัด + click + ปุ่ม + ลูกศรคีย์บอร์ด, focus/status a11y
+  - **เสียงเปิด/พลิกหนังสือ:** WebAudio สังเคราะห์, user-initiated, mute/จำค่า, ไม่ autoplay
+  - **ธีม light/dark:** dark = ชั้นไม้โทนเข้ม/แสงอบอุ่น; light = Modern Heritage อบอุ่น/กระดาษครีม; ใช้ tokens/no raw hex
+  - reduced motion = static/instant; คงหน้า Life Book เดิมใน profile + handoff M3.4 + list fallback
 - Reference ที่ research 2026-12-28 (ใช้แนวคิดเท่านั้น ไม่คัดลอกโค้ด/ภาพ): Scrolltide Bookshelf/Quarto (paid/ลิขสิทธิ์), Subframe Specimen Book (MIT), Wensity UI, Avara UI, SunUI, React Bits Pro — ดูภาคผนวก ADR-0128
 
 ## สถานะ backlog
 
-- งาน **M6.7 Life Book — open book experience** (required ตามผู้ใช้ 2026-12-28) — implemented + committed 2026-12-28
-- ต่อยอด planned: **M6.8 Life Book book-realism upgrade** (รอผู้ใช้เลือกแนวทาง/reference ก่อน implement) + M6.1–M6.6 ตาม [ADR-0128](0128-motion-priority-and-living-tree-plan.md); ลำดับใหม่ทำ Motion/Visual บนหน้าจอที่มีอยู่ก่อน Boards (ดู ADR-0128 ข้อ 3)
+- งาน **M6.7 Life Book — open book experience** (required ตามผู้ใช้ 2026-12-28) — implemented + committed 2026-12-28 (code `57d6f33`)
+- ต่อยอด planned (ยืนยันแนวทางแล้ว — ยังไม่เริ่ม implement): **M6.8 Life Book Shelf + book-realism upgrade (แนวทาง A, หน้า `/families/[familyId]/life-books`)** + M6.1–M6.6 ตาม [ADR-0128](0128-motion-priority-and-living-tree-plan.md); ลำดับใหม่ทำ Motion/Visual บนหน้าจอที่มีอยู่ก่อน Boards (ดู ADR-0128 ข้อ 3)
