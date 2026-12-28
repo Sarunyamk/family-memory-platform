@@ -1,6 +1,6 @@
 # ADR-0128 — Motion priority: decorative motion / Easter eggs เป็น required + แผน M6 Living Tree & Delight
 
-วันที่: 2026-12-28 (อัปเดตทิศทาง/ลำดับ 2026-12-28 รอบ 1 + ยืนยันแนวทางรอบ 2)
+วันที่: 2026-12-28 (อัปเดตทิศทาง/ลำดับ 2026-12-28 รอบ 1 + ยืนยันแนวทางรอบ 2 + ยืนยัน UI/design selections รอบ 3)
 สถานะ: accepted — ทิศทาง/แผน M6 (REQUIRED) ตามผู้ใช้ 2026-12-28; **ยืนยันแนวทาง M6.1/M6.2 (Living Tree growth animation) และ M6.8 (Life Book Shelf CSS 3D แบบ A) แล้ว 2026-12-28**; **M6.7 Life Book open-book implemented + committed 2026-12-28 (ADR-0129, code `57d6f33`)**; M6.1–M6.6 และ M6.8 **ยังไม่เริ่ม implement**
 เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §8, §11, §12, §13, §15.2, §15.4, §15.6, §15.7, §15.9, §15.10 M6; [ADR-0047](0047-mascot-and-motion-design.md), [ADR-0061](0061-animation-system-ambient-scroll-mascot-and-dod.md), [ADR-0126](0126-motion-token-adoption.md), [ADR-0127](0127-motion-feedback-repeat-direction-audit.md), [ADR-0129](0129-motion-life-book-open-book-experience.md), [ADR-0130](0130-member-birth-month-required-and-birthday-trigger.md)
 
@@ -26,6 +26,20 @@
   - **Interaction/การเปิด:** hover/tap ที่หนังสือ → หนังสือขยับ/หยิบออก → เปิด **overlay เต็มจอ** เป็นหนังสือจริง (หน้าคู่ ≥640px / หน้าเดียว mobile) พร้อม **ลาก/ปัด/คลิก/ปุ่ม/ลูกศรคีย์บอร์ด**, ปก/สันหนา, layered paper edges, spine shift, gutter shadow, ribbon bookmark, **เสียงเปิด/พลิกหนังสือ** (WebAudio สังเคราะห์, user-initiated, mute/จำค่า, ไม่ autoplay), focus/status a11y, reduced motion = static/instant; คงหน้า Life Book เดิมใน profile + handoff M3.4
   - **โทนภาพ:** เข้ากับธีม light/dark ของแอป — dark = ชั้นไม้โทนเข้ม/แสงอบอุ่นแบบ cinematic; light = โทน Modern Heritage อบอุ่น/กระดาษครีม; ใช้ design tokens ไม่มี raw hex; มี list fallback + reduced static
   - **ไม่ใช้ WebGL/Three.js ใน increment นี้**; อนุมัติหลักการไว้สำหรับ B/C ในอนาคต (ต้อง lazy-load/fallback/perf proof/อนุมัติแยก)
+
+**รอบ 3 — ยืนยัน UI/design selections จาก prototypes (2026-12-28)**
+- **Family Tree (M6.1/M6.2):** เลือก **A — Heritage Living Tree** และปรับให้สมจริงตาม Reactive Family Tree (MIT): ลำต้น/ราก/กิ่งละเอียด + ใบไม้จำนวนมาก (เขียว/ทอง/อำพัน) + ผลรูปสมาชิก; คง entry growth animation (ค่อย ๆ เติบโตตามกิ่ง/จำนวนสมาชิก) + เมื่อเพิ่มสมาชิกใหม่สำเร็จ กิ่งใหม่แตก + ใบ/ผลใหม่ผลิบาน; แตะต้นไม้→ใบไม้ร่วง; คง interactions/perf 300–1,000/reduced static
+- **Memories:** เลือก **A — Polaroid Wall** เป็นหน้า gallery/รายการความทรงจำ; ส่วน detail/player คงฟีเจอร์เดิมตามเอกสาร (M2/M3) — เปลี่ยนเฉพาะ skin/motion ของ gallery
+- **Life Book Shelf (M6.8):** เลือก **A — Warm Lit Wooden Shelf** โดยระบุเพิ่ม:
+  - **ชั้นไม้ 2 ชั้น** (ชั้นบน/ล่าง), หนังสือทุกเล่มเห็นเฉพาะ **สันหนังสือ** (ชื่อ + จำนวนเรื่อง)
+  - **Desktop:** hover ที่สัน → หนังสือค่อย ๆ ถูกดึงออก (translateZ + rotateY ~0.55s) เผยหน้าปก; เมาส์ออก → เก็บกลับ; คลิกหน้าปก → เปิด Life Book overlay; focus คีย์บอร์ดดึงออกแบบเดียวกัน
+  - **Mobile/touch:** แตะสัน → ดึงออกเผยหน้าปก; แตะหน้าปกอีกครั้ง → เปิด Life Book overlay; แตะเล่มอื่น→สลับ; แตะพื้นที่ว่าง→เก็บกลับ
+  - **สถานะปิดหนังสือ Life Book:** แสดงเฉพาะปกหนังสือ **กึ่งกลางเป๊ะ** ไม่มี board/pages/ขอบกระดาษสีเขียวโผล่ด้านซ้าย; ตอนปิดให้ปกหมุนกลับก่อนแล้วจึงซ่อน board/pages
+  - คง light/dark theme (dark = ชั้นไม้+แสงโคมอุ่น; light = Modern Heritage กระดาษครีม)
+- **Life Book (M6.8):** ใช้ **A + B ผสมกัน** — overlay เต็มจอ (B full-screen stage) + รายละเอียดปกแข็ง/กรอบทอง/ribbon/ขอบกระดาษ (A classic hardcover); เปิด/ปิดปก 3D; **พลิกหน้า CSS 3D เพียว ๆ** ด้วย rigid hinge + lift/translateZ + เงา sweeping + curl shading + layered edges + spine shadow + drag/swipe/click/ปุ่ม/ลูกศรคีย์บอร์ด + เสียง WebAudio สังเคราะห์ (user-initiated, mute ได้, ไม่ autoplay) + reduced motion เปลี่ยนทันที; **ไม่มี dependency ใหม่รอบนี้** — ถ้าทดสอบแล้วยังไม่สมจริงพอ จะเสนอเพิ่ม `grabfold` (MIT, zero-dependency, optional WebGL curl) และขออนุมัติก่อนติดตั้ง
+- **Memory Board (IT-013/IT-014):** เลือก **A — Heritage Scrapbook Wall** สำหรับ UI board; ฟังก์ชัน/object/reaction/realtime/undo/audit ทั้งหมดคงเดิมตามเอกสาร
+- **ขอบเขต:** ทุก feature และเครื่องมือทำงานเหมือนเดิมตามเอกสาร — เปลี่ยนเฉพาะ UX/UI/design/animation/motion; prototype ทั้งหมดเป็น inline HTML ในแชท (ไม่เพิ่ม `/preview/**` route, ไม่ commit prototype)
+- **สถานะ:** ยืนยันแล้ว 2026-12-28 — no pending design approval; พร้อมเริ่ม implement ตามลำดับ 1C.0 → 1C.1 → 1C.2 → 1C.3 → Boards IT-013/014 + M4
 
 ## การตัดสินใจ
 
