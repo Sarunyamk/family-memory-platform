@@ -590,10 +590,20 @@
   - regression: `smoke-motion-life-book-reader.mjs` (M3.2 2 หน้า/reduced/mobile, cleanup 2 memories) และ `smoke-motion-life-comes-alive.mjs` (M3.4 handoff เข้าปกใหม่ minCoverDelta ~1.3px/0.5px, cleanup 2 memories) ผ่าน
   - ไม่ได้รัน full e2e/integration/axe full-page/device/perf, Firefox/Safari/200% zoom, real-device visual/frame-rate; manual screen-reader review; keyboard-only visual review ของ spread; ภาพหน้าปก error/slow fallback แยกใน browser (มี BookPagePlate + MediaImage fallback); performance/CLS/GPU
 
-## หมายเหตุ Member birth date (1C.0 — 2026-12-28, รอตรวจ/อนุมัติ commit, ADR-0130)
+## หมายเหตุ Member birth date (1C.0 — 2026-12-28, committed `d813b47`/`09e9c05`, ADR-0130)
 
 - `src/domain/members/birth-date.ts` — shared domain helpers: `resolveMemberBirthDateState`, `formatMemberBirthDate`, `isValidBirthMonth`, `isValidBirthDay`, `daysInBirthMonth`, `resolveBirthdayTriggerOnDate` (ใช้ร่วม schema/server/UI/display; unit `birth-date.test.ts`)
 - `src/features/members/utils/member-profile-form.ts` + `schemas/member-profile-form-schema.ts` + `constants/member-management-content.ts` — ฟอร์ม/พayload birth month/day; `MemberProfileForm` select เดือน (บังคับ) + วันที่ (ไม่บังคับ)
+
+## หมายเหตุ Motion/UI 1C.1 — Life Book Shelf + full-screen book + Member lifeBookColor (2026-12-28, committed `98971ab`/`e087461`, ADR-0131/0132)
+
+- `src/domain/members/life-book-color.ts` (+test) — domain helper: normalize/validate `#RRGGBB` (optional #, canonical lowercase), WCAG relative luminance, contrast-based auto text tone (`dark` on light bg / `light` on dark bg), default picker color
+- `src/features/members/utils/life-book-color.ts` (+test) — preview/style/data attributes (`--book-custom`, `data-book-custom`, `data-book-ink`); `components/member-life-book-color-field.tsx` — native color picker + hex input + mini-book preview + tone note + clear (ใช้ใน MemberProfileForm create/edit ผ่าน `Controller`)
+- Member data: `Member.lifeBookColor String?` + migration `20261228010000_it008_member_life_book_color` (applied dev DB `foundation_dev`); `src/domain/schemas/member.ts` (`memberLifeBookColorSchema`), `src/server/members/members.ts` (create/update), `member-projection.ts` (`MemberProfileView.lifeBookColor`), feature types (`MemberProfileSource`, `LifeBookShelfBook`), form schema/utils/content/conflict-latest checks
+- `src/features/members/components/life-book-shelf.tsx` + `life-book-shelf-overlay.tsx` — shelf 2 ชั้นชิดขอบ plank (gap 0), dark only (ไม่มี light/dark toggle หรือ list view), สันหนังสือเท่านั้น hover/focus/tap pull-out + custom color; overlay หนังสือเต็มจอ CSS 3D (open/close cover, page-turn leaf, desktop controls 3 ปุ่ม + drag/swipe + ลูกศร/Escape, tablet/mobile ซ่อน controls gesture-only live leaf ตามนิ้ว/30% commit/snap back, mobile compact two-page spread, WebAudio sound toggle, reduced instant, ghost-click guard, custom cover color/tone)
+- `src/features/members/hooks/use-life-book-shelf.ts` + `use-life-book-shelf-reader.ts` — shelf state, reader live pointer drag/leaf progress/duration, tap/swipe close, page-turn rAF animation, keyboard/audio/suppression guards (logic in `.ts` เลี่ยง `if (`/`switch (` ใน `.tsx`)
+- `src/features/members/utils/life-book-shelf.ts` (+test) + `constants/life-book-shelf-content.ts` + `server/load-life-book-shelf-page-data.ts` — helper rows/classes/counts + loader ตามสิทธิ์ Life Book + `lifeBookColor`
+- `src/app/families/[familyId]/life-books/{page,loading}.tsx` + nav `lifeBooks` (`lib/constants/navigation.ts`, `nav-icons.ts`, `build-family-nav-items.ts`, FamilyCard)
 
 ## เอกสารที่เกี่ยวข้อง
 

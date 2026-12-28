@@ -1,7 +1,7 @@
 # ADR-0130 — Member birth month required, birth day optional + birthday trigger rules (แทนข้อจำกัดเดิม “เก็บเฉพาะปี พ.ศ.”)
 
 วันที่: 2026-12-28
-สถานะ: accepted + **implemented local 2026-12-28 (work-plan 1C.0 — รอตรวจ/อนุมัติ commit)**; migration applied dev DB `foundation_dev`; production/proof migrations ยังไม่ deploy
+สถานะ: accepted + **implemented + committed 2026-12-28 (work-plan 1C.0; code `d813b47`, docs `09e9c05`)**; migration applied dev DB `foundation_dev`; production/proof migrations ยังไม่ deploy
 เกี่ยวข้อง: [ADR-0002](0002-member-profile-and-generation-year-be.md), [ADR-0015](0015-required-member-birth-year.md), [ADR-0046](0046-v1-freeze-and-phase0-gate.md), [ADR-0128](0128-motion-priority-and-living-tree-plan.md), [motion-requirements.md](../motion-requirements.md) §11/§12/§15.6/§15.10, [open-questions](../open-questions.md) (OPEN-04 resolved), [requirements](../requirements.md)
 
 ## บริบท / คำสั่งผู้ใช้ 2026-12-28
@@ -46,7 +46,7 @@
 - งาน motion ที่ต้องใช้ birthday data: M6.3 (ลูกโป่ง/confetti Profile, mascot `birthday`) และ M6.4 (birthday trigger) ปลดล็อก dependency เดิม OPEN-04 (resolved แล้ว)
 - ไม่ลดทอนสิทธิ์/privacy/consent เดิม; ข้อมูลวัน/เดือนเกิดเป็นข้อมูลโปรไฟล์ที่เห็นตามสิทธิ์ Member profile เดิม
 
-## การ implement (2026-12-28 — 1C.0 local, รอตรวจ/อนุมัติ commit)
+## การ implement (2026-12-28 — 1C.0 committed `d813b47`/`09e9c05`, ADR-0130)
 
 - **Schema/migration:** `prisma/schema.prisma` Member เพิ่ม `birthMonth Int?`, `birthDay Int?`; migration `20261228000000_it008_member_birth_month_day` (nullable columns; legacy คง null); apply dev DB `foundation_dev` ผ่านแล้ว
 - **Domain rules:** `src/domain/members/birth-date.ts` — `resolveMemberBirthDateState` (unknown→month/day null; known→month required 1–12, day optional valid per month/Gregorian leap year จาก พ.ศ.-543), `formatMemberBirthDate`, `resolveBirthdayTriggerOnDate` (ADR-0130 exact-day vs birth-month; living/unknown; deceased excluded)
@@ -58,4 +58,4 @@
 
 ## หลักฐาน
 
-- ดูหลักฐาน implementation ด้านบน (unit + targeted browser smoke; ยังไม่ commit/ยังไม่ deploy production)
+- ดูหลักฐาน implementation ด้านบน (unit + targeted browser smoke; committed `d813b47`/`09e9c05`; ยังไม่ deploy production)

@@ -1,7 +1,7 @@
 # ADR-0128 — Motion priority: decorative motion / Easter eggs เป็น required + แผน M6 Living Tree & Delight
 
 วันที่: 2026-12-28 (อัปเดตทิศทาง/ลำดับ 2026-12-28 รอบ 1 + ยืนยันแนวทางรอบ 2 + ยืนยัน UI/design selections รอบ 3)
-สถานะ: accepted — ทิศทาง/แผน M6 (REQUIRED) ตามผู้ใช้ 2026-12-28; **ยืนยันแนวทาง M6.1/M6.2 (Living Tree growth animation) และ M6.8 (Life Book Shelf CSS 3D แบบ A) แล้ว 2026-12-28**; **M6.7 Life Book open-book implemented + committed 2026-12-28 (ADR-0129, code `57d6f33`)**; M6.1–M6.6 และ M6.8 **ยังไม่เริ่ม implement**
+สถานะ: accepted — ทิศทาง/แผน M6 (REQUIRED) ตามผู้ใช้ 2026-12-28; **ยืนยันแนวทาง M6.1/M6.2 (Living Tree growth animation) และ M6.8 (Life Book Shelf CSS 3D แบบ A) แล้ว 2026-12-28**; **M6.7 Life Book open-book implemented + committed 2026-12-28 (ADR-0129, code `57d6f33`)**; M6.8 implemented + committed 2026-12-28 (ADR-0131/0132, code `98971ab`/`e087461`); M6.1–M6.6 **ยังไม่เริ่ม implement**
 เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §8, §11, §12, §13, §15.2, §15.4, §15.6, §15.7, §15.9, §15.10 M6; [ADR-0047](0047-mascot-and-motion-design.md), [ADR-0061](0061-animation-system-ambient-scroll-mascot-and-dod.md), [ADR-0126](0126-motion-token-adoption.md), [ADR-0127](0127-motion-feedback-repeat-direction-audit.md), [ADR-0129](0129-motion-life-book-open-book-experience.md), [ADR-0130](0130-member-birth-month-required-and-birthday-trigger.md)
 
 ## บริบท / คำสั่งผู้ใช้ 2026-12-28
@@ -40,6 +40,13 @@
 - **Memory Board (IT-013/IT-014):** เลือก **A — Heritage Scrapbook Wall** สำหรับ UI board; ฟังก์ชัน/object/reaction/realtime/undo/audit ทั้งหมดคงเดิมตามเอกสาร
 - **ขอบเขต:** ทุก feature และเครื่องมือทำงานเหมือนเดิมตามเอกสาร — เปลี่ยนเฉพาะ UX/UI/design/animation/motion; prototype ทั้งหมดเป็น inline HTML ในแชท (ไม่เพิ่ม `/preview/**` route, ไม่ commit prototype)
 - **สถานะ:** ยืนยันแล้ว 2026-12-28 — no pending design approval; พร้อมเริ่ม implement ตามลำดับ 1C.0 → 1C.1 → 1C.2 → 1C.3 → Boards IT-013/014 + M4
+
+
+**รอบ 4 — ปรับปรุง 1C.1 ก่อน commit (2026-12-28)**
+- ผู้ใช้สั่งแก้ Life Book Shelf/book: **เอา light theme และปุ่มสลับ dark/light ออก** (คง dark Warm Lit Wooden Shelf เท่านั้น), **เอาปุ่ม “รายการ”/list view ออก**, สันหนังสือชิดขอบแผ่นไม้ทั้ง 2 ชั้น (gap 0)
+- **Desktop:** คงปุ่มควบคุม (ก่อนหน้า/เปิด-ปิด/ถัดไป) + ลาก/ปัดได้; **Tablet/Mobile:** ซ่อนปุ่มควบคุมทั้งหมด gesture-only — แตะปกเปิด, แตะปก/ขอบซ้ายหรือปัดขวาจากหน้าแรกหรือปัดซ้ายจากหน้าสุดท้ายปิด, จับหน้าขวาลากซ้ายไปหน้าถัดไป/หน้าซ้ายลากขวาย้อนกลับ, leaf ตามนิ้ว, ปล่อยเกิน 30% พลิกต่อไม่ถึงเด้งกลับ, reduced instant; mobile เปลี่ยนเป็น spread สองหน้าคู่ compact
+- เพิ่ม **Member `lifeBookColor`** (optional `#RRGGBB`, null = palette อัตโนมัติ) เลือกได้ตอนสร้าง/แก้ไขสมาชิก, แสดงบนสัน/ปกบนชั้น+ปก overlay, คำนวณตัวอักษรโทนเข้ม/อ่อนอัตโนมัติด้วย WCAG luminance/contrast → [ADR-0132](0132-member-life-book-color.md)
+- รายละเอียด/หลักฐาน: [ADR-0131](0131-motion-life-book-shelf-and-fullscreen-book.md), [ADR-0132](0132-member-life-book-color.md) — ข้อความ light/dark และ list fallback ในรอบ 1–3 เป็นประวัติและถูกแทนที่ด้วยรอบ 4 นี้
 
 ## การตัดสินใจ
 
@@ -105,6 +112,6 @@
 ## สถานะ backlog
 
 - **M6.7 Life Book open-book experience:** implemented + committed 2026-12-28 (ADR-0129, code `57d6f33`)
-- **ยืนยันแนวทางแล้ว — ยังไม่เริ่ม implement:** M6.8 (Life Book Shelf + book-realism upgrade, แนวทาง A, หน้า `/families/[familyId]/life-books`), M6.1/M6.2 (Living Tree photo leaves/fruits + entry growth animation + new-member branch sprout), increment birth data ADR-0130
+- **สถานะ implement:** M6.7 committed 2026-12-28 (ADR-0129); **M6.8 implemented + committed 2026-12-28 (ADR-0131/0132, code `98971ab`/`e087461`; dark shelf only/no list/gesture-only tablet-mobile/lifeBookColor)**; M6.1/M6.2 ยืนยันแนวทางแล้ว (Living Tree + entry growth animation) ยังไม่เริ่ม; M6.3–M6.6 และ M4 Boards ยังไม่เริ่ม
 - **ยังไม่เริ่ม implement:** M6.3–M6.6 (required), M4 Boards (พร้อม IT-013/014), M5 device/performance/visual QA (Phase 6), dependencies Phase 7 (On This Day/Time Capsule/Envelope/Film/Lid)
 - รายละเอียดเชิง checklist อยู่ใน [motion-requirements.md](../motion-requirements.md) §15.10 M6
