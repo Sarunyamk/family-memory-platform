@@ -36,6 +36,8 @@ export type MemberCardSource = {
   alias: string | null;
   birthYear: number | null;
   birthYearUnknown: boolean;
+  birthMonth: number | null;
+  birthDay: number | null;
   deathYear: number | null;
   lifeStatus: MemberLifeStatus;
   occupation: string | null;

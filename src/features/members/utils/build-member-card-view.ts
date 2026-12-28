@@ -1,3 +1,4 @@
+import { formatMemberBirthDate } from "@/domain/members/birth-date";
 import type { BadgeTone } from "@/lib/constants/ui/badge";
 import { MEMBER_LIFE_STATUS_PRESENTATION } from "../constants/member-display";
 import type {
@@ -21,12 +22,11 @@ function resolveLifeStatusPresentation(member: MemberCardSource): {
 }
 
 function resolveBirthYearLabel(member: MemberCardSource): string {
-  if (member.birthYearUnknown || member.birthYear === null) return "ไม่ทราบปีเกิด";
-  return `พ.ศ. ${member.birthYear}`;
+  return formatMemberBirthDate(member);
 }
 
 function collectDetails(member: MemberCardSource): MemberCardDetail[] {
-  const details: MemberCardDetail[] = [{ label: "ปีเกิด", value: resolveBirthYearLabel(member) }];
+  const details: MemberCardDetail[] = [{ label: "วันเกิด", value: resolveBirthYearLabel(member) }];
   if (typeof member.deathYear === "number") {
     details.push({ label: "ปีเสียชีวิต", value: `พ.ศ. ${member.deathYear}` });
   }

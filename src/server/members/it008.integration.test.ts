@@ -142,6 +142,8 @@ type MemberView = {
   alias: string | null;
   birthYear: number | null;
   birthYearUnknown: boolean;
+  birthMonth: number | null;
+  birthDay: number | null;
   deathYear: number | null;
   lifeStatus: string;
   bio: string | null;
@@ -337,8 +339,15 @@ describe.runIf(runDbTests)(
       cookie: string,
       body: Record<string, unknown>,
     ): Promise<{ member: MemberView; treeRevision: number }> {
+      const requestBody =
+        typeof body.birthYear === "number" && body.birthMonth === undefined
+          ? { ...body, birthMonth: 1 }
+          : body;
       const response = await createMemberRoute(
-        buildRequest("POST", `/api/families/${familyAId}/members`, { cookie, body }),
+        buildRequest("POST", `/api/families/${familyAId}/members`, {
+          cookie,
+          body: requestBody,
+        }),
         { params: Promise.resolve({ familyId: familyAId }) },
       );
       expect(response.status).toBe(201);
@@ -467,6 +476,8 @@ describe.runIf(runDbTests)(
         nickname: "สมชาย",
         alias: "ชายใหญ่",
         birthYear: 2500,
+        birthMonth: 5,
+        birthDay: 12,
         deathYear: 2580,
         lifeStatus: "deceased",
         occupation: "เกษตรกร",
@@ -478,6 +489,8 @@ describe.runIf(runDbTests)(
         alias: "ชายใหญ่",
         birthYear: 2500,
         birthYearUnknown: false,
+        birthMonth: 5,
+        birthDay: 12,
         deathYear: 2580,
         lifeStatus: "deceased",
         bio: "ชอบทำสวน",
@@ -495,7 +508,7 @@ describe.runIf(runDbTests)(
       const duplicateBlocked = await createMemberRoute(
         buildRequest("POST", `/api/families/${familyAId}/members`, {
           cookie: editorCookie,
-          body: { nickname: "สมชาย", birthYear: 2501 },
+          body: { nickname: "สมชาย", birthYear: 2501, birthMonth: 1 },
         }),
         { params: Promise.resolve({ familyId: familyAId }) },
       );

@@ -8,12 +8,18 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { TextAreaField } from "@/components/ui/text-area-field";
 import { TextField } from "@/components/ui/text-field";
 import { MEMBER_PROFILE_LIMITS } from "@/domain/constants/members";
+import {
+  MEMBER_BIRTH_MONTHS,
+  daysInBirthMonth,
+  isValidBirthMonth,
+  memberBirthMonthLabel,
+} from "@/domain/members/birth-date";
 import { joinClassNames } from "@/lib/styles/join-class-names";
 import { MEMBER_MANAGEMENT_CONTENT } from "../constants/member-management-content";
 import { MEMBER_RELATIONSHIP_CONTENT } from "../constants/member-relationship-content";
 import { useMemberProfileForm } from "../hooks/use-member-profile-form";
 import type { MemberRelationshipCandidate, MemberRelationshipCouple } from "../types";
-import type { MemberProfileFormValues } from "../utils/member-profile-form";
+import { parseYearDigits, type MemberProfileFormValues } from "../utils/member-profile-form";
 import { BuddhistYearPicker } from "./buddhist-year-picker";
 import { InitialRelationshipsSection } from "./initial-relationships-section";
 import { MemberCreateImageFields } from "./member-create-image-fields";
@@ -70,10 +76,19 @@ export function MemberProfileForm({
       ? content.createSubmit
       : content.editSubmit;
   const errorTitle = memberCreated ? relationshipContent.errors.genericTitle : content.errorTitle;
+  const selectBaseClasses =
+    "min-h-12 w-full rounded-md border bg-surface px-3 text-body text-foreground focus-visible:border-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-70";
   const selectClasses = joinClassNames(
-    "min-h-12 w-full rounded-md border bg-surface px-3 text-body text-foreground focus-visible:border-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-70",
+    selectBaseClasses,
     form.errors.lifeStatus ? "border-danger" : "border-input-border",
   );
+  const watchedBirthYearNumber = parseYearDigits(form.watchedBirthYear);
+  const watchedBirthMonthNumber = parseYearDigits(form.watchedBirthMonth);
+  const maxBirthDay =
+    watchedBirthYearNumber !== null && isValidBirthMonth(watchedBirthMonthNumber)
+      ? daysInBirthMonth(watchedBirthYearNumber, watchedBirthMonthNumber)
+      : 31;
+  const birthDayOptions = Array.from({ length: maxBirthDay }, (_, index) => index + 1);
 
   return (
     <Card>
@@ -227,26 +242,123 @@ export function MemberProfileForm({
                     </fieldset>
                     <div className="grid gap-4 md:grid-cols-2">
                       {birthKnown ? (
-                        <Controller
-                          control={form.control}
-                          name="birthYear"
-                          render={({ field }) => (
-                            <BuddhistYearPicker
-                              id="member-profile-birth-year"
-                              label={fields.birthYearLabel}
-                              hint={fields.birthYearHint}
-                              error={form.errors.birthYear?.message}
-                              value={field.value}
-                              purpose="birth"
-                              onChange={(next) => {
-                                field.onChange(next);
-                                void form.trigger("birthYear");
-                              }}
-                            />
-                          )}
-                        />
+                        <div className="grid gap-4 md:col-span-2 md:grid-cols-3">
+                          <Controller
+                            control={form.control}
+                            name="birthYear"
+                            render={({ field }) => (
+                              <BuddhistYearPicker
+                                id="member-profile-birth-year"
+                                label={fields.birthYearLabel}
+                                hint={fields.birthYearHint}
+                                error={form.errors.birthYear?.message}
+                                value={field.value}
+                                purpose="birth"
+                                onChange={(next) => {
+                                  field.onChange(next);
+                                  void form.trigger("birthYear");
+                                }}
+                              />
+                            )}
+                          />
+                          <div className="flex flex-col gap-1.5">
+                            <label
+                              htmlFor="member-profile-birth-month"
+                              className="text-label font-medium text-foreground"
+                            >
+                              {fields.birthMonthLabel}
+                            </label>
+                            <select
+                              id="member-profile-birth-month"
+                              className={joinClassNames(
+                                selectBaseClasses,
+                                form.errors.birthMonth ? "border-danger" : "border-input-border",
+                              )}
+                              aria-required="true"
+                              aria-invalid={form.errors.birthMonth ? true : undefined}
+                              aria-describedby={
+                                form.errors.birthMonth
+                                  ? "member-profile-birth-month-error"
+                                  : "member-profile-birth-month-hint"
+                              }
+                              {...form.register("birthMonth", {
+                                onChange: () => {
+                                  void form.trigger("birthDay");
+                                },
+                              })}
+                            >
+                              <option value="">{fields.birthMonthPlaceholder}</option>
+                              {MEMBER_BIRTH_MONTHS.map((month) => (
+                                <option key={month} value={String(month)}>
+                                  {memberBirthMonthLabel(month)}
+                                </option>
+                              ))}
+                            </select>
+                            {form.errors.birthMonth ? (
+                              <p
+                                id="member-profile-birth-month-error"
+                                role="alert"
+                                className="text-meta font-medium text-danger"
+                              >
+                                {form.errors.birthMonth.message}
+                              </p>
+                            ) : (
+                              <p
+                                id="member-profile-birth-month-hint"
+                                className="text-meta text-muted"
+                              >
+                                {fields.birthMonthHint}
+                              </p>
+                            )}
+                          </div>
+                          <div className="flex flex-col gap-1.5">
+                            <label
+                              htmlFor="member-profile-birth-day"
+                              className="text-label font-medium text-foreground"
+                            >
+                              {fields.birthDayLabel}
+                            </label>
+                            <select
+                              id="member-profile-birth-day"
+                              className={joinClassNames(
+                                selectBaseClasses,
+                                form.errors.birthDay ? "border-danger" : "border-input-border",
+                              )}
+                              aria-invalid={form.errors.birthDay ? true : undefined}
+                              aria-describedby={
+                                form.errors.birthDay
+                                  ? "member-profile-birth-day-error"
+                                  : "member-profile-birth-day-hint"
+                              }
+                              {...form.register("birthDay")}
+                            >
+                              <option value="">{fields.birthDayPlaceholder}</option>
+                              {birthDayOptions.map((day) => (
+                                <option key={day} value={String(day)}>
+                                  {day}
+                                </option>
+                              ))}
+                            </select>
+                            {form.errors.birthDay ? (
+                              <p
+                                id="member-profile-birth-day-error"
+                                role="alert"
+                                className="text-meta font-medium text-danger"
+                              >
+                                {form.errors.birthDay.message}
+                              </p>
+                            ) : (
+                              <p
+                                id="member-profile-birth-day-hint"
+                                className="text-meta text-muted"
+                              >
+                                {fields.birthDayHint}
+                              </p>
+                            )}
+                          </div>
+                        </div>
                       ) : (
-                        <p className="rounded-md border border-gold-soft/70 bg-background/50 px-3 py-3 text-meta text-ink-2">
+                        <p className="rounded-md border border-gold-soft/70 bg-background/50 px-3 py-3 text-meta text-ink-2 md:col-span-2">
                           {fields.birthUnknownNote}
                         </p>
                       )}

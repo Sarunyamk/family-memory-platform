@@ -14,10 +14,16 @@ const C = "33333333-3333-4333-8333-333333333333";
 describe("member domain schemas", () => {
   it("requires nickname and either B.E. birthYear or explicit unknown", () => {
     expect(
-      createMemberInputSchema.safeParse({ nickname: " สมชาย ", birthYear: 2500 }).success,
+      createMemberInputSchema.safeParse({ nickname: " สมชาย ", birthYear: 2500, birthMonth: 1 })
+        .success,
     ).toBe(true);
-    const parsed = createMemberInputSchema.parse({ nickname: "สมชาย", birthYear: 2500 });
+    const parsed = createMemberInputSchema.parse({
+      nickname: "สมชาย",
+      birthYear: 2500,
+      birthMonth: 1,
+    });
     expect(parsed.birthYear).toBe(2500);
+    expect(parsed.birthMonth).toBe(1);
     expect(
       createMemberInputSchema.safeParse({ nickname: "สมชาย", birthYearUnknown: true }).success,
     ).toBe(true);
@@ -26,18 +32,57 @@ describe("member domain schemas", () => {
       createMemberInputSchema.safeParse({
         nickname: "สมชาย",
         birthYear: 2500,
+        birthMonth: 1,
         birthYearUnknown: true,
       }).success,
     ).toBe(false);
     expect(
-      createMemberInputSchema.safeParse({ nickname: "สมชาย", birthYear: 2500, deathYear: 2499 })
-        .success,
+      createMemberInputSchema.safeParse({
+        nickname: "สมชาย",
+        birthYear: 2500,
+        birthMonth: 1,
+        deathYear: 2499,
+      }).success,
     ).toBe(false);
     expect(
       createMemberInputSchema.safeParse({
         nickname: "สมชาย",
         birthYearUnknown: true,
         fullName: "not allowed",
+      }).success,
+    ).toBe(false);
+    expect(createMemberInputSchema.safeParse({ nickname: "สมชาย", birthYear: 2500 }).success).toBe(
+      false,
+    );
+    expect(
+      createMemberInputSchema.safeParse({
+        nickname: "สมชาย",
+        birthYear: 2500,
+        birthMonth: 2,
+        birthDay: 30,
+      }).success,
+    ).toBe(false);
+    expect(
+      createMemberInputSchema.safeParse({
+        nickname: "สมชาย",
+        birthYear: 2543,
+        birthMonth: 2,
+        birthDay: 29,
+      }).success,
+    ).toBe(true);
+    expect(
+      createMemberInputSchema.safeParse({
+        nickname: "สมชาย",
+        birthYear: 2544,
+        birthMonth: 2,
+        birthDay: 29,
+      }).success,
+    ).toBe(false);
+    expect(
+      createMemberInputSchema.safeParse({
+        nickname: "สมชาย",
+        birthYearUnknown: true,
+        birthMonth: 5,
       }).success,
     ).toBe(false);
   });

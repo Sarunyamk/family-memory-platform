@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidBirthDay } from "@/domain/members/birth-date";
 import {
   MEMBER_LIFE_STATUSES,
   MEMBER_PROFILE_LIMITS,
@@ -22,6 +23,8 @@ export const memberProfileFormSchema = z
     alias: optionalText(MEMBER_PROFILE_LIMITS.aliasMaxLength, content.validation.aliasTooLong),
     birthMode: z.enum(["known", "unknown"]),
     birthYear: z.string(),
+    birthMonth: z.string(),
+    birthDay: z.string(),
     deathYear: z.string(),
     lifeStatus: z.enum(MEMBER_LIFE_STATUSES),
     occupation: optionalText(
@@ -60,6 +63,33 @@ export const memberProfileFormSchema = z
           path: ["birthYear"],
           message: content.validation.birthYearRange,
         });
+      }
+    }
+
+    if (values.birthMode === "known") {
+      const monthText = values.birthMonth.trim();
+      const birthMonth = parseYearDigits(monthText);
+      if (birthMonth === null || birthMonth < 1 || birthMonth > 12) {
+        context.addIssue({
+          code: "custom",
+          path: ["birthMonth"],
+          message:
+            monthText.length === 0
+              ? content.validation.birthMonthRequired
+              : content.validation.birthMonthInvalid,
+        });
+      } else if (birthYear !== null) {
+        const dayText = values.birthDay.trim();
+        if (dayText.length > 0) {
+          const birthDay = parseYearDigits(dayText);
+          if (birthDay === null || !isValidBirthDay(birthYear, birthMonth, birthDay)) {
+            context.addIssue({
+              code: "custom",
+              path: ["birthDay"],
+              message: content.validation.birthDayInvalid,
+            });
+          }
+        }
       }
     }
 

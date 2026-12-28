@@ -6,6 +6,7 @@ import {
   MEMBER_PROFILE_LIMITS,
   MEMBER_YEAR_BOUNDS,
 } from "@/domain/constants/members";
+import { isValidBirthDay } from "@/domain/members/birth-date";
 import { mediaDeclaredMimeTypeSchema, mediaSourceMetadataSchema } from "@/domain/schemas/media";
 
 function normalizePlainText(value: string): string {
@@ -46,6 +47,8 @@ export const memberYearSchema = z
   .min(MEMBER_YEAR_BOUNDS.min)
   .max(MEMBER_YEAR_BOUNDS.max);
 
+export const memberBirthMonthSchema = z.number().int().min(1).max(12);
+export const memberBirthDaySchema = z.number().int().min(1).max(31);
 export const memberLifeStatusSchema = z.enum(MEMBER_LIFE_STATUSES);
 export const memberImageKindSchema = z.enum(MEMBER_IMAGE_KINDS);
 
@@ -72,6 +75,8 @@ export const createMemberInputSchema = z
     alias: memberAliasSchema,
     birthYear: memberYearSchema.nullable().optional(),
     birthYearUnknown: z.literal(true).optional(),
+    birthMonth: memberBirthMonthSchema.nullable().optional(),
+    birthDay: memberBirthDaySchema.nullable().optional(),
     deathYear: memberYearSchema.nullable().optional(),
     lifeStatus: memberLifeStatusSchema.optional(),
     occupation: memberOccupationSchema,
@@ -95,6 +100,39 @@ export const createMemberInputSchema = z
         message: "Provide either birthYear or birthYearUnknown: true",
       });
     }
+    if (explicitUnknown) {
+      if (value.birthMonth !== undefined && value.birthMonth !== null) {
+        context.addIssue({
+          code: "custom",
+          path: ["birthMonth"],
+          message: "birthMonth cannot be provided when birthYearUnknown is true",
+        });
+      }
+      if (value.birthDay !== undefined && value.birthDay !== null) {
+        context.addIssue({
+          code: "custom",
+          path: ["birthDay"],
+          message: "birthDay cannot be provided when birthYearUnknown is true",
+        });
+      }
+    } else if (hasYear) {
+      if (typeof value.birthMonth !== "number") {
+        context.addIssue({
+          code: "custom",
+          path: ["birthMonth"],
+          message: "birthMonth is required when birthYear is known",
+        });
+      } else if (
+        typeof value.birthDay === "number" &&
+        !isValidBirthDay(value.birthYear as number, value.birthMonth, value.birthDay)
+      ) {
+        context.addIssue({
+          code: "custom",
+          path: ["birthDay"],
+          message: "birthDay is invalid for the given birth month/year",
+        });
+      }
+    }
     refineDeathYearAfterBirth(value, context);
   });
 
@@ -104,6 +142,8 @@ export const updateMemberProfileInputSchema = z
     alias: memberAliasSchema,
     birthYear: memberYearSchema.nullable().optional(),
     birthYearUnknown: z.boolean().optional(),
+    birthMonth: memberBirthMonthSchema.nullable().optional(),
+    birthDay: memberBirthDaySchema.nullable().optional(),
     deathYear: memberYearSchema.nullable().optional(),
     lifeStatus: memberLifeStatusSchema.optional(),
     occupation: memberOccupationSchema,
@@ -121,6 +161,8 @@ export const updateMemberProfileInputSchema = z
       value.alias !== undefined ||
       value.birthYear !== undefined ||
       value.birthYearUnknown !== undefined ||
+      value.birthMonth !== undefined ||
+      value.birthDay !== undefined ||
       value.deathYear !== undefined ||
       value.lifeStatus !== undefined ||
       value.occupation !== undefined ||
@@ -145,6 +187,34 @@ export const updateMemberProfileInputSchema = z
         code: "custom",
         path: ["birthYearUnknown"],
         message: "birthYearUnknown cannot be combined with a known birthYear",
+      });
+    }
+    if (value.birthYearUnknown === true) {
+      if (typeof value.birthMonth === "number") {
+        context.addIssue({
+          code: "custom",
+          path: ["birthMonth"],
+          message: "birthMonth cannot be combined with birthYearUnknown",
+        });
+      }
+      if (typeof value.birthDay === "number") {
+        context.addIssue({
+          code: "custom",
+          path: ["birthDay"],
+          message: "birthDay cannot be combined with birthYearUnknown",
+        });
+      }
+    }
+    if (
+      typeof value.birthYear === "number" &&
+      typeof value.birthMonth === "number" &&
+      typeof value.birthDay === "number" &&
+      !isValidBirthDay(value.birthYear, value.birthMonth, value.birthDay)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["birthDay"],
+        message: "birthDay is invalid for the given birth month/year",
       });
     }
     refineDeathYearAfterBirth(value, context);

@@ -165,6 +165,16 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
     name: "birthMode",
     defaultValue: initialValues.birthMode,
   });
+  const watchedBirthYear = useWatch({
+    control,
+    name: "birthYear",
+    defaultValue: initialValues.birthYear,
+  });
+  const watchedBirthMonth = useWatch({
+    control,
+    name: "birthMonth",
+    defaultValue: initialValues.birthMonth,
+  });
 
   const nicknameField = register("nickname", {
     onChange: () => {
@@ -601,6 +611,8 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
     isSubmitting: busy,
     isDirty,
     birthMode,
+    watchedBirthYear,
+    watchedBirthMonth,
     lifeStatusOptions: LIFE_STATUS_FORM_OPTIONS,
     submit,
     confirmDuplicateSubmit,

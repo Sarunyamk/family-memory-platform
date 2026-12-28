@@ -10,6 +10,7 @@ function validValues(overrides: Partial<MemberProfileFormValues> = {}): MemberPr
     ...EMPTY_MEMBER_PROFILE_FORM_VALUES,
     nickname: "สมปอง ใจดี",
     birthYear: "2505",
+    birthMonth: "1",
     ...overrides,
   };
 }
@@ -45,6 +46,38 @@ describe("memberProfileFormSchema", () => {
     if (!tooSmall.success) {
       expect(tooSmall.error.issues[0]?.message).toBe("ปีเกิดต้องอยู่ระหว่าง 1 ถึง 9999 (พ.ศ.)");
     }
+  });
+
+  it("requires birth month for a known year and validates optional day/leap year", () => {
+    const missingMonth = memberProfileFormSchema.safeParse(validValues({ birthMonth: "" }));
+    expect(missingMonth.success).toBe(false);
+    if (!missingMonth.success) {
+      expect(missingMonth.error.issues[0]?.path).toEqual(["birthMonth"]);
+      expect(missingMonth.error.issues[0]?.message).toBe("กรุณาเลือกเดือนเกิดเมื่อระบุปีเกิด");
+    }
+    expect(memberProfileFormSchema.safeParse(validValues({ birthMonth: "13" })).success).toBe(
+      false,
+    );
+    expect(
+      memberProfileFormSchema.safeParse(
+        validValues({ birthYear: "2505", birthMonth: "2", birthDay: "30" }),
+      ).success,
+    ).toBe(false);
+    expect(
+      memberProfileFormSchema.safeParse(
+        validValues({ birthYear: "2543", birthMonth: "2", birthDay: "29" }),
+      ).success,
+    ).toBe(true);
+    expect(
+      memberProfileFormSchema.safeParse(
+        validValues({ birthYear: "2544", birthMonth: "2", birthDay: "29" }),
+      ).success,
+    ).toBe(false);
+    expect(
+      memberProfileFormSchema.safeParse(
+        validValues({ birthMode: "unknown", birthMonth: "99", birthDay: "99" }),
+      ).success,
+    ).toBe(true);
   });
 
   it("validates death year format and rejects death before birth", () => {

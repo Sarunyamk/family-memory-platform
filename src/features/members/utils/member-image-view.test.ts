@@ -9,6 +9,8 @@ const BASE: MemberProfileSource = {
   alias: null,
   birthYear: 2480,
   birthYearUnknown: false,
+  birthMonth: 1,
+  birthDay: null,
   deathYear: null,
   lifeStatus: "living",
   occupation: null,

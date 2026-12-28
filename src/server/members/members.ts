@@ -1,6 +1,7 @@
 import type { Member, PrismaClient, User } from "@/generated/prisma/client";
 import { MEMBER_AUDIT_ACTIONS, MEMBER_IMAGE_REFERENCE_BY_KIND } from "@/domain/constants/members";
-import { memberMatchesSearchQuery, resolveBirthYearState } from "@/domain/members/profile-rules";
+import { memberMatchesSearchQuery } from "@/domain/members/profile-rules";
+import { resolveMemberBirthDateState } from "@/domain/members/birth-date";
 import type {
   CreateMemberInput,
   ListMembersQuery,
@@ -187,15 +188,24 @@ export async function createMember(params: {
       });
     }
 
-    const birthYearState =
-      input.birthYearUnknown === true
-        ? { birthYear: null, birthYearUnknown: true }
-        : { birthYear: input.birthYear ?? null, birthYearUnknown: false };
+    const birthResolution = resolveMemberBirthDateState(
+      { birthYear: null, birthYearUnknown: true, birthMonth: null, birthDay: null },
+      {
+        birthYear: input.birthYear,
+        birthYearUnknown: input.birthYearUnknown,
+        birthMonth: input.birthMonth,
+        birthDay: input.birthDay,
+      },
+    );
+    if (!birthResolution.ok) {
+      throw validationFailedError([{ field: birthResolution.field, code: birthResolution.code }]);
+    }
+    const birthState = birthResolution.state;
     const deathYear = input.deathYear ?? null;
     if (
-      typeof birthYearState.birthYear === "number" &&
+      typeof birthState.birthYear === "number" &&
       typeof deathYear === "number" &&
-      deathYear < birthYearState.birthYear
+      deathYear < birthState.birthYear
     ) {
       throw validationFailedError([{ field: "deathYear", code: "BEFORE_BIRTH_YEAR" }]);
     }
@@ -205,8 +215,10 @@ export async function createMember(params: {
         familyId,
         nickname: input.nickname,
         alias: input.alias ?? null,
-        birthYear: birthYearState.birthYear,
-        birthYearUnknown: birthYearState.birthYearUnknown,
+        birthYear: birthState.birthYear,
+        birthYearUnknown: birthState.birthYearUnknown,
+        birthMonth: birthState.birthMonth,
+        birthDay: birthState.birthDay,
         deathYear,
         lifeStatus: input.lifeStatus ?? "unknown",
         occupation: input.occupation ?? null,
@@ -283,6 +295,8 @@ type ProfileUpdateFields = {
   alias?: string | null;
   birthYear?: number | null;
   birthYearUnknown?: boolean;
+  birthMonth?: number | null;
+  birthDay?: number | null;
   deathYear?: number | null;
   lifeStatus?: "living" | "deceased" | "unknown";
   occupation?: string | null;
@@ -321,9 +335,19 @@ export async function updateMemberProfile(params: {
       throw profileRevisionConflictError(latest);
     }
 
-    const birthResolution = resolveBirthYearState(
-      { birthYear: member.birthYear, birthYearUnknown: member.birthYearUnknown },
-      { birthYear: input.birthYear, birthYearUnknown: input.birthYearUnknown },
+    const birthResolution = resolveMemberBirthDateState(
+      {
+        birthYear: member.birthYear,
+        birthYearUnknown: member.birthYearUnknown,
+        birthMonth: member.birthMonth,
+        birthDay: member.birthDay,
+      },
+      {
+        birthYear: input.birthYear,
+        birthYearUnknown: input.birthYearUnknown,
+        birthMonth: input.birthMonth,
+        birthDay: input.birthDay,
+      },
     );
     if (!birthResolution.ok) {
       throw validationFailedError([{ field: birthResolution.field, code: birthResolution.code }]);
@@ -342,6 +366,8 @@ export async function updateMemberProfile(params: {
       alias: input.alias !== undefined ? input.alias : member.alias,
       birthYear: birthResolution.state.birthYear,
       birthYearUnknown: birthResolution.state.birthYearUnknown,
+      birthMonth: birthResolution.state.birthMonth,
+      birthDay: birthResolution.state.birthDay,
       deathYear,
       lifeStatus: input.lifeStatus ?? (member.lifeStatus as MemberProfileView["lifeStatus"]),
       occupation: input.occupation !== undefined ? input.occupation : member.occupation,

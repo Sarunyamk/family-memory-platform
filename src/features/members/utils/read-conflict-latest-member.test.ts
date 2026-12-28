@@ -8,6 +8,8 @@ const latest = {
   profileRevision: 4,
   birthYear: 2505,
   birthYearUnknown: false,
+  birthMonth: 1,
+  birthDay: 12,
   deathYear: null,
   lifeStatus: "living",
 };
@@ -26,5 +28,7 @@ describe("readConflictLatestMember", () => {
     expect(readConflictLatestMember({ latest: { ...latest, profileRevision: "4" } })).toBeNull();
     expect(readConflictLatestMember({ latest: { ...latest, lifeStatus: "invalid" } })).toBeNull();
     expect(readConflictLatestMember({ latest: { ...latest, birthYear: "2505" } })).toBeNull();
+    expect(readConflictLatestMember({ latest: { ...latest, birthMonth: "1" } })).toBeNull();
+    expect(readConflictLatestMember({ latest: { ...latest, birthDay: "12" } })).toBeNull();
   });
 });

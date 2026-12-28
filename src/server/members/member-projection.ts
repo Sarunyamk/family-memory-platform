@@ -19,6 +19,8 @@ export type MemberProfileView = {
   alias: string | null;
   birthYear: number | null;
   birthYearUnknown: boolean;
+  birthMonth: number | null;
+  birthDay: number | null;
   deathYear: number | null;
   lifeStatus: MemberLifeStatus;
   occupation: string | null;
@@ -109,6 +111,8 @@ export function projectMemberProfile(params: {
     alias: member.alias,
     birthYear: member.birthYear,
     birthYearUnknown: member.birthYearUnknown,
+    birthMonth: member.birthMonth,
+    birthDay: member.birthDay,
     deathYear: member.deathYear,
     lifeStatus: member.lifeStatus as MemberLifeStatus,
     occupation: member.occupation,

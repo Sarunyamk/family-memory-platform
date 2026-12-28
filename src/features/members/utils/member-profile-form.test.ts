@@ -16,6 +16,8 @@ const KNOWN_FORM: MemberProfileFormValues = {
   alias: " พ่อปอง ",
   birthMode: "known",
   birthYear: "2505",
+  birthMonth: "1",
+  birthDay: "15",
   deathYear: "",
   lifeStatus: "living",
   occupation: " ทำสวน ",
@@ -41,6 +43,8 @@ describe("member profile form helpers", () => {
       nickname: "สมปอง ใจดี",
       alias: "พ่อปอง",
       birthYear: 2505,
+      birthMonth: 1,
+      birthDay: 15,
       deathYear: null,
       lifeStatus: "living",
       occupation: "ทำสวน",
@@ -121,6 +125,8 @@ describe("member profile form helpers", () => {
       alias: "พ่อปอง",
       birthYear: 2505,
       birthYearUnknown: false,
+      birthMonth: 1,
+      birthDay: 15,
       deathYear: null,
       lifeStatus: "living",
       occupation: "ทำสวน",
@@ -145,6 +151,8 @@ describe("member profile form helpers", () => {
       alias: null,
       birthYear: 2505,
       birthYearUnknown: false,
+      birthMonth: 3,
+      birthDay: 12,
       deathYear: 2550,
       lifeStatus: "deceased",
       occupation: null,
@@ -159,6 +167,8 @@ describe("member profile form helpers", () => {
       alias: "",
       birthMode: "known",
       birthYear: "2505",
+      birthMonth: "3",
+      birthDay: "12",
       deathYear: "2550",
       lifeStatus: "deceased",
       hobbies: "ปลูกต้นไม้",
@@ -168,6 +178,8 @@ describe("member profile form helpers", () => {
       alias: "ป้า",
       birthYear: null,
       birthYearUnknown: true,
+      birthMonth: null,
+      birthDay: null,
       deathYear: null,
       lifeStatus: "unknown",
       occupation: null,
@@ -177,13 +189,21 @@ describe("member profile form helpers", () => {
       dislikes: null,
       bio: null,
     });
-    expect(unknown).toMatchObject({ birthMode: "unknown", birthYear: "", deathYear: "" });
+    expect(unknown).toMatchObject({
+      birthMode: "unknown",
+      birthYear: "",
+      birthMonth: "",
+      birthDay: "",
+      deathYear: "",
+    });
 
     const summary = buildLatestMemberSummary({
       nickname: "สมปอง",
       alias: null,
       birthYear: null,
       birthYearUnknown: true,
+      birthMonth: null,
+      birthDay: null,
       deathYear: null,
       lifeStatus: "living",
       occupation: null,
@@ -200,6 +220,23 @@ describe("member profile form helpers", () => {
     expect(summary[1]?.value).toBe(MEMBER_MANAGEMENT_CONTENT.emptyValue);
     expect(summary[2]?.value).toBe(MEMBER_MANAGEMENT_CONTENT.unknownBirthLabel);
     expect(summary[4]?.value).toBe("มีชีวิต");
+    const knownSummary = buildLatestMemberSummary({
+      nickname: "สมปอง",
+      alias: null,
+      birthYear: 2505,
+      birthYearUnknown: false,
+      birthMonth: 3,
+      birthDay: 12,
+      deathYear: null,
+      lifeStatus: "living",
+      occupation: null,
+      hobbies: null,
+      catchphrase: null,
+      likes: null,
+      dislikes: null,
+      bio: null,
+    });
+    expect(knownSummary[2]?.value).toBe("12 มีนาคม พ.ศ. 2505");
   });
 
   it("maps server field error codes into Thai form messages", () => {
@@ -212,6 +249,12 @@ describe("member profile form helpers", () => {
     );
     expect(resolveMemberFieldError("nickname", "INVALID_LENGTH")?.message).toBe(
       MEMBER_MANAGEMENT_CONTENT.validation.nicknameTooLong,
+    );
+    expect(resolveMemberFieldError("birthMonth", "REQUIRED")?.message).toBe(
+      MEMBER_MANAGEMENT_CONTENT.validation.birthMonthRequired,
+    );
+    expect(resolveMemberFieldError("birthDay", "INVALID")?.message).toBe(
+      MEMBER_MANAGEMENT_CONTENT.validation.birthDayInvalid,
     );
     expect(resolveMemberFieldError("unknownField", "INVALID_VALUE")).toBeNull();
   });

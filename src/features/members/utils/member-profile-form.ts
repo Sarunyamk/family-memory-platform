@@ -1,4 +1,5 @@
 import type { MemberLifeStatus } from "@/domain/constants/members";
+import { formatMemberBirthDate, isValidBirthMonth } from "@/domain/members/birth-date";
 import type { CreateMemberInput, UpdateMemberProfileInput } from "@/domain/schemas/member";
 import type { MemberProfileSource } from "../types";
 import { MEMBER_LIFE_STATUS_PRESENTATION } from "../constants/member-display";
@@ -11,6 +12,8 @@ export type MemberProfileFormValues = {
   alias: string;
   birthMode: MemberBirthMode;
   birthYear: string;
+  birthMonth: string;
+  birthDay: string;
   deathYear: string;
   lifeStatus: MemberLifeStatus;
   occupation: string;
@@ -27,6 +30,8 @@ export const MEMBER_PROFILE_FORM_FIELDS: readonly MemberProfileFormField[] = [
   "nickname",
   "alias",
   "birthYear",
+  "birthMonth",
+  "birthDay",
   "deathYear",
   "lifeStatus",
   "occupation",
@@ -42,6 +47,8 @@ export const EMPTY_MEMBER_PROFILE_FORM_VALUES: MemberProfileFormValues = {
   alias: "",
   birthMode: "known",
   birthYear: "",
+  birthMonth: "",
+  birthDay: "",
   deathYear: "",
   lifeStatus: "unknown",
   occupation: "",
@@ -76,6 +83,20 @@ function requireBirthYear(value: string): number {
   return parsed;
 }
 
+function requireBirthMonth(value: string): number {
+  const parsed = parseYearDigits(value);
+  if (parsed === null || !isValidBirthMonth(parsed)) throw new RangeError("Birth month is invalid");
+  return parsed;
+}
+
+function optionalBirthDay(value: string): number | null {
+  const trimmed = value.trim();
+  if (trimmed.length === 0) return null;
+  const parsed = parseYearDigits(trimmed);
+  if (parsed === null || parsed < 1 || parsed > 31) throw new RangeError("Birth day is invalid");
+  return parsed;
+}
+
 function optionalDeathYear(value: string): number | null {
   const trimmed = value.trim();
   if (trimmed.length === 0) return null;
@@ -85,13 +106,20 @@ function optionalDeathYear(value: string): number | null {
 }
 
 function birthFields(values: MemberProfileFormValues): {
-  birthYear?: number | null;
+  birthYear: number | null;
   birthYearUnknown: boolean;
+  birthMonth: number | null;
+  birthDay: number | null;
 } {
   if (values.birthMode === "unknown") {
-    return { birthYear: null, birthYearUnknown: true };
+    return { birthYear: null, birthYearUnknown: true, birthMonth: null, birthDay: null };
   }
-  return { birthYear: requireBirthYear(values.birthYear), birthYearUnknown: false };
+  return {
+    birthYear: requireBirthYear(values.birthYear),
+    birthYearUnknown: false,
+    birthMonth: requireBirthMonth(values.birthMonth),
+    birthDay: optionalBirthDay(values.birthDay),
+  };
 }
 
 export type MemberCreateMediaInput = {
@@ -113,7 +141,11 @@ export function buildCreateMemberPayload(
     alias: optionalText(values.alias),
     ...(birth.birthYearUnknown
       ? { birthYearUnknown: true }
-      : { birthYear: birth.birthYear ?? undefined }),
+      : {
+          birthYear: birth.birthYear ?? undefined,
+          birthMonth: birth.birthMonth ?? undefined,
+          birthDay: birth.birthDay,
+        }),
     deathYear: optionalDeathYear(values.deathYear),
     lifeStatus: values.lifeStatus,
     occupation: optionalText(values.occupation),
@@ -158,6 +190,8 @@ export function memberProfileToFormValues(
     | "alias"
     | "birthYear"
     | "birthYearUnknown"
+    | "birthMonth"
+    | "birthDay"
     | "deathYear"
     | "lifeStatus"
     | "occupation"
@@ -174,6 +208,8 @@ export function memberProfileToFormValues(
     alias: profile.alias ?? "",
     birthMode: unknownBirth ? "unknown" : "known",
     birthYear: unknownBirth ? "" : String(profile.birthYear),
+    birthMonth: unknownBirth || profile.birthMonth === null ? "" : String(profile.birthMonth),
+    birthDay: unknownBirth || profile.birthDay === null ? "" : String(profile.birthDay),
     deathYear: profile.deathYear === null ? "" : String(profile.deathYear),
     lifeStatus: profile.lifeStatus,
     occupation: profile.occupation ?? "",
@@ -193,6 +229,8 @@ export function buildLatestMemberSummary(
     | "alias"
     | "birthYear"
     | "birthYearUnknown"
+    | "birthMonth"
+    | "birthDay"
     | "deathYear"
     | "lifeStatus"
     | "occupation"
@@ -205,14 +243,11 @@ export function buildLatestMemberSummary(
 ): MemberProfileSummaryItem[] {
   const labels = MEMBER_MANAGEMENT_CONTENT.latestSummary;
   const empty = MEMBER_MANAGEMENT_CONTENT.emptyValue;
-  const unknownBirth =
-    profile.birthYearUnknown || profile.birthYear === null
-      ? MEMBER_MANAGEMENT_CONTENT.unknownBirthLabel
-      : `พ.ศ. ${profile.birthYear}`;
+  const birthValue = formatMemberBirthDate(profile);
   return [
     { label: labels.nickname, value: profile.nickname },
     { label: labels.alias, value: profile.alias ?? empty },
-    { label: labels.birth, value: unknownBirth },
+    { label: labels.birth, value: birthValue },
     {
       label: labels.death,
       value: profile.deathYear === null ? empty : `พ.ศ. ${profile.deathYear}`,
@@ -246,6 +281,18 @@ export function resolveMemberFieldError(
   let message: string = validation.invalidField;
   if (formField === "deathYear" && code === "BEFORE_BIRTH_YEAR") {
     message = validation.deathBeforeBirth;
+  } else if (formField === "birthMonth") {
+    message =
+      code === "CONFLICTS_WITH_BIRTH_UNKNOWN"
+        ? validation.birthMonthConflicts
+        : code === "REQUIRED" || code === "INVALID_TYPE" || code === "INVALID_FORMAT"
+          ? validation.birthMonthRequired
+          : validation.birthMonthInvalid;
+  } else if (formField === "birthDay") {
+    message =
+      code === "CONFLICTS_WITH_BIRTH_UNKNOWN"
+        ? validation.birthDayConflicts
+        : validation.birthDayInvalid;
   } else if (formField === "birthYear") {
     message =
       code === "CONFLICTS_WITH_BIRTH_YEAR"

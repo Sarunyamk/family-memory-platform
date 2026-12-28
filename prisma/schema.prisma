@@ -782,6 +782,8 @@ model Member {
   alias            String?
   birthYear        Int?
   birthYearUnknown Boolean          @default(false)
+  birthMonth       Int?
+  birthDay         Int?
   deathYear        Int?
   lifeStatus       MemberLifeStatus @default(unknown)
   occupation       String?

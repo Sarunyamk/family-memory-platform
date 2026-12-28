@@ -9,6 +9,8 @@ const BASE_SOURCE: MemberCardSource = {
   alias: "ชายใหญ่",
   birthYear: 2480,
   birthYearUnknown: false,
+  birthMonth: 1,
+  birthDay: 15,
   deathYear: null,
   lifeStatus: "living",
   occupation: "เกษตรกร",
@@ -35,7 +37,7 @@ describe("member card presentation utils", () => {
     });
     expect(view.lifeStatusLabel).toBe("ไม่ทราบสถานะ");
     expect(view.ownerLabel).toBe("ยังไม่ผูกบัญชี");
-    expect(view.details).toContainEqual({ label: "ปีเกิด", value: "ไม่ทราบปีเกิด" });
+    expect(view.details).toContainEqual({ label: "วันเกิด", value: "ไม่ทราบปีเกิด" });
     expect(JSON.stringify(view.details)).not.toContain("พ.ศ.");
   });
 
@@ -50,7 +52,7 @@ describe("member card presentation utils", () => {
     expect(deceased.lifeStatusLabel).toBe("เสียชีวิต");
     expect(deceased.details).toEqual(
       expect.arrayContaining([
-        { label: "ปีเกิด", value: "พ.ศ. 2480" },
+        { label: "วันเกิด", value: "15 มกราคม พ.ศ. 2480" },
         { label: "ปีเสียชีวิต", value: "พ.ศ. 2580" },
         { label: "อาชีพ", value: "เกษตรกร" },
         { label: "คำพูดติดปาก", value: "“กินข้าวหรือยัง”" },
@@ -88,7 +90,7 @@ describe("member card presentation utils", () => {
     expect(profile.computedGeneration).toBe(2);
     expect(profile.hasOverride).toBe(false);
     expect(profile.generationConflict).toBe(false);
-    expect(profile.facts).toContainEqual({ label: "ปีเกิด", value: "ไม่ทราบปีเกิด" });
+    expect(profile.facts).toContainEqual({ label: "วันเกิด", value: "ไม่ทราบปีเกิด" });
     expect(profile.facts).toContainEqual({ label: "ความชอบ", value: "ต้นมะม่วงหลังบ้าน" });
     expect(profile.facts).toContainEqual({ label: "ไม่ชอบ", value: "เสียงดังตอนเช้า" });
     expect(profile.facts).not.toContainEqual({ label: "คำพูดติดปาก", value: "null" });
@@ -104,6 +106,6 @@ describe("member card presentation utils", () => {
     });
     expect(withoutOptional.alias).toBeNull();
     expect(withoutOptional.bio).toBeNull();
-    expect(withoutOptional.facts.map((fact) => fact.label)).toEqual(["ปีเกิด"]);
+    expect(withoutOptional.facts.map((fact) => fact.label)).toEqual(["วันเกิด"]);
   });
 });
