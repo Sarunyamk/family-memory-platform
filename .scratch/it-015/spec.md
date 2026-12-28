@@ -59,12 +59,13 @@ Dependencies: ADR-0021/0022/0024/0031/0034/0074–0093, IT-008 Life Book read, I
 - ADR-0124 Living Stories reader ambient & scroll (M3.3) — 2026-12-27 committed `634bf69`
 - ADR-0125 Life Comes Alive card-to-cover handoff (M3.4) — 2026-12-27 committed `41e2c97`
 - ADR-0126 Motion token adoption (M5.1) — 2026-12-27 committed `6015863`
+- ADR-0127 Feedback & repeat-direction QA audit (M5.2) — 2026-12-28 committed `5dc3490`
 
 ## งานที่ยังค้าง (ต้องปิดก่อนไป Boards ตาม work-plan)
 
 1. **Verification closure (updated 2026-12-27):** targeted closure ผ่านรอบนี้ — list/detail desktop/mobile axe 0 + overflow 0; temp draft picker add/reorder/delete, player forward/backward class, per-scene axe 0, mobile axe 0; conflict refresh + mobile/desktop axe 0 (rerun); self-untag/consent/blocked retag (rerun); scene text save/restore; player animation forward/backward + reduced motion (rerun); edge API unauth 401/other member 404/archived 404; duplicate uploads real R2 use_existing/cancel + mocked upload_new UI + integration 4/4. **ยังไม่ได้รัน:** full e2e/integration/axe ทุกหน้า/device, video upload/player transition, persistent real-R2 upload_new (server ผ่าน integration in-memory), Firefox/Safari/200% zoom/real HEIC; พบ/แก้ bug state remount ระหว่าง `router.refresh()` (ADR-0104)
 2. **IT-011 2C-3a — duplicate/audience สำหรับ Memories uploads (DONE 2026-12-27, ADR-0104):** exact-byte duplicate detection/choice สำหรับ `memory_cover`/`memory_scene_image` (Family library profile media + same-memory draft; other memory/hidden/video excluded); UI duplicate prompt/cancel/upload_new; unit +4, integration 4/4, browser smokes ผ่าน — เหลือ consent hold/cleanup/Board/Capsule audience ที่ยังค้างด้านล่าง
-3. **Motion Memories/Life Book ที่ยังค้าง:** M2 (M2.1–M2.11 committed ครบแล้ว), M3 (M3.1 Fan Spread/Pull-out, M3.2 Page Curl/Cover Closing committed แล้ว; M3.3 Living Stories ambient/scroll committed `634bf69`; M3.4 Life Comes Alive committed `41e2c97` (ADR-0125); M5.1 token adoption committed `6015863` (ADR-0126)), M5 token/QA ที่ทำได้ — รายละเอียด [motion-requirements](../../docs/motion-requirements.md) §15.10–§15.11
+3. **Motion Memories/Life Book ที่ยังค้าง:** M2 (M2.1–M2.11 committed ครบแล้ว), M3 (M3.1 Fan Spread/Pull-out, M3.2 Page Curl/Cover Closing committed แล้ว; M3.3 Living Stories ambient/scroll committed `634bf69`; M3.4 Life Comes Alive committed `41e2c97` (ADR-0125); M5.1 token adoption committed `6015863` (ADR-0126); M5.2 feedback/repeat-direction QA audit committed `5dc3490` (ADR-0127)), M5 token/QA ที่ทำได้ — รายละเอียด [motion-requirements](../../docs/motion-requirements.md) §15.10–§15.11
 4. **หลักฐานที่ยังเปิดจริง:** production/proof migration deploy (`20261225040000`–`20261226010000`), real R2 upload UI flow (scene upload), device/HEIC/video proof, full accessibility/manual review, concurrency/race/edge-case integration tests
 
 ## ข้อจำกัดที่ทราบ
