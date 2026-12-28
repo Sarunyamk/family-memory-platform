@@ -32,7 +32,7 @@ Dependencies: IT-008 backend routes/schemas, ADR-0050, ADR-0057, ADR-0066–0073
 - **Notice enter/leave micro-motion (ADR-0117, 2026-12-27, committed `a19899f`):** member manager/form status & error notices use CSS `.our-notice-reveal` fade/slide 220ms (motion-safe, reduced static, aria-live not delayed)
 
 ## Remaining / limitations
-- **ADR-0130 (2026-12-28, planned — ยังไม่ implement):** Member profile form ต้องเพิ่ม birth month (บังคับเมื่อ known year) + birth day (ไม่บังคับ) และ validation/error ตาม ADR-0130
+- **ADR-0130 (2026-12-28, implemented local 1C.0 — รอตรวจ/อนุมัติ commit):** Member profile form ต้องเพิ่ม birth month (บังคับเมื่อ known year) + birth day (ไม่บังคับ) และ validation/error ตาม ADR-0130
 
 - **Image upload on create** (currently only library reuse; upload from profile page after create works) และ **unsaved-changes warning/draft autosave** ยังไม่ทำ
 - Automated authenticated e2e ครอบ flow create/edit/relationships ยังไม่ทำ; full axe/manual a11y/device/Firefox/Safari/200% zoom/LCP ยังไม่รัน

@@ -590,6 +590,11 @@
   - regression: `smoke-motion-life-book-reader.mjs` (M3.2 2 หน้า/reduced/mobile, cleanup 2 memories) และ `smoke-motion-life-comes-alive.mjs` (M3.4 handoff เข้าปกใหม่ minCoverDelta ~1.3px/0.5px, cleanup 2 memories) ผ่าน
   - ไม่ได้รัน full e2e/integration/axe full-page/device/perf, Firefox/Safari/200% zoom, real-device visual/frame-rate; manual screen-reader review; keyboard-only visual review ของ spread; ภาพหน้าปก error/slow fallback แยกใน browser (มี BookPagePlate + MediaImage fallback); performance/CLS/GPU
 
+## หมายเหตุ Member birth date (1C.0 — 2026-12-28, รอตรวจ/อนุมัติ commit, ADR-0130)
+
+- `src/domain/members/birth-date.ts` — shared domain helpers: `resolveMemberBirthDateState`, `formatMemberBirthDate`, `isValidBirthMonth`, `isValidBirthDay`, `daysInBirthMonth`, `resolveBirthdayTriggerOnDate` (ใช้ร่วม schema/server/UI/display; unit `birth-date.test.ts`)
+- `src/features/members/utils/member-profile-form.ts` + `schemas/member-profile-form-schema.ts` + `constants/member-management-content.ts` — ฟอร์ม/พayload birth month/day; `MemberProfileForm` select เดือน (บังคับ) + วันที่ (ไม่บังคับ)
+
 ## เอกสารที่เกี่ยวข้อง
 
 - [coding-conventions.md](coding-conventions.md)

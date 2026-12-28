@@ -22,7 +22,7 @@ Dependencies: IT-004/005 (auth/invitation), IT-006 (Family/roles/capability/grou
 - IT-015 Memories + Life Book real resolver (ADR-0074–0079)
 
 ## งานที่ยังเปิด/ข้อจำกัด
-- **ADR-0130 (2026-12-28, planned — ยังไม่ implement):** Member birth month + day — บังคับ `birthMonth` (1–12 เมื่อระบุปีเกิด) + `birthDay` (ไม่บังคับ, valid per month/leap year) + validation/API/UI/export/tests; legacy `birthMonth=null` อ่านได้แต่ต้องกรอกเมื่อ save (ดู [ADR-0130](../../docs/adr/0130-member-birth-month-required-and-birthday-trigger.md))
+- **ADR-0130 (2026-12-28, implemented local 1C.0 — รอตรวจ/อนุมัติ commit):** Member birth month + day — บังคับ `birthMonth` (1–12 เมื่อระบุปีเกิด) + `birthDay` (ไม่บังคับ, valid per month/leap year) + validation/API/UI/export/tests; legacy `birthMonth=null` อ่านได้แต่ต้องกรอกเมื่อ save (ดู [ADR-0130](../../docs/adr/0130-member-birth-month-required-and-birthday-trigger.md))
 
 - Purge หลัง 30 วัน / trash list endpoint / scheduler รอ Ops20/IT-019; public trash list endpoint ไม่มีใน v1
 - IT-011 Slice 2C consent-hold flow/cleanup/audience; Member UI upload on create/unsaved warning; IT-009 Tree UI refinements/perf/device proofs

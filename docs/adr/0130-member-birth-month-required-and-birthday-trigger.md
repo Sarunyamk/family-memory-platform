@@ -1,7 +1,7 @@
 # ADR-0130 — Member birth month required, birth day optional + birthday trigger rules (แทนข้อจำกัดเดิม “เก็บเฉพาะปี พ.ศ.”)
 
 วันที่: 2026-12-28
-สถานะ: accepted — product decision ผู้ใช้ 2026-12-28; **ยังไม่ implement** (schema/API/UI increment อยู่ใน work-plan ขั้น 1C ก่อน M6.1–M6.4/Boards)
+สถานะ: accepted + **implemented local 2026-12-28 (work-plan 1C.0 — รอตรวจ/อนุมัติ commit)**; migration applied dev DB `foundation_dev`; production/proof migrations ยังไม่ deploy
 เกี่ยวข้อง: [ADR-0002](0002-member-profile-and-generation-year-be.md), [ADR-0015](0015-required-member-birth-year.md), [ADR-0046](0046-v1-freeze-and-phase0-gate.md), [ADR-0128](0128-motion-priority-and-living-tree-plan.md), [motion-requirements.md](../motion-requirements.md) §11/§12/§15.6/§15.10, [open-questions](../open-questions.md) (OPEN-04 resolved), [requirements](../requirements.md)
 
 ## บริบท / คำสั่งผู้ใช้ 2026-12-28
@@ -46,6 +46,16 @@
 - งาน motion ที่ต้องใช้ birthday data: M6.3 (ลูกโป่ง/confetti Profile, mascot `birthday`) และ M6.4 (birthday trigger) ปลดล็อก dependency เดิม OPEN-04 (resolved แล้ว)
 - ไม่ลดทอนสิทธิ์/privacy/consent เดิม; ข้อมูลวัน/เดือนเกิดเป็นข้อมูลโปรไฟล์ที่เห็นตามสิทธิ์ Member profile เดิม
 
+## การ implement (2026-12-28 — 1C.0 local, รอตรวจ/อนุมัติ commit)
+
+- **Schema/migration:** `prisma/schema.prisma` Member เพิ่ม `birthMonth Int?`, `birthDay Int?`; migration `20261228000000_it008_member_birth_month_day` (nullable columns; legacy คง null); apply dev DB `foundation_dev` ผ่านแล้ว
+- **Domain rules:** `src/domain/members/birth-date.ts` — `resolveMemberBirthDateState` (unknown→month/day null; known→month required 1–12, day optional valid per month/Gregorian leap year จาก พ.ศ.-543), `formatMemberBirthDate`, `resolveBirthdayTriggerOnDate` (ADR-0130 exact-day vs birth-month; living/unknown; deceased excluded)
+- **API validation/service:** `src/domain/schemas/member.ts` (create requiring birthMonth when known; reject month/day with birthYearUnknown; validate day; update allows partial + service validates combined state), `src/server/members/members.ts` (create/update use resolver + persist fields; legacy save ต้องกรอกเดือนหรือเลือกไม่ทราบปีเกิด), `member-projection.ts` + member API views return `birthMonth`/`birthDay`
+- **UI:** `MemberProfileForm` + `member-management-content.ts` + `member-profile-form-schema.ts` + `use-member-profile-form.ts` — ช่องเดือนเกิด (บังคับ, select 1–12 เดือนไทย) + วันที่เกิด (ไม่บังคับ, ตัวเลือกวันตามเดือน/ปี), validation ไทย, payload/create/update ส่งฟิลด์ใหม่; profile/list card facts ใช้ `formatMemberBirthDate` (เช่น “25 ธันวาคม พ.ศ. 2537”, legacy แสดง “พ.ศ. 2537”, unknown “ไม่ทราบปีเกิด”)
+- **Tests:** `birth-date.test.ts` (leap/validity/format/trigger), `members-tree.test.ts` (API schema), `member-profile-form-schema.test.ts`, `member-profile-form.test.ts`, `member-card-view.test.ts`, `member-image-view.test.ts`, `read-conflict-latest-member.test.ts`; unit **330 passed / 47 skipped** (107 passed / 14 skipped files)
+- **Checks:** `pnpm format:check` ✅, `pnpm lint` (0 warnings) ✅, `pnpm typecheck` ✅, `pnpm test` ✅, `pnpm build` ✅; targeted browser smoke `smoke-birth-date-20261228.mjs` (dev DB + production build; fixture member `mink`): edit legacy member เดือนว่าง → validation “กรุณาเลือกเดือนเกิดเมื่อระบุปีเกิด” → เลือก ธ.ค. + วันที่ 25 → บันทึกสำเร็จ → profile แสดง “25 ธันวาคม พ.ศ. 2537” → API คืน birthMonth 12/birthDay 25 → restore fixture กลับค่าเดิม; no page errors
+- **ยังไม่ได้รัน:** integration DB suite (it008 integration ถูกปรับ helper ให้ส่ง birthMonth แล้ว แต่ไม่ได้รัน full), production/proof migration deploy, device/a11y full smoke
+
 ## หลักฐาน
 
-- ยังไม่มี implementation/หลักฐานรันในรอบนี้ (เอกสาร/decision เท่านั้น)
+- ดูหลักฐาน implementation ด้านบน (unit + targeted browser smoke; ยังไม่ commit/ยังไม่ deploy production)
