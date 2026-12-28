@@ -7,6 +7,11 @@ export function buildFamilyNavItems(familyId: string): readonly AppNavItem[] {
     { id: "members", label: FAMILY_NAV_LABELS.members, href: `/families/${familyId}/members` },
     { id: "tree", label: FAMILY_NAV_LABELS.tree, href: `/families/${familyId}/tree` },
     {
+      id: "lifeBooks",
+      label: FAMILY_NAV_LABELS.lifeBooks,
+      href: `/families/${familyId}/life-books`,
+    },
+    {
       id: "stories",
       label: FAMILY_NAV_LABELS.memories,
       href: `/families/${familyId}/memories`,
