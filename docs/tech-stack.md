@@ -1,6 +1,6 @@
 # Tech Stack ที่เลือกและใช้งาน — Our Roots
 
-อัปเดต: 2026-12-26 — สรุป stack ที่ติดตั้ง/ใช้งานจริงใน repo; รายละเอียด decision ดู [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md), [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md) และ [requirements](requirements.md); สถานะงาน/หลักฐานที่ยังเปิดดู [STATUS](STATUS.md) · [PROGRESS](PROGRESS.md) · [work-plan](work-plan.md)
+อัปเดต: 2026-12-28 — สรุป stack ที่ติดตั้ง/ใช้งานจริงใน repo; รายละเอียด decision ดู [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md), [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md) และ [requirements](requirements.md); สถานะงาน/หลักฐานที่ยังเปิดดู [STATUS](STATUS.md) · [PROGRESS](PROGRESS.md) · [work-plan](work-plan.md)
 
 > **สถานะ:** Phase 0 v1 frozen (2026-12-23) + Phase 1 scaffold เสร็จ (local checks + CI); dependency ถูก pin ใน `package.json`/`pnpm-lock.yaml`; runtime/production/device/free-tier proofs บางส่วนยังเปิดตาม Phase 6
 
@@ -13,8 +13,8 @@
 | Hosting (ตั้งเป้า) | Vercel Hobby (Node runtime) | **ยังไม่ deploy**; function duration/body limit/quotas เป็น Phase 6 proof |
 | Database/ORM | Neon Postgres + Prisma `7.10.1` (`@prisma/client`, `@prisma/adapter-neon`, `@neondatabase/serverless`) | ใช้ Neon branch/local dev (ไม่ใช้ Docker); physical schema ใน `prisma/schema.prisma` + 11 migrations (dev DB แล้ว; production/proof ยังไม่ deploy) |
 | Auth/session | Better Auth `1.7.31` + ตาราง invite/activation/recovery ของเราเอง | login/invite/session/rate-limit/recovery core implemented; internal placeholder email `@local.invalid` (ADR-0044); English-only passphrase ASCII 8–128 (ADR-0058); recovery redeem API/UI + account management UI ยังไม่ทำ |
-| UI/Design | Tailwind CSS `4.3.5` + `@base-ui/react` `1.9.0` + Motion `15.0.3` + React Hook Form `7.94.0` + `@hookform/resolvers` `7.0.25` + Zod `4.6.7` + TanStack Query `5.108.9` + Zustand `5.1.1` | tokens/primitives/real pages implemented; motion backlog §15 ยังมีงานค้าง |
-| Tree/Board | `@xyflow/react` `13.1.0` + `elkjs` `0.12.2` (ยังไม่ใช้ server ELK; layout เป็น pure TS); `react-konva` `19.3.2` + `konva` `10.14.0` (รอ Boards) | `elkjs` license EPL-2.0 OR GPL-3.0-or-later ต้อง review ก่อนใช้จริง; tree ใช้ React Flow แล้ว |
+| UI/Design | Tailwind CSS `4.3.5` + `@base-ui/react` `1.9.0` + Motion `15.0.3` + React Hook Form `7.94.0` + `@hookform/resolvers` `7.0.25` + Zod `4.6.7` + TanStack Query `5.108.9` + Zustand `5.1.1` | tokens/primitives/real pages implemented; motion backlog §15 ยังมีงานค้าง (M6 required, ADR-0128); **WebGL/Three.js + sound อนุมัติหลักการ 2026-12-28 ภายใต้ guardrails (ฟรี/lazy/fallback/reduced/perf/อนุมัติต่อชิ้น) — ยังไม่เพิ่ม dependency** |
+| Tree/Board | `@xyflow/react` `13.1.0` + `elkjs` `0.12.2` (ยังไม่ใช้ server ELK; layout เป็น pure TS); `react-konva` `19.3.2` + `konva` `10.14.0` (รอ Boards) | `elkjs` license EPL-2.0 OR GPL-3.0-or-later ต้อง review ก่อนใช้จริง; tree ใช้ React Flow แล้ว; M6.1 Living Tree branching/photo leaves planned (ADR-0128) |
 | Media/Storage | Cloudflare R2 (private, SigV4 adapter เขียนเอง) + Sharp `0.35.6` + `heic-convert` `2.1.0` + `ffmpeg-static` `5.3.0` + `@ffprobe-installer/ffprobe` `2.1.2` | pipeline/limits/upload/duplicate/profile verification + real R2/CORS proof แล้ว; HEIC/iPhone/Android/device/production proof ยังเปิด |
 | Realtime (ตั้งเป้า) | Cloudflare Durable Objects + WebSocket (`ws` dev dep `8.23.4` สำหรับ tests/tools) | logical contract freeze; **ยังไม่ implement** (Phase 4 IT-014) |
 | Background jobs (ตั้งเป้า) | Vercel Schedules + `waitUntil` | ยังไม่ implement (Phase 6 IT-019/021) |
@@ -42,3 +42,4 @@
 - [ADR-0035](adr/0035-tech-stack-libraries-conventions-and-scaffold.md) · [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md) · [ADR-0044](adr/0044-better-auth-internal-email-placeholder.md) · [ADR-0045](adr/0045-backup-policy-media-one-plus-one-db-two-weekly.md)
 - [coding-conventions](coding-conventions.md) · [shared-code-registry](shared-code-registry.md) · [architecture-data-model-draft](architecture-data-model-draft.md) · [api-contract](api-contract.md)
 - [proof-evidence-log](proof-evidence-log.md) (หลักฐาน chronological) · [test-plan-draft](test-plan-draft.md) · [ops-go-live-draft](ops-go-live-draft.md)
+

@@ -1,8 +1,8 @@
 # Motion / Animation Requirements — Our Roots
 
-อัปเดต: 2026-12-25 — ขยายจาก reference ผู้ใช้รอบล่าสุด (Ambient Animation, Scroll Storytelling, Mascot Behavior System, Physical Interaction/Modern Skeuomorphism, Signature Animation, Family Tree Animation, Emotional Animation, Easter Eggs, Motion Levels, Definition of Done) ใช้คู่กับ [ADR-0047](adr/0047-mascot-and-motion-design.md), [ADR-0060](adr/0060-shared-polish-home-login-transitions-and-profile-book.md), [ADR-0061](adr/0061-animation-system-ambient-scroll-mascot-and-dod.md), [mascot-design-and-motion.md](mascot-design-and-motion.md), [shared-code-registry.md](shared-code-registry.md)
+อัปเดต: 2026-12-28 — ขยายจาก reference ผู้ใช้รอบล่าสุด (Ambient Animation, Scroll Storytelling, Mascot Behavior System, Physical Interaction/Modern Skeuomorphism, Signature Animation, Family Tree Animation, Emotional Animation, Easter Eggs, Motion Levels, Definition of Done) ใช้คู่กับ [ADR-0047](adr/0047-mascot-and-motion-design.md), [ADR-0060](adr/0060-shared-polish-home-login-transitions-and-profile-book.md), [ADR-0061](adr/0061-animation-system-ambient-scroll-mascot-and-dod.md), [mascot-design-and-motion.md](mascot-design-and-motion.md), [shared-code-registry.md](shared-code-registry.md)
 
-> **สรุปงาน Motion/Animation ที่ยังทำไม่เสร็จ (กลับมาทำที่นี่):** รวบรวมไว้ที่ §15 Backlog ด้านล่าง — อัปเดตล่าสุด 2026-12-27; ห้ามติ๊กงานที่ยังไม่มีหลักฐาน/ผลรันจริง
+> **สรุปงาน Motion/Animation ที่ยังทำไม่เสร็จ (กลับมาทำที่นี่):** รวบรวมไว้ที่ §15 Backlog ด้านล่าง — อัปเดตล่าสุด 2026-12-28; ห้ามติ๊กงานที่ยังไม่มีหลักฐาน/ผลรันจริง
 
 ## 1. กติกากลาง
 
@@ -11,8 +11,8 @@
 - **Reduced motion:** `prefers-reduced-motion: reduce` → ปิดการวิ่ง/บิน/เด้ง/เอียง/parallax/scroll-linked/ambient ทั้งหมด เหลือสถานะสุดท้าย/ข้อความ aria-live ทันที; ปุ่มยังมี feedback ข้อความ/สี
 - **ไม่บังคับใช้ใน Form/Editor:** Scroll Storytelling ใช้ในหน้า Home/หน้าอ่านเรื่องราว ไม่บังคับในหน้าฟอร์มหรือ editor ที่ต้องการความเร็ว
 - **Performance:** ใช้ transform/opacity เป็นหลัก, ไม่เกิด layout shift, หยุด ambient เมื่อออกนอก viewport หรือซ่อน tab, ไม่มี animation queue สะสมจากการกดเร็ว; ไม่เพิ่ม library เสียเงิน (Motion `motion` 15.0.3 + CSS/SVG 3D ที่มีอยู่)
-- **Accessible/Thai-first:** ชื่อไทย, 48px targets, รองรับ touch + keyboard ไม่พึ่ง hover, ไม่ใช้สี/animation อย่างเดียวสื่อสถานะ, ไม่ autoplay เสียง
-- **Original assets/3D:** SVG/CSS/3D วาดใหม่ในโปรเจกต์; 3D ใช้ CSS transforms/perspective/spring แบบนุ่มนวล ไม่ใช่ WebGL หนักโดยไม่มีเหตุ; ต้องไม่บังการอ่านหรือบังคับ interaction
+- **Accessible/Thai-first:** ชื่อไทย, 48px targets, รองรับ touch + keyboard ไม่พึ่ง hover, ไม่ใช้สี/animation อย่างเดียวสื่อสถานะ, ไม่ autoplay เสียง; **เสียงประกอบ (อนุมัติ 2026-12-28):** ต้องเกิดหลัง user action, มี mute/จำค่าได้, ไม่ autoplay, และภาพยังต้อง reduced-motion static
+- **Original assets/3D:** SVG/CSS/3D วาดใหม่ในโปรเจกต์; 3D ใช้ CSS transforms/perspective/spring แบบนุ่มนวลเป็นค่าเริ่มต้น; **WebGL/Three.js อนุมัติหลักการ 2026-12-28** ให้ใช้เมื่อจำเป็นภายใต้ guardrails: ฟรี/opensource, lazy load, fallback CSS/SVG, reduced static, พิสูจน์ bundle/perf บนมือถือ, ขออนุมัติต่อ increment และห้ามคัดลอกงาน/asset ที่มีลิขสิทธิ์
 - **State machine กลาง:** อาตี๋ใช้ `mascot-state.ts` กลาง ห้ามแต่ละหน้าสร้างพฤติกรรม mascot เองจนขาดความสอดคล้อง
 
 ## 2. Motion Levels (Design System)
@@ -41,7 +41,7 @@
 | กดปุ่ม | Squash & Stretch | **Implemented:** shared Button/ButtonLink/FilterChip motion-safe active scale |
 | เพิ่มสมาชิก | การ์ดใบใหม่ห้อยเข้าสู่ผัง | Implemented (2026-12-27, ADR-0108): การ์ดใหม่แจกจาก deck หลังกิ่งวาดจาก parent พร้อม stagger ตามรุ่น; reduced static |
 | เปิด Profile | การ์ดขยาย/เปลี่ยนเป็นหนังสือ | **Implemented (2026-12-27, ADR-0109/0125):** tree card → profile header card FLIP (ADR-0109) + ปุ่ม “เปิด Life Book” บน profile header card → overlay การ์ด morph ไปปก Life Book (fixed, 420ms + smooth scroll settle) → ปกเปิดเผยเรื่องแรก (ADR-0125); reduced instant/static, empty Life Book ไม่มี CTA |
-| เปลี่ยนหน้าหนังสือ | พลิกกระดาษ | Planned (รอ Memories/pagination IT-015) ; **Memory Bloom card entrance Implemented 2026-12-26 (ADR-0095)** |
+| เปลี่ยนหน้าหนังสือ | พลิกกระดาษ | **Implemented (2026-12-27, ADR-0123; upgraded + committed 2026-12-28, ADR-0129):** Life Book เป็นหนังสือปกแข็ง (ปกมีสัน/กรอบ/ornament/ชื่อสมาชิก) เปิดเป็นสองหน้าคู่ (มือถือหน้าเดียว) พร้อม gutter/ribbon/ขอบหนังสือ/ภาพปกความทรงจำ + page curl next/prev + shadow 460ms, cover เปิด/ปิด `rotateY(0↔-108deg)` 460ms, reduced instant/static; list การ์ดเดิม fallback; Memory Bloom card entrance Implemented 2026-12-26 (ADR-0095); **M6.8 book-realism upgrade (เต็มจอ/ใหญ่ขึ้น/เสียง/ปัดพลิกหน้า) planned — รอผู้ใช้ยืนยัน (ADR-0128)** |
 | เปลี่ยนฉากใน Memory Player | เลื่อน/เฟดตามทิศทางก่อนหน้า-ถัดไป | **Implemented (Memories 2026-12-26, ADR-0097):** `memory-player-forward`/`memory-player-backward` 0.3s fade+translateX ±14px; reduced static |
 | ถึงฉากสุดท้ายใน Memory Player | การ์ด “จบความทรงจำ” fade-in + ปุ่มกลับรายการ/ถูกใจ | **Implemented (Memories 2026-12-27, ADR-0118):** `.our-closing-card` opacity+translateY 300ms motion-safe; reduced static; shared Like state กับส่วน Like; ไม่บังคับผู้ใช้ |
 | เลื่อนหน้า Memory detail | ส่วนอ่าน header/player/scenes ปรากฏแบบ fade-up ครั้งเดียว | **Implemented (2026-12-27, ADR-0119):** `ScrollReveal` opacity 0/y18 → 1/0 0.6s motion-safe; once; reduced static ตั้งแต่ paint แรก; forms/editor ไม่ animate |
@@ -117,7 +117,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 | สับเปลี่ยนการ์ด | Card Shuffle | Planned |
 | เปิดกองภาพถ่าย | Fan Spread | **Implemented (Memories 2026-12-27, ADR-0122):** `MemorySceneAlbumFan` ใน Memory detail — ปุ่ม “เปิดพัดภาพ” → การ์ดฉากกระจายเป็นพัด (our-scene-fan-open 420ms, transform/opacity, reduced static) + list เดิมเป็นทางเลือก |
 | หยิบภาพจากอัลบั้ม | Pull-out | **Implemented (Memories 2026-12-27, ADR-0122):** เลือกการ์ด (click/tap/Enter/Space) → ดึงออกกลางหน้ากลาง `translateY(-24px) scale(1.08)` z-index สูงสุด + caption `role=status`; reduced เปลี่ยนทันที |
-| พลิกหนังสือ | Page Curl + Shadow | **Implemented (2026-12-27, ADR-0123):** `MemberLifeBookReader` พลิกหน้า Life Book ด้วย CSS 3D `rotateY` 26°/-22° + opacity/shadow overlay 460ms เฉพาะ motion-safe; reduced เปลี่ยนทันที |
+| พลิกหนังสือ | Page Curl + Shadow | **Implemented (2026-12-27, ADR-0123; open-book 2026-12-28, ADR-0129):** `MemberLifeBookReader` หนังสือปกแข็งเปิดสองหน้าคู่/หน้าเดียว mobile + page curl `rotateY` 26°/-22° + opacity/shadow overlay 460ms motion-safe; reduced เปลี่ยนทันที; **M6.8** ปัดพลิกหน้า/เสียง/เต็มจอ planned — รอผู้ใช้ยืนยัน |
 | ปิดหนังสือ | Cover Closing | **Implemented (2026-12-27, ADR-0123):** cover หมุน `rotateY(-108° ↔ 0°)` 460ms + closing timer/immediate reduced; reader ปิดเป็นค่าเริ่มต้น, list การ์ดเดิมยังเป็นทางเลือก |
 | เปิดซองจดหมาย | Envelope Unfold | Planned |
 | ดึงม้วนฟิล์ม | Film Unroll | **Partial:** decorative film strip ใน home journey; จริง Planned |
@@ -155,27 +155,29 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 
 | เหตุการณ์ | Motion Direction | Mood | สถานะ |
 | --- | --- | --- | --- |
-| เพิ่มสมาชิกใหม่ | สดใส ใบไม้แตกยอด | playful | Planned |
-| วันเกิด | เค้ก/เทียน/confetti | celebratory | Accessory cake พร้อม; page trigger Planned |
-| วันครบรอบ | หัวใจ/ภาพความทรงจำ | celebratory/reflective | Planned |
-| On This Day | ภาพค่อย ๆ ปรากฏจากปฏิทิน | reflective | Planned (Phase 7) |
-| พบภาพเก่า | ภาพค่อย ๆ ชัดขึ้น | reflective | Planned |
-| อ่านเรื่องราวผู้ล่วงลับ | Soft Fade แสงนุ่มนวล | reflective | Planned |
-| เปิด Time Capsule | ตื่นเต้น/ค่อย ๆ เปิดเผย | celebratory | Planned (Phase 7) |
-| บันทึกเรื่องราวแรก | อาตี๋แสดงความยินดี | celebratory | Planned |
+| เพิ่มสมาชิกใหม่ | สดใส ใบไม้แตกยอด | playful | Planned — **M6.4 required (ADR-0128)** |
+| วันเกิด | เค้ก/เทียน/confetti | celebratory | Accessory cake พร้อม; page trigger Planned — **M6.3/M6.4 required (ADR-0128)**; ข้อมูล/เงื่อนไขตาม **ADR-0130**: month+year บังคับ, day ไม่บังคับ; มีวัน→ตรงวัน, ไม่มีวัน→ช่วงเดือนเกิด |
+| วันครบรอบ | หัวใจ/ภาพความทรงจำ | celebratory/reflective | Planned — **M6.4 required (ADR-0128)** |
+| On This Day | ภาพค่อย ๆ ปรากฏจากปฏิทิน | reflective | Planned (Phase 7) — **M6.4 required (ADR-0128)** |
+| พบภาพเก่า | ภาพค่อย ๆ ชัดขึ้น | reflective | Planned — **M6.4 required (ADR-0128)** |
+| อ่านเรื่องราวผู้ล่วงลับ | Soft Fade แสงนุ่มนวล | reflective | Planned — **M6.4 required (ADR-0128)** |
+| เปิด Time Capsule | ตื่นเต้น/ค่อย ๆ เปิดเผย | celebratory | Planned (Phase 7) — **M6.5 required (ADR-0128)** |
+| บันทึกเรื่องราวแรก | อาตี๋แสดงความยินดี | celebratory | Planned — **M6.3/M6.4 required (ADR-0128)** |
 
-## 12. Easter Eggs & Discovery (Optional ไม่บล็อกฟังก์ชันหลัก)
+## 12. Easter Eggs & Discovery (REQUIRED ตามผู้ใช้ 2026-12-28 — ไม่ใช่ optional; M6.2/M6.3, ADR-0128)
+
+> **ไม่ใช่ optional:** ผู้ใช้ย้ำ 2026-12-28 ว่าความสวยงาม/motion/animation เป็นเรื่องสำคัญ; Easter eggs/decorative motion ต้องทำและอยู่ในแผน M6 (ทำ Motion/Visual บนหน้าจอที่มีอยู่ก่อน Boards ตาม ADR-0128 อัปเดต 2026-12-28; ไม่ตัดออกจาก backlog)
 
 | การกระทำ | สิ่งที่เกิดขึ้น | สถานะ |
 | --- | --- | --- |
 | แตะอาตี๋ | ตอบสนอง/โบกมือ | **Implemented:** interactive Attee (Home finale) → welcome reaction |
-| แตะต้นไม้ | ใบไม้ร่วงเล็กน้อย | **Partial:** ambient leaves; แตะแล้วร่วง Planned |
+| แตะต้นไม้ | ใบไม้ร่วงเล็กน้อย | **Partial:** ambient leaves; แตะแล้วร่วง Planned — **M6.2 required (ADR-0128)** |
 | เปิดเว็บตอนกลางคืน | อาตี๋ชุดนอน | **Implemented (2026-12-27, ADR-0120):** `night` 22:00–05:00 local → CSS pajama palette + inline SVG nightcap/moon/stars overlay (static, no external assets); full mascot usage |
-| เปิดในวันเกิด | ลูกโป่งที่ Profile | Planned |
+| เปิดในวันเกิด | ลูกโป่งที่ Profile | Planned — **M6.3 required (ADR-0128); เงื่อนไข ADR-0130** (มีวัน→ตรงวัน; มีแค่เดือน→ช่วงเดือนเกิด) |
 | ช่วงปีใหม่/สงกรานต์/ลอยกระทง | ของตกแต่งเทศกาล | **Implemented (2026-12-27, ADR-0120):** `new_year` 25 ธ.ค.–5 ม.ค., `songkran` 13–15 เม.ย., `loy_krathong` ตามตารางวันที่ 2025–2030 (local date); static inline SVG motifs; festival overrides night |
-| เพิ่มความทรงจำแรก | ปลดล็อกภาพต้นอ่อน | Planned |
-| กลับมาใช้งานอีกครั้ง | อาตี๋กล่าวต้อนรับ | Planned |
-| เปิดอัลบั้มหน้าสุดท้าย | ข้อความพิเศษท้ายเล่ม | Planned |
+| เพิ่มความทรงจำแรก | ปลดล็อกภาพต้นอ่อน | Planned — **M6.3 required (ADR-0128)** |
+| กลับมาใช้งานอีกครั้ง | อาตี๋กล่าวต้อนรับ | Planned — **M6.3 required (ADR-0128)** |
+| เปิดอัลบั้มหน้าสุดท้าย | ข้อความพิเศษท้ายเล่ม | Planned — **M6.3 required (ADR-0128); Memories scene player closing card ทำแล้ว (ADR-0118); Life Book/album reader ยังเหลือ** |
 
 ## 13. Definition of Done (UI/Motion)
 
@@ -189,6 +191,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 - [x] รองรับ Touch/Keyboard ไม่พึ่ง Hover (ปุ่ม/ลิงก์/การ์ดใช้ click/focus; mascot interactive รองรับ Enter/Space)
 - [x] Reduced motion ปิด ambient/scroll/transition ทั้งหมด (Playwright ตรวจแล้ว)
 - [x] หยุด Ambient เมื่อออกนอก viewport/ซ่อน tab (`useAmbientActive`: visibilitychange + IntersectionObserver)
+- [ ] **Decorative motion & Easter eggs (M6 — REQUIRED ไม่ใช่ optional ตาม ADR-0128):** Living Tree แบบต้นไม้แตกกิ่งก้าน + รูปสมาชิกเป็นใบ/ผล (M6.1), tree decorative motion (M6.2), Easter eggs/return moments (M6.3), emotional/celebration triggers (M6.4), physical/3D set pieces (M6.5), mascot state wiring/delight polish (M6.6), **M6.8 Life Book book-realism upgrade** — M6.7 committed 2026-12-28 (ADR-0129); M6.1–M6.6/M6.8 ยังไม่เริ่ม; ต้องทำก่อนถือว่า Motion/Visual สมบูรณ์ (ทำ Motion/Visual บนหน้าจอที่มีอยู่ก่อน Boards ตาม ADR-0128; ส่วนที่ผูก Phase 7 ทำพร้อม Phase 7)
 - [x] ไม่มี layout shift จาก animation (transform/opacity; ตรวจ overflow 0 หลายจอ)
 - [ ] ตรวจ Performance บนมือถือจริง (LCP/CLS/INP/30fps)
 - [x] Automated Visual/Axe review desktop + mobile (Playwright/axe 0 ใน scope ที่ทดสอบ)
@@ -223,10 +226,10 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 
 ### 15.2 Mascot Behavior System (ดู §7)
 
-- [ ] **ผูก state ที่ยังไม่มี trigger จริง:** `birthday`, `timeCapsule` (ส่วน `longIdle` auto idle timer ทำแล้ว 2026-12-26 ADR-0100; `goodbye` trigger ที่ sign-out ทำแล้ว 2026-12-27 ADR-0112; `memoryFound` trigger หลัง publish สำเร็จทำแล้ว 2026-12-27 ADR-0113) และ state ตามบริบทของ flow ใหม่ทุกครั้งที่เพิ่มหน้า
+- [ ] **ผูก state ที่ยังไม่มี trigger จริง:** `birthday`, `timeCapsule` (ส่วน `longIdle` auto idle timer ทำแล้ว 2026-12-26 ADR-0100; `goodbye` trigger ที่ sign-out ทำแล้ว 2026-12-27 ADR-0112; `memoryFound` trigger หลัง publish สำเร็จทำแล้ว 2026-12-27 ADR-0113) และ state ตามบริบทของ flow ใหม่ทุกครั้งที่เพิ่มหน้า — **M6.3/M6.6 required (ADR-0128)**
 - [x] **Gaze panning (มองไปรอบ ๆ)** และ **Idle อัตโนมัติ** (นั่งพัก/อ่านหนังสือ/หลับ) — Idle อัตโนมัติ (`longIdle` timer 20s + activity/visibility reset) ADR-0100; gaze panning (`att-e-gaze` 11s เฉพาะ idle/longIdle, pause offscreen/hidden, reduced static) ADR-0102 — 2026-12-26; pointer-aware gaze (M2.1, mouse `pointerType` เท่านั้น, radial clamp ≤4 SVG units จากแนวดวงตา, CSS vars `--attee-gaze-x/y` + `data-mascot-gaze="pointer"`, กลับ scripted เมื่อออก/touch/blur/offscreen/reduced) 2026-12-27, ADR-0111
-- [ ] **ตรวจ state wiring ครบทุกหน้า:** `welcome` (login/home), `searching`, `uploading`, `saving`, `success`, `error`, `loading`, `empty` ใช้แล้วในหลาย flow — ตรวจจุดที่ยังใช้ `idle` ทั้งที่ควรเป็น state เฉพาะเมื่อเพิ่ม/แก้ flow (Memories empty states ใช้ `empty` + peek ผ่าน M2.11 แล้ว 2026-12-27, ADR-0121)
-- [ ] **ตรวจ rapid state transitions/queue ซ้ำ** ใน flow ใหม่ (มี `key={effectiveState}` + reset fix `9d594b1` แล้ว; ต้องทดสอบเมื่อผูก state เพิ่ม)
+- [ ] **ตรวจ state wiring ครบทุกหน้า:** `welcome` (login/home), `searching`, `uploading`, `saving`, `success`, `error`, `loading`, `empty` ใช้แล้วในหลาย flow — ตรวจจุดที่ยังใช้ `idle` ทั้งที่ควรเป็น state เฉพาะเมื่อเพิ่ม/แก้ flow (Memories empty states ใช้ `empty` + peek ผ่าน M2.11 แล้ว 2026-12-27, ADR-0121) — **M6.6 required (ADR-0128)**
+- [ ] **ตรวจ rapid state transitions/queue ซ้ำ** ใน flow ใหม่ (มี `key={effectiveState}` + reset fix `9d594b1` แล้ว; ต้องทดสอบเมื่อผูก state เพิ่ม) — **M6.6 required (ADR-0128)**
 
 ### 15.3 Ambient Animation (ดู §5)
 
@@ -236,11 +239,13 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 
 ### 15.4 Physical Interaction / Modern Skeuomorphism + 3D (ดู §8)
 
-- [ ] **ลากการ์ด + rotate ตามแรง + ปล่อย spring**, Card Shuffle (รอ Boards/Memories)
+- [ ] **ลากการ์ด + rotate ตามแรง + ปล่อย spring**, Card Shuffle — **M4 required เริ่มพร้อม Boards IT-013D/IT-014 (ADR-0128)**
 - [x] **Fan Spread / Pull-out photo** (Memories album) — optional `MemorySceneAlbumFan` ระหว่าง player กับ scene grid เดิม; open button, per-scene button + `aria-pressed`, caption `role=status`, list เดิมคงอยู่, CSS-only animation/reduced static, `buildSceneFanStyle` clamp spread 104px/angle 16°; 2026-12-27, ADR-0122; unit +4 (308 passed), browser smoke desktop click/keyboard/reduced + mobile touch ผ่าน (axe main 0, overflow 0)
 - [x] **Page Curl / Cover Closing** (Life Book reader) — `MemberLifeBookReader` + `useMemberLifeBookReader` + `resolveLifeBookTurnDirection`; ปุ่มเปิด/ปิดหนังสือ (`aria-expanded`), prev/next, status หน้า X จาก N, CSS 3D page curl 460ms + `::after` curl shadow, cover เปิด/ปิด `rotateY(-108°/0°)` 460ms, reduced instant/static; list การ์ด Life Book เดิมยังเป็น fallback; 2026-12-27, ADR-0123; unit +4 (312 passed), browser smoke desktop click+close/reduced/mobile touch ผ่าน (axe main 0, overflow 0)
-- [ ] **Envelope Unfold**, **Film Unroll**, **Lid Opening** (Time Capsule)
-- [ ] **3D realism:** ปัจจุบันเป็น CSS 3D (login door, home book cover, book shell) — ถ้าต้องการสมจริงกว่านี้ (เช่น Three.js/WebGL) **ต้องคุย dependency/น้ำหนัก/perf/fallback ก่อน** (ยังไม่มี paid library/ยังไม่เพิ่ม dependency)
+- [ ] **Living Tree branching form (แผนผังแบบต้นไม้แตกกิ่งก้าน + รูปสมาชิกเป็นใบ/ผล)** — **M6.1 required (ADR-0128):** ออกแบบ Family Tree เป็นต้นไม้จริง (ราก→ลำต้น→กิ่งตามรุ่น/สาขา, รูปสมาชิกเป็นใบ/ผล/ดอกบนกิ่ง, ไม่มีรูป=ใบไม้/ดอก, ผู้ล่วงลับ motif แยก); **research reference + visual approve ก่อน implement (ไม่ต้องทำ prototype ตามผู้ใช้ 2026-12-28)**; คง select/zoom/fold/group/root/temp view/list fallback; reduced static; perf 300–1,000; asset วาดใหม่
+- [ ] **Tree decorative motion** — **M6.2 required (ADR-0128):** ใบไม้/ใบรูปสมาชิก sway/ร่วง + แตะต้นไม้→ใบไม้ร่วง, กิ่ง/ใบแตกยอดเมื่อเพิ่มสมาชิก, แสง/ละอองตกแต่งเบา ๆ; pause offscreen/hidden; reduced static; ไม่บังการ์ด/pointer; ระวัง portrait decode/CLS
+- [ ] **Envelope Unfold**, **Film Unroll**, **Lid Opening** (Time Capsule) — **M6.5 required (ADR-0128); Time Capsule อยู่ Phase 7; Film Unroll/Envelope ทำเมื่อ surface พร้อม; WebGL/Three.js อนุมัติหลักการ 2026-12-28 ภายใต้ guardrails (ฟรี/lazy/fallback/perf/reduced/อนุมัติต่อชิ้น)**
+- [ ] **3D realism:** ปัจจุบัน CSS 3D (login door, home book cover, book shell) — **WebGL/Three.js อนุมัติหลักการ 2026-12-28** (“ได้ ok”) ให้พิจารณาเมื่อ CSS/SVG ให้ผลไม่พอ: ต้องฟรี/opensource, lazy-load, มี fallback, reduced static, พิสูจน์ bundle/perf มือถือ, ขออนุมัติต่อ piece; **ห้ามคัดลอกโค้ด/asset ที่มีลิขสิทธิ์** — ยังไม่เพิ่ม dependency ในรอบนี้
 - [x] **Polaroid upload appearance** — Memories scene add/upload (2026-12-26, ADR-0096) + Member profile image หลังบันทึกสำเร็จ (2026-12-26, ADR-0098); reduced static; ยังไม่มี device performance proof (อยู่ §15.3/§15.9)
 
 ### 15.5 Signature Animations (ดู §9)
@@ -251,19 +256,19 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 
 ### 15.6 Emotional Animation (ดู §11)
 
-- [ ] **Trigger จริงตามเหตุการณ์:** เพิ่มสมาชิกใหม่ (leaf sprout), วันเกิด (cake/confetti), วันครบรอบ, On This Day, พบภาพเก่า, อ่านเรื่องผู้ล่วงลับ (soft fade), เปิด Time Capsule, บันทึกเรื่องแรก
+- [ ] **Trigger จริงตามเหตุการณ์:** เพิ่มสมาชิกใหม่ (leaf sprout), วันเกิด (cake/confetti ตาม ADR-0130), วันครบรอบ, On This Day, พบภาพเก่า, อ่านเรื่องผู้ล่วงลับ (soft fade), เปิด Time Capsule, บันทึกเรื่องแรก — **M6.4 required (ADR-0128); birthday data resolved ADR-0130 (ต้องทำ increment ข้อมูลก่อน); On This Day/Time Capsule = Phase 7**
 - [x] **ใช้ `MOTION_MOODS` จริงใน component:** `buildMemoryBloomStyle` (`reflective`, ADR-0095) + M5.1 token adoption (`neutral`/`calm`/`playful` ใน PageTransition, profile book experience, VerifiedNotice, logo, tree/card/nav pills, ADR-0126, 2026-12-27) — เลือก mood ตามเหตุการณ์ ไม่ใช้ speed เดียวทุกจุด
 
-### 15.7 Easter Eggs & Discovery (ดู §12 — optional ไม่บล็อกฟังก์ชันหลัก)
+### 15.7 Easter Eggs & Discovery (ดู §12 — REQUIRED ไม่ใช่ optional ตามผู้ใช้ 2026-12-28; M6.2/M6.3, ADR-0128)
 
 - [x] แตะอาตี๋ → ตอบสนอง/โบกมือ (ทำแล้วเฉพาะ Home finale; ถ้าจะขยายไปจุดอื่นให้เพิ่มในรายการนี้)
-- [ ] แตะต้นไม้ → ใบไม้ร่วงเล็กน้อย (มี ambient leaves แล้ว แต่ยังไม่ผูก tap)
+- [ ] แตะต้นไม้ → ใบไม้ร่วงเล็กน้อย (มี ambient leaves แล้ว แต่ยังไม่ผูก tap) — **M6.2 required (ADR-0128)**
 - [x] เปิดเว็บตอนกลางคืน → อาตี๋ในชุดนอน (22:00–05:00 local; `data-mascot-occasion="night"` + CSS pajama palette/overlay inline SVG static; 2026-12-27, ADR-0120; unit +3, smoke local-time/reduced/mobile ผ่าน)
-- [ ] เปิดในวันเกิด → ลูกโป่งที่ Profile
+- [ ] เปิดในวันเกิด → ลูกโป่งที่ Profile — **M6.3 required (ADR-0128); เงื่อนไข ADR-0130** (มีวัน→ตรงวัน; มีแค่เดือน→ช่วงเดือนเกิด; living/unknown)
 - [x] ช่วงปีใหม่/สงกรานต์/ลอยกระทง → ของตกแต่งเทศกาล (`new_year` 25 ธ.ค.–5 ม.ค., `songkran` 13–15 เม.ย., `loy_krathong` ตามตารางวันที่ 2025–2030; festival priority > night; static inline SVG tokens; 2026-12-27, ADR-0120)
-- [ ] เพิ่มความทรงจำแรก → ปลดล็อกภาพต้นอ่อน
-- [ ] กลับมาใช้งานอีกครั้ง → อาตี๋กล่าวต้อนรับ
-- [ ] เปิดอัลบั้มจนถึงหน้าสุดท้าย → ข้อความพิเศษท้ายเล่ม (Memories scene player closing card ทำแล้ว 2026-12-27, ADR-0118; Life Book/album reader ยังเหลือ)
+- [ ] เพิ่มความทรงจำแรก → ปลดล็อกภาพต้นอ่อน — **M6.3 required (ADR-0128)**
+- [ ] กลับมาใช้งานอีกครั้ง → อาตี๋กล่าวต้อนรับ — **M6.3 required (ADR-0128)**
+- [ ] เปิดอัลบั้มจนถึงหน้าสุดท้าย → ข้อความพิเศษท้ายเล่ม (Memories scene player closing card ทำแล้ว 2026-12-27, ADR-0118; Life Book reader ยังเหลือ) — **M6.3 required (ADR-0128)**
 
 ### 15.8 Motion Levels / Token Adoption (ดู §2–§3)
 
@@ -277,12 +282,13 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 - [ ] **User visual review** (desktop + mobile) + **video/Playwright trace** ของ interaction สำคัญ
 - [ ] **ได้รับ User Approval** ก่อนระบุว่า UI/Motion สมบูรณ์
 - [ ] ตรวจ Firefox/Safari/200% zoom/device เพิ่มเติมจากหลักฐาน Chromium/Playwright เดิม
+- [ ] **Decorative motion / Easter eggs (M6 — REQUIRED ตาม ADR-0128):** Living Tree ต้นไม้แตกกิ่งก้าน + รูปสมาชิกเป็นใบ/ผล, tree decorative motion, Easter eggs/return moments, emotional/celebration triggers, physical/3D set pieces, mascot state wiring/delight polish + **M6.8 Life Book book-realism upgrade** — M6.7 committed 2026-12-28; M6.1–M6.6/M6.8 ยังไม่เริ่ม (ทำ Motion/Visual บนหน้าจอที่มีอยู่ก่อน Boards; ส่วนที่ผูก Phase 7 ทำพร้อม Phase 7) ก่อน final visual/device QA
 
-### 15.10 แผนทำ Motion รอบถัดไป (อัปเดต 2026-12-27 — ต้องอนุมัติ scope ก่อนเริ่มแต่ละ increment)
+### 15.10 แผนทำ Motion รอบถัดไป (อัปเดต 2026-12-28 — ต้องอนุมัติ scope ก่อนเริ่มแต่ละ increment)
 
 > แผนนี้ไม่เปลี่ยนสถานะ `[x]` ของ §15.1–§15.9 — รายการที่ยัง `[ ]` คือยังไม่ทำ. ทุก increment ต้องทำเป็น slice เล็ก (code + unit test + targeted browser smoke + ADR + อัปเดตเอกสาร), คง `prefers-reduced-motion` เป็น final static state, ไม่บล็อกการอ่าน/แก้ไขข้อมูล, success effect รอ server ยืนยันก่อน, ใช้ transform/opacity เป็นหลัก, ไม่เพิ่ม dependency/บริการเสียเงินโดยไม่คุยก่อน
 
-**ลำดับที่แนะนำ:** M1 Family Tree (Must ก่อน) → M2 Mascot & micro-delight → M3 Memories/Life Book physical & scroll → M4 Boards (IT-013/014) → M5 Token adoption + QA/device proof
+**ลำดับที่แนะนำ (อัปเดต 2026-12-28, ADR-0128):** M1 Family Tree (done) → M2 Mascot & micro-delight (done) → M3 Memories/Life Book physical & scroll (done) → M5.1 token adoption (done) + M5.2 feedback/repeat-direction audit (done) → **M6.7 Life Book open-book (done, committed) → birth data ADR-0130 → M6.8 Life Book book-realism upgrade (รอผู้ใช้ยืนยัน) → M6.1/M6.2 Living Tree photo leaves/fruits (รอ visual approve) → M6.3/M6.4 triggers บนหน้าจอเดิม + M6.6 state wiring/polish** → **M4 Boards (IT-013/014)** → **M5 QA/device/visual proof (Phase 6, หลัง M6)** → Phase 7 motion (On This Day/Time Capsule + M6.4/M6.5 ส่วนที่ผูก Phase 7)
 
 #### M1 — Family Tree Motion (Must ก่อน; รายการติดตามใน §15.1)
 
@@ -316,11 +322,26 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 #### M5 — Token adoption + QA / device proof (ก่อนปิด Phase / go-live)
 
 1. ใช้ `MOTION_LEVELS`/`MOTION_MOODS` ใน component เดิมที่ยังใช้ `MOTION_DURATIONS`/`MOTION_SPRINGS` (คงค่าเดิมหรือ map ให้ตรงระดับก่อน refactor) — **Implemented 2026-12-27 (ADR-0126, M5.1):** runtime component/hook ทั้งหมดใช้ `MOTION_LEVELS`/`MOTION_MOODS` (deprecated legacy tokens ไม่ถูก import; บังคับด้วย unit test), spring สำคัญแปลงเป็น duration/bounce จาก mood; unit +2, smoke home/profile/tree/reduced + regression ผ่าน
-2. ตรวจ DoD §15.9 ให้ครบ: feedback ทุก state, หยุด/เปลี่ยนทิศเมื่อกดซ้ำ, performance มือถือจริง (LCP/CLS/INP/30fps), Firefox/Safari/200% zoom/device, visual review + Playwright trace/video, user approval — **M5.2 feedback/repeat-direction audit Implemented 2026-12-28 (ADR-0127):** audit matrix + pending disabled/busy + sync repeat guards + aria-expanded fan; unit +3 (325 passed), smoke desktop/reduced/mobile + focused error ผ่าน — **ยังเปิด:** device performance/Firefox/Safari/200% zoom/visual review/trace/video/user approval (Phase 6)
+2. ตรวจ DoD §15.9 ให้ครบ: feedback ทุก state, หยุด/เปลี่ยนทิศเมื่อกดซ้ำ, performance มือถือจริง (LCP/CLS/INP/30fps), Firefox/Safari/200% zoom/device, visual review + Playwright trace/video, user approval — **M5.2 feedback/repeat-direction audit Implemented 2026-12-28 (ADR-0127):** audit matrix + pending disabled/busy + sync repeat guards + aria-expanded fan; unit +3 (325 passed), smoke desktop/reduced/mobile + focused error ผ่าน — **ยังเปิด:** device performance/Firefox/Safari/200% zoom/visual review/trace/video/user approval (Phase 6 — ทำหลัง M6 เพื่อให้ visual QA ครอบ Living Tree/decorative motion)
 
-### 15.11 ไอเดีย Motion/Animation ที่เสนอเพิ่ม (2026-12-26 — ยังไม่เริ่ม ต้องอนุมัติ scope)
+#### M6 — Living Tree & Delight (REQUIRED — decorative motion, Easter eggs, living tree; ทำ Motion/Visual บนหน้าจอที่มีอยู่ก่อน Boards ตาม ADR-0128 อัปเดต 2026-12-28)
 
-> ไอเดียใหม่ที่ยังไม่ลงใน checklist §15.1–§15.9; ทุกข้อเป็น motion enhancement ไม่บล็อกฟังก์ชันหลัก และต้องมี unit/smoke + ADR เมื่อเริ่มทำ
+> **ไม่ใช่ optional:** ผู้ใช้ย้ำ 2026-12-28 ว่าความสวยงาม/motion/animation สำคัญมาก; M6 เป็น required scope ที่ต้องทำก่อนถือ Motion/Visual สมบูรณ์ — ลำดับใหม่: ปิด motion/visual บนหน้าจอที่มีอยู่ (M6.8, M6.1–M6.4, M6.6 + birth data ADR-0130) ก่อน Boards; ส่วนที่ผูก Phase 7 (On This Day/Time Capsule + M6.5) ทำพร้อม Phase 7 — **M6.7 Life Book open-book committed 2026-12-28 (ADR-0129); M6.1–M6.6/M6.8 ยัง planned/ยังไม่เริ่ม (M6.8 รอผู้ใช้ยืนยัน)**
+
+| ID | Increment | แนวทาง/ขอบเขต | Dependencies | Acceptance / หลักฐาน |
+| --- | --- | --- | --- | --- |
+| M6.1 | **Living Tree branching form** — แผนผังแบบต้นไม้แตกกิ่งก้าน + รูปสมาชิกเป็นใบ/ผล | แปลง Family Tree เป็นต้นไม้จริง: ราก→ลำต้น→กิ่งตามรุ่น/สาขา (SVG/CSS layers + ภาพ/ใบไม้ผลิบาน) + **รูปสมาชิกเป็นใบ/ผล/ดอกบนกิ่ง** (ไม่มีรูป=ใบไม้/ดอก; ผู้ล่วงลับ=golden leaf/locket motif); คง select/zoom/pan/fold/group/root/temp view/list fallback; **research reference + ให้ผู้ใช้ approve visual direction ก่อน implement (ไม่ต้องทำ prototype ตามผู้ใช้ 2026-12-28)**; asset วาดใหม่/ไม่มีลิขสิทธิ์ติด | ต้องรอ visual approve; ใช้ React Flow เดิมถ้าเหมาะสม; ใช้ WebGL ได้ถ้าอนุมัติแยก | visual review desktop/mobile; tree 300/1,000 ใช้งานได้; keyboard/axe/overflow 0; reduced static; ไม่มี dependency ใหม่โดยไม่คุย |
+| M6.2 | **Tree decorative motion & ambient** | ใบไม้ sway/ร่วง + ใบรูปสมาชิก sway เบา ๆ + แตะต้นไม้→ใบไม้ร่วง (`§15.7`), กิ่ง/ใบแตกยอดเมื่อเพิ่มสมาชิก, แสง/ละอองตกแต่งเบา ๆ; ระวัง portrait decode/CLS; pause offscreen/hidden; reduced static; ไม่บังการ์ด/pointer | M6.1 | unit + targeted smoke desktop/mobile/reduced; ไม่มี layout shift/overflow; tap target ไม่ชนการ์ด |
+| M6.3 | **Easter eggs & return moments (required)** | เปิดในวันเกิด → ลูกโป่ง/confetti ที่ Profile **ตาม ADR-0130** (มีวัน→ตรงวัน; มีแค่เดือน→ช่วงเดือนเกิด; living/unknown), ความทรงจำแรก → ปลดล็อกภาพต้นอ่อน, กลับมาใช้งานอีกครั้ง → อาตี๋กล่าวต้อนรับ, อัลบั้ม/Life Book หน้าสุดท้าย → ข้อความพิเศษท้ายเล่ม, `birthday`/`timeCapsule` mascot triggers, ต่อยอด festival/night | increment birth data ADR-0130 (ทำก่อน); Time Capsule = Phase 7 | unit/smoke + reduced static + ไม่บัง/ไม่กลบ; ไม่มี queue/rapid repeat ค้าง; visual review |
+| M6.4 | **Emotional / celebration triggers** | เพิ่มสมาชิกใหม่ leaf sprout, วันเกิด cake/confetti **ตาม ADR-0130**, วันครบรอบ, On This Day (Phase 7), พบภาพเก่า, อ่านเรื่องผู้ล่วงลับ soft fade, เปิด Time Capsule (Phase 7), บันทึกเรื่องราวแรก — ใช้ `MOTION_MOODS`/`MOTION_LEVELS` + server-confirm gating | ข้อมูลวันเกิด ADR-0130; วันครบรอบ; On This Day/Time Capsule = Phase 7 | mood/trigger mapping; reduced static; success หลัง server 200; visual review |
+| M6.5 | **Physical / 3D set pieces** | Envelope Unfold, Film Unroll, Lid Opening (Time Capsule); 3D richness — CSS 3D/SVG ก่อน; **WebGL/Three.js อนุมัติหลักการ 2026-12-28** ภายใต้ guardrails: ฟรี/lazy/fallback/reduced static/perf proof/อนุมัติต่อชิ้น; เสียงได้แบบ user-initiated + mute + ไม่ autoplay | Time Capsule/Phase 7; approval ต่อ set piece | prototype/approval; reduced static/fallback; ไม่เพิ่ม dependency โดยไม่คุย; หลักฐาน bundle/perf |
+| M6.6 | **Mascot/state wiring & delight polish** | ตรวจ state wiring ครบทุกหน้า, rapid state transitions/queue audit ใน flow ใหม่, เก็บ decorative micro-delight ที่ยังขาด | ต่อเนื่องทุก increment | audit matrix + tests/smokes; ไม่มี state ค้าง/queue ซ้อน; reduced static |
+| M6.7 | **Life Book — open book experience** | หนังสือปกแข็ง: ปกสัน/กรอบ/ornament/ชื่อสมาชิก, เปิดเป็นสองหน้าคู่ (≥640px) หรือหน้าเดียว (มือถือ) + gutter/ribbon/ขอบหนังสือ, ภาพปกความทรงจำจริง (`coverMediaId`) + fallback bookplate, page curl เดิม; คง list fallback/data hooks/handoff | **ทำแล้ว + committed 2026-12-28 (ADR-0129)** | unit + targeted smoke desktop/reduced/mobile + regression M3.2/M3.4 ผ่าน; overflow 0/axe main 0; reduced static |
+| M6.8 | **Life Book — book-realism upgrade** | ต่อยอด M6.7 ให้เหมือนหนังสือจริงขึ้น: พิจารณาเต็มจอ/เวทีหนังสือใหญ่ขึ้น, ปก/สันหนา, layered paper edges, spine shift, พลิกหน้าด้วย **ลาก/ปัด (drag/swipe) + click + keyboard + ปุ่ม**, peek/lift เบา ๆ motion-safe, ribbon bookmark, **เสียงเปิด/พลิกหนังสือ** (user-initiated, mute/จำค่า, ไม่ autoplay), keyboard/focus management; reduced motion instant/static; คง fallback/data hooks/handoff; reference Scrolltide Bookshelf/Quarto (แนวคิดเท่านั้น—paid/ลิขสิทธิ์), Subframe (MIT), Wensity/Avara/SunUI/React Bits (แนวคิด) | **รอผู้ใช้ยืนยันแนวทาง/ตัวเลือกก่อน implement (2026-12-28 ยังไม่เปลี่ยน)** | หลัง confirm: unit + targeted smoke desktop/mobile/reduced + visual review/approval; swipe ไม่ชน scroll; a11y labels/status; performance/CLS; sound ไม่ autoplay/มี mute |
+
+### 15.11 M2 Ideas (committed ครบแล้ว) + หมายเหตุแผน Motion ที่เหลือ
+
+> รายการ M2.1–M2.11 ด้านล่าง committed ครบแล้ว (2026-12-26–27). แผน motion ที่เหลือทั้งหมดดู §15.10: M6.7 (done, committed) → birth data ADR-0130 → M6.8 Life Book book-realism (รอ confirm) → M6.1/M6.2 Living Tree (รอ visual approve) → M6.3/M6.4/M6.6 → M4 Boards (พร้อม IT-013/014) → M5 QA/device/visual proof (Phase 6) → Phase 7 + M6.5; ทุก increment ใหม่ต้องมี unit/targeted smoke + reduced static + ADR
 
 - [x] **M2.1 Pointer-aware mascot gaze:** เมื่อ `idle`/`longIdle` และ pointer เป็น mouse ให้ตาจ้องตาม pointer แบบจำกัดมุม (±ไม่เกิน 4 SVG units) แล้วกลับสู่ `att-e-gaze` เดิม; touch/reduced motion ใช้ scripted gaze/static; pause offscreen/hidden — `mascot-pointer-gaze.ts` (anchor แนวดวงตา + radial clamp 4 units) + `useMascotPointerGaze` (window pointermove/pointerdown/mouseout/blur, rAF, CSS vars) + `AtteeMascot` wiring + CSS `[data-mascot-gaze="pointer"] .attee-eye-gaze` 2026-12-27, ADR-0111; unit +5, browser smoke desktop (idle+longIdle+leave+offscreen+touch) / mobile touch / reduced ผ่าน
 - [x] **M2.2 Mascot goodbye wave on sign-out:** ก่อนออกจากระบบแสดงท่า `goodbye` สั้น ๆ (≤600ms หรือใช้ timeout fallback) โดยไม่หน่วงการ logout; reduced motion/logout ล่าช้า = ข้ามทันที — `sign-out-goodbye.ts` (remaining cap 600ms) + `useSignOut` (request เริ่มทันที, timer fallback ล้าง goodbye, reduced/slow skip) + `SignOutButton` (AtteeMascot idle→goodbye + wave, `data-signout-phase`, error reset ทันที) 2026-12-27, ADR-0112; unit +3, browser smoke desktop fast/slow/fail/reduced + mobile real sign-out ผ่าน
@@ -335,7 +356,8 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 - [x] **M2.11 Mascot peek on Memory empty/end states:** ใช้ mascot state `memoryFound`/`empty` ใน Memories empty state หรือท้าย player ตามบริบท (ตรวจ state wiring §15.2 ก่อนใช้; ต้องไม่ซ้ำกับ M2.3/M2.8) — เลือก empty states กับ `state="empty"`: `MemoryMascotPeek` (`data-memory-mascot-peek="empty"`, CSS `.our-mascot-peek` + `our-mascot-peek-in` opacity 0→1/translateY 22px→0 420ms motion-safe, reduced static) ใน Memories list empty + Memory detail scenes empty; ไม่แตะ `MemoryLifecycleActions` (`memoryFound` ยังเฉพาะ publish success M2.3) และไม่เพิ่ม mascot ใน `MemorySceneClosingCard` (M2.8); 2026-12-27, ADR-0121; unit +2 (304 passed), browser smoke list desktop/reduced/mobile + detail empty ผ่าน (overflow 0, axe main 0)
 
 **หมายเหตุการพึ่งพา/การตัดสินใจ:**
-- `birthday` trigger ต้องมีวัน/เดือนเกิดของ Member ซึ่งข้อมูลปัจจุบันเก็บเพียงปีเกิด พ.ศ. → รอการตัดสินใจ product/Phase 7 ก่อนผูก trigger (มี accessory `cake` พร้อมแล้ว)
+- `birthday` trigger: **OPEN-04 resolved 2026-12-28 — ADR-0130**: Member เก็บ `birthMonth`+ปีเกิดบังคับ (year known) และ `birthDay` ไม่บังคับ; มีวัน→ตรงวัน, ไม่มีวัน→eligible ตลอดเดือนเกิด (living/unknown; timezone Asia/Bangkok); ต้องทำ increment schema/API/UI ก่อนผูก trigger (accessory `cake` พร้อมแล้ว)
 - `timeCapsule`/On This Day อยู่ใน Phase 7 (ยังไม่มีหน้า)
-- M1.3 (ADR-0106) และ M1.6 (ADR-0109) resolved: เลือก CSS/Motion/canvas ที่มีอยู่ + fallback ไม่ใช้ View Transitions API เป็นแนวทางหลัก (ลด browser/async-navigation complexity และไม่ต้องมีโค้ดสองชุด); M1.1–M1.7 ครบแล้ว (M1.7 ADR-0110); M2.1 Pointer-aware mascot gaze committed `c417252` (ADR-0111); M2.2 Mascot goodbye wave on sign-out committed `e95a24e` (ADR-0112); M2.3 Mascot `memoryFound` หลัง publish สำเร็จ committed `9d9a964` (ADR-0113); M2.4 Like heart bloom หลัง Like/Unlike 200 committed `d373d76` (ADR-0114); M2.5 Verified checkmark rollout committed `26e224f` (ADR-0115); M2.6 MediaImage load-in settle committed `569eaf3` (ADR-0116); M2.7 Notice enter/leave micro-motion committed `a19899f` (ADR-0117); M2.8 Scene player closing card committed `5a8a2a1` (ADR-0118); M2.9 Memory detail scroll reveal committed `a9b6fd3` (ADR-0119); M2.10 Seasonal & time-based mascot variants committed `5327535` (ADR-0120); M2.11 Mascot peek on Memory empty states committed `1bf0088` (ADR-0121) — M2.1–M2.11 ครบแล้ว; M3.1 Memory scene fan spread & pull-out photo committed `53efa35` (ADR-0122); M3.2 Life Book reader page curl & cover closing committed `fbd6b67` (ADR-0123); M3.3 Living Stories ambient/scroll committed `634bf69` 2026-12-27 (ADR-0124); M3.4 Life Comes Alive committed `41e2c97` 2026-12-27 (ADR-0125); M5.1 token adoption committed `6015863` 2026-12-27 (ADR-0126); M5.2 feedback/repeat-direction audit committed `5dc3490` 2026-12-28 (ADR-0127) → Boards IT-013/014 + M4 หลังปิด Memories + Motion
+- M1.3 (ADR-0106) และ M1.6 (ADR-0109) resolved: เลือก CSS/Motion/canvas ที่มีอยู่ + fallback ไม่ใช้ View Transitions API เป็นแนวทางหลัก (ลด browser/async-navigation complexity และไม่ต้องมีโค้ดสองชุด); M1.1–M1.7 ครบแล้ว (M1.7 ADR-0110); M2.1 Pointer-aware mascot gaze committed `c417252` (ADR-0111); M2.2 Mascot goodbye wave on sign-out committed `e95a24e` (ADR-0112); M2.3 Mascot `memoryFound` หลัง publish สำเร็จ committed `9d9a964` (ADR-0113); M2.4 Like heart bloom หลัง Like/Unlike 200 committed `d373d76` (ADR-0114); M2.5 Verified checkmark rollout committed `26e224f` (ADR-0115); M2.6 MediaImage load-in settle committed `569eaf3` (ADR-0116); M2.7 Notice enter/leave micro-motion committed `a19899f` (ADR-0117); M2.8 Scene player closing card committed `5a8a2a1` (ADR-0118); M2.9 Memory detail scroll reveal committed `a9b6fd3` (ADR-0119); M2.10 Seasonal & time-based mascot variants committed `5327535` (ADR-0120); M2.11 Mascot peek on Memory empty states committed `1bf0088` (ADR-0121) — M2.1–M2.11 ครบแล้ว; M3.1 Memory scene fan spread & pull-out photo committed `53efa35` (ADR-0122); M3.2 Life Book reader page curl & cover closing committed `fbd6b67` (ADR-0123); M3.3 Living Stories ambient/scroll committed `634bf69` 2026-12-27 (ADR-0124); M3.4 Life Comes Alive committed `41e2c97` 2026-12-27 (ADR-0125); M5.1 token adoption committed `6015863` 2026-12-27 (ADR-0126); M5.2 feedback/repeat-direction audit committed `5dc3490` 2026-12-28 (ADR-0127) → Boards IT-013/014 + M4 → **M6 Living Tree & Delight (REQUIRED, ADR-0128)** → M5 device/visual QA (Phase 6) → **M6.7 (committed) → birth data ADR-0130 → M6.8 (รอ confirm) → M6.1/M6.2/M6.3/M6.4/M6.6 → M4 Boards IT-013/014 → M6.5/Phase 7 + M5 device/visual QA (Phase 6)**
 - ทุกข้อใน M1–M3 ต้องรักษา `prefers-reduced-motion`, ไม่เพิ่ม dependency เสียเงิน, และไม่ถือว่า device/visual proof ผ่านจนกว่าจะรันจริง
+

@@ -6,7 +6,7 @@
 
 1. [STATUS](STATUS.md) — สถานะปัจจุบัน/next action (แหล่งอ้างอิงหลัก)
 2. [PROGRESS](PROGRESS.md) — checklist ความคืบหน้าสำหรับผู้ใช้
-3. [work-plan](work-plan.md) — แผนงานที่เหลือทั้งหมด/ลำดับที่ผู้ใช้อนุมัติ (ปิด Memories + Motion ก่อน Boards)
+3. [work-plan](work-plan.md) — แผนงานที่เหลือทั้งหมด/ลำดับที่ผู้ใช้อนุมัติ (docs reconciliation → ปิด Memories + Motion/Visual M6 บนหน้าจอเดิม → Boards IT-013/014 + M4 → Phase 7 + M6.5/Phase 6)
 4. [roadmap](roadmap.md) — ขอบเขต/เกณฑ์ผ่านแต่ละ Phase
 5. [requirements](requirements.md) · [open-questions](open-questions.md) — ข้อกำหนดปัจจุบัน/decision ที่ยังเปิด
 6. [agents/workflow.md](agents/workflow.md) · [../AGENTS.md](../AGENTS.md) — กฎการทำงาน/ส่งต่อ/อนุมัติก่อน commit
@@ -19,10 +19,10 @@
 | --- | --- |
 | [STATUS](STATUS.md) | Snapshot ปัจจุบัน: Phase/สถานะ, งานล่าสุด, ลำดับถัดไป, decisions ที่รอ |
 | [PROGRESS](PROGRESS.md) | Checklist ภาพรวม Phase + Motion ที่ทำแล้ว/ค้าง + หลักฐานที่ยังเปิด |
-| [แผนงานรวม / Work Plan](work-plan.md) | แผนงานที่เหลือทั้งหมด: docs reconciliation → ปิด Memories + Motion → Boards IT-013/014 + M4 → Phase 2/5/6/7 ที่เหลือ + decisions |
+| [แผนงานรวม / Work Plan](work-plan.md) | แผนงานที่เหลือทั้งหมด: docs reconciliation (เสร็จ 2026-12-28) → Memories + Motion/Visual M6 บนหน้าจอเดิม (birth data ADR-0130 → M6.8 Life Book → M6.1/M6.2 Living Tree → M6.3/M6.4/M6.6) → Boards IT-013/014 + M4 → Phase 2/5/6/7 ที่เหลือ + Phase 7 Motion (M6.5) + decisions |
 | [roadmap](roadmap.md) | Phase 0–7, เกณฑ์ผ่าน, ความสัมพันธ์กับ milestone P0–P5 |
-| [open-questions](open-questions.md) | Decisions/inputs ที่ยังเปิดจริง (OPEN-01–02, 04–06; OPEN-03 resolved ADR-0109) + ประวัติ OQ เดิมที่ resolved แล้ว |
-| [implementation-tasks-draft](implementation-tasks-draft.md) | ทะเบียน IT-001–IT-025 สถานะปัจจุบัน (ชื่อไฟล์เดิม; ปรับปรุง 2026-12-27) |
+| [open-questions](open-questions.md) | Decisions/inputs ที่ยังเปิดจริง (OPEN-01–02, 05–06) + OPEN-03 (M1.3/M1.6 resolved ADR-0106/0109; M6 visual/Life Book options รอผู้ใช้ยืนยัน) + OPEN-04 resolved ADR-0130 + ประวัติ OQ เดิมที่ resolved แล้ว |
+| [implementation-tasks-draft](implementation-tasks-draft.md) | ทะเบียน IT-001–IT-025 สถานะปัจจุบัน (ชื่อไฟล์เดิม; ปรับปรุง 2026-12-28) |
 | [README หลัก](../README.md) | ภาพรวมโปรเจกต์ วิธีติดตั้ง/รัน/ทดสอบ และลิงก์เอกสาร |
 
 ## 2. ข้อกำหนดและสเปกโมดูล (v1 frozen 2026-12-23 ตาม ADR-0046)
@@ -54,7 +54,7 @@
 
 ## 4. ADRs และเอกสารอ้างอิงอื่น
 
-- [ADRs (docs/adr/)](adr/) — ADR-0001 ถึง ADR-0127; product decisions, stack/conventions, implementation assumptions และ motion increments (ล่าสุด ADR-0127 M5.2 Feedback & repeat-direction QA audit, committed `5dc3490`)
+- [ADRs (docs/adr/)](adr/) — ADR-0001 ถึง ADR-0130; product decisions, stack/conventions, implementation assumptions และ motion increments (ล่าสุด ADR-0130 birth month required/day optional + birthday trigger; ADR-0129 Life Book open-book M6.7 committed; ADR-0128 M6 Living Tree & Delight plan/direction + reference research ภาคผนวก — M6.1–M6.6/M6.8 planned)
 - [GLOSSARY.md](../GLOSSARY.md) — คำศัพท์โดเมนกลาง
 - [Our_Roots_SRS.md](../Our_Roots_SRS.md) — SRS baseline เดิม มีข้อความที่ถูกแทนที่; ไม่ใช่ข้อกำหนดปัจจุบันโดยลำพัง
 - [prototype/README.md](../prototype/README.md) · [prototype/tests/README.md](../prototype/tests/README.md) — prototype HTML mock + 15 tests เดิม; เป็น reference/UX ไม่ใช่ production หรือ acceptance evidence

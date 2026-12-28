@@ -2,8 +2,8 @@
 
 Type: implementation task
 Phase: Phase 5 / P4
-Status: **implementation + UI Slices 1–6D + Slice 2C-3a duplicate uploads implemented; targeted closure smokes ผ่าน; ยังไม่ปิด Phase 5 gate (full suites/device/Motion M2–M3)**
-Updated: 2026-12-27
+Status: **implementation + UI Slices 1–6D + Slice 2C-3a duplicate uploads implemented; targeted closure smokes ผ่าน; Motion M2–M3 + M5.1/M5.2 + M6.7 committed; ยังไม่ปิด Phase 5 gate (full suites/device/perf/video upload + Phase 6 QA)**
+Updated: 2026-12-28
 Dependencies: ADR-0021/0022/0024/0031/0034/0074–0093, IT-008 Life Book read, IT-011 media context, IT-012 quota/storage
 
 > รายละเอียดสถานะ/งานค้างปัจจุบันดู [docs/STATUS.md](../../docs/STATUS.md) · [docs/PROGRESS.md](../../docs/PROGRESS.md) · [docs/work-plan.md](../../docs/work-plan.md); ไฟล์นี้สรุปหลักฐานของ IT-015.
@@ -30,7 +30,7 @@ Dependencies: ADR-0021/0022/0024/0031/0034/0074–0093, IT-008 Life Book read, I
 | 6D-B2a — Edit draft tags | checkbox active Members → `tagMemberIds` via PATCH draft | `d6d7813` / ADR-0084 |
 | 6D-B2b1 — Draft scene manager | `MemorySceneManager` + hook: add from library picker, edit text, delete, move up/down, update state/refresh | `fa636a5` / ADR-0085 |
 | 6D-B2b2a — Scene player UI | `MemoryScenePlayer` + hook: prev/next, counter, text, image preview/video controls, placeholder | `07c7048` / ADR-0086 |
-| 6D-B2b2b1 — Draft scene media upload UI | `MemorySceneManager` file input + consent + `uploadAndAdd` (`draft/media-uploads` → signed PUT → `complete` → `draft/scenes`); **ยังไม่รองรับ duplicate/consent-hold/retry/cancel path ใน UI** | `df660b1` / ADR-0087 |
+| 6D-B2b2b1 — Draft scene media upload UI | `MemorySceneManager` file input + consent + `uploadAndAdd` (`draft/media-uploads` → signed PUT → `complete` → `draft/scenes`); **อัปเดต:** duplicate choice/cancel/upload_new ทำเพิ่มแล้วใน Slice 2C-3a (ADR-0104); ยังเหลือ consent-hold/retry/cancel path ที่ไม่ใช่ duplicate | `df660b1` / ADR-0087 + ADR-0104 |
 | 6D-B3a-1 — Draft audience edit | Family/group select ใน draft metadata form + loader groups | `c87d28f` / ADR-0088 |
 | 6D-B3a-2 — Draft Event Date edit | precision unknown/year/month/day + ปี/เดือน/วัน พ.ศ. | `200d220` / ADR-0089 |
 | 6D-B3a-3 — Draft cover edit | Cover Media preview + `MediaLibraryPicker` + clear | `81a1085` / ADR-0090 |
@@ -60,6 +60,9 @@ Dependencies: ADR-0021/0022/0024/0031/0034/0074–0093, IT-008 Life Book read, I
 - ADR-0125 Life Comes Alive card-to-cover handoff (M3.4) — 2026-12-27 committed `41e2c97`
 - ADR-0126 Motion token adoption (M5.1) — 2026-12-27 committed `6015863`
 - ADR-0127 Feedback & repeat-direction QA audit (M5.2) — 2026-12-28 committed `5dc3490`
+- ADR-0128 Motion priority & M6 Living Tree & Delight plan (REQUIRED — tree/decorative/easter eggs; Motion/Visual M6 on existing surfaces before Boards) — 2026-12-28 accepted
+- ADR-0129 Life Book open-book experience (M6.7) — 2026-12-28 committed
+- ADR-0130 Member birth month required + day optional + birthday trigger — 2026-12-28 accepted; implementation planned
 
 ## งานที่ยังค้าง (ต้องปิดก่อนไป Boards ตาม work-plan)
 
@@ -70,7 +73,8 @@ Dependencies: ADR-0021/0022/0024/0031/0034/0074–0093, IT-008 Life Book read, I
 
 ## ข้อจำกัดที่ทราบ
 
-- `MemorySceneManager` upload UI ยังไม่รองรับ duplicate choice/consent-hold/retry/cancel (backend authorizer รองรับ generic complete/retry/duplicate-choice แล้วแต่ Memories context ยังไม่ทำ duplicate logic)
+- `MemorySceneManager` upload UI มี duplicate choice/cancel/upload_new แล้ว (ADR-0104) — ยังเหลือ consent-hold/retry/cancel path ที่ไม่ใช่ duplicate ให้ตรวจ/อัปเดตก่อนปิด Phase 5
 - Coverage ของ targeted smokes ไม่ครอบคลุมทุก flow/ทุก viewport; automated axe ไม่แทน manual a11y
 - Draft-only/media ที่ยังไม่ ready ต้องผ่าน publish validation; archived read-only ตามกฎ
 - หลักฐานเต็ม (full suites, perf, device) ยังเป็น Phase 6 IT-020 — ไม่อ้างว่าผ่าน
+

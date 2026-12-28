@@ -3,7 +3,7 @@
 Type: implementation task (UI increments on IT-008 backend / IT-009 3B UI)
 Phase: Phase 3 / P2
 Status: **Slice 1–3B-D committed; เหลือ polish/verification/proofs**
-Updated: 2026-12-26
+Updated: 2026-12-28
 Dependencies: IT-008 backend routes/schemas, ADR-0050, ADR-0057, ADR-0066–0073
 
 > สถานะงาน/ลำดับปัจจุบันดู [docs/STATUS.md](../../docs/STATUS.md) · [docs/PROGRESS.md](../../docs/PROGRESS.md) · [docs/work-plan.md](../../docs/work-plan.md); ไฟล์นี้สรุปขอบเขตและหลักฐาน.
@@ -32,9 +32,11 @@ Dependencies: IT-008 backend routes/schemas, ADR-0050, ADR-0057, ADR-0066–0073
 - **Notice enter/leave micro-motion (ADR-0117, 2026-12-27, committed `a19899f`):** member manager/form status & error notices use CSS `.our-notice-reveal` fade/slide 220ms (motion-safe, reduced static, aria-live not delayed)
 
 ## Remaining / limitations
+- **ADR-0130 (2026-12-28, planned — ยังไม่ implement):** Member profile form ต้องเพิ่ม birth month (บังคับเมื่อ known year) + birth day (ไม่บังคับ) และ validation/error ตาม ADR-0130
 
 - **Image upload on create** (currently only library reuse; upload from profile page after create works) และ **unsaved-changes warning/draft autosave** ยังไม่ทำ
 - Automated authenticated e2e ครอบ flow create/edit/relationships ยังไม่ทำ; full axe/manual a11y/device/Firefox/Safari/200% zoom/LCP ยังไม่รัน
 - Create + initial relationships ไม่ atomic (partial state UX รองรับ retry); mandatory relation เป็น UI-level; first member exemption
 - Relationship candidate select โหลด active members ทั้งหมด (ไม่มี async search/paging); edit participants ไม่ได้ (ต้อง delete+add); deleted list แสดงเฉพาะ relations ที่ endpoints ยัง active ภายใน 30 วัน; conflicts ต้องกด refresh เอง ไม่มี realtime sync
 - Purge หลัง 30 วันรอ scheduler Ops/IT-019; production/proof migration deploy + IT-011 2C consent/cleanup ยังเปิด
+
