@@ -1,6 +1,10 @@
 export const MEMBER_LIFE_BOOK_CONTENT = {
   readerTitle: "หนังสือความทรงจำ",
   readerCoverEyebrow: "Life Book",
+  readerCoverMemberPrefix: "ของ",
+  readerCoverTagline: "หนังสือที่รวบรวมเรื่องราวของครอบครัว",
+  readerSpreadMemoLabel: "บันทึกความทรงจำ",
+  readerSpreadPhotoAltPrefix: "ภาพประกอบความทรงจำ:",
   readerHint: "เปิดหนังสือเพื่อพลิกอ่านทีละเรื่อง หรือใช้รายการการ์ดด้านล่างเป็นทางเลือกได้เสมอ",
   readerOpen: "เปิดหนังสืออ่านทีละเรื่อง",
   readerClose: "ปิดหนังสือ",

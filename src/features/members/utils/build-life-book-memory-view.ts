@@ -9,5 +9,6 @@ export function buildLifeBookMemoryView(card: LifeBookMemoryApiCard): LifeBookMe
     archived: card.archived,
     likeSummary:
       card.likeInfo && card.likeInfo.count > 0 ? `ถูกใจ ${card.likeInfo.count} ครั้ง` : null,
+    coverMediaId: card.coverMedia && !card.coverMedia.placeholder ? card.coverMedia.mediaId : null,
   };
 }

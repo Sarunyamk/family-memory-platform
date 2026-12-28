@@ -45,16 +45,22 @@ describe("Member Life Book reader page curl / cover closing", () => {
     );
     expect(block).not.toContain("blur(");
     expect(block).not.toContain("animation-delay");
+    expect(block).not.toContain("display: none");
+    expect(block).toContain(".our-life-book-spread");
+    expect(block).toContain("grid-template-columns: repeat(2, minmax(0, 1fr));");
+    expect(block).toContain(".our-life-book-gutter");
+    expect(block).toContain(".our-life-book-ribbon");
+    expect(block).toContain(".our-life-book-spine");
+    expect(block).toContain(".our-life-book-cover-border");
+    expect(block).toContain(".our-life-book-plate");
   });
 
   it("wires real reader buttons, page links, the existing card list, and reduced-motion close", () => {
-    expect(sectionSource).toContain(
-      "<MemberLifeBookReader familyId={familyId} memories={memories} />",
-    );
+    expect(sectionSource).toContain("memberName={memberName}");
+    expect(sectionSource).toContain("<MemberLifeBookReader");
     expect(sectionSource).toContain('<ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">');
-    expect(pageSource).toContain(
-      "<MemberLifeBookSection familyId={familyId} memories={memories} />",
-    );
+    expect(pageSource).toContain("memberName={profile.nickname}");
+    expect(readerSource).toContain("memberName?: string;");
     expect(readerSource).toContain(
       "useMemberLifeBookReader(memories.length, Boolean(reduceMotion))",
     );
@@ -63,6 +69,17 @@ describe("Member Life Book reader page curl / cover closing", () => {
     expect(readerSource).toContain('data-life-book-open={reader.coverOpen ? "true" : "false"}');
     expect(readerSource).toContain('data-life-book-page="true"');
     expect(readerSource).toContain('data-life-book-turn={reader.turnDirection ?? "idle"}');
+    expect(readerSource).toContain('data-life-book-spread="true"');
+    expect(readerSource).toContain('data-life-book-left="true"');
+    expect(readerSource).toContain('data-life-book-right="true"');
+    expect(readerSource).toContain(
+      'data-life-book-cover-frame={memory.coverMediaId ? "true" : "false"}',
+    );
+    expect(readerSource).toContain("<MediaImage");
+    expect(readerSource).toContain("coverMediaId");
+    expect(readerSource).toContain("our-life-book-ribbon");
+    expect(readerSource).toContain("our-life-book-gutter");
+    expect(readerSource).toContain("readerCoverTagline");
     expect(readerSource).toContain("our-life-book-page--next");
     expect(readerSource).toContain("our-life-book-page--prev");
     expect(readerSource).toContain('role="status"');

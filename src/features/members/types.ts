@@ -252,6 +252,7 @@ export type LifeBookMemoryView = {
   eventDateLabel: string;
   archived: boolean;
   likeSummary: string | null;
+  coverMediaId: string | null;
 };
 
 export type MemberFilterOption = {

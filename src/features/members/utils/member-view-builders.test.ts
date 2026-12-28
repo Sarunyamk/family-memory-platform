@@ -61,7 +61,11 @@ describe("member view builders", () => {
           eventMonth: null,
           eventDay: null,
         },
-        coverMedia: null,
+        coverMedia: {
+          mediaId: "media-1",
+          placeholder: false,
+          reason: null,
+        },
         archived: false,
         likeInfo: { count: 3, likedByViewer: false },
       }),
@@ -71,6 +75,7 @@ describe("member view builders", () => {
       eventDateLabel: "พ.ศ. 2510",
       archived: false,
       likeSummary: "ถูกใจ 3 ครั้ง",
+      coverMediaId: "media-1",
     });
 
     expect(
