@@ -20,6 +20,7 @@ const KNOWN_FORM: MemberProfileFormValues = {
   birthDay: "15",
   deathYear: "",
   lifeStatus: "living",
+  lifeBookColor: "",
   occupation: " ทำสวน ",
   hobbies: "",
   catchphrase: "ค่อย ๆ ทำ",
@@ -47,6 +48,7 @@ describe("member profile form helpers", () => {
       birthDay: 15,
       deathYear: null,
       lifeStatus: "living",
+      lifeBookColor: null,
       occupation: "ทำสวน",
       hobbies: null,
       catchphrase: "ค่อย ๆ ทำ",
@@ -69,6 +71,7 @@ describe("member profile form helpers", () => {
       birthYearUnknown: true,
       deathYear: null,
       lifeStatus: "unknown",
+      lifeBookColor: null,
       occupation: null,
       hobbies: null,
       catchphrase: null,
@@ -76,6 +79,9 @@ describe("member profile form helpers", () => {
       dislikes: null,
       bio: null,
     });
+    expect(
+      buildCreateMemberPayload({ ...KNOWN_FORM, lifeBookColor: " A1B2C3 " }, false),
+    ).toMatchObject({ lifeBookColor: "#a1b2c3" });
   });
 
   it("includes selected library media ids in create payloads", () => {
@@ -129,6 +135,7 @@ describe("member profile form helpers", () => {
       birthDay: 15,
       deathYear: null,
       lifeStatus: "living",
+      lifeBookColor: null,
       occupation: "ทำสวน",
       hobbies: null,
       catchphrase: "ค่อย ๆ ทำ",
@@ -155,6 +162,7 @@ describe("member profile form helpers", () => {
       birthDay: 12,
       deathYear: 2550,
       lifeStatus: "deceased",
+      lifeBookColor: "#c98d2e",
       occupation: null,
       hobbies: "ปลูกต้นไม้",
       catchphrase: null,
@@ -171,6 +179,7 @@ describe("member profile form helpers", () => {
       birthDay: "12",
       deathYear: "2550",
       lifeStatus: "deceased",
+      lifeBookColor: "#c98d2e",
       hobbies: "ปลูกต้นไม้",
     });
     const unknown = memberProfileToFormValues({
@@ -182,6 +191,7 @@ describe("member profile form helpers", () => {
       birthDay: null,
       deathYear: null,
       lifeStatus: "unknown",
+      lifeBookColor: null,
       occupation: null,
       hobbies: null,
       catchphrase: null,
@@ -195,6 +205,7 @@ describe("member profile form helpers", () => {
       birthMonth: "",
       birthDay: "",
       deathYear: "",
+      lifeBookColor: "",
     });
 
     const summary = buildLatestMemberSummary({
@@ -206,6 +217,7 @@ describe("member profile form helpers", () => {
       birthDay: null,
       deathYear: null,
       lifeStatus: "living",
+      lifeBookColor: null,
       occupation: null,
       hobbies: null,
       catchphrase: null,
@@ -229,6 +241,7 @@ describe("member profile form helpers", () => {
       birthDay: 12,
       deathYear: null,
       lifeStatus: "living",
+      lifeBookColor: null,
       occupation: null,
       hobbies: null,
       catchphrase: null,
@@ -237,6 +250,10 @@ describe("member profile form helpers", () => {
       bio: null,
     });
     expect(knownSummary[2]?.value).toBe("12 มีนาคม พ.ศ. 2505");
+    expect(knownSummary[11]).toEqual({
+      label: MEMBER_MANAGEMENT_CONTENT.latestSummary.lifeBookColor,
+      value: MEMBER_MANAGEMENT_CONTENT.emptyValue,
+    });
   });
 
   it("maps server field error codes into Thai form messages", () => {
@@ -255,6 +272,9 @@ describe("member profile form helpers", () => {
     );
     expect(resolveMemberFieldError("birthDay", "INVALID")?.message).toBe(
       MEMBER_MANAGEMENT_CONTENT.validation.birthDayInvalid,
+    );
+    expect(resolveMemberFieldError("lifeBookColor", "INVALID_FORMAT")?.message).toBe(
+      MEMBER_MANAGEMENT_CONTENT.validation.lifeBookColorInvalid,
     );
     expect(resolveMemberFieldError("unknownField", "INVALID_VALUE")).toBeNull();
   });

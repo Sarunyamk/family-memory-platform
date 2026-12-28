@@ -24,8 +24,27 @@ export const MEMBER_MANAGEMENT_CONTENT = {
   sections: {
     basicTitle: "ข้อมูลหลัก",
     basicDescription: "ชื่อเล่น วันเกิด (ปี เดือน และวันที่ไม่บังคับ) และสถานะชีวิตของสมาชิก",
+    lifeBookColorTitle: "สีหนังสือ Life Book",
+    lifeBookColorDescription:
+      "เลือกสีปกและสันหนังสือของสมาชิกคนนี้ ใช้บนชั้นหนังสือ Life Book และหน้าปกหนังสือ (ไม่บังคับ)",
     storyTitle: "เรื่องราวและตัวตน",
     storyDescription: "ข้อมูลเสริมทั้งหมดไม่บังคับ กรอกภายหลังได้",
+  },
+  lifeBookColor: {
+    pickerLabel: "เลือกสีหนังสือ Life Book",
+    hexLabel: "รหัสสี (hex)",
+    hexPlaceholder: "#RRGGBB",
+    hexHint: "รูปแบบ #RRGGBB (hex 6 หลัก) หรือเว้นว่างเพื่อใช้สีอัตโนมัติ",
+    clearAction: "ใช้สีอัตโนมัติ",
+    previewLabel: "ตัวอย่างหนังสือ Life Book",
+    previewEyebrow: "LIFE BOOK",
+    previewTitle: "หนังสือความทรงจำ",
+    previewAutoBadge: "สีอัตโนมัติ",
+    previewCustomBadge: "สีที่เลือก",
+    previewSpineSample: "สันหนังสือ",
+    previewToneDark: "พื้นสีอ่อน → ระบบใช้ตัวอักษรโทนเข้มเพื่อให้อ่านง่าย",
+    previewToneLight: "พื้นสีเข้ม → ระบบใช้ตัวอักษรโทนอ่อนเพื่อให้อ่านง่าย",
+    previewAutoNote: "ยังไม่ได้เลือกสี — ระบบใช้สีอัตโนมัติจาก palette ของชั้นหนังสือ",
   },
   createImages: {
     sectionTitle: "รูปโปรไฟล์ (ไม่บังคับ)",
@@ -100,6 +119,7 @@ export const MEMBER_MANAGEMENT_CONTENT = {
     birthMonthConflicts: "ไม่สามารถระบุเดือนเกิดพร้อมเลือกไม่ทราบปีเกิดได้",
     birthDayInvalid: "วันที่เกิดไม่ถูกต้องสำหรับเดือนและปีที่เลือก (หรือเว้นว่างไว้)",
     birthDayConflicts: "ไม่สามารถระบุวันที่เกิดพร้อมเลือกไม่ทราบปีเกิดได้",
+    lifeBookColorInvalid: "รหัสสีต้องเป็น hex 6 หลัก รูปแบบ #RRGGBB (หรือเว้นว่างเพื่อใช้สีอัตโนมัติ)",
   },
   yearPicker: {
     panelLabel: "เลือกปี พ.ศ.",
@@ -139,5 +159,6 @@ export const MEMBER_MANAGEMENT_CONTENT = {
     likes: "ความชอบล่าสุด",
     dislikes: "ความไม่ชอบล่าสุด",
     bio: "ประวัติย่อล่าสุด",
+    lifeBookColor: "สีหนังสือ Life Book ล่าสุด",
   },
 } as const;

@@ -221,6 +221,7 @@ export async function createMember(params: {
         birthDay: birthState.birthDay,
         deathYear,
         lifeStatus: input.lifeStatus ?? "unknown",
+        lifeBookColor: input.lifeBookColor ?? null,
         occupation: input.occupation ?? null,
         hobbies: input.hobbies ?? null,
         catchphrase: input.catchphrase ?? null,
@@ -299,6 +300,7 @@ type ProfileUpdateFields = {
   birthDay?: number | null;
   deathYear?: number | null;
   lifeStatus?: "living" | "deceased" | "unknown";
+  lifeBookColor?: string | null;
   occupation?: string | null;
   hobbies?: string | null;
   catchphrase?: string | null;
@@ -370,6 +372,7 @@ export async function updateMemberProfile(params: {
       birthDay: birthResolution.state.birthDay,
       deathYear,
       lifeStatus: input.lifeStatus ?? (member.lifeStatus as MemberProfileView["lifeStatus"]),
+      lifeBookColor: input.lifeBookColor !== undefined ? input.lifeBookColor : member.lifeBookColor,
       occupation: input.occupation !== undefined ? input.occupation : member.occupation,
       hobbies: input.hobbies !== undefined ? input.hobbies : member.hobbies,
       catchphrase: input.catchphrase !== undefined ? input.catchphrase : member.catchphrase,

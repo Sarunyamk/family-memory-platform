@@ -12,6 +12,7 @@ const latest = {
   birthDay: 12,
   deathYear: null,
   lifeStatus: "living",
+  lifeBookColor: null,
 };
 
 describe("readConflictLatestMember", () => {
@@ -30,5 +31,9 @@ describe("readConflictLatestMember", () => {
     expect(readConflictLatestMember({ latest: { ...latest, birthYear: "2505" } })).toBeNull();
     expect(readConflictLatestMember({ latest: { ...latest, birthMonth: "1" } })).toBeNull();
     expect(readConflictLatestMember({ latest: { ...latest, birthDay: "12" } })).toBeNull();
+    expect(readConflictLatestMember({ latest: { ...latest, lifeBookColor: 12 } })).toBeNull();
+    expect(
+      readConflictLatestMember({ latest: { ...latest, lifeBookColor: "#c98d2e" } }),
+    ).toMatchObject({ lifeBookColor: "#c98d2e" });
   });
 });

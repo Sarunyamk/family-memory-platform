@@ -23,6 +23,7 @@ export function readConflictLatestMember(
     (latest.birthYear !== null && typeof latest.birthYear !== "number") ||
     (latest.birthMonth !== null && typeof latest.birthMonth !== "number") ||
     (latest.birthDay !== null && typeof latest.birthDay !== "number") ||
+    (latest.lifeBookColor !== null && typeof latest.lifeBookColor !== "string") ||
     (latest.deathYear !== null && typeof latest.deathYear !== "number") ||
     typeof latest.lifeStatus !== "string" ||
     !["living", "deceased", "unknown"].includes(latest.lifeStatus)

@@ -2732,3 +2732,136 @@
     animation: none !important;
   }
 }
+
+/* Member Life Book color picker + preview */
+.our-life-color-picker {
+  width: 48px;
+  height: 48px;
+  padding: 3px;
+  border: 1px solid var(--or-input-border);
+  border-radius: var(--or-radius-sm);
+  background: var(--or-surface);
+  cursor: pointer;
+}
+
+.our-life-color-picker:focus-visible {
+  outline: var(--or-focus-ring);
+  outline-offset: 2px;
+}
+
+.our-life-color-picker::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.our-life-color-picker::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--or-radius-sm) - 4px);
+}
+
+.our-life-color-picker::-moz-color-swatch {
+  border: 0;
+  border-radius: calc(var(--or-radius-sm) - 4px);
+}
+
+.our-life-color-picker:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.our-life-color-preview {
+  --life-color-ink: var(--or-gold-pale);
+  display: flex;
+  align-items: stretch;
+  width: 150px;
+  height: 196px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--or-ink) 26%, transparent);
+  border-radius: 4px 9px 9px 4px;
+  color: var(--life-color-ink);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--or-primary) 80%, var(--or-gold-decor)),
+    var(--or-primary-active) 55%,
+    color-mix(in srgb, var(--or-primary-active) 78%, black)
+  );
+  box-shadow:
+    0 10px 20px color-mix(in srgb, var(--or-ink) 24%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, white 10%, transparent);
+}
+
+.our-life-color-preview[data-custom="true"] {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--life-color-preview) 86%, white),
+    color-mix(in srgb, var(--life-color-preview) 78%, black)
+  );
+}
+
+.our-life-color-preview[data-custom="true"][data-tone="dark"] {
+  --life-color-ink: var(--or-ink);
+}
+
+.our-life-color-preview[data-custom="true"][data-tone="light"] {
+  --life-color-ink: var(--or-paper);
+}
+
+.our-life-color-preview-spine {
+  width: 12px;
+  flex: none;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, black 36%, transparent),
+    color-mix(in srgb, white 12%, transparent) 48%,
+    transparent
+  );
+}
+
+.our-life-color-preview[data-custom="true"] .our-life-color-preview-spine {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--life-color-preview) 62%, black),
+    color-mix(in srgb, var(--life-color-preview) 88%, white) 55%,
+    color-mix(in srgb, var(--life-color-preview) 74%, black)
+  );
+}
+
+.our-life-color-preview-cover {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 12px 10px 12px 8px;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--life-color-ink) 62%, transparent);
+  border-radius: 2px;
+  outline: 1px solid color-mix(in srgb, var(--life-color-ink) 28%, transparent);
+  outline-offset: 4px;
+  text-align: center;
+}
+
+.our-life-color-preview-eyebrow {
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: color-mix(in srgb, var(--life-color-ink) 84%, transparent);
+}
+
+.our-life-color-preview-title {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.our-life-color-preview-badge {
+  margin-top: 4px;
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb, var(--life-color-ink) 38%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, black 16%, transparent);
+  font-size: 8.5px;
+  color: color-mix(in srgb, var(--life-color-ink) 88%, transparent);
+}

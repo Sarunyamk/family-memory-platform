@@ -87,6 +87,41 @@ describe("member domain schemas", () => {
     ).toBe(false);
   });
 
+  it("validates optional life book color as #RRGGBB and canonicalizes it", () => {
+    const parsed = createMemberInputSchema.parse({
+      nickname: "สมชาย",
+      birthYearUnknown: true,
+      lifeBookColor: " A1B2C3 ",
+    });
+    expect(parsed.lifeBookColor).toBe("#a1b2c3");
+    expect(
+      createMemberInputSchema.parse({
+        nickname: "สมชาย",
+        birthYearUnknown: true,
+        lifeBookColor: null,
+      }).lifeBookColor,
+    ).toBeNull();
+    expect(
+      createMemberInputSchema.safeParse({
+        nickname: "สมชาย",
+        birthYearUnknown: true,
+        lifeBookColor: "rgb(1,2,3)",
+      }).success,
+    ).toBe(false);
+    expect(
+      updateMemberProfileInputSchema.safeParse({
+        lifeBookColor: "#12ABef",
+        expectedProfileRevision: 2,
+      }).success,
+    ).toBe(true);
+    expect(
+      updateMemberProfileInputSchema.safeParse({
+        lifeBookColor: "#abc",
+        expectedProfileRevision: 2,
+      }).success,
+    ).toBe(false);
+  });
+
   it("validates profile updates and revision preconditions", () => {
     expect(updateMemberProfileInputSchema.safeParse({ expectedProfileRevision: 1 }).success).toBe(
       false,

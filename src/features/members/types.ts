@@ -57,6 +57,7 @@ export type MemberCardSource = {
 export type MemberProfileSource = MemberCardSource & {
   likes: string | null;
   dislikes: string | null;
+  lifeBookColor: string | null;
   profileRevision?: number;
 };
 
@@ -98,6 +99,17 @@ export type MemberCardView = {
   bio: string | null;
   ownerLabel: string;
   displayImage: MemberDisplayImageView;
+};
+
+export type LifeBookShelfBook = {
+  memberId: string;
+  nickname: string;
+  alias: string | null;
+  lifeStatus: MemberLifeStatus;
+  lifeBookColor: string | null;
+  generationLabel: string;
+  displayImage: MemberDisplayImageView;
+  memories: LifeBookMemoryView[];
 };
 
 export type MemberProfileDetailView = {

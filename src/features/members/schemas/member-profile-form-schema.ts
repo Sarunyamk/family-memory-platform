@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isValidBirthDay } from "@/domain/members/birth-date";
+import { isValidLifeBookColorInput } from "@/domain/members/life-book-color";
 import {
   MEMBER_LIFE_STATUSES,
   MEMBER_PROFILE_LIMITS,
@@ -27,6 +28,13 @@ export const memberProfileFormSchema = z
     birthDay: z.string(),
     deathYear: z.string(),
     lifeStatus: z.enum(MEMBER_LIFE_STATUSES),
+    lifeBookColor: z
+      .string()
+      .trim()
+      .refine(
+        (value) => value.length === 0 || isValidLifeBookColorInput(value),
+        content.validation.lifeBookColorInvalid,
+      ),
     occupation: optionalText(
       MEMBER_PROFILE_LIMITS.occupationMaxLength,
       content.validation.occupationTooLong,

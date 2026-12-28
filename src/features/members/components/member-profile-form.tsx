@@ -23,6 +23,7 @@ import { parseYearDigits, type MemberProfileFormValues } from "../utils/member-p
 import { BuddhistYearPicker } from "./buddhist-year-picker";
 import { InitialRelationshipsSection } from "./initial-relationships-section";
 import { MemberCreateImageFields } from "./member-create-image-fields";
+import { MemberLifeBookColorField } from "./member-life-book-color-field";
 
 export type MemberProfileFormProps = {
   mode: "create" | "edit";
@@ -421,6 +422,29 @@ export function MemberProfileForm({
                     )}
                   </div>
                 </div>
+              </fieldset>
+
+              <fieldset className="flex flex-col gap-4 border-t border-gold-soft/60 pt-4">
+                <legend className="flex flex-col gap-0.5">
+                  <span className="font-serif text-h3 font-semibold text-foreground">
+                    {content.sections.lifeBookColorTitle}
+                  </span>
+                  <span className="text-meta text-muted">
+                    {content.sections.lifeBookColorDescription}
+                  </span>
+                </legend>
+                <Controller
+                  control={form.control}
+                  name="lifeBookColor"
+                  render={({ field }) => (
+                    <MemberLifeBookColorField
+                      value={field.value}
+                      onChange={field.onChange}
+                      error={form.errors.lifeBookColor?.message}
+                      disabled={form.isSubmitting}
+                    />
+                  )}
+                />
               </fieldset>
 
               {mode === "create" ? (

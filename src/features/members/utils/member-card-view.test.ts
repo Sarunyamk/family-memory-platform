@@ -85,6 +85,7 @@ describe("member card presentation utils", () => {
       birthYearUnknown: true,
       likes: "ต้นมะม่วงหลังบ้าน",
       dislikes: "เสียงดังตอนเช้า",
+      lifeBookColor: null,
     });
     expect(profile.nickname).toBe("สมชาย");
     expect(profile.computedGeneration).toBe(2);
@@ -99,6 +100,7 @@ describe("member card presentation utils", () => {
       ...BASE_SOURCE,
       likes: null,
       dislikes: null,
+      lifeBookColor: null,
       occupation: null,
       hobbies: null,
       alias: null,

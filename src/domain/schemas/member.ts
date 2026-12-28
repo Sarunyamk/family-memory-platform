@@ -7,6 +7,10 @@ import {
   MEMBER_YEAR_BOUNDS,
 } from "@/domain/constants/members";
 import { isValidBirthDay } from "@/domain/members/birth-date";
+import {
+  isValidLifeBookColorInput,
+  normalizeLifeBookColor,
+} from "@/domain/members/life-book-color";
 import { mediaDeclaredMimeTypeSchema, mediaSourceMetadataSchema } from "@/domain/schemas/media";
 
 function normalizePlainText(value: string): string {
@@ -51,6 +55,15 @@ export const memberBirthMonthSchema = z.number().int().min(1).max(12);
 export const memberBirthDaySchema = z.number().int().min(1).max(31);
 export const memberLifeStatusSchema = z.enum(MEMBER_LIFE_STATUSES);
 export const memberImageKindSchema = z.enum(MEMBER_IMAGE_KINDS);
+export const memberLifeBookColorSchema = z
+  .string()
+  .trim()
+  .refine(isValidLifeBookColorInput, {
+    message: "lifeBookColor must be a hex color in #RRGGBB format",
+  })
+  .transform((value) => normalizeLifeBookColor(value))
+  .nullable()
+  .optional();
 
 function refineDeathYearAfterBirth(
   value: { birthYear?: number | null; deathYear?: number | null },
@@ -79,6 +92,7 @@ export const createMemberInputSchema = z
     birthDay: memberBirthDaySchema.nullable().optional(),
     deathYear: memberYearSchema.nullable().optional(),
     lifeStatus: memberLifeStatusSchema.optional(),
+    lifeBookColor: memberLifeBookColorSchema,
     occupation: memberOccupationSchema,
     hobbies: memberHobbiesSchema,
     catchphrase: memberCatchphraseSchema,
@@ -146,6 +160,7 @@ export const updateMemberProfileInputSchema = z
     birthDay: memberBirthDaySchema.nullable().optional(),
     deathYear: memberYearSchema.nullable().optional(),
     lifeStatus: memberLifeStatusSchema.optional(),
+    lifeBookColor: memberLifeBookColorSchema,
     occupation: memberOccupationSchema,
     hobbies: memberHobbiesSchema,
     catchphrase: memberCatchphraseSchema,
@@ -165,6 +180,7 @@ export const updateMemberProfileInputSchema = z
       value.birthDay !== undefined ||
       value.deathYear !== undefined ||
       value.lifeStatus !== undefined ||
+      value.lifeBookColor !== undefined ||
       value.occupation !== undefined ||
       value.hobbies !== undefined ||
       value.catchphrase !== undefined ||

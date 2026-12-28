@@ -23,6 +23,7 @@ export type MemberProfileView = {
   birthDay: number | null;
   deathYear: number | null;
   lifeStatus: MemberLifeStatus;
+  lifeBookColor: string | null;
   occupation: string | null;
   hobbies: string | null;
   catchphrase: string | null;
@@ -115,6 +116,7 @@ export function projectMemberProfile(params: {
     birthDay: member.birthDay,
     deathYear: member.deathYear,
     lifeStatus: member.lifeStatus as MemberLifeStatus,
+    lifeBookColor: member.lifeBookColor,
     occupation: member.occupation,
     hobbies: member.hobbies,
     catchphrase: member.catchphrase,

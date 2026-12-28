@@ -1,5 +1,6 @@
 import type { MemberLifeStatus } from "@/domain/constants/members";
 import { formatMemberBirthDate, isValidBirthMonth } from "@/domain/members/birth-date";
+import { normalizeLifeBookColor } from "@/domain/members/life-book-color";
 import type { CreateMemberInput, UpdateMemberProfileInput } from "@/domain/schemas/member";
 import type { MemberProfileSource } from "../types";
 import { MEMBER_LIFE_STATUS_PRESENTATION } from "../constants/member-display";
@@ -16,6 +17,7 @@ export type MemberProfileFormValues = {
   birthDay: string;
   deathYear: string;
   lifeStatus: MemberLifeStatus;
+  lifeBookColor: string;
   occupation: string;
   hobbies: string;
   catchphrase: string;
@@ -34,6 +36,7 @@ export const MEMBER_PROFILE_FORM_FIELDS: readonly MemberProfileFormField[] = [
   "birthDay",
   "deathYear",
   "lifeStatus",
+  "lifeBookColor",
   "occupation",
   "hobbies",
   "catchphrase",
@@ -51,6 +54,7 @@ export const EMPTY_MEMBER_PROFILE_FORM_VALUES: MemberProfileFormValues = {
   birthDay: "",
   deathYear: "",
   lifeStatus: "unknown",
+  lifeBookColor: "",
   occupation: "",
   hobbies: "",
   catchphrase: "",
@@ -148,6 +152,7 @@ export function buildCreateMemberPayload(
         }),
     deathYear: optionalDeathYear(values.deathYear),
     lifeStatus: values.lifeStatus,
+    lifeBookColor: normalizeLifeBookColor(values.lifeBookColor),
     occupation: optionalText(values.occupation),
     hobbies: optionalText(values.hobbies),
     catchphrase: optionalText(values.catchphrase),
@@ -172,6 +177,7 @@ export function buildUpdateMemberProfilePayload(
     ...birth,
     deathYear: optionalDeathYear(values.deathYear),
     lifeStatus: values.lifeStatus,
+    lifeBookColor: normalizeLifeBookColor(values.lifeBookColor),
     occupation: optionalText(values.occupation),
     hobbies: optionalText(values.hobbies),
     catchphrase: optionalText(values.catchphrase),
@@ -194,6 +200,7 @@ export function memberProfileToFormValues(
     | "birthDay"
     | "deathYear"
     | "lifeStatus"
+    | "lifeBookColor"
     | "occupation"
     | "hobbies"
     | "catchphrase"
@@ -212,6 +219,7 @@ export function memberProfileToFormValues(
     birthDay: unknownBirth || profile.birthDay === null ? "" : String(profile.birthDay),
     deathYear: profile.deathYear === null ? "" : String(profile.deathYear),
     lifeStatus: profile.lifeStatus,
+    lifeBookColor: profile.lifeBookColor ?? "",
     occupation: profile.occupation ?? "",
     hobbies: profile.hobbies ?? "",
     catchphrase: profile.catchphrase ?? "",
@@ -233,6 +241,7 @@ export function buildLatestMemberSummary(
     | "birthDay"
     | "deathYear"
     | "lifeStatus"
+    | "lifeBookColor"
     | "occupation"
     | "hobbies"
     | "catchphrase"
@@ -262,6 +271,7 @@ export function buildLatestMemberSummary(
     { label: labels.likes, value: profile.likes ?? empty },
     { label: labels.dislikes, value: profile.dislikes ?? empty },
     { label: labels.bio, value: profile.bio ?? empty },
+    { label: labels.lifeBookColor, value: profile.lifeBookColor ?? empty },
   ];
 }
 
@@ -320,6 +330,8 @@ export function resolveMemberFieldError(
     message = validation.dislikesTooLong;
   } else if (formField === "bio") {
     message = validation.bioTooLong;
+  } else if (formField === "lifeBookColor") {
+    message = validation.lifeBookColorInvalid;
   }
   return { field: formField as MemberProfileFormField, message };
 }

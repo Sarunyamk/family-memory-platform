@@ -106,6 +106,28 @@ describe("memberProfileFormSchema", () => {
     ).toBe(true);
   });
 
+  it("validates optional life book color as #RRGGBB", () => {
+    expect(memberProfileFormSchema.safeParse(validValues({ lifeBookColor: "" })).success).toBe(
+      true,
+    );
+    expect(
+      memberProfileFormSchema.safeParse(validValues({ lifeBookColor: "#A1B2C3" })).success,
+    ).toBe(true);
+    expect(
+      memberProfileFormSchema.safeParse(validValues({ lifeBookColor: "A1B2C3" })).success,
+    ).toBe(true);
+    for (const lifeBookColor of ["#abc", "rgb(1,2,3)", "#12345g", "blue"]) {
+      const result = memberProfileFormSchema.safeParse(validValues({ lifeBookColor }));
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.issues[0]?.path).toEqual(["lifeBookColor"]);
+        expect(result.error.issues[0]?.message).toBe(
+          "รหัสสีต้องเป็น hex 6 หลัก รูปแบบ #RRGGBB (หรือเว้นว่างเพื่อใช้สีอัตโนมัติ)",
+        );
+      }
+    }
+  });
+
   it("enforces optional field length limits", () => {
     expect(memberProfileFormSchema.safeParse(validValues({ bio: "ก".repeat(1000) })).success).toBe(
       true,

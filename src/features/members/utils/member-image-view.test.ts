@@ -19,6 +19,7 @@ const BASE: MemberProfileSource = {
   bio: null,
   likes: null,
   dislikes: null,
+  lifeBookColor: null,
   effectiveGeneration: 1,
   computedGeneration: 1,
   hasOverride: false,

@@ -786,6 +786,7 @@ model Member {
   birthDay         Int?
   deathYear        Int?
   lifeStatus       MemberLifeStatus @default(unknown)
+  lifeBookColor    String?
   occupation       String?
   hobbies          String?
   catchphrase      String?
