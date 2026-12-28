@@ -9,6 +9,8 @@ export type MemoryLikeChipProps = {
   label: string;
   onToggle: () => void;
   bloom: MemoryLikeBloom | null;
+  disabled?: boolean;
+  busy?: boolean;
 };
 
 /**
@@ -16,10 +18,17 @@ export type MemoryLikeChipProps = {
  * icon re-mounts with a new key/nonce only when a confirmed server response
  * advances `bloom`, replaying the CSS bloom without moving focus off the chip.
  */
-export function MemoryLikeChip({ pressed, label, onToggle, bloom }: MemoryLikeChipProps) {
+export function MemoryLikeChip({
+  pressed,
+  label,
+  onToggle,
+  bloom,
+  disabled = false,
+  busy = false,
+}: MemoryLikeChipProps) {
   const bloomState = bloom ? (bloom.liked ? "liked" : "unliked") : "idle";
   return (
-    <FilterChip pressed={pressed} onClick={onToggle}>
+    <FilterChip pressed={pressed} onClick={onToggle} disabled={disabled} aria-busy={busy}>
       <span
         className="inline-flex items-center gap-1.5"
         data-like-state={pressed ? "liked" : "unliked"}

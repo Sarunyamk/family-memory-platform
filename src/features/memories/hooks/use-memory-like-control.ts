@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import type { MemoryLikeStateView } from "../types";
 import { nextMemoryLikeBloom, type MemoryLikeBloom } from "../utils/memory-like-bloom";
@@ -24,6 +24,7 @@ export function useMemoryLikeControl(params: {
   const [bloom, setBloom] = useState<MemoryLikeBloom | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<MemoryLikeToggleError | null>(null);
+  const pendingRef = useRef(false);
 
   async function performToggle(source: MemoryLikeToggleSource): Promise<void> {
     setPending(true);
@@ -33,6 +34,7 @@ export function useMemoryLikeControl(params: {
       memoryId,
       liked: likes.likedByViewer,
     });
+    pendingRef.current = false;
     setPending(false);
     if (!envelope.ok) {
       setError({ source, message: formatApiErrorNotice(envelope.error) });
@@ -43,7 +45,8 @@ export function useMemoryLikeControl(params: {
   }
 
   function toggleLike(source: MemoryLikeToggleSource = "section"): void {
-    if (!canToggle || pending) return;
+    if (!canToggle || pendingRef.current) return;
+    pendingRef.current = true;
     void performToggle(source);
   }
 

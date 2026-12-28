@@ -60,7 +60,12 @@ export function MemorySceneAlbumFan({ familyId, scenes }: MemorySceneAlbumFanPro
           </h3>
           <p className="text-meta text-muted">{MEMORIES_CONTENT.sceneFanDescription}</p>
         </div>
-        <Button type="button" variant="secondary" onClick={() => setOpen((current) => !current)}>
+        <Button
+          type="button"
+          variant="secondary"
+          aria-expanded={open}
+          onClick={() => setOpen((current) => !current)}
+        >
           {open ? MEMORIES_CONTENT.sceneFanClose : MEMORIES_CONTENT.sceneFanOpen}
         </Button>
       </div>

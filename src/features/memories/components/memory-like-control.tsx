@@ -22,6 +22,8 @@ export function MemoryLikeControl() {
             pressed={control.likes.likedByViewer}
             label={`${buttonLabel} ${control.likes.count}`}
             bloom={control.bloom}
+            disabled={control.pending}
+            busy={control.pending}
             onToggle={() => control.toggleLike("section")}
           />
         ) : (

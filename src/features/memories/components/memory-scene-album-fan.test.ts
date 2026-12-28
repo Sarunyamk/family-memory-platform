@@ -37,6 +37,7 @@ describe("Memory scene album fan spread / pull-out", () => {
     );
     expect(pageSource).toContain('<ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">');
     expect(fanSource).toContain("useState(false)");
+    expect(fanSource).toContain("aria-expanded={open}");
     expect(fanSource).toContain("MEMORIES_CONTENT.sceneFanOpen");
     expect(fanSource).toContain("MEMORIES_CONTENT.sceneFanClose");
     expect(fanSource).toContain("aria-pressed={selected}");

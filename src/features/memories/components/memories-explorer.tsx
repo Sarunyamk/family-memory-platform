@@ -110,6 +110,7 @@ export function MemoriesExplorer({
                   familyId={familyId}
                   item={item}
                   likePending={explorer.likePendingId === item.memoryId}
+                  likeDisabled={explorer.likePendingId !== null}
                   likeBloom={explorer.likeBloomByMemoryId[item.memoryId] ?? null}
                   onToggleLike={handleToggleLike}
                   itemIndex={index}

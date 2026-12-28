@@ -50,6 +50,8 @@ export function MemorySceneClosingCard({ familyId }: MemorySceneClosingCardProps
               pressed={control.likes.likedByViewer}
               label={`${likeLabel} ${control.likes.count}`}
               bloom={control.bloom}
+              disabled={control.pending}
+              busy={control.pending}
               onToggle={() => control.toggleLike("closing")}
             />
           ) : (

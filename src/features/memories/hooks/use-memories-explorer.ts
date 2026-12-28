@@ -41,6 +41,7 @@ export function useMemoriesExplorer({
   );
   const requestSequence = useRef(0);
   const lastFilterKey = useRef<string | null>(null);
+  const likePendingRef = useRef(false);
 
   const filterKey = `${statusFilter}|${reloadToken}`;
 
@@ -108,9 +109,10 @@ export function useMemoriesExplorer({
   }
 
   async function toggleLike(memoryId: string): Promise<void> {
-    if (likePendingId) return;
+    if (likePendingRef.current) return;
     const target = items.find((item) => item.memoryId === memoryId);
     if (!target || target.status !== "published") return;
+    likePendingRef.current = true;
     setLikePendingId(memoryId);
     setLikeError(null);
     const envelope = await requestSetMemoryLike({
@@ -118,6 +120,7 @@ export function useMemoriesExplorer({
       memoryId,
       liked: target.likeInfo.likedByViewer,
     });
+    likePendingRef.current = false;
     setLikePendingId(null);
     if (!envelope.ok) {
       setLikeError(formatApiErrorNotice(envelope.error));

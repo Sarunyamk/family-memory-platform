@@ -30,6 +30,7 @@ export type MemoryCardProps = {
   familyId: string;
   item: MemoryListItemView;
   likePending: boolean;
+  likeDisabled?: boolean;
   likeBloom?: MemoryLikeBloom | null;
   onToggleLike: (memoryId: string) => void;
   itemIndex?: number;
@@ -39,6 +40,7 @@ export function MemoryCard({
   familyId,
   item,
   likePending,
+  likeDisabled = false,
   likeBloom = null,
   onToggleLike,
   itemIndex = 0,
@@ -109,6 +111,8 @@ export function MemoryCard({
                 likePending ? MEMORIES_CONTENT.likeSaving : `${likeLabel} ${item.likeInfo.count}`
               }
               bloom={likeBloom}
+              disabled={likePending || likeDisabled}
+              busy={likePending}
               onToggle={() => onToggleLike(item.memoryId)}
             />
           )}
