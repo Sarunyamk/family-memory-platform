@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-26
 สถานะ: committed 2026-12-26 (`62d05fe`) — implemented + local checks + targeted browser smoke; ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §4, §15; [ADR-0086](0086-it015-slice6d-b2b2a-scene-player-ui.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §4, §15; [ADR-0086](0086-it015-slice6d-b2b2a-scene-player-ui.md)
 
 ## การตัดสินใจ
 

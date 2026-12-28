@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-27
 สถานะ: implemented + local checks + targeted browser smoke — committed 2026-12-27 (code `d373d76`); ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §4, §15.11 M2.4; [ADR-0080](0080-it015-slice6b-memory-detail-ui.md), [ADR-0079](0079-it015-slice6a-memories-list-ui.md), [ADR-0113](0113-motion-memory-found-after-publish.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §4, §15.11 M2.4; [ADR-0080](0080-it015-slice6b-memory-detail-ui.md), [ADR-0079](0079-it015-slice6a-memories-list-ui.md), [ADR-0113](0113-motion-memory-found-after-publish.md)
 
 ## Decision note
 

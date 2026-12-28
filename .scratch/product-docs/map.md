@@ -78,7 +78,7 @@ Tracker: local markdown (`.scratch/product-docs/`)
 
 - [13 — โมเดลวัตถุและ UX บอร์ด](issues/13-board-object-model.md): [boards](../../docs/boards.md), ADR-0017/0018 และแผน MBT-01–29 รวมธีม/ห้าวัตถุ/mobile/ownership/crop/reaction/คลัง/ลบกู้/แท็ก; resolved เฉพาะขอบเขตเอกสารบอร์ด. Realtime/API/media/QA ยังรับช่วงและยังไม่ใช่ Phase 0 exit หรือ runtime ผ่าน.
 
-<!-- เพิ่มหนึ่งบรรทัดต่อ ticket ที่ปิดแล้ว: - [ชื่อ ticket](issues/NN-slug.md): gist -->
+<!-- เพิ่มหนึ่งบรรทัดต่อ ticket ที่ปิดแล้ว: - [ชื่อ ticket] ชี้ไปไฟล์ issues/<number>-<slug>.md: gist -->
 
 - [ตรวจสอบ stack หลัก เวอร์ชัน และ free-tier baseline](issues/01-core-stack.md): research baseline ของ runtime/UI/data/QA พร้อม peer/license/quota caveats; รายละเอียดและ sources อยู่ใน [รายงาน stack](research/01-core-stack.md) ยังไม่ใช่หลักฐาน install/build ผ่าน
 - [ตรวจสอบ Auth และช่องทางส่งอีเมล](issues/02-auth-email.md): research Better Auth/Prisma/Neon และ email providers พร้อมข้อจำกัด invite/rate limiting; รายละเอียดใน [รายงาน auth/email](research/02-auth-email.md) วิธี login/provider ต้องตัดสินต่อในชีวิตบัญชี

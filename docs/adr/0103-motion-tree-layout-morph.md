@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-26
 สถานะ: implemented + local checks + targeted browser smoke — committed 2026-12-26 (`d8d2693`); ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §10, §15.1, §15.10 M1.1; [ADR-0099](0099-motion-tree-edge-highlight.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §10, §15.1, §15.10 M1.1; [ADR-0099](0099-motion-tree-edge-highlight.md)
 
 ## การตัดสินใจ
 

@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-27
 สถานะ: implemented + local checks + targeted browser smoke — committed 2026-12-27 (code `8610d57`); ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §10, §15.1, §15.10 M1.3; [ADR-0103](0103-motion-tree-layout-morph.md), [ADR-0105](0105-motion-tree-fold-exit-enter-morph.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §10, §15.1, §15.10 M1.3; [ADR-0103](0103-motion-tree-layout-morph.md), [ADR-0105](0105-motion-tree-fold-exit-enter-morph.md)
 
 ## Decision note (gate ก่อนเริ่ม)
 

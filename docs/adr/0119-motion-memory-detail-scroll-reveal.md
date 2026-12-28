@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-27
 สถานะ: implemented + local checks + targeted browser smoke — committed 2026-12-27 (code `a9b6fd3`); ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §15.11 M2.9; [requirements.md](requirements.md) a11y/reduced-motion; [ADR-0095](0095-motion-memory-bloom-memories.md), [ADR-0118](0118-motion-scene-player-closing-card.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §15.11 M2.9; [requirements.md](../requirements.md) a11y/reduced-motion; [ADR-0095](0095-motion-memory-bloom-memories.md), [ADR-0118](0118-motion-scene-player-closing-card.md)
 
 ## Decision note
 

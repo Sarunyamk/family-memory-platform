@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-26
 สถานะ: committed 2026-12-26 (`ace8185`) — implemented + local checks + targeted browser smoke; ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §5, §7, §15.2; [ADR-0100](0100-motion-mascot-long-idle.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §5, §7, §15.2; [ADR-0100](0100-motion-mascot-long-idle.md)
 
 ## การตัดสินใจ
 

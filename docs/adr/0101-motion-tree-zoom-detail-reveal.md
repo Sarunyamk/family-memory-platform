@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-26
 สถานะ: committed 2026-12-26 (`fc454b1`) — implemented + local checks + targeted browser smoke; ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §10, §15.1; [ADR-0099](0099-motion-tree-edge-highlight.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §10, §15.1; [ADR-0099](0099-motion-tree-edge-highlight.md)
 
 ## การตัดสินใจ
 

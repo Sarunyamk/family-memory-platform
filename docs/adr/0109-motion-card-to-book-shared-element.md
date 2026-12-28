@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-27
 สถานะ: implemented + local checks + targeted browser smoke — committed 2026-12-27 (code `d7769ca`); ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §9, §10, §15.1, §15.5, §15.10 M1.6; [ADR-0106](0106-motion-tree-camera-root-group.md), [ADR-0108](0108-motion-tree-growing-roots-card-deal.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §9, §10, §15.1, §15.5, §15.10 M1.6; [ADR-0106](0106-motion-tree-camera-root-group.md), [ADR-0108](0108-motion-tree-growing-roots-card-deal.md)
 
 ## Decision note (gate ก่อนเริ่ม)
 

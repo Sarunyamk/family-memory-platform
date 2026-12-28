@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-25
 สถานะ: committed 2026-12-25 (`efeeb5d`, `42c4429`, `ee9b38e`) — implemented + local checks; ไม่เปลี่ยน schema/API contract
-เกี่ยวข้อง: [ADR-0050](0050-it008-members-tree-life-book-assumptions.md), [ADR-0066](0066-member-management-ui-create-and-edit-profile.md), [ADR-0015](0015-minimize-personal-data.md), [requirements.md](../requirements.md), [coding-conventions.md](../coding-conventions.md)
+เกี่ยวข้อง: [ADR-0050](0050-it008-members-tree-life-book-assumptions.md), [ADR-0066](0066-member-management-ui-create-and-edit-profile.md), [ADR-0015](0015-required-member-birth-year.md), [requirements.md](../requirements.md), [coding-conventions.md](../coding-conventions.md)
 
 ## บริบท
 

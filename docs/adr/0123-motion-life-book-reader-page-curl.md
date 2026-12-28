@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-27
 สถานะ: implemented + local checks + targeted browser smoke — committed 2026-12-27 (code `fbd6b67`); ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §8, §15.4, §15.10 M3; [ADR-0060](0060-shared-polish-home-login-transitions-and-profile-book.md), [ADR-0109](0109-motion-card-to-book-shared-element.md), [ADR-0115](0115-motion-verified-checkmark-rollout.md), [ADR-0122](0122-motion-memory-scene-fan-spread.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §8, §15.4, §15.10 M3; [ADR-0060](0060-shared-polish-home-login-transitions-and-profile-book.md), [ADR-0109](0109-motion-card-to-book-shared-element.md), [ADR-0115](0115-motion-verified-checkmark-rollout.md), [ADR-0122](0122-motion-memory-scene-fan-spread.md)
 
 ## Decision note
 

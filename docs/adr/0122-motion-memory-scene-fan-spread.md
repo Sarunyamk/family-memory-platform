@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-27
 สถานะ: implemented + local checks + targeted browser smoke — committed 2026-12-27 (code `53efa35`); ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §8, §15.4, §15.10 M3; [ADR-0094](0094-motion-ambient-photo-float-memories.md), [ADR-0096](0096-motion-polaroid-scene-arrival.md), [ADR-0097](0097-motion-player-scene-transition.md), [ADR-0119](0119-motion-memory-detail-scroll-reveal.md), [ADR-0121](0121-motion-memory-empty-mascot-peek.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §8, §15.4, §15.10 M3; [ADR-0094](0094-motion-ambient-photo-float-memories.md), [ADR-0096](0096-motion-polaroid-scene-arrival.md), [ADR-0097](0097-motion-player-scene-transition.md), [ADR-0119](0119-motion-memory-detail-scroll-reveal.md), [ADR-0121](0121-motion-memory-empty-mascot-peek.md)
 
 ## Decision note
 

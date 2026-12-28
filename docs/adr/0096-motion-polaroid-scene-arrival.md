@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-26
 สถานะ: committed 2026-12-26 (`28f20cd`) — implemented + local checks + targeted browser smoke; ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §4, §15.4; [ADR-0087](0087-it015-slice6d-b2b2b1-draft-media-upload-ui.md); [ADR-0095](0095-motion-memory-bloom-memories.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §4, §15.4; [ADR-0087](0087-it015-slice6d-b2b2b1-draft-media-upload-ui.md); [ADR-0095](0095-motion-memory-bloom-memories.md)
 
 ## การตัดสินใจ
 

@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-27
 สถานะ: implemented + local checks + targeted browser smoke — committed 2026-12-27 (code `037b1d4`); ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §10, §15.1, §15.5, §15.10 M1.5; [ADR-0105](0105-motion-tree-fold-exit-enter-morph.md), [ADR-0107](0107-motion-tree-edge-draw-fade.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §10, §15.1, §15.5, §15.10 M1.5; [ADR-0105](0105-motion-tree-fold-exit-enter-morph.md), [ADR-0107](0107-motion-tree-edge-draw-fade.md)
 
 ## การตัดสินใจ
 

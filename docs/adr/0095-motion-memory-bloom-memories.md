@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-26
 สถานะ: committed 2026-12-26 (`237b96b`) — implemented + local checks + targeted browser smoke; ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §4, §9, §15.5, §15.8; [ADR-0094](0094-motion-ambient-photo-float-memories.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §4, §9, §15.5, §15.8; [ADR-0094](0094-motion-ambient-photo-float-memories.md)
 
 ## การตัดสินใจ
 

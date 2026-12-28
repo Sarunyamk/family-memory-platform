@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-27
 สถานะ: implemented + local checks + targeted browser smoke — committed 2026-12-27 (code `a19899f`); ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §15.11 M2.7; [ADR-0115](0115-motion-verified-checkmark-rollout.md), [ADR-0116](0116-motion-media-image-load-in-settle.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §15.11 M2.7; [ADR-0115](0115-motion-verified-checkmark-rollout.md), [ADR-0116](0116-motion-media-image-load-in-settle.md)
 
 ## Decision note
 
@@ -29,7 +29,7 @@
 - Unit: `pnpm test` → **295 passed / 47 skipped** (92 passed / 14 skipped files; +2 tests)
 - Checks: `pnpm format:check`, `pnpm lint` (0 warnings), `pnpm typecheck`, `pnpm build` ผ่าน
 - Targeted browser smoke production build + dev DB (`smoke-motion-notice-reveal.mjs`; ใช้ published memory เดิม `ทริปเชียงใหม่` กับ mocked 503 like error — ไม่เปลี่ยน like state; temp draft memory สำหรับ status notice และลบถาวรหลังจบ):
-  - **Desktop 1280×1000 alert (`MemoriesExplorer` like error):** notice `p[role=alert].our-notice-reveal` ปรากฏทันทีพร้อมข้อความ “ดำเนินการถูกใจไม่สำเร็จ: ทดสอบ notice ถูกใจไม่สำเร็จ”; computed `animationName: our-notice-in`, duration `0.22s`; rAF trace เห็น fade/slide frames เช่น `opacity 0.30 / translateY(-4.17px)` → `0.83 / -1.02px` → จบ `opacity 1 / identity`; `animationstart`/`animationend` elapsed **220ms**; ข้อความ присутใน DOM ระหว่าง animation (mid frame มี text ครบ); overflow 0; no page errors
+  - **Desktop 1280×1000 alert (`MemoriesExplorer` like error):** notice `p[role=alert].our-notice-reveal` ปรากฏทันทีพร้อมข้อความ “ดำเนินการถูกใจไม่สำเร็จ: ทดสอบ notice ถูกใจไม่สำเร็จ”; computed `animationName: our-notice-in`, duration `0.22s`; rAF trace เห็น fade/slide frames เช่น `opacity 0.30 / translateY(-4.17px)` → `0.83 / -1.02px` → จบ `opacity 1 / identity`; `animationstart`/`animationend` elapsed **220ms**; ข้อความอยู่ใน DOM ระหว่าง animation (mid frame มี text ครบ); overflow 0; no page errors
   - **Desktop status (`VerifiedNotice` หลัง draft save):** notice `div[role=status].our-notice-reveal` (`aria-live=polite`) “บันทึกข้อมูลฉบับร่างแล้ว”; มีทั้ง `our-notice-in` CSS animation และ checkmark animation เดิม; trace fade/slide + animationend 220ms; หลังจบ opacity 1/identity; overflow 0; cleanup draft ผ่าน API; no page errors
   - **Reduced motion desktop (alert):** `animationName: none`, `getAnimations() 0`, opacity 1/transform none, `window.__noticeEvents=[]`, trace ทุก frame static; ข้อความแสดงทันที; overflow 0; no page errors
   - **Mobile 390×844 touch (alert):** fade/slide frames + animationend 220ms + ข้อความระหว่าง animation; notice อยู่ใน viewport (left/right ภายใน 390), overflow 0; screenshot (`notice-motion-mobile.png`) แสดงข้อความ error สีแดงในหน้า Memories; no page errors

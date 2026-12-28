@@ -40,7 +40,7 @@
 ## สมมติ/ข้อตัดสินใจของ slice
 
 - ยังไม่ผูก Better Auth/API/session; ฟอร์มเป็น preview: submit ใช้ `usePreviewFormSubmit` เพื่อ preventDefault + แสดงข้อความ “ตัวอย่างฟอร์ม: ยังไม่ส่งข้อมูลจริง...” (ไม่จำลอง login สำเร็จจริง)
-- ข้อความ error ของ login/invite/recovery เป็น generic ไม่เปิดเผยوجودบัญชี/ครอบครัว/ชื่อ-member ตาม ADR-0006; หน้า details แสดงข้อมูลได้เฉพาะใน preview (สมมติว่าตรวจ token+code ผ่านแล้ว)
+- ข้อความ error ของ login/invite/recovery เป็น generic ไม่เปิดเผย وجودบัญชี/ครอบครัว/ชื่อ-member ตาม ADR-0006; หน้า details แสดงข้อมูลได้เฉพาะใน preview (สมมติว่าตรวจ token+code ผ่านแล้ว)
 - หน้าคำเชิญ/กู้คืนยังไม่แยก flow ผู้ใช้ใหม่/เดิมเป็นหน้าต่างหาก — redeem form แจ้งให้ผู้ใช้เดิมเข้าสู่ระบบก่อน; ยังไม่มี recovery สำเร็จ/force login ใหม่
 - PassphraseField มีปุ่มแสดง/ซ่อน 48px; ข้อความรหัสผ่าน 15–128 ตัวอักษรเป็น hint เท่านั้น ยังไม่ validate จริง; ไม่มี password strength meter
 - AuthScreenLayout แยกจาก AppShell (ไม่มี bottom nav/sidebar) และใช้ top action กลับหน้า preview ใน preview pages

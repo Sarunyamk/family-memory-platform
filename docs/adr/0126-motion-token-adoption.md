@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-27
 สถานะ: implemented + local checks + targeted browser smoke — committed 2026-12-27 (code `6015863`); ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §2, §3, §15.6, §15.8, §15.9, §15.10 M5, §15.11; [ADR-0061](0061-animation-system-ambient-scroll-mascot-and-dod.md), [ADR-0095](0095-motion-memory-bloom-memories.md), [ADR-0103](0103-motion-tree-layout-morph.md), [ADR-0115](0115-motion-verified-checkmark-rollout.md), [ADR-0125](0125-motion-life-comes-alive-book-handoff.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §2, §3, §15.6, §15.8, §15.9, §15.10 M5, §15.11; [ADR-0061](0061-animation-system-ambient-scroll-mascot-and-dod.md), [ADR-0095](0095-motion-memory-bloom-memories.md), [ADR-0103](0103-motion-tree-layout-morph.md), [ADR-0115](0115-motion-verified-checkmark-rollout.md), [ADR-0125](0125-motion-life-comes-alive-book-handoff.md)
 
 ## Decision note
 

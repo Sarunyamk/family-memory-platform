@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-27
 สถานะ: implemented + local checks + targeted browser smoke — committed 2026-12-27 (code `9d9a964`); ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §15.2, §15.11 M2.3; [ADR-0111](0111-motion-mascot-pointer-gaze.md), [ADR-0112](0112-motion-mascot-sign-out-goodbye.md), [ADR-0081](0081-it015-slice6c-lifecycle-ui.md) (Memory lifecycle actions UI)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §15.2, §15.11 M2.3; [ADR-0111](0111-motion-mascot-pointer-gaze.md), [ADR-0112](0112-motion-mascot-sign-out-goodbye.md), [ADR-0081](0081-it015-slice6c-lifecycle-delete-actions-ui.md) (Memory lifecycle actions UI)
 
 ## Decision note — surface ที่เลือก
 

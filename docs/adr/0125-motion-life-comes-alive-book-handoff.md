@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-27
 สถานะ: implemented + local checks + targeted browser smoke — committed 2026-12-27 (code `41e2c97`); ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §4, §9, §15.5, §15.10 M3; [ADR-0060](0060-shared-polish-home-login-transitions-and-profile-book.md), [ADR-0109](0109-motion-card-to-book-shared-element.md), [ADR-0119](0119-motion-memory-detail-scroll-reveal.md), [ADR-0122](0122-motion-memory-scene-fan-spread.md), [ADR-0123](0123-motion-life-book-reader-page-curl.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §4, §9, §15.5, §15.10 M3; [ADR-0060](0060-shared-polish-home-login-transitions-and-profile-book.md), [ADR-0109](0109-motion-card-to-book-shared-element.md), [ADR-0119](0119-motion-memory-detail-scroll-reveal.md), [ADR-0122](0122-motion-memory-scene-fan-spread.md), [ADR-0123](0123-motion-life-book-reader-page-curl.md)
 
 ## Decision note
 

@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-26
 สถานะ: committed 2026-12-26 (`a0b0314`) — implemented + local checks + targeted browser smoke; ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §5, §7, §15.2; [ADR-0061](0061-animation-system-ambient-scroll-mascot-and-dod.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §5, §7, §15.2; [ADR-0061](0061-animation-system-ambient-scroll-mascot-and-dod.md)
 
 ## การตัดสินใจ
 

@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-28
 สถานะ: implemented + local checks + targeted browser smoke — committed 2026-12-28 (code `5dc3490`); ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §13, §15.8, §15.9, §15.10 M5, §15.11; [ADR-0061](0061-animation-system-ambient-scroll-mascot-and-dod.md), [ADR-0114](0114-motion-like-heart-bloom.md), [ADR-0118](0118-motion-scene-player-closing-card.md), [ADR-0122](0122-motion-memory-scene-fan-spread.md), [ADR-0123](0123-motion-life-book-reader-page-curl.md), [ADR-0124](0124-motion-story-reader-ambient-scroll.md), [ADR-0125](0125-motion-life-comes-alive-book-handoff.md), [ADR-0126](0126-motion-token-adoption.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §13, §15.8, §15.9, §15.10 M5, §15.11; [ADR-0061](0061-animation-system-ambient-scroll-mascot-and-dod.md), [ADR-0114](0114-motion-like-heart-bloom.md), [ADR-0118](0118-motion-scene-player-closing-card.md), [ADR-0122](0122-motion-memory-scene-fan-spread.md), [ADR-0123](0123-motion-life-book-reader-page-curl.md), [ADR-0124](0124-motion-story-reader-ambient-scroll.md), [ADR-0125](0125-motion-life-comes-alive-book-handoff.md), [ADR-0126](0126-motion-token-adoption.md)
 
 ## Decision note
 

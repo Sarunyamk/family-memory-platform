@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-27
 สถานะ: implemented + local checks + targeted browser smoke — committed 2026-12-27 (code `634bf69`); ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §5, §15.3, §15.10 M3; [ADR-0021](0021-story-published-edition-and-working-draft.md), [ADR-0024](0024-memories-audience-and-likes.md), [ADR-0094](0094-motion-ambient-photo-float-memories.md), [ADR-0119](0119-motion-memory-detail-scroll-reveal.md), [ADR-0121](0121-motion-memory-empty-mascot-peek.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §5, §15.3, §15.10 M3; [ADR-0021](0021-story-published-edition-and-working-draft.md), [ADR-0024](0024-memories-audience-and-likes.md), [ADR-0094](0094-motion-ambient-photo-float-memories.md), [ADR-0119](0119-motion-memory-detail-scroll-reveal.md), [ADR-0121](0121-motion-memory-empty-mascot-peek.md)
 
 ## Decision note
 
@@ -33,7 +33,7 @@
   - **Reduced desktop:** progress opacity 0/computed transform none, motes animationName none, ambient animations 0; หลัง scroll computed transform progress/far/near คงเดิม (`none`), inline SSR `scaleX(0)` ถูก override; overflow 0; axe `main` 0; no page errors
   - **Mobile 390×844 touch:** progress offsetWidth 390/left 0/top 0/height 3, motes ภายใน viewport; scroll 55% → progress `scaleX 0.55`; overflow 0; axe `main` 0; screenshot ตรวจแล้ว; no page errors
   - **Draft-only vs archived:** draft-only temp memory → ambientCount 0, editForm/sceneManager present; archived fixture → ambientCount 1, editForm/sceneManager false, badge “เก็บถาวร” present; overflow 0; axe `main` 0; no page errors
-  - รอบแรก 발견: reduced context ยังมี inline SSR `scaleX(0)` บน progress (computed transform จากสไตล์ inline) → เพิ่ม `.our-story-progress { transform: none !important }` ใน reduced override และปรับ smoke ตรวจ `offsetWidth`/computed transform; rerun ผ่านทั้งหมด
+  - รอบแรกพบปัญหา: reduced context ยังมี inline SSR `scaleX(0)` บน progress (computed transform จากสไตล์ inline) → เพิ่ม `.our-story-progress { transform: none !important }` ใน reduced override และปรับ smoke ตรวจ `offsetWidth`/computed transform; rerun ผ่านทั้งหมด
 - **ไม่ได้รัน:** full e2e/integration/axe full-page/device/perf, Firefox/Safari/200% zoom, real-device visual/frame-rate; non-owner viewer published page (logic `!isDraftOnly`; archived reader ทดสอบแล้ว); reduced mobile; parallax ที่ scroll 100%/ย้อนกลับ; pause เมื่อ tab hidden (มี `useAmbientActive` pattern เดิม; ไม่ได้ simulate visibilitychange รอบนี้); performance/CLS/GPU; screenshot ช่วงเนื้อหา story โดยตรง (screens อยู่ top/55%/mobile); user opt-out สำหรับ ambient
 
 ## สถานะ backlog

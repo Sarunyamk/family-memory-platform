@@ -3,9 +3,9 @@
 > Review note 2026-12-18: ข้อจำกัด Cron วันละครั้งด้านล่างหมายถึง legacy Cron ไม่ใช่ภาพรวม scheduler ทั้งหมด ปัจจุบันมี Schedules public beta ให้ประเมินแยก ดู [LINE/scheduling research](05-line-cron.md) และ [ops research](06-ops-backup.md) ที่ตรวจเพิ่มแล้ว ยังไม่เลือกบริการหรือรับรอง free-tier fit จาก snapshot นี้
 
 - **วันที่ตรวจ (snapshot):** 2026-12-18
-- **สถานะ:** research เท่านั้น — ยังไม่ได้ติดตั้ง/بناء/รันจริงบนเครื่องหรือ Vercel; ทุกเวอร์ชัน/ราคา/โควตาต้อง **ตรวจซ้ำตอน implement**
+- **สถานะ:** research เท่านั้น — ยังไม่ได้ติดตั้ง/สร้าง/รันจริงบนเครื่องหรือ Vercel; ทุกเวอร์ชัน/ราคา/โควตาต้อง **ตรวจซ้ำตอน implement**
 - **วิธีตรวจ:** npm registry (`registry.npmjs.org/<pkg>/latest`, `dist-tags`, `engines`, `peerDependencies`, `license`) + official docs/pricing pages (nodejs.org, nextjs.org, tailwindcss.com, ui.shadcn.com, base-ui.com, motion.dev, vitest.dev, playwright.dev, vercel.com/docs, neon.com/docs, prisma.io/docs, devblogs.microsoft.com/typescript, reactflow.dev)
-- **สัญลักษณ์:** ✅ = ยืนยันจาก official source ที่ระบุ URL | ⚠️ = caveat/ต้องตรวจซ้ำ | ❌ = ตัวเลือกที่เลี่ยงไม่ได้/blocker ที่ 발견
+- **สัญลักษณ์:** ✅ = ยืนยันจาก official source ที่ระบุ URL | ⚠️ = caveat/ต้องตรวจซ้ำ | ❌ = ตัวเลือกที่เลี่ยงไม่ได้/blocker ที่พบ
 
 ---
 

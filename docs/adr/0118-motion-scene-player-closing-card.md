@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-27
 สถานะ: implemented + local checks + targeted browser smoke — committed 2026-12-27 (code `5a8a2a1`); ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §15.7, §15.11 M2.8; [ADR-0086](0086-it015-slice6d-b2b2a-scene-player-ui.md), [ADR-0097](0097-motion-player-scene-transition.md), [ADR-0114](0114-motion-like-heart-bloom.md), [ADR-0117](0117-motion-notice-enter-leave.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §15.7, §15.11 M2.8; [ADR-0086](0086-it015-slice6d-b2b2a-scene-player-ui.md), [ADR-0097](0097-motion-player-scene-transition.md), [ADR-0114](0114-motion-like-heart-bloom.md), [ADR-0117](0117-motion-notice-enter-leave.md)
 
 ## Decision note
 

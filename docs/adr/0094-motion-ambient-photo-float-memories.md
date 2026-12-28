@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-26
 สถานะ: committed 2026-12-26 (`6bd0f1e`) — implemented + local checks + targeted browser smoke; ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §5, §15.3; [ADR-0093](0093-it015-slice6d-closure-verification.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §5, §15.3; [ADR-0093](0093-it015-slice6d-closure-verification.md)
 
 ## การตัดสินใจ
 

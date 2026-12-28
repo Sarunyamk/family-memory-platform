@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-27
 สถานะ: implemented + local checks + targeted browser smoke — committed 2026-12-27 (code `26e224f`); ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §4, §15.11 M2.5; [ADR-0059](0059-real-family-tree-ui-react-flow-and-root-setter.md) (TreeSavedNotice), [ADR-0081](0081-it015-slice6c-lifecycle-delete-actions-ui.md), [ADR-0066](0066-member-management-ui-create-and-edit-profile.md), [ADR-0114](0114-motion-like-heart-bloom.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §4, §15.11 M2.5; [ADR-0059](0059-real-family-tree-ui-react-flow-and-root-setter.md) (TreeSavedNotice), [ADR-0081](0081-it015-slice6c-lifecycle-delete-actions-ui.md), [ADR-0066](0066-member-management-ui-create-and-edit-profile.md), [ADR-0114](0114-motion-like-heart-bloom.md)
 
 ## Decision note
 

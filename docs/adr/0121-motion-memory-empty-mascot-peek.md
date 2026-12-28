@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-27
 สถานะ: implemented + local checks + targeted browser smoke — committed 2026-12-27 (code `1bf0088`); ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §15.2, §15.11 M2.11; [ADR-0113](0113-motion-memory-found-after-publish.md), [ADR-0118](0118-motion-scene-player-closing-card.md), [ADR-0119](0119-motion-memory-detail-scroll-reveal.md), [ADR-0120](0120-motion-mascot-seasonal-time-variants.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §15.2, §15.11 M2.11; [ADR-0113](0113-motion-memory-found-after-publish.md), [ADR-0118](0118-motion-scene-player-closing-card.md), [ADR-0119](0119-motion-memory-detail-scroll-reveal.md), [ADR-0120](0120-motion-mascot-seasonal-time-variants.md)
 
 ## Decision note
 

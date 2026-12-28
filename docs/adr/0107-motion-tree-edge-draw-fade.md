@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-27
 สถานะ: implemented + local checks + targeted browser smoke — committed 2026-12-27 (code `688a8a7`); ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §10, §15.1, §15.10 M1.4; [ADR-0099](0099-motion-tree-edge-highlight.md), [ADR-0106](0106-motion-tree-camera-root-group.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §10, §15.1, §15.10 M1.4; [ADR-0099](0099-motion-tree-edge-highlight.md), [ADR-0106](0106-motion-tree-camera-root-group.md)
 
 ## การตัดสินใจ
 

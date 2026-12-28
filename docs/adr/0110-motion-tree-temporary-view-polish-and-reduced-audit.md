@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-27
 สถานะ: implemented + local checks + targeted browser smoke — committed 2026-12-27 (code `ca9483b`); ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §15.1, §15.10 M1.7; [ADR-0059](0059-real-family-tree-ui-react-flow-and-root-setter.md) (temporary view เดิม), [ADR-0106](0106-motion-tree-camera-root-group.md), [ADR-0108](0108-motion-tree-growing-roots-card-deal.md), [ADR-0109](0109-motion-card-to-book-shared-element.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §15.1, §15.10 M1.7; [ADR-0059](0059-real-family-tree-ui-react-flow-and-root-setter.md) (temporary view เดิม), [ADR-0106](0106-motion-tree-camera-root-group.md), [ADR-0108](0108-motion-tree-growing-roots-card-deal.md), [ADR-0109](0109-motion-card-to-book-shared-element.md)
 
 ## Decision note
 

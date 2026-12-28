@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-27
 สถานะ: implemented + local checks + targeted browser smoke — committed 2026-12-27 (code `569eaf3`); ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §15.11 M2.6; [ADR-0065](0065-r2-real-upload-proof-and-sigv4-header-auth-fix.md), [ADR-0094](0094-motion-ambient-photo-float-memories.md), [ADR-0096](0096-motion-polaroid-scene-arrival.md), [ADR-0098](0098-motion-member-image-polaroid.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §15.11 M2.6; [ADR-0065](0065-r2-real-upload-proof-and-sigv4-header-auth-fix.md), [ADR-0094](0094-motion-ambient-photo-float-memories.md), [ADR-0096](0096-motion-polaroid-scene-arrival.md), [ADR-0098](0098-motion-member-image-polaroid.md)
 
 ## Decision note
 

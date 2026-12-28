@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-26
 สถานะ: committed 2026-12-26 (`2d2dfb7`) — implemented + local checks + targeted browser smoke; ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §4, §15.4; [ADR-0096](0096-motion-polaroid-scene-arrival.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §4, §15.4; [ADR-0096](0096-motion-polaroid-scene-arrival.md)
 
 ## การตัดสินใจ
 

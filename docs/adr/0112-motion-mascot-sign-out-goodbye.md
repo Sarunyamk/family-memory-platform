@@ -2,7 +2,7 @@
 
 วันที่: 2026-12-27
 สถานะ: implemented + local checks + targeted browser smoke — committed 2026-12-27 (code `e95a24e`); ไม่มี migration/dependency ใหม่
-เกี่ยวข้อง: [motion-requirements.md](motion-requirements.md) §15.2, §15.11 M2.2; [ADR-0100](0100-motion-mascot-long-idle.md), [ADR-0102](0102-motion-mascot-gaze-panning.md), [ADR-0111](0111-motion-mascot-pointer-gaze.md)
+เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §15.2, §15.11 M2.2; [ADR-0100](0100-motion-mascot-long-idle.md), [ADR-0102](0102-motion-mascot-gaze-panning.md), [ADR-0111](0111-motion-mascot-pointer-gaze.md)
 
 ## Decision note
 
