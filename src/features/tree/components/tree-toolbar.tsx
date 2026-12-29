@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { TEXT_FIELD_INPUT_CLASSES } from "@/lib/constants/ui/text-field";
 import { joinClassNames } from "@/lib/styles/join-class-names";
@@ -8,6 +9,7 @@ import { TreeViewSwitch } from "./tree-view-switch";
 export type TreeToolbarProps = {
   viewMode: TreeViewMode;
   onViewModeChange: (value: TreeViewMode) => void;
+  onReplayGrowth: () => void;
   query: string;
   onQueryChange: (value: string) => void;
   showFilters: boolean;
@@ -23,6 +25,7 @@ export type TreeToolbarProps = {
 export function TreeToolbar({
   viewMode,
   onViewModeChange,
+  onReplayGrowth,
   query,
   onQueryChange,
   showFilters,
@@ -88,7 +91,19 @@ export function TreeToolbar({
             </button>
           ) : null}
         </div>
-        <TreeViewSwitch value={viewMode} onChange={onViewModeChange} />
+        <div className="flex flex-wrap items-center gap-2">
+          <TreeViewSwitch value={viewMode} onChange={onViewModeChange} />
+          <Button
+            type="button"
+            variant="primary"
+            onClick={onReplayGrowth}
+            title={TREE_CONTENT.growthReplayLabel}
+            className="our-tree-replay-button"
+          >
+            <span aria-hidden="true">↻</span>
+            {TREE_CONTENT.replayGrowthLabel}
+          </Button>
+        </div>
       </div>
       {showFilters ? (
         <div className="grid gap-4 border-t border-gold-soft/50 pt-3 lg:grid-cols-2">

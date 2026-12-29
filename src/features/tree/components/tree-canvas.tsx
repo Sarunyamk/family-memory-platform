@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import {
   Background,
   BackgroundVariant,
@@ -10,6 +10,7 @@ import {
   type NodeTypes,
   type ReactFlowInstance,
 } from "@xyflow/react";
+import { useAmbientActive } from "@/components/motion/use-ambient-active";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { MOTION_MOODS } from "@/lib/constants/ui/motion";
 import { TREE_CONTENT } from "../constants/tree-content";
@@ -26,6 +27,7 @@ import { useTreeEdgeArrival } from "../hooks/use-tree-edge-arrival";
 import { useTreeFoldMotion } from "../hooks/use-tree-fold-motion";
 import { useTreeLayoutMorph } from "../hooks/use-tree-layout-morph";
 import { useTreeMemberArrivalMotion } from "../hooks/use-tree-member-arrival-motion";
+import { useTreeLeafFall } from "../hooks/use-tree-leaf-fall";
 import { applyInitialTreeViewport } from "../utils/apply-initial-tree-viewport";
 import { buildTreeFlowModel } from "../utils/build-tree-flow-model";
 import { getTreeFitPadding } from "../utils/get-tree-fit-padding";
@@ -38,6 +40,8 @@ import {
   getTreeStorageScopeKey,
   saveStoredTreeViewport,
 } from "../utils/tree-viewport-storage";
+import { LivingTreeFallingLeaves } from "./living-tree-falling-leaves";
+import { LivingTreeLayer } from "./living-tree-layer";
 import { TreeAmbientLeaves } from "./tree-ambient-leaves";
 import { TreeCanvasControls } from "./tree-canvas-controls";
 import { TreeCardDeck } from "./tree-card-deck";
@@ -49,6 +53,7 @@ import { TreeRelationshipEdge } from "./tree-relationship-edge";
 const TREE_NODE_TYPES = { member: TreeMemberNode } as unknown as NodeTypes;
 const TREE_EDGE_TYPES = { relationship: TreeRelationshipEdge } as unknown as EdgeTypes;
 const HINT_VISIBLE_MS = 8000;
+const EMPTY_ARRIVAL_MEMBER_IDS: readonly string[] = [];
 
 export type TreeCanvasProps = {
   tree: FamilyTreeData;
@@ -58,6 +63,8 @@ export type TreeCanvasProps = {
   foldFitNonce?: number;
   foldMotion?: TreeFoldMotionDescriptor | null;
   memberArrival?: TreeMemberArrivalEvent | null;
+  livingArrival?: TreeMemberArrivalEvent | null;
+  growthReplayNonce?: number;
   onSelectMember: (memberId: string) => void;
 };
 
@@ -69,17 +76,30 @@ export function TreeCanvas({
   foldFitNonce,
   foldMotion = null,
   memberArrival = null,
+  livingArrival = null,
+  growthReplayNonce = 0,
   onSelectMember,
 }: TreeCanvasProps) {
   const instance = useReactFlow<TreeFlowNode, TreeFlowEdge>();
   const reduceMotion = useReducedMotion();
+  const { ref: ambientRef, active: ambientActive } = useAmbientActive<HTMLSpanElement>();
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const [hintVisible, setHintVisible] = useState(true);
   const [canvasReady, setCanvasReady] = useState(false);
+  const livingArrivalEvent = livingArrival ?? memberArrival;
+  const livingArrivalNonce = livingArrivalEvent?.nonce ?? 0;
+  const livingArrivalMemberIds = livingArrivalEvent?.memberIds ?? EMPTY_ARRIVAL_MEMBER_IDS;
+  const leafFall = useTreeLeafFall(Boolean(reduceMotion));
   const model = useMemo(
-    () => buildTreeFlowModel({ tree, selectedMemberId, foldBadgeByMemberId }),
-    [tree, selectedMemberId, foldBadgeByMemberId],
+    () =>
+      buildTreeFlowModel({
+        tree,
+        selectedMemberId,
+        foldBadgeByMemberId,
+        arrivingMemberIds: livingArrivalMemberIds,
+      }),
+    [tree, selectedMemberId, foldBadgeByMemberId, livingArrivalMemberIds],
   );
   const layoutMorph = useTreeLayoutMorph({
     familyId: tree.familyId,
@@ -104,6 +124,7 @@ export function TreeCanvas({
     ready: canvasReady,
   });
   const scopeKey = getTreeStorageScopeKey(tree.context);
+  const livingKey = `${scopeKey}:${tree.context.rootMemberIds.join("|")}:${growthReplayNonce}`;
   const edgeArrival = useTreeEdgeArrival({
     familyId: tree.familyId,
     scopeKey,
@@ -113,10 +134,21 @@ export function TreeCanvas({
     foldMotion,
     ready: canvasReady,
   });
-  const displayEdges = useMemo(
-    () => applyTreeEdgeArrivalDraw(model.edges, edgeArrival.drawEdgeIds),
-    [model.edges, edgeArrival.drawEdgeIds],
-  );
+  const displayEdges = useMemo(() => {
+    const arrived = applyTreeEdgeArrivalDraw(model.edges, edgeArrival.drawEdgeIds);
+    return arrived.map((edge) =>
+      edge.data
+        ? {
+            ...edge,
+            data: {
+              ...edge.data,
+              replayKey: livingKey,
+              arrivalKey: livingArrivalNonce,
+            },
+          }
+        : edge,
+    );
+  }, [model.edges, edgeArrival.drawEdgeIds, livingKey, livingArrivalNonce]);
 
   function applyTreeDetailReveal(zoom: number): void {
     stageRef.current?.style.setProperty("--tree-detail-reveal", String(getTreeDetailReveal(zoom)));
@@ -134,6 +166,13 @@ export function TreeCanvas({
 
   function dismissHint(): void {
     setHintVisible(false);
+  }
+
+  function handlePaneClick(event: ReactMouseEvent<Element>): void {
+    const rect = canvasRef.current?.getBoundingClientRect();
+    const localX = rect ? event.clientX - rect.left : event.clientX;
+    const localY = rect ? event.clientY - rect.top : event.clientY;
+    leafFall.triggerLeafFall(localX, localY);
   }
 
   useEffect(() => {
@@ -186,6 +225,7 @@ export function TreeCanvas({
       data-tree-camera-motion={cameraMotion.cameraMotionActive ? "true" : "false"}
       data-tree-edge-arrival={edgeArrival.active ? "true" : "false"}
       data-tree-deal={memberDeal.dealing ? "true" : "false"}
+      data-tree-ambient-paused={ambientActive ? "false" : "true"}
       className="our-tree-stage flex h-[min(72vh,660px)] min-h-[480px] w-full flex-col overflow-hidden rounded-[22px] border border-gold-soft/70 bg-surface shadow-card"
     >
       <div
@@ -205,6 +245,7 @@ export function TreeCanvas({
               dismissHint();
               onSelectMember(node.data.memberId);
             }}
+            onPaneClick={handlePaneClick}
             onMoveStart={dismissHint}
             onMove={(_event, viewport) => applyTreeDetailReveal(viewport.zoom)}
             onMoveEnd={(_event, viewport) => {
@@ -233,8 +274,11 @@ export function TreeCanvas({
             />
             <TreeEdgeGhosts edges={edgeArrival.fadeEdges} />
             <TreeCardDeck center={memberDeal.deckCenter} />
+            <LivingTreeLayer key={livingKey} tree={tree} ambientPaused={!ambientActive} />
           </ReactFlow>
         </div>
+        <span ref={ambientRef} aria-hidden="true" className="our-tree-ambient-probe" />
+        <LivingTreeFallingLeaves bursts={leafFall.bursts} />
         <TreeAmbientLeaves />
         <AnimatePresence>
           {hintVisible ? (

@@ -173,7 +173,7 @@ describe("buildTreeFlowModel", () => {
     });
   });
 
-  it("connects partners from card edge to card edge and branches children from their parent anchor", () => {
+  it("connects partners and children with organic branch edges without subtype styling", () => {
     const model = buildTreeFlowModel({ tree: TREE, selectedMemberId: null });
     expect(model.edges).toHaveLength(3);
 
@@ -185,10 +185,17 @@ describe("buildTreeFlowModel", () => {
       targetHandle: "left",
       data: {
         tone: "partner",
-        segments: [{ path: "M 204 150 H 234", dash: "10 5" }],
+        heart: { kind: "couple" },
       },
     });
     expect(partner?.markerEnd).toBeUndefined();
+    expect(partner?.data?.segments).toHaveLength(1);
+    expect(partner?.data?.segments[0]?.path).toMatch(/^M .+ C /);
+    expect(partner?.data?.segments[0]?.dash).toBeUndefined();
+    expect(partner?.data?.heart?.x).toBeCloseTo(219, 1);
+    expect(partner?.data?.heart?.y).toBeCloseTo(150, 1);
+    expect(partner?.data?.leaves?.length).toBeGreaterThanOrEqual(2);
+    expect(partner?.data?.strokeWidth).toBeGreaterThan(0);
 
     const parentA = model.edges.find((edge) => edge.id === "parent-branch:child-1");
     expect(parentA).toMatchObject({
@@ -196,20 +203,53 @@ describe("buildTreeFlowModel", () => {
       target: "child-1",
       sourceHandle: "bottom",
       targetHandle: "top",
-      data: {
-        tone: "parent",
-        segments: [{ path: "M 126 252 V 309.2 H 126 V 336" }],
-      },
+      data: { tone: "parent" },
     });
-    expect(parentA?.markerEnd).toBeDefined();
+    expect(parentA?.markerEnd).toBeUndefined();
+    expect(parentA?.data?.segments).toHaveLength(1);
+    expect(parentA?.data?.segments[0]?.path).toMatch(/^M .+ C /);
+    expect(parentA?.data?.segments[0]?.dash).toBeUndefined();
+    expect(parentA?.data?.heart).toBeUndefined();
+    expect(parentA?.data?.leaves?.length).toBeGreaterThanOrEqual(1);
+    expect(parentA?.data?.strokeWidth).toBeGreaterThan(0);
 
     const parentB = model.edges.find((edge) => edge.id === "parent-branch:child-2");
-    expect(parentB?.data).toMatchObject({
-      tone: "parent",
-      segments: [{ path: "M 312 252 V 309.2 H 312 V 336", dash: "6 4" }],
-    });
+    expect(parentB?.data?.segments).toHaveLength(1);
+    expect(parentB?.data?.segments[0]?.path).toMatch(/^M .+ C /);
+    expect(parentB?.data?.segments[0]?.dash).toBeUndefined();
+    expect(parentB?.markerEnd).toBeUndefined();
     expect(JSON.stringify(model.edges)).not.toContain("พ่อแม่สายเลือด");
     expect(JSON.stringify(model.edges)).not.toContain("คู่สมรส");
+  });
+
+  it("uses a broken heart for former partners and a whole heart for married/partnered", () => {
+    for (const subtype of ["married", "partnered"] as const) {
+      const tree: FamilyTreeData = {
+        ...TREE,
+        relationships: TREE.relationships.map((relationship) =>
+          relationship.relationshipId === "rel-partner"
+            ? { ...relationship, subtype }
+            : relationship,
+        ),
+      };
+      const partner = buildTreeFlowModel({ tree, selectedMemberId: null }).edges.find(
+        (edge) => edge.id === "rel-partner",
+      );
+      expect(partner?.data?.heart?.kind).toBe("couple");
+    }
+    const formerTree: FamilyTreeData = {
+      ...TREE,
+      relationships: TREE.relationships.map((relationship) =>
+        relationship.relationshipId === "rel-partner"
+          ? { ...relationship, subtype: "former" }
+          : relationship,
+      ),
+    };
+    const former = buildTreeFlowModel({ tree: formerTree, selectedMemberId: null }).edges.find(
+      (edge) => edge.id === "rel-partner",
+    );
+    expect(former?.data?.heart?.kind).toBe("former");
+    expect(former?.data?.leaves?.length).toBeGreaterThanOrEqual(1);
   });
 
   it("highlights edges directly tied to the selected member and dims unrelated edges", () => {
@@ -287,26 +327,29 @@ describe("buildTreeFlowModel", () => {
 
     const stem = model.edges.find((edge) => edge.id === "parent-stem:root-a|root-b");
     expect(stem).toMatchObject({
-      data: {
-        tone: "trunk",
-        segments: [{ path: "M 219 150 V 304 M 126 304 H 312" }],
-      },
+      data: { tone: "trunk" },
     });
     expect(stem?.markerEnd).toBeUndefined();
+    expect(stem?.data?.segments).toHaveLength(1);
+    expect(stem?.data?.segments[0]?.path).toMatch(/^M .+ C /);
+    expect(stem?.data?.segments[0]?.dash).toBeUndefined();
+    expect(stem?.data?.leaves?.length).toBeGreaterThanOrEqual(1);
 
     const child1Branch = model.edges.find((edge) => edge.id === "parent-branch:child-1");
     expect(child1Branch).toMatchObject({
-      data: {
-        tone: "parent",
-        segments: [{ path: "M 126 304 V 336" }],
-      },
+      source: "root-a",
+      target: "child-1",
+      data: { tone: "parent" },
     });
+    expect(child1Branch?.markerEnd).toBeUndefined();
+    expect(child1Branch?.data?.segments).toHaveLength(1);
+    expect(child1Branch?.data?.segments[0]?.path).toMatch(/^M .+ C /);
+    expect(child1Branch?.data?.segments[0]?.dash).toBeUndefined();
 
     const child2Branch = model.edges.find((edge) => edge.id === "parent-branch:child-2");
-    expect(child2Branch?.data?.segments).toEqual([
-      { path: "M 309.5 304 V 336", dash: undefined },
-      { path: "M 314.5 304 V 336", dash: "10 6" },
-    ]);
+    expect(child2Branch?.data?.segments).toHaveLength(1);
+    expect(child2Branch?.data?.segments[0]?.path).toMatch(/^M .+ C /);
+    expect(child2Branch?.data?.segments[0]?.dash).toBeUndefined();
     expect(JSON.stringify(model.edges)).not.toContain("พ่อแม่สายเลือด");
     expect(JSON.stringify(model.edges)).not.toContain("คู่สมรส");
   });
@@ -364,5 +407,65 @@ describe("buildTreeFlowModel", () => {
       "สมศรี กับ สมชาย — คู่สมรส",
       "สมชาย เป็นพ่อแม่ของ สมปอง — พ่อแม่สายเลือด (พ่อ)",
     ]);
+  });
+
+  it("caps total leaves for large trees while keeping branch edges connected", () => {
+    const members = Array.from({ length: 320 }, (_, index) => ({
+      memberId: `m-${index}`,
+      nickname: `m-${index}`,
+      alias: null,
+      birthYear: 2480,
+      birthYearUnknown: false,
+      deathYear: null,
+      lifeStatus: "living" as const,
+      effectiveGeneration: index === 0 ? 1 : 2,
+      computedGeneration: index === 0 ? 1 : 2,
+      hasOverride: false,
+      generationConflict: false,
+      position: {
+        x: 48 + (index === 0 ? 0 : index - 1) * (156 + 56),
+        y: index === 0 ? 48 : 48 + 204 + 104,
+      },
+    }));
+    const relationships: FamilyTreeData["relationships"] = members
+      .slice(1)
+      .map((member, index) => ({
+        relationshipId: `rel-${index}`,
+        kind: "parent_child" as const,
+        fromMemberId: "m-0",
+        toMemberId: member.memberId,
+        subtype: "biological" as const,
+        roleLabel: null,
+        startedYear: null,
+        endedYear: null,
+      }));
+    const largeTree: FamilyTreeData = {
+      ...TREE,
+      context: { ...TREE.context, rootMemberIds: ["m-0"] },
+      summary: {
+        ...TREE.summary,
+        activeMemberCount: 320,
+        visibleMemberCount: 320,
+        relationshipCount: relationships.length,
+      },
+      members,
+      relationships,
+    };
+    const model = buildTreeFlowModel({ tree: largeTree, selectedMemberId: null });
+    expect(model.edges.length).toBeGreaterThan(300);
+    const totalLeaves = model.edges.reduce(
+      (sum, edge) => sum + (edge.data?.leaves?.length ?? 0),
+      0,
+    );
+    expect(totalLeaves).toBeGreaterThan(0);
+    expect(totalLeaves).toBeLessThanOrEqual(600);
+    expect(
+      model.edges.every(
+        (edge) =>
+          edge.data?.segments.length === 1 &&
+          edge.data.segments[0]?.path.startsWith("M ") &&
+          edge.data.segments[0]?.path.includes(" C "),
+      ),
+    ).toBe(true);
   });
 });

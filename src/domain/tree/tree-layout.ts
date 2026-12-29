@@ -247,8 +247,7 @@ export function computeTreeLayout(params: {
   }
 
   const columnByMember = new Map<string, number>();
-  const nodes: TreeLayoutNode[] = [];
-  let maxColumns = 0;
+  const orderedRows: string[][] = [];
 
   for (let row = 0; row < membersByRow.length; row += 1) {
     const rowMembers = membersByRow[row] ?? [];
@@ -270,7 +269,6 @@ export function computeTreeLayout(params: {
       members: TreeLayoutMember[];
     };
     const groupsByKey = new Map<string, TreeLayoutMember[]>();
-    const anchoredIds = new Set<string>();
     const unanchored: TreeLayoutMember[] = [];
 
     for (const member of nonRootMembers) {
@@ -286,7 +284,6 @@ export function computeTreeLayout(params: {
       const group = groupsByKey.get(key) ?? [];
       group.push(member);
       groupsByKey.set(key, group);
-      anchoredIds.add(member.memberId);
     }
 
     const groups: SiblingGroup[] = [];
@@ -318,78 +315,124 @@ export function computeTreeLayout(params: {
       return compareText(a.key, b.key);
     });
 
-    const orderedIds: string[] = [
-      ...rootsInRow.map((member) => member.memberId),
-      ...groups.flatMap((group) => group.members.map((member) => member.memberId)),
-    ];
-    const placed = new Set(orderedIds);
-    const sortedUnanchored = unanchored.sort(compareCreatedThenId);
-    const pending = [...sortedUnanchored];
-    const insertedUnanchored = new Set<string>();
-    while (pending.length > 0) {
-      const nextPending: TreeLayoutMember[] = [];
-      let insertedAny = false;
-      for (const member of pending) {
-        const placedPartnerId = (partnersByMember.get(member.memberId) ?? []).find(
-          (partnerId) => rowMemberIds.has(partnerId) && placed.has(partnerId),
-        );
-        if (!placedPartnerId) {
-          nextPending.push(member);
-          continue;
-        }
-        let insertAt = orderedIds.indexOf(placedPartnerId) + 1;
-        while (insertAt < orderedIds.length) {
-          const candidateId = orderedIds[insertAt];
-          if (!candidateId || !insertedUnanchored.has(candidateId)) break;
-          insertAt += 1;
-        }
-        orderedIds.splice(insertAt, 0, member.memberId);
-        placed.add(member.memberId);
-        insertedUnanchored.add(member.memberId);
-        insertedAny = true;
-      }
-      if (!insertedAny) {
-        for (const member of nextPending) {
-          orderedIds.push(member.memberId);
-          placed.add(member.memberId);
-        }
-        break;
-      }
-      pending.length = 0;
-      pending.push(...nextPending);
+    const coreMembers = [...rootsInRow, ...groups.flatMap((group) => group.members)];
+    const remainingUnanchored = new Map<string, TreeLayoutMember>(
+      unanchored
+        .filter((member) => rowMemberIds.has(member.memberId))
+        .map((member) => [member.memberId, member]),
+    );
+    const assignedPartnersByCore = new Map<string, TreeLayoutMember[]>();
+    for (const core of coreMembers) {
+      const partnerMembers = (partnersByMember.get(core.memberId) ?? [])
+        .filter((partnerId) => remainingUnanchored.has(partnerId))
+        .map((partnerId) => remainingUnanchored.get(partnerId))
+        .filter((member): member is TreeLayoutMember => member !== undefined)
+        .sort(compareCreatedThenId);
+      if (partnerMembers.length === 0) continue;
+      assignedPartnersByCore.set(core.memberId, partnerMembers);
+      partnerMembers.forEach((partner) => remainingUnanchored.delete(partner.memberId));
     }
 
-    // Defensive: any unanchored node not in a known group still gets a slot.
+    const buildSegment = (
+      segmentCoreMembers: readonly TreeLayoutMember[],
+    ): { sequence: string[]; corePositions: number[] } => {
+      const sequence: string[] = [];
+      const corePositions: number[] = [];
+      for (const core of segmentCoreMembers) {
+        const partners = assignedPartnersByCore.get(core.memberId) ?? [];
+        const leftCount = Math.floor(partners.length / 2);
+        partners.slice(0, leftCount).forEach((partner) => sequence.push(partner.memberId));
+        corePositions.push(sequence.length);
+        sequence.push(core.memberId);
+        partners.slice(leftCount).forEach((partner) => sequence.push(partner.memberId));
+      }
+      return { sequence, corePositions };
+    };
+
+    const placedRowIds: string[] = [];
+    let rightmostColumn: number | null = null;
+    const placeSequence = (sequence: readonly string[], startColumn: number): void => {
+      sequence.forEach((memberId, index) => {
+        columnByMember.set(memberId, startColumn + index);
+        placedRowIds.push(memberId);
+      });
+      if (sequence.length > 0) {
+        const endColumn = startColumn + sequence.length - 1;
+        rightmostColumn =
+          rightmostColumn === null ? endColumn : Math.max(rightmostColumn, endColumn);
+      }
+    };
+
+    const rootSegment = buildSegment(rootsInRow);
+    if (rootSegment.sequence.length > 0) placeSequence(rootSegment.sequence, 0);
+
+    for (const group of groups) {
+      const segment = buildSegment(group.members);
+      if (segment.sequence.length === 0) continue;
+      const coreCenter =
+        segment.corePositions.reduce((sum, position) => sum + position, 0) /
+        segment.corePositions.length;
+      const desiredStart = Math.round(group.anchor - coreCenter);
+      const startColumn =
+        rightmostColumn === null ? desiredStart : Math.max(desiredStart, rightmostColumn + 1);
+      placeSequence(segment.sequence, startColumn);
+    }
+
+    const leftovers = [...remainingUnanchored.values()].sort(compareCreatedThenId);
+    if (leftovers.length > 0) {
+      const startColumn = rightmostColumn === null ? 0 : rightmostColumn + 1;
+      placeSequence(
+        leftovers.map((member) => member.memberId),
+        startColumn,
+      );
+    }
+
+    // Defensive: any row member not placed by a root/group/leftover still gets a slot.
     for (const member of rowMembers) {
-      if (!placed.has(member.memberId) && !anchoredIds.has(member.memberId)) {
-        orderedIds.push(member.memberId);
-        placed.add(member.memberId);
-      }
+      if (placedRowIds.includes(member.memberId)) continue;
+      const startColumn = rightmostColumn === null ? 0 : rightmostColumn + 1;
+      placeSequence([member.memberId], startColumn);
     }
 
-    orderedIds.forEach((memberId, column) => {
-      columnByMember.set(memberId, column);
+    const orderedRowIds = rowMembers
+      .map((member) => member.memberId)
+      .filter((memberId) => columnByMember.has(memberId))
+      .sort(
+        (firstId, secondId) =>
+          (columnByMember.get(firstId) ?? 0) - (columnByMember.get(secondId) ?? 0) ||
+          compareText(firstId, secondId),
+      );
+    orderedRows.push(orderedRowIds);
+  }
+
+  const allColumns = [...columnByMember.values()];
+  const minColumn = allColumns.length > 0 ? Math.min(...allColumns) : 0;
+  const maxColumn = allColumns.length > 0 ? Math.max(...allColumns) : 0;
+  const columnSpan = allColumns.length > 0 ? maxColumn - minColumn + 1 : 0;
+  const columnStride = TREE_LAYOUT_METRICS.cardWidth + TREE_LAYOUT_METRICS.columnGap;
+  const nodes: TreeLayoutNode[] = [];
+  orderedRows.forEach((rowIds, row) => {
+    rowIds.forEach((memberId) => {
+      const absoluteColumn = columnByMember.get(memberId) ?? 0;
+      const normalizedColumn = absoluteColumn - minColumn;
       nodes.push({
         memberId,
-        x:
-          TREE_LAYOUT_METRICS.padding +
-          column * (TREE_LAYOUT_METRICS.cardWidth + TREE_LAYOUT_METRICS.columnGap),
+        x: TREE_LAYOUT_METRICS.padding + normalizedColumn * columnStride,
         y:
           TREE_LAYOUT_METRICS.padding +
           row * (TREE_LAYOUT_METRICS.cardHeight + TREE_LAYOUT_METRICS.rowGap),
         row,
-        column,
+        column: normalizedColumn,
       });
     });
-    maxColumns = Math.max(maxColumns, orderedIds.length);
-  }
+  });
 
   const rowCount = membersByRow.length;
   const width =
-    maxColumns > 0
+    columnSpan > 0
       ? TREE_LAYOUT_METRICS.padding * 2 +
-        maxColumns * TREE_LAYOUT_METRICS.cardWidth +
-        (maxColumns - 1) * TREE_LAYOUT_METRICS.columnGap
+        columnSpan * TREE_LAYOUT_METRICS.cardWidth +
+        (columnSpan - 1) * TREE_LAYOUT_METRICS.columnGap
       : 0;
   const height =
     rowCount > 0
@@ -421,7 +464,7 @@ export function computeTreeLayout(params: {
       rowGap: TREE_LAYOUT_METRICS.rowGap,
       padding: TREE_LAYOUT_METRICS.padding,
       rowCount,
-      columnCount: maxColumns,
+      columnCount: columnSpan,
     },
   };
 }

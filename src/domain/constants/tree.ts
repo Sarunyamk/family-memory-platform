@@ -11,8 +11,8 @@ export const TREE_LIMITS = {
 export const TREE_LAYOUT_METRICS = {
   cardWidth: 156,
   cardHeight: 204,
-  columnGap: 30,
-  rowGap: 88,
+  columnGap: 56,
+  rowGap: 104,
   padding: 48,
 } as const;
 

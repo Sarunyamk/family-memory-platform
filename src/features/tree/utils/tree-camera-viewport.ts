@@ -8,7 +8,7 @@ export const TREE_CAMERA_MAX_ZOOM = 2.2;
 export const TREE_CAMERA_MAX_FIT_ZOOM = 1;
 export const TREE_NARROW_VIEWPORT_MAX_WIDTH = 767;
 export const TREE_NARROW_READABLE_MIN_ZOOM = 0.78;
-export const TREE_DESKTOP_READABLE_MIN_ZOOM = 0.58;
+export const TREE_DESKTOP_READABLE_MIN_ZOOM = 0.52;
 
 /** Cards stay legible on narrow screens; wide trees center on the root instead. */
 export function getTreeReadableMinZoom(viewportWidth: number): number {

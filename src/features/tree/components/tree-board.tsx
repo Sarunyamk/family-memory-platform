@@ -18,6 +18,8 @@ export type TreeBoardProps = {
   foldFitNonce: number;
   foldMotion: TreeFoldMotionDescriptor | null;
   memberArrival?: TreeMemberArrivalEvent | null;
+  livingArrival?: TreeMemberArrivalEvent | null;
+  growthReplayNonce?: number;
   foldControls: readonly TreeBranchFoldControl[];
   onToggleFold: (branchKey: string) => void;
   onSelectMember: (memberId: string) => void;
@@ -34,6 +36,8 @@ export function TreeBoard({
   foldFitNonce,
   foldMotion,
   memberArrival = null,
+  livingArrival = null,
+  growthReplayNonce = 0,
   foldControls,
   onToggleFold,
   onSelectMember,
@@ -49,6 +53,8 @@ export function TreeBoard({
         foldFitNonce={foldFitNonce}
         foldMotion={foldMotion}
         memberArrival={memberArrival}
+        livingArrival={livingArrival}
+        growthReplayNonce={growthReplayNonce}
         onSelectMember={onSelectMember}
       />
       <TreeMemberDetail

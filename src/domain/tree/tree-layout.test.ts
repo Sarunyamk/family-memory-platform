@@ -21,7 +21,9 @@ function relation(
   kind: "parent_child" | "partner",
   fromMemberId: string,
   toMemberId: string,
-  subtype: "biological" | "married" | "former" = kind === "parent_child" ? "biological" : "married",
+  subtype: "biological" | "married" | "partnered" | "former" = kind === "parent_child"
+    ? "biological"
+    : "married",
 ): TreeLayoutRelationship {
   return { relationshipId, kind, fromMemberId, toMemberId, subtype };
 }
@@ -167,6 +169,88 @@ describe("tree branch and layout computation", () => {
         column: node.column,
       })),
     );
+  });
+
+  it("anchors children under their own parents instead of centering the whole generation row", () => {
+    const members = [
+      member("r", 1, 0),
+      member("p", 1, 1),
+      member("c1", 2, 2),
+      member("cp1", 2, 3),
+      member("c2", 2, 4),
+      member("cp2", 2, 5),
+      member("c3", 2, 6),
+      member("cp3", 2, 7),
+      member("c4", 2, 8),
+      member("cp4", 2, 9),
+      member("g1", 3, 10),
+      member("g2", 3, 11),
+    ];
+    const relationships = [
+      relation("rel-root-partner", "partner", "r", "p"),
+      ...["c1", "c2", "c3", "c4"].flatMap((childId) => [
+        relation(`rel-r-${childId}`, "parent_child", "r", childId),
+        relation(`rel-${childId}-partner`, "partner", childId, `cp${childId.slice(1)}`),
+      ]),
+      relation("rel-c1-g1", "parent_child", "c1", "g1"),
+      relation("rel-cp1-g1", "parent_child", "cp1", "g1"),
+      relation("rel-c1-g2", "parent_child", "c1", "g2"),
+      relation("rel-cp1-g2", "parent_child", "cp1", "g2"),
+    ];
+    const result = computeTreeLayout({
+      members,
+      relationships,
+      siblingOrders: [],
+      rootMemberIds: ["r"],
+    });
+    const position = new Map(result.nodes.map((node) => [node.memberId, node]));
+    const c1 = position.get("c1");
+    const cp1 = position.get("cp1");
+    const g1 = position.get("g1");
+    const g2 = position.get("g2");
+    expect(c1).toBeDefined();
+    expect(cp1).toBeDefined();
+    expect(g1?.y).toBeGreaterThan(c1?.y ?? 0);
+    expect(g1?.x).toBe(c1?.x);
+    expect(g2?.x).toBe(cp1?.x);
+    const gx = [g1?.x ?? 0, g2?.x ?? 0];
+    expect(gx).toEqual([...gx].sort((a, b) => a - b));
+  });
+
+  it("centers a member between multiple partners including a former partner", () => {
+    const members = [member("r", 1, 0), member("m", 2, 1), member("p1", 2, 2), member("p2", 2, 3)];
+    const relationships = [
+      relation("rel-r-m", "parent_child", "r", "m"),
+      relation("rel-m-p1", "partner", "m", "p1", "partnered"),
+      relation("rel-m-p2", "partner", "m", "p2", "former"),
+    ];
+    const result = computeTreeLayout({
+      members,
+      relationships,
+      siblingOrders: [],
+      rootMemberIds: ["r"],
+    });
+    const position = new Map(result.nodes.map((node) => [node.memberId, node]));
+    const m = position.get("m");
+    const p1 = position.get("p1");
+    const p2 = position.get("p2");
+    expect(m).toBeDefined();
+    expect(p1).toBeDefined();
+    expect(p2).toBeDefined();
+    expect(p1?.x).toBeLessThan(m?.x ?? 0);
+    expect(m?.x).toBeLessThan(p2?.x ?? 0);
+    const stride = TREE_LAYOUT_METRICS.cardWidth + TREE_LAYOUT_METRICS.columnGap;
+    expect((m?.x ?? 0) - (p1?.x ?? 0)).toBe(stride);
+    expect((p2?.x ?? 0) - (m?.x ?? 0)).toBe(stride);
+    expect((p1?.x ?? 0) + (p2?.x ?? 0)).toBe((m?.x ?? 0) * 2);
+    // Deterministic regardless of input ordering.
+    const shuffled = computeTreeLayout({
+      members: [...members].reverse(),
+      relationships: [...relationships].reverse(),
+      siblingOrders: [],
+      rootMemberIds: ["r"],
+    });
+    expect(shuffled.nodes).toEqual(result.nodes);
   });
 
   it("uses effective generations for rows and returns an empty snapshot when no root is set", () => {

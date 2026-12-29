@@ -151,6 +151,19 @@ export type TreeRelationshipEdgeData = {
   tone: "parent" | "partner" | "trunk";
   segments: Array<{ path: string; dash?: string }>;
   relationshipIds: string[];
+  strokeWidth?: number;
+  branchDelayMs?: number;
+  branchDurationMs?: number;
+  leaves?: TreeLivingLeaf[];
+  heart?: {
+    kind: "couple" | "former";
+    x: number;
+    y: number;
+    delayMs: number;
+  };
+  arriving?: boolean;
+  arrivalKey?: number;
+  replayKey?: string;
   motion?: "draw";
   highlighted?: boolean;
   dimmed?: boolean;
@@ -213,6 +226,61 @@ export type TreeMemberDeal = {
 export type TreeMemberDealPlan = {
   deckCenter: TreeFoldPosition;
   deals: TreeMemberDeal[];
+};
+
+export type TreeLivingPoint = {
+  x: number;
+  y: number;
+};
+
+export type TreeLivingLeaf = {
+  id: string;
+  branchId: string;
+  x: number;
+  y: number;
+  angle: number;
+  scale: number;
+  tone: 0 | 1 | 2 | 3;
+  delayMs: number;
+  swayDelayMs: number;
+  swayDurationMs: number;
+};
+
+export type TreeLivingGeneration = {
+  rowIndex: number;
+  generation: number;
+  numberLabel: string;
+  label: string;
+  y: number;
+  minY: number;
+  maxY: number;
+  count: number;
+};
+
+export type TreeLivingGenerationModel = {
+  width: number;
+  height: number;
+  generations: TreeLivingGeneration[];
+};
+
+export type TreeLivingLeafFallItem = {
+  id: string;
+  startX: number;
+  startY: number;
+  driftX: number;
+  driftY: number;
+  spin: number;
+  delayMs: number;
+  durationMs: number;
+  scale: number;
+  tone: 0 | 1 | 2 | 3;
+};
+
+export type TreeLivingLeafBurst = {
+  id: string;
+  x: number;
+  y: number;
+  items: TreeLivingLeafFallItem[];
 };
 
 export type StoredTreeViewport = {

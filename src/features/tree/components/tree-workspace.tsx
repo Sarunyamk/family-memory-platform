@@ -95,6 +95,8 @@ export function TreeWorkspace({
   const [foldFitNonce, setFoldFitNonce] = useState(0);
   const [foldMotion, setFoldMotion] = useState<TreeFoldMotionDescriptor | null>(null);
   const [memberArrival, setMemberArrival] = useState<TreeMemberArrivalEvent | null>(null);
+  const [livingArrival, setLivingArrival] = useState<TreeMemberArrivalEvent | null>(null);
+  const [growthReplayNonce, setGrowthReplayNonce] = useState(0);
   const [collapsedKeys, setCollapsedKeys] = useState<string[]>(() =>
     buildDefaultCollapsedBranchKeys(tree),
   );
@@ -116,6 +118,7 @@ export function TreeWorkspace({
       setFoldFitNonce(0);
       setFoldMotion(null);
       setMemberArrival(null);
+      setLivingArrival(null);
       setCollapsedKeys(
         readStoredCollapsedBranchKeys(familyId, scopeKey) ?? buildDefaultCollapsedBranchKeys(tree),
       );
@@ -136,14 +139,18 @@ export function TreeWorkspace({
         ? current
         : resolved.collapsedKeys,
     );
-    setMemberArrival((current) =>
+    const nextArrival =
       resolved.arrivedMemberIds.length > 0
         ? {
             nonce: (memberArrivalSequence.current += 1),
             memberIds: resolved.arrivedMemberIds,
           }
-        : current,
-    );
+        : null;
+    const arrivalEvents = nextArrival ? [nextArrival] : [];
+    arrivalEvents.forEach((event) => {
+      setMemberArrival(event);
+      setLivingArrival(event);
+    });
   }, [familyId, scopeKey, tree]);
 
   useEffect(() => {
@@ -301,6 +308,11 @@ export function TreeWorkspace({
     setViewMode(nextMode);
   }
 
+  function handleReplayGrowth(): void {
+    setViewMode("tree");
+    setGrowthReplayNonce((value) => value + 1);
+  }
+
   function handleFocusMember(memberId: string): void {
     setTemporaryMemberId(null);
     setTemporaryViewClosing(false);
@@ -371,6 +383,7 @@ export function TreeWorkspace({
       <TreeToolbar
         viewMode={viewMode}
         onViewModeChange={handleViewModeChange}
+        onReplayGrowth={handleReplayGrowth}
         query={query}
         onQueryChange={setQuery}
         showFilters={!isTreeView}
@@ -435,6 +448,8 @@ export function TreeWorkspace({
                   foldFitNonce={foldFitNonce}
                   foldMotion={foldMotion}
                   memberArrival={memberArrival}
+                  livingArrival={livingArrival}
+                  growthReplayNonce={growthReplayNonce}
                   foldControls={selectedFoldControls}
                   onToggleFold={handleToggleFold}
                   onSelectMember={handleSelectMember}

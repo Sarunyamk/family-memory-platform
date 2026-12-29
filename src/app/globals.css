@@ -416,8 +416,17 @@
   overflow: visible;
 }
 
+.our-tree-edge,
+.our-tree-edge * {
+  pointer-events: none;
+}
+
 .our-tree-edge.is-dimmed {
-  opacity: 0.28;
+  opacity: 1;
+}
+
+.our-tree-edge.is-highlighted {
+  opacity: 1;
 }
 
 .our-tree-card__details {
@@ -443,6 +452,10 @@
 .our-tree-edge__draw-path,
 .our-tree-edge-ghost-path {
   pointer-events: none;
+  fill: none;
+  stroke: color-mix(in srgb, var(--or-primary) 70%, var(--or-attee-leaf));
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .our-tree-edge__draw-path {
@@ -469,6 +482,11 @@
   }
   .our-tree-edge--draw .our-tree-edge__base {
     opacity: 0;
+  }
+  .our-tree-edge--draw .our-living-branch__path {
+    animation: none;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
   }
   .our-tree-edge__draw-path {
     opacity: 1;
@@ -811,6 +829,297 @@
 .our-tree-card__memorial {
   color: var(--or-gold);
   font-size: 12px;
+}
+
+/* Living Tree SVG layer (M6.1/M6.2 — ADR-0128; branches/leaves behind original cards) */
+.our-tree-ambient-probe {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.our-tree-flow .react-flow__viewport-portal {
+  z-index: 0;
+}
+
+.our-tree-flow .react-flow__edges {
+  z-index: 1;
+}
+
+.our-tree-flow .react-flow__nodes {
+  z-index: 2;
+}
+
+.our-living-tree {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.our-living-tree__svg {
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.our-living-tree__generation-rules line {
+  stroke: color-mix(in srgb, var(--or-gold-decor) 34%, transparent);
+  stroke-width: 1.1;
+  stroke-dasharray: 2 8;
+  opacity: 0;
+  animation: our-living-rule-in 520ms ease-out var(--rule-delay, 0ms) both;
+}
+
+@keyframes our-living-rule-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.our-living-branch {
+  transition: opacity 240ms ease;
+}
+
+.our-living-branch__path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--or-primary) 70%, var(--or-attee-leaf));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 1;
+  animation: our-living-branch-draw var(--branch-duration, 640ms)
+    cubic-bezier(0.32, 0.03, 0.27, 1) var(--branch-delay, 0ms) both;
+}
+
+.our-living-branch.is-highlighted,
+.our-living-heart.is-highlighted {
+  opacity: 1;
+}
+
+.our-living-branch.is-dimmed,
+.our-living-heart.is-dimmed {
+  opacity: 0.3;
+}
+
+@keyframes our-living-branch-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.our-living-leaf__pop {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  animation: our-living-leaf-pop 500ms cubic-bezier(0.19, 0.8, 0.27, 1)
+    var(--leaf-delay, 0ms) both;
+}
+
+.our-living-leaf__sway {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  animation: our-living-leaf-sway var(--leaf-sway-duration, 4200ms) ease-in-out
+    var(--leaf-sway-delay, 0ms) infinite alternate;
+}
+
+.our-living-leaf__blade {
+  stroke: color-mix(in srgb, var(--or-primary) 48%, var(--or-gold-decor));
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+
+.our-living-leaf__blade--tone-0 {
+  fill: color-mix(in srgb, var(--or-attee-leaf) 44%, var(--or-gold-pale));
+}
+
+.our-living-leaf__blade--tone-1 {
+  fill: color-mix(in srgb, var(--or-attee-leaf) 82%, var(--or-primary-soft));
+}
+
+.our-living-leaf__blade--tone-2 {
+  fill: color-mix(in srgb, var(--or-attee-leaf) 34%, var(--or-gold-soft));
+}
+
+.our-living-leaf__blade--tone-3 {
+  fill: color-mix(in srgb, var(--or-gold-decor) 72%, var(--or-gold-pale));
+}
+
+.our-living-leaf__vein {
+  fill: none;
+  stroke: color-mix(in srgb, var(--or-primary) 42%, transparent);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+
+@keyframes our-living-leaf-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.02) rotate(-16deg);
+  }
+  72% {
+    opacity: 1;
+    transform: scale(1.08) rotate(3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes our-living-leaf-sway {
+  from {
+    transform: rotate(-3.5deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+
+.our-living-heart {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: our-living-heart-pop 420ms cubic-bezier(0.19, 0.8, 0.27, 1)
+    var(--heart-delay, 0ms) both;
+}
+
+.our-living-heart__badge {
+  fill: var(--or-surface);
+  stroke: var(--or-gold-decor);
+  stroke-width: 1.2;
+}
+
+.our-living-heart__icon {
+  fill: var(--or-gold-decor);
+}
+
+.our-living-heart--former .our-living-heart__badge {
+  stroke: var(--or-accent);
+}
+
+.our-living-heart--former .our-living-heart__icon {
+  fill: var(--or-accent);
+}
+
+@keyframes our-living-heart-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.1) rotate(-8deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.14) rotate(3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.our-tree-stage[data-tree-ambient-paused="true"] .our-living-leaf__sway {
+  animation-play-state: paused;
+}
+
+.our-living-fall-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.our-living-fall-leaf {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 11px;
+  height: 17px;
+  border-radius: 100% 0 100% 0;
+  opacity: 0;
+  animation: our-living-leaf-fall var(--fall-duration, 1400ms)
+    cubic-bezier(0.22, 0.6, 0.4, 1) var(--fall-delay, 0ms) both;
+}
+
+.our-living-fall-leaf--tone-0 {
+  background: color-mix(in srgb, var(--or-attee-leaf) 52%, var(--or-gold-pale));
+}
+
+.our-living-fall-leaf--tone-1 {
+  background: color-mix(in srgb, var(--or-attee-leaf) 86%, var(--or-primary-soft));
+}
+
+.our-living-fall-leaf--tone-2 {
+  background: color-mix(in srgb, var(--or-attee-leaf) 38%, var(--or-gold-soft));
+}
+
+.our-living-fall-leaf--tone-3 {
+  background: color-mix(in srgb, var(--or-gold-decor) 78%, var(--or-gold-pale));
+}
+
+@keyframes our-living-leaf-fall {
+  0% {
+    opacity: 0;
+    transform: translate(var(--fall-start-x), var(--fall-start-y)) rotate(0deg)
+      scale(var(--fall-scale, 1));
+  }
+  12% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+        calc(var(--fall-start-x) + var(--fall-drift-x)),
+        calc(var(--fall-start-y) + var(--fall-drift-y))
+      )
+      rotate(var(--fall-spin, 220deg)) scale(calc(var(--fall-scale, 1) * 0.88));
+  }
+}
+
+.our-tree-replay-button {
+  gap: 0.4rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .our-living-tree__generation-rules line,
+  .our-living-branch__path,
+  .our-living-leaf__pop,
+  .our-living-leaf__sway,
+  .our-living-heart {
+    animation: none !important;
+  }
+
+  .our-living-branch__path {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+  }
+
+  .our-living-leaf__pop,
+  .our-living-heart {
+    opacity: 1;
+    transform: none;
+  }
+
+  .our-living-tree__generation-rules line {
+    opacity: 1;
+  }
+
+  .our-living-fall-layer {
+    display: none;
+  }
 }
 
 /* Login welcome doorway (original paper-cut illustration; reduced motion static) */

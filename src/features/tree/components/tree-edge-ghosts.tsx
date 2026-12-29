@@ -20,8 +20,7 @@ export function TreeEdgeGhosts({ edges }: { edges: readonly TreeEdgeSnapshot[] }
               data-edge-arrival="fade"
               data-edge-id={edge.id}
               fill="none"
-              stroke={edge.tone === "partner" ? "var(--or-accent)" : "var(--or-gold)"}
-              strokeWidth={edge.tone === "trunk" ? 1.8 : edge.tone === "partner" ? 2 : 2.2}
+              strokeWidth={edge.tone === "trunk" ? 6 : 5}
               strokeDasharray={segment.dash}
               strokeLinecap="round"
               strokeLinejoin="round"
