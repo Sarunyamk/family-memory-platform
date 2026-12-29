@@ -63,6 +63,7 @@
 
 - DELETE ต้อง `confirmPermanent: true` + `expectedBoardRevision`; ตรวจสิทธิ์/สถานะก่อน; ลบ Board row + เขียน `DeletionLedger` (`entityType: "board"`, `kind: "permanent_delete"`) + audit ใน transaction เดียวกัน; ไม่มี route restore/trash
 - `DeletionLedger.metadata` เก็บเฉพาะ metadata: `previousStatus`, `creatorUserId`, `boardRevision`, `spaceRevision`, `theme`, `quotaCountReturned: 1` — ไม่เก็บ name/description หรือเนื้อหา
+- **อัปเดตโดย IT-013B ([ADR-0136](0136-it013b-board-objects-reactions-and-media-references.md)):** เมื่อมี objects แล้ว board delete จะลบ MediaReference ของ image objects และเพิ่ม `objectCount`/`reactionCount`/`mediaReferenceCount` ใน ledger/audit; sheet resize ตรวจ bounds ของ objects และคืน `409 STATE_CONFLICT` ถ้าวัตถุจะหลุดขอบ; `GET board`/list เพิ่ม objects/counts — รายละเอียดใน ADR-0136
 - `resolveQuotaUsage` นับ `board` rows ตาม `familyId + creatorUserId` (รวม archived); การลบจึงคืน count ทันที; replay ไม่คืนซ้ำ (row ไม่มีแล้ว/ledger เดียว)
 - audit actions ที่ใช้จริง: `board_create`, `board_update`, `board_sheet_layout`, `board_archive`, `board_unarchive`, `board_delete` (targetType `board`, targetId boardId; changeSummary มี field names/theme/sheet/revisions/status เท่านั้น ไม่มีชื่อ/คำอธิบาย); audit/ledger เป็น append-only; audit ไม่ถูกเขียนเมื่อ validation/permission/revision ล้มเหลว
 - FK `deletionLedger`/audit ไม่ได้ผูก Board เพื่อให้เก็บหลักฐานหลังลบ; object/reaction tables ใน IT-013B จะ FK ไป `board` แบบ cascade (ยังไม่สร้างรอบนี้)
