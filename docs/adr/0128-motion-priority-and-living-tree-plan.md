@@ -1,7 +1,7 @@
 # ADR-0128 — Motion priority: decorative motion / Easter eggs เป็น required + แผน M6 Living Tree & Delight
 
-วันที่: 2026-12-28 (อัปเดตทิศทาง/ลำดับ 2026-12-28 รอบ 1 + ยืนยันแนวทางรอบ 2 + ยืนยัน UI/design selections รอบ 3)
-สถานะ: accepted — ทิศทาง/แผน M6 (REQUIRED) ตามผู้ใช้ 2026-12-28; **ยืนยันแนวทาง M6.1/M6.2 (Living Tree growth animation) และ M6.8 (Life Book Shelf CSS 3D แบบ A) แล้ว 2026-12-28**; **M6.7 Life Book open-book implemented + committed 2026-12-28 (ADR-0129, code `57d6f33`)**; M6.8 implemented + committed 2026-12-28 (ADR-0131/0132, code `98971ab`/`e087461`); M6.1–M6.6 **ยังไม่เริ่ม implement**
+วันที่: 2026-12-28 (อัปเดตทิศทาง/ลำดับ 2026-12-28 รอบ 1 + ยืนยันแนวทางรอบ 2 + ยืนยัน UI/design selections รอบ 3; ปรับ Living Tree รอบ 6 2026-12-29)
+สถานะ: accepted — ทิศทาง/แผน M6 (REQUIRED) ตามผู้ใช้ 2026-12-28; **ยืนยันแนวทาง M6.1/M6.2 (Living Tree growth animation) และ M6.8 (Life Book Shelf CSS 3D แบบ A) แล้ว 2026-12-28**; **M6.7 Life Book open-book implemented + committed 2026-12-28 (ADR-0129, code `57d6f33`)**; M6.8 implemented + committed 2026-12-28 (ADR-0131/0132, code `98971ab`/`e087461`); M6.1/M6.2 Living Tree implemented + committed 2026-12-29 (ADR-0133, code `3261ebc`); M6.3–M6.6 **ยังไม่เริ่ม implement**
 เกี่ยวข้อง: [motion-requirements.md](../motion-requirements.md) §8, §11, §12, §13, §15.2, §15.4, §15.6, §15.7, §15.9, §15.10 M6; [ADR-0047](0047-mascot-and-motion-design.md), [ADR-0061](0061-animation-system-ambient-scroll-mascot-and-dod.md), [ADR-0126](0126-motion-token-adoption.md), [ADR-0127](0127-motion-feedback-repeat-direction-audit.md), [ADR-0129](0129-motion-life-book-open-book-experience.md), [ADR-0130](0130-member-birth-month-required-and-birthday-trigger.md)
 
 ## บริบท / คำสั่งผู้ใช้ 2026-12-28
@@ -47,6 +47,14 @@
 - **Desktop:** คงปุ่มควบคุม (ก่อนหน้า/เปิด-ปิด/ถัดไป) + ลาก/ปัดได้; **Tablet/Mobile:** ซ่อนปุ่มควบคุมทั้งหมด gesture-only — แตะปกเปิด, แตะปก/ขอบซ้ายหรือปัดขวาจากหน้าแรกหรือปัดซ้ายจากหน้าสุดท้ายปิด, จับหน้าขวาลากซ้ายไปหน้าถัดไป/หน้าซ้ายลากขวาย้อนกลับ, leaf ตามนิ้ว, ปล่อยเกิน 30% พลิกต่อไม่ถึงเด้งกลับ, reduced instant; mobile เปลี่ยนเป็น spread สองหน้าคู่ compact
 - เพิ่ม **Member `lifeBookColor`** (optional `#RRGGBB`, null = palette อัตโนมัติ) เลือกได้ตอนสร้าง/แก้ไขสมาชิก, แสดงบนสัน/ปกบนชั้น+ปก overlay, คำนวณตัวอักษรโทนเข้ม/อ่อนอัตโนมัติด้วย WCAG luminance/contrast → [ADR-0132](0132-member-life-book-color.md)
 - รายละเอียด/หลักฐาน: [ADR-0131](0131-motion-life-book-shelf-and-fullscreen-book.md), [ADR-0132](0132-member-life-book-color.md) — ข้อความ light/dark และ list fallback ในรอบ 1–3 เป็นประวัติและถูกแทนที่ด้วยรอบ 4 นี้
+
+**รอบ 5 — Living Tree design clarification (2026-12-29)**
+- ผู้ใช้ยืนยันขอบเขตหลังพบว่ารอบแรกแก้เกิน: **เปลี่ยนเฉพาะ design ของต้นไม้ (กิ่ง/ใบ/animation) เป็นแบบ prototype เท่านั้น**; **คงการ์ดสมาชิกเดิม, legend เดิม (เส้นแยก subtype), พื้นหลัง/โทนสีเดิม, controls/toolbar/detail/fold/group/root/temp view/list เดิมทั้งหมด**; เพิ่ม **หัวใจ** ให้คู่สมรส/คู่ครองบนผังได้; **เก็บปุ่ม “เล่นการเติบโต”** ไว้
+- รายละเอียด/หลักฐาน: [ADR-0133](0133-living-tree-branches-growth-and-decorative-motion.md) — M6.1/M6.2 implemented + committed 2026-12-29 (`3261ebc`) (committed 2026-12-29 (`3261ebc`))
+
+**รอบ 6 — Living Tree relationship branches + legend collapse (2026-12-29)**
+- ผู้ใช้ตรวจ prototype แล้ว **อนุมัติ** พร้อมสั่งปรับ: ยุบ legend/ผังเหลือ **พ่อแม่ / คู่ครอง / อดีตคู่** (ตัดพ่อแม่สายเลือด/บุญธรรม/เลี้ยง/อุปถัมภ์ และคู่สมรส ออกจากการแสดงผล); เปลี่ยนเส้นความสัมพันธ์ทั้งหมดเป็น **กิ่งไม้ cubic bezier** — พ่อแม่→ลูกพร้อมใบไม้, คู่ครองพร้อมหัวใจ, อดีตคู่พร้อมหัวใจแตก; **ตัวกิ่งต้องลากเส้นค่อย ๆ วาด** ไม่ใช่แค่ใบไม้; เส้นคู่ครองยาวขึ้น + **ระยะห่างระหว่างสมาชิกกว้างขึ้น** (`columnGap 56`, `rowGap 104`); คงการ์ด/พื้นหลัง/controls/detail/fold/group/root/temp/list เดิม; detail panel ยังแสดง subtype เดิม; ปรับ desktop readable min zoom เป็น 0.52 เพื่อให้ fit ต้นไม้กว้างขึ้น
+- รายละเอียด/หลักฐาน: [ADR-0133](0133-living-tree-branches-growth-and-decorative-motion.md) — M6.1/M6.2 implemented + committed 2026-12-29 (`3261ebc`) (committed 2026-12-29 (`3261ebc`)); unit 349 passed/47 skipped + targeted smoke desktop/mobile/reduced ผ่าน — รอบ 3 แก้ตาม feedback: เอาดิม edges ออก (ทุกกิ่ง opacity เต็ม; selected เน้นเส้นหนาขึ้น), จัดลูกใต้ anchor พ่อแม่ (อรุณ/เพ็ญใต้สมปอง+มาลี), multi-partner กระจายซ้าย-ขวา (mink กลาง chaw/chawwwww); smoke v2 อัปเดตผ่าน
 
 ## การตัดสินใจ
 
@@ -112,6 +120,6 @@
 ## สถานะ backlog
 
 - **M6.7 Life Book open-book experience:** implemented + committed 2026-12-28 (ADR-0129, code `57d6f33`)
-- **สถานะ implement:** M6.7 committed 2026-12-28 (ADR-0129); **M6.8 implemented + committed 2026-12-28 (ADR-0131/0132, code `98971ab`/`e087461`; dark shelf only/no list/gesture-only tablet-mobile/lifeBookColor)**; M6.1/M6.2 ยืนยันแนวทางแล้ว (Living Tree + entry growth animation) ยังไม่เริ่ม; M6.3–M6.6 และ M4 Boards ยังไม่เริ่ม
+- **สถานะ implement:** M6.7 committed 2026-12-28 (ADR-0129); **M6.8 implemented + committed 2026-12-28 (ADR-0131/0132, code `98971ab`/`e087461`; dark shelf only/no list/gesture-only tablet-mobile/lifeBookColor)**; M6.1/M6.2 Living Tree implemented + committed 2026-12-29 (ADR-0133, code `3261ebc` — กิ่งไม้แทนเส้นความสัมพันธ์ทั้งพ่อแม่/คู่ครอง/อดีตคู่ + ใบ/หัวใจ/หัวใจแตก, legend 3 แบบ, ระยะห่างกว้างขึ้น, branch draw/replay/leaf fall/arrival sprout/reduced static); M6.3–M6.6 และ M4 Boards ยังไม่เริ่ม
 - **ยังไม่เริ่ม implement:** M6.3–M6.6 (required), M4 Boards (พร้อม IT-013/014), M5 device/performance/visual QA (Phase 6), dependencies Phase 7 (On This Day/Time Capsule/Envelope/Film/Lid)
 - รายละเอียดเชิง checklist อยู่ใน [motion-requirements.md](../motion-requirements.md) §15.10 M6
