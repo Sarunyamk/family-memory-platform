@@ -189,6 +189,20 @@ export async function deleteBoard(params: {
     if (board.boardRevision !== input.expectedBoardRevision) {
       throw revisionConflictError();
     }
+    const objects = await tx.boardObject.findMany({
+      where: { boardId: board.id },
+      select: { id: true, _count: { select: { reactions: true } } },
+    });
+    const objectIds = objects.map((object) => object.id);
+    const mediaReferencesRemoved =
+      objectIds.length > 0
+        ? await tx.mediaReference.deleteMany({
+            where: { ownerType: "board_object_image", ownerId: { in: objectIds } },
+          })
+        : { count: 0 };
+    const objectCount = objects.length;
+    const reactionCount = objects.reduce((sum, object) => sum + object._count.reactions, 0);
+    const mediaReferenceCount = mediaReferencesRemoved.count;
     await tx.board.delete({ where: { id: board.id } });
     const now = new Date();
     await tx.deletionLedger.create({
@@ -207,6 +221,9 @@ export async function deleteBoard(params: {
           spaceRevision: board.spaceRevision,
           theme: board.theme,
           quotaCountReturned: 1,
+          objectCount,
+          reactionCount,
+          mediaReferenceCount,
         },
       },
     });
@@ -225,6 +242,9 @@ export async function deleteBoard(params: {
         spaceRevision: board.spaceRevision,
         theme: board.theme,
         quotaCountReturned: 1,
+        objectCount,
+        reactionCount,
+        mediaReferenceCount,
       },
     });
   }, DB_TRANSACTION_OPTIONS);

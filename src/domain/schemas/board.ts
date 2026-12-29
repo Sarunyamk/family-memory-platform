@@ -6,6 +6,7 @@ import {
   type BoardStatus,
   type BoardTheme,
 } from "@/domain/constants/boards";
+import type { BoardObjectView } from "@/domain/schemas/board-object";
 
 function normalizePlainText(value: string): string {
   return value.normalize("NFC");
@@ -127,8 +128,22 @@ export type BoardView = {
   archivedAt: string | null;
 };
 
+export type BoardCountsView = {
+  objects: number;
+  images: number;
+};
+
+export type BoardListView = BoardView & {
+  counts: BoardCountsView;
+};
+
+export type BoardDetailView = BoardView & {
+  counts: BoardCountsView;
+  objects: BoardObjectView[];
+};
+
 export type BoardListData = {
-  items: BoardView[];
+  items: BoardListView[];
   pageInfo: {
     nextCursor: string | null;
     hasMore: boolean;

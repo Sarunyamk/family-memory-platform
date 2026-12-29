@@ -315,3 +315,19 @@ export function boardArchivedError(): ApiError {
     message: API_ERROR_MESSAGES.boardArchived,
   });
 }
+
+export function objectLockedError(): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.objectLocked,
+    message: API_ERROR_MESSAGES.objectLocked,
+  });
+}
+
+export function reactionNotAllowedError(): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.reactionNotAllowed,
+    message: API_ERROR_MESSAGES.reactionNotAllowed,
+  });
+}

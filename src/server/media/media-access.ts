@@ -66,6 +66,13 @@ export async function issueMediaAccessUrl(params: {
     });
     if (!permission.canEditDraft) throw notFoundOrNoAccessError();
   }
+  if (media.upload?.contextType === "board") {
+    const board = await db.board.findFirst({
+      where: { id: media.upload.contextId, familyId },
+      select: { id: true },
+    });
+    if (!board) throw notFoundOrNoAccessError();
+  }
 
   const kind = resolveVariantKind(variant);
   if (!isVariantAllowedForMediaType(media.type, kind)) {

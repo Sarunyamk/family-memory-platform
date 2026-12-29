@@ -43,6 +43,8 @@ export const API_ERROR_CODES = {
   audienceSourceNotAllowed: "AUDIENCE_SOURCE_NOT_ALLOWED",
   memoryArchived: "MEMORY_ARCHIVED",
   boardArchived: "BOARD_ARCHIVED",
+  objectLocked: "OBJECT_LOCKED",
+  reactionNotAllowed: "REACTION_NOT_ALLOWED",
 } as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[keyof typeof API_ERROR_CODES];
@@ -92,4 +94,6 @@ export const API_ERROR_MESSAGES = {
   audienceSourceNotAllowed: "สื่อบางรายการไม่สามารถเผยแพร่ให้ผู้ชมใหม่ได้",
   memoryArchived: "ความทรงจำนี้เก็บเข้าคลังแล้ว อ่านได้อย่างเดียว",
   boardArchived: "บอร์ดนี้เก็บเข้าคลังแล้ว อ่านได้อย่างเดียว",
+  objectLocked: "วัตถุนี้ถูกล็อกอยู่ ต้องปลดล็อกก่อนแก้ไข",
+  reactionNotAllowed: "วัตถุชนิดนี้ไม่รองรับการตอบสนอง",
 } as const;

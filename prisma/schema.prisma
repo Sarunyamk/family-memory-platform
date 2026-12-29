@@ -148,6 +148,8 @@ model User {
   memoryTagReconsents        MemoryTagGuard[]     @relation("MemoryTagGuardReconsentedBy")
   memoryLikes                MemoryLike[]
   createdBoards              Board[]              @relation("BoardCreator")
+  createdBoardObjects        BoardObject[]        @relation("BoardObjectCreator")
+  boardObjectReactions       BoardObjectReaction[] @relation("BoardObjectReactionUser")
 
   @@map("auth_user")
 }
@@ -591,6 +593,7 @@ model Media {
   draftScenes          MemoryScene[]             @relation("MemorySceneMedia")
   publishedCoverEditions MemoryPublishedEdition[] @relation("MemoryPublishedCover")
   publishedScenes      MemoryPublishedScene[]    @relation("MemoryPublishedSceneMedia")
+  boardImageObjects    BoardObject[]              @relation("BoardObjectImageMedia")
 
   @@index([familyId, createdAt])
   @@index([familyId, status])
@@ -818,6 +821,7 @@ model Member {
   relationshipsTo   Relationship[]   @relation("RelationshipTo")
   memoryTags        MemoryTag[]
   memoryTagGuards   MemoryTagGuard[]
+  boardTaggedObjects BoardObject[]  @relation("BoardObjectMemberTag")
 
   @@unique([familyId, ownerUserId])
   @@index([familyId, deletedAt])
@@ -1144,10 +1148,75 @@ model Board {
   archivedAt    DateTime?   @db.Timestamptz(3)
   createdAt     DateTime    @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime    @updatedAt @db.Timestamptz(3)
+  objects       BoardObject[]
 
   @@index([familyId, createdAt])
   @@index([familyId, status])
   @@index([creatorUserId])
   @@map("board")
+}
+
+enum BoardObjectType {
+  image
+  text
+  sticky
+  member_tag
+  sticker
+
+  @@map("board_object_type")
+}
+
+enum BoardReaction {
+  like
+  dislike
+
+  @@map("board_reaction")
+}
+
+model BoardObject {
+  id            String          @id @default(uuid()) @db.Uuid
+  boardId       String          @db.Uuid
+  board         Board           @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  creatorUserId String          @db.Uuid
+  creator       User            @relation("BoardObjectCreator", fields: [creatorUserId], references: [id], onDelete: Restrict)
+  type          BoardObjectType
+  x             Float
+  y             Float
+  width         Float
+  height        Float
+  rotation      Float           @default(0)
+  layer         Int
+  locked        Boolean         @default(false)
+  payload       Json
+  mediaId       String?         @db.Uuid
+  media         Media?          @relation("BoardObjectImageMedia", fields: [mediaId], references: [id], onDelete: Restrict)
+  memberId      String?         @db.Uuid
+  member        Member?         @relation("BoardObjectMemberTag", fields: [memberId], references: [id], onDelete: SetNull)
+  revision      Int             @default(1)
+  createdAt     DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime        @updatedAt @db.Timestamptz(3)
+  reactions     BoardObjectReaction[]
+
+  @@index([boardId, layer, createdAt])
+  @@index([boardId, createdAt])
+  @@index([creatorUserId])
+  @@index([mediaId])
+  @@index([memberId])
+  @@map("board_object")
+}
+
+model BoardObjectReaction {
+  id        String        @id @default(uuid()) @db.Uuid
+  objectId  String        @db.Uuid
+  object    BoardObject   @relation(fields: [objectId], references: [id], onDelete: Cascade)
+  userId    String        @db.Uuid
+  user      User          @relation("BoardObjectReactionUser", fields: [userId], references: [id], onDelete: Cascade)
+  reaction  BoardReaction
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@unique([objectId, userId])
+  @@index([userId])
+  @@map("board_object_reaction")
 }
 

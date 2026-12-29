@@ -87,6 +87,12 @@ export const IDEMPOTENCY_ACTIONS = {
   boardArchive: "families.boards.archive",
   boardUnarchive: "families.boards.unarchive",
   boardDelete: "families.boards.delete",
+  boardObjectCreate: "families.boards.objects.create",
+  boardObjectUpdate: "families.boards.objects.update",
+  boardObjectDelete: "families.boards.objects.delete",
+  boardObjectLayer: "families.boards.objects.layer",
+  boardObjectReplaceMedia: "families.boards.objects.replaceMedia",
+  boardMediaUploadInitiate: "families.boards.mediaUploads.initiate",
   treeRootSet: "families.tree.root.set",
   groupTreeRootSet: "families.groups.tree.root.set",
 } as const;

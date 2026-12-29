@@ -6,12 +6,17 @@ import type {
   CreateBoardInput,
   UpdateBoardInput,
 } from "@/domain/schemas/board";
+import { isBoardObjectTransformWithinSheet } from "@/domain/boards/board-object-geometry";
 import { isUuid } from "@/lib/validation/is-uuid";
 import { writeAuditEvent } from "@/server/audit/write-audit-event";
 import { acquireTransactionAdvisoryLock } from "@/server/db/advisory-lock";
 import { DB_TRANSACTION_OPTIONS } from "@/server/db/transaction-options";
 import { requireActiveFamilyMembership } from "@/server/families/family-access";
-import { notFoundOrNoAccessError, revisionConflictError } from "@/server/http/api-errors";
+import {
+  notFoundOrNoAccessError,
+  revisionConflictError,
+  stateConflictError,
+} from "@/server/http/api-errors";
 import { assertQuotaAllowsNewItem } from "@/server/quotas/quotas";
 import { assertBoardActive, boardActorRoleSummary, requireManagedBoard } from "./board-access";
 import { boardCreatorSelect, projectBoard } from "./board-projection";
@@ -165,6 +170,21 @@ export async function updateBoardSheetLayout(params: {
     assertBoardActive(board);
     if (board.spaceRevision !== input.expectedSpaceRevision) {
       throw revisionConflictError();
+    }
+    if (input.width !== board.sheetWidth || input.height !== board.sheetHeight) {
+      const objects = await tx.boardObject.findMany({
+        where: { boardId: board.id },
+        select: { x: true, y: true, width: true, height: true, rotation: true },
+      });
+      const allFit = objects.every((object) =>
+        isBoardObjectTransformWithinSheet(object, {
+          width: input.width,
+          height: input.height,
+        }),
+      );
+      if (!allFit) {
+        throw stateConflictError("ไม่สามารถปรับขนาดแผ่นได้เพราะมีวัตถุอยู่นอกขอบแผ่น");
+      }
     }
     const updated = await tx.board.update({
       where: { id: board.id },
