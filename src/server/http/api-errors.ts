@@ -307,3 +307,11 @@ export function memoryArchivedError(): ApiError {
     message: API_ERROR_MESSAGES.memoryArchived,
   });
 }
+
+export function boardArchivedError(): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.boardArchived,
+    message: API_ERROR_MESSAGES.boardArchived,
+  });
+}

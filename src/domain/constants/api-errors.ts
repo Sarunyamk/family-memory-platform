@@ -42,6 +42,7 @@ export const API_ERROR_CODES = {
   publishConfirmRequired: "PUBLISH_CONFIRM_REQUIRED",
   audienceSourceNotAllowed: "AUDIENCE_SOURCE_NOT_ALLOWED",
   memoryArchived: "MEMORY_ARCHIVED",
+  boardArchived: "BOARD_ARCHIVED",
 } as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[keyof typeof API_ERROR_CODES];
@@ -90,4 +91,5 @@ export const API_ERROR_MESSAGES = {
   publishConfirmRequired: "การเปลี่ยนผู้ชมเป็นวงกว้างขึ้นต้องยืนยันก่อนเผยแพร่",
   audienceSourceNotAllowed: "สื่อบางรายการไม่สามารถเผยแพร่ให้ผู้ชมใหม่ได้",
   memoryArchived: "ความทรงจำนี้เก็บเข้าคลังแล้ว อ่านได้อย่างเดียว",
+  boardArchived: "บอร์ดนี้เก็บเข้าคลังแล้ว อ่านได้อย่างเดียว",
 } as const;

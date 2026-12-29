@@ -147,6 +147,7 @@ model User {
   createdMemories            Memory[]             @relation("MemoryCreator")
   memoryTagReconsents        MemoryTagGuard[]     @relation("MemoryTagGuardReconsentedBy")
   memoryLikes                MemoryLike[]
+  createdBoards              Board[]              @relation("BoardCreator")
 
   @@map("auth_user")
 }
@@ -288,6 +289,7 @@ model Family {
   siblingOrders       SiblingOrder[]
   treeRoots           TreeRoot[]
   memories            Memory[]
+  boards              Board[]
 
   @@map("family")
 }
@@ -1105,3 +1107,47 @@ model MemoryPublishedScene {
   @@index([mediaId])
   @@map("memory_published_scene")
 }
+
+// ---------- Memory Boards (IT-013) ----------
+
+enum BoardTheme {
+  memory
+  good_day
+  travel
+
+  @@map("board_theme")
+}
+
+enum BoardStatus {
+  active
+  archived
+
+  @@map("board_status")
+}
+
+model Board {
+  id            String      @id @default(uuid()) @db.Uuid
+  familyId      String      @db.Uuid
+  family        Family      @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  creatorUserId String      @db.Uuid
+  creator       User        @relation("BoardCreator", fields: [creatorUserId], references: [id], onDelete: Restrict)
+  name          String
+  description   String?
+  theme         BoardTheme  @default(memory)
+  sheetX        Int         @default(0)
+  sheetY        Int         @default(0)
+  sheetWidth    Int         @default(960)
+  sheetHeight   Int         @default(640)
+  boardRevision Int         @default(1)
+  spaceRevision Int         @default(1)
+  status        BoardStatus @default(active)
+  archivedAt    DateTime?   @db.Timestamptz(3)
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime    @updatedAt @db.Timestamptz(3)
+
+  @@index([familyId, createdAt])
+  @@index([familyId, status])
+  @@index([creatorUserId])
+  @@map("board")
+}
+
