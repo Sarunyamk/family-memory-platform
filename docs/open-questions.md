@@ -1,6 +1,6 @@
 # คำถามที่ยังเปิด / Decisions ที่รออยู่
 
-อัปเดต: 2026-12-28 — เอกสารนี้แยก **ข้อตัดสินใจที่ยังเปิดอยู่จริง** ออกจากประวัติ OQ เดิม; รายละเอียดสถานะงานอยู่ใน [STATUS](STATUS.md) และ [work-plan](work-plan.md)
+อัปเดต: 2026-12-29 — เอกสารนี้แยก **ข้อตัดสินใจที่ยังเปิดอยู่จริง** ออกจากประวัติ OQ เดิม; รายละเอียดสถานะงานอยู่ใน [STATUS](STATUS.md) และ [work-plan](work-plan.md)
 
 ## สถานะรวม
 
@@ -16,6 +16,7 @@
 | OPEN-02 | **Ops20 / D1–D4 runtime & capacity** | GB/system storage cap, cleanup scheduler cadence/lease/owner, alert/observability thresholds, key custody/runbook, backup/restore drill (media 1+1, DB 2 weekly snapshots ตาม ADR-0045), staging/production env/access, free-tier capacity proof | ผู้ใช้ Project Owner + Ops | [ops-go-live-draft](ops-go-live-draft.md), [ADR-0045](adr/0045-backup-policy-media-one-plus-one-db-two-weekly.md), [test-plan-draft](test-plan-draft.md), [work-plan](work-plan.md) Phase 6 |
 | OPEN-05 | **Device / proof inputs** | เครื่อง iPhone/Android จริง, ไฟล์ HEIC/HEIF/วิดีโอตัวอย่างจริง, บัญชี/สิทธิ์สำหรับ proof/staging/production, อนุมัติ production migration deploy | ผู้ใช้ Project Owner | [work-plan](work-plan.md) Phase 6, [proof-setup-checklist](proof-setup-checklist.md), [test-plan-draft](test-plan-draft.md) |
 | OPEN-06 | **Runtime values ที่ยังเป็น baseline รอพิสูจน์** | ค่า rate-limit/lease/TTL/capacity บางค่าเป็น v1 candidate/provisional ต้องพิสูจน์กับ environment จริง (ไม่ใช่ blocker ของ Phase 0) | Ops/QA/ผู้ใช้ | [api-parameter-register](api-parameter-register.md), [cross-cutting contract](api-cross-cutting-contract.md), [ADR-0046](adr/0046-v1-freeze-and-phase0-gate.md) §5 |
+| OPEN-07 | **Board core validation/contract assumptions (IT-013A)** | ยืนยัน/ปรับค่าชั่วคราวก่อนปิด UI/contract: name ≤80, description ≤500, sheet x/y ±100000, width 320–4096, height 240–4096, default sheet 960×640 ที่ (0,0), list ordering `createdAt asc,id asc`, `confirmActiveEdits` ยังไม่มีผลจนมี edit session จริง, delete ใช้เฉพาะ `expectedBoardRevision`; ตรวจกับ IT-013B objects/reactions + IT-013C/D UI + QA | ผู้ใช้ + API/UI/QA | [ADR-0135](adr/0135-it013a-board-core-api-and-assumptions.md), [boards](boards.md), [api-action-contract-modules](api-action-contract-modules.md) §2, [work-plan](work-plan.md) ขั้น 2 |
 
 ## ประวัติ OQ เดิมที่ resolved แล้ว (ไม่เปิดซ้ำ)
 
