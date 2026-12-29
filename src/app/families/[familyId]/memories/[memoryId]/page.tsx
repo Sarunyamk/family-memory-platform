@@ -17,8 +17,16 @@ import { MemoryLikeControl } from "@/features/memories/components/memory-like-co
 import { MemoryLikeProvider } from "@/features/memories/components/memory-like-provider";
 import { MemoryMascotPeek } from "@/features/memories/components/memory-mascot-peek";
 import { MemoryTagActions } from "@/features/memories/components/memory-tag-actions";
+import { getDatePartsInTimeZone } from "@/domain/members/birth-date";
+import { MemoryAnniversaryNote } from "@/features/memories/components/memory-anniversary-note";
+import { MemoryFirstSprout } from "@/features/memories/components/memory-first-sprout";
+import { MemoryRemembranceFade } from "@/features/memories/components/memory-remembrance-fade";
 import { loadMemoryDetailPageData } from "@/features/memories/server/load-memory-detail-page-data";
 import { buildMemoryDetailDisplay } from "@/features/memories/utils/build-memory-detail-display";
+import {
+  isOldMemoryPhoto,
+  resolveMemoryAnniversaryYears,
+} from "@/features/memories/utils/memory-milestones";
 
 export const dynamic = "force-dynamic";
 
@@ -73,6 +81,20 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
     : null;
   const canEditDraft = draftInitialValues !== null && display.status !== "archived";
   const storyReaderMode = !display.isDraftOnly;
+  const todayParts = getDatePartsInTimeZone(new Date(), context.family.timezone);
+  const todayYearBE = todayParts.year + 543;
+  const publishedEdition = data.detail.published;
+  const anniversaryYears = publishedEdition
+    ? resolveMemoryAnniversaryYears(publishedEdition.eventDate, {
+        yearBE: todayYearBE,
+        month: todayParts.month,
+        day: todayParts.day,
+      })
+    : null;
+  const oldPhotoReveal = publishedEdition
+    ? isOldMemoryPhoto(publishedEdition.eventDate, todayYearBE)
+    : false;
+  const isFirstPublishedMemory = display.status === "published" && data.publishedMemoryCount === 1;
 
   return (
     <FamilyAppShell activeNav="stories" viewer={context.viewer} family={context.shellFamily}>
@@ -113,6 +135,16 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
             <Badge tone="neutral">{display.audienceLabel}</Badge>
           </div>
         </ScrollReveal>
+
+        <MemoryFirstSprout
+          familyId={familyId}
+          memoryId={display.memoryId}
+          isFirstPublished={isFirstPublishedMemory}
+        />
+        {storyReaderMode && data.remembranceNames.length > 0 ? (
+          <MemoryRemembranceFade names={data.remembranceNames} />
+        ) : null}
+        {storyReaderMode ? <MemoryAnniversaryNote years={anniversaryYears} /> : null}
 
         {display.canManage ? (
           <MemoryLifecycleActions
@@ -209,6 +241,7 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
                     key={`player-${display.memoryId}-${display.scenes.length}`}
                     familyId={familyId}
                     scenes={display.scenes}
+                    oldPhotoReveal={oldPhotoReveal}
                   />
                 </ScrollReveal>
                 <MemorySceneAlbumFan familyId={familyId} scenes={display.scenes} />

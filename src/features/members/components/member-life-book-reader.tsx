@@ -242,6 +242,19 @@ export function MemberLifeBookReader({
           </Button>
         </div>
       ) : null}
+      {reader.open && reader.isLast ? (
+        <p data-life-book-final-note="true" className="our-life-book-final-note" role="note">
+          <span className="our-life-book-final-note__kicker">
+            {MEMBER_LIFE_BOOK_CONTENT.readerFinalKicker}
+          </span>
+          <span className="our-life-book-final-note__title">
+            {MEMBER_LIFE_BOOK_CONTENT.readerFinalTitle}
+          </span>
+          <span className="our-life-book-final-note__body">
+            {MEMBER_LIFE_BOOK_CONTENT.readerFinalNote}
+          </span>
+        </p>
+      ) : null}
     </div>
   ) : null;
 }

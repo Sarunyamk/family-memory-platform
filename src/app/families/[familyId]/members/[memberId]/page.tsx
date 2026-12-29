@@ -1,7 +1,13 @@
 import { VerifiedNotice } from "@/components/motion/verified-notice";
 import { ButtonLink } from "@/components/ui/button-link";
+import {
+  formatCalendarDateKey,
+  getDatePartsInTimeZone,
+  resolveBirthdayTriggerOnDate,
+} from "@/domain/members/birth-date";
 import { FamilyAppShell } from "@/features/families/components/family-app-shell";
 import { loadFamilyPageContext } from "@/features/families/server/load-family-page";
+import { MemberBirthdayCelebration } from "@/features/members/components/member-birthday-celebration";
 import { MemberLifeBookEmpty } from "@/features/members/components/member-life-book-empty";
 import { MemberLifeBookSection } from "@/features/members/components/member-life-book-section";
 import { MemberProfileBookExperience } from "@/features/members/components/member-profile-book-experience";
@@ -39,6 +45,12 @@ export default async function MemberProfilePage({ params, searchParams }: Member
   const profile = buildMemberProfileDetailView(data.lifeBook.member);
   const relatives = buildMemberRelativeGroupViews(data.relatives);
   const memories = data.lifeBook.memories.map(buildLifeBookMemoryView);
+  const today = getDatePartsInTimeZone(new Date(), context.family.timezone);
+  const birthday = resolveBirthdayTriggerOnDate(
+    { lifeStatus: profile.lifeStatus, birthMonth: profile.birthMonth, birthDay: profile.birthDay },
+    { month: today.month, day: today.day },
+  );
+  const birthdayDateKey = formatCalendarDateKey(today);
   const canManageRelationships = context.family.effectiveCapabilities.includes("graph.manage");
   const canManageGeneration = context.family.effectiveCapabilities.includes("graph.manage");
   const canDeleteMember = context.family.effectiveCapabilities.includes("graph.manage");
@@ -77,6 +89,15 @@ export default async function MemberProfilePage({ params, searchParams }: Member
           <VerifiedNotice
             message={profileNoticeMessage}
             className="rounded-xl border border-success/40 bg-success-soft/60 px-3 py-2.5"
+          />
+        ) : null}
+        {birthday.active && birthday.mode ? (
+          <MemberBirthdayCelebration
+            familyId={familyId}
+            memberId={memberId}
+            nickname={profile.nickname}
+            mode={birthday.mode}
+            dateKey={birthdayDateKey}
           />
         ) : null}
         <MemberProfileBookExperience

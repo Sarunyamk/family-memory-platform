@@ -14,6 +14,8 @@ export type MemoryDetailPageData = {
   members: Array<{ memberId: string; nickname: string }>;
   groups: Array<{ groupId: string; name: string }>;
   viewerTagActions: ViewerMemoryTagActions;
+  publishedMemoryCount: number;
+  remembranceNames: string[];
 };
 
 /** Server initial data for a single Memory detail page. */
@@ -29,10 +31,10 @@ export async function loadMemoryDetailPageData(params: {
     const tagIds = new Set(
       (detail.published?.tagMemberIds ?? detail.draft?.tagMemberIds ?? []).filter(Boolean),
     );
-    const [familyMembers, familyGroups, ownedMemberRows] = await Promise.all([
+    const [familyMembers, familyGroups, ownedMemberRows, publishedMemoryCount] = await Promise.all([
       db.member.findMany({
         where: { familyId, deletedAt: null },
-        select: { id: true, nickname: true },
+        select: { id: true, nickname: true, lifeStatus: true },
         orderBy: [{ nickname: "asc" }, { id: "asc" }],
       }),
       db.group.findMany({
@@ -44,6 +46,9 @@ export async function loadMemoryDetailPageData(params: {
         where: { familyId, deletedAt: null, ownerUserId: actor.id },
         select: { id: true, nickname: true },
         orderBy: [{ nickname: "asc" }, { id: "asc" }],
+      }),
+      db.memory.count({
+        where: { familyId, status: { in: ["published", "archived"] } },
       }),
     ]);
     const members = familyMembers.map((member) => ({
@@ -72,6 +77,10 @@ export async function loadMemoryDetailPageData(params: {
         visibleTagMemberIds: [...tagIds],
         guards: guardRows,
       }),
+      publishedMemoryCount,
+      remembranceNames: familyMembers
+        .filter((member) => tagIds.has(member.id) && member.lifeStatus === "deceased")
+        .map((member) => member.nickname),
     };
   } catch (error) {
     if (error instanceof ApiError) notFound();

@@ -300,6 +300,15 @@ export function LifeBookShelfOverlay({ familyId, book, onClose }: LifeBookShelfO
             {reader.pageStatus}
           </p>
         </div>
+        {reader.coverOpen && reader.hasMemories && reader.isLast && !reader.leaf ? (
+          <p
+            data-shelf-final-note="true"
+            className="our-shelf-final-note our-life-book-final-note"
+            role="note"
+          >
+            {LIFE_BOOK_SHELF_CONTENT.finalNote}
+          </p>
+        ) : null}
         <p className="our-shelf-drag-hint">{LIFE_BOOK_SHELF_CONTENT.dragHint}</p>
       </div>
     </div>

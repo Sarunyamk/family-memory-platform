@@ -45,9 +45,14 @@ function PlayerVideo({
 export type MemoryScenePlayerProps = {
   familyId: string;
   scenes: readonly MemoryDetailSceneDisplay[];
+  oldPhotoReveal?: boolean;
 };
 
-export function MemoryScenePlayer({ familyId, scenes }: MemoryScenePlayerProps) {
+export function MemoryScenePlayer({
+  familyId,
+  scenes,
+  oldPhotoReveal = false,
+}: MemoryScenePlayerProps) {
   const player = useMemoryScenePlayer(scenes.length);
   const scene = scenes[player.currentIndex];
   const sceneMotionClass =
@@ -75,11 +80,13 @@ export function MemoryScenePlayer({ familyId, scenes }: MemoryScenePlayerProps) 
         className={joinClassNames("memory-player-scene flex flex-col gap-3", sceneMotionClass)}
       >
         <div
-          className={
+          data-old-photo-reveal={oldPhotoReveal ? "true" : undefined}
+          className={joinClassNames(
             scene.mediaType === "video"
               ? "relative aspect-video w-full overflow-hidden rounded-xl border border-gold-soft/70 bg-gold-pale/60"
-              : "relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-gold-soft/70 bg-gold-pale/60"
-          }
+              : "relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-gold-soft/70 bg-gold-pale/60",
+            oldPhotoReveal ? "our-old-photo-reveal" : null,
+          )}
         >
           {scene.mediaId && !scene.unavailableReason ? (
             scene.mediaType === "video" ? (

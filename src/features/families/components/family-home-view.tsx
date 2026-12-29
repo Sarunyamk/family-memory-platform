@@ -5,6 +5,7 @@ import { AtteeMascot } from "@/components/mascot/attee-mascot";
 import type { ViewerContext } from "@/server/families/viewer-context";
 import { FAMILY_CONTENT } from "../constants/family-content";
 import { FamilyCard } from "./family-card";
+import { FamilyWelcomeBack } from "./family-welcome-back";
 
 export function FamilyHomeView({ viewer }: { viewer: ViewerContext }) {
   const displayName = viewer.user.username ?? "ผู้ใช้";
@@ -21,6 +22,7 @@ export function FamilyHomeView({ viewer }: { viewer: ViewerContext }) {
           </p>
         </header>
       </ScrollReveal>
+      <FamilyWelcomeBack displayName={displayName} />
       {viewer.families.length === 0 ? (
         <ScrollReveal delay={0.06}>
           <EmptyState

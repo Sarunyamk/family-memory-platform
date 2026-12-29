@@ -118,6 +118,8 @@ export type MemberProfileDetailView = {
   initial: string;
   alias: string | null;
   lifeStatus: MemberLifeStatus;
+  birthMonth: number | null;
+  birthDay: number | null;
   effectiveGeneration: number;
   computedGeneration: number;
   hasOverride: boolean;

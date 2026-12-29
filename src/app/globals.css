@@ -4414,3 +4414,483 @@
     animation: none;
   }
 }
+
+
+/* M6.3/M6.4 celebration & return moments + M6.6 trigger polish */
+.our-birthday-celebration {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--or-gold-decor) 55%, var(--or-border));
+  border-radius: var(--or-radius-lg);
+  background:
+    radial-gradient(circle at 12% 20%, color-mix(in srgb, var(--or-gold-pale) 82%, transparent), transparent 42%),
+    linear-gradient(135deg, color-mix(in srgb, var(--or-accent-soft) 72%, var(--or-surface)), var(--or-surface));
+  padding: 14px 16px;
+  box-shadow: var(--or-shadow-soft);
+}
+
+.our-birthday-decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.our-birthday-balloon {
+  position: absolute;
+  top: -6px;
+  width: 20px;
+  height: 26px;
+  border-radius: 50% 50% 46% 46%;
+  opacity: 0.55;
+  box-shadow: inset -3px -4px 0 rgb(0 0 0 / 0.06);
+}
+
+.our-birthday-balloon::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1px;
+  height: 26px;
+  background: color-mix(in srgb, var(--or-gold-decor) 60%, transparent);
+}
+
+.our-birthday-balloon--one {
+  right: 10%;
+  background: color-mix(in srgb, var(--or-accent) 62%, var(--or-gold-pale));
+}
+
+.our-birthday-balloon--two {
+  right: 20%;
+  top: 8px;
+  transform: scale(0.8);
+  background: color-mix(in srgb, var(--or-attee-gold) 72%, var(--or-gold-pale));
+}
+
+.our-birthday-balloon--three {
+  right: 30%;
+  top: -14px;
+  transform: scale(0.68);
+  background: color-mix(in srgb, var(--or-attee-leaf) 62%, var(--or-gold-pale));
+}
+
+.our-birthday-confetti {
+  position: absolute;
+  top: -10px;
+  left: var(--confetti-x, 12%);
+  width: 6px;
+  height: 10px;
+  border-radius: 2px;
+  opacity: 0;
+  background: var(--confetti-color, var(--or-gold-decor));
+}
+
+.our-birthday-confetti--1 { --confetti-x: 8%; --confetti-color: var(--or-accent); --confetti-delay: 0ms; }
+.our-birthday-confetti--2 { --confetti-x: 17%; --confetti-color: var(--or-attee-gold); --confetti-delay: 120ms; }
+.our-birthday-confetti--3 { --confetti-x: 27%; --confetti-color: var(--or-attee-leaf); --confetti-delay: 60ms; }
+.our-birthday-confetti--4 { --confetti-x: 38%; --confetti-color: var(--or-gold-decor); --confetti-delay: 180ms; }
+.our-birthday-confetti--5 { --confetti-x: 48%; --confetti-color: var(--or-accent); --confetti-delay: 40ms; }
+.our-birthday-confetti--6 { --confetti-x: 59%; --confetti-color: var(--or-attee-gold); --confetti-delay: 150ms; }
+.our-birthday-confetti--7 { --confetti-x: 69%; --confetti-color: var(--or-attee-leaf); --confetti-delay: 90ms; }
+.our-birthday-confetti--8 { --confetti-x: 78%; --confetti-color: var(--or-accent); --confetti-delay: 210ms; }
+
+.our-birthday-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.our-birthday-mascot {
+  flex: none;
+}
+
+.our-birthday-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--or-accent);
+}
+
+.our-birthday-title {
+  margin: 2px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--or-ink);
+}
+
+.our-birthday-message,
+.our-birthday-static-note {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--or-ink-2);
+}
+
+.our-birthday-static-note {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--or-muted);
+}
+
+.our-birthday-celebration[data-birthday-animated="true"] .our-birthday-balloon--one {
+  animation: our-birthday-balloon-float 2.8s ease-in-out infinite alternate;
+}
+
+.our-birthday-celebration[data-birthday-animated="true"] .our-birthday-balloon--two {
+  animation: our-birthday-balloon-float 3.2s ease-in-out 200ms infinite alternate;
+}
+
+.our-birthday-celebration[data-birthday-animated="true"] .our-birthday-balloon--three {
+  animation: our-birthday-balloon-float 2.5s ease-in-out 100ms infinite alternate;
+}
+
+.our-birthday-celebration[data-birthday-animated="true"] .our-birthday-confetti {
+  animation: our-birthday-confetti-fall 1700ms cubic-bezier(0.22, 0.6, 0.4, 1) var(--confetti-delay, 0ms) both;
+}
+
+@keyframes our-birthday-balloon-float {
+  from { translate: 0 0; }
+  to { translate: 0 7px; }
+}
+
+@keyframes our-birthday-confetti-fall {
+  0% { opacity: 0; transform: translateY(-12px) rotate(0deg); }
+  12% { opacity: 1; }
+  70% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(130px) rotate(260deg); }
+}
+
+.our-welcome-back {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid color-mix(in srgb, var(--or-attee-leaf) 42%, var(--or-border));
+  border-radius: var(--or-radius-lg);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--or-primary-soft) 72%, var(--or-surface)), var(--or-surface));
+  padding: 10px 14px;
+  box-shadow: var(--or-shadow-soft);
+}
+
+.our-welcome-back-mascot {
+  flex: none;
+}
+
+.our-welcome-back-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--or-ink);
+}
+
+.our-welcome-back-description {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--or-ink-2);
+}
+
+.our-welcome-back-dismiss {
+  flex: none;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--or-primary) 22%, var(--or-border));
+  border-radius: var(--or-radius-pill);
+  background: color-mix(in srgb, var(--or-surface) 90%, transparent);
+  color: var(--or-ink-2);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.our-welcome-back-dismiss:hover {
+  background: var(--or-primary-soft);
+}
+
+.our-welcome-back-dismiss:focus-visible {
+  outline: var(--or-focus-ring);
+  outline-offset: 2px;
+}
+
+.our-first-memory-sprout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--or-attee-leaf) 48%, var(--or-border));
+  border-radius: var(--or-radius-lg);
+  background:
+    radial-gradient(circle at 8% 24%, color-mix(in srgb, var(--or-attee-leaf) 24%, transparent), transparent 44%),
+    linear-gradient(135deg, color-mix(in srgb, var(--or-primary-soft) 64%, var(--or-surface)), var(--or-surface));
+  padding: 12px 16px;
+  box-shadow: var(--or-shadow-soft);
+}
+
+.our-first-memory-sprout__art {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  color: var(--or-primary);
+}
+
+.our-first-memory-sprout__soil {
+  stroke: color-mix(in srgb, var(--or-gold-decor) 68%, var(--or-border));
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.our-first-memory-sprout__stem {
+  stroke: color-mix(in srgb, var(--or-primary) 78%, var(--or-attee-leaf));
+  stroke-width: 3;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: our-first-memory-stem 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.our-first-memory-sprout__leaf {
+  fill: color-mix(in srgb, var(--or-attee-leaf) 78%, var(--or-primary-soft));
+  stroke: color-mix(in srgb, var(--or-primary) 58%, var(--or-attee-leaf));
+  stroke-width: 1.4;
+  transform-box: fill-box;
+}
+
+.our-first-memory-sprout__leaf--left {
+  transform-origin: 100% 100%;
+  animation: our-first-memory-leaf-left 760ms cubic-bezier(0.19, 0.8, 0.27, 1) 80ms both;
+}
+
+.our-first-memory-sprout__leaf--right {
+  transform-origin: 0% 100%;
+  animation: our-first-memory-leaf-right 760ms cubic-bezier(0.19, 0.8, 0.27, 1) 160ms both;
+}
+
+@keyframes our-first-memory-stem {
+  from { transform: scaleY(0.1); opacity: 0; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+@keyframes our-first-memory-leaf-left {
+  from { transform: scale(0.05) rotate(18deg); opacity: 0; }
+  to { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes our-first-memory-leaf-right {
+  from { transform: scale(0.05) rotate(-18deg); opacity: 0; }
+  to { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.our-first-memory-sprout__badge {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--or-primary);
+}
+
+.our-first-memory-sprout__title {
+  margin: 2px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--or-ink);
+}
+
+.our-first-memory-sprout__description {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--or-ink-2);
+}
+
+.our-first-memory-sprout__mascot {
+  flex: none;
+}
+
+.our-memory-anniversary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid color-mix(in srgb, var(--or-accent) 34%, var(--or-border));
+  border-radius: var(--or-radius-lg);
+  background: color-mix(in srgb, var(--or-accent-soft) 42%, var(--or-surface));
+  padding: 10px 14px;
+  animation: our-memory-anniversary-in 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.our-memory-anniversary__icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  place-items: center;
+  border-radius: var(--or-radius-pill);
+  background: var(--or-surface);
+  color: var(--or-accent);
+  box-shadow: var(--or-shadow-soft);
+  animation: our-memory-anniversary-heart 1.8s ease-in-out 200ms 2 alternate;
+}
+
+.our-memory-anniversary__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--or-ink);
+}
+
+.our-memory-anniversary__note {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--or-ink-2);
+}
+
+@keyframes our-memory-anniversary-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes our-memory-anniversary-heart {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+
+.our-memory-remembrance {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--or-gold-decor) 44%, var(--or-border));
+  border-radius: var(--or-radius-lg);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--or-paper) 88%, var(--or-surface)), var(--or-surface));
+  padding: 12px 16px;
+}
+
+.our-memory-remembrance__veil {
+  position: absolute;
+  inset: -30%;
+  background: radial-gradient(circle at 30% 50%, color-mix(in srgb, var(--or-gold-pale) 85%, transparent), transparent 62%);
+  opacity: 0.75;
+  pointer-events: none;
+  animation: our-memory-remembrance-glow 5.2s ease-in-out infinite alternate;
+}
+
+.our-memory-remembrance__content {
+  position: relative;
+  z-index: 1;
+}
+
+.our-memory-remembrance__eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--or-gold);
+}
+
+.our-memory-remembrance__message {
+  margin: 3px 0 0;
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: var(--or-ink);
+}
+
+@keyframes our-memory-remembrance-glow {
+  from { opacity: 0.45; transform: translateX(-3%); }
+  to { opacity: 0.85; transform: translateX(3%); }
+}
+
+.our-old-photo-reveal {
+  animation: our-old-photo-in 1200ms cubic-bezier(0.22, 0.6, 0.4, 1) both;
+}
+
+@keyframes our-old-photo-in {
+  from { opacity: 0.45; filter: sepia(0.55) saturate(0.65) contrast(0.96); transform: scale(1.025); }
+  to { opacity: 1; filter: none; transform: none; }
+}
+
+.our-life-book-final-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  border-top: 1px dashed color-mix(in srgb, var(--or-gold-decor) 46%, transparent);
+  padding-top: 10px;
+  text-align: center;
+  animation: our-life-book-final-in 520ms ease-out both;
+}
+
+.our-life-book-final-note__kicker {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--or-gold);
+}
+
+.our-life-book-final-note__title {
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--or-ink);
+}
+
+.our-life-book-final-note__body {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--or-ink-2);
+}
+
+.our-shelf-final-note {
+  border: 0;
+  padding: 6px 0 0;
+  color: var(--or-gold-pale);
+  font-size: 11.5px;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+@keyframes our-life-book-final-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .our-birthday-balloon,
+  .our-birthday-confetti,
+  .our-first-memory-sprout__art *,
+  .our-memory-anniversary,
+  .our-memory-anniversary__icon,
+  .our-memory-remembrance__veil,
+  .our-old-photo-reveal,
+  .our-life-book-final-note {
+    animation: none !important;
+  }
+
+  .our-birthday-confetti {
+    display: none;
+  }
+
+  .our-birthday-balloon {
+    translate: none;
+  }
+
+  .our-old-photo-reveal {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}

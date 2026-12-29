@@ -16,5 +16,8 @@ export const MEMBER_LIFE_BOOK_CONTENT = {
   readerNext: "หน้าถัดไป",
   readerArchivedBadge: "เก็บถาวร",
   readerDetailLink: "ดูรายละเอียดความทรงจำ",
+  readerFinalKicker: "ท้ายเล่ม",
+  readerFinalTitle: "จบเล่มความทรงจำนี้",
+  readerFinalNote: "เรื่องราวและความรักของครอบครัวจะยังคงดำเนินต่อไปในทุกวันข้างหน้า",
   openFromCard: "เปิด Life Book",
 } as const;

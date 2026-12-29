@@ -13,6 +13,8 @@ export function buildMemberProfileDetailView(source: MemberProfileSource): Membe
     initial: card.initial,
     alias: card.alias,
     lifeStatus: card.lifeStatus,
+    birthMonth: source.birthMonth,
+    birthDay: source.birthDay,
     effectiveGeneration: card.effectiveGeneration,
     computedGeneration: source.computedGeneration,
     hasOverride: source.hasOverride,

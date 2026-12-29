@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   daysInBirthMonth,
+  formatCalendarDateKey,
   formatMemberBirthDate,
+  getDatePartsInTimeZone,
   isLeapBuddhistYear,
   isValidBirthDay,
   isValidBirthMonth,
@@ -173,5 +175,23 @@ describe("member birth date domain rules", () => {
         { month: 3, day: 15 },
       ),
     ).toEqual({ active: false, mode: null });
+  });
+
+  it("resolves calendar date parts and daily keys in the family timezone", () => {
+    const instantNearNewYear = new Date("2026-12-31T18:30:00.000Z");
+    expect(getDatePartsInTimeZone(instantNearNewYear, "Asia/Bangkok")).toEqual({
+      year: 2027,
+      month: 1,
+      day: 1,
+    });
+    expect(getDatePartsInTimeZone(instantNearNewYear, "UTC")).toEqual({
+      year: 2026,
+      month: 12,
+      day: 31,
+    });
+    expect(formatCalendarDateKey(getDatePartsInTimeZone(instantNearNewYear, "Asia/Bangkok"))).toBe(
+      "2027-01-01",
+    );
+    expect(formatCalendarDateKey({ year: 2026, month: 3, day: 5 })).toBe("2026-03-05");
   });
 });

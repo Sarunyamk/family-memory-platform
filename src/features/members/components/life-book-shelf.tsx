@@ -1,5 +1,6 @@
 "use client";
 
+import { AtteeMascot } from "@/components/mascot/attee-mascot";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ButtonLink } from "@/components/ui/button-link";
 import { MediaImage } from "@/features/media/components/media-image";
@@ -198,6 +199,7 @@ export function LifeBookShelf({ familyId, books }: LifeBookShelfProps) {
         </div>
       ) : (
         <EmptyState
+          illustration={<AtteeMascot size="md" state="empty" className="mx-auto" />}
           title={LIFE_BOOK_SHELF_CONTENT.emptyTitle}
           description={LIFE_BOOK_SHELF_CONTENT.emptyDescription}
           action={

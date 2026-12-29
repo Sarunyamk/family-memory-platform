@@ -151,6 +151,50 @@ export type BirthdayTriggerState = {
   mode: "exact_day" | "birth_month" | null;
 };
 
+export type CalendarDateParts = {
+  year: number;
+  month: number;
+  day: number;
+};
+
+/** Calendar date parts for a fixed instant in the Family's IANA timezone. */
+export function getDatePartsInTimeZone(date: Date, timeZone: string): CalendarDateParts {
+  const resolvedTimeZone = timeZone || "Asia/Bangkok";
+  try {
+    const formatter = new Intl.DateTimeFormat("en-US", {
+      timeZone: resolvedTimeZone,
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+    });
+    const parts = formatter.formatToParts(date);
+    const valueOf = (type: Intl.DateTimeFormatPartTypes): number =>
+      Number(parts.find((part) => part.type === type)?.value ?? "0");
+    const partsResult = {
+      year: valueOf("year"),
+      month: valueOf("month"),
+      day: valueOf("day"),
+    };
+    if (partsResult.year > 0 && partsResult.month >= 1 && partsResult.day >= 1) {
+      return partsResult;
+    }
+  } catch {
+    // Fall back to UTC below if the runtime rejects the configured timezone.
+  }
+  return {
+    year: date.getUTCFullYear(),
+    month: date.getUTCMonth() + 1,
+    day: date.getUTCDate(),
+  };
+}
+
+/** Stable YYYY-MM-DD key for once-per-day trigger storage. */
+export function formatCalendarDateKey(parts: CalendarDateParts): string {
+  const month = String(parts.month).padStart(2, "0");
+  const day = String(parts.day).padStart(2, "0");
+  return `${parts.year}-${month}-${day}`;
+}
+
 /**
  * Birthday eligibility per ADR-0130: day present → exact day; month-only →
  * eligible throughout the birth month; deceased members are excluded.

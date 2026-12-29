@@ -41,5 +41,6 @@ export const LIFE_BOOK_SHELF_CONTENT = {
   closeOverlayLabel: "ปิดหน้าต่าง Life Book",
   dragHint:
     "ลากหน้าขวาไปซ้าย = หน้าถัดไป · ลากหน้าซ้ายไปขวา = ย้อนกลับ · แตะปก/ขอบซ้ายหรือปัดพ้นหน้าสุดท้าย = ปิดหนังสือ · reduced motion เปลี่ยนหน้าทันที",
+  finalNote: "จบเล่มความทรงจำนี้ — เรื่องราวของครอบครัวยังคงดำเนินต่อไป",
   pageNumberPrefix: "",
 } as const;
