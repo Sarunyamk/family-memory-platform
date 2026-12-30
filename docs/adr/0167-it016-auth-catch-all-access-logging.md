@@ -1,7 +1,7 @@
 # ADR-0167 — IT-016 increment 11 Auth catch-all access logging
 
 วันที่: 2026-12-31
-สถานะ: implemented + verified 2026-12-31 (awaiting user review/commit; ยังไม่ commit/push)
+สถานะ: implemented + verified + committed 2026-12-31 (code `30a826b`; docs commit แยก topic)
 เกี่ยวข้อง: [ADR-0165](0165-it016-per-request-api-access-logging.md), [ADR-0157](0157-it016-structured-server-logging-and-redaction.md), [ADR-0163](0163-it016-csp-report-uri-collector.md), [api-cross-cutting-contract.md](../api-cross-cutting-contract.md) §2.1, [work-plan.md](../work-plan.md) IT-016
 
 ## บริบท / ขอบเขต

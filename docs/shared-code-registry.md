@@ -1062,7 +1062,7 @@
 - `runApiRoute(request, requestId, handler)`: วัด latency และ log `api.request` ทุก branch (success / ApiError / unknown error → ยัง log `api.unhandled_error` + generic 500); mechanical update 124 call sites ใน 97 route files; coverage test `src/server/http/api-route-access-log-coverage.test.ts` บังคับ non-exempt route ใช้ `runApiRoute(request, requestId` (exempt 3: auth catch-all, health, security/csp-report)
 - Evidence: unit **547 passed/50 skipped** (174/14; +6 tests: access-log 3, run-api-route 3 total (+1), coverage 2), format/lint (0 warnings)/typecheck/test/build ผ่าน; targeted smoke `smoke-it016-inc10-access-log.mjs` PASS (GET /api/me?token=secret-query 200 → `api.request` route `/api/me` success durationMs 4150 requestId UUID; unauth GET /api/families/{id}/boards?secret=abc 401 → route `/api/families/:id/boards` client_error; log ไม่มี query/cookie/csrf; cleanup DB 0) — ดูรายละเอียด/ข้อจำกัดใน ADR-0165
 
-## หมายเหตุ IT-016 increment 11 — Auth catch-all access logging (2026-12-31, awaiting review/commit, ADR-0167)
+## หมายเหตุ IT-016 increment 11 — Auth catch-all access logging (2026-12-31, committed `30a826b`, ADR-0167)
 
 - `src/app/api/auth/[...all]/route.ts` GET/POST ผ่าน `runApiRoute(request, requestId, ...)` และส่ง `requestId` เดียวกันเข้า `handleAuthRequest(request, requestId)`; error envelope requestId ตรงกับ `api.request` log; unknown error → `api.unhandled_error` + generic 500
 - `src/server/auth/handler.ts`: `handleAuthRequest(request, requestId = randomUUID())` (caller เดิมไม่เปลี่ยน)
