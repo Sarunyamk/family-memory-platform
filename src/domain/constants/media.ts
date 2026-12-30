@@ -88,6 +88,11 @@ export const MEDIA_UPLOAD_POLICY = {
   uploadUrlTtlSeconds: 300,
   failedCleanupRetentionSeconds: 24 * 60 * 60,
   maxPresignedUploadBytes: MEDIA_LIMITS.videoInputMaxBytes,
+  // Provisional D5e upload authorization buckets (shared audit/media state).
+  maxAuthorizationsPerHourPerUser: 20,
+  authorizationWindowSeconds: 60 * 60,
+  maxConcurrentUploadsPerUser: 3,
+  concurrencyRetryAfterSeconds: 30,
 } as const;
 
 export const MEDIA_ACCESS_URL_POLICY = {

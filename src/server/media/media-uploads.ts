@@ -49,6 +49,11 @@ import {
   assertMediaUploadReplayAccess,
   requireActiveFamilyMembership,
 } from "./media-authorization";
+import {
+  assertUploadConcurrencyAvailable,
+  assertUploadLimitsAvailable,
+  lockUploadLimitsForUser,
+} from "./media-upload-limits";
 import { processMediaBuffer, type ProcessedMedia } from "./media-media-processor";
 import { sha256HexOfBytes } from "./r2-sigv4";
 import { createMediaStoredObjectKey, createMediaTempObjectKey } from "./media-storage-keys";
@@ -410,6 +415,8 @@ export async function initiateMediaUpload(params: {
   );
 
   await db.$transaction(async (tx) => {
+    await lockUploadLimitsForUser(tx, context.actor.id);
+    await assertUploadLimitsAvailable(tx, context.actor.id, now);
     await tx.mediaUpload.create({
       data: {
         id: uploadId,
@@ -1295,6 +1302,7 @@ export async function retryMediaUpload(params: {
       purpose: upload.purpose,
     });
   }
+  await assertUploadConcurrencyAvailable(db, owner.actor.id, now);
   if (upload.tempKey) {
     const deleted = await deleteStorageObjectBestEffort(storage, upload.tempKey);
     if (!deleted) throw serviceUnavailableError();
@@ -1314,6 +1322,8 @@ export async function retryMediaUpload(params: {
   );
   let renewed = false;
   await db.$transaction(async (tx) => {
+    await lockUploadLimitsForUser(tx, owner.actor.id);
+    await assertUploadConcurrencyAvailable(tx, owner.actor.id, now);
     const storageRenewed = await renewMediaUploadStorageReservation({
       tx,
       familyId,
