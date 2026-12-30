@@ -6,10 +6,14 @@ export function requestAcquireBoardEditSession(params: {
   boardId: string;
   objectId: string;
   clientInstanceId: string;
+  connectionId?: string;
 }): ReturnType<typeof sendJsonEnvelope<BoardEditSessionView>> {
   return sendJsonEnvelope<BoardEditSessionView>({
     url: `/api/families/${encodeURIComponent(params.familyId)}/boards/${encodeURIComponent(params.boardId)}/objects/${encodeURIComponent(params.objectId)}/edit-session`,
     method: "POST",
-    body: { clientInstanceId: params.clientInstanceId },
+    body: {
+      clientInstanceId: params.clientInstanceId,
+      ...(params.connectionId ? { connectionId: params.connectionId } : {}),
+    },
   });
 }

@@ -13,11 +13,8 @@ import {
   verifyRoomEditSession,
 } from "@/server/realtime/board-edit-session-room";
 import { assertBoardActive } from "./board-access";
+import { boardActorDisplayName } from "./board-actor-display-name";
 import { requireManagedBoardObject } from "./board-object-access";
-
-function actorDisplayName(actor: Pick<User, "username" | "displayUsername">): string {
-  return actor.username ?? actor.displayUsername ?? "ผู้ใช้";
-}
 
 /** Acquires a page-bound edit session after re-checking current object rights/status. */
 export async function acquireBoardObjectEditSession(params: {
@@ -27,8 +24,9 @@ export async function acquireBoardObjectEditSession(params: {
   boardId: string;
   objectId: string;
   clientInstanceId: string;
+  connectionId?: string;
 }): Promise<BoardEditSessionView> {
-  const { db, actor, familyId, boardId, objectId, clientInstanceId } = params;
+  const { db, actor, familyId, boardId, objectId, clientInstanceId, connectionId } = params;
   const managed = await requireManagedBoardObject({
     db,
     actor,
@@ -41,8 +39,9 @@ export async function acquireBoardObjectEditSession(params: {
     boardId,
     objectId,
     actorId: managed.actor.id,
-    actorDisplayName: actorDisplayName(managed.actor),
+    actorDisplayName: boardActorDisplayName(managed.actor),
     clientInstanceId,
+    ...(connectionId ? { connectionId } : {}),
   });
   return {
     editSessionId: session.editSessionId,
@@ -61,8 +60,10 @@ export async function renewBoardObjectEditSession(params: {
   objectId: string;
   editSessionId: string;
   clientInstanceId: string;
+  connectionId?: string;
 }): Promise<BoardEditSessionRenewView> {
-  const { db, actor, familyId, boardId, objectId, editSessionId, clientInstanceId } = params;
+  const { db, actor, familyId, boardId, objectId, editSessionId, clientInstanceId, connectionId } =
+    params;
   const managed = await requireManagedBoardObject({
     db,
     actor,
@@ -77,6 +78,7 @@ export async function renewBoardObjectEditSession(params: {
     actorId: managed.actor.id,
     clientInstanceId,
     editSessionId,
+    ...(connectionId ? { connectionId } : {}),
   });
 }
 

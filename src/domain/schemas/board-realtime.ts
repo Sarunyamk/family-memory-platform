@@ -16,6 +16,7 @@ export const boardRoomTicketPayloadSchema = z
     familyId: uuidSchema,
     userId: uuidSchema,
     sessionId: uuidSchema,
+    displayName: z.string().trim().min(1).max(120),
     iat: z.number().int().nonnegative(),
     exp: z.number().int().positive(),
   })
@@ -77,14 +78,73 @@ export const boardRoomErrorMessageSchema = z
   })
   .strict();
 
+export const boardRoomPresenceViewSchema = z
+  .object({
+    actorUserId: uuidSchema,
+    actorDisplayName: z.string().trim().min(1).max(120),
+    cid: uuidSchema,
+    selectionObjectId: uuidSchema.nullable(),
+    updatedAt: z.string().min(1),
+  })
+  .strict();
+
+export const boardRoomPresenceMessageSchema = z
+  .object({
+    type: z.literal("presence"),
+    presence: boardRoomPresenceViewSchema,
+  })
+  .strict();
+
+export const boardRoomPresenceSnapshotMessageSchema = z
+  .object({
+    type: z.literal("presence_snapshot"),
+    presences: z.array(boardRoomPresenceViewSchema).max(200),
+  })
+  .strict();
+
+export const boardRoomPresenceLeftMessageSchema = z
+  .object({
+    type: z.literal("presence_left"),
+    cid: uuidSchema,
+  })
+  .strict();
+
 export const boardRoomServerMessageSchema = z.discriminatedUnion("type", [
   boardRoomReadyMessageSchema,
   boardRoomEventMessageSchema,
   boardRoomPongMessageSchema,
   boardRoomErrorMessageSchema,
+  boardRoomPresenceMessageSchema,
+  boardRoomPresenceSnapshotMessageSchema,
+  boardRoomPresenceLeftMessageSchema,
 ]);
 
 export type BoardRoomServerMessage = z.infer<typeof boardRoomServerMessageSchema>;
+export type BoardRoomPresenceView = z.infer<typeof boardRoomPresenceViewSchema>;
+
+export const boardRoomClientPingMessageSchema = z.object({ type: z.literal("ping") }).strict();
+
+export const boardRoomClientPresenceMessageSchema = z
+  .object({
+    type: z.literal("presence"),
+    selectionObjectId: uuidSchema.nullable(),
+  })
+  .strict();
+
+export const boardRoomClientAuthMessageSchema = z
+  .object({
+    type: z.literal("auth"),
+    ticket: z.string().min(1).max(4096),
+  })
+  .strict();
+
+export const boardRoomClientMessageSchema = z.discriminatedUnion("type", [
+  boardRoomClientPingMessageSchema,
+  boardRoomClientPresenceMessageSchema,
+  boardRoomClientAuthMessageSchema,
+]);
+
+export type BoardRoomClientMessage = z.infer<typeof boardRoomClientMessageSchema>;
 
 export const boardRoomCursorDataSchema = z
   .object({

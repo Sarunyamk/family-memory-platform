@@ -2,8 +2,10 @@ import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   boardRealtimeTokenViewSchema,
+  boardRoomClientMessageSchema,
   boardRoomCursorDataSchema,
   boardRoomEventEnvelopeSchema,
+  boardRoomPresenceViewSchema,
   boardRoomReadyMessageSchema,
   boardRoomServerMessageSchema,
   boardRoomTicketPayloadSchema,
@@ -16,6 +18,7 @@ const baseTicket = {
   familyId: randomUUID(),
   userId: randomUUID(),
   sessionId: randomUUID(),
+  displayName: "owner",
   iat: 1_800_000_000,
   exp: 1_800_000_060,
 };
@@ -34,8 +37,47 @@ describe("board realtime schemas", () => {
     expect(boardRoomTicketPayloadSchema.parse(baseTicket)).toEqual(baseTicket);
     expect(() => boardRoomTicketPayloadSchema.parse({ ...baseTicket, extra: true })).toThrow();
     expect(() => boardRoomTicketPayloadSchema.parse({ ...baseTicket, v: 2 })).toThrow();
+    expect(() => boardRoomTicketPayloadSchema.parse({ ...baseTicket, displayName: " " })).toThrow();
     expect(() =>
       boardRoomTicketPayloadSchema.parse({ ...baseTicket, boardId: "not-a-uuid" }),
+    ).toThrow();
+  });
+
+  it("validates presence and client message payloads", () => {
+    const presence = {
+      actorUserId: baseTicket.userId,
+      actorDisplayName: "owner",
+      cid: randomUUID(),
+      selectionObjectId: null,
+      updatedAt: "2026-12-30T00:00:00.000Z",
+    };
+    expect(boardRoomPresenceViewSchema.parse(presence)).toEqual(presence);
+    expect(
+      boardRoomServerMessageSchema.parse({
+        type: "presence_snapshot",
+        presences: [presence],
+      }).type,
+    ).toBe("presence_snapshot");
+    expect(
+      boardRoomServerMessageSchema.parse({
+        type: "presence",
+        presence: { ...presence, selectionObjectId: randomUUID() },
+      }).type,
+    ).toBe("presence");
+    expect(
+      boardRoomServerMessageSchema.parse({ type: "presence_left", cid: presence.cid }).type,
+    ).toBe("presence_left");
+    expect(
+      boardRoomClientMessageSchema.parse({ type: "presence", selectionObjectId: null }).type,
+    ).toBe("presence");
+    expect(
+      boardRoomClientMessageSchema.parse({ type: "auth", ticket: "v1.payload.sig" }).type,
+    ).toBe("auth");
+    expect(() =>
+      boardRoomClientMessageSchema.parse({ type: "presence", selectionObjectId: "nope" }),
+    ).toThrow();
+    expect(() =>
+      boardRoomClientMessageSchema.parse({ type: "presence", selectionObjectId: null, extra: 1 }),
     ).toThrow();
   });
 

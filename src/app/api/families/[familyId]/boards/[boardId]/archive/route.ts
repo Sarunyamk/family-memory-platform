@@ -12,6 +12,7 @@ import { executeIdempotentMutation } from "@/server/idempotency/execute-idempote
 import { cancelBoardEditSessions } from "@/server/boards/board-edit-session";
 import { archiveBoard, assertBoardLifecycleReplayAccess } from "@/server/boards/board-lifecycle";
 import { notifyBoardRoomEvent } from "@/server/realtime/notify-board-room-event";
+import { revokeBoardRoomConnectionsForBoard } from "@/server/realtime/revoke-board-room-access";
 
 export const dynamic = "force-dynamic";
 
@@ -70,6 +71,7 @@ export async function POST(request: Request, context: Context): Promise<Response
         payload: { board: archivedBoard },
         boardRevision: archivedBoard.boardRevision,
       });
+      await revokeBoardRoomConnectionsForBoard(boardId, "board_archived");
     }
     return apiJsonResponse(outcome.data, requestId, outcome.status);
   });

@@ -20,6 +20,7 @@ import { getBoard } from "@/server/boards/board-read";
 import { cancelBoardEditSessions } from "@/server/boards/board-edit-session";
 import { updateBoard } from "@/server/boards/boards";
 import { notifyBoardRoomEvent } from "@/server/realtime/notify-board-room-event";
+import { revokeBoardRoomConnectionsForBoard } from "@/server/realtime/revoke-board-room-access";
 
 export const dynamic = "force-dynamic";
 
@@ -140,6 +141,7 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
         payload: { boardId },
         boardRevision: input.expectedBoardRevision,
       });
+      await revokeBoardRoomConnectionsForBoard(boardId, "board_deleted");
     }
     if (outcome.status === 204) return apiNoContentResponse();
     return apiJsonResponse(outcome.data, requestId, outcome.status);

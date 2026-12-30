@@ -11,12 +11,20 @@ import {
 describe("board edit session schemas", () => {
   it("validates strict acquire/renew/release payloads", () => {
     const clientInstanceId = randomUUID();
+    const connectionId = randomUUID();
     expect(boardEditSessionAcquireInputSchema.parse({ clientInstanceId })).toEqual({
       clientInstanceId,
+    });
+    expect(boardEditSessionAcquireInputSchema.parse({ clientInstanceId, connectionId })).toEqual({
+      clientInstanceId,
+      connectionId,
     });
     expect(() => boardEditSessionAcquireInputSchema.parse({})).toThrow();
     expect(() =>
       boardEditSessionAcquireInputSchema.parse({ clientInstanceId, extra: true }),
+    ).toThrow();
+    expect(() =>
+      boardEditSessionAcquireInputSchema.parse({ clientInstanceId, connectionId: "nope" }),
     ).toThrow();
 
     const editSessionId = randomUUID();
@@ -24,6 +32,9 @@ describe("board edit session schemas", () => {
       editSessionId,
       clientInstanceId,
     });
+    expect(
+      boardEditSessionRenewInputSchema.parse({ editSessionId, clientInstanceId, connectionId }),
+    ).toEqual({ editSessionId, clientInstanceId, connectionId });
     expect(boardEditSessionReleaseInputSchema.parse({ editSessionId, clientInstanceId })).toEqual({
       editSessionId,
       clientInstanceId,

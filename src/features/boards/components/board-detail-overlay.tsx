@@ -40,7 +40,12 @@ export function BoardDetailOverlay({
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   useBoardDialog({ onClose, dialogRef, closeButtonRef });
-  const state = useBoardDetail({ familyId, boardId, onBoardSynced });
+  const state = useBoardDetail({
+    familyId,
+    boardId,
+    onBoardSynced,
+    onBoardDeleted: () => onBoardDeleted(boardId),
+  });
   const detail = state.detail;
   const title = detail?.name ?? initialBoard?.name ?? BOARDS_CONTENT.title;
 
@@ -88,6 +93,8 @@ export function BoardDetailOverlay({
             canManageAllBoards={canManageAllBoards}
             detail={detail}
             members={members}
+            activeEdits={state.activeEdits}
+            realtime={state.realtime}
             noticeMessage={state.noticeMessage}
             onBoardUpdated={state.applyBoardUpdate}
             onReload={state.reload}

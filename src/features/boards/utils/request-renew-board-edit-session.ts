@@ -7,6 +7,7 @@ export function requestRenewBoardEditSession(params: {
   objectId: string;
   editSessionId: string;
   clientInstanceId: string;
+  connectionId?: string;
 }): ReturnType<typeof sendJsonEnvelope<BoardEditSessionRenewView>> {
   return sendJsonEnvelope<BoardEditSessionRenewView>({
     url: `/api/families/${encodeURIComponent(params.familyId)}/boards/${encodeURIComponent(params.boardId)}/objects/${encodeURIComponent(params.objectId)}/edit-session`,
@@ -14,6 +15,7 @@ export function requestRenewBoardEditSession(params: {
     body: {
       editSessionId: params.editSessionId,
       clientInstanceId: params.clientInstanceId,
+      ...(params.connectionId ? { connectionId: params.connectionId } : {}),
     },
   });
 }

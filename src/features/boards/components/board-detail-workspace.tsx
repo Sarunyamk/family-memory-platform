@@ -1,8 +1,10 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
+import type { BoardActiveEditSummaryView } from "@/domain/schemas/board-realtime";
 import { BOARDS_CONTENT } from "../constants/boards-content";
 import { useBoardObjectEditor } from "../hooks/use-board-object-editor";
+import type { BoardRealtimeController } from "../hooks/use-board-realtime";
 import type {
   BoardDetailView,
   BoardMemberOption,
@@ -19,6 +21,7 @@ import { BoardHistoryControls } from "./board-history-controls";
 import { BoardLifecyclePanel } from "./board-lifecycle-panel";
 import { BoardMediaPanel } from "./board-media-panel";
 import { BoardObjectInspector } from "./board-object-inspector";
+import { BoardRealtimeStatus } from "./board-realtime-status";
 import { BoardSettingsForm } from "./board-settings-form";
 
 export type BoardDetailWorkspaceProps = {
@@ -28,6 +31,8 @@ export type BoardDetailWorkspaceProps = {
   canManageAllBoards: boolean;
   detail: BoardDetailView;
   members: readonly BoardMemberOption[];
+  activeEdits: readonly BoardActiveEditSummaryView[];
+  realtime: BoardRealtimeController;
   noticeMessage: string | null;
   onBoardUpdated: (view: BoardView, notice: string) => void;
   onReload: () => void;
@@ -49,6 +54,8 @@ export function BoardDetailWorkspace({
   canManageAllBoards,
   detail,
   members,
+  activeEdits,
+  realtime,
   noticeMessage,
   onBoardUpdated,
   onReload,
@@ -65,11 +72,22 @@ export function BoardDetailWorkspace({
     currentUserId,
     canManageAllBoards,
     stageRef,
+    realtimeConnectionId: realtime.connectionId,
     onObjectUpdated,
     onObjectDeleted,
     onReactionUpdated,
     onReloadBoard: onReload,
   });
+  const updatePresenceSelection = realtime.updatePresenceSelection;
+  useEffect(() => {
+    updatePresenceSelection(editor.selectedObjectId ?? null);
+  }, [updatePresenceSelection, editor.selectedObjectId]);
+  const selectedEdit = editor.selectedObjectId
+    ? activeEdits.find(
+        (item) => item.objectId === editor.selectedObjectId && item.actorUserId !== currentUserId,
+      )
+    : undefined;
+  const selectedEditingActorName = selectedEdit?.actorDisplayName ?? null;
   const canManageBoard = canManageBoardForViewer({
     creatorUserId: detail.creatorUserId,
     currentUserId,
@@ -99,6 +117,11 @@ export function BoardDetailWorkspace({
             onCreated={handleObjectCreated}
           />
         ) : null}
+        <BoardRealtimeStatus
+          status={realtime.status}
+          presences={realtime.presences}
+          activeEdits={activeEdits}
+        />
         <BoardDetailStage familyId={familyId} board={detail} stageRef={stageRef} editor={editor} />
         {editor.editableBoard ? <BoardHistoryControls editor={editor} /> : null}
         {editor.editableBoard ? (
@@ -151,6 +174,7 @@ export function BoardDetailWorkspace({
             object={editor.selectedObject}
             members={members}
             editor={editor}
+            editingActorName={selectedEditingActorName}
           />
         ) : null}
         {!detail.archived ? (

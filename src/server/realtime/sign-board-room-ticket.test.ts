@@ -11,6 +11,7 @@ describe("signBoardRoomTicket", () => {
       familyId: randomUUID(),
       userId: randomUUID(),
       sessionId: randomUUID(),
+      displayName: "owner",
       nowSeconds: 1_800_000_000,
       jti,
     };
@@ -26,6 +27,7 @@ describe("signBoardRoomTicket", () => {
       sessionId: params.sessionId,
       iat: 1_800_000_000,
       exp: 1_800_000_060,
+      displayName: "owner",
     });
     expect(first.ticket.startsWith("v1.")).toBe(true);
   });
@@ -38,6 +40,7 @@ describe("signBoardRoomTicket", () => {
         familyId: randomUUID(),
         userId: randomUUID(),
         sessionId: randomUUID(),
+        displayName: "owner",
         nowSeconds: 1_800_000_000,
       }),
     ).toThrow();

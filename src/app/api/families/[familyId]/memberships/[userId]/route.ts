@@ -15,6 +15,7 @@ import { parseRequestInput } from "@/server/http/parse-request-input";
 import { readJsonBody } from "@/server/http/read-json-body";
 import { runApiRoute } from "@/server/http/run-api-route";
 import { executeIdempotentMutation } from "@/server/idempotency/execute-idempotent-mutation";
+import { revokeBoardRoomConnectionsForActorInFamily } from "@/server/realtime/revoke-board-room-access";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +61,14 @@ export async function PATCH(request: Request, context: Context): Promise<Respons
         };
       },
     });
+    if (!outcome.replayed) {
+      await revokeBoardRoomConnectionsForActorInFamily({
+        db,
+        familyId,
+        actorId: userId,
+        reason: "roles_changed",
+      });
+    }
     return apiJsonResponse(outcome.data, requestId, outcome.status);
   });
 }
@@ -75,7 +84,7 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
     const { familyId, userId } = await context.params;
     const body = await readJsonBody(request);
     const input = parseRequestInput(removeMembershipInputSchema, body);
-    await executeIdempotentMutation({
+    const outcome = await executeIdempotentMutation({
       db,
       request,
       actorId: actor.id,
@@ -99,6 +108,14 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
         return { status: 204, resourceId: userId, revision: data.authorizationRevision };
       },
     });
+    if (!outcome.replayed) {
+      await revokeBoardRoomConnectionsForActorInFamily({
+        db,
+        familyId,
+        actorId: userId,
+        reason: "membership_removed",
+      });
+    }
     return apiNoContentResponse();
   });
 }

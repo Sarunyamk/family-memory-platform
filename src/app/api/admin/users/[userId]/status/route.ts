@@ -11,6 +11,7 @@ import { parseRequestInput } from "@/server/http/parse-request-input";
 import { readJsonBody } from "@/server/http/read-json-body";
 import { runApiRoute } from "@/server/http/run-api-route";
 import { executeIdempotentMutation } from "@/server/idempotency/execute-idempotent-mutation";
+import { revokeBoardRoomConnectionsForUser } from "@/server/realtime/revoke-board-room-access";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +54,13 @@ export async function POST(request: Request, context: Context): Promise<Response
         };
       },
     });
+    if (!outcome.replayed && input.status !== "active") {
+      await revokeBoardRoomConnectionsForUser({
+        db,
+        userId,
+        reason: "account_inactive",
+      });
+    }
     return apiJsonResponse(outcome.data, requestId, outcome.status);
   });
 }

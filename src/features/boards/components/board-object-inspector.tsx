@@ -13,10 +13,16 @@ export type BoardObjectInspectorProps = {
   object: BoardObjectView;
   members: readonly BoardMemberOption[];
   editor: BoardObjectEditor;
+  editingActorName?: string | null;
 };
 
 /** Selected-object inspector: transform steps, payload form, lock/layer/delete + reactions. */
-export function BoardObjectInspector({ object, members, editor }: BoardObjectInspectorProps) {
+export function BoardObjectInspector({
+  object,
+  members,
+  editor,
+  editingActorName = null,
+}: BoardObjectInspectorProps) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const canManage = editor.canManageObject(object);
   const locked = object.locked;
@@ -70,6 +76,11 @@ export function BoardObjectInspector({ object, members, editor }: BoardObjectIns
             className="our-notice-reveal rounded-xl border border-danger/40 bg-danger-soft/50 px-3 py-2 text-meta font-medium text-danger"
           >
             {editor.errorMessage}
+          </p>
+        ) : null}
+        {editingActorName ? (
+          <p role="status" className="our-board-inspector-note">
+            {`${BOARDS_CONTENT.objectEditingByPrefix}${editingActorName}${BOARDS_CONTENT.objectEditingBySuffix}`}
           </p>
         ) : null}
         {pending ? (

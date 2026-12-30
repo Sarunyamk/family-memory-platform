@@ -3,10 +3,13 @@ import { describe, expect, it } from "vitest";
 import {
   BOARD_EDIT_SESSION_RENEW_INTERVAL_MS as APP_EDIT_SESSION_RENEW_INTERVAL_MS,
   BOARD_EDIT_SESSION_TTL_MS as APP_EDIT_SESSION_TTL_MS,
+  BOARD_ROOM_AUTH_RECHECK_INTERVAL_MS as APP_AUTH_RECHECK_INTERVAL_MS,
   BOARD_ROOM_EVENT_BUFFER_LIMIT as APP_EVENT_BUFFER_LIMIT,
   BOARD_ROOM_EVENT_BUFFER_TTL_MS as APP_EVENT_BUFFER_TTL_MS,
   BOARD_ROOM_EVENT_TYPES as APP_EVENT_TYPES,
   BOARD_ROOM_MAX_EVENT_PAYLOAD_BYTES as APP_MAX_EVENT_PAYLOAD_BYTES,
+  BOARD_ROOM_PRESENCE_RATE_LIMIT_PER_SECOND as APP_PRESENCE_RATE_LIMIT,
+  BOARD_ROOM_PRESENCE_RATE_WINDOW_MS as APP_PRESENCE_RATE_WINDOW_MS,
   BOARD_ROOM_PROTOCOL as APP_PROTOCOL,
   BOARD_ROOM_TICKET_PREFIX as APP_TICKET_PREFIX,
 } from "../../../src/domain/constants/board-realtime";
@@ -14,10 +17,13 @@ import { signBoardRoomTicket } from "../../../src/server/realtime/sign-board-roo
 import {
   BOARD_EDIT_SESSION_RENEW_INTERVAL_MS,
   BOARD_EDIT_SESSION_TTL_MS,
+  BOARD_ROOM_AUTH_RECHECK_INTERVAL_MS,
   BOARD_ROOM_EVENT_BUFFER_LIMIT,
   BOARD_ROOM_EVENT_BUFFER_TTL_MS,
   BOARD_ROOM_EVENT_TYPES,
   BOARD_ROOM_MAX_EVENT_PAYLOAD_BYTES,
+  BOARD_ROOM_PRESENCE_RATE_LIMIT_PER_SECOND,
+  BOARD_ROOM_PRESENCE_RATE_WINDOW_MS,
   BOARD_ROOM_PROTOCOL,
   BOARD_ROOM_TICKET_PREFIX,
   formatRoomCursor,
@@ -35,6 +41,7 @@ function baseTicketParams(overrides: Record<string, unknown> = {}) {
     familyId: randomUUID(),
     userId: randomUUID(),
     sessionId: randomUUID(),
+    displayName: "owner",
     nowSeconds: 1_800_000_000,
     ttlSeconds: 60,
     ...overrides,
@@ -50,6 +57,9 @@ describe("board room worker protocol constants", () => {
     expect(BOARD_ROOM_EVENT_BUFFER_LIMIT).toBe(APP_EVENT_BUFFER_LIMIT);
     expect(BOARD_ROOM_EVENT_BUFFER_TTL_MS).toBe(APP_EVENT_BUFFER_TTL_MS);
     expect(BOARD_ROOM_MAX_EVENT_PAYLOAD_BYTES).toBe(APP_MAX_EVENT_PAYLOAD_BYTES);
+    expect(BOARD_ROOM_PRESENCE_RATE_LIMIT_PER_SECOND).toBe(APP_PRESENCE_RATE_LIMIT);
+    expect(BOARD_ROOM_PRESENCE_RATE_WINDOW_MS).toBe(APP_PRESENCE_RATE_WINDOW_MS);
+    expect(BOARD_ROOM_AUTH_RECHECK_INTERVAL_MS).toBe(APP_AUTH_RECHECK_INTERVAL_MS);
     expect(BOARD_ROOM_EVENT_TYPES).toEqual(APP_EVENT_TYPES);
   });
 });
@@ -91,6 +101,7 @@ describe("board room ticket verification", () => {
       expect(verified.payload.familyId).toBe(params.familyId);
       expect(verified.payload.userId).toBe(params.userId);
       expect(verified.payload.sessionId).toBe(params.sessionId);
+      expect(verified.payload.displayName).toBe("owner");
       expect(verified.payload.exp).toBe(params.nowSeconds + 60);
     }
   });

@@ -29,6 +29,7 @@ export async function acquireRoomEditSession(params: {
   actorId: string;
   actorDisplayName: string;
   clientInstanceId: string;
+  connectionId?: string;
   ttlMs?: number;
 }): Promise<{ editSessionId: string; objectId: string; expiresAt: string }> {
   const result = await callBoardRoomInternal<unknown>({
@@ -39,6 +40,7 @@ export async function acquireRoomEditSession(params: {
       actorId: params.actorId,
       actorDisplayName: params.actorDisplayName,
       clientInstanceId: params.clientInstanceId,
+      ...(params.connectionId ? { connectionId: params.connectionId } : {}),
       ...(params.ttlMs === undefined ? {} : { ttlMs: params.ttlMs }),
     },
   });
@@ -60,6 +62,7 @@ export async function renewRoomEditSession(params: {
   actorId: string;
   clientInstanceId: string;
   editSessionId: string;
+  connectionId?: string;
 }): Promise<BoardEditSessionRenewView> {
   const result = await callBoardRoomInternal<unknown>({
     path: `/internal/boards/${encodeURIComponent(params.boardId)}/edit-sessions/renew`,
@@ -69,6 +72,7 @@ export async function renewRoomEditSession(params: {
       objectId: params.objectId,
       actorId: params.actorId,
       clientInstanceId: params.clientInstanceId,
+      ...(params.connectionId ? { connectionId: params.connectionId } : {}),
     },
   });
   if (!result.ok) throw toApiError(result);

@@ -6430,3 +6430,34 @@
   align-items: center;
   gap: 8px;
 }
+
+.our-board-realtime-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.our-board-realtime-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--muted);
+  flex: none;
+}
+
+.our-board-realtime-status[data-realtime-status="connected"] .our-board-realtime-dot {
+  background: var(--success);
+}
+
+.our-board-realtime-status[data-realtime-status="connecting"] .our-board-realtime-dot,
+.our-board-realtime-status[data-realtime-status="reconnecting"] .our-board-realtime-dot {
+  background: var(--accent);
+}
+
+.our-board-realtime-sep {
+  opacity: 0.6;
+}

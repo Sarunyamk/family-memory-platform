@@ -5,6 +5,7 @@ const uuidSchema = z.string().uuid();
 export const boardEditSessionAcquireInputSchema = z
   .object({
     clientInstanceId: uuidSchema,
+    connectionId: uuidSchema.optional(),
   })
   .strict();
 
@@ -12,6 +13,7 @@ export const boardEditSessionRenewInputSchema = z
   .object({
     editSessionId: uuidSchema,
     clientInstanceId: uuidSchema,
+    connectionId: uuidSchema.optional(),
   })
   .strict();
 

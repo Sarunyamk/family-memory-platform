@@ -66,6 +66,7 @@ type GestureSession = {
   startTransform: BoardObjectTransform;
   startPointer: BoardEditorPoint;
   preserveAspect: boolean;
+  acquireStarted: boolean;
   ready: boolean;
   lastPointer: BoardEditorPoint | null;
   pendingCommit: boolean | null;
@@ -145,6 +146,7 @@ export function useBoardObjectEditor(params: {
   currentUserId: string;
   canManageAllBoards: boolean;
   stageRef: RefObject<HTMLDivElement | null>;
+  realtimeConnectionId?: string | null;
   onObjectUpdated: (object: BoardObjectView) => void;
   onObjectDeleted: (objectId: string) => void;
   onReactionUpdated: (objectId: string, reactions: BoardObjectReactionStateView) => void;
@@ -156,6 +158,7 @@ export function useBoardObjectEditor(params: {
     currentUserId,
     canManageAllBoards,
     stageRef,
+    realtimeConnectionId = null,
     onObjectUpdated,
     onObjectDeleted,
     onReactionUpdated,
@@ -183,6 +186,8 @@ export function useBoardObjectEditor(params: {
   const boardRef = useRef(board);
   const mountedRef = useRef(true);
   const clientInstanceIdRef = useRef<string | null>(null);
+  const realtimeConnectionIdRef = useRef<string | null>(realtimeConnectionId);
+  realtimeConnectionIdRef.current = realtimeConnectionId;
   const editSessionRef = useRef<ClientEditSession | null>(null);
   const acquireRef = useRef<{
     objectId: string;
@@ -252,12 +257,14 @@ export function useBoardObjectEditor(params: {
   async function handleSessionRenew(session: ClientEditSession): Promise<void> {
     if (editSessionRef.current !== session || session.renewing) return;
     session.renewing = true;
+    const connectionId = realtimeConnectionIdRef.current ?? undefined;
     const envelope = await requestRenewBoardEditSession({
       familyId,
       boardId: boardRef.current.boardId,
       objectId: session.objectId,
       editSessionId: session.editSessionId,
       clientInstanceId: getClientInstanceId(),
+      ...(connectionId ? { connectionId } : {}),
     });
     session.renewing = false;
     if (editSessionRef.current !== session) return;
@@ -290,11 +297,13 @@ export function useBoardObjectEditor(params: {
       return pendingAcquire.promise;
     }
     const promise = (async (): Promise<ClientEditSession | null> => {
+      const connectionId = realtimeConnectionIdRef.current ?? undefined;
       const envelope = await requestAcquireBoardEditSession({
         familyId,
         boardId: boardRef.current.boardId,
         objectId: object.objectId,
         clientInstanceId: getClientInstanceId(),
+        ...(connectionId ? { connectionId } : {}),
       });
       if (!envelope.ok) {
         if (mountedRef.current) {
@@ -362,6 +371,16 @@ export function useBoardObjectEditor(params: {
       }
     };
   }, [familyId]);
+
+  useEffect(() => {
+    if (gestureRef.current || pendingObjectIdRef.current !== null) return;
+    const session = editSessionRef.current;
+    if (!session) return;
+    // The room releases sessions bound to a disconnected connection id; drop
+    // the local reference so the next edit acquires a session on the new one.
+    releaseSessionLocalAndServer(session, "connection_changed");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [realtimeConnectionId]);
 
   useEffect(() => {
     function handleUndoKeyDown(event: KeyboardEvent): void {
@@ -573,13 +592,19 @@ export function useBoardObjectEditor(params: {
       startTransform: object.transform,
       startPointer: pointer,
       preserveAspect: object.type === "image" || object.type === "sticker",
+      acquireStarted: false,
       ready: false,
       lastPointer: pointer,
       pendingCommit: null,
       editSession: null,
     };
     gestureRef.current = session;
-    void ensureEditSession(object).then((editSession) => {
+  }
+
+  function startGestureAcquire(session: GestureSession): void {
+    if (session.acquireStarted) return;
+    session.acquireStarted = true;
+    void ensureEditSession(session.object).then((editSession) => {
       if (gestureRef.current !== session) {
         if (editSession) releaseSessionLocalAndServer(editSession);
         return;
@@ -594,14 +619,14 @@ export function useBoardObjectEditor(params: {
         finalizeGesture(session, session.pendingCommit);
         return;
       }
-      setDragging({ objectId: object.objectId, mode });
+      setDragging({ objectId: session.object.objectId, mode: session.mode });
       if (session.lastPointer) {
         const candidate = computeGestureTransform(
           session,
           boardRef.current.sheet,
           session.lastPointer,
         );
-        if (candidate) applyDraft({ objectId: object.objectId, transform: candidate });
+        if (candidate) applyDraft({ objectId: session.object.objectId, transform: candidate });
       }
     });
   }
@@ -628,7 +653,10 @@ export function useBoardObjectEditor(params: {
     const current = clientToSheet(event.clientX, event.clientY);
     if (!current) return;
     session.lastPointer = current;
-    if (!session.ready) return;
+    if (!session.ready) {
+      startGestureAcquire(session);
+      return;
+    }
     const candidate = computeGestureTransform(session, boardRef.current.sheet, current);
     if (candidate) {
       applyDraft({ objectId: session.object.objectId, transform: candidate });
@@ -639,6 +667,10 @@ export function useBoardObjectEditor(params: {
     const session = gestureRef.current;
     if (!session || session.pointerId !== event.pointerId) return;
     if (!session.ready) {
+      if (!session.acquireStarted) {
+        finalizeGesture(session, false);
+        return;
+      }
       session.pendingCommit = commit;
       return;
     }

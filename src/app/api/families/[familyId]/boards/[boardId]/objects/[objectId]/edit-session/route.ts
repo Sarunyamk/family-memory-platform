@@ -41,6 +41,7 @@ export async function POST(request: Request, context: Context): Promise<Response
       boardId,
       objectId,
       clientInstanceId: input.clientInstanceId,
+      ...(input.connectionId ? { connectionId: input.connectionId } : {}),
     });
     return apiJsonResponse(data, requestId);
   });
@@ -64,6 +65,7 @@ export async function PATCH(request: Request, context: Context): Promise<Respons
       objectId,
       editSessionId: input.editSessionId,
       clientInstanceId: input.clientInstanceId,
+      ...(input.connectionId ? { connectionId: input.connectionId } : {}),
     });
     return apiJsonResponse(data, requestId);
   });
