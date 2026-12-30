@@ -41,7 +41,11 @@ export type BoardAddObjectBarProps = {
 export function BoardAddObjectBar({ familyId, board, members, onCreated }: BoardAddObjectBarProps) {
   const create = useBoardObjectCreate({ familyId, board, members, onCreated });
   return (
-    <section aria-labelledby="board-add-objects-title" className="our-board-detail-card">
+    <section
+      aria-labelledby="board-add-objects-title"
+      className="our-board-detail-card"
+      onKeyDown={create.handleKeyDown}
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h3

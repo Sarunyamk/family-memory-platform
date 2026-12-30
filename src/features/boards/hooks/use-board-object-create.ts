@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import {
   BOARD_OBJECT_DEFAULTS,
   BOARD_STICKY_BACKGROUND_PALETTE,
@@ -11,6 +11,7 @@ import {
 import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import { BOARDS_CONTENT } from "../constants/boards-content";
 import type { BoardDetailView, BoardMemberOption, BoardObjectView } from "../types";
+import { resolveBoardAddObjectEscapeAction } from "../utils/board-add-object-keydown";
 import { buildDefaultBoardObjectTransform } from "../utils/build-default-board-object-transform";
 import {
   parseBoardObjectFontSizeInput,
@@ -73,6 +74,24 @@ export function useBoardObjectCreate(params: {
     if (pending) return;
     setOpenKind(null);
     setErrorMessage(null);
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLElement>): void {
+    const action = resolveBoardAddObjectEscapeAction({
+      key: event.key,
+      isOpen: openKind !== null,
+      pending,
+    });
+    if (action === "ignore") return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (action === "close") {
+      const trigger = event.currentTarget.querySelector<HTMLElement>(
+        'button[aria-expanded="true"]',
+      );
+      trigger?.focus();
+      close();
+    }
   }
 
   function handleTextChange(value: string): void {
@@ -200,6 +219,7 @@ export function useBoardObjectCreate(params: {
     members,
     toggleKind,
     close,
+    handleKeyDown,
     setText: handleTextChange,
     setTextColor,
     setFontSize,

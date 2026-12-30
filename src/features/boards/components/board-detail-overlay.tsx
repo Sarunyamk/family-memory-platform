@@ -42,7 +42,7 @@ export function BoardDetailOverlay({
 }: BoardDetailOverlayProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  useBoardDialog({ onClose, dialogRef, closeButtonRef });
+  const dialog = useBoardDialog({ onClose, dialogRef, closeButtonRef });
   const state = useBoardDetail({
     familyId,
     boardId,
@@ -59,6 +59,7 @@ export function BoardDetailOverlay({
       aria-labelledby="board-detail-title"
       className="our-board-overlay"
       ref={dialogRef}
+      onKeyDown={dialog.handleKeyDown}
     >
       <span aria-hidden="true" className="our-board-overlay-glow" />
       <div className="our-board-overlay-bar">
