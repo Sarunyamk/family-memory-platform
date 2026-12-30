@@ -87,7 +87,7 @@
 
 - **UI/flow บริหารจัดการ:** account/session/เปลี่ยนรหัส/passphrase + recovery-code redeem (`POST /api/auth/recovery/redeem` ยังไม่มี), SA/FO จัดการบัญชี-คำเชิญ, family switcher/settings (ชื่อ/timezone), groups/roles/membership, capability override catalog, quota/storage request & approval + storage cap, audit viewer
 - **IT-011 Slice 2C:** consent-hold request/withdrawal/approval flow + UI; reference cleanup/orphan retention + bytes accounting/reconcile; duplicate/audience ต่อ Board/Capsule (Memories ทำใน 1A)
-- **IT-016:** security/privacy hardening (CSRF token/Origin/CORS/cookie flags/redirect allowlist/headers/log+audit redaction/rate limits)
+- **IT-016:** security/privacy hardening (CSRF token/Origin/CORS/cookie flags/redirect allowlist/headers/log+audit redaction/rate limits) — **increment 1 security headers + CSP implemented + verified + committed 2026-12-30 (code `013e047`) ([ADR-0152](adr/0152-it016-security-headers-and-csp.md)):** `next.config.ts` headers `/:path*` + pure `security-headers.ts` (+test 3); prod CSP baseline (script/style unsafe-inline, img https/data/blob, connect-src worker wss origin, object/frame none ฯลฯ), dev relaxations, HSTS/upgrade เฉพาะ https, nosniff/referrer/XFO/Permissions-Policy/COOP/CORP/Origin-Agent-Cluster; unit 478 passed/47 skipped + targeted smoke ผ่าน (headers หน้า/API/401, overlay realtime WS + signed R2 image, no CSP violations; cleanup DB 0); **ยังไม่ทำ:** CSP nonce/strict-dynamic, CSRF/cookies/rate-limit/redirect/redaction audit, production HTTPS, full security suites
 - **Runtime/ops proofs:** free-tier/capacity, production/proof DB migrations, R2/CORS/key rotation, backup/restore drill (Ops20/D1–D4), staging/prod provisioning
 
 #### Phase 5 Memories/Media ที่เหลือ
