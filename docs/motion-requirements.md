@@ -239,7 +239,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 
 ### 15.4 Physical Interaction / Modern Skeuomorphism + 3D (ดู §8)
 
-- [ ] **ลากการ์ด + rotate ตามแรง + ปล่อย spring**, Card Shuffle — **M4 required เริ่มพร้อม Boards IT-013D/IT-014 (ADR-0128)**
+- [ ] **ลากการ์ด + rotate ตามแรง + ปล่อย spring**, Card Shuffle — **M4 required: IT-013D ทำ drag/resize/rotate + release spring บนวัตถุบอร์ดแล้ว (2026-12-30, ADR-0138); Card Shuffle + mood triggers ยังรอ IT-014 (ADR-0128)**
 - [x] **Fan Spread / Pull-out photo** (Memories album) — optional `MemorySceneAlbumFan` ระหว่าง player กับ scene grid เดิม; open button, per-scene button + `aria-pressed`, caption `role=status`, list เดิมคงอยู่, CSS-only animation/reduced static, `buildSceneFanStyle` clamp spread 104px/angle 16°; 2026-12-27, ADR-0122; unit +4 (308 passed), browser smoke desktop click/keyboard/reduced + mobile touch ผ่าน (axe main 0, overflow 0)
 - [x] **Page Curl / Cover Closing** (Life Book reader) — `MemberLifeBookReader` + `useMemberLifeBookReader` + `resolveLifeBookTurnDirection`; ปุ่มเปิด/ปิดหนังสือ (`aria-expanded`), prev/next, status หน้า X จาก N, CSS 3D page curl 460ms + `::after` curl shadow, cover เปิด/ปิด `rotateY(-108°/0°)` 460ms, reduced instant/static; list การ์ด Life Book เดิมยังเป็น fallback; 2026-12-27, ADR-0123; unit +4 (312 passed), browser smoke desktop click+close/reduced/mobile touch ผ่าน (axe main 0, overflow 0)
 - [x] **Living Tree branching form (แผนผังแบบต้นไม้แตกกิ่งก้าน + entry growth animation) — M6.1 implemented + committed 2026-12-29 (ADR-0133 — code `3261ebc`):** กิ่งไม้ cubic bezier แทนเส้นความสัมพันธ์ (พ่อแม่→ลูก + ใบไม้, คู่ครอง + หัวใจ, อดีตคู่ + หัวใจแตก) + legend เหลือ 3 แบบ + ระยะห่างสมาชิกกว้างขึ้น; กิ่งทุกเส้นลากเส้นค่อย ๆ วาด + ใบผลิ/sway + หัวใจ pop + replay + กิ่งใหม่เมื่อเพิ่มสมาชิก; คงการ์ด/พื้นหลัง/controls/detail เดิม (detail subtype เดิม); unit 349 passed/47 skipped + targeted smoke `smoke-living-tree-v2.mjs` desktop/mobile/reduced ผ่าน; ยังไม่รัน regression smokes เดิม/device/Firefox/Safari/perf
@@ -318,6 +318,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 #### M4 — Boards (IT-013/014 — หลังมีฟีเจอร์บอร์ดจริง)
 
 1. Drag/rotate ตามแรง + ปล่อย spring, Card Shuffle, Like heart บนบอร์ด, mood triggers ตามเหตุการณ์ (ดู §8/§11/§4)
+   - **IT-013D first slice (implemented + verified + committed 2026-12-30 (code `3233a38`) — [ADR-0138](adr/0138-it013d-board-editor-and-m4-first-slice.md)):** drag/resize/rotate วัตถุตามแรง + ปล่อย release spring (`our-board-release-move/resize/rotate` 320–340ms, reduced static) + Like heart bloom บนบอร์ด (heart beat 420ms + 3 sparks หลัง server ยืนยัน Like, reduced ปิด animation/ซ่อน sparks); **เหลือ Card Shuffle + mood triggers ใน IT-014**
 
 #### M5 — Token adoption + QA / device proof (ก่อนปิด Phase / go-live)
 
