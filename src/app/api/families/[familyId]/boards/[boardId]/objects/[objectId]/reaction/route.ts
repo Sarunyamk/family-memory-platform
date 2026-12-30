@@ -11,7 +11,7 @@ import {
   clearBoardObjectReaction,
   setBoardObjectReaction,
 } from "@/server/boards/board-object-reactions";
-import { notifyBoardRoomEvent } from "@/server/realtime/notify-board-room-event";
+import { flushBoardRoomOutboxForBoard } from "@/server/realtime/board-room-outbox";
 
 export const dynamic = "force-dynamic";
 
@@ -37,12 +37,7 @@ export async function PUT(request: Request, context: Context): Promise<Response>
       input,
       requestId,
     });
-    await notifyBoardRoomEvent({
-      db,
-      boardId,
-      eventType: "reaction_changed",
-      payload: { objectId, reactions: data },
-    });
+    await flushBoardRoomOutboxForBoard(db, boardId);
     return apiJsonResponse(data, requestId);
   });
 }
@@ -64,12 +59,7 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
       objectId,
       requestId,
     });
-    await notifyBoardRoomEvent({
-      db,
-      boardId,
-      eventType: "reaction_changed",
-      payload: { objectId, reactions: data },
-    });
+    await flushBoardRoomOutboxForBoard(db, boardId);
     return apiJsonResponse(data, requestId);
   });
 }

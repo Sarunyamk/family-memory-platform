@@ -39,6 +39,7 @@ import {
   validationFailedError,
 } from "@/server/http/api-errors";
 import { parseRequestInput } from "@/server/http/parse-request-input";
+import { enqueueBoardRoomOutboxEvent } from "@/server/realtime/board-room-outbox";
 import { z } from "zod";
 import { assertBoardActive, boardActorRoleSummary, loadBoardOrThrow } from "./board-access";
 import { assertBoardImageMediaEligible } from "./board-media-eligibility";
@@ -48,6 +49,25 @@ import { loadBoardObjectViews } from "./board-object-projection";
 export const BOARD_OBJECT_IMAGE_REFERENCE_SLOT = "image";
 
 type BoardObjectTransaction = Prisma.TransactionClient;
+
+async function loadBoardObjectViewOrThrow(params: {
+  db: DbClient;
+  familyId: string;
+  boardId: string;
+  objectId: string;
+  viewerUserId: string;
+}): Promise<BoardObjectView> {
+  const views = await loadBoardObjectViews({
+    db: params.db,
+    familyId: params.familyId,
+    boardId: params.boardId,
+    viewerUserId: params.viewerUserId,
+    objectIds: [params.objectId],
+  });
+  const view = views[0];
+  if (!view) throw notFoundOrNoAccessError();
+  return view;
+}
 
 function transformFromObject(object: BoardObject): BoardObjectTransform {
   return {
@@ -195,7 +215,7 @@ export async function createBoardObject(params: {
 }): Promise<BoardObjectView> {
   const { db, actor, familyId, boardId, input, requestId } = params;
   if (!isUuid(familyId) || !isUuid(boardId)) throw notFoundOrNoAccessError();
-  const objectId = await db.$transaction(async (tx) => {
+  const view = await db.$transaction(async (tx) => {
     await acquireTransactionAdvisoryLock(tx, `board:${boardId}`);
     const access = await requireActiveFamilyMembership(tx, actor, familyId);
     const board = await loadBoardOrThrow(tx, familyId, boardId);
@@ -276,17 +296,22 @@ export async function createBoardObject(params: {
         hasImageReference: input.type === "image",
       },
     });
-    return created.id;
+    const createdView = await loadBoardObjectViewOrThrow({
+      db: tx,
+      familyId,
+      boardId,
+      objectId: created.id,
+      viewerUserId: actor.id,
+    });
+    await enqueueBoardRoomOutboxEvent({
+      db: tx,
+      boardId,
+      eventType: "object_created",
+      payload: { object: createdView },
+      failTransactionOnError: true,
+    });
+    return createdView;
   }, DB_TRANSACTION_OPTIONS);
-  const views = await loadBoardObjectViews({
-    db,
-    familyId,
-    boardId,
-    viewerUserId: actor.id,
-    objectIds: [objectId],
-  });
-  const view = views[0];
-  if (!view) throw notFoundOrNoAccessError();
   return view;
 }
 
@@ -309,7 +334,7 @@ export async function updateBoardObject(params: {
   if (!isUuid(familyId) || !isUuid(boardId) || !isUuid(objectId)) {
     throw notFoundOrNoAccessError();
   }
-  await db.$transaction(async (tx) => {
+  return db.$transaction(async (tx) => {
     await acquireTransactionAdvisoryLock(tx, `board:${boardId}`);
     const {
       actor: freshActor,
@@ -355,7 +380,21 @@ export async function updateBoardObject(params: {
           objectRevisionAfter: updated.revision,
         },
       });
-      return;
+      const lockedView = await loadBoardObjectViewOrThrow({
+        db: tx,
+        familyId,
+        boardId,
+        objectId,
+        viewerUserId: actor.id,
+      });
+      await enqueueBoardRoomOutboxEvent({
+        db: tx,
+        boardId,
+        eventType: "object_updated",
+        payload: { object: lockedView },
+        failTransactionOnError: true,
+      });
+      return lockedView;
     }
 
     const nextTransform =
@@ -465,17 +504,22 @@ export async function updateBoardObject(params: {
         objectRevisionAfter: updated.revision,
       },
     });
+    const updatedView = await loadBoardObjectViewOrThrow({
+      db: tx,
+      familyId,
+      boardId,
+      objectId,
+      viewerUserId: actor.id,
+    });
+    await enqueueBoardRoomOutboxEvent({
+      db: tx,
+      boardId,
+      eventType: "object_updated",
+      payload: { object: updatedView },
+      failTransactionOnError: true,
+    });
+    return updatedView;
   }, DB_TRANSACTION_OPTIONS);
-  const views = await loadBoardObjectViews({
-    db,
-    familyId,
-    boardId,
-    viewerUserId: actor.id,
-    objectIds: [objectId],
-  });
-  const view = views[0];
-  if (!view) throw notFoundOrNoAccessError();
-  return view;
 }
 
 /**
@@ -497,7 +541,7 @@ export async function replaceBoardObjectImage(params: {
   if (!isUuid(familyId) || !isUuid(boardId) || !isUuid(objectId)) {
     throw notFoundOrNoAccessError();
   }
-  await db.$transaction(async (tx) => {
+  return db.$transaction(async (tx) => {
     await acquireTransactionAdvisoryLock(tx, `board:${boardId}`);
     const {
       actor: freshActor,
@@ -582,15 +626,20 @@ export async function replaceBoardObjectImage(params: {
         objectRevisionAfter: updated.revision,
       },
     });
+    const replacedView = await loadBoardObjectViewOrThrow({
+      db: tx,
+      familyId,
+      boardId,
+      objectId,
+      viewerUserId: actor.id,
+    });
+    await enqueueBoardRoomOutboxEvent({
+      db: tx,
+      boardId,
+      eventType: "object_updated",
+      payload: { object: replacedView },
+      failTransactionOnError: true,
+    });
+    return replacedView;
   }, DB_TRANSACTION_OPTIONS);
-  const views = await loadBoardObjectViews({
-    db,
-    familyId,
-    boardId,
-    viewerUserId: actor.id,
-    objectIds: [objectId],
-  });
-  const view = views[0];
-  if (!view) throw notFoundOrNoAccessError();
-  return view;
 }

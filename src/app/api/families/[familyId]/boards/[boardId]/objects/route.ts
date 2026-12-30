@@ -11,7 +11,7 @@ import { runApiRoute } from "@/server/http/run-api-route";
 import { executeIdempotentMutation } from "@/server/idempotency/execute-idempotent-mutation";
 import { assertBoardObjectManageReplayAccess } from "@/server/boards/board-object-access";
 import { createBoardObject } from "@/server/boards/board-objects";
-import { notifyBoardRoomEvent } from "@/server/realtime/notify-board-room-event";
+import { flushBoardRoomOutboxForBoard } from "@/server/realtime/board-room-outbox";
 
 export const dynamic = "force-dynamic";
 
@@ -69,12 +69,7 @@ export async function POST(request: Request, context: Context): Promise<Response
     });
     const createdObject = createdObjectRef.current;
     if (!outcome.replayed && createdObject) {
-      await notifyBoardRoomEvent({
-        db,
-        boardId,
-        eventType: "object_created",
-        payload: { object: createdObject },
-      });
+      await flushBoardRoomOutboxForBoard(db, boardId);
     }
     return apiJsonResponse(outcome.data, requestId, outcome.status);
   });

@@ -18,6 +18,7 @@ import {
   stateConflictError,
 } from "@/server/http/api-errors";
 import { assertQuotaAllowsNewItem } from "@/server/quotas/quotas";
+import { enqueueBoardRoomOutboxEvent } from "@/server/realtime/board-room-outbox";
 import { assertBoardActive, boardActorRoleSummary, requireManagedBoard } from "./board-access";
 import { boardCreatorSelect, projectBoard } from "./board-projection";
 
@@ -137,7 +138,16 @@ export async function updateBoard(params: {
         boardRevisionAfter: updated.boardRevision,
       },
     });
-    return projectBoard(updated, updated.creator);
+    const view = projectBoard(updated, updated.creator);
+    await enqueueBoardRoomOutboxEvent({
+      db: tx,
+      boardId,
+      eventType: "board_updated",
+      boardRevision: view.boardRevision,
+      payload: { board: view },
+      failTransactionOnError: true,
+    });
+    return view;
   }, DB_TRANSACTION_OPTIONS);
 }
 
@@ -223,6 +233,15 @@ export async function updateBoardSheetLayout(params: {
         spaceRevisionAfter: updated.spaceRevision,
       },
     });
-    return projectBoard(updated, updated.creator);
+    const view = projectBoard(updated, updated.creator);
+    await enqueueBoardRoomOutboxEvent({
+      db: tx,
+      boardId,
+      eventType: "sheet_layout_updated",
+      boardRevision: view.boardRevision,
+      payload: { board: view },
+      failTransactionOnError: true,
+    });
+    return view;
   }, DB_TRANSACTION_OPTIONS);
 }

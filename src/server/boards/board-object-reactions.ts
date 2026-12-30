@@ -15,6 +15,7 @@ import {
   notFoundOrNoAccessError,
   reactionNotAllowedError,
 } from "@/server/http/api-errors";
+import { enqueueBoardRoomOutboxEvent } from "@/server/realtime/board-room-outbox";
 import { assertBoardActive, boardActorRoleSummary, loadBoardOrThrow } from "./board-access";
 import { loadBoardObjectOrThrow } from "./board-object-access";
 
@@ -167,7 +168,7 @@ export async function setBoardObjectReaction(params: {
   if (!isUuid(familyId) || !isUuid(boardId) || !isUuid(objectId)) {
     throw notFoundOrNoAccessError();
   }
-  await db.$transaction(async (tx) => {
+  return db.$transaction(async (tx) => {
     await acquireTransactionAdvisoryLock(tx, `board:${boardId}`);
     const access = await requireActiveFamilyMembership(tx, actor, familyId);
     const board = await loadBoardOrThrow(tx, familyId, boardId);
@@ -178,7 +179,14 @@ export async function setBoardObjectReaction(params: {
       where: { objectId_userId: { objectId: object.id, userId: access.actor.id } },
       select: { reaction: true },
     });
-    if (existing?.reaction === input.reaction) return;
+    if (existing?.reaction === input.reaction) {
+      return loadStateForObject({
+        db: tx,
+        familyId,
+        objectId,
+        viewerUserId: access.actor.id,
+      });
+    }
     await tx.boardObjectReaction.upsert({
       where: { objectId_userId: { objectId: object.id, userId: access.actor.id } },
       create: {
@@ -202,13 +210,21 @@ export async function setBoardObjectReaction(params: {
         reactionAfter: input.reaction,
       },
     });
+    const reactions = await loadStateForObject({
+      db: tx,
+      familyId,
+      objectId,
+      viewerUserId: access.actor.id,
+    });
+    await enqueueBoardRoomOutboxEvent({
+      db: tx,
+      boardId,
+      eventType: "reaction_changed",
+      payload: { objectId, reactions },
+      failTransactionOnError: true,
+    });
+    return reactions;
   }, DB_TRANSACTION_OPTIONS);
-  return loadStateForObject({
-    db,
-    familyId,
-    objectId,
-    viewerUserId: actor.id,
-  });
 }
 
 /**
@@ -227,7 +243,7 @@ export async function clearBoardObjectReaction(params: {
   if (!isUuid(familyId) || !isUuid(boardId) || !isUuid(objectId)) {
     throw notFoundOrNoAccessError();
   }
-  await db.$transaction(async (tx) => {
+  return db.$transaction(async (tx) => {
     await acquireTransactionAdvisoryLock(tx, `board:${boardId}`);
     const access = await requireActiveFamilyMembership(tx, actor, familyId);
     const board = await loadBoardOrThrow(tx, familyId, boardId);
@@ -238,7 +254,14 @@ export async function clearBoardObjectReaction(params: {
       where: { objectId_userId: { objectId: object.id, userId: access.actor.id } },
       select: { reaction: true },
     });
-    if (!existing) return;
+    if (!existing) {
+      return loadStateForObject({
+        db: tx,
+        familyId,
+        objectId,
+        viewerUserId: access.actor.id,
+      });
+    }
     await tx.boardObjectReaction.delete({
       where: { objectId_userId: { objectId: object.id, userId: access.actor.id } },
     });
@@ -256,11 +279,19 @@ export async function clearBoardObjectReaction(params: {
         reactionAfter: null,
       },
     });
+    const reactions = await loadStateForObject({
+      db: tx,
+      familyId,
+      objectId,
+      viewerUserId: access.actor.id,
+    });
+    await enqueueBoardRoomOutboxEvent({
+      db: tx,
+      boardId,
+      eventType: "reaction_changed",
+      payload: { objectId, reactions },
+      failTransactionOnError: true,
+    });
+    return reactions;
   }, DB_TRANSACTION_OPTIONS);
-  return loadStateForObject({
-    db,
-    familyId,
-    objectId,
-    viewerUserId: actor.id,
-  });
 }

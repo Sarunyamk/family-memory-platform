@@ -11,7 +11,7 @@ import { runApiRoute } from "@/server/http/run-api-route";
 import { executeIdempotentMutation } from "@/server/idempotency/execute-idempotent-mutation";
 import { assertBoardManageReplayAccess } from "@/server/boards/board-access";
 import { updateBoardSheetLayout } from "@/server/boards/boards";
-import { notifyBoardRoomEvent } from "@/server/realtime/notify-board-room-event";
+import { flushBoardRoomOutboxForBoard } from "@/server/realtime/board-room-outbox";
 
 export const dynamic = "force-dynamic";
 
@@ -63,13 +63,7 @@ export async function PUT(request: Request, context: Context): Promise<Response>
     });
     const layoutBoard = layoutBoardRef.current;
     if (!outcome.replayed && layoutBoard) {
-      await notifyBoardRoomEvent({
-        db,
-        boardId,
-        eventType: "sheet_layout_updated",
-        payload: { board: layoutBoard },
-        boardRevision: layoutBoard.boardRevision,
-      });
+      await flushBoardRoomOutboxForBoard(db, boardId);
     }
     return apiJsonResponse(outcome.data, requestId, outcome.status);
   });

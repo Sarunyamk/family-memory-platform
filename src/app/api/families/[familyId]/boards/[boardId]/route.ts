@@ -19,7 +19,7 @@ import { assertBoardDeleteReplayAccess, deleteBoard } from "@/server/boards/boar
 import { getBoard } from "@/server/boards/board-read";
 import { cancelBoardEditSessions } from "@/server/boards/board-edit-session";
 import { updateBoard } from "@/server/boards/boards";
-import { notifyBoardRoomEvent } from "@/server/realtime/notify-board-room-event";
+import { flushBoardRoomOutboxForBoard } from "@/server/realtime/board-room-outbox";
 import { revokeBoardRoomConnectionsForBoard } from "@/server/realtime/revoke-board-room-access";
 
 export const dynamic = "force-dynamic";
@@ -83,13 +83,7 @@ export async function PATCH(request: Request, context: Context): Promise<Respons
     });
     const updatedBoard = updatedBoardRef.current;
     if (!outcome.replayed && updatedBoard) {
-      await notifyBoardRoomEvent({
-        db,
-        boardId,
-        eventType: "board_updated",
-        payload: { board: updatedBoard },
-        boardRevision: updatedBoard.boardRevision,
-      });
+      await flushBoardRoomOutboxForBoard(db, boardId);
     }
     return apiJsonResponse(outcome.data, requestId, outcome.status);
   });
@@ -136,13 +130,7 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
     });
     if (!outcome.replayed && deletedBoard) {
       await cancelBoardEditSessions({ boardId, reason: "board_deleted" });
-      await notifyBoardRoomEvent({
-        db,
-        boardId,
-        eventType: "board_deleted",
-        payload: { boardId },
-        boardRevision: input.expectedBoardRevision,
-      });
+      await flushBoardRoomOutboxForBoard(db, boardId);
       await revokeBoardRoomConnectionsForBoard(boardId, "board_deleted");
     }
     if (outcome.status === 204) return apiNoContentResponse();

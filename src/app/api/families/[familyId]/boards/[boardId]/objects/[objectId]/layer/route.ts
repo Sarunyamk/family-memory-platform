@@ -18,7 +18,7 @@ import {
 } from "@/server/boards/board-edit-session";
 import { assertBoardObjectManageReplayAccess } from "@/server/boards/board-object-access";
 import { setBoardObjectLayer } from "@/server/boards/board-object-lifecycle";
-import { notifyBoardRoomEvent } from "@/server/realtime/notify-board-room-event";
+import { flushBoardRoomOutboxForBoard } from "@/server/realtime/board-room-outbox";
 
 export const dynamic = "force-dynamic";
 
@@ -86,12 +86,7 @@ export async function PUT(request: Request, context: Context): Promise<Response>
     });
     const layeredObject = layeredObjectRef.current;
     if (!outcome.replayed && layeredObject) {
-      await notifyBoardRoomEvent({
-        db,
-        boardId,
-        eventType: "object_updated",
-        payload: { object: layeredObject },
-      });
+      await flushBoardRoomOutboxForBoard(db, boardId);
       const editSession = editSessionRef.current;
       if (editSession) {
         await completeBoardObjectEditSession({

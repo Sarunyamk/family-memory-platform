@@ -18,7 +18,7 @@ import {
 } from "@/server/boards/board-edit-session";
 import { assertBoardObjectManageReplayAccess } from "@/server/boards/board-object-access";
 import { replaceBoardObjectImage } from "@/server/boards/board-objects";
-import { notifyBoardRoomEvent } from "@/server/realtime/notify-board-room-event";
+import { flushBoardRoomOutboxForBoard } from "@/server/realtime/board-room-outbox";
 
 export const dynamic = "force-dynamic";
 
@@ -86,12 +86,7 @@ export async function POST(request: Request, context: Context): Promise<Response
     });
     const replacedObject = replacedObjectRef.current;
     if (!outcome.replayed && replacedObject) {
-      await notifyBoardRoomEvent({
-        db,
-        boardId,
-        eventType: "object_updated",
-        payload: { object: replacedObject },
-      });
+      await flushBoardRoomOutboxForBoard(db, boardId);
       const editSession = editSessionRef.current;
       if (editSession) {
         await completeBoardObjectEditSession({

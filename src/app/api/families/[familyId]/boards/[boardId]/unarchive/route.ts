@@ -10,7 +10,7 @@ import { readJsonBody } from "@/server/http/read-json-body";
 import { runApiRoute } from "@/server/http/run-api-route";
 import { executeIdempotentMutation } from "@/server/idempotency/execute-idempotent-mutation";
 import { assertBoardLifecycleReplayAccess, unarchiveBoard } from "@/server/boards/board-lifecycle";
-import { notifyBoardRoomEvent } from "@/server/realtime/notify-board-room-event";
+import { flushBoardRoomOutboxForBoard } from "@/server/realtime/board-room-outbox";
 
 export const dynamic = "force-dynamic";
 
@@ -62,13 +62,7 @@ export async function POST(request: Request, context: Context): Promise<Response
     });
     const unarchivedBoard = unarchivedBoardRef.current;
     if (!outcome.replayed && unarchivedBoard) {
-      await notifyBoardRoomEvent({
-        db,
-        boardId,
-        eventType: "board_unarchived",
-        payload: { board: unarchivedBoard },
-        boardRevision: unarchivedBoard.boardRevision,
-      });
+      await flushBoardRoomOutboxForBoard(db, boardId);
     }
     return apiJsonResponse(outcome.data, requestId, outcome.status);
   });

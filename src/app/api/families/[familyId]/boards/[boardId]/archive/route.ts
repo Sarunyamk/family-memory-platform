@@ -11,7 +11,7 @@ import { runApiRoute } from "@/server/http/run-api-route";
 import { executeIdempotentMutation } from "@/server/idempotency/execute-idempotent-mutation";
 import { cancelBoardEditSessions } from "@/server/boards/board-edit-session";
 import { archiveBoard, assertBoardLifecycleReplayAccess } from "@/server/boards/board-lifecycle";
-import { notifyBoardRoomEvent } from "@/server/realtime/notify-board-room-event";
+import { flushBoardRoomOutboxForBoard } from "@/server/realtime/board-room-outbox";
 import { revokeBoardRoomConnectionsForBoard } from "@/server/realtime/revoke-board-room-access";
 
 export const dynamic = "force-dynamic";
@@ -65,13 +65,7 @@ export async function POST(request: Request, context: Context): Promise<Response
     const archivedBoard = archivedBoardRef.current;
     if (!outcome.replayed && archivedBoard) {
       await cancelBoardEditSessions({ boardId, reason: "board_archived" });
-      await notifyBoardRoomEvent({
-        db,
-        boardId,
-        eventType: "board_archived",
-        payload: { board: archivedBoard },
-        boardRevision: archivedBoard.boardRevision,
-      });
+      await flushBoardRoomOutboxForBoard(db, boardId);
       await revokeBoardRoomConnectionsForBoard(boardId, "board_archived");
     }
     return apiJsonResponse(outcome.data, requestId, outcome.status);

@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { BoardRoomEventType } from "@/domain/constants/board-realtime";
 import { BOARD_ROOM_EVENT_TYPES } from "@/domain/constants/board-realtime";
+import type { DbClient } from "@/server/families/family-access";
 import { getBoardRoomConfig } from "./board-room-config";
 import { publishBoardRoomEvent } from "./publish-board-room-event";
 
@@ -37,28 +38,41 @@ function normalizePayload(value: unknown): Record<string, unknown> {
 }
 
 /**
- * Appends one committed room event to the durable outbox. Returns false when
- * realtime env is unset or the insert fails (never throws after DB commit).
+ * Appends one room event to the outbox. When called inside a mutation's Prisma
+ * transaction set `failTransactionOnError: true` so a missing outbox row rolls
+ * the whole mutation back; post-commit callers keep the default best-effort
+ * behavior (never throw after commit). Also usable as a post-commit fallback
+ * for flows that do not run in a transaction (reactions use the tx path).
  */
 export async function enqueueBoardRoomOutboxEvent(params: {
-  db: PrismaClient;
+  db: DbClient;
   boardId: string;
   eventType: BoardRoomEventType;
-  boardRevision: number;
+  boardRevision?: number;
   payload: Record<string, unknown>;
+  failTransactionOnError?: boolean;
 }): Promise<boolean> {
   if (!getBoardRoomConfig()) return false;
   try {
+    let boardRevision = params.boardRevision;
+    if (boardRevision === undefined) {
+      const row = await params.db.board.findUnique({
+        where: { id: params.boardId },
+        select: { boardRevision: true },
+      });
+      boardRevision = row?.boardRevision ?? 0;
+    }
     await params.db.boardRoomOutbox.create({
       data: {
         boardId: params.boardId,
         eventType: params.eventType,
-        boardRevision: params.boardRevision,
+        boardRevision,
         payload: params.payload as object,
       },
     });
     return true;
-  } catch {
+  } catch (error) {
+    if (params.failTransactionOnError) throw error;
     console.error("[realtime] board room outbox enqueue failed", {
       boardId: params.boardId,
       eventType: params.eventType,
@@ -141,4 +155,51 @@ export async function flushBoardRoomOutboxForBoard(
     return { published, failed: true };
   }
   return { published, failed: false };
+}
+
+export type OutboxMaintenanceResult = {
+  boardsChecked: number;
+  published: number;
+  failedBoards: number;
+  pendingRows: number;
+};
+
+/**
+ * Retry hook for a scheduler (ops/cron) to flush every board with pending
+ * outbox rows. Bounded to maxBoards per call; order per board is preserved by
+ * flushBoardRoomOutboxForBoard.
+ */
+export async function flushAllPendingBoardOutbox(
+  db: PrismaClient,
+  options: { maxBoards?: number } = {},
+): Promise<OutboxMaintenanceResult> {
+  if (!getBoardRoomConfig()) {
+    return { boardsChecked: 0, published: 0, failedBoards: 0, pendingRows: 0 };
+  }
+  const limit = Math.min(200, Math.max(1, options.maxBoards ?? 100));
+  const pendingBoards = await db.$queryRaw<Array<{ boardId: string }>>`
+    SELECT DISTINCT "boardId" FROM "board_room_outbox"
+    ORDER BY "boardId" ASC
+    LIMIT ${limit}
+  `;
+  let published = 0;
+  let failedBoards = 0;
+  for (const row of pendingBoards) {
+    const result = await flushBoardRoomOutboxForBoard(db, row.boardId);
+    published += result.published;
+    if (result.failed) failedBoards += 1;
+  }
+  const pendingRows = await db.boardRoomOutbox.count();
+  console.info("[realtime] outbox maintenance flush", {
+    boardsChecked: pendingBoards.length,
+    published,
+    failedBoards,
+    pendingRows,
+  });
+  return {
+    boardsChecked: pendingBoards.length,
+    published,
+    failedBoards,
+    pendingRows,
+  };
 }

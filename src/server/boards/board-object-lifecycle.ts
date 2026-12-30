@@ -9,16 +9,37 @@ import { isUuid } from "@/lib/validation/is-uuid";
 import { writeAuditEvent } from "@/server/audit/write-audit-event";
 import { acquireTransactionAdvisoryLock } from "@/server/db/advisory-lock";
 import { DB_TRANSACTION_OPTIONS } from "@/server/db/transaction-options";
+import type { DbClient } from "@/server/families/family-access";
 import {
   notFoundOrNoAccessError,
   objectLockedError,
   revisionConflictError,
 } from "@/server/http/api-errors";
+import { enqueueBoardRoomOutboxEvent } from "@/server/realtime/board-room-outbox";
 import { assertBoardActive, boardActorRoleSummary } from "./board-access";
 import { requireManagedBoardObject } from "./board-object-access";
 import { loadBoardObjectViews } from "./board-object-projection";
 
 type BoardObjectTransaction = Prisma.TransactionClient;
+
+async function loadBoardObjectViewOrThrow(params: {
+  db: DbClient;
+  familyId: string;
+  boardId: string;
+  objectId: string;
+  viewerUserId: string;
+}): Promise<BoardObjectView> {
+  const views = await loadBoardObjectViews({
+    db: params.db,
+    familyId: params.familyId,
+    boardId: params.boardId,
+    viewerUserId: params.viewerUserId,
+    objectIds: [params.objectId],
+  });
+  const view = views[0];
+  if (!view) throw notFoundOrNoAccessError();
+  return view;
+}
 
 async function renumberLayersForBoundary(params: {
   tx: BoardObjectTransaction;
@@ -130,6 +151,13 @@ export async function deleteBoardObject(params: {
         hadImageReference: object.type === "image",
       },
     });
+    await enqueueBoardRoomOutboxEvent({
+      db: tx,
+      boardId,
+      eventType: "object_deleted",
+      payload: { objectId },
+      failTransactionOnError: true,
+    });
   }, DB_TRANSACTION_OPTIONS);
 }
 
@@ -150,7 +178,7 @@ export async function setBoardObjectLayer(params: {
   if (!isUuid(familyId) || !isUuid(boardId) || !isUuid(objectId)) {
     throw notFoundOrNoAccessError();
   }
-  await db.$transaction(async (tx) => {
+  return db.$transaction(async (tx) => {
     await acquireTransactionAdvisoryLock(tx, `board:${boardId}`);
     const {
       actor: freshActor,
@@ -197,15 +225,20 @@ export async function setBoardObjectLayer(params: {
         objectRevisionAfter: updated.revision,
       },
     });
+    const layerView = await loadBoardObjectViewOrThrow({
+      db: tx,
+      familyId,
+      boardId,
+      objectId,
+      viewerUserId: actor.id,
+    });
+    await enqueueBoardRoomOutboxEvent({
+      db: tx,
+      boardId,
+      eventType: "object_updated",
+      payload: { object: layerView },
+      failTransactionOnError: true,
+    });
+    return layerView;
   }, DB_TRANSACTION_OPTIONS);
-  const views = await loadBoardObjectViews({
-    db,
-    familyId,
-    boardId,
-    viewerUserId: actor.id,
-    objectIds: [objectId],
-  });
-  const view = views[0];
-  if (!view) throw notFoundOrNoAccessError();
-  return view;
 }

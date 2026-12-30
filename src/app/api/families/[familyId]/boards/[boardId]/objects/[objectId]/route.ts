@@ -24,7 +24,7 @@ import {
 } from "@/server/boards/board-edit-session";
 import { deleteBoardObject } from "@/server/boards/board-object-lifecycle";
 import { updateBoardObject } from "@/server/boards/board-objects";
-import { notifyBoardRoomEvent } from "@/server/realtime/notify-board-room-event";
+import { flushBoardRoomOutboxForBoard } from "@/server/realtime/board-room-outbox";
 
 export const dynamic = "force-dynamic";
 
@@ -92,12 +92,7 @@ export async function PATCH(request: Request, context: Context): Promise<Respons
     });
     const updatedObject = updatedObjectRef.current;
     if (!outcome.replayed && updatedObject) {
-      await notifyBoardRoomEvent({
-        db,
-        boardId,
-        eventType: "object_updated",
-        payload: { object: updatedObject },
-      });
+      await flushBoardRoomOutboxForBoard(db, boardId);
       const editSession = editSessionRef.current;
       if (editSession) {
         await completeBoardObjectEditSession({
@@ -164,12 +159,7 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
       },
     });
     if (!outcome.replayed && deletedObject) {
-      await notifyBoardRoomEvent({
-        db,
-        boardId,
-        eventType: "object_deleted",
-        payload: { objectId },
-      });
+      await flushBoardRoomOutboxForBoard(db, boardId);
       const editSession = editSessionRef.current;
       if (editSession) {
         await completeBoardObjectEditSession({

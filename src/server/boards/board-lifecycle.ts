@@ -11,6 +11,7 @@ import {
   revisionConflictError,
   stateConflictError,
 } from "@/server/http/api-errors";
+import { enqueueBoardRoomOutboxEvent } from "@/server/realtime/board-room-outbox";
 import {
   assertBoardManageReplayAccess,
   boardActorRoleSummary,
@@ -77,7 +78,16 @@ export async function archiveBoard(params: {
         boardRevisionAfter: updated.boardRevision,
       },
     });
-    return projectBoard(updated, updated.creator);
+    const view = projectBoard(updated, updated.creator);
+    await enqueueBoardRoomOutboxEvent({
+      db: tx,
+      boardId,
+      eventType: "board_archived",
+      boardRevision: view.boardRevision,
+      payload: { board: view },
+      failTransactionOnError: true,
+    });
+    return view;
   }, DB_TRANSACTION_OPTIONS);
 }
 
@@ -138,7 +148,16 @@ export async function unarchiveBoard(params: {
         boardRevisionAfter: updated.boardRevision,
       },
     });
-    return projectBoard(updated, updated.creator);
+    const view = projectBoard(updated, updated.creator);
+    await enqueueBoardRoomOutboxEvent({
+      db: tx,
+      boardId,
+      eventType: "board_unarchived",
+      boardRevision: view.boardRevision,
+      payload: { board: view },
+      failTransactionOnError: true,
+    });
+    return view;
   }, DB_TRANSACTION_OPTIONS);
 }
 
@@ -246,6 +265,14 @@ export async function deleteBoard(params: {
         reactionCount,
         mediaReferenceCount,
       },
+    });
+    await enqueueBoardRoomOutboxEvent({
+      db: tx,
+      boardId,
+      eventType: "board_deleted",
+      boardRevision: board.boardRevision,
+      payload: { boardId },
+      failTransactionOnError: true,
     });
   }, DB_TRANSACTION_OPTIONS);
 }
