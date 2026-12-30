@@ -43,7 +43,7 @@ export function PassphraseField({ id, label, hint, error, ...inputProps }: Passp
         <button
           type="button"
           onClick={toggle}
-          aria-label={toggleLabel}
+          title={toggleLabel}
           className="absolute inset-y-1 right-1 inline-flex min-h-12 min-w-14 items-center justify-center rounded-md px-2 text-meta font-semibold text-primary hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           {toggleText}
