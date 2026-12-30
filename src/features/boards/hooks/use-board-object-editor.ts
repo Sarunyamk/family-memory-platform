@@ -22,6 +22,7 @@ import type { ApiErrorPayload } from "@/lib/api/api-envelope";
 import { BOARDS_CONTENT } from "../constants/boards-content";
 import type {
   BoardDetailView,
+  BoardImageObjectView,
   BoardObjectReactionStateView,
   BoardObjectTransform,
   BoardObjectView,
@@ -37,6 +38,7 @@ import { requestAcquireBoardEditSession } from "../utils/request-acquire-board-e
 import { requestDeleteBoardObject } from "../utils/request-delete-board-object";
 import { requestReleaseBoardEditSession } from "../utils/request-release-board-edit-session";
 import { requestRenewBoardEditSession } from "../utils/request-renew-board-edit-session";
+import { requestReplaceBoardMedia } from "../utils/request-replace-board-media";
 import { requestSetBoardObjectLayer } from "../utils/request-set-board-object-layer";
 import {
   requestClearBoardObjectReaction,
@@ -791,6 +793,36 @@ export function useBoardObjectEditor(params: {
     return true;
   }
 
+  async function replaceMedia(object: BoardImageObjectView, mediaId: string): Promise<boolean> {
+    if (pendingObjectIdRef.current !== null || !canManageObject(object) || object.locked) {
+      return false;
+    }
+    const session = await ensureEditSession(object);
+    if (!session) return false;
+    if (pendingObjectIdRef.current !== null) return false;
+    setPendingId(object.objectId);
+    clearFeedback();
+    const envelope = await requestReplaceBoardMedia({
+      familyId,
+      boardId: boardRef.current.boardId,
+      objectId: object.objectId,
+      mediaId,
+      expectedObjectRevision: object.revision,
+      editSessionId: session.editSessionId,
+      clientInstanceId: getClientInstanceId(),
+      idempotencyKey: globalThis.crypto.randomUUID(),
+    });
+    setPendingId(null);
+    if (!envelope.ok) {
+      handleFailedMutation(envelope.error, session, BOARDS_CONTENT.replaceMediaErrorPrefix);
+      return false;
+    }
+    forgetSession(session);
+    onObjectUpdated(envelope.data);
+    setSavedNotice(BOARDS_CONTENT.replaceMediaSuccess);
+    return true;
+  }
+
   async function toggleLock(object: BoardObjectView): Promise<void> {
     if (pendingObjectIdRef.current !== null || !canManageObject(object)) return;
     const session = await ensureEditSession(object);
@@ -1085,6 +1117,7 @@ export function useBoardObjectEditor(params: {
     },
     savePayload: (object: BoardObjectView, payload: Record<string, unknown>) =>
       savePayload(object, payload),
+    replaceMedia: (object: BoardImageObjectView, mediaId: string) => replaceMedia(object, mediaId),
     toggleLock: (object: BoardObjectView) => {
       void toggleLock(object);
     },

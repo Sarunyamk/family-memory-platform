@@ -47,6 +47,34 @@ describe("buildBoardObjectUndoPatch", () => {
     expect(buildBoardObjectUndoPatch("lock", text)).toEqual({ locked: true });
   });
 
+  it("restores image crop payloads", () => {
+    const image = {
+      ...base,
+      type: "image",
+      payload: {
+        media: {
+          mediaId: "44444444-4444-4444-8444-444444444444",
+          placeholder: false,
+          reason: null,
+          width: 640,
+          height: 800,
+        },
+        crop: { x: 0.1, y: 0.2, width: 0.6, height: 0.5 },
+      },
+      reactions,
+    } as BoardObjectView;
+    expect(buildBoardObjectUndoPatch("payload", image)).toEqual({
+      payload: { crop: { x: 0.1, y: 0.2, width: 0.6, height: 0.5 } },
+    });
+    const uncropped = {
+      ...image,
+      payload: { ...image.payload, crop: null },
+    } as BoardObjectView;
+    expect(buildBoardObjectUndoPatch("payload", uncropped)).toEqual({
+      payload: { crop: null },
+    });
+  });
+
   it("builds type-specific payload patches", () => {
     const text = {
       ...base,
@@ -89,18 +117,7 @@ describe("buildBoardObjectUndoPatch", () => {
     });
   });
 
-  it("returns null for image payloads and deleted member tags", () => {
-    const image = {
-      ...base,
-      type: "image",
-      payload: {
-        media: { mediaId: "m", placeholder: false, reason: null, width: 10, height: 10 },
-        crop: null,
-      },
-      reactions,
-    } as BoardObjectView;
-    expect(buildBoardObjectUndoPatch("payload", image)).toBeNull();
-
+  it("returns null for deleted member tags", () => {
     const deletedMember = {
       ...base,
       type: "member_tag",

@@ -19,6 +19,13 @@ export function buildBoardObjectUndoPatch(
   if (kind === "lock") {
     return { locked: target.locked };
   }
+  if (target.type === "image") {
+    return {
+      payload: {
+        crop: target.payload.crop ? { ...target.payload.crop } : null,
+      },
+    };
+  }
   if (target.type === "text") {
     return {
       payload: {

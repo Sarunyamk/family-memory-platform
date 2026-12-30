@@ -12,9 +12,11 @@ import {
   BOARD_TEXT_COLOR_PALETTE,
   type BoardStickerAssetId,
 } from "@/domain/constants/board-objects";
+import { MediaLibraryPicker } from "@/features/media/components/media-library-picker";
 import { TEXT_FIELD_INPUT_CLASSES } from "@/lib/constants/ui/text-field";
 import { BOARDS_CONTENT } from "../constants/boards-content";
 import type {
+  BoardImageObjectView,
   BoardMemberTagObjectView,
   BoardMemberOption,
   BoardObjectView,
@@ -22,6 +24,14 @@ import type {
   BoardStickyObjectView,
   BoardTextObjectView,
 } from "../types";
+import {
+  boardCropToPercentValues,
+  isBoardCropFormDirty,
+  validateBoardCropPercentValues,
+  type BoardCropErrorCode,
+  type BoardCropField,
+  type BoardCropValidationResult,
+} from "../utils/board-object-crop-form";
 import {
   buildBoardMemberTagPayloadSubmission,
   buildBoardStickerPayloadSubmission,
@@ -32,6 +42,158 @@ import {
 } from "../utils/board-object-form-validation";
 import { BoardColorField } from "./board-color-field";
 import { BoardStickerOptions } from "./board-sticker-options";
+
+const CROP_ERROR_MESSAGES: Record<BoardCropErrorCode, string> = {
+  invalid: BOARDS_CONTENT.imageCropErrorInvalid,
+  min_size: BOARDS_CONTENT.imageCropErrorMinSize,
+  out_of_bounds: BOARDS_CONTENT.imageCropErrorOutOfBounds,
+};
+
+function cropFieldError(
+  validation: BoardCropValidationResult,
+  field: BoardCropField,
+): string | undefined {
+  const code = validation.ok ? undefined : validation.errors[field];
+  return code ? CROP_ERROR_MESSAGES[code] : undefined;
+}
+
+function BoardImagePayloadForm({
+  familyId,
+  object,
+  disabled,
+  onSubmit,
+  onReplaceMedia,
+}: {
+  familyId: string;
+  object: BoardImageObjectView;
+  disabled: boolean;
+  onSubmit: PayloadSubmit;
+  onReplaceMedia?: (object: BoardImageObjectView, mediaId: string) => Promise<boolean>;
+}) {
+  const initial = boardCropToPercentValues(object.payload.crop);
+  const [x, setX] = useState(initial.x);
+  const [y, setY] = useState(initial.y);
+  const [width, setWidth] = useState(initial.width);
+  const [height, setHeight] = useState(initial.height);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [replaceBusy, setReplaceBusy] = useState(false);
+  const values = { x, y, width, height };
+  const validation = validateBoardCropPercentValues(values);
+  const dirty = isBoardCropFormDirty(object.payload.crop, values);
+  const inputsDisabled = disabled || replaceBusy;
+
+  function reset(): void {
+    const next = boardCropToPercentValues(object.payload.crop);
+    setX(next.x);
+    setY(next.y);
+    setWidth(next.width);
+    setHeight(next.height);
+  }
+
+  function save(): void {
+    void (validation.ok && !inputsDisabled && dirty
+      ? onSubmit({ crop: validation.crop })
+      : Promise.resolve(false));
+  }
+
+  async function handleReplaceSelect(mediaId: string): Promise<boolean> {
+    const canAttempt = Boolean(onReplaceMedia) && !replaceBusy;
+    setReplaceBusy(canAttempt);
+    const ok = canAttempt && onReplaceMedia ? await onReplaceMedia(object, mediaId) : false;
+    setReplaceBusy(false);
+    setPickerOpen((open) => (ok ? false : open));
+    return ok;
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-meta text-ink-2">{BOARDS_CONTENT.imageCropHint}</p>
+      <div className="grid grid-cols-2 gap-2">
+        <TextField
+          id={`board-edit-image-crop-x-${object.objectId}`}
+          type="number"
+          inputMode="decimal"
+          min={0}
+          max={100}
+          step={1}
+          label={BOARDS_CONTENT.imageCropXLabel}
+          error={cropFieldError(validation, "x")}
+          value={x}
+          disabled={inputsDisabled}
+          onChange={(event) => setX(event.target.value)}
+        />
+        <TextField
+          id={`board-edit-image-crop-y-${object.objectId}`}
+          type="number"
+          inputMode="decimal"
+          min={0}
+          max={100}
+          step={1}
+          label={BOARDS_CONTENT.imageCropYLabel}
+          error={cropFieldError(validation, "y")}
+          value={y}
+          disabled={inputsDisabled}
+          onChange={(event) => setY(event.target.value)}
+        />
+        <TextField
+          id={`board-edit-image-crop-width-${object.objectId}`}
+          type="number"
+          inputMode="decimal"
+          min={0}
+          max={100}
+          step={1}
+          label={BOARDS_CONTENT.imageCropWidthLabel}
+          error={cropFieldError(validation, "width")}
+          value={width}
+          disabled={inputsDisabled}
+          onChange={(event) => setWidth(event.target.value)}
+        />
+        <TextField
+          id={`board-edit-image-crop-height-${object.objectId}`}
+          type="number"
+          inputMode="decimal"
+          min={0}
+          max={100}
+          step={1}
+          label={BOARDS_CONTENT.imageCropHeightLabel}
+          error={cropFieldError(validation, "height")}
+          value={height}
+          disabled={inputsDisabled}
+          onChange={(event) => setHeight(event.target.value)}
+        />
+      </div>
+      <BoardPayloadButtons
+        disabled={inputsDisabled}
+        pending={inputsDisabled}
+        saveDisabled={!validation.ok}
+        dirty={dirty}
+        onReset={reset}
+        onSave={save}
+      />
+      <div className="flex flex-col gap-2 border-t border-border pt-3">
+        <p className="text-meta text-ink-2">{BOARDS_CONTENT.replaceMediaPickerHint}</p>
+        <div>
+          <Button
+            type="button"
+            variant="secondary"
+            aria-expanded={pickerOpen}
+            disabled={disabled || replaceBusy || !onReplaceMedia}
+            onClick={() => setPickerOpen((open) => !open)}
+          >
+            {replaceBusy ? BOARDS_CONTENT.payloadSaving : BOARDS_CONTENT.replaceMediaAction}
+          </Button>
+        </div>
+        {pickerOpen && onReplaceMedia ? (
+          <MediaLibraryPicker
+            familyId={familyId}
+            onSelect={handleReplaceSelect}
+            onClose={() => setPickerOpen(false)}
+          />
+        ) : null}
+      </div>
+    </div>
+  );
+}
 
 type PayloadSubmit = (payload: Record<string, unknown>) => Promise<boolean>;
 
@@ -364,21 +526,31 @@ function BoardStickerPayloadForm({
 }
 
 export type BoardObjectPayloadEditorProps = {
+  familyId: string;
   object: BoardObjectView;
   members: readonly BoardMemberOption[];
   disabled: boolean;
   onSubmit: PayloadSubmit;
+  onReplaceMedia?: (object: BoardImageObjectView, mediaId: string) => Promise<boolean>;
 };
 
 /** Chooses the type-specific edit form for the selected object. */
 export function BoardObjectPayloadEditor({
+  familyId,
   object,
   members,
   disabled,
   onSubmit,
+  onReplaceMedia,
 }: BoardObjectPayloadEditorProps) {
   return object.type === "image" ? (
-    <p className="text-meta text-ink-2">{BOARDS_CONTENT.payloadImageNote}</p>
+    <BoardImagePayloadForm
+      familyId={familyId}
+      object={object}
+      disabled={disabled}
+      onSubmit={onSubmit}
+      onReplaceMedia={onReplaceMedia}
+    />
   ) : object.type === "text" ? (
     <BoardTextPayloadForm object={object} disabled={disabled} onSubmit={onSubmit} />
   ) : object.type === "sticky" ? (

@@ -4,12 +4,13 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { BOARD_OBJECT_TYPE_LABELS, BOARDS_CONTENT } from "../constants/boards-content";
 import type { BoardObjectEditor } from "../hooks/use-board-object-editor";
-import type { BoardMemberOption, BoardObjectView } from "../types";
+import type { BoardImageObjectView, BoardMemberOption, BoardObjectView } from "../types";
 import { BoardConflictNotice } from "./board-conflict-notice";
 import { BoardObjectPayloadEditor } from "./board-object-payload-forms";
 import { BoardReactionControls } from "./board-reaction-controls";
 
 export type BoardObjectInspectorProps = {
+  familyId: string;
   object: BoardObjectView;
   members: readonly BoardMemberOption[];
   editor: BoardObjectEditor;
@@ -18,6 +19,7 @@ export type BoardObjectInspectorProps = {
 
 /** Selected-object inspector: transform steps, payload form, lock/layer/delete + reactions. */
 export function BoardObjectInspector({
+  familyId,
   object,
   members,
   editor,
@@ -188,10 +190,14 @@ export function BoardObjectInspector({
             </h4>
             <BoardObjectPayloadEditor
               key={`${object.objectId}-${object.revision}-${object.type}`}
+              familyId={familyId}
               object={object}
               members={members}
               disabled={pending}
               onSubmit={(payload) => editor.savePayload(object, payload)}
+              onReplaceMedia={(target: BoardImageObjectView, mediaId: string) =>
+                editor.replaceMedia(target, mediaId)
+              }
             />
           </div>
         ) : null}

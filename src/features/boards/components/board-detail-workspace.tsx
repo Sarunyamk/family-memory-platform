@@ -206,6 +206,7 @@ export function BoardDetailWorkspace({
         {editor.editableBoard && editor.selectedObject ? (
           <BoardObjectInspector
             key={`${editor.selectedObject.objectId}-${editor.selectedObject.revision}`}
+            familyId={familyId}
             object={editor.selectedObject}
             members={members}
             editor={editor}
