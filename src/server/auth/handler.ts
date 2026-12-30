@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { validatePassphrase, validatePassphraseFormat } from "@/domain/auth/passphrase";
-import { AUTH_BASE_PATH, AUTH_SIGN_UP_PATH_PREFIX } from "@/lib/constants/auth";
+import { AUTH_BASE_PATH, AUTH_SIGN_UP_PATH_PREFIX, CSRF_HEADER_NAME } from "@/lib/constants/auth";
+import { isAllowedCsrfRequest } from "@/lib/security/csrf";
 import { getPrisma } from "@/server/db/prisma";
 import { getServerEnv } from "@/server/env";
 import { invalidCredentialsError, validationFailedError } from "@/server/http/api-errors";
@@ -8,6 +9,7 @@ import { apiErrorResponse } from "@/server/http/api-error-response";
 import { normalizeAuthErrorResponse } from "./auth-error-envelope";
 import { getAuth } from "./config";
 import {
+  invalidCsrfResponse,
   invalidOriginResponse,
   isAllowedAuthOrigin,
   publicSignUpDisabledResponse,
@@ -76,6 +78,13 @@ export async function handleAuthRequest(request: Request): Promise<Response> {
     allowedOrigins: [env.NEXT_PUBLIC_APP_URL],
   });
   if (!originAllowed) return invalidOriginResponse(requestId);
+
+  const csrfAllowed = isAllowedCsrfRequest({
+    method: request.method,
+    cookieHeader: request.headers.get("cookie"),
+    headerToken: request.headers.get(CSRF_HEADER_NAME),
+  });
+  if (!csrfAllowed) return invalidCsrfResponse(requestId);
 
   const passphraseRejection = await rejectNonPolicyPassphrase(request, requestId);
   if (passphraseRejection) return passphraseRejection;

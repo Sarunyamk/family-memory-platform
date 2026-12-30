@@ -1,5 +1,6 @@
 import type { ApiEnvelope } from "@/lib/api/api-envelope";
 import { createFallbackApiErrorPayload } from "@/lib/api/api-error-payload";
+import { withCsrfHeader } from "@/lib/api/csrf";
 import { readApiEnvelope } from "@/lib/api/read-api-envelope";
 
 /** Permanently deletes a memory (K2); 204 has no envelope body. */
@@ -14,11 +15,11 @@ export async function requestDeleteMemory(params: {
       `/api/families/${encodeURIComponent(params.familyId)}/memories/${encodeURIComponent(params.memoryId)}`,
       {
         method: "DELETE",
-        headers: {
+        headers: withCsrfHeader({
           accept: "application/json",
           "content-type": "application/json",
           "Idempotency-Key": params.idempotencyKey,
-        },
+        }),
         credentials: "same-origin",
         cache: "no-store",
         body: JSON.stringify({

@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { AUTH_RATE_LIMITS, AUTH_SESSION_POLICY } from "@/domain/constants/auth";
 import { getPrisma } from "@/server/db/prisma";
+import { applyTestCsrfHeaders } from "@/server/http/csrf-test-headers";
 import { createAuth, getAuth, resetAuthCacheForTests } from "./config";
 import { handleAuthRequest } from "./handler";
 
@@ -23,6 +24,7 @@ async function callAuth(
     origin?: string | null;
     cookie?: string;
     ip?: string;
+    csrf?: boolean;
   } = {},
 ) {
   const headers = new Headers();
@@ -30,6 +32,7 @@ async function callAuth(
   if (options.origin !== null) headers.set("origin", options.origin ?? BASE);
   if (options.cookie) headers.set("cookie", options.cookie);
   if (options.ip) headers.set("x-forwarded-for", options.ip);
+  if (options.csrf !== false) applyTestCsrfHeaders(headers, options.method ?? "POST");
 
   const response = await handleAuthRequest(
     new Request(`${BASE}/api/auth${path}`, {
@@ -142,6 +145,16 @@ describe.runIf(runDbTests)("auth foundation (integration)", () => {
       origin: null,
     });
     expect(missingOrigin.status).toBe(403);
+
+    const missingCsrf = await callAuth("/sign-in/username", {
+      body: { username: USERNAME, password: PASSPHRASE },
+      csrf: false,
+    });
+    expect(missingCsrf.status).toBe(403);
+    expect(missingCsrf.json).toMatchObject({
+      ok: false,
+      error: { code: "INVALID_CSRF_TOKEN", message: "คำขอไม่ผ่านการตรวจสอบความปลอดภัย" },
+    });
   });
 
   it("rejects Thai and too-short sign-in passwords with generic invalid credentials", async () => {
@@ -175,6 +188,7 @@ describe.runIf(runDbTests)("auth foundation (integration)", () => {
     expect(login.cookie.startsWith("or_session=")).toBe(true);
     expect(login.setCookie).toMatch(/HttpOnly/i);
     expect(login.setCookie).toMatch(/SameSite=Lax/i);
+    expect(login.setCookie).toMatch(/Path=\//i);
 
     const session = await prisma.session.findFirstOrThrow({
       where: { userId },

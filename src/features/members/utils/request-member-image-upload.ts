@@ -1,6 +1,7 @@
 import { MEMBER_IMAGE_PURPOSE_BY_KIND } from "@/domain/constants/members";
 import type { ApiEnvelope } from "@/lib/api/api-envelope";
 import { createFallbackApiErrorPayload } from "@/lib/api/api-error-payload";
+import { withCsrfHeader } from "@/lib/api/csrf";
 import { readApiEnvelope } from "@/lib/api/read-api-envelope";
 import type { MediaUploadAuthorizationData } from "@/features/media/types";
 import type { MemberImageKind } from "../types";
@@ -20,11 +21,11 @@ export async function requestMemberImageUpload(params: {
       `/api/families/${encodeURIComponent(params.familyId)}/members/${encodeURIComponent(params.memberId)}/media-uploads`,
       {
         method: "POST",
-        headers: {
+        headers: withCsrfHeader({
           "content-type": "application/json",
           accept: "application/json",
           "Idempotency-Key": params.idempotencyKey,
-        },
+        }),
         credentials: "same-origin",
         cache: "no-store",
         body: JSON.stringify({

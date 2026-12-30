@@ -1,4 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { CSRF_COOKIE_NAME } from "./lib/constants/auth";
+import { buildCsrfCookieOptions, resolveCsrfTokenForCookie } from "./lib/security/csrf";
 import { buildContentSecurityPolicy } from "./lib/security/security-headers";
 
 function createNonce(): string {
@@ -6,16 +8,18 @@ function createNonce(): string {
 }
 
 /**
- * Per-request script nonce for the production CSP (`strict-dynamic`).
+ * Per-request script nonce for the production CSP (`strict-dynamic`) and the
+ * readable double-submit CSRF cookie (`or_csrf`) used by mutation fetches.
  * Next reads the nonce from the Content-Security-Policy request header and
  * stamps it onto the inline bootstrap/flight scripts it renders.
  */
 export function proxy(request: NextRequest): NextResponse {
   const nonce = createNonce();
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const isHttps = appUrl.startsWith("https://");
   const csp = buildContentSecurityPolicy({
     isDev: process.env.NODE_ENV === "development",
-    isHttps: appUrl.startsWith("https://"),
+    isHttps,
     realtimeWorkerUrl: process.env.REALTIME_WORKER_URL,
     nonce,
   });
@@ -24,6 +28,12 @@ export function proxy(request: NextRequest): NextResponse {
   requestHeaders.set("Content-Security-Policy", csp);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
+
+  const existingCsrfToken = request.cookies.get(CSRF_COOKIE_NAME)?.value;
+  const csrfToken = resolveCsrfTokenForCookie(existingCsrfToken);
+  if (csrfToken !== existingCsrfToken) {
+    response.cookies.set(CSRF_COOKIE_NAME, csrfToken, buildCsrfCookieOptions(isHttps));
+  }
   return response;
 }
 

@@ -20,6 +20,7 @@ import { initiateMediaUploadInputSchema } from "@/domain/schemas/media";
 import { resetAuthCacheForTests } from "@/server/auth/config";
 import { handleAuthRequest } from "@/server/auth/handler";
 import { getPrisma } from "@/server/db/prisma";
+import { applyTestCsrfHeaders } from "@/server/http/csrf-test-headers";
 import { resetServerEnvCacheForTests } from "@/server/env";
 import { parseRequestInput } from "@/server/http/parse-request-input";
 import { InMemoryMediaObjectStorage } from "@/server/media/in-memory-media-storage";
@@ -78,6 +79,7 @@ function buildRequest(
   if (options.origin !== null && method !== "GET") headers.set("origin", options.origin ?? BASE);
   if (options.cookie) headers.set("cookie", options.cookie);
   headers.set("x-forwarded-for", options.ip ?? nextIp());
+  applyTestCsrfHeaders(headers, method);
   if (method !== "GET" && options.idempotencyKey !== null) {
     headers.set("idempotency-key", options.idempotencyKey ?? nextKey());
   }

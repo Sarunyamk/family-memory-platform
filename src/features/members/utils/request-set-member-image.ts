@@ -1,5 +1,6 @@
 import type { ApiEnvelope } from "@/lib/api/api-envelope";
 import { createFallbackApiErrorPayload } from "@/lib/api/api-error-payload";
+import { withCsrfHeader } from "@/lib/api/csrf";
 import { readApiEnvelope } from "@/lib/api/read-api-envelope";
 import type { MemberImageKind, MemberImageMutationResult } from "../types";
 
@@ -17,11 +18,11 @@ export async function requestSetMemberImage(params: {
       `/api/families/${encodeURIComponent(params.familyId)}/members/${encodeURIComponent(params.memberId)}/images/${params.kind}`,
       {
         method: "PUT",
-        headers: {
+        headers: withCsrfHeader({
           "content-type": "application/json",
           accept: "application/json",
           "Idempotency-Key": params.idempotencyKey,
-        },
+        }),
         credentials: "same-origin",
         cache: "no-store",
         body: JSON.stringify({

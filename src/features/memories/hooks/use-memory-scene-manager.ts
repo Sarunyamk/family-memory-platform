@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { MemoryView } from "@/domain/schemas/memory";
 import type { MediaUploadDuplicateCandidate } from "@/features/media/types";
 import { requestMediaUploadDuplicateChoice } from "@/features/media/utils/request-media-upload-duplicate-choice";
+import { withCsrfHeader } from "@/lib/api/csrf";
 import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import { MEMORIES_CONTENT } from "../constants/memories-content";
 import { putMediaUploadFile } from "@/features/members/utils/put-media-upload-file";
@@ -185,7 +186,7 @@ export function useMemorySceneManager(params: {
       `/api/families/${encodeURIComponent(familyId)}/media-uploads/${encodeURIComponent(uploadId)}`,
       {
         method: "DELETE",
-        headers: { accept: "application/json" },
+        headers: withCsrfHeader({ accept: "application/json" }),
         credentials: "same-origin",
         cache: "no-store",
       },

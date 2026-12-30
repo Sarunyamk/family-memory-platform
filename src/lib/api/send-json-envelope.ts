@@ -1,5 +1,6 @@
 import type { ApiEnvelope } from "./api-envelope";
 import { createFallbackApiErrorPayload } from "./api-error-payload";
+import { withCsrfHeader } from "./csrf";
 import { readApiEnvelope } from "./read-api-envelope";
 
 export type JsonEnvelopeMethod = "POST" | "PATCH" | "PUT" | "DELETE";
@@ -13,8 +14,9 @@ export type SendJsonEnvelopeParams = {
 
 /**
  * Same-origin JSON mutation for route handlers that reply with the frozen API
- * envelope. Sends `Idempotency-Key` only when the caller provides one and
- * collapses network failures to the generic fallback error payload.
+ * envelope. Sends `Idempotency-Key` only when the caller provides one, echoes
+ * the CSRF double-submit cookie in `X-CSRF-Token`, and collapses network
+ * failures to the generic fallback error payload.
  */
 export async function sendJsonEnvelope<T>(params: SendJsonEnvelopeParams): Promise<ApiEnvelope<T>> {
   try {
@@ -23,7 +25,7 @@ export async function sendJsonEnvelope<T>(params: SendJsonEnvelopeParams): Promi
     if (params.idempotencyKey) headers["Idempotency-Key"] = params.idempotencyKey;
     const response = await fetch(params.url, {
       method: params.method,
-      headers,
+      headers: withCsrfHeader(headers),
       credentials: "same-origin",
       cache: "no-store",
       ...(params.body !== undefined ? { body: JSON.stringify(params.body) } : {}),

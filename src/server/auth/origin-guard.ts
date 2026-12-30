@@ -49,6 +49,17 @@ export function invalidOriginResponse(requestId: string): Response {
   );
 }
 
+export function invalidCsrfResponse(requestId: string): Response {
+  return apiErrorResponse(
+    new ApiError({
+      status: 403,
+      code: API_ERROR_CODES.invalidCsrf,
+      message: API_ERROR_MESSAGES.invalidCsrf,
+    }),
+    requestId,
+  );
+}
+
 export function publicSignUpDisabledResponse(requestId: string): Response {
   return apiErrorResponse(
     new ApiError({

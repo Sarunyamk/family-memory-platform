@@ -1,3 +1,5 @@
+import { withCsrfHeader } from "@/lib/api/csrf";
+
 /** Best-effort cancel for an initiated upload that failed before completion. */
 export async function cancelMediaUpload(params: {
   familyId: string;
@@ -8,7 +10,7 @@ export async function cancelMediaUpload(params: {
       `/api/families/${encodeURIComponent(params.familyId)}/media-uploads/${encodeURIComponent(params.uploadId)}`,
       {
         method: "DELETE",
-        headers: { accept: "application/json" },
+        headers: withCsrfHeader({ accept: "application/json" }),
         credentials: "same-origin",
         cache: "no-store",
       },

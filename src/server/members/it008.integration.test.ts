@@ -46,6 +46,7 @@ import { buildParentSetKey } from "@/domain/tree/sibling-order";
 import { resetAuthCacheForTests } from "@/server/auth/config";
 import { handleAuthRequest } from "@/server/auth/handler";
 import { getPrisma } from "@/server/db/prisma";
+import { applyTestCsrfHeaders } from "@/server/http/csrf-test-headers";
 import { resetServerEnvCacheForTests } from "@/server/env";
 import { InMemoryMediaObjectStorage } from "@/server/media/in-memory-media-storage";
 import {
@@ -103,6 +104,7 @@ function buildRequest(
   if (method !== "GET") headers.set("origin", BASE);
   if (options.cookie) headers.set("cookie", options.cookie);
   headers.set("x-forwarded-for", nextIp());
+  applyTestCsrfHeaders(headers, method);
   if (method !== "GET" && options.idempotencyKey !== null) {
     headers.set("idempotency-key", options.idempotencyKey ?? nextKey());
   }

@@ -45,6 +45,7 @@ import { PATCH as updatePlatformRoleRoute } from "@/app/api/admin/users/[userId]
 import { resetAuthCacheForTests } from "@/server/auth/config";
 import { handleAuthRequest } from "@/server/auth/handler";
 import { getPrisma } from "@/server/db/prisma";
+import { applyTestCsrfHeaders } from "@/server/http/csrf-test-headers";
 import { resetServerEnvCacheForTests } from "@/server/env";
 
 const runDbTests = process.env.RUN_DB_TESTS === "1" && Boolean(process.env.DATABASE_URL);
@@ -100,6 +101,7 @@ function buildRequest(
   if (options.origin !== null) headers.set("origin", options.origin ?? BASE);
   if (options.cookie) headers.set("cookie", options.cookie);
   headers.set("x-forwarded-for", options.ip ?? nextIp());
+  applyTestCsrfHeaders(headers, method);
   if (method !== "GET" && options.idempotencyKey !== null) {
     headers.set("idempotency-key", options.idempotencyKey ?? nextIdempotencyKey());
   }

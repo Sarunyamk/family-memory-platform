@@ -13,6 +13,7 @@ import { writeAuditEvent } from "@/server/audit/write-audit-event";
 import { resetAuthCacheForTests } from "@/server/auth/config";
 import { handleAuthRequest } from "@/server/auth/handler";
 import { getPrisma } from "@/server/db/prisma";
+import { applyTestCsrfHeaders } from "@/server/http/csrf-test-headers";
 import { resetServerEnvCacheForTests } from "@/server/env";
 import { cleanupExpiredIdempotencyRecords } from "@/server/idempotency/execute-idempotent-mutation";
 import {
@@ -69,6 +70,7 @@ function buildRequest(
   if (options.origin !== null) headers.set("origin", options.origin ?? BASE);
   if (options.cookie) headers.set("cookie", options.cookie);
   headers.set("x-forwarded-for", options.ip ?? nextIp());
+  applyTestCsrfHeaders(headers, method);
   if (options.idempotencyKey) headers.set("idempotency-key", options.idempotencyKey);
   return new Request(`${BASE}${path}`, {
     method,

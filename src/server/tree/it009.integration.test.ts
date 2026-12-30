@@ -7,6 +7,7 @@ import { buildParentSetKey } from "@/domain/tree/sibling-order";
 import { resetAuthCacheForTests } from "@/server/auth/config";
 import { handleAuthRequest } from "@/server/auth/handler";
 import { getPrisma } from "@/server/db/prisma";
+import { applyTestCsrfHeaders } from "@/server/http/csrf-test-headers";
 import { resetServerEnvCacheForTests } from "@/server/env";
 
 const runDbTests = process.env.RUN_DB_TESTS === "1" && Boolean(process.env.DATABASE_URL);
@@ -167,6 +168,7 @@ describe.runIf(runDbTests)("tree read and shared layout API (IT-009 integration)
       "content-type": "application/json",
       "x-forwarded-for": nextIp(),
     });
+    applyTestCsrfHeaders(headers, "POST");
     const request = new Request(`${BASE}/api/auth/sign-in/username`, {
       method: "POST",
       headers,

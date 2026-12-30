@@ -1,5 +1,6 @@
 import type { ApiEnvelope } from "./api-envelope";
 import { createFallbackApiErrorPayload } from "./api-error-payload";
+import { withCsrfHeader } from "./csrf";
 import { readApiEnvelope } from "./read-api-envelope";
 
 /**
@@ -10,7 +11,7 @@ export async function postJsonEnvelope<T>(url: string, body: unknown): Promise<A
   try {
     const response = await fetch(url, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: withCsrfHeader({ "content-type": "application/json" }),
       credentials: "same-origin",
       body: JSON.stringify(body),
     });

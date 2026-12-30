@@ -22,6 +22,7 @@ import { MEDIA_AUDIT_ACTIONS, MEDIA_LIBRARY_POLICY } from "@/domain/constants/me
 import { resetAuthCacheForTests } from "@/server/auth/config";
 import { handleAuthRequest } from "@/server/auth/handler";
 import { getPrisma } from "@/server/db/prisma";
+import { applyTestCsrfHeaders } from "@/server/http/csrf-test-headers";
 import { resetServerEnvCacheForTests } from "@/server/env";
 import { InMemoryMediaObjectStorage } from "@/server/media/in-memory-media-storage";
 import {
@@ -82,6 +83,7 @@ function buildRequest(
   if (options.origin !== null && method !== "GET") headers.set("origin", options.origin ?? BASE);
   if (options.cookie) headers.set("cookie", options.cookie);
   headers.set("x-forwarded-for", options.ip ?? nextIp());
+  applyTestCsrfHeaders(headers, method);
   if (method !== "GET" && options.idempotencyKey !== null) {
     headers.set("idempotency-key", options.idempotencyKey ?? nextKey());
   }

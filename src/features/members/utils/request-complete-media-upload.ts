@@ -1,5 +1,6 @@
 import type { ApiEnvelope } from "@/lib/api/api-envelope";
 import { createFallbackApiErrorPayload } from "@/lib/api/api-error-payload";
+import { withCsrfHeader } from "@/lib/api/csrf";
 import { readApiEnvelope } from "@/lib/api/read-api-envelope";
 import type { MediaUploadCompleteResult } from "@/features/media/types";
 
@@ -14,10 +15,10 @@ export async function requestCompleteMediaUpload(params: {
       `/api/families/${encodeURIComponent(params.familyId)}/media-uploads/${encodeURIComponent(params.uploadId)}/complete`,
       {
         method: "POST",
-        headers: {
+        headers: withCsrfHeader({
           accept: "application/json",
           "Idempotency-Key": params.idempotencyKey,
-        },
+        }),
         credentials: "same-origin",
         cache: "no-store",
       },
