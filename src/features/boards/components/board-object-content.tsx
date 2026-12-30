@@ -11,29 +11,10 @@ import type {
 } from "../types";
 import {
   buildBoardObjectCropStyle,
-  buildBoardObjectPlacementStyle,
-  buildBoardStickyObjectStyle,
-  buildBoardTextObjectStyle,
+  buildBoardObjectFontSizeCqw,
 } from "../utils/board-object-preview-style";
 import { buildBoardObjectReactionBadge } from "../utils/board-reaction-summary";
 import { resolveBoardStickerLabel, resolveBoardStickerPaths } from "../utils/board-sticker";
-
-export type BoardObjectPreviewProps = {
-  familyId: string;
-  boardName: string;
-  object: BoardObjectView;
-  sheetWidth: number;
-  sheetHeight: number;
-  layerIndex: number;
-};
-
-type ObjectPreviewBaseProps = {
-  familyId: string;
-  boardName: string;
-  sheetWidth: number;
-  sheetHeight: number;
-  layerIndex: number;
-};
 
 const IMAGE_PLACEHOLDER_LABELS: Readonly<Record<string, string>> = {
   hidden: BOARDS_CONTENT.imagePlaceholderHidden,
@@ -74,29 +55,21 @@ function ObjectReactionBadge({ object }: { object: BoardObjectView }) {
   ) : null;
 }
 
-function BoardImageObjectPreview({
+function BoardImageContent({
   familyId,
   boardName,
   object,
-  sheetWidth,
-  sheetHeight,
-  layerIndex,
-}: ObjectPreviewBaseProps & { object: BoardImageObjectView }) {
+}: {
+  familyId: string;
+  boardName: string;
+  object: BoardImageObjectView;
+}) {
   const media = object.payload.media;
   const mediaId = media.placeholder ? null : media.mediaId;
   const placeholder = <BoardImagePlaceholder label={resolveImagePlaceholderLabel(media.reason)} />;
   const alt = `${BOARDS_CONTENT.imageAltPrefix}: ${boardName}`;
   return (
-    <div
-      className="our-board-object our-board-object--image"
-      data-object-type="image"
-      style={buildBoardObjectPlacementStyle({
-        transform: object.transform,
-        sheetWidth,
-        sheetHeight,
-        zIndex: layerIndex,
-      })}
-    >
+    <>
       <div className="our-board-image-frame">
         {mediaId ? (
           <div className="our-board-image-crop">
@@ -119,69 +92,52 @@ function BoardImageObjectPreview({
         )}
       </div>
       <ObjectReactionBadge object={object} />
-    </div>
+    </>
   );
 }
 
-function BoardTextObjectPreview({
+function BoardTextContent({
   object,
   sheetWidth,
-  sheetHeight,
-  layerIndex,
-}: ObjectPreviewBaseProps & { object: BoardTextObjectView }) {
+}: {
+  object: BoardTextObjectView;
+  sheetWidth: number;
+}) {
   return (
-    <div
-      className="our-board-object our-board-object--text"
-      data-object-type="text"
-      style={buildBoardTextObjectStyle({
-        transform: object.transform,
-        sheetWidth,
-        sheetHeight,
-        zIndex: layerIndex,
-        color: object.payload.color,
-        fontSize: object.payload.fontSize,
-      })}
-    >
-      <p className="our-board-text">{object.payload.text}</p>
+    <>
+      <p
+        className="our-board-text"
+        style={{
+          color: object.payload.color,
+          fontSize: buildBoardObjectFontSizeCqw(object.payload.fontSize, sheetWidth),
+        }}
+      >
+        {object.payload.text}
+      </p>
       <ObjectReactionBadge object={object} />
-    </div>
+    </>
   );
 }
 
-function BoardStickyObjectPreview({
-  object,
-  sheetWidth,
-  sheetHeight,
-  layerIndex,
-}: ObjectPreviewBaseProps & { object: BoardStickyObjectView }) {
+function BoardStickyContent({ object }: { object: BoardStickyObjectView }) {
   return (
-    <div
-      className="our-board-object our-board-object--sticky"
-      data-object-type="sticky"
-      style={buildBoardStickyObjectStyle({
-        transform: object.transform,
-        sheetWidth,
-        sheetHeight,
-        zIndex: layerIndex,
-        backgroundColor: object.payload.backgroundColor,
-        textColor: object.payload.textColor,
-        fontSize: object.payload.fontSize,
-      })}
-    >
+    <>
       <div className="our-board-sticky-paper">
         <p className="our-board-sticky-text">{object.payload.text}</p>
       </div>
       <ObjectReactionBadge object={object} />
-    </div>
+    </>
   );
 }
 
-function MemberTagContent({
+function MemberTagBody({
   familyId,
   object,
+  linkEnabled,
 }: {
   familyId: string;
   object: BoardMemberTagObjectView;
+  linkEnabled: boolean;
 }) {
   const member = object.payload.member;
   const memberId = member.memberId;
@@ -222,7 +178,7 @@ function MemberTagContent({
       </span>
     </>
   );
-  return isPlaceholder ? (
+  return isPlaceholder || !linkEnabled ? (
     <div className="our-board-member-tag">{content}</div>
   ) : (
     <Link
@@ -235,85 +191,73 @@ function MemberTagContent({
   );
 }
 
-function BoardMemberTagObjectPreview({
-  familyId,
-  object,
-  sheetWidth,
-  sheetHeight,
-  layerIndex,
-}: ObjectPreviewBaseProps & { object: BoardMemberTagObjectView }) {
-  return (
-    <div
-      className="our-board-object our-board-object--member-tag"
-      data-object-type="member_tag"
-      style={buildBoardObjectPlacementStyle({
-        transform: object.transform,
-        sheetWidth,
-        sheetHeight,
-        zIndex: layerIndex,
-      })}
-    >
-      <MemberTagContent familyId={familyId} object={object} />
-      <ObjectReactionBadge object={object} />
-    </div>
-  );
-}
-
-function BoardStickerObjectPreview({
-  object,
-  sheetWidth,
-  sheetHeight,
-  layerIndex,
-}: ObjectPreviewBaseProps & { object: BoardStickerObjectView }) {
+function BoardStickerContent({ object }: { object: BoardStickerObjectView }) {
   const paths = resolveBoardStickerPaths(object.payload.stickerAssetId);
   const label = resolveBoardStickerLabel(object.payload.stickerAssetId);
   return (
-    <div
-      className="our-board-object our-board-object--sticker"
-      data-object-type="sticker"
-      style={buildBoardObjectPlacementStyle({
-        transform: object.transform,
-        sheetWidth,
-        sheetHeight,
-        zIndex: layerIndex,
-      })}
-    >
-      <svg viewBox="0 0 24 24" role="img" aria-label={label} className="our-board-sticker">
-        {paths.map((path, index) => (
-          <path
-            key={`${path.slice(0, 12)}-${index}`}
-            d={path}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        ))}
-      </svg>
-    </div>
+    <svg viewBox="0 0 24 24" role="img" aria-label={label} className="our-board-sticker">
+      {paths.map((path, index) => (
+        <path
+          key={`${path.slice(0, 12)}-${index}`}
+          d={path}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ))}
+    </svg>
   );
 }
 
-/** Read-only preview renderer for the five board object types. */
-export function BoardObjectPreview({
+export type BoardObjectContentViewProps = {
+  familyId: string;
+  boardName: string;
+  object: BoardObjectView;
+  sheetWidth: number;
+  interactive: boolean;
+};
+
+/** Type-specific visual content for one board object (positioning is on its wrapper). */
+export function BoardObjectContentView({
   familyId,
   boardName,
   object,
   sheetWidth,
-  sheetHeight,
-  layerIndex,
-}: BoardObjectPreviewProps) {
-  const common = { familyId, boardName, sheetWidth, sheetHeight, layerIndex };
+  interactive,
+}: BoardObjectContentViewProps) {
   return object.type === "image" ? (
-    <BoardImageObjectPreview {...common} object={object} />
+    <div className="our-board-object-content our-board-object--image" data-object-type="image">
+      <BoardImageContent familyId={familyId} boardName={boardName} object={object} />
+    </div>
   ) : object.type === "text" ? (
-    <BoardTextObjectPreview {...common} object={object} />
+    <div className="our-board-object-content our-board-object--text" data-object-type="text">
+      <BoardTextContent object={object} sheetWidth={sheetWidth} />
+    </div>
   ) : object.type === "sticky" ? (
-    <BoardStickyObjectPreview {...common} object={object} />
+    <div
+      className="our-board-object-content our-board-object--sticky"
+      data-object-type="sticky"
+      style={{
+        backgroundColor: object.payload.backgroundColor,
+        color: object.payload.textColor,
+        fontSize: buildBoardObjectFontSizeCqw(object.payload.fontSize, sheetWidth),
+      }}
+    >
+      <BoardStickyContent object={object} />
+    </div>
   ) : object.type === "member_tag" ? (
-    <BoardMemberTagObjectPreview {...common} object={object} />
+    <div
+      className="our-board-object-content our-board-object--member-tag"
+      data-object-type="member_tag"
+    >
+      <MemberTagBody familyId={familyId} object={object} linkEnabled={!interactive} />
+      <ObjectReactionBadge object={object} />
+    </div>
   ) : (
-    <BoardStickerObjectPreview {...common} object={object} />
+    <div className="our-board-object-content our-board-object--sticker" data-object-type="sticker">
+      <BoardStickerContent object={object} />
+    </div>
   );
 }

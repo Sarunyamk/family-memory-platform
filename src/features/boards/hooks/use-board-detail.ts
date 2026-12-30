@@ -2,8 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
-import type { BoardDetailView, BoardObjectView, BoardView } from "../types";
+import type {
+  BoardDetailView,
+  BoardObjectReactionStateView,
+  BoardObjectView,
+  BoardView,
+} from "../types";
 import { appendBoardObjectToDetail, mergeBoardViewIntoDetail } from "../utils/board-list-state";
+import { sortBoardObjectsByLayer } from "../utils/board-object-order";
 import { requestGetBoard } from "../utils/request-get-board";
 
 export function useBoardDetail(params: {
@@ -74,6 +80,50 @@ export function useBoardDetail(params: {
     setNoticeMessage(notice);
   }
 
+  function applyObjectUpdated(object: BoardObjectView): void {
+    if (!detail) return;
+    const objects = sortBoardObjectsByLayer(
+      detail.objects.map((current) => (current.objectId === object.objectId ? object : current)),
+    );
+    const next: BoardDetailView = {
+      ...detail,
+      objects,
+      counts: {
+        objects: objects.length,
+        images: objects.filter((item) => item.type === "image").length,
+      },
+    };
+    setDetail(next);
+    onSyncedRef.current(next);
+  }
+
+  function applyObjectDeleted(objectId: string): void {
+    if (!detail) return;
+    const objects = detail.objects.filter((item) => item.objectId !== objectId);
+    const next: BoardDetailView = {
+      ...detail,
+      objects,
+      counts: {
+        objects: objects.length,
+        images: objects.filter((item) => item.type === "image").length,
+      },
+    };
+    setDetail(next);
+    onSyncedRef.current(next);
+  }
+
+  function applyObjectReaction(objectId: string, reactions: BoardObjectReactionStateView): void {
+    if (!detail) return;
+    setDetail({
+      ...detail,
+      objects: detail.objects.map((object) =>
+        object.objectId === objectId && object.type !== "sticker"
+          ? { ...object, reactions }
+          : object,
+      ),
+    });
+  }
+
   return {
     detail,
     phase,
@@ -82,5 +132,8 @@ export function useBoardDetail(params: {
     reload,
     applyBoardUpdate,
     applyObjectAdded,
+    applyObjectUpdated,
+    applyObjectDeleted,
+    applyObjectReaction,
   };
 }

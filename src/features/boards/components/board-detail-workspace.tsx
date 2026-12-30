@@ -1,0 +1,188 @@
+"use client";
+
+import { useRef } from "react";
+import { BOARDS_CONTENT } from "../constants/boards-content";
+import { useBoardObjectEditor } from "../hooks/use-board-object-editor";
+import type {
+  BoardDetailView,
+  BoardMemberOption,
+  BoardObjectReactionStateView,
+  BoardObjectView,
+  BoardView,
+} from "../types";
+import { canManageBoardForViewer } from "../utils/board-permissions";
+import { buildBoardReactionSummaryLines } from "../utils/board-reaction-summary";
+import { BoardAddObjectBar } from "./board-add-object-bar";
+import { BoardDetailStage } from "./board-detail-stage";
+import { BoardDetailSummary } from "./board-detail-summary";
+import { BoardLifecyclePanel } from "./board-lifecycle-panel";
+import { BoardMediaPanel } from "./board-media-panel";
+import { BoardObjectInspector } from "./board-object-inspector";
+import { BoardSettingsForm } from "./board-settings-form";
+
+export type BoardDetailWorkspaceProps = {
+  familyId: string;
+  timezone: string;
+  currentUserId: string;
+  canManageAllBoards: boolean;
+  detail: BoardDetailView;
+  members: readonly BoardMemberOption[];
+  noticeMessage: string | null;
+  onBoardUpdated: (view: BoardView, notice: string) => void;
+  onReload: () => void;
+  onBoardDeleted: () => void;
+  onObjectAdded: (object: BoardObjectView, notice: string) => void;
+  onObjectUpdated: (object: BoardObjectView) => void;
+  onObjectDeleted: (objectId: string) => void;
+  onReactionUpdated: (objectId: string, reactions: BoardObjectReactionStateView) => void;
+};
+
+/**
+ * Loaded board workspace: toolbar + interactive stage + selected-object
+ * inspector + media/settings/lifecycle panels.
+ */
+export function BoardDetailWorkspace({
+  familyId,
+  timezone,
+  currentUserId,
+  canManageAllBoards,
+  detail,
+  members,
+  noticeMessage,
+  onBoardUpdated,
+  onReload,
+  onBoardDeleted,
+  onObjectAdded,
+  onObjectUpdated,
+  onObjectDeleted,
+  onReactionUpdated,
+}: BoardDetailWorkspaceProps) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const editor = useBoardObjectEditor({
+    familyId,
+    board: detail,
+    currentUserId,
+    canManageAllBoards,
+    stageRef,
+    onObjectUpdated,
+    onObjectDeleted,
+    onReactionUpdated,
+    onReloadBoard: onReload,
+  });
+  const canManageBoard = canManageBoardForViewer({
+    creatorUserId: detail.creatorUserId,
+    currentUserId,
+    canManageAllBoards,
+  });
+  const reactionLines = buildBoardReactionSummaryLines(detail.objects);
+  const showEmptySheet = detail.objects.length === 0;
+
+  function handleObjectCreated(object: BoardObjectView): void {
+    onObjectAdded(object, BOARDS_CONTENT.objectAddedNotice);
+    editor.selectObject(object.objectId);
+  }
+
+  function handleMediaObjectAdded(object: BoardObjectView, notice: string): void {
+    onObjectAdded(object, notice);
+    editor.selectObject(object.objectId);
+  }
+
+  return (
+    <div className="our-board-detail-layout">
+      <div className="our-board-detail-main">
+        {editor.editableBoard ? (
+          <BoardAddObjectBar
+            familyId={familyId}
+            board={detail}
+            members={members}
+            onCreated={handleObjectCreated}
+          />
+        ) : null}
+        <BoardDetailStage familyId={familyId} board={detail} stageRef={stageRef} editor={editor} />
+        {editor.editableBoard ? (
+          <p className="our-board-editor-hint">{BOARDS_CONTENT.editorHint}</p>
+        ) : null}
+        {noticeMessage ? (
+          <p role="status" className="our-board-notice our-notice-reveal">
+            {noticeMessage}
+          </p>
+        ) : null}
+        {!editor.selectedObject && editor.savedNotice ? (
+          <p role="status" className="our-board-notice our-notice-reveal">
+            {editor.savedNotice}
+          </p>
+        ) : null}
+        {showEmptySheet ? (
+          <div className="our-board-detail-card">
+            <h3 className="font-serif text-h3 font-semibold text-foreground">
+              {BOARDS_CONTENT.detailSheetEmptyTitle}
+            </h3>
+            <p className="mt-1 text-meta text-ink-2">
+              {BOARDS_CONTENT.detailSheetEmptyDescription}
+            </p>
+          </div>
+        ) : null}
+        {reactionLines.length > 0 ? (
+          <section aria-labelledby="board-reaction-summary-title" className="our-board-detail-card">
+            <h3
+              id="board-reaction-summary-title"
+              className="font-serif text-h3 font-semibold text-foreground"
+            >
+              {BOARDS_CONTENT.reactionSummaryTitle}
+            </h3>
+            <ul className="our-board-reaction-summary mt-2">
+              {reactionLines.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </div>
+      <aside className="our-board-detail-side">
+        <BoardDetailSummary board={detail} timezone={timezone} />
+        {detail.archived ? (
+          <p className="our-board-readonly-note">{BOARDS_CONTENT.mediaReadOnlyNote}</p>
+        ) : null}
+        {editor.editableBoard && editor.selectedObject ? (
+          <BoardObjectInspector
+            key={`${editor.selectedObject.objectId}-${editor.selectedObject.revision}`}
+            object={editor.selectedObject}
+            members={members}
+            editor={editor}
+          />
+        ) : null}
+        {!detail.archived ? (
+          <BoardMediaPanel
+            familyId={familyId}
+            board={detail}
+            onObjectAdded={handleMediaObjectAdded}
+          />
+        ) : null}
+        {canManageBoard && !detail.archived ? (
+          <BoardSettingsForm
+            key={`settings-${detail.boardId}-${detail.boardRevision}`}
+            familyId={familyId}
+            board={detail}
+            onUpdated={onBoardUpdated}
+            onReload={onReload}
+          />
+        ) : null}
+        {canManageBoard ? (
+          <BoardLifecyclePanel
+            key={`lifecycle-${detail.boardId}-${detail.boardRevision}`}
+            familyId={familyId}
+            board={detail}
+            onUpdated={onBoardUpdated}
+            onDeleted={onBoardDeleted}
+            onReload={onReload}
+          />
+        ) : null}
+        {!canManageBoard ? (
+          <p className="our-board-readonly-note">
+            {detail.archived ? BOARDS_CONTENT.mediaReadOnlyNote : BOARDS_CONTENT.readOnlyMemberNote}
+          </p>
+        ) : null}
+      </aside>
+    </div>
+  );
+}

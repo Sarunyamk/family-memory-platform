@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canManageBoardForViewer } from "./board-permissions";
+import { canManageBoardForViewer, canManageBoardObjectForViewer } from "./board-permissions";
 
 describe("canManageBoardForViewer", () => {
   it("allows the creator or a board.manage_all holder", () => {
@@ -27,5 +27,20 @@ describe("canManageBoardForViewer", () => {
         canManageAllBoards: false,
       }),
     ).toBe(false);
+  });
+});
+
+describe("canManageBoardObjectForViewer", () => {
+  it("allows object creator, board creator, or board.manage_all holder", () => {
+    const base = {
+      objectCreatorUserId: "user-1",
+      boardCreatorUserId: "user-2",
+      currentUserId: "user-3",
+      canManageAllBoards: false,
+    };
+    expect(canManageBoardObjectForViewer({ ...base, currentUserId: "user-1" })).toBe(true);
+    expect(canManageBoardObjectForViewer({ ...base, currentUserId: "user-2" })).toBe(true);
+    expect(canManageBoardObjectForViewer({ ...base, canManageAllBoards: true })).toBe(true);
+    expect(canManageBoardObjectForViewer(base)).toBe(false);
   });
 });

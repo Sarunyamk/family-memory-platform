@@ -27,3 +27,9 @@ export type BoardSettingsFieldErrors = {
   description?: string;
   theme?: string;
 };
+
+export type BoardMemberOption = {
+  memberId: string;
+  nickname: string;
+  alias: string | null;
+};

@@ -68,3 +68,57 @@ export const BOARD_OBJECT_AUDIT_ACTIONS = {
   reactionSet: "board_object_reaction_set",
   reactionClear: "board_object_reaction_clear",
 } as const;
+
+/**
+ * IT-013D editor defaults and color palettes. Kept in domain so client forms
+ * can initialize valid API payloads without inline color literals in TSX/TS.
+ */
+export const BOARD_OBJECT_DEFAULTS = {
+  text: {
+    width: 380,
+    height: 130,
+    text: "ข้อความใหม่",
+    color: "#fff7e8",
+    fontSize: 32,
+  },
+  sticky: {
+    width: 260,
+    height: 180,
+    text: "โน้ตความทรงจำ",
+    backgroundColor: "#f2c14e",
+    textColor: "#223a30",
+    fontSize: 28,
+  },
+  memberTag: {
+    width: 240,
+    height: 72,
+  },
+  sticker: {
+    width: 120,
+    height: 120,
+    stickerAssetId: "heart",
+  },
+} as const;
+
+export const BOARD_TEXT_COLOR_PALETTE = [
+  { value: "#fff7e8", label: "ครีม" },
+  { value: "#223a30", label: "เขียวเข้ม" },
+  { value: "#775a20", label: "ทองเข้ม" },
+  { value: "#9e342b", label: "อิฐแดง" },
+  { value: "#ffffff", label: "ขาว" },
+] as const;
+
+export const BOARD_STICKY_BACKGROUND_PALETTE = [
+  { value: "#f2c14e", label: "เหลืองโน้ต" },
+  { value: "#fff2dc", label: "ครีมอ่อน" },
+  { value: "#f5dfdb", label: "ชมพูอ่อน" },
+  { value: "#ddebe0", label: "เขียวอ่อน" },
+  { value: "#e5ede5", label: "เขียวกระดาษ" },
+] as const;
+
+export const BOARD_STICKY_TEXT_PALETTE = [
+  { value: "#223a30", label: "เขียวเข้ม" },
+  { value: "#5c4220", label: "น้ำตาลเข้ม" },
+  { value: "#9e342b", label: "อิฐแดง" },
+  { value: "#ffffff", label: "ขาว" },
+] as const;

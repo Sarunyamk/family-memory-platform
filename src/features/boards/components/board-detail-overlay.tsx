@@ -5,14 +5,8 @@ import { Button } from "@/components/ui/button";
 import { BOARDS_CONTENT } from "../constants/boards-content";
 import { useBoardDetail } from "../hooks/use-board-detail";
 import { useBoardDialog } from "../hooks/use-board-dialog";
-import type { BoardDetailView, BoardListView } from "../types";
-import { canManageBoardForViewer } from "../utils/board-permissions";
-import { buildBoardReactionSummaryLines } from "../utils/board-reaction-summary";
-import { BoardDetailStage } from "./board-detail-stage";
-import { BoardDetailSummary } from "./board-detail-summary";
-import { BoardLifecyclePanel } from "./board-lifecycle-panel";
-import { BoardMediaPanel } from "./board-media-panel";
-import { BoardSettingsForm } from "./board-settings-form";
+import type { BoardDetailView, BoardListView, BoardMemberOption } from "../types";
+import { BoardDetailWorkspace } from "./board-detail-workspace";
 
 export type BoardDetailOverlayProps = {
   familyId: string;
@@ -21,14 +15,15 @@ export type BoardDetailOverlayProps = {
   timezone: string;
   currentUserId: string;
   canManageAllBoards: boolean;
+  members: readonly BoardMemberOption[];
   onClose: () => void;
   onBoardSynced: (detail: BoardDetailView) => void;
   onBoardDeleted: (boardId: string) => void;
 };
 
 /**
- * Full-screen read-only sheet preview plus create-image, metadata edit,
- * archive/unarchive, and confirmed permanent delete controls.
+ * Full-screen board dialog shell: dialog focus/Escape handling, fresh detail
+ * loading/error, and the interactive board workspace.
  */
 export function BoardDetailOverlay({
   familyId,
@@ -37,6 +32,7 @@ export function BoardDetailOverlay({
   timezone,
   currentUserId,
   canManageAllBoards,
+  members,
   onClose,
   onBoardSynced,
   onBoardDeleted,
@@ -47,15 +43,6 @@ export function BoardDetailOverlay({
   const state = useBoardDetail({ familyId, boardId, onBoardSynced });
   const detail = state.detail;
   const title = detail?.name ?? initialBoard?.name ?? BOARDS_CONTENT.title;
-  const canManage = detail
-    ? canManageBoardForViewer({
-        creatorUserId: detail.creatorUserId,
-        currentUserId,
-        canManageAllBoards,
-      })
-    : false;
-  const reactionLines = detail ? buildBoardReactionSummaryLines(detail.objects) : [];
-  const showEmptySheet = detail !== null && detail.objects.length === 0;
 
   return (
     <div
@@ -94,83 +81,22 @@ export function BoardDetailOverlay({
           </div>
         ) : null}
         {detail ? (
-          <div className="our-board-detail-layout">
-            <div className="our-board-detail-main">
-              <BoardDetailStage familyId={familyId} board={detail} />
-              {state.noticeMessage ? (
-                <p role="status" className="our-board-notice our-notice-reveal">
-                  {state.noticeMessage}
-                </p>
-              ) : null}
-              {showEmptySheet ? (
-                <div className="our-board-detail-card">
-                  <h3 className="font-serif text-h3 font-semibold text-foreground">
-                    {BOARDS_CONTENT.detailSheetEmptyTitle}
-                  </h3>
-                  <p className="mt-1 text-meta text-ink-2">
-                    {BOARDS_CONTENT.detailSheetEmptyDescription}
-                  </p>
-                </div>
-              ) : null}
-              {reactionLines.length > 0 ? (
-                <section
-                  aria-labelledby="board-reaction-summary-title"
-                  className="our-board-detail-card"
-                >
-                  <h3
-                    id="board-reaction-summary-title"
-                    className="font-serif text-h3 font-semibold text-foreground"
-                  >
-                    {BOARDS_CONTENT.reactionSummaryTitle}
-                  </h3>
-                  <ul className="our-board-reaction-summary mt-2">
-                    {reactionLines.map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ul>
-                </section>
-              ) : null}
-            </div>
-            <aside className="our-board-detail-side">
-              <BoardDetailSummary board={detail} timezone={timezone} />
-              {detail.archived ? (
-                <p className="our-board-readonly-note">{BOARDS_CONTENT.mediaReadOnlyNote}</p>
-              ) : null}
-              {!detail.archived ? (
-                <BoardMediaPanel
-                  familyId={familyId}
-                  board={detail}
-                  onObjectAdded={state.applyObjectAdded}
-                />
-              ) : null}
-              {canManage && !detail.archived ? (
-                <BoardSettingsForm
-                  key={`settings-${detail.boardId}-${detail.boardRevision}`}
-                  familyId={familyId}
-                  board={detail}
-                  onUpdated={state.applyBoardUpdate}
-                  onReload={state.reload}
-                />
-              ) : null}
-              {canManage ? (
-                <BoardLifecyclePanel
-                  key={`lifecycle-${detail.boardId}-${detail.boardRevision}`}
-                  familyId={familyId}
-                  board={detail}
-                  onUpdated={state.applyBoardUpdate}
-                  onDeleted={() => onBoardDeleted(boardId)}
-                  onReload={state.reload}
-                />
-              ) : null}
-              {!canManage ? (
-                <p className="our-board-readonly-note">
-                  {detail.archived
-                    ? BOARDS_CONTENT.mediaReadOnlyNote
-                    : BOARDS_CONTENT.readOnlyMemberNote}
-                </p>
-              ) : null}
-            </aside>
-          </div>
+          <BoardDetailWorkspace
+            familyId={familyId}
+            timezone={timezone}
+            currentUserId={currentUserId}
+            canManageAllBoards={canManageAllBoards}
+            detail={detail}
+            members={members}
+            noticeMessage={state.noticeMessage}
+            onBoardUpdated={state.applyBoardUpdate}
+            onReload={state.reload}
+            onBoardDeleted={() => onBoardDeleted(boardId)}
+            onObjectAdded={state.applyObjectAdded}
+            onObjectUpdated={state.applyObjectUpdated}
+            onObjectDeleted={state.applyObjectDeleted}
+            onReactionUpdated={state.applyObjectReaction}
+          />
         ) : null}
       </div>
     </div>

@@ -12,7 +12,7 @@ import { BOARDS_CONTENT } from "../constants/boards-content";
 import type { BoardDetailView, BoardMediaUploadPhase, BoardObjectView } from "../types";
 import { buildDefaultBoardImageTransform } from "../utils/build-default-board-image-transform";
 import { requestBoardMediaUpload } from "../utils/request-board-media-upload";
-import { requestCreateBoardImageObject } from "../utils/request-create-board-object";
+import { requestCreateBoardObject } from "../utils/request-create-board-object";
 import { validateBoardImageFile } from "../utils/validate-board-image-file";
 
 export type BoardMediaPendingDuplicate = {
@@ -99,11 +99,14 @@ export function useBoardMediaComposer(params: {
       mediaWidth: width,
       mediaHeight: height,
     });
-    const envelope = await requestCreateBoardImageObject({
+    const envelope = await requestCreateBoardObject({
       familyId,
       boardId: board.boardId,
-      mediaId,
-      transform,
+      input: {
+        type: "image",
+        transform,
+        payload: { mediaId },
+      },
       idempotencyKey: globalThis.crypto.randomUUID(),
     });
     if (!envelope.ok) {

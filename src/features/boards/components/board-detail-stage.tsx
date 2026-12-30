@@ -1,17 +1,21 @@
+import type { RefObject } from "react";
 import { BOARDS_CONTENT } from "../constants/boards-content";
 import type { BoardDetailView } from "../types";
+import type { BoardObjectEditor } from "../hooks/use-board-object-editor";
 import { buildBoardStageStyle } from "../utils/board-object-preview-style";
 import { buildBoardObjectLayerIndices } from "../utils/board-object-order";
-import { BoardObjectPreview } from "./board-object-preview";
+import { BoardEditorObject } from "./board-editor-object";
 import { BoardThemeArt } from "./board-theme-art";
 
 export type BoardDetailStageProps = {
   familyId: string;
   board: BoardDetailView;
+  stageRef: RefObject<HTMLDivElement | null>;
+  editor: BoardObjectEditor;
 };
 
-/** Read-only board sheet preview with real object placement, crop, and themes. */
-export function BoardDetailStage({ familyId, board }: BoardDetailStageProps) {
+/** Interactive board sheet: theme art + selected/editable objects. */
+export function BoardDetailStage({ familyId, board, stageRef, editor }: BoardDetailStageProps) {
   const layerIndices = buildBoardObjectLayerIndices(board.objects);
   const orderedObjects = [...board.objects].sort((a, b) => {
     const layerIndexA = layerIndices.get(a.objectId) ?? 0;
@@ -21,25 +25,57 @@ export function BoardDetailStage({ familyId, board }: BoardDetailStageProps) {
   return (
     <div className="our-board-stage-frame">
       <div
+        ref={stageRef}
         className="our-board-stage"
+        data-editable={editor.editableBoard ? "true" : "false"}
         style={buildBoardStageStyle(board.sheet)}
         data-board-theme={board.theme}
         role="group"
         aria-label={`${BOARDS_CONTENT.sheetAriaPrefix}: ${board.name}`}
       >
         <BoardThemeArt theme={board.theme} className="our-board-stage-art" />
-        <div className="our-board-objects">
-          {orderedObjects.map((object) => (
-            <BoardObjectPreview
-              key={object.objectId}
-              familyId={familyId}
-              boardName={board.name}
-              object={object}
-              sheetWidth={board.sheet.width}
-              sheetHeight={board.sheet.height}
-              layerIndex={layerIndices.get(object.objectId) ?? 1}
-            />
-          ))}
+        <div
+          className="our-board-objects"
+          onPointerDown={editor.editableBoard ? editor.handleStagePointerDown : undefined}
+        >
+          {orderedObjects.map((object) => {
+            const isSelected = editor.editableBoard && editor.selectedObjectId === object.objectId;
+            const draft =
+              editor.draftTransform?.objectId === object.objectId
+                ? editor.draftTransform.transform
+                : null;
+            const canEdit =
+              editor.canManageObject(object) && !object.locked && editor.pendingObjectId === null;
+            return (
+              <BoardEditorObject
+                key={object.objectId}
+                familyId={familyId}
+                boardName={board.name}
+                object={object}
+                sheetWidth={board.sheet.width}
+                sheetHeight={board.sheet.height}
+                layerIndex={layerIndices.get(object.objectId) ?? 1}
+                transform={draft ?? object.transform}
+                interactive={editor.editableBoard}
+                selected={isSelected}
+                canEdit={canEdit}
+                draggingMode={
+                  editor.dragging?.objectId === object.objectId ? editor.dragging.mode : null
+                }
+                releasingMode={
+                  editor.release?.objectId === object.objectId ? editor.release.mode : null
+                }
+                onBodyPointerDown={editor.startMove}
+                onResizePointerDown={editor.startResize}
+                onRotatePointerDown={editor.startRotate}
+                onPointerMove={editor.handlePointerMove}
+                onPointerUp={editor.handlePointerUp}
+                onPointerCancel={editor.handlePointerCancel}
+                onActivate={(target) => editor.selectObject(target.objectId)}
+                onKeyDown={editor.handleObjectKeyDown}
+              />
+            );
+          })}
         </div>
       </div>
     </div>

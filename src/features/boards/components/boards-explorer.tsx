@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { BOARDS_CONTENT } from "../constants/boards-content";
 import { useBoardsWall } from "../hooks/use-boards-wall";
-import type { BoardListView } from "../types";
+import type { BoardListView, BoardMemberOption } from "../types";
 import { BoardCreatePanel } from "./board-create-panel";
 import { BoardDetailOverlay } from "./board-detail-overlay";
 import { BoardsCanvas } from "./boards-canvas";
@@ -18,6 +18,7 @@ export type BoardsExplorerProps = {
     nextCursor: string | null;
     hasMore: boolean;
   };
+  members: readonly BoardMemberOption[];
 };
 
 /** Client Family board space: create panel, freeform canvas, and detail overlay. */
@@ -28,6 +29,7 @@ export function BoardsExplorer({
   canManageAllBoards,
   initialItems,
   initialPageInfo,
+  members,
 }: BoardsExplorerProps) {
   const wall = useBoardsWall({ familyId, initialItems, initialPageInfo });
   const createButtonLabel = wall.createOpen
@@ -106,6 +108,7 @@ export function BoardsExplorer({
           timezone={timezone}
           currentUserId={currentUserId}
           canManageAllBoards={canManageAllBoards}
+          members={members}
           onClose={wall.closeBoard}
           onBoardSynced={wall.syncBoardDetail}
           onBoardDeleted={wall.handleBoardDeleted}

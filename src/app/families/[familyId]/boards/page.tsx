@@ -41,6 +41,7 @@ export default async function FamilyBoardsPage({ params }: FamilyBoardsPageProps
           canManageAllBoards={canManageAllBoards}
           initialItems={data.list.items}
           initialPageInfo={data.list.pageInfo}
+          members={data.members}
         />
       </div>
     </FamilyAppShell>
