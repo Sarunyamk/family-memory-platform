@@ -29,6 +29,7 @@ import {
   formatRoomCursor,
   isUuidString,
   parseRoomCursor,
+  runScheduledOutboxFlush,
   verifyRoomTicketToken,
 } from "./board-room-worker";
 
@@ -102,6 +103,7 @@ describe("board room ticket verification", () => {
       expect(verified.payload.userId).toBe(params.userId);
       expect(verified.payload.sessionId).toBe(params.sessionId);
       expect(verified.payload.displayName).toBe("owner");
+      expect(verified.payload.avatarUrl).toBeNull();
       expect(verified.payload.exp).toBe(params.nowSeconds + 60);
     }
   });
@@ -165,5 +167,39 @@ describe("board room ticket verification", () => {
     expect(isUuidString(randomUUID())).toBe(true);
     expect(isUuidString("board-1")).toBe(false);
     expect(isUuidString("")).toBe(false);
+  });
+
+  it("runs the scheduled outbox flush only when ROOM_APP_URL is configured", async () => {
+    const env = {
+      BOARD_ROOM: { idFromName: () => null, get: () => ({ fetch: async () => new Response() }) },
+      ROOM_TICKET_SECRET: SECRET,
+      ROOM_INTERNAL_SECRET: "internal-secret-".padEnd(32, "z"),
+      ROOM_APP_URL: "https://app.example/",
+    };
+    const captured: { url: string; init: RequestInit | undefined } = {
+      url: "",
+      init: undefined,
+    };
+    const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      captured.url = String(input);
+      captured.init = init;
+      return new Response("{}", { status: 200 });
+    }) as typeof fetch;
+    const result = await runScheduledOutboxFlush(env, fakeFetch);
+    expect(result).toEqual({ attempted: true, ok: true, status: 200 });
+    expect(captured.url).toBe("https://app.example/api/internal/realtime/outbox/flush");
+    expect(captured.init?.method).toBe("POST");
+    expect((captured.init?.headers as Record<string, string>).authorization).toBe(
+      `Bearer ${env.ROOM_INTERNAL_SECRET}`,
+    );
+
+    const skipped = await runScheduledOutboxFlush({ ...env, ROOM_APP_URL: undefined }, fakeFetch);
+    expect(skipped).toEqual({ attempted: false, ok: false, status: 0 });
+
+    const failedFetch = (async () => {
+      throw new Error("network");
+    }) as typeof fetch;
+    const failed = await runScheduledOutboxFlush(env, failedFetch);
+    expect(failed).toEqual({ attempted: true, ok: false, status: 0 });
   });
 });

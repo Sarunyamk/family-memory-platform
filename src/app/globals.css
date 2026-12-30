@@ -6540,3 +6540,23 @@
   background: var(--accent);
   color: var(--accent-foreground);
 }
+
+.our-board-presence-avatar {
+  position: relative;
+  overflow: hidden;
+}
+
+.our-board-presence-avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.our-board-presence-avatar-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}

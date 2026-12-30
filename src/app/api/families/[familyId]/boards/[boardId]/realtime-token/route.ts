@@ -6,6 +6,7 @@ import { apiJsonResponse } from "@/server/http/api-json-response";
 import { guardMutationOrigin } from "@/server/http/guard-mutation-origin";
 import { runApiRoute } from "@/server/http/run-api-route";
 import { loadBoardOrThrow } from "@/server/boards/board-access";
+import { boardActorAvatarUrl } from "@/server/boards/board-actor-avatar-url";
 import { boardActorDisplayName } from "@/server/boards/board-actor-display-name";
 import { flushBoardRoomOutboxForBoard } from "@/server/realtime/board-room-outbox";
 import { issueBoardRealtimeToken } from "@/server/realtime/issue-board-realtime-token";
@@ -32,6 +33,7 @@ export async function POST(request: Request, context: Context): Promise<Response
       userId: actor.id,
       sessionId: session.id,
       displayName: boardActorDisplayName(actor),
+      avatarUrl: boardActorAvatarUrl(actor.image),
     });
     return apiJsonResponse(data, requestId);
   });

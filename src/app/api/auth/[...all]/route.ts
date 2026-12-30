@@ -19,7 +19,8 @@ export async function POST(request: Request) {
   const isSessionRevoke =
     pathname === `${AUTH_BASE_PATH}/revoke-session` ||
     pathname === `${AUTH_BASE_PATH}/revoke-sessions`;
-  const needsPreSession = isSignOut || isSessionRevoke;
+  const isPasswordChange = pathname === `${AUTH_BASE_PATH}/change-password`;
+  const needsPreSession = isSignOut || isSessionRevoke || isPasswordChange;
   const preSession = needsPreSession
     ? await getCurrentUserSessionFromHeaders(request.headers).catch(() => null)
     : null;
@@ -37,6 +38,12 @@ export async function POST(request: Request) {
         db: getPrisma(),
         userId: preSession.user.id,
         reason: "sessions_revoked",
+      });
+    } else if (isPasswordChange) {
+      await revokeBoardRoomConnectionsForUser({
+        db: getPrisma(),
+        userId: preSession.user.id,
+        reason: "password_changed",
       });
     }
   }

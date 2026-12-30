@@ -16,6 +16,7 @@ export type SignBoardRoomTicketParams = {
   userId: string;
   sessionId: string;
   displayName: string;
+  avatarUrl?: string | null;
   nowSeconds?: number;
   ttlSeconds?: number;
   jti?: string;
@@ -37,6 +38,7 @@ export function signBoardRoomTicket(params: SignBoardRoomTicketParams): SignedBo
     userId: params.userId,
     sessionId: params.sessionId,
     displayName: params.displayName,
+    avatarUrl: params.avatarUrl ?? null,
     iat: nowSeconds,
     exp: nowSeconds + (params.ttlSeconds ?? BOARD_ROOM_TICKET_TTL_SECONDS),
   });

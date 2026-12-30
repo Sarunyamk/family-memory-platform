@@ -19,6 +19,7 @@ const baseTicket = {
   userId: randomUUID(),
   sessionId: randomUUID(),
   displayName: "owner",
+  avatarUrl: null,
   iat: 1_800_000_000,
   exp: 1_800_000_060,
 };
@@ -47,12 +48,28 @@ describe("board realtime schemas", () => {
     const presence = {
       actorUserId: baseTicket.userId,
       actorDisplayName: "owner",
+      actorAvatarUrl: null,
       cid: randomUUID(),
       selectionObjectId: null,
       cursor: null,
       updatedAt: "2026-12-30T00:00:00.000Z",
     };
     expect(boardRoomPresenceViewSchema.parse(presence)).toEqual(presence);
+    expect(
+      boardRoomPresenceViewSchema.parse({
+        ...presence,
+        actorAvatarUrl: "https://example.invalid/avatar.png",
+      }).actorAvatarUrl,
+    ).toBe("https://example.invalid/avatar.png");
+    expect(
+      boardRoomPresenceViewSchema.parse({
+        ...presence,
+        actorAvatarUrl: "data:image/png;base64,iVBORw0KGgo=",
+      }).actorAvatarUrl,
+    ).toBe("data:image/png;base64,iVBORw0KGgo=");
+    expect(() =>
+      boardRoomPresenceViewSchema.parse({ ...presence, actorAvatarUrl: "javascript:alert(1)" }),
+    ).toThrow();
     expect(
       boardRoomPresenceViewSchema.parse({ ...presence, cursor: { x: 0.25, y: 1 } }).cursor,
     ).toEqual({ x: 0.25, y: 1 });

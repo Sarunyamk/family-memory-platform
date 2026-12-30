@@ -103,6 +103,7 @@ export function BoardDetailWorkspace({
           {
             cid: presence.cid,
             actorDisplayName: presence.actorDisplayName,
+            actorAvatarUrl: presence.actorAvatarUrl,
             cursor: presence.cursor,
           },
         ]

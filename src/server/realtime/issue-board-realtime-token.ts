@@ -9,6 +9,7 @@ export type IssueBoardRealtimeTokenParams = {
   userId: string;
   sessionId: string;
   displayName: string;
+  avatarUrl?: string | null;
 };
 
 /** Issues a short-lived signed room ticket plus the Worker WebSocket URL. */
@@ -23,6 +24,7 @@ export function issueBoardRealtimeToken(
     userId: params.userId,
     sessionId: params.sessionId,
     displayName: params.displayName,
+    avatarUrl: params.avatarUrl ?? null,
   });
   const wsBase = config.workerUrl.replace(/^https:/, "wss:").replace(/^http:/, "ws:");
   const wsUrl = `${wsBase}/ws?familyId=${encodeURIComponent(params.familyId)}&boardId=${encodeURIComponent(params.boardId)}`;

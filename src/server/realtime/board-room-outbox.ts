@@ -158,6 +158,39 @@ export async function flushBoardRoomOutboxForBoard(
   return { published, failed: false };
 }
 
+export type BoardRoomOutboxStatus = {
+  pendingRows: number;
+  pendingBoards: number;
+  leasedRows: number;
+  staleRows: number;
+  oldestCreatedAt: string | null;
+};
+
+/** Lightweight ops metrics for the outbox queue (counts only, no payloads). */
+export async function getBoardRoomOutboxStatus(db: PrismaClient): Promise<BoardRoomOutboxStatus> {
+  const now = new Date();
+  const staleCutoff = new Date(now.getTime() - OUTBOX_STALE_RETENTION_MS);
+  const [pendingRows, leasedRows, staleRows, oldest, boardCount] = await Promise.all([
+    db.boardRoomOutbox.count(),
+    db.boardRoomOutbox.count({ where: { leaseUntil: { gt: now } } }),
+    db.boardRoomOutbox.count({ where: { createdAt: { lt: staleCutoff } } }),
+    db.boardRoomOutbox.findFirst({
+      orderBy: { createdAt: "asc" },
+      select: { createdAt: true },
+    }),
+    db.$queryRaw<Array<{ count: number }>>`
+      SELECT count(DISTINCT "boardId")::int AS count FROM "board_room_outbox"
+    `,
+  ]);
+  return {
+    pendingRows,
+    pendingBoards: Number(boardCount[0]?.count ?? 0),
+    leasedRows,
+    staleRows,
+    oldestCreatedAt: oldest ? oldest.createdAt.toISOString() : null,
+  };
+}
+
 export type OutboxMaintenanceResult = {
   boardsChecked: number;
   published: number;

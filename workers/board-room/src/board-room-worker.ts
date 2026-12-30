@@ -77,6 +77,44 @@ export interface BoardRoomWorkerEnv {
   BOARD_ROOM: DurableObjectNamespaceLike;
   ROOM_TICKET_SECRET: string;
   ROOM_INTERNAL_SECRET: string;
+  /** Optional Next app origin for the scheduled outbox maintenance call. */
+  ROOM_APP_URL?: string;
+}
+
+export type ScheduledOutboxFlushResult = {
+  attempted: boolean;
+  ok: boolean;
+  status: number;
+};
+
+/**
+ * Cron entrypoint helper: calls the Next internal maintenance endpoint with
+ * the existing internal secret. No-op until ROOM_APP_URL is configured (dev
+ * worker leaves it unset; production supplies the deployed app origin).
+ */
+export async function runScheduledOutboxFlush(
+  env: BoardRoomWorkerEnv,
+  fetchFn: typeof fetch = fetch,
+): Promise<ScheduledOutboxFlushResult> {
+  const appUrl = env.ROOM_APP_URL?.trim();
+  if (!appUrl || !env.ROOM_INTERNAL_SECRET) {
+    return { attempted: false, ok: false, status: 0 };
+  }
+  try {
+    const response = await fetchFn(
+      `${appUrl.replace(/\/+$/, "")}/api/internal/realtime/outbox/flush`,
+      {
+        method: "POST",
+        headers: {
+          accept: "application/json",
+          authorization: `Bearer ${env.ROOM_INTERNAL_SECRET}`,
+        },
+      },
+    );
+    return { attempted: true, ok: response.ok, status: response.status };
+  } catch {
+    return { attempted: true, ok: false, status: 0 };
+  }
 }
 
 declare const WebSocketPair: {
@@ -115,6 +153,7 @@ type SocketAttachment = {
   cid: string;
   connectedAt: number;
   displayName: string;
+  avatarUrl: string | null;
   authExp: number;
   selectionObjectId: string | null;
   cursor: PresenceCursor | null;
@@ -149,6 +188,7 @@ type RoomTicketPayload = {
   userId: string;
   sessionId: string;
   displayName: string;
+  avatarUrl: string | null;
   iat: number;
   exp: number;
 };
@@ -220,6 +260,8 @@ function isValidTicketPayload(value: unknown): value is RoomTicketPayload {
     typeof record.displayName === "string" &&
     record.displayName.trim().length > 0 &&
     record.displayName.length <= 120 &&
+    (record.avatarUrl === null ||
+      (typeof record.avatarUrl === "string" && isAvatarUrl(record.avatarUrl))) &&
     typeof record.iat === "number" &&
     Number.isInteger(record.iat) &&
     record.iat >= 0 &&
@@ -345,6 +387,17 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+const AVATAR_HTTP_PATTERN = /^https?:\/\/[^\s"')]+$/;
+const AVATAR_DATA_PNG_PATTERN = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
+
+function isAvatarUrl(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    value.length <= 1024 &&
+    (AVATAR_HTTP_PATTERN.test(value) || AVATAR_DATA_PNG_PATTERN.test(value))
+  );
+}
+
 function isPresenceCursor(value: unknown): value is PresenceCursor {
   if (!isPlainRecord(value)) return false;
   const keys = Object.keys(value);
@@ -376,6 +429,7 @@ function isSocketAttachment(value: unknown): value is SocketAttachment {
     Number.isFinite(value.connectedAt) &&
     typeof value.displayName === "string" &&
     value.displayName.trim().length > 0 &&
+    (value.avatarUrl === undefined || value.avatarUrl === null || isAvatarUrl(value.avatarUrl)) &&
     typeof value.authExp === "number" &&
     Number.isFinite(value.authExp) &&
     (value.selectionObjectId === null ||
@@ -639,7 +693,7 @@ export class BoardRoom {
     try {
       const raw = socket.deserializeAttachment();
       if (!isSocketAttachment(raw)) return null;
-      return { ...raw, cursor: raw.cursor ?? null };
+      return { ...raw, avatarUrl: raw.avatarUrl ?? null, cursor: raw.cursor ?? null };
     } catch {
       return null;
     }
@@ -666,6 +720,7 @@ export class BoardRoom {
     return {
       actorUserId: attachment.actorId,
       actorDisplayName: attachment.displayName,
+      actorAvatarUrl: attachment.avatarUrl ?? null,
       cid: attachment.cid,
       selectionObjectId: attachment.selectionObjectId,
       cursor: attachment.cursor ?? null,
@@ -1148,6 +1203,15 @@ export class BoardRoom {
       } catch {
         // Fall back to actor id when the display-name header is malformed.
       }
+      let avatarUrl: string | null = null;
+      try {
+        const decodedAvatar = decodeURIComponent(
+          request.headers.get("x-room-avatar-url") ?? "",
+        ).trim();
+        if (isAvatarUrl(decodedAvatar)) avatarUrl = decodedAvatar;
+      } catch {
+        // Ignore malformed avatar URL header.
+      }
       const cursorParam = url.searchParams.get("cursor") ?? "";
       const replay = this.readReplay(cursorParam);
       if (!replay.ok) {
@@ -1167,6 +1231,7 @@ export class BoardRoom {
         cid,
         connectedAt,
         displayName,
+        avatarUrl,
         authExp,
         selectionObjectId: null,
         cursor: null,
@@ -1289,6 +1354,7 @@ export class BoardRoom {
         ...attachment,
         authExp: verified.payload.exp,
         displayName: verified.payload.displayName.trim().slice(0, 120) || attachment.displayName,
+        avatarUrl: verified.payload.avatarUrl,
       };
       this.writeSocketAttachment(socket, next);
       this.ensureAuthAlarm();
@@ -1480,11 +1546,24 @@ const boardRoomWorker = {
       headers.set("x-room-ticket-id", verified.payload.jti);
       headers.set("x-room-auth-exp", String(verified.payload.exp));
       headers.set("x-room-display-name", encodeURIComponent(verified.payload.displayName));
+      headers.set("x-room-avatar-url", encodeURIComponent(verified.payload.avatarUrl ?? ""));
       const stub = env.BOARD_ROOM.get(env.BOARD_ROOM.idFromName(boardId));
       return stub.fetch(new Request(request, { headers }));
     }
 
     return errorResponse(404, "NOT_FOUND", requestId);
+  },
+
+  async scheduled(
+    _controller: unknown,
+    env: BoardRoomWorkerEnv,
+    ctx: { waitUntil(promise: Promise<unknown>): void },
+  ): Promise<void> {
+    ctx.waitUntil(
+      runScheduledOutboxFlush(env).then((result) => {
+        if (result.attempted) console.info("[board-room] scheduled outbox flush", result);
+      }),
+    );
   },
 };
 

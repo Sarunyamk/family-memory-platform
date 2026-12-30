@@ -4,7 +4,7 @@ import type {
 } from "@/domain/schemas/board-realtime";
 import { BOARDS_CONTENT } from "../constants/boards-content";
 import type { BoardRealtimeStatus as BoardRealtimeStatusValue } from "../hooks/use-board-realtime";
-import { presenceInitials } from "../utils/presence-initials";
+import { PresenceAvatar } from "./presence-avatar";
 
 export type BoardRealtimeStatusProps = {
   status: BoardRealtimeStatusValue;
@@ -26,7 +26,17 @@ function statusLabel(status: BoardRealtimeStatusValue): string {
 
 /** Ephemeral room status (connection, online names, active edit count) — no drafts or history. */
 export function BoardRealtimeStatus({ status, presences, activeEdits }: BoardRealtimeStatusProps) {
-  const onlineNames = Array.from(new Set(presences.map((presence) => presence.actorDisplayName)));
+  const onlinePeople = Array.from(
+    presences.reduce((map, presence) => {
+      const existing = map.get(presence.actorDisplayName);
+      const preferIncoming = !existing || (!existing.avatarUrl && presence.actorAvatarUrl !== null);
+      map.set(
+        presence.actorDisplayName,
+        preferIncoming ? { avatarUrl: presence.actorAvatarUrl } : existing,
+      );
+      return map;
+    }, new Map<string, { avatarUrl: string | null }>()),
+  ).map(([name, info]) => ({ name, avatarUrl: info.avatarUrl }));
   const activeCount = activeEdits.length;
   return (
     <div
@@ -43,13 +53,11 @@ export function BoardRealtimeStatus({ status, presences, activeEdits }: BoardRea
           </span>
           <span className="our-board-realtime-online">
             {BOARDS_CONTENT.realtimeOnlinePrefix}
-            {onlineNames.length > 0
-              ? onlineNames.map((name) => (
-                  <span key={name} className="our-board-presence-chip">
-                    <span className="our-board-presence-avatar" aria-hidden="true">
-                      {presenceInitials(name)}
-                    </span>
-                    {name}
+            {onlinePeople.length > 0
+              ? onlinePeople.map((person) => (
+                  <span key={person.name} className="our-board-presence-chip">
+                    <PresenceAvatar displayName={person.name} avatarUrl={person.avatarUrl} />
+                    {person.name}
                   </span>
                 ))
               : BOARDS_CONTENT.realtimeOnlineEmpty}

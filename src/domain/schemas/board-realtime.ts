@@ -8,6 +8,18 @@ import type { BoardObjectReactionStateView, BoardObjectView } from "@/domain/sch
 
 const uuidSchema = z.string().uuid();
 
+const AVATAR_HTTP_PATTERN = /^https?:\/\/[^\s"')]+$/;
+const AVATAR_DATA_PNG_PATTERN = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
+
+export const boardRoomAvatarUrlSchema = z
+  .string()
+  .max(1024)
+  .refine((value) => AVATAR_HTTP_PATTERN.test(value) || AVATAR_DATA_PNG_PATTERN.test(value), {
+    message: "Invalid avatar URL",
+  });
+
+export type BoardRoomAvatarUrl = z.infer<typeof boardRoomAvatarUrlSchema>;
+
 export const boardRoomTicketPayloadSchema = z
   .object({
     v: z.literal(BOARD_ROOM_TICKET_VERSION),
@@ -17,6 +29,7 @@ export const boardRoomTicketPayloadSchema = z
     userId: uuidSchema,
     sessionId: uuidSchema,
     displayName: z.string().trim().min(1).max(120),
+    avatarUrl: boardRoomAvatarUrlSchema.nullable(),
     iat: z.number().int().nonnegative(),
     exp: z.number().int().positive(),
   })
@@ -91,6 +104,7 @@ export const boardRoomPresenceViewSchema = z
   .object({
     actorUserId: uuidSchema,
     actorDisplayName: z.string().trim().min(1).max(120),
+    actorAvatarUrl: boardRoomAvatarUrlSchema.nullable(),
     cid: uuidSchema,
     selectionObjectId: uuidSchema.nullable(),
     cursor: boardRoomPresenceCursorSchema.nullable(),
