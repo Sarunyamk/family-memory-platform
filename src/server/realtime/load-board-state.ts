@@ -7,6 +7,7 @@ import {
 import type { BoardObjectReactionStateView } from "@/domain/schemas/board-object";
 import { notFoundOrNoAccessError } from "@/server/http/api-errors";
 import { getBoard } from "@/server/boards/board-read";
+import { loadBoardActiveEditSummary } from "@/server/boards/board-edit-session";
 import { requestBoardRoomCursor } from "./request-board-room-cursor";
 
 export async function loadBoardState(params: {
@@ -21,13 +22,13 @@ export async function loadBoardState(params: {
   // after this cursor are replayed on WS; a race may duplicate an event that
   // is already in the snapshot, never skip one.
   const cursor = await requestBoardRoomCursor(boardId);
+  const activeEditSummary: BoardActiveEditSummaryView[] = await loadBoardActiveEditSummary(boardId);
   const detail = await getBoard({ db, actor, familyId, boardId });
   const { objects, ...board } = detail;
   const reactions: BoardObjectReactionStateView[] = [];
   for (const object of objects) {
     if (object.type !== "sticker") reactions.push(object.reactions);
   }
-  const activeEditSummary: BoardActiveEditSummaryView[] = [];
   return {
     stateCursor: cursor.cursor,
     snapshotVersion: `snap:${cursor.epoch}:${cursor.sequence}:${detail.boardRevision}`,

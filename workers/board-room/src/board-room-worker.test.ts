@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
+  BOARD_EDIT_SESSION_RENEW_INTERVAL_MS as APP_EDIT_SESSION_RENEW_INTERVAL_MS,
+  BOARD_EDIT_SESSION_TTL_MS as APP_EDIT_SESSION_TTL_MS,
   BOARD_ROOM_EVENT_BUFFER_LIMIT as APP_EVENT_BUFFER_LIMIT,
   BOARD_ROOM_EVENT_BUFFER_TTL_MS as APP_EVENT_BUFFER_TTL_MS,
   BOARD_ROOM_EVENT_TYPES as APP_EVENT_TYPES,
@@ -10,6 +12,8 @@ import {
 } from "../../../src/domain/constants/board-realtime";
 import { signBoardRoomTicket } from "../../../src/server/realtime/sign-board-room-ticket";
 import {
+  BOARD_EDIT_SESSION_RENEW_INTERVAL_MS,
+  BOARD_EDIT_SESSION_TTL_MS,
   BOARD_ROOM_EVENT_BUFFER_LIMIT,
   BOARD_ROOM_EVENT_BUFFER_TTL_MS,
   BOARD_ROOM_EVENT_TYPES,
@@ -41,6 +45,8 @@ describe("board room worker protocol constants", () => {
   it("stay aligned with the app domain constants", () => {
     expect(BOARD_ROOM_PROTOCOL).toBe(APP_PROTOCOL);
     expect(BOARD_ROOM_TICKET_PREFIX).toBe(APP_TICKET_PREFIX);
+    expect(BOARD_EDIT_SESSION_TTL_MS).toBe(APP_EDIT_SESSION_TTL_MS);
+    expect(BOARD_EDIT_SESSION_RENEW_INTERVAL_MS).toBe(APP_EDIT_SESSION_RENEW_INTERVAL_MS);
     expect(BOARD_ROOM_EVENT_BUFFER_LIMIT).toBe(APP_EVENT_BUFFER_LIMIT);
     expect(BOARD_ROOM_EVENT_BUFFER_TTL_MS).toBe(APP_EVENT_BUFFER_TTL_MS);
     expect(BOARD_ROOM_MAX_EVENT_PAYLOAD_BYTES).toBe(APP_MAX_EVENT_PAYLOAD_BYTES);

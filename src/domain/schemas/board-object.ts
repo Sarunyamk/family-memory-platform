@@ -270,6 +270,8 @@ export const updateBoardObjectInputSchema = z
     transform: boardObjectTransformPatchSchema.optional(),
     payload: z.record(z.string(), z.unknown()).optional(),
     locked: z.boolean().optional(),
+    editSessionId: z.string().uuid().optional(),
+    clientInstanceId: z.string().uuid().optional(),
   })
   .strict()
   .superRefine((value, context) => {
@@ -295,6 +297,8 @@ export const updateBoardObjectInputSchema = z
 export const deleteBoardObjectInputSchema = z
   .object({
     expectedObjectRevision: z.number().int().positive(),
+    editSessionId: z.string().uuid().optional(),
+    clientInstanceId: z.string().uuid().optional(),
   })
   .strict();
 
@@ -302,6 +306,8 @@ export const setBoardObjectLayerInputSchema = z
   .object({
     position: z.enum(["front", "back"]),
     expectedObjectRevision: z.number().int().positive(),
+    editSessionId: z.string().uuid().optional(),
+    clientInstanceId: z.string().uuid().optional(),
   })
   .strict();
 
@@ -309,6 +315,8 @@ export const replaceBoardObjectMediaInputSchema = z
   .object({
     mediaId: z.string().uuid(),
     expectedObjectRevision: z.number().int().positive(),
+    editSessionId: z.string().uuid().optional(),
+    clientInstanceId: z.string().uuid().optional(),
   })
   .strict();
 

@@ -9,6 +9,8 @@
 
 export const BOARD_ROOM_PROTOCOL = "our-roots.board-room.v1";
 export const BOARD_ROOM_TICKET_PREFIX = "v1";
+export const BOARD_EDIT_SESSION_TTL_MS = 30_000;
+export const BOARD_EDIT_SESSION_RENEW_INTERVAL_MS = 10_000;
 export const BOARD_ROOM_EVENT_BUFFER_LIMIT = 500;
 export const BOARD_ROOM_EVENT_BUFFER_TTL_MS = 10 * 60 * 1000;
 export const BOARD_ROOM_MAX_EVENT_PAYLOAD_BYTES = 65_536;
@@ -36,6 +38,8 @@ const ERROR_MESSAGES = {
   INPUT_TOO_LARGE: "ข้อมูลมีขนาดใหญ่เกินกำหนด",
   SERVICE_UNAVAILABLE: "บริการยังไม่พร้อมใช้งาน กรุณาลองใหม่อีกครั้ง",
   INTERNAL_ERROR: "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง",
+  ACTIVE_EDIT_BUSY: "วัตถุนี้กำลังถูกแก้ไขอยู่ กรุณารอให้บันทึกหรือยกเลิกก่อน",
+  EDIT_SESSION_EXPIRED: "สิทธิ์แก้ไขวัตถุนี้หมดอายุหรือถูกยกเลิกแล้ว กรุณาเริ่มแก้ไขใหม่",
 } as const;
 
 type ErrorCode = keyof typeof ERROR_MESSAGES;
@@ -81,6 +85,23 @@ type EventRow = {
   emitted_at: string;
   emitted_at_ms: number;
 };
+
+type EditSessionRow = {
+  id: string;
+  object_id: string;
+  actor_id: string;
+  actor_display_name: string;
+  client_instance_id: string;
+  acquired_at: number;
+  expires_at: number;
+  released_at: number | null;
+  release_reason: string | null;
+  ttl_ms: number;
+};
+
+const MAX_INTERNAL_BODY_BYTES = 16_384;
+const MIN_EDIT_SESSION_TTL_MS = 100;
+const MAX_EDIT_SESSION_TTL_MS = 60_000;
 
 type MetaRow = { value: string };
 
@@ -252,12 +273,21 @@ function successEnvelope(data: unknown, requestId: string): Record<string, unkno
   return { ok: true, data, requestId };
 }
 
-function errorEnvelope(code: ErrorCode, requestId: string): Record<string, unknown> {
-  return { ok: false, error: { code, message: ERROR_MESSAGES[code] }, requestId };
+function errorEnvelope(
+  code: ErrorCode,
+  requestId: string,
+  message: string = ERROR_MESSAGES[code],
+): Record<string, unknown> {
+  return { ok: false, error: { code, message }, requestId };
 }
 
-function errorResponse(status: number, code: ErrorCode, requestId: string): Response {
-  return jsonResponse(status, errorEnvelope(code, requestId), requestId);
+function errorResponse(
+  status: number,
+  code: ErrorCode,
+  requestId: string,
+  message?: string,
+): Response {
+  return jsonResponse(status, errorEnvelope(code, requestId, message), requestId);
 }
 
 async function secretsEqual(provided: string, expected: string): Promise<boolean> {
@@ -314,6 +344,23 @@ export class BoardRoom {
         emitted_at_ms INTEGER NOT NULL
       )
     `);
+    this.ctx.storage.sql.exec(`
+      CREATE TABLE IF NOT EXISTS edit_sessions (
+        id TEXT PRIMARY KEY,
+        object_id TEXT NOT NULL,
+        actor_id TEXT NOT NULL,
+        actor_display_name TEXT NOT NULL,
+        client_instance_id TEXT NOT NULL,
+        acquired_at INTEGER NOT NULL,
+        expires_at INTEGER NOT NULL,
+        released_at INTEGER,
+        release_reason TEXT,
+        ttl_ms INTEGER NOT NULL
+      )
+    `);
+    this.ctx.storage.sql.exec(
+      "CREATE UNIQUE INDEX IF NOT EXISTS idx_edit_sessions_active_object ON edit_sessions(object_id) WHERE released_at IS NULL",
+    );
     this.ctx.storage.sql.exec(
       "INSERT OR IGNORE INTO meta (key, value) VALUES ('epoch', ?)",
       crypto.randomUUID(),
@@ -469,6 +516,295 @@ export class BoardRoom {
     };
   }
 
+  private sweepExpiredSessions(nowMs: number, objectId?: string): void {
+    if (objectId) {
+      this.ctx.storage.sql.exec(
+        "UPDATE edit_sessions SET released_at = ?, release_reason = 'expired' WHERE object_id = ? AND released_at IS NULL AND expires_at <= ?",
+        nowMs,
+        objectId,
+        nowMs,
+      );
+      return;
+    }
+    this.ctx.storage.sql.exec(
+      "UPDATE edit_sessions SET released_at = ?, release_reason = 'expired' WHERE released_at IS NULL AND expires_at <= ?",
+      nowMs,
+      nowMs,
+    );
+  }
+
+  private getEditSessionRow(sessionId: string): EditSessionRow | null {
+    const rows = Array.from(
+      this.ctx.storage.sql.exec<EditSessionRow>(
+        "SELECT id, object_id, actor_id, actor_display_name, client_instance_id, acquired_at, expires_at, released_at, release_reason, ttl_ms FROM edit_sessions WHERE id = ?",
+        sessionId,
+      ),
+    );
+    return rows[0] ?? null;
+  }
+
+  private listActiveEditSessionRows(nowMs: number): EditSessionRow[] {
+    this.sweepExpiredSessions(nowMs);
+    return Array.from(
+      this.ctx.storage.sql.exec<EditSessionRow>(
+        "SELECT id, object_id, actor_id, actor_display_name, client_instance_id, acquired_at, expires_at, released_at, release_reason, ttl_ms FROM edit_sessions WHERE released_at IS NULL AND expires_at > ? ORDER BY object_id ASC",
+        nowMs,
+      ),
+    );
+  }
+
+  private currentBoardRevision(): number {
+    const rows = Array.from(
+      this.ctx.storage.sql.exec<{ board_revision: number }>(
+        "SELECT board_revision FROM events ORDER BY sequence DESC LIMIT 1",
+      ),
+    );
+    return Number(rows[0]?.board_revision ?? 0);
+  }
+
+  private toEditSessionSummary(row: EditSessionRow) {
+    return {
+      objectId: row.object_id,
+      editSessionId: row.id,
+      actorUserId: row.actor_id,
+      actorDisplayName: row.actor_display_name,
+      expiresAt: new Date(row.expires_at).toISOString(),
+    };
+  }
+
+  private emitEditSessionChanged(state: "active" | "released", row: EditSessionRow): void {
+    const payload: Record<string, unknown> = {
+      objectId: row.object_id,
+      editSessionId: row.id,
+      state,
+      actorUserId: row.actor_id,
+      actorDisplayName: row.actor_display_name,
+      clientInstanceId: row.client_instance_id,
+      expiresAt: new Date(row.expires_at).toISOString(),
+    };
+    if (state === "released" && row.release_reason) payload.releaseReason = row.release_reason;
+    this.appendEvent({
+      eventType: "edit_session_changed",
+      boardRevision: this.currentBoardRevision(),
+      payload,
+    });
+  }
+
+  private async readInternalBody(
+    request: Request,
+    requestId: string,
+  ): Promise<{ ok: true; body: Record<string, unknown> } | { ok: false; response: Response }> {
+    const rawBody = await request.text();
+    if (encodeText(rawBody).byteLength > MAX_INTERNAL_BODY_BYTES) {
+      return { ok: false, response: errorResponse(413, "INPUT_TOO_LARGE", requestId) };
+    }
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(rawBody);
+    } catch {
+      return { ok: false, response: errorResponse(400, "VALIDATION_FAILED", requestId) };
+    }
+    if (!isPlainRecord(parsed)) {
+      return { ok: false, response: errorResponse(400, "VALIDATION_FAILED", requestId) };
+    }
+    return { ok: true, body: parsed };
+  }
+
+  private async handleEditSessions(
+    request: Request,
+    requestId: string,
+    pathname: string,
+  ): Promise<Response> {
+    const nowMs = Date.now();
+    if (pathname === "/edit-sessions") {
+      if (request.method !== "GET") {
+        return errorResponse(405, "VALIDATION_FAILED", requestId);
+      }
+      const sessions = this.listActiveEditSessionRows(nowMs).map((row) =>
+        this.toEditSessionSummary(row),
+      );
+      return jsonResponse(200, successEnvelope({ sessions }, requestId), requestId);
+    }
+    if (request.method !== "POST") {
+      return errorResponse(405, "VALIDATION_FAILED", requestId);
+    }
+    const parsedBody = await this.readInternalBody(request, requestId);
+    if (!parsedBody.ok) return parsedBody.response;
+    const body = parsedBody.body;
+    const action = pathname.slice("/edit-sessions/".length);
+
+    if (action === "acquire") {
+      const { objectId, actorId, actorDisplayName, clientInstanceId, ttlMs } = body;
+      if (
+        typeof objectId !== "string" ||
+        !isUuidString(objectId) ||
+        typeof actorId !== "string" ||
+        !isUuidString(actorId) ||
+        typeof clientInstanceId !== "string" ||
+        !isUuidString(clientInstanceId) ||
+        typeof actorDisplayName !== "string" ||
+        actorDisplayName.trim().length === 0 ||
+        actorDisplayName.length > 120
+      ) {
+        return errorResponse(400, "VALIDATION_FAILED", requestId);
+      }
+      const requestedTtl =
+        typeof ttlMs === "number" && Number.isInteger(ttlMs) ? ttlMs : BOARD_EDIT_SESSION_TTL_MS;
+      const ttlMsValue = Math.min(
+        MAX_EDIT_SESSION_TTL_MS,
+        Math.max(MIN_EDIT_SESSION_TTL_MS, requestedTtl),
+      );
+      this.sweepExpiredSessions(nowMs, objectId);
+      const active = Array.from(
+        this.ctx.storage.sql.exec<EditSessionRow>(
+          "SELECT id, object_id, actor_id, actor_display_name, client_instance_id, acquired_at, expires_at, released_at, release_reason, ttl_ms FROM edit_sessions WHERE object_id = ? AND released_at IS NULL LIMIT 1",
+          objectId,
+        ),
+      )[0];
+      if (active) {
+        return errorResponse(
+          409,
+          "ACTIVE_EDIT_BUSY",
+          requestId,
+          `วัตถุนี้กำลังถูกแก้ไขโดย ${active.actor_display_name} อยู่ กรุณารอให้บันทึกหรือยกเลิกก่อน`,
+        );
+      }
+      const sessionId = crypto.randomUUID();
+      const expiresAt = nowMs + ttlMsValue;
+      this.ctx.storage.sql.exec(
+        "INSERT INTO edit_sessions (id, object_id, actor_id, actor_display_name, client_instance_id, acquired_at, expires_at, released_at, release_reason, ttl_ms) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?)",
+        sessionId,
+        objectId,
+        actorId,
+        actorDisplayName.trim(),
+        clientInstanceId,
+        nowMs,
+        expiresAt,
+        ttlMsValue,
+      );
+      const row = this.getEditSessionRow(sessionId);
+      if (!row) return errorResponse(500, "INTERNAL_ERROR", requestId);
+      this.emitEditSessionChanged("active", row);
+      return jsonResponse(
+        200,
+        successEnvelope(
+          { editSessionId: sessionId, objectId, expiresAt: new Date(expiresAt).toISOString() },
+          requestId,
+        ),
+        requestId,
+      );
+    }
+
+    if (action === "renew" || action === "release" || action === "verify") {
+      const { editSessionId, objectId, actorId, clientInstanceId } = body;
+      if (
+        typeof editSessionId !== "string" ||
+        !isUuidString(editSessionId) ||
+        typeof objectId !== "string" ||
+        !isUuidString(objectId) ||
+        typeof actorId !== "string" ||
+        !isUuidString(actorId) ||
+        typeof clientInstanceId !== "string" ||
+        !isUuidString(clientInstanceId)
+      ) {
+        return errorResponse(400, "VALIDATION_FAILED", requestId);
+      }
+      const row = this.getEditSessionRow(editSessionId);
+      const matches =
+        row !== null &&
+        row.object_id === objectId &&
+        row.actor_id === actorId &&
+        row.client_instance_id === clientInstanceId;
+      if (action === "release") {
+        if (!matches) {
+          return jsonResponse(
+            200,
+            successEnvelope({ released: false, editSessionId }, requestId),
+            requestId,
+          );
+        }
+        const reasonRaw = typeof body.reason === "string" ? body.reason.trim() : "released";
+        const reason = reasonRaw.slice(0, 40) || "released";
+        if (row.released_at === null) {
+          this.ctx.storage.sql.exec(
+            "UPDATE edit_sessions SET released_at = ?, release_reason = ? WHERE id = ? AND released_at IS NULL",
+            nowMs,
+            reason,
+            editSessionId,
+          );
+          const updated = this.getEditSessionRow(editSessionId);
+          if (updated) this.emitEditSessionChanged("released", updated);
+        }
+        return jsonResponse(
+          200,
+          successEnvelope({ released: true, editSessionId }, requestId),
+          requestId,
+        );
+      }
+      const active = matches && row !== null && row.released_at === null && row.expires_at > nowMs;
+      if (!active) {
+        if (matches && row !== null && row.released_at === null && row.expires_at <= nowMs) {
+          this.ctx.storage.sql.exec(
+            "UPDATE edit_sessions SET released_at = ?, release_reason = 'expired' WHERE id = ? AND released_at IS NULL",
+            nowMs,
+            editSessionId,
+          );
+        }
+        return errorResponse(409, "EDIT_SESSION_EXPIRED", requestId);
+      }
+      if (action === "verify") {
+        return jsonResponse(
+          200,
+          successEnvelope(
+            { editSessionId, objectId, expiresAt: new Date(row.expires_at).toISOString() },
+            requestId,
+          ),
+          requestId,
+        );
+      }
+      const nextExpiresAt = nowMs + row.ttl_ms;
+      this.ctx.storage.sql.exec(
+        "UPDATE edit_sessions SET expires_at = ? WHERE id = ? AND released_at IS NULL",
+        nextExpiresAt,
+        editSessionId,
+      );
+      return jsonResponse(
+        200,
+        successEnvelope(
+          { editSessionId, objectId, expiresAt: new Date(nextExpiresAt).toISOString() },
+          requestId,
+        ),
+        requestId,
+      );
+    }
+
+    if (action === "release-all") {
+      const reasonRaw = typeof body.reason === "string" ? body.reason.trim() : "released";
+      const reason = reasonRaw.slice(0, 40) || "released";
+      const activeRows = this.listActiveEditSessionRows(nowMs);
+      for (const row of activeRows) {
+        this.ctx.storage.sql.exec(
+          "UPDATE edit_sessions SET released_at = ?, release_reason = ? WHERE id = ? AND released_at IS NULL",
+          nowMs,
+          reason,
+          row.id,
+        );
+        const updated = this.getEditSessionRow(row.id);
+        if (updated) this.emitEditSessionChanged("released", updated);
+      }
+      return jsonResponse(
+        200,
+        successEnvelope(
+          { releasedCount: activeRows.length, editSessionIds: activeRows.map((row) => row.id) },
+          requestId,
+        ),
+        requestId,
+      );
+    }
+
+    return errorResponse(404, "NOT_FOUND", requestId);
+  }
+
   async fetch(request: Request): Promise<Response> {
     const requestId = jsonRequestId();
     const url = new URL(request.url);
@@ -517,6 +853,10 @@ export class BoardRoom {
       }
       const event = this.appendEvent({ eventType, boardRevision, payload });
       return jsonResponse(200, successEnvelope(event, requestId), requestId);
+    }
+
+    if (url.pathname === "/edit-sessions" || url.pathname.startsWith("/edit-sessions/")) {
+      return this.handleEditSessions(request, requestId, url.pathname);
     }
 
     if (url.pathname === "/ws" && request.method === "GET") {
@@ -652,10 +992,13 @@ const boardRoomWorker = {
       );
     }
 
-    const internalMatch = /^\/internal\/boards\/([^/]+)\/(cursor|events)$/.exec(url.pathname);
+    const internalMatch =
+      /^\/internal\/boards\/([^/]+)\/(cursor|events|edit-sessions(?:\/[a-z-]+)?)$/.exec(
+        url.pathname,
+      );
     if (internalMatch) {
       const boardId = internalMatch[1] ?? "";
-      const action = internalMatch[2];
+      const action = internalMatch[2] ?? "";
       if (!isUuidString(boardId)) return errorResponse(400, "VALIDATION_FAILED", requestId);
       if (!env.ROOM_INTERNAL_SECRET) {
         return errorResponse(503, "SERVICE_UNAVAILABLE", requestId);
@@ -669,6 +1012,12 @@ const boardRoomWorker = {
       if (action === "events" && request.method !== "POST") {
         return errorResponse(405, "VALIDATION_FAILED", requestId);
       }
+      if (action === "edit-sessions" && request.method !== "GET") {
+        return errorResponse(405, "VALIDATION_FAILED", requestId);
+      }
+      if (action.startsWith("edit-sessions/") && request.method !== "POST") {
+        return errorResponse(405, "VALIDATION_FAILED", requestId);
+      }
       const stub = env.BOARD_ROOM.get(env.BOARD_ROOM.idFromName(boardId));
       if (action === "cursor") {
         return stub.fetch(
@@ -678,9 +1027,18 @@ const boardRoomWorker = {
           }),
         );
       }
+      if (action === "edit-sessions") {
+        return stub.fetch(
+          new Request("https://board-room.internal/edit-sessions", {
+            method: "GET",
+            headers: { "x-room-board-id": boardId },
+          }),
+        );
+      }
       const body = await request.text();
+      const doPath = action === "events" ? "/events" : `/${action}`;
       return stub.fetch(
-        new Request("https://board-room.internal/events", {
+        new Request(`https://board-room.internal${doPath}`, {
           method: "POST",
           headers: {
             "content-type": "application/json",

@@ -7,6 +7,8 @@ export function requestSetBoardObjectLayer(params: {
   objectId: string;
   position: "front" | "back";
   expectedObjectRevision: number;
+  editSessionId: string;
+  clientInstanceId: string;
   idempotencyKey: string;
 }): ReturnType<typeof sendJsonEnvelope<BoardObjectView>> {
   return sendJsonEnvelope<BoardObjectView>({
@@ -15,6 +17,8 @@ export function requestSetBoardObjectLayer(params: {
     body: {
       position: params.position,
       expectedObjectRevision: params.expectedObjectRevision,
+      editSessionId: params.editSessionId,
+      clientInstanceId: params.clientInstanceId,
     },
     idempotencyKey: params.idempotencyKey,
   });

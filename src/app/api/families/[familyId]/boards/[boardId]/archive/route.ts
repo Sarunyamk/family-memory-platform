@@ -9,6 +9,7 @@ import { parseRequestInput } from "@/server/http/parse-request-input";
 import { readJsonBody } from "@/server/http/read-json-body";
 import { runApiRoute } from "@/server/http/run-api-route";
 import { executeIdempotentMutation } from "@/server/idempotency/execute-idempotent-mutation";
+import { cancelBoardEditSessions } from "@/server/boards/board-edit-session";
 import { archiveBoard, assertBoardLifecycleReplayAccess } from "@/server/boards/board-lifecycle";
 import { notifyBoardRoomEvent } from "@/server/realtime/notify-board-room-event";
 
@@ -61,6 +62,7 @@ export async function POST(request: Request, context: Context): Promise<Response
     });
     const archivedBoard = archivedBoardRef.current;
     if (!outcome.replayed && archivedBoard) {
+      await cancelBoardEditSessions({ boardId, reason: "board_archived" });
       await notifyBoardRoomEvent({
         db,
         boardId,

@@ -12,6 +12,10 @@ import { parseRequestInput } from "@/server/http/parse-request-input";
 import { readJsonBody } from "@/server/http/read-json-body";
 import { runApiRoute } from "@/server/http/run-api-route";
 import { executeIdempotentMutation } from "@/server/idempotency/execute-idempotent-mutation";
+import {
+  completeBoardObjectEditSession,
+  requireBoardObjectMutationSession,
+} from "@/server/boards/board-edit-session";
 import { assertBoardObjectManageReplayAccess } from "@/server/boards/board-object-access";
 import { replaceBoardObjectImage } from "@/server/boards/board-objects";
 import { notifyBoardRoomEvent } from "@/server/realtime/notify-board-room-event";
@@ -32,6 +36,9 @@ export async function POST(request: Request, context: Context): Promise<Response
     const body = await readJsonBody(request);
     const input = parseRequestInput(replaceBoardObjectMediaInputSchema, body);
     const replacedObjectRef: { current: BoardObjectView | null } = { current: null };
+    const editSessionRef: {
+      current: { editSessionId: string; clientInstanceId: string } | null;
+    } = { current: null };
 
     const outcome = await executeIdempotentMutation({
       db,
@@ -52,6 +59,12 @@ export async function POST(request: Request, context: Context): Promise<Response
         });
       },
       execute: async () => {
+        editSessionRef.current = await requireBoardObjectMutationSession({
+          boardId,
+          objectId,
+          actorId: actor.id,
+          input,
+        });
         const data = await replaceBoardObjectImage({
           db,
           actor,
@@ -78,6 +91,17 @@ export async function POST(request: Request, context: Context): Promise<Response
         eventType: "object_updated",
         payload: { object: replacedObject },
       });
+      const editSession = editSessionRef.current;
+      if (editSession) {
+        await completeBoardObjectEditSession({
+          boardId,
+          objectId,
+          actorId: actor.id,
+          editSessionId: editSession.editSessionId,
+          clientInstanceId: editSession.clientInstanceId,
+          reason: "replaced_media",
+        });
+      }
     }
     return apiJsonResponse(outcome.data, requestId, outcome.status);
   });

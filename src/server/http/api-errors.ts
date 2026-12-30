@@ -331,3 +331,23 @@ export function reactionNotAllowedError(): ApiError {
     message: API_ERROR_MESSAGES.reactionNotAllowed,
   });
 }
+
+export function activeEditBusyError(
+  details?: Record<string, unknown>,
+  message: string = API_ERROR_MESSAGES.activeEditBusy,
+): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.activeEditBusy,
+    message,
+    ...(details ? { details } : {}),
+  });
+}
+
+export function editSessionExpiredError(): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.editSessionExpired,
+    message: API_ERROR_MESSAGES.editSessionExpired,
+  });
+}

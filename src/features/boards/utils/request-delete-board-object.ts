@@ -8,6 +8,8 @@ export async function requestDeleteBoardObject(params: {
   boardId: string;
   objectId: string;
   expectedObjectRevision: number;
+  editSessionId: string;
+  clientInstanceId: string;
   idempotencyKey: string;
 }): Promise<ApiEnvelope<null>> {
   try {
@@ -22,7 +24,11 @@ export async function requestDeleteBoardObject(params: {
         },
         credentials: "same-origin",
         cache: "no-store",
-        body: JSON.stringify({ expectedObjectRevision: params.expectedObjectRevision }),
+        body: JSON.stringify({
+          expectedObjectRevision: params.expectedObjectRevision,
+          editSessionId: params.editSessionId,
+          clientInstanceId: params.clientInstanceId,
+        }),
       },
     );
     if (response.status === 204) {

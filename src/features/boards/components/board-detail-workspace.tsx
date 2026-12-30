@@ -15,6 +15,7 @@ import { buildBoardReactionSummaryLines } from "../utils/board-reaction-summary"
 import { BoardAddObjectBar } from "./board-add-object-bar";
 import { BoardDetailStage } from "./board-detail-stage";
 import { BoardDetailSummary } from "./board-detail-summary";
+import { BoardHistoryControls } from "./board-history-controls";
 import { BoardLifecyclePanel } from "./board-lifecycle-panel";
 import { BoardMediaPanel } from "./board-media-panel";
 import { BoardObjectInspector } from "./board-object-inspector";
@@ -99,6 +100,7 @@ export function BoardDetailWorkspace({
           />
         ) : null}
         <BoardDetailStage familyId={familyId} board={detail} stageRef={stageRef} editor={editor} />
+        {editor.editableBoard ? <BoardHistoryControls editor={editor} /> : null}
         {editor.editableBoard ? (
           <p className="our-board-editor-hint">{BOARDS_CONTENT.editorHint}</p>
         ) : null}

@@ -109,14 +109,14 @@ export const boardRealtimeTokenViewSchema = z
 export type BoardRealtimeTokenView = z.infer<typeof boardRealtimeTokenViewSchema>;
 
 /**
- * Snapshot view for IT-014A. `activeEditSummary` is intentionally empty until
- * edit sessions land in IT-014B; drafts/previews/presence history are never
- * included here.
+ * Snapshot view for IT-014A/B. `activeEditSummary` lists non-expired active
+ * object edit sessions; drafts/previews/presence history are never included.
  */
 export type BoardActiveEditSummaryView = {
   objectId: string;
   editSessionId: string;
   actorUserId: string;
+  actorDisplayName: string;
   expiresAt: string;
 };
 

@@ -17,6 +17,7 @@ import { executeIdempotentMutation } from "@/server/idempotency/execute-idempote
 import { assertBoardManageReplayAccess } from "@/server/boards/board-access";
 import { assertBoardDeleteReplayAccess, deleteBoard } from "@/server/boards/board-lifecycle";
 import { getBoard } from "@/server/boards/board-read";
+import { cancelBoardEditSessions } from "@/server/boards/board-edit-session";
 import { updateBoard } from "@/server/boards/boards";
 import { notifyBoardRoomEvent } from "@/server/realtime/notify-board-room-event";
 
@@ -131,6 +132,7 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
       },
     });
     if (!outcome.replayed && deletedBoard) {
+      await cancelBoardEditSessions({ boardId, reason: "board_deleted" });
       await notifyBoardRoomEvent({
         db,
         boardId,

@@ -46,6 +46,8 @@ export const API_ERROR_CODES = {
   boardArchived: "BOARD_ARCHIVED",
   objectLocked: "OBJECT_LOCKED",
   reactionNotAllowed: "REACTION_NOT_ALLOWED",
+  activeEditBusy: "ACTIVE_EDIT_BUSY",
+  editSessionExpired: "EDIT_SESSION_EXPIRED",
 } as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[keyof typeof API_ERROR_CODES];
@@ -98,4 +100,6 @@ export const API_ERROR_MESSAGES = {
   boardArchived: "บอร์ดนี้เก็บเข้าคลังแล้ว อ่านได้อย่างเดียว",
   objectLocked: "วัตถุนี้ถูกล็อกอยู่ ต้องปลดล็อกก่อนแก้ไข",
   reactionNotAllowed: "วัตถุชนิดนี้ไม่รองรับการตอบสนอง",
+  activeEditBusy: "วัตถุนี้กำลังถูกแก้ไขอยู่ กรุณารอให้บันทึกหรือยกเลิกก่อน",
+  editSessionExpired: "สิทธิ์แก้ไขวัตถุนี้หมดอายุหรือถูกยกเลิกแล้ว กรุณาเริ่มแก้ไขใหม่",
 } as const;

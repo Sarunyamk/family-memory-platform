@@ -18,6 +18,10 @@ import {
   assertBoardObjectDeleteReplayAccess,
   assertBoardObjectManageReplayAccess,
 } from "@/server/boards/board-object-access";
+import {
+  completeBoardObjectEditSession,
+  requireBoardObjectMutationSession,
+} from "@/server/boards/board-edit-session";
 import { deleteBoardObject } from "@/server/boards/board-object-lifecycle";
 import { updateBoardObject } from "@/server/boards/board-objects";
 import { notifyBoardRoomEvent } from "@/server/realtime/notify-board-room-event";
@@ -38,6 +42,9 @@ export async function PATCH(request: Request, context: Context): Promise<Respons
     const body = await readJsonBody(request);
     const input = parseRequestInput(updateBoardObjectInputSchema, body);
     const updatedObjectRef: { current: BoardObjectView | null } = { current: null };
+    const editSessionRef: {
+      current: { editSessionId: string; clientInstanceId: string } | null;
+    } = { current: null };
 
     const outcome = await executeIdempotentMutation({
       db,
@@ -58,6 +65,12 @@ export async function PATCH(request: Request, context: Context): Promise<Respons
         });
       },
       execute: async () => {
+        editSessionRef.current = await requireBoardObjectMutationSession({
+          boardId,
+          objectId,
+          actorId: actor.id,
+          input,
+        });
         const data = await updateBoardObject({
           db,
           actor,
@@ -84,6 +97,17 @@ export async function PATCH(request: Request, context: Context): Promise<Respons
         eventType: "object_updated",
         payload: { object: updatedObject },
       });
+      const editSession = editSessionRef.current;
+      if (editSession) {
+        await completeBoardObjectEditSession({
+          boardId,
+          objectId,
+          actorId: actor.id,
+          editSessionId: editSession.editSessionId,
+          clientInstanceId: editSession.clientInstanceId,
+          reason: "saved",
+        });
+      }
     }
     return apiJsonResponse(outcome.data, requestId, outcome.status);
   });
@@ -101,6 +125,9 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
     const body = await readJsonBody(request);
     const input = parseRequestInput(deleteBoardObjectInputSchema, body);
     let deletedObject = false;
+    const editSessionRef: {
+      current: { editSessionId: string; clientInstanceId: string } | null;
+    } = { current: null };
 
     const outcome = await executeIdempotentMutation({
       db,
@@ -115,6 +142,12 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
         await assertBoardObjectDeleteReplayAccess({ db, actor, familyId, boardId });
       },
       execute: async () => {
+        editSessionRef.current = await requireBoardObjectMutationSession({
+          boardId,
+          objectId,
+          actorId: actor.id,
+          input,
+        });
         await deleteBoardObject({
           db,
           actor,
@@ -135,6 +168,17 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
         eventType: "object_deleted",
         payload: { objectId },
       });
+      const editSession = editSessionRef.current;
+      if (editSession) {
+        await completeBoardObjectEditSession({
+          boardId,
+          objectId,
+          actorId: actor.id,
+          editSessionId: editSession.editSessionId,
+          clientInstanceId: editSession.clientInstanceId,
+          reason: "deleted",
+        });
+      }
     }
     if (outcome.status === 204) return apiNoContentResponse();
     return apiJsonResponse(outcome.data, requestId, outcome.status);

@@ -6423,3 +6423,10 @@
     transform: translate(-11px, -10px) scale(1);
   }
 }
+
+.our-board-history-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
