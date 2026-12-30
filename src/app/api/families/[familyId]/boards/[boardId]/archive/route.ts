@@ -35,6 +35,7 @@ export async function POST(request: Request, context: Context): Promise<Response
       db,
       request,
       actorId: actor.id,
+      commandBoardId: boardId,
       action: IDEMPOTENCY_ACTIONS.boardArchive,
       idempotencyClass: "K2",
       required: true,

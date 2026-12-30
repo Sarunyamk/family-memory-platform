@@ -415,6 +415,7 @@ model IdempotencyRecord {
   id               String           @id @default(uuid()) @db.Uuid
   keyHash          String
   actorScope       String
+  boardId          String?          @db.Uuid
   action           String
   requestHash      String
   state            IdempotencyState @default(processing)
@@ -429,9 +430,24 @@ model IdempotencyRecord {
   expiresAt        DateTime         @db.Timestamptz(3)
 
   @@unique([actorScope, action, keyHash])
+  @@unique([actorScope, boardId, keyHash])
   @@index([expiresAt])
   @@index([state, leaseUntil])
   @@map("idempotency_record")
+}
+
+model BoardRoomOutbox {
+  id            String    @id @default(uuid()) @db.Uuid
+  boardId       String    @db.Uuid
+  eventType     String
+  boardRevision Int
+  payload       Json
+  attempts      Int       @default(0)
+  leaseUntil    DateTime? @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([boardId, createdAt])
+  @@map("board_room_outbox")
 }
 
 model DeletionLedger {

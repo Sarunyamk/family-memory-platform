@@ -1,7 +1,7 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { BoardRoomEventType } from "@/domain/constants/board-realtime";
+import { enqueueBoardRoomOutboxEvent, flushBoardRoomOutboxForBoard } from "./board-room-outbox";
 import { getBoardRoomConfig } from "./board-room-config";
-import { publishBoardRoomEvent } from "./publish-board-room-event";
 
 export type NotifyBoardRoomEventParams = {
   db: PrismaClient;
@@ -12,9 +12,9 @@ export type NotifyBoardRoomEventParams = {
 };
 
 /**
- * Best-effort post-commit room event publication (IT-014A foundation).
- * Skips when realtime env is not configured and never throws after the DB
- * mutation already committed; durable outbox/retry arrives with IT-014B/C.
+ * Best-effort durable post-commit room event publication: enqueue to the
+ * board_room_outbox table, then flush pending rows oldest-first. Skips when
+ * realtime env is unset and never throws after the DB mutation committed.
  */
 export async function notifyBoardRoomEvent(params: NotifyBoardRoomEventParams): Promise<void> {
   if (!getBoardRoomConfig()) return;
@@ -30,14 +30,23 @@ export async function notifyBoardRoomEvent(params: NotifyBoardRoomEventParams): 
       boardRevision = 0;
     }
   }
-  const published = await publishBoardRoomEvent({
+  const enqueued = await enqueueBoardRoomOutboxEvent({
+    db: params.db,
     boardId: params.boardId,
     eventType: params.eventType,
     boardRevision,
     payload: params.payload,
   });
-  if (!published) {
-    console.error("[realtime] board room event publish failed", {
+  if (!enqueued) {
+    console.error("[realtime] board room event enqueue failed", {
+      boardId: params.boardId,
+      eventType: params.eventType,
+    });
+    return;
+  }
+  const flushed = await flushBoardRoomOutboxForBoard(params.db, params.boardId);
+  if (flushed.failed) {
+    console.error("[realtime] board room event publish deferred to outbox retry", {
       boardId: params.boardId,
       eventType: params.eventType,
     });

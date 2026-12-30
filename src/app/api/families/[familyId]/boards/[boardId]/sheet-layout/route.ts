@@ -34,6 +34,7 @@ export async function PUT(request: Request, context: Context): Promise<Response>
       db,
       request,
       actorId: actor.id,
+      commandBoardId: boardId,
       action: IDEMPOTENCY_ACTIONS.boardSheetLayout,
       idempotencyClass: "K1",
       required: false,

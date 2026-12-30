@@ -1,5 +1,6 @@
 import { Prisma, type IdempotencyRecord, type PrismaClient } from "@/generated/prisma/client";
 import { IDEMPOTENCY_POLICY } from "@/domain/constants/idempotency";
+import { isUuid } from "@/lib/validation/is-uuid";
 import { ApiError } from "@/server/http/api-error";
 import { idempotencyInProgressError, idempotencyKeyReusedError } from "@/server/http/api-errors";
 import { computeIdempotencyRequestHash, hashIdempotencyKey } from "./idempotency-hash";
@@ -29,6 +30,8 @@ export type ExecuteIdempotentMutationParams = {
   required: boolean;
   payload: unknown;
   targetContext?: string;
+  /** Board scope for commandId lookup (`GET .../commands/{commandId}`). */
+  commandBoardId?: string;
   authorizeReplay?: (record: IdempotencyRecord) => Promise<void>;
   serializeResult?: (data: unknown) => unknown;
   execute: () => Promise<MutationExecutionResult>;
@@ -46,6 +49,7 @@ function isP2002(error: unknown): boolean {
 async function acquireRecord(params: {
   db: PrismaClient;
   actorScope: string;
+  boardId?: string;
   action: string;
   keyHash: string;
   requestHash: string;
@@ -53,12 +57,25 @@ async function acquireRecord(params: {
   leaseUntil: Date;
   expiresAt: Date;
 }): Promise<{ record: IdempotencyRecord; owned: boolean }> {
-  const { db, actorScope, action, keyHash, requestHash, now, leaseUntil, expiresAt } = params;
+  const { db, actorScope, boardId, action, keyHash, requestHash, now, leaseUntil, expiresAt } =
+    params;
 
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    const existing = await db.idempotencyRecord.findUnique({
+    let existing = await db.idempotencyRecord.findUnique({
       where: { actorScope_action_keyHash: { actorScope, action, keyHash } },
     });
+
+    if (!existing && boardId) {
+      const boardCommand = await db.idempotencyRecord.findUnique({
+        where: { actorScope_boardId_keyHash: { actorScope, boardId, keyHash } },
+      });
+      if (boardCommand) {
+        if (boardCommand.action !== action || boardCommand.requestHash !== requestHash) {
+          throw idempotencyKeyReusedError();
+        }
+        existing = boardCommand;
+      }
+    }
 
     if (!existing) {
       try {
@@ -66,6 +83,7 @@ async function acquireRecord(params: {
           data: {
             keyHash,
             actorScope,
+            boardId: boardId ?? null,
             action,
             requestHash,
             state: "processing",
@@ -146,9 +164,12 @@ export async function executeIdempotentMutation(
     payload: params.payload,
   });
 
+  const commandBoardId =
+    params.commandBoardId && isUuid(params.commandBoardId) ? params.commandBoardId : undefined;
   const { record, owned } = await acquireRecord({
     db: params.db,
     actorScope,
+    boardId: commandBoardId,
     action: params.action,
     keyHash,
     requestHash,

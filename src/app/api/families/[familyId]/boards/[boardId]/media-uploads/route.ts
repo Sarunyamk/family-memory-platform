@@ -36,6 +36,7 @@ export async function POST(request: Request, context: Context): Promise<Response
       db,
       request,
       actorId: actor.id,
+      commandBoardId: boardId,
       action: IDEMPOTENCY_ACTIONS.boardMediaUploadInitiate,
       idempotencyClass: "K1",
       required: false,

@@ -1,0 +1,144 @@
+import type { PrismaClient } from "@/generated/prisma/client";
+import type { BoardRoomEventType } from "@/domain/constants/board-realtime";
+import { BOARD_ROOM_EVENT_TYPES } from "@/domain/constants/board-realtime";
+import { getBoardRoomConfig } from "./board-room-config";
+import { publishBoardRoomEvent } from "./publish-board-room-event";
+
+const OUTBOX_BATCH_LIMIT = 50;
+
+type ClaimedOutboxRow = {
+  id: string;
+  boardId: string;
+  eventType: string;
+  boardRevision: number;
+  payload: unknown;
+  attempts: number;
+  createdAt: Date;
+};
+
+function isAllowedEventType(value: string): value is BoardRoomEventType {
+  return (BOARD_ROOM_EVENT_TYPES as readonly string[]).includes(value);
+}
+
+function normalizePayload(value: unknown): Record<string, unknown> {
+  if (typeof value === "string") {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      return parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : {};
+    } catch {
+      return {};
+    }
+  }
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+/**
+ * Appends one committed room event to the durable outbox. Returns false when
+ * realtime env is unset or the insert fails (never throws after DB commit).
+ */
+export async function enqueueBoardRoomOutboxEvent(params: {
+  db: PrismaClient;
+  boardId: string;
+  eventType: BoardRoomEventType;
+  boardRevision: number;
+  payload: Record<string, unknown>;
+}): Promise<boolean> {
+  if (!getBoardRoomConfig()) return false;
+  try {
+    await params.db.boardRoomOutbox.create({
+      data: {
+        boardId: params.boardId,
+        eventType: params.eventType,
+        boardRevision: params.boardRevision,
+        payload: params.payload as object,
+      },
+    });
+    return true;
+  } catch {
+    console.error("[realtime] board room outbox enqueue failed", {
+      boardId: params.boardId,
+      eventType: params.eventType,
+    });
+    return false;
+  }
+}
+
+/**
+ * Publishes pending outbox rows for one board in creation order. Rows are
+ * claimed with a short lease in a single statement; later rows are not claimed
+ * while an earlier leased row is still pending, keeping per-board event order
+ * across concurrent flushes. On failure the remaining claimed rows are released
+ * for a later retry (order preserved).
+ */
+export async function flushBoardRoomOutboxForBoard(
+  db: PrismaClient,
+  boardId: string,
+): Promise<{ published: number; failed: boolean }> {
+  if (!getBoardRoomConfig()) return { published: 0, failed: false };
+  let claimed: ClaimedOutboxRow[];
+  try {
+    claimed = await db.$queryRaw<ClaimedOutboxRow[]>`
+      WITH candidate AS (
+        SELECT o."id"
+        FROM "board_room_outbox" AS o
+        WHERE o."boardId" = ${boardId}::uuid
+          AND (o."leaseUntil" IS NULL OR o."leaseUntil" < now())
+          AND NOT EXISTS (
+            SELECT 1 FROM "board_room_outbox" AS earlier
+            WHERE earlier."boardId" = ${boardId}::uuid
+              AND earlier."leaseUntil" IS NOT NULL
+              AND earlier."leaseUntil" >= now()
+              AND (earlier."createdAt", earlier."id") < (o."createdAt", o."id")
+          )
+        ORDER BY o."createdAt" ASC, o."id" ASC
+        LIMIT ${OUTBOX_BATCH_LIMIT}
+        FOR UPDATE
+      )
+      UPDATE "board_room_outbox" AS o
+      SET "leaseUntil" = now() + interval '30 seconds',
+          "attempts" = o."attempts" + 1
+      FROM candidate
+      WHERE o."id" = candidate."id"
+      RETURNING o."id", o."boardId", o."eventType", o."boardRevision", o."payload", o."attempts", o."createdAt"
+    `;
+  } catch {
+    console.error("[realtime] board room outbox claim failed", { boardId });
+    return { published: 0, failed: true };
+  }
+  const rows = [...claimed].sort((a, b) => {
+    const timeDiff = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+    if (timeDiff !== 0) return timeDiff;
+    return a.id.localeCompare(b.id);
+  });
+  let published = 0;
+  for (let index = 0; index < rows.length; index += 1) {
+    const row = rows[index];
+    if (!row) continue;
+    const eventType = row.eventType;
+    if (!isAllowedEventType(eventType)) {
+      await db.boardRoomOutbox.deleteMany({ where: { id: row.id } }).catch(() => undefined);
+      continue;
+    }
+    const ok = await publishBoardRoomEvent({
+      boardId: row.boardId,
+      eventType,
+      boardRevision: Number(row.boardRevision),
+      payload: normalizePayload(row.payload),
+    });
+    if (ok) {
+      await db.boardRoomOutbox.deleteMany({ where: { id: row.id } }).catch(() => undefined);
+      published += 1;
+      continue;
+    }
+    const remainingIds = rows.slice(index).map((item) => item.id);
+    await db.boardRoomOutbox
+      .updateMany({ where: { id: { in: remainingIds } }, data: { leaseUntil: null } })
+      .catch(() => undefined);
+    return { published, failed: true };
+  }
+  return { published, failed: false };
+}

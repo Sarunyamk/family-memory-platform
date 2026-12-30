@@ -8,6 +8,7 @@ import type { BoardObjectReactionStateView } from "@/domain/schemas/board-object
 import { notFoundOrNoAccessError } from "@/server/http/api-errors";
 import { getBoard } from "@/server/boards/board-read";
 import { loadBoardActiveEditSummary } from "@/server/boards/board-edit-session";
+import { flushBoardRoomOutboxForBoard } from "./board-room-outbox";
 import { requestBoardRoomCursor } from "./request-board-room-cursor";
 
 export async function loadBoardState(params: {
@@ -18,6 +19,9 @@ export async function loadBoardState(params: {
 }): Promise<BoardStateView> {
   const { db, actor, familyId, boardId } = params;
   if (!isUuid(familyId) || !isUuid(boardId)) throw notFoundOrNoAccessError();
+  // Reconcile any pending post-commit room events before snapshotting so the
+  // returned cursor includes events that failed to publish during an outage.
+  await flushBoardRoomOutboxForBoard(db, boardId);
   // Capture the room cursor before reading committed DB state: events emitted
   // after this cursor are replayed on WS; a race may duplicate an event that
   // is already in the snapshot, never skip one.

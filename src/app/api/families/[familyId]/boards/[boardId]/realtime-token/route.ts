@@ -7,6 +7,7 @@ import { guardMutationOrigin } from "@/server/http/guard-mutation-origin";
 import { runApiRoute } from "@/server/http/run-api-route";
 import { loadBoardOrThrow } from "@/server/boards/board-access";
 import { boardActorDisplayName } from "@/server/boards/board-actor-display-name";
+import { flushBoardRoomOutboxForBoard } from "@/server/realtime/board-room-outbox";
 import { issueBoardRealtimeToken } from "@/server/realtime/issue-board-realtime-token";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +25,7 @@ export async function POST(request: Request, context: Context): Promise<Response
     const { familyId, boardId } = await context.params;
     await requireActiveFamilyMembership(db, actor, familyId);
     await loadBoardOrThrow(db, familyId, boardId);
+    await flushBoardRoomOutboxForBoard(db, boardId);
     const data = issueBoardRealtimeToken({
       familyId,
       boardId,
