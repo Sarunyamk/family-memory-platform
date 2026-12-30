@@ -1,0 +1,86 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const apiRoot = path.join(repoRoot, "src/app/api");
+
+const MUTATION_EXPORT_PATTERN = /export\s+(?:async\s+function|const)\s+(POST|PUT|PATCH|DELETE)\b/;
+
+const ALLOWED_EXEMPTIONS = new Map([
+  [
+    "internal/realtime/outbox/flush/route.ts",
+    "Bearer-authenticated internal maintenance endpoint; no user session",
+  ],
+  [
+    "auth/[...all]/route.ts",
+    "Better Auth auth endpoints enforce their own DB rate limits in handleAuthRequest",
+  ],
+  [
+    "auth/invitations/inspect/route.ts",
+    "Public invite inspect is guarded by guardInvitePublicRateLimit (per-IP 30/15m)",
+  ],
+  [
+    "auth/invitations/redeem/route.ts",
+    "Public invite redeem is guarded by guardInvitePublicRateLimit (per-IP 30/15m)",
+  ],
+]);
+
+function listRouteFiles(directory: string): string[] {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const fullPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) return listRouteFiles(fullPath);
+    return entry.name === "route.ts" ? [fullPath] : [];
+  });
+}
+
+describe("mutation route per-user rate-limit coverage", () => {
+  it("requires session resolution (which enforces the 120/min/user bucket) on protected mutations", () => {
+    const routeFiles = listRouteFiles(apiRoot);
+    const unguarded: string[] = [];
+    let checked = 0;
+    for (const file of routeFiles) {
+      const source = fs.readFileSync(file, "utf8");
+      if (!MUTATION_EXPORT_PATTERN.test(source)) continue;
+      const relative = path.relative(apiRoot, file).replaceAll("\\", "/");
+      if (ALLOWED_EXEMPTIONS.has(relative)) continue;
+      checked += 1;
+      if (!/\brequire(?:Current|Fresh)UserSession\s*\(/.test(source)) unguarded.push(relative);
+    }
+    expect(checked).toBeGreaterThan(50);
+    expect(unguarded).toEqual([]);
+  });
+
+  it("wires the mutation bucket into requireCurrentUserSession", () => {
+    const sessionSource = fs.readFileSync(
+      path.join(repoRoot, "src/server/auth/current-session.ts"),
+      "utf8",
+    );
+    expect(sessionSource).toContain("guardMutationUserRateLimit");
+    expect(sessionSource).toMatch(
+      /guardMutationUserRateLimit\s*\(\s*request\s*,\s*db\s*,\s*current\.user\.id\s*\)/,
+    );
+    expect(ALLOWED_EXEMPTIONS.size).toBe(4);
+  });
+
+  it("substitutes the dedicated read-like media access bucket for the media access route", () => {
+    const mediaAccessPath = path.join(
+      repoRoot,
+      "src/app/api/families/[familyId]/media/[mediaId]/access/route.ts",
+    );
+    const mediaAccessSource = fs.readFileSync(mediaAccessPath, "utf8");
+    expect(mediaAccessSource).toContain("skipMutationRateLimit: true");
+    expect(mediaAccessSource).toMatch(/guardMediaAccessUserRateLimit\s*\(/);
+
+    const skipUsers: string[] = [];
+    for (const file of listRouteFiles(apiRoot)) {
+      const source = fs.readFileSync(file, "utf8");
+      if (!MUTATION_EXPORT_PATTERN.test(source)) continue;
+      if (source.includes("skipMutationRateLimit")) {
+        skipUsers.push(path.relative(apiRoot, file).replaceAll("\\", "/"));
+      }
+    }
+    expect(skipUsers).toEqual(["families/[familyId]/media/[mediaId]/access/route.ts"]);
+  });
+});

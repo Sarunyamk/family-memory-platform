@@ -30,6 +30,9 @@ export const AUTH_RATE_LIMITS = {
   global: { windowSeconds: 60, max: 100 },
   loginByIp: { windowSeconds: 15 * 60, max: 30 },
   loginByAccount: { windowSeconds: 15 * 60, max: 5 },
+  mutationByUser: { windowSeconds: 60, max: 120 },
+  mediaAccessByUser: { windowSeconds: 60, max: 300 },
+  mediaAccessBurstByUser: { windowSeconds: 10, max: 30 },
   changePassword: { windowSeconds: 15 * 60, max: 5 },
   invitePublicByIp: { windowSeconds: 15 * 60, max: 30 },
 } as const;

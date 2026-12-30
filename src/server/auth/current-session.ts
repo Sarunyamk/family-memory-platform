@@ -3,6 +3,7 @@ import { isFreshSession } from "@/domain/auth/session-policy";
 import { AUTH_POLICY } from "@/domain/constants/auth";
 import { getPrisma } from "@/server/db/prisma";
 import { reauthRequiredError, unauthenticatedError } from "@/server/http/api-errors";
+import { guardMutationUserRateLimit } from "@/server/rate-limit/mutation-rate-limit";
 import { getAuth } from "./config";
 import { enforceSessionPolicy } from "./session-policy-store";
 
@@ -13,6 +14,11 @@ export type AuthenticatedUserSession = {
     createdAt: Date;
     expiresAt: Date;
   };
+};
+
+export type RequireSessionOptions = {
+  /** Read-like POST routes (media access URL) use their own dedicated bucket. */
+  skipMutationRateLimit?: boolean;
 };
 
 export async function getCurrentUserSessionFromHeaders(
@@ -54,9 +60,13 @@ export async function getCurrentUserSession(
 export async function requireCurrentUserSession(
   request: Request,
   db: PrismaClient = getPrisma(),
+  options: RequireSessionOptions = {},
 ): Promise<AuthenticatedUserSession> {
   const current = await getCurrentUserSession(request, db);
   if (!current) throw unauthenticatedError();
+  if (options.skipMutationRateLimit !== true) {
+    await guardMutationUserRateLimit(request, db, current.user.id);
+  }
   return current;
 }
 
