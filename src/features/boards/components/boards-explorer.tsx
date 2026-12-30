@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { BOARDS_CONTENT } from "../constants/boards-content";
 import { useBoardsWall } from "../hooks/use-boards-wall";
 import type { BoardListView, BoardMemberOption } from "../types";
+import { createBoardHistoryStore } from "../utils/board-history-store";
 import { BoardCreatePanel } from "./board-create-panel";
 import { BoardDetailOverlay } from "./board-detail-overlay";
 import { BoardsCanvas } from "./boards-canvas";
@@ -32,6 +34,7 @@ export function BoardsExplorer({
   members,
 }: BoardsExplorerProps) {
   const wall = useBoardsWall({ familyId, initialItems, initialPageInfo });
+  const [historyStore] = useState(createBoardHistoryStore);
   const createButtonLabel = wall.createOpen
     ? BOARDS_CONTENT.createClosePanel
     : BOARDS_CONTENT.createCta;
@@ -109,9 +112,13 @@ export function BoardsExplorer({
           currentUserId={currentUserId}
           canManageAllBoards={canManageAllBoards}
           members={members}
+          historyStore={historyStore}
           onClose={wall.closeBoard}
           onBoardSynced={wall.syncBoardDetail}
-          onBoardDeleted={wall.handleBoardDeleted}
+          onBoardDeleted={(boardId) => {
+            historyStore.remove(boardId);
+            wall.handleBoardDeleted(boardId);
+          }}
         />
       ) : null}
     </div>

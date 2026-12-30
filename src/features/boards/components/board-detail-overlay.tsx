@@ -6,6 +6,7 @@ import { BOARDS_CONTENT } from "../constants/boards-content";
 import { useBoardDetail } from "../hooks/use-board-detail";
 import { useBoardDialog } from "../hooks/use-board-dialog";
 import type { BoardDetailView, BoardListView, BoardMemberOption } from "../types";
+import type { BoardHistoryStore } from "../utils/board-history-store";
 import { BoardDetailWorkspace } from "./board-detail-workspace";
 
 export type BoardDetailOverlayProps = {
@@ -16,6 +17,7 @@ export type BoardDetailOverlayProps = {
   currentUserId: string;
   canManageAllBoards: boolean;
   members: readonly BoardMemberOption[];
+  historyStore: BoardHistoryStore;
   onClose: () => void;
   onBoardSynced: (detail: BoardDetailView) => void;
   onBoardDeleted: (boardId: string) => void;
@@ -33,6 +35,7 @@ export function BoardDetailOverlay({
   currentUserId,
   canManageAllBoards,
   members,
+  historyStore,
   onClose,
   onBoardSynced,
   onBoardDeleted,
@@ -96,6 +99,7 @@ export function BoardDetailOverlay({
             activeEdits={state.activeEdits}
             realtime={state.realtime}
             noticeMessage={state.noticeMessage}
+            historyStore={historyStore}
             onBoardUpdated={state.applyBoardUpdate}
             onReload={state.reload}
             onBoardDeleted={() => onBoardDeleted(boardId)}

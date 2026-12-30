@@ -25,6 +25,7 @@ import {
 import { deleteBoardObject } from "@/server/boards/board-object-lifecycle";
 import { updateBoardObject } from "@/server/boards/board-objects";
 import { flushBoardRoomOutboxForBoard } from "@/server/realtime/board-room-outbox";
+import type { DeletedBoardObjectSnapshot } from "@/domain/schemas/board-object-restore";
 
 export const dynamic = "force-dynamic";
 
@@ -121,6 +122,7 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
     const body = await readJsonBody(request);
     const input = parseRequestInput(deleteBoardObjectInputSchema, body);
     let deletedObject = false;
+    const deletedSnapshotRef: { current: DeletedBoardObjectSnapshot | null } = { current: null };
     const editSessionRef: {
       current: { editSessionId: string; clientInstanceId: string } | null;
     } = { current: null };
@@ -145,7 +147,7 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
           actorId: actor.id,
           input,
         });
-        await deleteBoardObject({
+        deletedSnapshotRef.current = await deleteBoardObject({
           db,
           actor,
           familyId,
@@ -155,7 +157,7 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
           requestId,
         });
         deletedObject = true;
-        return { status: 204, resourceId: objectId };
+        return { status: 204, data: deletedSnapshotRef.current, resourceId: objectId };
       },
     });
     if (!outcome.replayed && deletedObject) {

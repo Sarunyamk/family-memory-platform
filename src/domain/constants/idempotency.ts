@@ -92,6 +92,7 @@ export const IDEMPOTENCY_ACTIONS = {
   boardObjectDelete: "families.boards.objects.delete",
   boardObjectLayer: "families.boards.objects.layer",
   boardObjectReplaceMedia: "families.boards.objects.replaceMedia",
+  boardObjectRestore: "families.boards.objects.restore",
   boardMediaUploadInitiate: "families.boards.mediaUploads.initiate",
   treeRootSet: "families.tree.root.set",
   groupTreeRootSet: "families.groups.tree.root.set",

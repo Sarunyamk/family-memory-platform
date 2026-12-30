@@ -270,6 +270,7 @@ export const updateBoardObjectInputSchema = z
     transform: boardObjectTransformPatchSchema.optional(),
     payload: z.record(z.string(), z.unknown()).optional(),
     locked: z.boolean().optional(),
+    layer: layerSchema.optional(),
     editSessionId: z.string().uuid().optional(),
     clientInstanceId: z.string().uuid().optional(),
   })
@@ -278,14 +279,15 @@ export const updateBoardObjectInputSchema = z
     const hasTransform = value.transform !== undefined;
     const hasPayload = value.payload !== undefined;
     const hasLocked = value.locked !== undefined;
-    if (!hasTransform && !hasPayload && !hasLocked) {
+    const hasLayer = value.layer !== undefined;
+    if (!hasTransform && !hasPayload && !hasLocked && !hasLayer) {
       context.addIssue({
         code: "custom",
         path: ["body"],
         message: "At least one object field is required",
       });
     }
-    if (hasLocked && (hasTransform || hasPayload)) {
+    if (hasLocked && (hasTransform || hasPayload || hasLayer)) {
       context.addIssue({
         code: "custom",
         path: ["locked"],

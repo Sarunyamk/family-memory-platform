@@ -13,6 +13,7 @@ import type {
   BoardView,
 } from "../types";
 import { canManageBoardForViewer } from "../utils/board-permissions";
+import type { BoardHistoryStore } from "../utils/board-history-store";
 import { buildBoardReactionSummaryLines } from "../utils/board-reaction-summary";
 import { BoardAddObjectBar } from "./board-add-object-bar";
 import { BoardDetailStage } from "./board-detail-stage";
@@ -34,6 +35,7 @@ export type BoardDetailWorkspaceProps = {
   activeEdits: readonly BoardActiveEditSummaryView[];
   realtime: BoardRealtimeController;
   noticeMessage: string | null;
+  historyStore: BoardHistoryStore;
   onBoardUpdated: (view: BoardView, notice: string) => void;
   onReload: () => void;
   onBoardDeleted: () => void;
@@ -57,6 +59,7 @@ export function BoardDetailWorkspace({
   activeEdits,
   realtime,
   noticeMessage,
+  historyStore,
   onBoardUpdated,
   onReload,
   onBoardDeleted,
@@ -73,6 +76,8 @@ export function BoardDetailWorkspace({
     canManageAllBoards,
     stageRef,
     realtimeConnectionId: realtime.connectionId,
+    historyStore,
+    onObjectAdded,
     onObjectUpdated,
     onObjectDeleted,
     onReactionUpdated,
@@ -124,11 +129,13 @@ export function BoardDetailWorkspace({
   const showEmptySheet = detail.objects.length === 0;
 
   function handleObjectCreated(object: BoardObjectView): void {
+    editor.recordObjectCreated(object);
     onObjectAdded(object, BOARDS_CONTENT.objectAddedNotice);
     editor.selectObject(object.objectId);
   }
 
   function handleMediaObjectAdded(object: BoardObjectView, notice: string): void {
+    editor.recordObjectCreated(object);
     onObjectAdded(object, notice);
     editor.selectObject(object.objectId);
   }

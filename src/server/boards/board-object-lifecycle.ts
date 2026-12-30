@@ -5,6 +5,7 @@ import type {
   DeleteBoardObjectInput,
   SetBoardObjectLayerInput,
 } from "@/domain/schemas/board-object";
+import type { DeletedBoardObjectSnapshot } from "@/domain/schemas/board-object-restore";
 import { isUuid } from "@/lib/validation/is-uuid";
 import { writeAuditEvent } from "@/server/audit/write-audit-event";
 import { acquireTransactionAdvisoryLock } from "@/server/db/advisory-lock";
@@ -105,12 +106,12 @@ export async function deleteBoardObject(params: {
   objectId: string;
   input: DeleteBoardObjectInput;
   requestId: string;
-}): Promise<void> {
+}): Promise<DeletedBoardObjectSnapshot> {
   const { db, actor, familyId, boardId, objectId, input, requestId } = params;
   if (!isUuid(familyId) || !isUuid(boardId) || !isUuid(objectId)) {
     throw notFoundOrNoAccessError();
   }
-  await db.$transaction(async (tx) => {
+  return db.$transaction(async (tx) => {
     await acquireTransactionAdvisoryLock(tx, `board:${boardId}`);
     const {
       actor: freshActor,
@@ -129,6 +130,43 @@ export async function deleteBoardObject(params: {
     if (object.revision !== input.expectedObjectRevision) {
       throw revisionConflictError();
     }
+    const reactions = await tx.boardObjectReaction.findMany({
+      where: { objectId: object.id },
+      select: { userId: true, reaction: true, createdAt: true },
+      orderBy: [{ createdAt: "asc" }, { userId: "asc" }],
+    });
+    const payloadRecord =
+      object.payload !== null &&
+      typeof object.payload === "object" &&
+      !Array.isArray(object.payload)
+        ? (object.payload as Record<string, unknown>)
+        : {};
+    const snapshot: DeletedBoardObjectSnapshot = {
+      familyId,
+      boardId,
+      object: {
+        id: object.id,
+        creatorUserId: object.creatorUserId,
+        type: object.type,
+        x: object.x,
+        y: object.y,
+        width: object.width,
+        height: object.height,
+        rotation: object.rotation,
+        layer: object.layer,
+        locked: object.locked,
+        payload: payloadRecord,
+        mediaId: object.mediaId,
+        memberId: object.memberId,
+        revision: object.revision,
+        createdAt: object.createdAt.toISOString(),
+      },
+      reactions: reactions.map((reaction) => ({
+        userId: reaction.userId,
+        reaction: reaction.reaction,
+        createdAt: reaction.createdAt.toISOString(),
+      })),
+    };
     if (object.type === "image") {
       await tx.mediaReference.deleteMany({
         where: { ownerType: "board_object_image", ownerId: object.id },
@@ -158,6 +196,7 @@ export async function deleteBoardObject(params: {
       payload: { objectId },
       failTransactionOnError: true,
     });
+    return snapshot;
   }, DB_TRANSACTION_OPTIONS);
 }
 

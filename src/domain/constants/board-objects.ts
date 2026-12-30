@@ -63,6 +63,7 @@ export const BOARD_OBJECT_AUDIT_ACTIONS = {
   create: "board_object_create",
   update: "board_object_update",
   delete: "board_object_delete",
+  restore: "board_object_restore",
   layer: "board_object_layer",
   replaceMedia: "board_object_replace_media",
   reactionSet: "board_object_reaction_set",

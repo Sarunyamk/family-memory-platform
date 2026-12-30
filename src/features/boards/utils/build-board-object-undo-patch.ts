@@ -1,11 +1,12 @@
 import type { BoardObjectView } from "../types";
 
-export type BoardObjectUndoKind = "transform" | "payload" | "lock";
+export type BoardObjectUndoKind = "transform" | "payload" | "lock" | "layer";
 
 export type BoardObjectUndoPatch = {
   transform?: BoardObjectView["transform"];
   payload?: Record<string, unknown>;
   locked?: boolean;
+  layer?: number;
 };
 
 /** Builds the inverse PATCH body fields for the supported undoable object actions. */
@@ -18,6 +19,9 @@ export function buildBoardObjectUndoPatch(
   }
   if (kind === "lock") {
     return { locked: target.locked };
+  }
+  if (kind === "layer") {
+    return { layer: target.layer };
   }
   if (target.type === "image") {
     return {
@@ -50,8 +54,5 @@ export function buildBoardObjectUndoPatch(
     if (!memberId) return null;
     return { payload: { memberId } };
   }
-  if (target.type === "sticker") {
-    return { payload: { stickerAssetId: target.payload.stickerAssetId } };
-  }
-  return null;
+  return { payload: { stickerAssetId: target.payload.stickerAssetId } };
 }

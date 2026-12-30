@@ -31,14 +31,24 @@ import type {
 import { isBoardRevisionConflict } from "../utils/board-errors";
 import { canManageBoardObjectForViewer } from "../utils/board-permissions";
 import {
+  createBoardHistoryStore,
+  pushBoardHistoryEntry,
+  type BoardHistoryEntry,
+  type BoardHistoryEntryKind,
+  type BoardHistoryStore,
+} from "../utils/board-history-store";
+import { buildBoardObjectCreateInputFromView } from "../utils/build-board-object-create-input-from-view";
+import {
   buildBoardObjectUndoPatch,
   type BoardObjectUndoKind,
 } from "../utils/build-board-object-undo-patch";
 import { requestAcquireBoardEditSession } from "../utils/request-acquire-board-edit-session";
+import { requestCreateBoardObject } from "../utils/request-create-board-object";
 import { requestDeleteBoardObject } from "../utils/request-delete-board-object";
 import { requestReleaseBoardEditSession } from "../utils/request-release-board-edit-session";
 import { requestRenewBoardEditSession } from "../utils/request-renew-board-edit-session";
 import { requestReplaceBoardMedia } from "../utils/request-replace-board-media";
+import { requestRestoreBoardObject } from "../utils/request-restore-board-object";
 import { requestSetBoardObjectLayer } from "../utils/request-set-board-object-layer";
 import {
   requestClearBoardObjectReaction,
@@ -75,20 +85,22 @@ type GestureSession = {
   editSession: ClientEditSession | null;
 };
 
-type HistoryEntry = {
-  id: string;
-  objectId: string;
-  kind: BoardObjectUndoKind;
-  before: BoardObjectView;
-  after: BoardObjectView;
-};
-
-type HistoryApplyResult =
-  | { ok: true; object: BoardObjectView }
+type HistoryActionResult =
+  | {
+      ok: true;
+      entryPatch?: Partial<BoardHistoryEntry>;
+      updatedObject?: BoardObjectView;
+      addedObject?: BoardObjectView;
+      deletedObjectId?: string;
+    }
   | { ok: false; drop: boolean; handled: boolean; error?: ApiErrorPayload };
 
 const RELEASE_ANIMATION_MS = 340;
 const MAX_HISTORY_ENTRIES = 50;
+
+function currentTimeMs(): number {
+  return Date.now();
+}
 
 function transformsEqual(a: BoardObjectTransform, b: BoardObjectTransform): boolean {
   return (
@@ -149,6 +161,8 @@ export function useBoardObjectEditor(params: {
   canManageAllBoards: boolean;
   stageRef: RefObject<HTMLDivElement | null>;
   realtimeConnectionId?: string | null;
+  historyStore?: BoardHistoryStore;
+  onObjectAdded: (object: BoardObjectView, notice: string) => void;
   onObjectUpdated: (object: BoardObjectView) => void;
   onObjectDeleted: (objectId: string) => void;
   onReactionUpdated: (objectId: string, reactions: BoardObjectReactionStateView) => void;
@@ -161,11 +175,15 @@ export function useBoardObjectEditor(params: {
     canManageAllBoards,
     stageRef,
     realtimeConnectionId = null,
+    historyStore,
+    onObjectAdded,
     onObjectUpdated,
     onObjectDeleted,
     onReactionUpdated,
     onReloadBoard,
   } = params;
+  const [localHistoryStore] = useState(createBoardHistoryStore);
+  const historyStoreInstance = historyStore ?? localHistoryStore;
   const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
   const [draftTransform, setDraftTransform] = useState<DraftTransform | null>(null);
   const [dragging, setDragging] = useState<{
@@ -189,19 +207,25 @@ export function useBoardObjectEditor(params: {
   const mountedRef = useRef(true);
   const clientInstanceIdRef = useRef<string | null>(null);
   const realtimeConnectionIdRef = useRef<string | null>(realtimeConnectionId);
-  realtimeConnectionIdRef.current = realtimeConnectionId;
   const editSessionRef = useRef<ClientEditSession | null>(null);
   const acquireRef = useRef<{
     objectId: string;
     promise: Promise<ClientEditSession | null>;
   } | null>(null);
-  const undoStackRef = useRef<HistoryEntry[]>([]);
-  const redoStackRef = useRef<HistoryEntry[]>([]);
-  const latestKnownRevisionRef = useRef<Map<string, number>>(new Map());
   const undoRef = useRef<() => Promise<void>>(async () => undefined);
   const redoRef = useRef<() => Promise<void>>(async () => undefined);
 
-  boardRef.current = board;
+  useEffect(() => {
+    boardRef.current = board;
+  }, [board]);
+
+  useEffect(() => {
+    realtimeConnectionIdRef.current = realtimeConnectionId;
+  }, [realtimeConnectionId]);
+
+  function getHistoryState() {
+    return historyStoreInstance.get(boardRef.current.boardId);
+  }
 
   function getClientInstanceId(): string {
     clientInstanceIdRef.current ??= globalThis.crypto.randomUUID();
@@ -213,9 +237,7 @@ export function useBoardObjectEditor(params: {
   }
 
   function clearHistory(): void {
-    undoStackRef.current = [];
-    redoStackRef.current = [];
-    latestKnownRevisionRef.current.clear();
+    historyStoreInstance.clear(boardRef.current.boardId);
     bumpHistory();
   }
 
@@ -289,7 +311,7 @@ export function useBoardObjectEditor(params: {
     if (
       existing &&
       existing.objectId === object.objectId &&
-      existing.expiresAtMs > Date.now() + 1000
+      existing.expiresAtMs > currentTimeMs() + 1000
     ) {
       return existing;
     }
@@ -467,21 +489,25 @@ export function useBoardObjectEditor(params: {
   }
 
   function pushHistory(
-    kind: BoardObjectUndoKind,
-    before: BoardObjectView,
-    after: BoardObjectView,
-  ): void {
-    const entry: HistoryEntry = {
+    kind: BoardHistoryEntryKind,
+    before: BoardObjectView | null,
+    after: BoardObjectView | null,
+  ): BoardHistoryEntry {
+    const objectId = before?.objectId ?? after?.objectId ?? "";
+    const entry: BoardHistoryEntry = {
       id: globalThis.crypto.randomUUID(),
-      objectId: before.objectId,
+      objectId,
       kind,
       before,
       after,
     };
-    undoStackRef.current = [...undoStackRef.current.slice(-(MAX_HISTORY_ENTRIES - 1)), entry];
-    redoStackRef.current = [];
-    latestKnownRevisionRef.current.set(before.objectId, after.revision);
+    pushBoardHistoryEntry(getHistoryState(), entry, MAX_HISTORY_ENTRIES);
     bumpHistory();
+    return entry;
+  }
+
+  function recordObjectCreated(object: BoardObjectView): void {
+    pushHistory("create", null, object);
   }
 
   function clientToSheet(clientX: number, clientY: number): BoardEditorPoint | null {
@@ -880,6 +906,7 @@ export function useBoardObjectEditor(params: {
     }
     forgetSession(session);
     onObjectUpdated(envelope.data);
+    pushHistory("layer", object, envelope.data);
     setSavedNotice(
       position === "front" ? BOARDS_CONTENT.layerFrontSuccess : BOARDS_CONTENT.layerBackSuccess,
     );
@@ -912,15 +939,49 @@ export function useBoardObjectEditor(params: {
     if (selectedObjectId === object.objectId) setSelectedObjectId(null);
     applyDraft(null);
     onObjectDeleted(object.objectId);
+    pushHistory("delete", object, null);
     setSavedNotice(BOARDS_CONTENT.deleteObjectSuccess);
     return true;
+  }
+
+  async function deleteHistoryObject(
+    current: BoardObjectView,
+  ): Promise<
+    { ok: true } | { ok: false; drop: boolean; handled: boolean; error?: ApiErrorPayload }
+  > {
+    const session = await ensureEditSession(current);
+    if (!session) return { ok: false, drop: false, handled: true };
+    if (pendingObjectIdRef.current !== null) return { ok: false, drop: false, handled: true };
+    setPendingId(current.objectId);
+    clearFeedback();
+    const envelope = await requestDeleteBoardObject({
+      familyId,
+      boardId: boardRef.current.boardId,
+      objectId: current.objectId,
+      expectedObjectRevision: current.revision,
+      editSessionId: session.editSessionId,
+      clientInstanceId: getClientInstanceId(),
+      idempotencyKey: globalThis.crypto.randomUUID(),
+    });
+    setPendingId(null);
+    if (!envelope.ok) {
+      if (isBoardRevisionConflict(envelope.error)) {
+        releaseSessionLocalAndServer(session);
+        return { ok: false, drop: true, handled: false, error: envelope.error };
+      }
+      if (isEditSessionError(envelope.error)) forgetSession(session);
+      else releaseSessionLocalAndServer(session);
+      return { ok: false, drop: false, handled: false, error: envelope.error };
+    }
+    forgetSession(session);
+    return { ok: true };
   }
 
   async function applyHistoryPatch(
     kind: BoardObjectUndoKind,
     target: BoardObjectView,
     current: BoardObjectView,
-  ): Promise<HistoryApplyResult> {
+  ): Promise<HistoryActionResult> {
     const patch = buildBoardObjectUndoPatch(kind, target);
     if (!patch) return { ok: false, drop: true, handled: false };
     const session = await ensureEditSession(current);
@@ -951,93 +1012,200 @@ export function useBoardObjectEditor(params: {
       return { ok: false, drop: false, handled: false, error: envelope.error };
     }
     forgetSession(session);
-    return { ok: true, object: envelope.data };
+    return { ok: true, updatedObject: envelope.data };
+  }
+
+  function knownRevisionMatches(
+    entry: BoardHistoryEntry,
+    current: BoardObjectView | undefined,
+  ): current is BoardObjectView {
+    if (!current) return false;
+    const knownRevision = getHistoryState().latestRevisions.get(entry.objectId);
+    return knownRevision === current.revision && canManageObject(current);
+  }
+
+  async function applyUndoCreate(entry: BoardHistoryEntry): Promise<HistoryActionResult> {
+    const current = boardRef.current.objects.find((object) => object.objectId === entry.objectId);
+    if (!knownRevisionMatches(entry, current) || current.locked) {
+      return { ok: false, drop: true, handled: false };
+    }
+    const deleted = await deleteHistoryObject(current);
+    if (!deleted.ok) return deleted;
+    return { ok: true, entryPatch: { after: current }, deletedObjectId: current.objectId };
+  }
+
+  async function applyRedoDelete(entry: BoardHistoryEntry): Promise<HistoryActionResult> {
+    const current = boardRef.current.objects.find((object) => object.objectId === entry.objectId);
+    if (!knownRevisionMatches(entry, current) || current.locked) {
+      return { ok: false, drop: true, handled: false };
+    }
+    const deleted = await deleteHistoryObject(current);
+    if (!deleted.ok) return deleted;
+    return {
+      ok: true,
+      entryPatch: { before: current, after: null },
+      deletedObjectId: current.objectId,
+    };
+  }
+
+  async function applyUndoDelete(entry: BoardHistoryEntry): Promise<HistoryActionResult> {
+    if (boardRef.current.objects.some((object) => object.objectId === entry.objectId)) {
+      return { ok: false, drop: true, handled: false };
+    }
+    setPendingId(entry.objectId);
+    clearFeedback();
+    const envelope = await requestRestoreBoardObject({
+      familyId,
+      boardId: boardRef.current.boardId,
+      objectId: entry.objectId,
+      idempotencyKey: globalThis.crypto.randomUUID(),
+    });
+    setPendingId(null);
+    if (!envelope.ok) {
+      if (isBoardRevisionConflict(envelope.error)) {
+        return { ok: false, drop: true, handled: false, error: envelope.error };
+      }
+      return { ok: false, drop: false, handled: false, error: envelope.error };
+    }
+    return {
+      ok: true,
+      entryPatch: { before: envelope.data, after: null },
+      addedObject: envelope.data,
+    };
+  }
+
+  async function applyRedoCreate(entry: BoardHistoryEntry): Promise<HistoryActionResult> {
+    const snapshot = entry.after;
+    if (!snapshot) return { ok: false, drop: true, handled: false };
+    if (boardRef.current.objects.some((object) => object.objectId === entry.objectId)) {
+      return { ok: false, drop: true, handled: false };
+    }
+    const input = buildBoardObjectCreateInputFromView(snapshot);
+    if (!input) return { ok: false, drop: true, handled: false };
+    setPendingId(entry.objectId);
+    clearFeedback();
+    const envelope = await requestCreateBoardObject({
+      familyId,
+      boardId: boardRef.current.boardId,
+      input,
+      idempotencyKey: globalThis.crypto.randomUUID(),
+    });
+    setPendingId(null);
+    if (!envelope.ok) {
+      return { ok: false, drop: false, handled: false, error: envelope.error };
+    }
+    return {
+      ok: true,
+      entryPatch: { objectId: envelope.data.objectId, before: null, after: envelope.data },
+      addedObject: envelope.data,
+    };
+  }
+
+  function finishHistoryAction(
+    direction: "undo" | "redo",
+    entry: BoardHistoryEntry,
+    result: HistoryActionResult,
+  ): void {
+    const state = getHistoryState();
+    const conflictNotice =
+      direction === "undo" ? BOARDS_CONTENT.undoConflictNotice : BOARDS_CONTENT.redoConflictNotice;
+    if (!result.ok) {
+      if (result.drop) {
+        if (direction === "undo") state.undo = state.undo.slice(0, -1);
+        else state.redo = state.redo.slice(0, -1);
+        bumpHistory();
+        setConflict(false);
+        setErrorMessage(conflictNotice);
+      } else if (!result.handled && result.error) {
+        if (isBoardRevisionConflict(result.error)) {
+          setConflict(false);
+          setErrorMessage(conflictNotice);
+        } else {
+          handleMutationError(result.error, BOARDS_CONTENT.objectMutationErrorPrefix);
+        }
+      }
+      return;
+    }
+    const updatedEntry: BoardHistoryEntry = { ...entry, ...(result.entryPatch ?? {}) };
+    if (direction === "undo") {
+      state.undo = state.undo.slice(0, -1);
+      state.redo = [...state.redo.slice(-(MAX_HISTORY_ENTRIES - 1)), updatedEntry];
+    } else {
+      state.redo = state.redo.slice(0, -1);
+      state.undo = [...state.undo.slice(-(MAX_HISTORY_ENTRIES - 1)), updatedEntry];
+    }
+    if (updatedEntry.objectId !== entry.objectId) state.latestRevisions.delete(entry.objectId);
+    if (result.updatedObject) {
+      state.latestRevisions.set(result.updatedObject.objectId, result.updatedObject.revision);
+      onObjectUpdated(result.updatedObject);
+    }
+    if (result.deletedObjectId) {
+      state.latestRevisions.delete(result.deletedObjectId);
+      if (selectedObjectId === result.deletedObjectId) setSelectedObjectId(null);
+      applyDraft(null);
+      onObjectDeleted(result.deletedObjectId);
+    }
+    if (result.addedObject) {
+      state.latestRevisions.set(result.addedObject.objectId, result.addedObject.revision);
+      onObjectAdded(result.addedObject, "");
+      setSelectedObjectId(result.addedObject.objectId);
+    }
+    bumpHistory();
+    setConflict(false);
+    setErrorMessage(null);
+    setSavedNotice(
+      direction === "undo" ? BOARDS_CONTENT.undoSuccessNotice : BOARDS_CONTENT.redoSuccessNotice,
+    );
   }
 
   async function undo(): Promise<void> {
     if (pendingObjectIdRef.current !== null || gestureRef.current) return;
-    const stack = undoStackRef.current;
-    const entry = stack[stack.length - 1];
+    const state = getHistoryState();
+    const entry = state.undo[state.undo.length - 1];
     if (!entry) return;
-    const current = boardRef.current.objects.find((object) => object.objectId === entry.objectId);
-    const knownRevision = latestKnownRevisionRef.current.get(entry.objectId);
-    if (!current || knownRevision !== current.revision) {
-      undoStackRef.current = stack.slice(0, -1);
-      bumpHistory();
-      setConflict(false);
-      setErrorMessage(BOARDS_CONTENT.undoConflictNotice);
-      return;
-    }
-    const result = await applyHistoryPatch(entry.kind, entry.before, current);
-    if (!result.ok) {
-      if (result.drop) {
-        undoStackRef.current = stack.slice(0, -1);
-        bumpHistory();
-        setConflict(false);
-        setErrorMessage(BOARDS_CONTENT.undoConflictNotice);
-      } else if (!result.handled && result.error) {
-        if (isBoardRevisionConflict(result.error)) {
-          setConflict(false);
-          setErrorMessage(BOARDS_CONTENT.undoConflictNotice);
-        } else {
-          handleMutationError(result.error, BOARDS_CONTENT.objectMutationErrorPrefix);
-        }
+    let result: HistoryActionResult;
+    if (entry.kind === "create") {
+      result = await applyUndoCreate(entry);
+    } else if (entry.kind === "delete") {
+      result = await applyUndoDelete(entry);
+    } else {
+      const current = boardRef.current.objects.find((object) => object.objectId === entry.objectId);
+      const knownRevision = state.latestRevisions.get(entry.objectId);
+      if (!current || knownRevision !== current.revision || !entry.before) {
+        result = { ok: false, drop: true, handled: false };
+      } else {
+        result = await applyHistoryPatch(entry.kind, entry.before, current);
       }
-      return;
     }
-    undoStackRef.current = stack.slice(0, -1);
-    redoStackRef.current = [...redoStackRef.current.slice(-(MAX_HISTORY_ENTRIES - 1)), entry];
-    latestKnownRevisionRef.current.set(entry.objectId, result.object.revision);
-    bumpHistory();
-    onObjectUpdated(result.object);
-    setConflict(false);
-    setErrorMessage(null);
-    setSavedNotice(BOARDS_CONTENT.undoSuccessNotice);
+    finishHistoryAction("undo", entry, result);
   }
 
   async function redo(): Promise<void> {
     if (pendingObjectIdRef.current !== null || gestureRef.current) return;
-    const stack = redoStackRef.current;
-    const entry = stack[stack.length - 1];
+    const state = getHistoryState();
+    const entry = state.redo[state.redo.length - 1];
     if (!entry) return;
-    const current = boardRef.current.objects.find((object) => object.objectId === entry.objectId);
-    const knownRevision = latestKnownRevisionRef.current.get(entry.objectId);
-    if (!current || knownRevision !== current.revision) {
-      redoStackRef.current = stack.slice(0, -1);
-      bumpHistory();
-      setConflict(false);
-      setErrorMessage(BOARDS_CONTENT.redoConflictNotice);
-      return;
-    }
-    const result = await applyHistoryPatch(entry.kind, entry.after, current);
-    if (!result.ok) {
-      if (result.drop) {
-        redoStackRef.current = stack.slice(0, -1);
-        bumpHistory();
-        setConflict(false);
-        setErrorMessage(BOARDS_CONTENT.redoConflictNotice);
-      } else if (!result.handled && result.error) {
-        if (isBoardRevisionConflict(result.error)) {
-          setConflict(false);
-          setErrorMessage(BOARDS_CONTENT.redoConflictNotice);
-        } else {
-          handleMutationError(result.error, BOARDS_CONTENT.objectMutationErrorPrefix);
-        }
+    let result: HistoryActionResult;
+    if (entry.kind === "create") {
+      result = await applyRedoCreate(entry);
+    } else if (entry.kind === "delete") {
+      result = await applyRedoDelete(entry);
+    } else {
+      const current = boardRef.current.objects.find((object) => object.objectId === entry.objectId);
+      const knownRevision = state.latestRevisions.get(entry.objectId);
+      if (!current || knownRevision !== current.revision || !entry.after) {
+        result = { ok: false, drop: true, handled: false };
+      } else {
+        result = await applyHistoryPatch(entry.kind, entry.after, current);
       }
-      return;
     }
-    redoStackRef.current = stack.slice(0, -1);
-    undoStackRef.current = [...undoStackRef.current.slice(-(MAX_HISTORY_ENTRIES - 1)), entry];
-    latestKnownRevisionRef.current.set(entry.objectId, result.object.revision);
-    bumpHistory();
-    onObjectUpdated(result.object);
-    setConflict(false);
-    setErrorMessage(null);
-    setSavedNotice(BOARDS_CONTENT.redoSuccessNotice);
+    finishHistoryAction("redo", entry, result);
   }
 
-  undoRef.current = undo;
-  redoRef.current = redo;
+  useEffect(() => {
+    undoRef.current = undo;
+    redoRef.current = redo;
+  });
 
   async function react(object: BoardObjectView, reaction: BoardReactionValue): Promise<void> {
     if (board.archived || object.type === "sticker" || reactionPendingObjectId !== null) {
@@ -1093,8 +1261,9 @@ export function useBoardObjectEditor(params: {
     conflict,
     savedNotice,
     likeBloom,
-    canUndo: undoStackRef.current.length > 0,
-    canRedo: redoStackRef.current.length > 0,
+    canUndo: !board.archived && historyStoreInstance.get(board.boardId).undo.length > 0,
+    canRedo: !board.archived && historyStoreInstance.get(board.boardId).redo.length > 0,
+    recordObjectCreated,
     canManageObject,
     selectObject,
     clearSelection,

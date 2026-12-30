@@ -193,12 +193,31 @@ describe("board object schemas", () => {
         locked: true,
       }),
     ).toEqual({ expectedObjectRevision: 1, locked: true });
+    expect(
+      updateBoardObjectInputSchema.parse({
+        expectedObjectRevision: 4,
+        layer: -3,
+      }),
+    ).toEqual({ expectedObjectRevision: 4, layer: -3 });
     expect(() => updateBoardObjectInputSchema.parse({ expectedObjectRevision: 1 })).toThrow();
     expect(() =>
       updateBoardObjectInputSchema.parse({
         expectedObjectRevision: 1,
         locked: false,
         transform: { x: 1 },
+      }),
+    ).toThrow();
+    expect(() =>
+      updateBoardObjectInputSchema.parse({
+        expectedObjectRevision: 1,
+        locked: false,
+        layer: 2,
+      }),
+    ).toThrow();
+    expect(() =>
+      updateBoardObjectInputSchema.parse({
+        expectedObjectRevision: 1,
+        layer: 1_000_000_001,
       }),
     ).toThrow();
     expect(() =>

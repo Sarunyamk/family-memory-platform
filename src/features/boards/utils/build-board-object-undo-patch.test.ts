@@ -45,6 +45,7 @@ describe("buildBoardObjectUndoPatch", () => {
       transform: { ...base.transform },
     });
     expect(buildBoardObjectUndoPatch("lock", text)).toEqual({ locked: true });
+    expect(buildBoardObjectUndoPatch("layer", text)).toEqual({ layer: 1 });
   });
 
   it("restores image crop payloads", () => {

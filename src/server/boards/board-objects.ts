@@ -471,6 +471,7 @@ export async function updateBoardObject(params: {
     const fields: string[] = [];
     if (input.transform !== undefined) fields.push("transform");
     if (input.payload !== undefined) fields.push("payload");
+    if (input.layer !== undefined) fields.push("layer");
 
     const updated = await tx.boardObject.update({
       where: { id: object.id },
@@ -480,6 +481,7 @@ export async function updateBoardObject(params: {
         width: nextTransform.width,
         height: nextTransform.height,
         rotation: nextTransform.rotation,
+        layer: input.layer ?? object.layer,
         payload: nextPayload,
         mediaId: nextMediaId,
         memberId: nextMemberId,
@@ -502,6 +504,9 @@ export async function updateBoardObject(params: {
         type: object.type,
         objectRevisionBefore: object.revision,
         objectRevisionAfter: updated.revision,
+        ...(input.layer !== undefined
+          ? { layerBefore: object.layer, layerAfter: input.layer }
+          : {}),
       },
     });
     const updatedView = await loadBoardObjectViewOrThrow({
