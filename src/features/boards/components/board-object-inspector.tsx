@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { BOARD_OBJECT_TYPE_LABELS, BOARDS_CONTENT } from "../constants/boards-content";
 import type { BoardObjectEditor } from "../hooks/use-board-object-editor";
+import { useInlineConfirmDialog } from "../hooks/use-inline-confirm-dialog";
 import type { BoardImageObjectView, BoardMemberOption, BoardObjectView } from "../types";
 import { BoardConflictNotice } from "./board-conflict-notice";
 import { BoardObjectPayloadEditor } from "./board-object-payload-forms";
@@ -26,12 +27,23 @@ export function BoardObjectInspector({
   editingActorName = null,
 }: BoardObjectInspectorProps) {
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const deleteTriggerRef = useRef<HTMLButtonElement>(null);
+  const deleteConfirmRef = useRef<HTMLDivElement>(null);
+  const deleteCancelRef = useRef<HTMLButtonElement>(null);
   const canManage = editor.canManageObject(object);
   const locked = object.locked;
   const pending = editor.pendingObjectId === object.objectId;
   const reactionPending = editor.reactionPendingObjectId === object.objectId;
   const editable = canManage && !locked && !pending;
   const bloomNonce = editor.likeBloom?.objectId === object.objectId ? editor.likeBloom.nonce : null;
+  const confirmDialogKeyDown = useInlineConfirmDialog({
+    open: confirmDelete && editable,
+    busy: pending,
+    onCancel: () => setConfirmDelete(false),
+    triggerRef: deleteTriggerRef,
+    containerRef: deleteConfirmRef,
+    cancelRef: deleteCancelRef,
+  });
 
   async function handleConfirmDelete(): Promise<void> {
     const deleted = await editor.deleteObject(object);
@@ -235,6 +247,7 @@ export function BoardObjectInspector({
                     {BOARDS_CONTENT.layerBackAction}
                   </Button>
                   <Button
+                    ref={deleteTriggerRef}
                     type="button"
                     variant="danger"
                     disabled={pending}
@@ -247,9 +260,11 @@ export function BoardObjectInspector({
             </div>
             {confirmDelete && editable ? (
               <div
+                ref={deleteConfirmRef}
                 role="alertdialog"
                 aria-labelledby="board-object-delete-title"
                 className="flex flex-col gap-2 rounded-xl border border-warning/40 bg-warning-soft/50 p-3"
+                onKeyDown={confirmDialogKeyDown}
               >
                 <p
                   id="board-object-delete-title"
@@ -274,6 +289,7 @@ export function BoardObjectInspector({
                       : BOARDS_CONTENT.deleteObjectConfirmAction}
                   </Button>
                   <Button
+                    ref={deleteCancelRef}
                     type="button"
                     variant="secondary"
                     disabled={pending}

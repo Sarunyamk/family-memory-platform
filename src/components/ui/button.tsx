@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import type { ButtonSize, ButtonVariant } from "@/lib/constants/ui/button";
 import { getButtonClassName } from "@/lib/styles/button-classes";
 
@@ -13,6 +13,7 @@ export type ButtonProps = {
   disabled?: boolean;
   onClick?: () => void;
   title?: string;
+  ref?: Ref<HTMLButtonElement>;
   "aria-label"?: string;
   "aria-expanded"?: boolean;
 };
@@ -27,11 +28,13 @@ export function Button({
   disabled = false,
   onClick,
   title,
+  ref,
   "aria-label": ariaLabel,
   "aria-expanded": ariaExpanded,
 }: ButtonProps) {
   return (
     <button
+      ref={ref}
       type={type}
       className={getButtonClassName({ variant, size, className })}
       disabled={disabled}

@@ -1,8 +1,10 @@
 "use client";
 
+import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { BOARDS_CONTENT } from "../constants/boards-content";
 import { useBoardLifecycle } from "../hooks/use-board-lifecycle";
+import { useInlineConfirmDialog } from "../hooks/use-inline-confirm-dialog";
 import type { BoardDetailView, BoardView } from "../types";
 import { BoardConflictNotice } from "./board-conflict-notice";
 
@@ -31,6 +33,17 @@ export function BoardLifecyclePanel({
   });
   const working = lifecycle.pendingAction !== null;
   const deleteWorking = lifecycle.pendingAction === "delete";
+  const deleteTriggerRef = useRef<HTMLButtonElement>(null);
+  const deleteConfirmRef = useRef<HTMLDivElement>(null);
+  const deleteCancelRef = useRef<HTMLButtonElement>(null);
+  const confirmDialogKeyDown = useInlineConfirmDialog({
+    open: lifecycle.confirmDeleteOpen,
+    busy: working,
+    onCancel: lifecycle.cancelDelete,
+    triggerRef: deleteTriggerRef,
+    containerRef: deleteConfirmRef,
+    cancelRef: deleteCancelRef,
+  });
   return (
     <section aria-labelledby="board-lifecycle-title" className="our-board-detail-card">
       <div className="flex flex-col gap-1">
@@ -54,9 +67,11 @@ export function BoardLifecyclePanel({
         ) : null}
         {lifecycle.confirmDeleteOpen ? (
           <div
+            ref={deleteConfirmRef}
             role="alertdialog"
             aria-labelledby="board-delete-confirm-title"
             className="flex flex-col gap-3 rounded-xl border border-warning/40 bg-warning-soft/50 p-3"
+            onKeyDown={confirmDialogKeyDown}
           >
             <div className="flex flex-col gap-1">
               <p
@@ -77,6 +92,7 @@ export function BoardLifecyclePanel({
                 {deleteWorking ? BOARDS_CONTENT.deleteWorking : BOARDS_CONTENT.deleteConfirmAction}
               </Button>
               <Button
+                ref={deleteCancelRef}
                 type="button"
                 variant="secondary"
                 disabled={working}
@@ -112,6 +128,7 @@ export function BoardLifecyclePanel({
               </Button>
             )}
             <Button
+              ref={deleteTriggerRef}
               type="button"
               variant="danger"
               disabled={working}
