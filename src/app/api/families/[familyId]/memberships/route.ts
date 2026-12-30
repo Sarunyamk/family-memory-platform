@@ -12,7 +12,7 @@ export async function GET(
   context: { params: Promise<{ familyId: string }> },
 ): Promise<Response> {
   const requestId = randomUUID();
-  return runApiRoute(requestId, async () => {
+  return runApiRoute(request, requestId, async () => {
     const db = getPrisma();
     const { user: actor } = await requireCurrentUserSession(request, db);
     const { familyId } = await context.params;

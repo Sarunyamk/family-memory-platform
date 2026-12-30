@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 /** Internal metrics snapshot for ops/monitoring (no payloads or secrets). */
 export async function GET(request: Request): Promise<Response> {
   const requestId = randomUUID();
-  return runApiRoute(requestId, async () => {
+  return runApiRoute(request, requestId, async () => {
     const config = getBoardRoomConfig();
     if (!config) throw serviceUnavailableError();
     const authorization = request.headers.get("authorization") ?? "";

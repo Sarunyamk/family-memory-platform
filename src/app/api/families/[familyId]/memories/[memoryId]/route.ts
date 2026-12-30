@@ -19,7 +19,7 @@ type Context = { params: Promise<{ familyId: string; memoryId: string }> };
 
 export async function GET(request: Request, context: Context): Promise<Response> {
   const requestId = randomUUID();
-  return runApiRoute(requestId, async () => {
+  return runApiRoute(request, requestId, async () => {
     const db = getPrisma();
     const { user: actor } = await requireCurrentUserSession(request, db);
     const { familyId, memoryId } = await context.params;
@@ -30,7 +30,7 @@ export async function GET(request: Request, context: Context): Promise<Response>
 
 export async function DELETE(request: Request, context: Context): Promise<Response> {
   const requestId = randomUUID();
-  return runApiRoute(requestId, async () => {
+  return runApiRoute(request, requestId, async () => {
     const originError = guardMutationOrigin(request, requestId);
     if (originError) return originError;
 

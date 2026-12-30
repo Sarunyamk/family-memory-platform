@@ -24,7 +24,7 @@ type Context = { params: Promise<{ familyId: string; memoryId: string; sceneId: 
 
 export async function PATCH(request: Request, context: Context): Promise<Response> {
   const requestId = randomUUID();
-  return runApiRoute(requestId, async () => {
+  return runApiRoute(request, requestId, async () => {
     const originError = guardMutationOrigin(request, requestId);
     if (originError) return originError;
 
@@ -70,7 +70,7 @@ export async function PATCH(request: Request, context: Context): Promise<Respons
 
 export async function DELETE(request: Request, context: Context): Promise<Response> {
   const requestId = randomUUID();
-  return runApiRoute(requestId, async () => {
+  return runApiRoute(request, requestId, async () => {
     const originError = guardMutationOrigin(request, requestId);
     if (originError) return originError;
 

@@ -15,7 +15,7 @@ type Context = { params: Promise<{ familyId: string; grantId: string }> };
 
 export async function DELETE(request: Request, context: Context): Promise<Response> {
   const requestId = randomUUID();
-  return runApiRoute(requestId, async () => {
+  return runApiRoute(request, requestId, async () => {
     const originError = guardMutationOrigin(request, requestId);
     if (originError) return originError;
 

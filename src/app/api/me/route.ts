@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request): Promise<Response> {
   const requestId = randomUUID();
-  return runApiRoute(requestId, async () => {
+  return runApiRoute(request, requestId, async () => {
     const db = getPrisma();
     const { user: actor } = await requireCurrentUserSession(request, db);
     const data = await getViewerContext({ db, actor });

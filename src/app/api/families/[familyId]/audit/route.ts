@@ -14,7 +14,7 @@ type Context = { params: Promise<{ familyId: string }> };
 
 export async function GET(request: Request, context: Context): Promise<Response> {
   const requestId = randomUUID();
-  return runApiRoute(requestId, async () => {
+  return runApiRoute(request, requestId, async () => {
     const db = getPrisma();
     const { user: actor } = await requireCurrentUserSession(request, db);
     const { familyId } = await context.params;

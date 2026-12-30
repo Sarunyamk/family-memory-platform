@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
  */
 export async function POST(request: Request): Promise<Response> {
   const requestId = randomUUID();
-  return runApiRoute(requestId, async () => {
+  return runApiRoute(request, requestId, async () => {
     const config = getBoardRoomConfig();
     if (!config) throw serviceUnavailableError();
     const authorization = request.headers.get("authorization") ?? "";

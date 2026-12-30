@@ -22,7 +22,7 @@ export async function POST(
   context: { params: Promise<{ userId: string }> },
 ): Promise<Response> {
   const requestId = randomUUID();
-  return runApiRoute(requestId, async () => {
+  return runApiRoute(request, requestId, async () => {
     const originError = guardMutationOrigin(request, requestId);
     if (originError) return originError;
 

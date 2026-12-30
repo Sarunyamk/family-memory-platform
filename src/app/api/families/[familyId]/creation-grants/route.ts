@@ -18,7 +18,7 @@ type Context = { params: Promise<{ familyId: string }> };
 
 export async function POST(request: Request, context: Context): Promise<Response> {
   const requestId = randomUUID();
-  return runApiRoute(requestId, async () => {
+  return runApiRoute(request, requestId, async () => {
     const originError = guardMutationOrigin(request, requestId);
     if (originError) return originError;
 
