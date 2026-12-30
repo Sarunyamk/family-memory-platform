@@ -49,7 +49,7 @@
 | Memory empty state | อาตี๋โผล่ขึ้นมาใน empty state | **Implemented (2026-12-27, ADR-0121):** `MemoryMascotPeek` `.our-mascot-peek` opacity/translateY 22px→0 420ms motion-safe; state empty; list + detail scenes empty; reduced static |
 | อัปโหลดรูป | ภาพค่อย ๆ ปรากฏแบบ Polaroid | **Implemented (2026-12-26):** ฉากใหม่ใน `MemorySceneManager` (ADR-0096) + รูปโปรไฟล์/การ์ดสมาชิกใน `MemberImageManager` หลังบันทึกสำเร็จ (ADR-0098) — polaroid arrival rotate/scale/opacity 0.6s; reduced static |
 | ลาก/ปล่อยรูป | เอียงตามแรงลาก + เด้งกลับ | Planned (Memory Boards Phase 4) |
-| กด Like | หัวใจกระจายออกมา | **Implemented (Memories 2026-12-27, ADR-0114):** Like/Unlike สำเร็จ → heart beat + spark burst (Like) + ตัวเลข/pressed จาก server; reduced static; Boards (M4) ยัง Planned |
+| กด Like | หัวใจกระจายออกมา | **Implemented (Memories 2026-12-27, ADR-0114):** Like/Unlike สำเร็จ → heart beat + spark burst (Like) + ตัวเลข/pressed จาก server; reduced static; **Boards (M4): implemented IT-013D 2026-12-30 (ADR-0138)** |
 | บันทึกสำเร็จ | Checkmark ถูกวาด | **Implemented (2026-12-27, ADR-0115):** shared `VerifiedNotice` (แยก pattern จาก `TreeSavedNotice`) ใช้กับ Tree root save, Memory draft save, Scene saved/upload-add, Member profile save + profile image manager notice; วาดเฉพาะหลัง server 200; reduced static |
 | ค้นหาสมาชิก | กล้องเคลื่อนไปหาการ์ด | **Implemented (Tree):** `setCenter` + selected pulse ring |
 | Loading | ตัวละครกำลังเติบโต/รดน้ำต้นอ่อน | **Partial:** `AtteeMascot state="loading"` watering accessory + skeleton; growth journey เต็มรูปแบบ Planned |
@@ -114,7 +114,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 | หยิบการ์ด | Lift + Shadow | **Partial:** tree card hover lift/selected |
 | ลากการ์ด | Rotation ตามทิศทาง | **Planned:** Boards (year 1 tree ไม่มี manual drag) |
 | ปล่อยการ์ด | Spring Settlement | Planned (Boards) |
-| สับเปลี่ยนการ์ด | Card Shuffle | Planned |
+| สับเปลี่ยนการ์ด | Card Shuffle | **Implemented (Boards 2026-12-30, ADR-0151):** ปุ่ม "สับเปลี่ยนการ์ด" บน canvas — one-shot shuffle แผ่นบอร์ดแบบ stagger/tilt (±18px/±1.8deg) ตาม `MOTION_MOODS.playful` 0.42s + max stagger 320ms; ปุ่ม disabled ระหว่างเล่น; ไม่เปลี่ยนข้อมูล/ตำแหน่ง; reduced static |
 | เปิดกองภาพถ่าย | Fan Spread | **Implemented (Memories 2026-12-27, ADR-0122):** `MemorySceneAlbumFan` ใน Memory detail — ปุ่ม “เปิดพัดภาพ” → การ์ดฉากกระจายเป็นพัด (our-scene-fan-open 420ms, transform/opacity, reduced static) + list เดิมเป็นทางเลือก |
 | หยิบภาพจากอัลบั้ม | Pull-out | **Implemented (Memories 2026-12-27, ADR-0122):** เลือกการ์ด (click/tap/Enter/Space) → ดึงออกกลางหน้ากลาง `translateY(-24px) scale(1.08)` z-index สูงสุด + caption `role=status`; reduced เปลี่ยนทันที |
 | พลิกหนังสือ | Page Curl + Shadow | **Implemented (2026-12-27, ADR-0123; open-book 2026-12-28, ADR-0129):** `MemberLifeBookReader` หนังสือปกแข็งเปิดสองหน้าคู่/หน้าเดียว mobile + page curl `rotateY` 26°/-22° + opacity/shadow overlay 460ms motion-safe; reduced เปลี่ยนทันที; **M6.8 Life Book Shelf + full-screen book + Member `lifeBookColor` implemented + committed 2026-12-28 (ADR-0131/0132, code `98971ab`/`e087461`):** dark shelf 2 ชั้นชิดขอบ, สันหนังสือเท่านั้น, เอา light/dark + list view ออก, desktop controls+drag, tablet/mobile gesture-only live leaf ตามนิ้ว 30%, mobile compact two-page spread, Member color picker/hex/auto text tone |
@@ -239,7 +239,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 
 ### 15.4 Physical Interaction / Modern Skeuomorphism + 3D (ดู §8)
 
-- [ ] **ลากการ์ด + rotate ตามแรง + ปล่อย spring**, Card Shuffle — **M4 required: IT-013D ทำ drag/resize/rotate + release spring บนวัตถุบอร์ดแล้ว (2026-12-30, ADR-0138); Card Shuffle + mood triggers ยังรอ IT-014 (ADR-0128)**
+- [x] **ลากการ์ด + rotate ตามแรง + ปล่อย spring**, Card Shuffle — **M4 Boards implemented 2026-12-30:** IT-013D drag/resize/rotate + release spring + Like heart bloom (ADR-0138); **Card Shuffle + mood triggers implemented + verified + committed 2026-12-30 (code `7574771`) (ADR-0151):** ปุ่ม "สับเปลี่ยนการ์ด" บน canvas (one-shot playful 0.42s + stagger/tilt, ไม่เปลี่ยนข้อมูล) + object deal-in หลังสร้างสำเร็จ (`our-board-object-deal` playful) + `buildBoardMoodStyle` CSS vars; unit 475 passed/47 skipped + targeted smoke `smoke-m4-boards-shuffle-mood.mjs` ผ่าน (desktop + reduced mobile, no overflow); ยังไม่รัน full e2e/axe/device/Firefox/Safari/perf
 - [x] **Fan Spread / Pull-out photo** (Memories album) — optional `MemorySceneAlbumFan` ระหว่าง player กับ scene grid เดิม; open button, per-scene button + `aria-pressed`, caption `role=status`, list เดิมคงอยู่, CSS-only animation/reduced static, `buildSceneFanStyle` clamp spread 104px/angle 16°; 2026-12-27, ADR-0122; unit +4 (308 passed), browser smoke desktop click/keyboard/reduced + mobile touch ผ่าน (axe main 0, overflow 0)
 - [x] **Page Curl / Cover Closing** (Life Book reader) — `MemberLifeBookReader` + `useMemberLifeBookReader` + `resolveLifeBookTurnDirection`; ปุ่มเปิด/ปิดหนังสือ (`aria-expanded`), prev/next, status หน้า X จาก N, CSS 3D page curl 460ms + `::after` curl shadow, cover เปิด/ปิด `rotateY(-108°/0°)` 460ms, reduced instant/static; list การ์ด Life Book เดิมยังเป็น fallback; 2026-12-27, ADR-0123; unit +4 (312 passed), browser smoke desktop click+close/reduced/mobile touch ผ่าน (axe main 0, overflow 0)
 - [x] **Living Tree branching form (แผนผังแบบต้นไม้แตกกิ่งก้าน + entry growth animation) — M6.1 implemented + committed 2026-12-29 (ADR-0133 — code `3261ebc`):** กิ่งไม้ cubic bezier แทนเส้นความสัมพันธ์ (พ่อแม่→ลูก + ใบไม้, คู่ครอง + หัวใจ, อดีตคู่ + หัวใจแตก) + legend เหลือ 3 แบบ + ระยะห่างสมาชิกกว้างขึ้น; กิ่งทุกเส้นลากเส้นค่อย ๆ วาด + ใบผลิ/sway + หัวใจ pop + replay + กิ่งใหม่เมื่อเพิ่มสมาชิก; คงการ์ด/พื้นหลัง/controls/detail เดิม (detail subtype เดิม); unit 349 passed/47 skipped + targeted smoke `smoke-living-tree-v2.mjs` desktop/mobile/reduced ผ่าน; ยังไม่รัน regression smokes เดิม/device/Firefox/Safari/perf
@@ -257,7 +257,7 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 ### 15.6 Emotional Animation (ดู §11)
 
 - [x] **Trigger จริงตามเหตุการณ์ (1C.3, ADR-0134 — committed `dda8d59`):** เพิ่มสมาชิกใหม่ (leaf sprout, 1C.2), วันเกิด (ADR-0130), วันครบรอบ (memory event date), พบภาพเก่า (≥20 ปี), อ่านเรื่องผู้ล่วงลับ (soft fade), บันทึกเรื่องราวแรก (first memory sprout + `memoryFound`) — ทำแล้ว; **เหลือ Phase 7:** On This Day, เปิด Time Capsule (M6.4/M6.5)
-- [x] **ใช้ `MOTION_MOODS` จริงใน component:** `buildMemoryBloomStyle` (`reflective`, ADR-0095) + M5.1 token adoption (`neutral`/`calm`/`playful` ใน PageTransition, profile book experience, VerifiedNotice, logo, tree/card/nav pills, ADR-0126, 2026-12-27) — เลือก mood ตามเหตุการณ์ ไม่ใช้ speed เดียวทุกจุด
+- [x] **ใช้ `MOTION_MOODS` จริงใน component:** `buildMemoryBloomStyle` (`reflective`, ADR-0095) + M5.1 token adoption (`neutral`/`calm`/`playful` ใน PageTransition, profile book experience, VerifiedNotice, logo, tree/card/nav pills, ADR-0126, 2026-12-27) + M4 Boards `buildBoardMoodStyle("playful")` ให้ shuffle/deal-in (ADR-0151, 2026-12-30) — เลือก mood ตามเหตุการณ์ ไม่ใช้ speed เดียวทุกจุด
 
 ### 15.7 Easter Eggs & Discovery (ดู §12 — REQUIRED ไม่ใช่ optional ตามผู้ใช้ 2026-12-28; M6.2/M6.3, ADR-0128)
 
@@ -318,7 +318,8 @@ Central state machine: `src/components/mascot/mascot-state.ts` (`ATTEE_MASCOT_BE
 #### M4 — Boards (IT-013/014 — หลังมีฟีเจอร์บอร์ดจริง)
 
 1. Drag/rotate ตามแรง + ปล่อย spring, Card Shuffle, Like heart บนบอร์ด, mood triggers ตามเหตุการณ์ (ดู §8/§11/§4)
-   - **IT-013D first slice (implemented + verified + committed 2026-12-30 (code `3233a38`) — [ADR-0138](adr/0138-it013d-board-editor-and-m4-first-slice.md)):** drag/resize/rotate วัตถุตามแรง + ปล่อย release spring (`our-board-release-move/resize/rotate` 320–340ms, reduced static) + Like heart bloom บนบอร์ด (heart beat 420ms + 3 sparks หลัง server ยืนยัน Like, reduced ปิด animation/ซ่อน sparks); **เหลือ Card Shuffle + mood triggers ใน IT-014**
+   - **IT-013D first slice (implemented + verified + committed 2026-12-30 (code `3233a38`) — [ADR-0138](adr/0138-it013d-board-editor-and-m4-first-slice.md)):** drag/resize/rotate วัตถุตามแรง + ปล่อย release spring (`our-board-release-move/resize/rotate` 320–340ms, reduced static) + Like heart bloom บนบอร์ด (heart beat 420ms + 3 sparks หลัง server ยืนยัน Like, reduced ปิด animation/ซ่อน sparks)
+   - **Card Shuffle + mood triggers (implemented + verified + committed 2026-12-30 (code `7574771`) — [ADR-0151](adr/0151-m4-boards-card-shuffle-and-mood-triggers.md)):** ปุ่ม "สับเปลี่ยนการ์ด" บน canvas (44px) + one-shot sheet shuffle (stagger/tilt ±18px/±1.8deg, playful 0.42s ease-out; disabled ระหว่างเล่น; ไม่เปลี่ยนข้อมูล/ตำแหน่ง/ไม่มี request) + `board-motion.ts` mood CSS vars/ms + `buildBoardSheetStyle` shuffle vars (ใช้งานจริง) + object created ผ่าน UI แสดง `our-board-object-deal` (playful 0.42s, reduced static); unit 475 passed/47 skipped + targeted smoke desktop/reduced-mobile ผ่าน (no overflow, no page errors, cleanup DB 0)
 
 #### M5 — Token adoption + QA / device proof (ก่อนปิด Phase / go-live)
 
