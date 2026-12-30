@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AtteeMascot } from "@/components/mascot/attee-mascot";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -9,6 +9,8 @@ import { useBoardSheetPlacement } from "../hooks/use-board-sheet-placement";
 import { useBoardViewport } from "../hooks/use-board-viewport";
 import type { BoardListView, BoardView } from "../types";
 import type { BoardHistoryStore } from "../utils/board-history-store";
+import { boardMoodDurationMs, buildBoardMoodStyle } from "../utils/board-motion";
+import { buildBoardSheetStyle } from "../utils/board-object-preview-style";
 import { BoardCanvasSheet } from "./board-canvas-sheet";
 
 export type BoardsCanvasProps = {
@@ -53,9 +55,34 @@ export function BoardsCanvas({
   });
   const hasBoards = boards.length > 0;
   const anyMovable = boards.some((board) => placement.canMoveBoard(board));
+  const [shuffling, setShuffling] = useState(false);
+  const shuffleTimerRef = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      const timer = shuffleTimerRef.current;
+      shuffleTimerRef.current = null;
+      void (timer !== null ? window.clearTimeout(timer) : undefined);
+    },
+    [],
+  );
+
+  function handleShuffleCards(): void {
+    const canShuffle = !shuffling && boards.length > 0 && placement.savingBoardId === null;
+    const maxStaggerMs = Math.min(Math.max(boards.length - 1, 0), 8) * 40;
+    const durationMs = boardMoodDurationMs("playful") + maxStaggerMs + 160;
+    const run = () => {
+      setShuffling(true);
+      shuffleTimerRef.current = window.setTimeout(() => {
+        shuffleTimerRef.current = null;
+        setShuffling(false);
+      }, durationMs);
+    };
+    void (canShuffle ? run() : undefined);
+  }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2" style={buildBoardMoodStyle("playful")}>
       {placement.errorMessage ? (
         <div
           role="alert"
@@ -77,7 +104,7 @@ export function BoardsCanvas({
         {...viewport.pointerHandlers}
       >
         <div className="our-board-canvas-world" style={viewport.worldStyle}>
-          {boards.map((board) => {
+          {boards.map((board, index) => {
             const sheet = placement.sheetForBoard(board);
             const canMove = placement.canMoveBoard(board);
             const canUndoSheet = placement.canUndoSheet(board);
@@ -87,9 +114,11 @@ export function BoardsCanvas({
                 key={board.boardId}
                 className="our-board-canvas-sheet-wrap"
                 data-dragging={placement.previewBoardId === board.boardId ? "true" : "false"}
+                data-shuffling={shuffling ? "true" : "false"}
                 data-sheet-x={sheet.x}
                 data-sheet-y={sheet.y}
                 style={{
+                  ...buildBoardSheetStyle(index),
                   left: `${sheet.x}px`,
                   top: `${sheet.y}px`,
                   width: `${sheet.width}px`,
@@ -262,6 +291,29 @@ export function BoardsCanvas({
                 onClick={viewport.fitView}
               >
                 {BOARDS_CONTENT.fitViewAction}
+              </button>
+              <button
+                type="button"
+                className="our-board-canvas-shuffle-button"
+                aria-label={BOARDS_CONTENT.shuffleCardsLabel}
+                title={BOARDS_CONTENT.shuffleCardsHint}
+                disabled={shuffling || placement.savingBoardId !== null}
+                onClick={handleShuffleCards}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  className="our-board-canvas-shuffle-icon"
+                >
+                  <path
+                    d="M4 7h3.2c2.4 0 4 1.2 5.4 3.4l2.8 4.2c1.4 2.2 3 3.4 5.4 3.4H20M4 17h3.2c1.5 0 2.7-.5 3.7-1.4M20 7h-3.2c-1.5 0-2.7.5-3.7 1.4M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </button>
             </div>
           </>

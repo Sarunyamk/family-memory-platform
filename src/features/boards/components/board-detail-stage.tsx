@@ -21,6 +21,7 @@ export type BoardDetailStageProps = {
   board: BoardDetailView;
   stageRef: RefObject<HTMLDivElement | null>;
   editor: BoardObjectEditor;
+  enteringObjectId?: string | null;
   remoteCursors?: readonly BoardStageRemoteCursor[];
   onStagePointerMove?: (event: ReactPointerEvent<HTMLDivElement>) => void;
   onStagePointerLeave?: () => void;
@@ -32,6 +33,7 @@ export function BoardDetailStage({
   board,
   stageRef,
   editor,
+  enteringObjectId = null,
   remoteCursors = [],
   onStagePointerMove,
   onStagePointerLeave,
@@ -79,6 +81,7 @@ export function BoardDetailStage({
                 layerIndex={layerIndices.get(object.objectId) ?? 1}
                 transform={draft ?? object.transform}
                 interactive={editor.editableBoard}
+                entering={object.objectId === enteringObjectId}
                 selected={isSelected}
                 canEdit={canEdit}
                 draggingMode={

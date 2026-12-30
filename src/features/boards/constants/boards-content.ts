@@ -114,6 +114,8 @@ export const BOARDS_CONTENT = {
   zoomInAction: "ซูมเข้า",
   zoomOutAction: "ซูมออก",
   fitViewAction: "แสดงทุกแผ่น",
+  shuffleCardsLabel: "สับเปลี่ยนการ์ด",
+  shuffleCardsHint: "สับเปลี่ยนการ์ดบอร์ดแบบชั่วคราว (ไม่เปลี่ยนข้อมูลหรือตำแหน่งที่บันทึก)",
   placementHandlePrefix: "ย้ายแผ่น",
   placementHandleHint: "ลากเพื่อย้ายตำแหน่ง หรือโฟกัสแล้วใช้ปุ่มลูกศร (Shift เพื่อย้ายไกลขึ้น)",
   resizeHandlePrefix: "ปรับขนาดแผ่น",

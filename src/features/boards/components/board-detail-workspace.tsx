@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { BoardActiveEditSummaryView } from "@/domain/schemas/board-realtime";
 import { BOARDS_CONTENT } from "../constants/boards-content";
 import { useBoardObjectEditor } from "../hooks/use-board-object-editor";
@@ -14,6 +14,7 @@ import type {
 } from "../types";
 import { canManageBoardForViewer } from "../utils/board-permissions";
 import type { BoardHistoryStore } from "../utils/board-history-store";
+import { boardMoodDurationMs, buildBoardMoodStyle } from "../utils/board-motion";
 import { buildBoardReactionSummaryLines } from "../utils/board-reaction-summary";
 import { BoardAddObjectBar } from "./board-add-object-bar";
 import { BoardDetailStage } from "./board-detail-stage";
@@ -84,6 +85,29 @@ export function BoardDetailWorkspace({
     onReactionUpdated,
     onReloadBoard: onReload,
   });
+  const [enteringObjectId, setEnteringObjectId] = useState<string | null>(null);
+  const enteringTimerRef = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      const timer = enteringTimerRef.current;
+      enteringTimerRef.current = null;
+      void (timer !== null ? window.clearTimeout(timer) : undefined);
+    },
+    [],
+  );
+  function markObjectEntering(objectId: string): void {
+    const previousTimer = enteringTimerRef.current;
+    enteringTimerRef.current = null;
+    void (previousTimer !== null ? window.clearTimeout(previousTimer) : undefined);
+    setEnteringObjectId(objectId);
+    enteringTimerRef.current = window.setTimeout(
+      () => {
+        enteringTimerRef.current = null;
+        setEnteringObjectId(null);
+      },
+      boardMoodDurationMs("playful") + 160,
+    );
+  }
   const updatePresenceSelection = realtime.updatePresenceSelection;
   useEffect(() => {
     updatePresenceSelection(editor.selectedObjectId ?? null);
@@ -131,18 +155,20 @@ export function BoardDetailWorkspace({
 
   function handleObjectCreated(object: BoardObjectView): void {
     editor.recordObjectCreated(object);
+    markObjectEntering(object.objectId);
     onObjectAdded(object, BOARDS_CONTENT.objectAddedNotice);
     editor.selectObject(object.objectId);
   }
 
   function handleMediaObjectAdded(object: BoardObjectView, notice: string): void {
     editor.recordObjectCreated(object);
+    markObjectEntering(object.objectId);
     onObjectAdded(object, notice);
     editor.selectObject(object.objectId);
   }
 
   return (
-    <div className="our-board-detail-layout">
+    <div className="our-board-detail-layout" style={buildBoardMoodStyle("playful")}>
       <div className="our-board-detail-main">
         {editor.editableBoard ? (
           <BoardAddObjectBar
@@ -162,6 +188,7 @@ export function BoardDetailWorkspace({
           board={detail}
           stageRef={stageRef}
           editor={editor}
+          enteringObjectId={enteringObjectId}
           remoteCursors={remoteCursors}
           onStagePointerMove={handleStagePointerMove}
           onStagePointerLeave={handleStagePointerLeave}

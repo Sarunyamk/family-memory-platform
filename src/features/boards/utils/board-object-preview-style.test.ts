@@ -78,6 +78,9 @@ describe("board object preview styles", () => {
     });
 
     expect(buildBoardSheetStyle(0)["--board-tilt"]).toBe("-0.8deg");
+    expect(buildBoardSheetStyle(0)["--board-shuffle-x"]).toBe("18px");
+    expect(buildBoardSheetStyle(1)["--board-shuffle-x"]).toBe("-18px");
+    expect(buildBoardSheetStyle(1)["--board-shuffle-rotate"]).toBe("-1.8deg");
     expect(buildBoardSheetStyle(2)["--board-tilt"]).toBe("0deg");
     expect(buildBoardSheetStyle(4)["--board-tilt"]).toBe("0.8deg");
     expect(buildBoardSheetStyle(99)["--board-stagger"]).toBe("320ms");

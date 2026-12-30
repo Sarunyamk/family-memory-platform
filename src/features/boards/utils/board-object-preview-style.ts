@@ -100,8 +100,11 @@ export function buildBoardStageStyle(sheet: {
 export function buildBoardSheetStyle(index: number): BoardCssVariableStyle {
   const slot = ((index % 5) + 5) % 5;
   const tilt = (slot - 2) * 0.4;
+  const shuffleDirection = index % 2 === 0 ? 1 : -1;
   return {
     "--board-tilt": `${tilt}deg`,
     "--board-stagger": `${Math.min(Math.max(index, 0), 8) * 40}ms`,
+    "--board-shuffle-x": `${shuffleDirection * 18}px`,
+    "--board-shuffle-rotate": `${shuffleDirection * 1.8}deg`,
   };
 }

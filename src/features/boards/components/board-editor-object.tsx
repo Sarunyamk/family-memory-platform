@@ -17,6 +17,7 @@ export type BoardEditorObjectProps = {
   layerIndex: number;
   transform: BoardObjectTransform;
   interactive: boolean;
+  entering?: boolean;
   selected: boolean;
   canEdit: boolean;
   draggingMode: BoardEditorGestureMode | null;
@@ -41,6 +42,7 @@ export function BoardEditorObject({
   layerIndex,
   transform,
   interactive,
+  entering = false,
   selected,
   canEdit,
   draggingMode,
@@ -71,6 +73,7 @@ export function BoardEditorObject({
       data-locked={object.locked ? "true" : "false"}
       data-dragging={draggingMode ?? undefined}
       data-release-kind={releasingMode ?? undefined}
+      data-entering={entering ? "true" : undefined}
       style={placement}
       role={interactive ? "button" : undefined}
       tabIndex={interactive ? 0 : undefined}
