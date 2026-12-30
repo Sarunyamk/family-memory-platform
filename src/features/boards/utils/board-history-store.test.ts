@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { BoardObjectView } from "../types";
 import {
+  boardSheetSnapshotsEqual,
   createBoardHistoryStore,
   pushBoardHistoryEntry,
+  pushBoardSheetHistoryEntry,
   type BoardHistoryEntry,
 } from "./board-history-store";
 
@@ -106,5 +108,49 @@ describe("board history store", () => {
     expect(store.get("board-a").latestRevisions.size).toBe(0);
     store.remove("board-a");
     expect(store.get("board-a").undo).toHaveLength(0);
+  });
+
+  it("shares one per-board stack between sheet placement and object entries", () => {
+    const store = createBoardHistoryStore();
+    const state = store.get("board-a");
+    const before = { x: 0, y: 0, width: 960, height: 640 };
+    const after = { x: 96, y: 48, width: 960, height: 640 };
+    expect(boardSheetSnapshotsEqual(before, { ...before })).toBe(true);
+    expect(boardSheetSnapshotsEqual(before, after)).toBe(false);
+    const entry = pushBoardSheetHistoryEntry({
+      state,
+      before,
+      after,
+      maxEntries: 50,
+    });
+    expect(entry.kind).toBe("sheet");
+    expect(state.undo[0]).toEqual(entry);
+    expect(state.latestRevisions.size).toBe(0);
+    state.redo.push({
+      id: "r1",
+      objectId: "o1",
+      kind: "payload",
+      before: textObject("o1", 1),
+      after: textObject("o1", 2),
+    });
+    pushBoardSheetHistoryEntry({
+      state,
+      before: after,
+      after: before,
+      maxEntries: 50,
+    });
+    expect(state.redo).toHaveLength(0);
+    pushBoardHistoryEntry(
+      state,
+      {
+        id: "e3",
+        objectId: "o1",
+        kind: "transform",
+        before: textObject("o1", 1),
+        after: textObject("o1", 2),
+      },
+      50,
+    );
+    expect(state.undo.map((item) => item.kind)).toEqual(["sheet", "sheet", "transform"]);
   });
 });

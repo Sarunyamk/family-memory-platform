@@ -8,6 +8,7 @@ import { BOARDS_CONTENT } from "../constants/boards-content";
 import { useBoardSheetPlacement } from "../hooks/use-board-sheet-placement";
 import { useBoardViewport } from "../hooks/use-board-viewport";
 import type { BoardListView, BoardView } from "../types";
+import type { BoardHistoryStore } from "../utils/board-history-store";
 import { BoardCanvasSheet } from "./board-canvas-sheet";
 
 export type BoardsCanvasProps = {
@@ -15,6 +16,7 @@ export type BoardsCanvasProps = {
   boards: readonly BoardListView[];
   currentUserId: string;
   canManageAllBoards: boolean;
+  historyStore: BoardHistoryStore;
   fitSignal: number;
   onBoardOpen: (boardId: string) => void;
   onBoardUpdated: (view: BoardView) => void;
@@ -31,6 +33,7 @@ export function BoardsCanvas({
   boards,
   currentUserId,
   canManageAllBoards,
+  historyStore,
   fitSignal,
   onBoardOpen,
   onBoardUpdated,
@@ -44,6 +47,7 @@ export function BoardsCanvas({
     currentUserId,
     canManageAllBoards,
     zoom: viewport.view.zoom,
+    historyStore,
     onBoardUpdated,
     onReloadBoards,
   });
@@ -76,6 +80,8 @@ export function BoardsCanvas({
           {boards.map((board) => {
             const sheet = placement.sheetForBoard(board);
             const canMove = placement.canMoveBoard(board);
+            const canUndoSheet = placement.canUndoSheet(board);
+            const canRedoSheet = placement.canRedoSheet(board);
             return (
               <div
                 key={board.boardId}
@@ -91,6 +97,66 @@ export function BoardsCanvas({
                 }}
               >
                 <BoardCanvasSheet board={board} onOpen={onBoardOpen} />
+                {canUndoSheet || canRedoSheet ? (
+                  <div
+                    className="our-board-sheet-history"
+                    role="group"
+                    aria-label={`${BOARDS_CONTENT.sheetHistoryControlsLabel}: ${board.name}`}
+                  >
+                    <button
+                      type="button"
+                      className="our-board-sheet-history-button"
+                      aria-label={`${BOARDS_CONTENT.sheetUndoAction}: ${board.name}`}
+                      disabled={!canUndoSheet}
+                      onPointerDown={(event) => event.stopPropagation()}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        placement.undoSheet(board);
+                      }}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                        className="our-board-sheet-history-icon"
+                      >
+                        <path
+                          d="M9 7 4 12l5 5M4 12h9a5 5 0 0 1 5 5v1"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      className="our-board-sheet-history-button"
+                      aria-label={`${BOARDS_CONTENT.sheetRedoAction}: ${board.name}`}
+                      disabled={!canRedoSheet}
+                      onPointerDown={(event) => event.stopPropagation()}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        placement.redoSheet(board);
+                      }}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                        className="our-board-sheet-history-icon"
+                      >
+                        <path
+                          d="m15 7 5 5-5 5M20 12h-9a5 5 0 0 0-5 5v1"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                ) : null}
                 {canMove ? (
                   <button
                     type="button"

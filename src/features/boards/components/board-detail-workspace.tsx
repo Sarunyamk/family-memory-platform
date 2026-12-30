@@ -77,6 +77,7 @@ export function BoardDetailWorkspace({
     stageRef,
     realtimeConnectionId: realtime.connectionId,
     historyStore,
+    onSheetUpdated: (view) => onBoardUpdated(view, ""),
     onObjectAdded,
     onObjectUpdated,
     onObjectDeleted,

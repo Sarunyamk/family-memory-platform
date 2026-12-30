@@ -78,6 +78,7 @@ export function BoardsExplorer({
         boards={wall.items}
         currentUserId={currentUserId}
         canManageAllBoards={canManageAllBoards}
+        historyStore={historyStore}
         fitSignal={wall.fitSignal}
         onBoardOpen={wall.openBoard}
         onBoardUpdated={wall.handleBoardUpdated}

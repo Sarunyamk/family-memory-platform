@@ -1,15 +1,34 @@
 import type { BoardObjectView } from "../types";
 import type { BoardObjectUndoKind } from "./build-board-object-undo-patch";
 
-export type BoardHistoryEntryKind = BoardObjectUndoKind | "create" | "delete";
+export const BOARD_HISTORY_MAX_ENTRIES = 50;
 
-export type BoardHistoryEntry = {
+export type BoardObjectHistoryKind = BoardObjectUndoKind | "create" | "delete";
+export type BoardHistoryEntryKind = BoardObjectHistoryKind | "sheet";
+
+export type BoardObjectHistoryEntry = {
   id: string;
   objectId: string;
-  kind: BoardHistoryEntryKind;
+  kind: BoardObjectHistoryKind;
   before: BoardObjectView | null;
   after: BoardObjectView | null;
 };
+
+export type BoardSheetSnapshot = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+
+export type BoardSheetHistoryEntry = {
+  id: string;
+  kind: "sheet";
+  before: BoardSheetSnapshot;
+  after: BoardSheetSnapshot;
+};
+
+export type BoardHistoryEntry = BoardObjectHistoryEntry | BoardSheetHistoryEntry;
 
 export type BoardHistoryState = {
   undo: BoardHistoryEntry[];
@@ -52,6 +71,10 @@ export function createBoardHistoryStore(): BoardHistoryStore {
   };
 }
 
+export function boardSheetSnapshotsEqual(a: BoardSheetSnapshot, b: BoardSheetSnapshot): boolean {
+  return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+}
+
 export function pushBoardHistoryEntry(
   state: BoardHistoryState,
   entry: BoardHistoryEntry,
@@ -59,6 +82,23 @@ export function pushBoardHistoryEntry(
 ): void {
   state.undo = [...state.undo.slice(-(maxEntries - 1)), entry];
   state.redo = [];
+  if (entry.kind === "sheet") return;
   if (entry.after) state.latestRevisions.set(entry.objectId, entry.after.revision);
   else state.latestRevisions.delete(entry.objectId);
+}
+
+export function pushBoardSheetHistoryEntry(params: {
+  state: BoardHistoryState;
+  before: BoardSheetSnapshot;
+  after: BoardSheetSnapshot;
+  maxEntries: number;
+}): BoardSheetHistoryEntry {
+  const entry: BoardSheetHistoryEntry = {
+    id: globalThis.crypto.randomUUID(),
+    kind: "sheet",
+    before: { ...params.before },
+    after: { ...params.after },
+  };
+  pushBoardHistoryEntry(params.state, entry, params.maxEntries);
+  return entry;
 }

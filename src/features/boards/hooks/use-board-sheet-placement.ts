@@ -5,6 +5,14 @@ import { BOARD_LIMITS } from "@/domain/constants/boards";
 import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import { BOARDS_CONTENT } from "../constants/boards-content";
 import type { BoardListView, BoardView } from "../types";
+import { isBoardRevisionConflict } from "../utils/board-errors";
+import {
+  BOARD_HISTORY_MAX_ENTRIES,
+  boardSheetSnapshotsEqual,
+  pushBoardSheetHistoryEntry,
+  type BoardHistoryStore,
+  type BoardSheetSnapshot,
+} from "../utils/board-history-store";
 import { canManageBoardForViewer } from "../utils/board-permissions";
 import type { BoardSheetRect } from "../utils/find-open-board-sheet-position";
 import { requestUpdateBoardSheetLayout } from "../utils/request-update-board-sheet-layout";
@@ -41,14 +49,23 @@ export function useBoardSheetPlacement(params: {
   currentUserId: string;
   canManageAllBoards: boolean;
   zoom: number;
+  historyStore: BoardHistoryStore;
   onBoardUpdated: (view: BoardView) => void;
   onReloadBoards: () => Promise<void> | void;
 }) {
-  const { familyId, currentUserId, canManageAllBoards, zoom, onBoardUpdated, onReloadBoards } =
-    params;
+  const {
+    familyId,
+    currentUserId,
+    canManageAllBoards,
+    zoom,
+    historyStore,
+    onBoardUpdated,
+    onReloadBoards,
+  } = params;
   const [preview, setPreview] = useState<SheetPreview | null>(null);
   const [savingBoardId, setSavingBoardId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [, setHistoryTick] = useState(0);
   const previewRef = useRef<SheetPreview | null>(null);
   const savingBoardIdRef = useRef<string | null>(null);
   const dragSessionRef = useRef<SheetDragSession | null>(null);
@@ -89,6 +106,19 @@ export function useBoardSheetPlacement(params: {
     });
   }
 
+  function sheetSnapshot(board: BoardListView): BoardSheetSnapshot {
+    return {
+      x: board.sheet.x,
+      y: board.sheet.y,
+      width: board.sheet.width,
+      height: board.sheet.height,
+    };
+  }
+
+  function bumpHistory(): void {
+    setHistoryTick((value) => value + 1);
+  }
+
   function sheetForBoard(board: BoardListView): BoardSheetRect {
     if (preview && preview.boardId === board.boardId) {
       return { ...board.sheet, x: preview.x, y: preview.y };
@@ -97,6 +127,7 @@ export function useBoardSheetPlacement(params: {
   }
 
   async function commitPosition(board: BoardListView, rawX: number, rawY: number): Promise<void> {
+    const beforeSnapshot = sheetSnapshot(board);
     const x = clampSheetCoordinate(rawX, BOARD_LIMITS.sheetXMin, BOARD_LIMITS.sheetXMax);
     const y = clampSheetCoordinate(rawY, BOARD_LIMITS.sheetYMin, BOARD_LIMITS.sheetYMax);
     if (x === board.sheet.x && y === board.sheet.y) {
@@ -125,8 +156,87 @@ export function useBoardSheetPlacement(params: {
       );
       return;
     }
+    const afterSnapshot: BoardSheetSnapshot = {
+      x: envelope.data.sheet.x,
+      y: envelope.data.sheet.y,
+      width: envelope.data.sheet.width,
+      height: envelope.data.sheet.height,
+    };
+    pushBoardSheetHistoryEntry({
+      state: historyStore.get(board.boardId),
+      before: beforeSnapshot,
+      after: afterSnapshot,
+      maxEntries: BOARD_HISTORY_MAX_ENTRIES,
+    });
+    bumpHistory();
     updatePreview(null);
     onBoardUpdated(envelope.data);
+  }
+
+  async function applyHistoryMove(board: BoardListView, direction: "undo" | "redo"): Promise<void> {
+    if (!canMoveBoard(board) || savingBoardIdRef.current === board.boardId) return;
+    const state = historyStore.get(board.boardId);
+    const stack = direction === "undo" ? state.undo : state.redo;
+    const entry = stack[stack.length - 1];
+    if (!entry || entry.kind !== "sheet") return;
+    const expectedCurrent = direction === "undo" ? entry.after : entry.before;
+    const target = direction === "undo" ? entry.before : entry.after;
+    const conflictNotice =
+      direction === "undo" ? BOARDS_CONTENT.undoConflictNotice : BOARDS_CONTENT.redoConflictNotice;
+    function dropConflictedEntry(): void {
+      if (direction === "undo") state.undo = state.undo.slice(0, -1);
+      else state.redo = state.redo.slice(0, -1);
+      bumpHistory();
+      setErrorMessage(conflictNotice);
+    }
+    if (!boardSheetSnapshotsEqual(sheetSnapshot(board), expectedCurrent)) {
+      dropConflictedEntry();
+      return;
+    }
+    setSaving(board.boardId);
+    setErrorMessage(null);
+    const envelope = await requestUpdateBoardSheetLayout({
+      familyId,
+      boardId: board.boardId,
+      input: {
+        ...target,
+        expectedSpaceRevision: board.spaceRevision,
+      },
+      idempotencyKey: globalThis.crypto.randomUUID(),
+    });
+    setSaving(null);
+    if (!envelope.ok) {
+      if (isBoardRevisionConflict(envelope.error)) {
+        dropConflictedEntry();
+        return;
+      }
+      setErrorMessage(
+        `${BOARDS_CONTENT.placementErrorPrefix}${formatApiErrorNotice(envelope.error)}`,
+      );
+      return;
+    }
+    if (direction === "undo") {
+      state.undo = state.undo.slice(0, -1);
+      state.redo = [...state.redo.slice(-(BOARD_HISTORY_MAX_ENTRIES - 1)), entry];
+    } else {
+      state.redo = state.redo.slice(0, -1);
+      state.undo = [...state.undo.slice(-(BOARD_HISTORY_MAX_ENTRIES - 1)), entry];
+    }
+    bumpHistory();
+    updatePreview(null);
+    onBoardUpdated(envelope.data);
+  }
+
+  function canUndoSheet(board: BoardListView): boolean {
+    if (savingBoardId === board.boardId || !canMoveBoard(board)) return false;
+    const stack = historyStore.get(board.boardId).undo;
+    return stack[stack.length - 1]?.kind === "sheet";
+  }
+
+  function canRedoSheet(board: BoardListView): boolean {
+    if (savingBoardId === board.boardId || !canMoveBoard(board)) return false;
+    const stack = historyStore.get(board.boardId).redo;
+    return stack[stack.length - 1]?.kind === "sheet";
   }
 
   function scheduleKeyboardCommit(board: BoardListView, x: number, y: number): void {
@@ -273,6 +383,14 @@ export function useBoardSheetPlacement(params: {
     errorMessage,
     sheetForBoard,
     canMoveBoard,
+    canUndoSheet,
+    canRedoSheet,
+    undoSheet: (board: BoardListView) => {
+      void applyHistoryMove(board, "undo");
+    },
+    redoSheet: (board: BoardListView) => {
+      void applyHistoryMove(board, "redo");
+    },
     getHandleProps,
     reload,
   };
