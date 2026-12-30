@@ -13,6 +13,15 @@ describe("API access log", () => {
     expect(normalizeAccessLogRoute(url)).toBe("/api/families/:id/boards/:id");
   });
 
+  it("redacts Better Auth reset-password path tokens", () => {
+    const url = new URL(
+      "http://localhost:3000/api/auth/reset-password/secret-token-123?callbackURL=/login",
+    );
+    expect(normalizeAccessLogRoute(url)).toBe("/api/auth/reset-password/:token");
+    const other = new URL("http://localhost:3000/api/auth/sign-in/username");
+    expect(normalizeAccessLogRoute(other)).toBe("/api/auth/sign-in/username");
+  });
+
   it("classifies status codes into stable outcome labels", () => {
     expect(classifyAccessOutcome(200)).toBe("success");
     expect(classifyAccessOutcome(204)).toBe("success");

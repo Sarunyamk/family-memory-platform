@@ -7,7 +7,6 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 const apiRoot = path.join(repoRoot, "src/app/api");
 
 const EXEMPTIONS = new Map([
-  ["auth/[...all]/route.ts", "Auth catch-all delegates to handleAuthRequest (separate boundary)"],
   ["health/route.ts", "Health probe intentionally excluded from access logging"],
   [
     "security/csp-report/route.ts",
@@ -35,7 +34,13 @@ describe("API access-log coverage", () => {
       if (!source.includes("runApiRoute(request, requestId")) missing.push(relative);
     }
     expect(missing).toEqual([]);
-    expect(EXEMPTIONS.size).toBe(3);
+    expect(EXEMPTIONS.size).toBe(2);
+  });
+
+  it("wires the auth catch-all through runApiRoute with the shared requestId", () => {
+    const source = fs.readFileSync(path.join(apiRoot, "auth/[...all]/route.ts"), "utf8");
+    expect(source).toContain("runApiRoute(request, requestId");
+    expect(source).toContain("handleAuthRequest(request, requestId)");
   });
 
   it("keeps runApiRoute signature request-aware and logs access + redacted errors", () => {

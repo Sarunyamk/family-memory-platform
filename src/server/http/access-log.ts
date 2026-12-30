@@ -3,9 +3,11 @@ import { logServerInfo } from "@/server/observability/server-logger";
 export type ApiAccessOutcome = "success" | "redirect" | "client_error" | "server_error";
 
 const UUID_PATTERN = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+const RESET_PASSWORD_TOKEN_PATTERN = /^(\/api\/auth\/reset-password)\/[^/]+/i;
 
 export function normalizeAccessLogRoute(url: URL): string {
-  return url.pathname.replace(UUID_PATTERN, ":id");
+  const redactedAuthPath = url.pathname.replace(RESET_PASSWORD_TOKEN_PATTERN, "$1/:token");
+  return redactedAuthPath.replace(UUID_PATTERN, ":id");
 }
 
 export function classifyAccessOutcome(status: number): ApiAccessOutcome {

@@ -83,8 +83,10 @@ async function rejectNonPolicyPassphrase(
   );
 }
 
-export async function handleAuthRequest(request: Request): Promise<Response> {
-  const requestId = randomUUID();
+export async function handleAuthRequest(
+  request: Request,
+  requestId: string = randomUUID(),
+): Promise<Response> {
   const url = new URL(request.url);
 
   // Public sign-up stays disabled; users are provisioned through invites/ops.
