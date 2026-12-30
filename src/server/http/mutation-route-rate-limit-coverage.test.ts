@@ -25,6 +25,10 @@ const ALLOWED_EXEMPTIONS = new Map([
     "auth/invitations/redeem/route.ts",
     "Public invite redeem is guarded by guardInvitePublicRateLimit (per-IP 30/15m)",
   ],
+  [
+    "security/csp-report/route.ts",
+    "Browser CSP reports have no user session; consumeCspReportRateLimit caps per IP",
+  ],
 ]);
 
 function listRouteFiles(directory: string): string[] {
@@ -61,7 +65,17 @@ describe("mutation route per-user rate-limit coverage", () => {
     expect(sessionSource).toMatch(
       /guardMutationUserRateLimit\s*\(\s*request\s*,\s*db\s*,\s*current\.user\.id\s*\)/,
     );
-    expect(ALLOWED_EXEMPTIONS.size).toBe(4);
+    expect(ALLOWED_EXEMPTIONS.size).toBe(5);
+  });
+
+  it("keeps the CSP report exemption wired to the dedicated IP limiter and body cap", () => {
+    const routeSource = fs.readFileSync(
+      path.join(repoRoot, "src/app/api/security/csp-report/route.ts"),
+      "utf8",
+    );
+    expect(routeSource).toContain("consumeCspReportRateLimit");
+    expect(routeSource).toContain("readLimitedTextBody");
+    expect(routeSource).toContain("CSP_REPORT_MAX_BYTES");
   });
 
   it("substitutes the dedicated read-like media access bucket for the media access route", () => {

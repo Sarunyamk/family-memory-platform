@@ -1,3 +1,5 @@
+import { CSP_REPORT_PATH } from "./csp-report";
+
 export type SecurityHeader = { key: string; value: string };
 
 export type SecurityHeaderOptions = {
@@ -53,6 +55,7 @@ export function buildContentSecurityPolicy(options: SecurityHeaderOptions): stri
     "manifest-src 'self'",
     "worker-src 'self' blob:",
   ];
+  if (!options.isDev) directives.push(`report-uri ${CSP_REPORT_PATH}`);
   if (options.isHttps) directives.push("upgrade-insecure-requests");
   return directives.join("; ");
 }

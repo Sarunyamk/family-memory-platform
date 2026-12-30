@@ -20,6 +20,7 @@ describe("security headers", () => {
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("base-uri 'self'");
     expect(csp).toContain("form-action 'self'");
+    expect(csp).toContain("report-uri /api/security/csp-report");
     expect(csp).not.toContain("upgrade-insecure-requests");
   });
 
@@ -32,6 +33,7 @@ describe("security headers", () => {
     expect(devCsp).toContain("script-src 'self' 'unsafe-inline' 'unsafe-eval'");
     expect(devCsp).toContain("connect-src 'self' ws: wss:");
     expect(devCsp).toContain("img-src 'self' data: blob: https: http:");
+    expect(devCsp).not.toContain("report-uri");
 
     const httpsCsp = buildContentSecurityPolicy({
       isDev: false,

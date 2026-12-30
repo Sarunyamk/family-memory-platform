@@ -17,6 +17,10 @@ const ALLOWED_EXEMPTIONS = new Map([
     "auth/[...all]/route.ts",
     "handleAuthRequest enforces origin + CSRF before delegating to Better Auth",
   ],
+  [
+    "security/csp-report/route.ts",
+    "Browser CSP reports carry no CSRF token/session; body capped, per-IP limited, redacted logging only",
+  ],
 ]);
 
 function listRouteFiles(directory: string): string[] {
