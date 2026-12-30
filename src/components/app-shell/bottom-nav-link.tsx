@@ -15,7 +15,7 @@ export function BottomNavLink({ item, active }: BottomNavLinkProps) {
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={joinClassNames(
-        "relative isolate flex min-h-16 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-center text-meta transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus",
+        "relative isolate flex min-h-16 flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 text-center text-[11px] leading-tight transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus sm:text-meta",
         active ? "font-semibold text-primary" : "font-medium text-foreground",
       )}
     >

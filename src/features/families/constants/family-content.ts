@@ -4,6 +4,7 @@ export const FAMILY_NAV_LABELS = {
   tree: "แผนผัง",
   memories: "ความทรงจำ",
   lifeBooks: "Life Book",
+  boards: "บอร์ด",
 } as const;
 
 export const FAMILY_CONTENT = {
@@ -17,6 +18,7 @@ export const FAMILY_CONTENT = {
   familyTreeLinkLabel: "ดูแผนผังครอบครัว",
   familyMemoriesLinkLabel: "ความทรงจำ",
   familyLifeBooksLinkLabel: "ชั้นหนังสือ Life Book",
+  familyBoardsLinkLabel: "บอร์ดความทรงจำ",
   familyMediaLinkLabel: "คลังสื่อ",
   familyNoRoleLabel: "ผู้ดูแลระบบแพลตฟอร์ม",
   accountTitle: "บัญชีของฉัน",

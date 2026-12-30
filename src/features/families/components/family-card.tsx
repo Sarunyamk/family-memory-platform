@@ -48,6 +48,9 @@ export function FamilyCard({ family }: { family: ViewerFamilyContext }) {
         <ButtonLink href={`/families/${family.id}/life-books`} variant="secondary">
           {FAMILY_CONTENT.familyLifeBooksLinkLabel}
         </ButtonLink>
+        <ButtonLink href={`/families/${family.id}/boards`} variant="secondary">
+          {FAMILY_CONTENT.familyBoardsLinkLabel}
+        </ButtonLink>
         <ButtonLink href={`/families/${family.id}/media`} variant="ghost">
           {FAMILY_CONTENT.familyMediaLinkLabel}
         </ButtonLink>
