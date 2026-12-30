@@ -116,6 +116,8 @@ export const BOARDS_CONTENT = {
   fitViewAction: "แสดงทุกแผ่น",
   placementHandlePrefix: "ย้ายแผ่น",
   placementHandleHint: "ลากเพื่อย้ายตำแหน่ง หรือโฟกัสแล้วใช้ปุ่มลูกศร (Shift เพื่อย้ายไกลขึ้น)",
+  resizeHandlePrefix: "ปรับขนาดแผ่น",
+  resizeHandleHint: "ลากมุมเพื่อปรับขนาดแผ่น หรือโฟกัสแล้วใช้ปุ่มลูกศร (Shift เพื่อปรับไกลขึ้น)",
   sheetHistoryControlsLabel: "ประวัติการจัดวางแผ่น",
   sheetUndoAction: "ย้อนการจัดวาง",
   sheetRedoAction: "ทำซ้ำการจัดวาง",

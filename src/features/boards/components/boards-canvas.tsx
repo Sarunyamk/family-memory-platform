@@ -158,28 +158,52 @@ export function BoardsCanvas({
                   </div>
                 ) : null}
                 {canMove ? (
-                  <button
-                    type="button"
-                    className="our-board-sheet-drag-handle"
-                    aria-label={`${BOARDS_CONTENT.placementHandlePrefix}: ${board.name}`}
-                    title={BOARDS_CONTENT.placementHandleHint}
-                    {...placement.getHandleProps(board)}
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                      className="our-board-sheet-drag-icon"
+                  <>
+                    <button
+                      type="button"
+                      className="our-board-sheet-drag-handle"
+                      aria-label={`${BOARDS_CONTENT.placementHandlePrefix}: ${board.name}`}
+                      title={BOARDS_CONTENT.placementHandleHint}
+                      {...placement.getHandleProps(board)}
                     >
-                      <path
-                        d="M12 3.5v17M3.5 12h17M12 3.5 9.5 6M12 3.5 14.5 6M12 20.5 9.5 18M12 20.5l2.5-2.5M3.5 12 6 9.5M3.5 12 6 14.5M20.5 12 18 9.5M20.5 12 18 14.5"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </button>
+                      <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                        className="our-board-sheet-drag-icon"
+                      >
+                        <path
+                          d="M12 3.5v17M3.5 12h17M12 3.5 9.5 6M12 3.5 14.5 6M12 20.5 9.5 18M12 20.5l2.5-2.5M3.5 12 6 9.5M3.5 12 6 14.5M20.5 12 18 9.5M20.5 12 18 14.5"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      className="our-board-sheet-resize-handle"
+                      aria-label={`${BOARDS_CONTENT.resizeHandlePrefix}: ${board.name}`}
+                      title={BOARDS_CONTENT.resizeHandleHint}
+                      {...placement.getResizeHandleProps(board)}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                        className="our-board-sheet-resize-icon"
+                      >
+                        <path
+                          d="M4 8v12h12M4 12v8h8M4 16v4h4"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  </>
                 ) : null}
               </div>
             );

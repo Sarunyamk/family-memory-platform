@@ -14,10 +14,16 @@ import {
   type BoardSheetSnapshot,
 } from "../utils/board-history-store";
 import { canManageBoardForViewer } from "../utils/board-permissions";
+import {
+  clampBoardSheetHeight,
+  clampBoardSheetWidth,
+  resizeBoardSheetByDelta,
+  resizeBoardSheetByKeyboard,
+} from "../utils/board-sheet-resize";
 import type { BoardSheetRect } from "../utils/find-open-board-sheet-position";
 import { requestUpdateBoardSheetLayout } from "../utils/request-update-board-sheet-layout";
 
-type SheetPreview = { boardId: string; x: number; y: number };
+type SheetPreview = { boardId: string; x: number; y: number; width: number; height: number };
 
 type SheetDragSession = {
   pointerId: number;
@@ -26,6 +32,17 @@ type SheetDragSession = {
   startClientY: number;
   startX: number;
   startY: number;
+  zoom: number;
+  moved: boolean;
+};
+
+type SheetResizeSession = {
+  pointerId: number;
+  boardId: string;
+  startClientX: number;
+  startClientY: number;
+  startWidth: number;
+  startHeight: number;
   zoom: number;
   moved: boolean;
 };
@@ -40,9 +57,10 @@ function clampSheetCoordinate(value: number, min: number, max: number): number {
 }
 
 /**
- * Manager-only board sheet placement on the family canvas: pointer drag via
- * the sheet handle, keyboard arrow movement on the focused handle, optimistic
- * preview position, and PUT sheet-layout persistence with expectedSpaceRevision.
+ * Manager-only board sheet placement on the family canvas: pointer drag and
+ * keyboard movement, bottom-right corner resize, optimistic previews, PUT
+ * sheet-layout persistence with expectedSpaceRevision, and shared per-board
+ * undo/redo history.
  */
 export function useBoardSheetPlacement(params: {
   familyId: string;
@@ -69,6 +87,7 @@ export function useBoardSheetPlacement(params: {
   const previewRef = useRef<SheetPreview | null>(null);
   const savingBoardIdRef = useRef<string | null>(null);
   const dragSessionRef = useRef<SheetDragSession | null>(null);
+  const resizeSessionRef = useRef<SheetResizeSession | null>(null);
   const timersRef = useRef<Map<string, number>>(new Map());
 
   useEffect(
@@ -115,22 +134,40 @@ export function useBoardSheetPlacement(params: {
     };
   }
 
+  function currentSheet(board: BoardListView): SheetPreview {
+    const current = previewRef.current;
+    if (current && current.boardId === board.boardId) return current;
+    return { boardId: board.boardId, ...sheetSnapshot(board) };
+  }
+
   function bumpHistory(): void {
     setHistoryTick((value) => value + 1);
   }
 
   function sheetForBoard(board: BoardListView): BoardSheetRect {
     if (preview && preview.boardId === board.boardId) {
-      return { ...board.sheet, x: preview.x, y: preview.y };
+      return {
+        x: preview.x,
+        y: preview.y,
+        width: preview.width,
+        height: preview.height,
+      };
     }
     return board.sheet;
   }
 
-  async function commitPosition(board: BoardListView, rawX: number, rawY: number): Promise<void> {
+  async function commitSheet(board: BoardListView, target: SheetPreview): Promise<void> {
     const beforeSnapshot = sheetSnapshot(board);
-    const x = clampSheetCoordinate(rawX, BOARD_LIMITS.sheetXMin, BOARD_LIMITS.sheetXMax);
-    const y = clampSheetCoordinate(rawY, BOARD_LIMITS.sheetYMin, BOARD_LIMITS.sheetYMax);
-    if (x === board.sheet.x && y === board.sheet.y) {
+    const x = clampSheetCoordinate(target.x, BOARD_LIMITS.sheetXMin, BOARD_LIMITS.sheetXMax);
+    const y = clampSheetCoordinate(target.y, BOARD_LIMITS.sheetYMin, BOARD_LIMITS.sheetYMax);
+    const width = clampBoardSheetWidth(target.width);
+    const height = clampBoardSheetHeight(target.height);
+    if (
+      x === board.sheet.x &&
+      y === board.sheet.y &&
+      width === board.sheet.width &&
+      height === board.sheet.height
+    ) {
       updatePreview(null);
       return;
     }
@@ -142,8 +179,8 @@ export function useBoardSheetPlacement(params: {
       input: {
         x,
         y,
-        width: board.sheet.width,
-        height: board.sheet.height,
+        width,
+        height,
         expectedSpaceRevision: board.spaceRevision,
       },
       idempotencyKey: globalThis.crypto.randomUUID(),
@@ -239,16 +276,13 @@ export function useBoardSheetPlacement(params: {
     return stack[stack.length - 1]?.kind === "sheet";
   }
 
-  function scheduleKeyboardCommit(board: BoardListView, x: number, y: number): void {
+  function scheduleKeyboardCommit(board: BoardListView): void {
     clearBoardTimer(board.boardId);
     const timer = window.setTimeout(() => {
       timersRef.current.delete(board.boardId);
       const currentPreview = previewRef.current;
-      const target =
-        currentPreview && currentPreview.boardId === board.boardId
-          ? { x: currentPreview.x, y: currentPreview.y }
-          : { x, y };
-      void commitPosition(board, target.x, target.y);
+      if (!currentPreview || currentPreview.boardId !== board.boardId) return;
+      void commitSheet(board, currentPreview);
     }, KEYBOARD_COMMIT_DELAY_MS);
     timersRef.current.set(board.boardId, timer);
   }
@@ -259,11 +293,7 @@ export function useBoardSheetPlacement(params: {
     event.preventDefault();
     event.stopPropagation();
     clearBoardTimer(board.boardId);
-    const currentPreview = previewRef.current;
-    const startX =
-      currentPreview && currentPreview.boardId === board.boardId ? currentPreview.x : board.sheet.x;
-    const startY =
-      currentPreview && currentPreview.boardId === board.boardId ? currentPreview.y : board.sheet.y;
+    const current = currentSheet(board);
     try {
       event.currentTarget.setPointerCapture(event.pointerId);
     } catch {
@@ -274,8 +304,8 @@ export function useBoardSheetPlacement(params: {
       boardId: board.boardId,
       startClientX: event.clientX,
       startClientY: event.clientY,
-      startX,
-      startY,
+      startX: current.x,
+      startY: current.y,
       zoom: zoom > 0 ? zoom : 1,
       moved: false,
     };
@@ -290,6 +320,7 @@ export function useBoardSheetPlacement(params: {
     const deltaY = event.clientY - session.startClientY;
     if (!session.moved && Math.hypot(deltaX, deltaY) < DRAG_THRESHOLD_PX) return;
     session.moved = true;
+    const current = currentSheet(board);
     updatePreview({
       boardId: board.boardId,
       x: clampSheetCoordinate(
@@ -302,6 +333,8 @@ export function useBoardSheetPlacement(params: {
         BOARD_LIMITS.sheetYMin,
         BOARD_LIMITS.sheetYMax,
       ),
+      width: current.width,
+      height: current.height,
     });
   }
 
@@ -324,7 +357,7 @@ export function useBoardSheetPlacement(params: {
     }
     const currentPreview = previewRef.current;
     if (commit && session.moved && currentPreview && currentPreview.boardId === board.boardId) {
-      void commitPosition(board, currentPreview.x, currentPreview.y);
+      void commitSheet(board, currentPreview);
       return;
     }
     updatePreview(null);
@@ -338,9 +371,7 @@ export function useBoardSheetPlacement(params: {
     event.preventDefault();
     event.stopPropagation();
     if (!canMoveBoard(board) || savingBoardIdRef.current === board.boardId) return;
-    const currentPreview = previewRef.current;
-    const current =
-      currentPreview && currentPreview.boardId === board.boardId ? currentPreview : board.sheet;
+    const current = currentSheet(board);
     const nextX = clampSheetCoordinate(
       current.x + deltaX,
       BOARD_LIMITS.sheetXMin,
@@ -352,8 +383,124 @@ export function useBoardSheetPlacement(params: {
       BOARD_LIMITS.sheetYMax,
     );
     if (nextX === current.x && nextY === current.y) return;
-    updatePreview({ boardId: board.boardId, x: nextX, y: nextY });
-    scheduleKeyboardCommit(board, nextX, nextY);
+    updatePreview({
+      boardId: board.boardId,
+      x: nextX,
+      y: nextY,
+      width: current.width,
+      height: current.height,
+    });
+    scheduleKeyboardCommit(board);
+  }
+
+  function handleResizePointerDown(
+    event: PointerEvent<HTMLButtonElement>,
+    board: BoardListView,
+  ): void {
+    if (!canMoveBoard(board) || savingBoardIdRef.current === board.boardId) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    clearBoardTimer(board.boardId);
+    const current = currentSheet(board);
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // Capture failure still allows resizing while the pointer stays on the handle.
+    }
+    resizeSessionRef.current = {
+      pointerId: event.pointerId,
+      boardId: board.boardId,
+      startClientX: event.clientX,
+      startClientY: event.clientY,
+      startWidth: current.width,
+      startHeight: current.height,
+      zoom: zoom > 0 ? zoom : 1,
+      moved: false,
+    };
+  }
+
+  function handleResizePointerMove(
+    event: PointerEvent<HTMLButtonElement>,
+    board: BoardListView,
+  ): void {
+    const session = resizeSessionRef.current;
+    if (!session || session.pointerId !== event.pointerId || session.boardId !== board.boardId) {
+      return;
+    }
+    const deltaX = event.clientX - session.startClientX;
+    const deltaY = event.clientY - session.startClientY;
+    if (!session.moved && Math.hypot(deltaX, deltaY) < DRAG_THRESHOLD_PX) return;
+    session.moved = true;
+    const size = resizeBoardSheetByDelta({
+      width: session.startWidth,
+      height: session.startHeight,
+      deltaX,
+      deltaY,
+      zoom: session.zoom,
+    });
+    const current = currentSheet(board);
+    updatePreview({
+      boardId: board.boardId,
+      x: current.x,
+      y: current.y,
+      width: size.width,
+      height: size.height,
+    });
+  }
+
+  function finishResizeDrag(
+    event: PointerEvent<HTMLButtonElement>,
+    board: BoardListView,
+    commit: boolean,
+  ): void {
+    const session = resizeSessionRef.current;
+    if (!session || session.pointerId !== event.pointerId || session.boardId !== board.boardId) {
+      return;
+    }
+    resizeSessionRef.current = null;
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      try {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      } catch {
+        // Ignore capture release failures during cancel/unmount.
+      }
+    }
+    const currentPreview = previewRef.current;
+    if (commit && session.moved && currentPreview && currentPreview.boardId === board.boardId) {
+      void commitSheet(board, currentPreview);
+      return;
+    }
+    updatePreview(null);
+  }
+
+  function handleResizeKeyDown(
+    event: KeyboardEvent<HTMLButtonElement>,
+    board: BoardListView,
+  ): void {
+    const step = event.shiftKey ? KEYBOARD_STEP_LARGE_WORLD : KEYBOARD_STEP_WORLD;
+    const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
+    if (!keys.includes(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (!canMoveBoard(board) || savingBoardIdRef.current === board.boardId) return;
+    const current = currentSheet(board);
+    const size = resizeBoardSheetByKeyboard({
+      width: current.width,
+      height: current.height,
+      key: event.key,
+      step,
+    });
+    if (!size) return;
+    if (size.width === current.width && size.height === current.height) return;
+    updatePreview({
+      boardId: board.boardId,
+      x: current.x,
+      y: current.y,
+      width: size.width,
+      height: size.height,
+    });
+    scheduleKeyboardCommit(board);
   }
 
   function getHandleProps(board: BoardListView) {
@@ -368,6 +515,22 @@ export function useBoardSheetPlacement(params: {
       onPointerCancel: (event: PointerEvent<HTMLButtonElement>) =>
         finishPointerDrag(event, board, false),
       onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => handleKeyDown(event, board),
+    };
+  }
+
+  function getResizeHandleProps(board: BoardListView) {
+    const disabled = savingBoardId === board.boardId;
+    return {
+      disabled,
+      "aria-busy": disabled,
+      onPointerDown: (event: PointerEvent<HTMLButtonElement>) =>
+        handleResizePointerDown(event, board),
+      onPointerMove: (event: PointerEvent<HTMLButtonElement>) =>
+        handleResizePointerMove(event, board),
+      onPointerUp: (event: PointerEvent<HTMLButtonElement>) => finishResizeDrag(event, board, true),
+      onPointerCancel: (event: PointerEvent<HTMLButtonElement>) =>
+        finishResizeDrag(event, board, false),
+      onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => handleResizeKeyDown(event, board),
     };
   }
 
@@ -392,6 +555,7 @@ export function useBoardSheetPlacement(params: {
       void applyHistoryMove(board, "redo");
     },
     getHandleProps,
+    getResizeHandleProps,
     reload,
   };
 }

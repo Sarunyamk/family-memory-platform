@@ -4899,6 +4899,7 @@
 
   .our-board-canvas-sheet,
   .our-board-sheet-drag-handle,
+  .our-board-sheet-resize-handle,
   .our-board-sheet-history-button,
   .our-board-theme-option,
   .our-board-pill,
@@ -5234,6 +5235,52 @@
 }
 
 .our-board-sheet-drag-handle:hover .our-board-sheet-drag-icon {
+  background: var(--or-primary-soft);
+}
+
+.our-board-sheet-resize-handle {
+  position: absolute;
+  left: calc(4px * var(--canvas-inv-zoom, 1));
+  bottom: calc(4px * var(--canvas-inv-zoom, 1));
+  z-index: 5;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--or-radius-pill);
+  padding: 0;
+  background: transparent;
+  color: var(--or-primary);
+  cursor: nesw-resize;
+  touch-action: none;
+  transform: scale(var(--canvas-inv-zoom, 1));
+  transform-origin: bottom left;
+  transition: opacity 150ms ease;
+}
+
+.our-board-sheet-resize-handle:focus-visible {
+  outline: 3px solid var(--or-focus);
+  outline-offset: 2px;
+}
+
+.our-board-sheet-resize-handle:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.our-board-sheet-resize-icon {
+  width: 32px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb, var(--or-primary) 42%, var(--or-border));
+  border-radius: var(--or-radius-pill);
+  padding: 6px;
+  background: color-mix(in srgb, var(--or-surface) 96%, transparent);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--or-ink) 26%, transparent);
+  transition: background-color 150ms ease;
+}
+
+.our-board-sheet-resize-handle:hover .our-board-sheet-resize-icon {
   background: var(--or-primary-soft);
 }
 
