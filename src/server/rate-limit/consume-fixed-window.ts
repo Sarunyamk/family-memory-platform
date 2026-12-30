@@ -13,6 +13,12 @@ export type FixedWindowRateLimitInput = {
   now?: Date;
 };
 
+export type FixedWindowRateLimitStatus = {
+  limited: boolean;
+  count: number;
+  retryAfterSeconds: number;
+};
+
 type RateLimitRow = {
   count: number;
   lastRequest: bigint | number | string;
@@ -57,5 +63,37 @@ export async function consumeFixedWindowRateLimit(
     allowed: count <= input.max,
     count,
     retryAfterSeconds,
+  };
+}
+
+/**
+ * Read-only status check for windows whose counter is incremented only on
+ * failures (for example account login lockout). Rejected attempts do not move
+ * the window; expired rows are treated as absent.
+ */
+export async function peekFixedWindowRateLimit(
+  db: PrismaClient,
+  input: FixedWindowRateLimitInput,
+): Promise<FixedWindowRateLimitStatus> {
+  const row = await db.rateLimit.findUnique({
+    where: { key: input.key },
+    select: { count: true, lastRequest: true },
+  });
+  if (!row) return { limited: false, count: 0, retryAfterSeconds: 0 };
+
+  const nowMs = (input.now ?? new Date()).getTime();
+  const windowMs = input.windowSeconds * 1000;
+  const lastRequestMs = Number(row.lastRequest);
+  if (lastRequestMs + windowMs <= nowMs) {
+    return { limited: false, count: 0, retryAfterSeconds: 0 };
+  }
+
+  const limited = row.count >= input.max;
+  return {
+    limited,
+    count: row.count,
+    retryAfterSeconds: limited
+      ? Math.max(1, Math.ceil((lastRequestMs + windowMs - nowMs) / 1000))
+      : 0,
   };
 }

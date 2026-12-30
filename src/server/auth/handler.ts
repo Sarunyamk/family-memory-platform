@@ -4,10 +4,19 @@ import { AUTH_BASE_PATH, AUTH_SIGN_UP_PATH_PREFIX, CSRF_HEADER_NAME } from "@/li
 import { isAllowedCsrfRequest } from "@/lib/security/csrf";
 import { getPrisma } from "@/server/db/prisma";
 import { getServerEnv } from "@/server/env";
-import { invalidCredentialsError, validationFailedError } from "@/server/http/api-errors";
+import {
+  invalidCredentialsError,
+  rateLimitedError,
+  validationFailedError,
+} from "@/server/http/api-errors";
 import { apiErrorResponse } from "@/server/http/api-error-response";
 import { normalizeAuthErrorResponse } from "./auth-error-envelope";
 import { getAuth } from "./config";
+import {
+  checkLoginAccountRateLimit,
+  clearLoginAccountFailures,
+  recordLoginAccountFailure,
+} from "./login-rate-limit";
 import {
   invalidCsrfResponse,
   invalidOriginResponse,
@@ -18,6 +27,19 @@ import { enforceSessionPolicy } from "./session-policy-store";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+async function readSignInUsername(request: Request): Promise<string | null> {
+  if (request.method !== "POST") return null;
+  const url = new URL(request.url);
+  if (url.pathname !== `${AUTH_BASE_PATH}/sign-in/username`) return null;
+  try {
+    const body = await request.clone().json();
+    if (!isRecord(body) || typeof body.username !== "string") return null;
+    return body.username;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -86,8 +108,26 @@ export async function handleAuthRequest(request: Request): Promise<Response> {
   });
   if (!csrfAllowed) return invalidCsrfResponse(requestId);
 
+  const db = getPrisma();
+  const signInUsername = await readSignInUsername(request);
+  const accountRateLimitParams = signInUsername
+    ? { username: signInUsername, secret: env.BETTER_AUTH_SECRET }
+    : null;
+
+  if (accountRateLimitParams) {
+    const status = await checkLoginAccountRateLimit(db, accountRateLimitParams);
+    if (status.limited) {
+      return apiErrorResponse(rateLimitedError(status.retryAfterSeconds), requestId);
+    }
+  }
+
   const passphraseRejection = await rejectNonPolicyPassphrase(request, requestId);
-  if (passphraseRejection) return passphraseRejection;
+  if (passphraseRejection) {
+    if (accountRateLimitParams) {
+      await recordLoginAccountFailure(db, accountRateLimitParams);
+    }
+    return passphraseRejection;
+  }
 
   const auth = getAuth();
 
@@ -97,7 +137,7 @@ export async function handleAuthRequest(request: Request): Promise<Response> {
       const sessionId = current?.session?.id;
       if (sessionId) {
         // Enforce idle/absolute policy before auth handlers read the session.
-        await enforceSessionPolicy(getPrisma(), sessionId);
+        await enforceSessionPolicy(db, sessionId);
       }
     } catch {
       // Malformed/expired cookies should be handled by Better Auth itself.
@@ -105,5 +145,12 @@ export async function handleAuthRequest(request: Request): Promise<Response> {
   }
 
   const response = await auth.handler(request);
+  if (accountRateLimitParams) {
+    if (response.status === 401) {
+      await recordLoginAccountFailure(db, accountRateLimitParams);
+    } else if (response.ok) {
+      await clearLoginAccountFailures(db, accountRateLimitParams);
+    }
+  }
   return normalizeAuthErrorResponse(response, requestId);
 }

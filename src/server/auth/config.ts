@@ -55,8 +55,8 @@ export function createAuth(db: PrismaClient = getPrisma()) {
       max: AUTH_RATE_LIMITS.global.max,
       customRules: {
         "/sign-in/username": {
-          window: AUTH_RATE_LIMITS.loginUsername.windowSeconds,
-          max: AUTH_RATE_LIMITS.loginUsername.max,
+          window: AUTH_RATE_LIMITS.loginByIp.windowSeconds,
+          max: AUTH_RATE_LIMITS.loginByIp.max,
         },
         "/change-password": {
           window: AUTH_RATE_LIMITS.changePassword.windowSeconds,

@@ -28,7 +28,8 @@ export const AUTH_SESSION_POLICY = {
 
 export const AUTH_RATE_LIMITS = {
   global: { windowSeconds: 60, max: 100 },
-  loginUsername: { windowSeconds: 15 * 60, max: 5 },
+  loginByIp: { windowSeconds: 15 * 60, max: 30 },
+  loginByAccount: { windowSeconds: 15 * 60, max: 5 },
   changePassword: { windowSeconds: 15 * 60, max: 5 },
   invitePublicByIp: { windowSeconds: 15 * 60, max: 30 },
 } as const;

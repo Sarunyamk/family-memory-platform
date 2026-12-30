@@ -5,6 +5,7 @@ import { getPrisma } from "@/server/db/prisma";
 import { applyTestCsrfHeaders } from "@/server/http/csrf-test-headers";
 import { createAuth, getAuth, resetAuthCacheForTests } from "./config";
 import { handleAuthRequest } from "./handler";
+import { LOGIN_ACCOUNT_RATE_LIMIT_KEY_PREFIX } from "./login-rate-limit";
 
 const runDbTests = process.env.RUN_DB_TESTS === "1" && Boolean(process.env.DATABASE_URL);
 const BASE = "http://localhost:3000";
@@ -52,6 +53,7 @@ async function callAuth(
   return {
     status: response.status,
     json,
+    retryAfter: response.headers.get("retry-after"),
     setCookie: response.headers.get("set-cookie") ?? "",
     cookie: (response.headers.get("set-cookie") ?? "").split(";")[0] ?? "",
   };
@@ -104,7 +106,14 @@ describe.runIf(runDbTests)("auth foundation (integration)", () => {
   });
 
   afterAll(async () => {
-    await prisma.rateLimit.deleteMany({ where: { key: { contains: "/sign-in/username" } } });
+    await prisma.rateLimit.deleteMany({
+      where: {
+        OR: [
+          { key: { contains: "/sign-in/username" } },
+          { key: { startsWith: LOGIN_ACCOUNT_RATE_LIMIT_KEY_PREFIX } },
+        ],
+      },
+    });
     await prisma.user.deleteMany({ where: { email: { startsWith: PREFIX } } });
     resetAuthCacheForTests();
     await prisma.$disconnect();
@@ -261,35 +270,141 @@ describe.runIf(runDbTests)("auth foundation (integration)", () => {
     expect(await prisma.session.count({ where: { id: session.id } })).toBe(0);
   });
 
-  it("uses shared database rate-limit storage across instances", async () => {
-    const authA = createAuth(prisma);
-    const authB = createAuth(prisma);
-    const ip = "203.0.113.250";
-    await prisma.rateLimit.deleteMany({ where: { key: { contains: "/sign-in/username" } } });
+  it("locks a username after 5 failed sign-ins across IPs with 429 + Retry-After", async () => {
+    const lockUsername = `lock_${Date.now().toString(36)}`;
+    await prisma.rateLimit.deleteMany({
+      where: {
+        OR: [
+          { key: { contains: "/sign-in/username" } },
+          { key: { startsWith: LOGIN_ACCOUNT_RATE_LIMIT_KEY_PREFIX } },
+        ],
+      },
+    });
 
     const wrongStatuses: number[] = [];
-    for (let i = 0; i < AUTH_RATE_LIMITS.loginUsername.max; i++) {
-      const response = await rawCall(
-        authA,
-        "/sign-in/username",
-        { username: USERNAME, password: WRONG_PASSPHRASE },
-        ip,
-      );
+    for (let i = 0; i < AUTH_RATE_LIMITS.loginByAccount.max; i += 1) {
+      const response = await callAuth("/sign-in/username", {
+        body: { username: lockUsername, password: WRONG_PASSPHRASE },
+        ip: `203.0.113.${10 + i}`,
+      });
       wrongStatuses.push(response.status);
     }
     expect(wrongStatuses).toEqual([401, 401, 401, 401, 401]);
 
     const rows = await prisma.rateLimit.findMany({
+      where: { key: { startsWith: LOGIN_ACCOUNT_RATE_LIMIT_KEY_PREFIX } },
+    });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.key).not.toContain(lockUsername);
+    expect(rows[0]?.count).toBe(AUTH_RATE_LIMITS.loginByAccount.max);
+
+    const locked = await callAuth("/sign-in/username", {
+      body: { username: lockUsername, password: WRONG_PASSPHRASE },
+      ip: "203.0.113.20",
+    });
+    expect(locked.status).toBe(429);
+    expect(locked.retryAfter).toMatch(/^\d+$/);
+    expect(locked.json).toMatchObject({
+      ok: false,
+      error: { code: "RATE_LIMITED" },
+    });
+    const lockedError = (locked.json?.["error"] ?? {}) as { retryAfterSeconds?: number };
+    expect(lockedError.retryAfterSeconds).toBeGreaterThanOrEqual(1);
+
+    await prisma.rateLimit.deleteMany({
+      where: { key: { startsWith: LOGIN_ACCOUNT_RATE_LIMIT_KEY_PREFIX } },
+    });
+    const afterExpiry = await callAuth("/sign-in/username", {
+      body: { username: lockUsername, password: WRONG_PASSPHRASE },
+      ip: "203.0.113.21",
+    });
+    expect(afterExpiry.status).toBe(401);
+    await prisma.rateLimit.deleteMany({
+      where: { key: { startsWith: LOGIN_ACCOUNT_RATE_LIMIT_KEY_PREFIX } },
+    });
+  });
+
+  it("clears failed login attempts after a successful sign-in", async () => {
+    await prisma.rateLimit.deleteMany({
+      where: {
+        OR: [
+          { key: { contains: "/sign-in/username" } },
+          { key: { startsWith: LOGIN_ACCOUNT_RATE_LIMIT_KEY_PREFIX } },
+        ],
+      },
+    });
+
+    for (const ip of ["203.0.113.31", "203.0.113.32"]) {
+      const wrong = await callAuth("/sign-in/username", {
+        body: { username: USERNAME, password: WRONG_PASSPHRASE },
+        ip,
+      });
+      expect(wrong.status).toBe(401);
+    }
+    const failureRow = await prisma.rateLimit.findFirstOrThrow({
+      where: { key: { startsWith: LOGIN_ACCOUNT_RATE_LIMIT_KEY_PREFIX } },
+    });
+    expect(failureRow.count).toBe(2);
+
+    const success = await callAuth("/sign-in/username", {
+      body: { username: USERNAME, password: PASSPHRASE, rememberMe: false },
+      ip: "203.0.113.33",
+    });
+    expect(success.status).toBe(200);
+    expect(
+      await prisma.rateLimit.findFirst({
+        where: { key: { startsWith: LOGIN_ACCOUNT_RATE_LIMIT_KEY_PREFIX } },
+      }),
+    ).toBeNull();
+    await prisma.rateLimit.deleteMany({ where: { key: { contains: "/sign-in/username" } } });
+  });
+
+  it("shares per-IP auth rate-limit storage across instances", async () => {
+    const authA = createAuth(prisma);
+    const authB = createAuth(prisma);
+    const ip = "203.0.113.250";
+    await prisma.rateLimit.deleteMany({ where: { key: { contains: "/sign-in/username" } } });
+
+    const first = await rawCall(
+      authA,
+      "/sign-in/username",
+      { username: `${USERNAME}_unknown`, password: WRONG_PASSPHRASE },
+      ip,
+    );
+    expect(first.status).toBe(401);
+
+    const rows = await prisma.rateLimit.findMany({
       where: { key: { contains: "/sign-in/username" } },
     });
-    expect(rows.some((row) => row.count >= AUTH_RATE_LIMITS.loginUsername.max)).toBe(true);
+    const row = rows[0];
+    if (!row) throw new Error("Expected shared rate-limit row");
+    await prisma.rateLimit.update({
+      where: { id: row.id },
+      data: { count: AUTH_RATE_LIMITS.loginByIp.max, lastRequest: BigInt(Date.now()) },
+    });
 
-    const sixth = await rawCall(
+    const blocked = await rawCall(
       authB,
       "/sign-in/username",
       { username: USERNAME, password: PASSPHRASE },
       ip,
     );
-    expect(sixth.status).toBe(429);
+    expect(blocked.status).toBe(429);
+    await prisma.rateLimit.deleteMany({ where: { key: { contains: "/sign-in/username" } } });
+  });
+
+  it("rejects malformed sign-in bodies without creating account lockout rows", async () => {
+    await prisma.rateLimit.deleteMany({
+      where: { key: { startsWith: LOGIN_ACCOUNT_RATE_LIMIT_KEY_PREFIX } },
+    });
+    const malformed = await callAuth("/sign-in/username", {
+      body: { username: 123, password: PASSPHRASE },
+    });
+    expect(malformed.status).toBeGreaterThanOrEqual(400);
+    expect(
+      await prisma.rateLimit.count({
+        where: { key: { startsWith: LOGIN_ACCOUNT_RATE_LIMIT_KEY_PREFIX } },
+      }),
+    ).toBe(0);
   });
 });
