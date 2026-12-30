@@ -5,6 +5,7 @@ import type { BoardDetailView } from "../types";
 import type { BoardObjectEditor } from "../hooks/use-board-object-editor";
 import { buildBoardStageStyle } from "../utils/board-object-preview-style";
 import { buildBoardObjectLayerIndices } from "../utils/board-object-order";
+import { presenceInitials } from "../utils/presence-initials";
 import { BoardEditorObject } from "./board-editor-object";
 import { BoardThemeArt } from "./board-theme-art";
 
@@ -109,7 +110,12 @@ export function BoardDetailStage({
               }}
             >
               <span className="our-board-remote-cursor-dot" />
-              <span className="our-board-remote-cursor-label">{remote.actorDisplayName}</span>
+              <span className="our-board-remote-cursor-label">
+                <span className="our-board-remote-cursor-avatar" aria-hidden="true">
+                  {presenceInitials(remote.actorDisplayName)}
+                </span>
+                {remote.actorDisplayName}
+              </span>
             </span>
           ))}
         </div>

@@ -4,6 +4,7 @@ import type {
 } from "@/domain/schemas/board-realtime";
 import { BOARDS_CONTENT } from "../constants/boards-content";
 import type { BoardRealtimeStatus as BoardRealtimeStatusValue } from "../hooks/use-board-realtime";
+import { presenceInitials } from "../utils/presence-initials";
 
 export type BoardRealtimeStatusProps = {
   status: BoardRealtimeStatusValue;
@@ -41,7 +42,17 @@ export function BoardRealtimeStatus({ status, presences, activeEdits }: BoardRea
             ·
           </span>
           <span className="our-board-realtime-online">
-            {`${BOARDS_CONTENT.realtimeOnlinePrefix}${onlineNames.length > 0 ? onlineNames.join(", ") : BOARDS_CONTENT.realtimeOnlineEmpty}`}
+            {BOARDS_CONTENT.realtimeOnlinePrefix}
+            {onlineNames.length > 0
+              ? onlineNames.map((name) => (
+                  <span key={name} className="our-board-presence-chip">
+                    <span className="our-board-presence-avatar" aria-hidden="true">
+                      {presenceInitials(name)}
+                    </span>
+                    {name}
+                  </span>
+                ))
+              : BOARDS_CONTENT.realtimeOnlineEmpty}
           </span>
           <span className="our-board-realtime-sep" aria-hidden="true">
             ·

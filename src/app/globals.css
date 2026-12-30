@@ -6500,3 +6500,43 @@
   line-height: 1.4;
   font-weight: 600;
 }
+
+.our-board-realtime-online {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.our-board-presence-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.our-board-presence-avatar,
+.our-board-remote-cursor-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1;
+  flex: none;
+}
+
+.our-board-remote-cursor-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.our-board-remote-cursor-avatar {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}

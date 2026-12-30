@@ -6,6 +6,7 @@ import { getBoardRoomConfig } from "./board-room-config";
 import { publishBoardRoomEvent } from "./publish-board-room-event";
 
 const OUTBOX_BATCH_LIMIT = 50;
+const OUTBOX_STALE_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
 
 type ClaimedOutboxRow = {
   id: string;
@@ -162,19 +163,38 @@ export type OutboxMaintenanceResult = {
   published: number;
   failedBoards: number;
   pendingRows: number;
+  discardedStale: number;
 };
 
 /**
  * Retry hook for a scheduler (ops/cron) to flush every board with pending
  * outbox rows. Bounded to maxBoards per call; order per board is preserved by
- * flushBoardRoomOutboxForBoard.
+ * flushBoardRoomOutboxForBoard. Rows older than the stale retention (7 days)
+ * are discarded first so a permanently unreachable row cannot grow storage
+ * forever; counts are logged without payloads or secrets.
  */
 export async function flushAllPendingBoardOutbox(
   db: PrismaClient,
   options: { maxBoards?: number } = {},
 ): Promise<OutboxMaintenanceResult> {
   if (!getBoardRoomConfig()) {
-    return { boardsChecked: 0, published: 0, failedBoards: 0, pendingRows: 0 };
+    return {
+      boardsChecked: 0,
+      published: 0,
+      failedBoards: 0,
+      pendingRows: 0,
+      discardedStale: 0,
+    };
+  }
+  let discardedStale = 0;
+  try {
+    const cutoff = new Date(Date.now() - OUTBOX_STALE_RETENTION_MS);
+    const deleted = await db.boardRoomOutbox.deleteMany({
+      where: { createdAt: { lt: cutoff } },
+    });
+    discardedStale = deleted.count;
+  } catch {
+    console.error("[realtime] board room outbox stale cleanup failed");
   }
   const limit = Math.min(200, Math.max(1, options.maxBoards ?? 100));
   const pendingBoards = await db.$queryRaw<Array<{ boardId: string }>>`
@@ -195,11 +215,13 @@ export async function flushAllPendingBoardOutbox(
     published,
     failedBoards,
     pendingRows,
+    discardedStale,
   });
   return {
     boardsChecked: pendingBoards.length,
     published,
     failedBoards,
     pendingRows,
+    discardedStale,
   };
 }
