@@ -111,6 +111,33 @@ export async function revokeBoardRoomConnectionsForActorInFamily(params: {
   }
 }
 
+/** Closes one session's sockets across all of a user's boards (sign-out/session revoke). */
+export async function revokeBoardRoomConnectionsForSession(params: {
+  db: PrismaClient;
+  userId: string;
+  sessionId: string;
+  reason: string;
+}): Promise<void> {
+  if (!getBoardRoomConfig()) return;
+  try {
+    const boards = await params.db.board.findMany({
+      where: { family: { memberships: { some: { userId: params.userId } } } },
+      select: { id: true },
+    });
+    await Promise.all(
+      boards.map((board) =>
+        revokeBoardRoomAccess({
+          boardId: board.id,
+          sessionId: params.sessionId,
+          reason: params.reason,
+        }),
+      ),
+    );
+  } catch {
+    console.error("[realtime] session board room revoke failed", { reason: params.reason });
+  }
+}
+
 /** Closes one user's sockets across all families/boards (account status changes). */
 export async function revokeBoardRoomConnectionsForUser(params: {
   db: PrismaClient;

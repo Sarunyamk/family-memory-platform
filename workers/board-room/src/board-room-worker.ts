@@ -106,6 +106,8 @@ type EditSessionRow = {
   ttl_ms: number;
 };
 
+type PresenceCursor = { x: number; y: number };
+
 type SocketAttachment = {
   actorId: string;
   sessionId: string;
@@ -115,6 +117,7 @@ type SocketAttachment = {
   displayName: string;
   authExp: number;
   selectionObjectId: string | null;
+  cursor: PresenceCursor | null;
   presenceUpdatedAt: string;
   presenceWindowStart: number;
   presenceWindowCount: number;
@@ -342,6 +345,22 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function isPresenceCursor(value: unknown): value is PresenceCursor {
+  if (!isPlainRecord(value)) return false;
+  const keys = Object.keys(value);
+  if (keys.length !== 2 || !keys.includes("x") || !keys.includes("y")) return false;
+  return (
+    typeof value.x === "number" &&
+    Number.isFinite(value.x) &&
+    value.x >= 0 &&
+    value.x <= 1 &&
+    typeof value.y === "number" &&
+    Number.isFinite(value.y) &&
+    value.y >= 0 &&
+    value.y <= 1
+  );
+}
+
 function isSocketAttachment(value: unknown): value is SocketAttachment {
   if (!isPlainRecord(value)) return false;
   return (
@@ -361,6 +380,7 @@ function isSocketAttachment(value: unknown): value is SocketAttachment {
     Number.isFinite(value.authExp) &&
     (value.selectionObjectId === null ||
       (typeof value.selectionObjectId === "string" && isUuidString(value.selectionObjectId))) &&
+    (value.cursor === undefined || value.cursor === null || isPresenceCursor(value.cursor)) &&
     typeof value.presenceUpdatedAt === "string" &&
     typeof value.presenceWindowStart === "number" &&
     Number.isFinite(value.presenceWindowStart) &&
@@ -618,7 +638,8 @@ export class BoardRoom {
   private readSocketAttachment(socket: RoomSocket): SocketAttachment | null {
     try {
       const raw = socket.deserializeAttachment();
-      return isSocketAttachment(raw) ? raw : null;
+      if (!isSocketAttachment(raw)) return null;
+      return { ...raw, cursor: raw.cursor ?? null };
     } catch {
       return null;
     }
@@ -647,6 +668,7 @@ export class BoardRoom {
       actorDisplayName: attachment.displayName,
       cid: attachment.cid,
       selectionObjectId: attachment.selectionObjectId,
+      cursor: attachment.cursor ?? null,
       updatedAt: attachment.presenceUpdatedAt,
     };
   }
@@ -1147,6 +1169,7 @@ export class BoardRoom {
         displayName,
         authExp,
         selectionObjectId: null,
+        cursor: null,
         presenceUpdatedAt: new Date(connectedAt).toISOString(),
         presenceWindowStart: connectedAt,
         presenceWindowCount: 0,
@@ -1219,11 +1242,27 @@ export class BoardRoom {
     }
     if (parsed.type === "presence") {
       const selection = parsed.selectionObjectId;
-      if (selection !== null && (typeof selection !== "string" || !isUuidString(selection))) {
+      const cursorValue = parsed.cursor;
+      const validSelection =
+        selection === undefined ||
+        selection === null ||
+        (typeof selection === "string" && isUuidString(selection));
+      const validCursor =
+        cursorValue === undefined || cursorValue === null || isPresenceCursor(cursorValue);
+      if (
+        !validSelection ||
+        !validCursor ||
+        (selection === undefined && cursorValue === undefined)
+      ) {
         this.sendSocketError(socket, "VALIDATION_FAILED");
         return;
       }
-      this.handlePresenceMessage(socket, attachment, selection);
+      this.handlePresenceMessage(
+        socket,
+        attachment,
+        selection as string | null | undefined,
+        cursorValue as PresenceCursor | null | undefined,
+      );
       return;
     }
     if (parsed.type === "auth") {
@@ -1261,7 +1300,8 @@ export class BoardRoom {
   private handlePresenceMessage(
     socket: RoomSocket,
     attachment: SocketAttachment,
-    selectionObjectId: string | null,
+    selectionObjectId: string | null | undefined,
+    cursor: PresenceCursor | null | undefined,
   ): void {
     const nowMs = Date.now();
     let windowStart = attachment.presenceWindowStart;
@@ -1277,7 +1317,9 @@ export class BoardRoom {
     windowCount += 1;
     const next: SocketAttachment = {
       ...attachment,
-      selectionObjectId,
+      selectionObjectId:
+        selectionObjectId === undefined ? attachment.selectionObjectId : selectionObjectId,
+      cursor: cursor === undefined ? (attachment.cursor ?? null) : cursor,
       presenceUpdatedAt: new Date(nowMs).toISOString(),
       presenceWindowStart: windowStart,
       presenceWindowCount: windowCount,

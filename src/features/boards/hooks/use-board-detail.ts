@@ -250,8 +250,15 @@ export function useBoardDetail(params: {
       connectionId: realtime.connectionId,
       presences: realtime.presences,
       updatePresenceSelection: realtime.updatePresenceSelection,
+      updatePresenceCursor: realtime.updatePresenceCursor,
     }),
-    [realtime.status, realtime.connectionId, realtime.presences, realtime.updatePresenceSelection],
+    [
+      realtime.status,
+      realtime.connectionId,
+      realtime.presences,
+      realtime.updatePresenceSelection,
+      realtime.updatePresenceCursor,
+    ],
   );
 
   return {

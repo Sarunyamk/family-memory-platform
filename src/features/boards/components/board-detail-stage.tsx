@@ -1,4 +1,5 @@
-import type { RefObject } from "react";
+import type { PointerEvent as ReactPointerEvent, RefObject } from "react";
+import type { BoardRoomPresenceCursor } from "@/domain/schemas/board-realtime";
 import { BOARDS_CONTENT } from "../constants/boards-content";
 import type { BoardDetailView } from "../types";
 import type { BoardObjectEditor } from "../hooks/use-board-object-editor";
@@ -7,15 +8,32 @@ import { buildBoardObjectLayerIndices } from "../utils/board-object-order";
 import { BoardEditorObject } from "./board-editor-object";
 import { BoardThemeArt } from "./board-theme-art";
 
+export type BoardStageRemoteCursor = {
+  cid: string;
+  actorDisplayName: string;
+  cursor: BoardRoomPresenceCursor;
+};
+
 export type BoardDetailStageProps = {
   familyId: string;
   board: BoardDetailView;
   stageRef: RefObject<HTMLDivElement | null>;
   editor: BoardObjectEditor;
+  remoteCursors?: readonly BoardStageRemoteCursor[];
+  onStagePointerMove?: (event: ReactPointerEvent<HTMLDivElement>) => void;
+  onStagePointerLeave?: () => void;
 };
 
 /** Interactive board sheet: theme art + selected/editable objects. */
-export function BoardDetailStage({ familyId, board, stageRef, editor }: BoardDetailStageProps) {
+export function BoardDetailStage({
+  familyId,
+  board,
+  stageRef,
+  editor,
+  remoteCursors = [],
+  onStagePointerMove,
+  onStagePointerLeave,
+}: BoardDetailStageProps) {
   const layerIndices = buildBoardObjectLayerIndices(board.objects);
   const orderedObjects = [...board.objects].sort((a, b) => {
     const layerIndexA = layerIndices.get(a.objectId) ?? 0;
@@ -32,6 +50,8 @@ export function BoardDetailStage({ familyId, board, stageRef, editor }: BoardDet
         data-board-theme={board.theme}
         role="group"
         aria-label={`${BOARDS_CONTENT.sheetAriaPrefix}: ${board.name}`}
+        onPointerMove={onStagePointerMove}
+        onPointerLeave={onStagePointerLeave}
       >
         <BoardThemeArt theme={board.theme} className="our-board-stage-art" />
         <div
@@ -76,6 +96,22 @@ export function BoardDetailStage({ familyId, board, stageRef, editor }: BoardDet
               />
             );
           })}
+        </div>
+        <div className="our-board-remote-cursors" aria-hidden="true">
+          {remoteCursors.map((remote) => (
+            <span
+              key={remote.cid}
+              className="our-board-remote-cursor"
+              data-remote-cursor-cid={remote.cid}
+              style={{
+                left: `${remote.cursor.x * 100}%`,
+                top: `${remote.cursor.y * 100}%`,
+              }}
+            >
+              <span className="our-board-remote-cursor-dot" />
+              <span className="our-board-remote-cursor-label">{remote.actorDisplayName}</span>
+            </span>
+          ))}
         </div>
       </div>
     </div>

@@ -6,6 +6,7 @@ import { BOARD_ROOM_AUTH_RECHECK_INTERVAL_MS } from "@/domain/constants/board-re
 import {
   boardRoomServerMessageSchema,
   type BoardRoomEventEnvelope,
+  type BoardRoomPresenceCursor,
   type BoardRoomPresenceView,
 } from "@/domain/schemas/board-realtime";
 import type { ApiErrorPayload } from "@/lib/api/api-envelope";
@@ -21,6 +22,7 @@ export type BoardRealtimeController = {
   connectionId: string | null;
   presences: BoardRoomPresenceView[];
   updatePresenceSelection: (objectId: string | null) => void;
+  updatePresenceCursor: (cursor: BoardRoomPresenceCursor | null) => void;
 };
 
 const MAX_RECONNECT_DELAY_MS = 10_000;
@@ -71,12 +73,18 @@ export function useBoardRealtime(params: {
   });
 
   const desiredSelectionRef = useRef<string | null>(null);
+  const desiredCursorRef = useRef<BoardRoomPresenceCursor | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
-  const sendPresenceRef = useRef<(() => void) | null>(null);
+  const sendPresenceRef = useRef<((immediate: boolean) => void) | null>(null);
 
   const updatePresenceSelection = useCallback((objectId: string | null) => {
     desiredSelectionRef.current = objectId;
-    sendPresenceRef.current?.();
+    sendPresenceRef.current?.(true);
+  }, []);
+
+  const updatePresenceCursor = useCallback((cursor: BoardRoomPresenceCursor | null) => {
+    desiredCursorRef.current = cursor;
+    sendPresenceRef.current?.(false);
   }, []);
 
   useEffect(() => {
@@ -91,8 +99,9 @@ export function useBoardRealtime(params: {
     let reconnectDelay = INITIAL_RECONNECT_DELAY_MS;
     let reconnectTimer: number | null = null;
     let authTimer: number | null = null;
+    let presenceTimer: number | null = null;
     let resyncing = false;
-    let sentSelection: string | null = null;
+    let sentPresenceKey: string | null = null;
 
     function clearTimers(): void {
       if (reconnectTimer !== null) {
@@ -102,6 +111,10 @@ export function useBoardRealtime(params: {
       if (authTimer !== null) {
         window.clearInterval(authTimer);
         authTimer = null;
+      }
+      if (presenceTimer !== null) {
+        window.clearTimeout(presenceTimer);
+        presenceTimer = null;
       }
     }
 
@@ -141,20 +154,38 @@ export function useBoardRealtime(params: {
     }
 
     function sendPresenceNow(currentSocket: WebSocket): void {
-      const desired = desiredSelectionRef.current;
-      if (desired === sentSelection) return;
       if (currentSocket.readyState !== WebSocket.OPEN) return;
-      sentSelection = desired;
+      const selectionObjectId = desiredSelectionRef.current;
+      const cursor = desiredCursorRef.current;
+      const key = `${selectionObjectId ?? "null"}|${cursor ? `${cursor.x.toFixed(4)},${cursor.y.toFixed(4)}` : "null"}`;
+      if (key === sentPresenceKey) return;
+      sentPresenceKey = key;
       try {
-        currentSocket.send(JSON.stringify({ type: "presence", selectionObjectId: desired }));
+        currentSocket.send(JSON.stringify({ type: "presence", selectionObjectId, cursor }));
       } catch {
-        sentSelection = null;
+        sentPresenceKey = null;
       }
     }
 
-    sendPresenceRef.current = () => {
-      if (socket && gotReadyForSocket) sendPresenceNow(socket);
-    };
+    function schedulePresenceSend(immediate: boolean): void {
+      const current = socket;
+      if (!current || !gotReadyForSocket) return;
+      if (immediate) {
+        if (presenceTimer !== null) {
+          window.clearTimeout(presenceTimer);
+          presenceTimer = null;
+        }
+        sendPresenceNow(current);
+        return;
+      }
+      if (presenceTimer !== null) return;
+      presenceTimer = window.setTimeout(() => {
+        presenceTimer = null;
+        if (active && socket && gotReadyForSocket) sendPresenceNow(socket);
+      }, 100);
+    }
+
+    sendPresenceRef.current = (immediate) => schedulePresenceSend(immediate);
 
     function markUnavailable(): void {
       if (!active) return;
@@ -219,7 +250,7 @@ export function useBoardRealtime(params: {
       closeSocketQuietly();
       clearTimers();
       gotReadyForSocket = false;
-      sentSelection = null;
+      sentPresenceKey = null;
       setConnectionId(null);
       const refreshedCursor = await refreshSnapshotRef.current();
       resyncing = false;
@@ -286,7 +317,7 @@ export function useBoardRealtime(params: {
           lastSequence = cursorSequence ?? message.sequence;
           setConnectionId(message.cid);
           setStatus("connected");
-          sentSelection = null;
+          sentPresenceKey = null;
           for (const replayedEvent of message.replayed) {
             if (replayedEvent.sequence <= lastSequence) continue;
             lastSequence = replayedEvent.sequence;
@@ -344,7 +375,7 @@ export function useBoardRealtime(params: {
           authTimer = null;
         }
         gotReadyForSocket = false;
-        sentSelection = null;
+        sentPresenceKey = null;
         setConnectionId(null);
         reconnecting = true;
         if (!reconnectTimer && !resyncing) {
@@ -374,7 +405,19 @@ export function useBoardRealtime(params: {
   }, [familyId, boardId, cursor]);
 
   if (!cursor) {
-    return { status: "idle", connectionId: null, presences: [], updatePresenceSelection };
+    return {
+      status: "idle",
+      connectionId: null,
+      presences: [],
+      updatePresenceSelection,
+      updatePresenceCursor,
+    };
   }
-  return { status, connectionId, presences, updatePresenceSelection };
+  return {
+    status,
+    connectionId,
+    presences,
+    updatePresenceSelection,
+    updatePresenceCursor,
+  };
 }

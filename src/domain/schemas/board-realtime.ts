@@ -78,12 +78,22 @@ export const boardRoomErrorMessageSchema = z
   })
   .strict();
 
+export const boardRoomPresenceCursorSchema = z
+  .object({
+    x: z.number().min(0).max(1),
+    y: z.number().min(0).max(1),
+  })
+  .strict();
+
+export type BoardRoomPresenceCursor = z.infer<typeof boardRoomPresenceCursorSchema>;
+
 export const boardRoomPresenceViewSchema = z
   .object({
     actorUserId: uuidSchema,
     actorDisplayName: z.string().trim().min(1).max(120),
     cid: uuidSchema,
     selectionObjectId: uuidSchema.nullable(),
+    cursor: boardRoomPresenceCursorSchema.nullable(),
     updatedAt: z.string().min(1),
   })
   .strict();
@@ -127,7 +137,8 @@ export const boardRoomClientPingMessageSchema = z.object({ type: z.literal("ping
 export const boardRoomClientPresenceMessageSchema = z
   .object({
     type: z.literal("presence"),
-    selectionObjectId: uuidSchema.nullable(),
+    selectionObjectId: uuidSchema.nullable().optional(),
+    cursor: boardRoomPresenceCursorSchema.nullable().optional(),
   })
   .strict();
 

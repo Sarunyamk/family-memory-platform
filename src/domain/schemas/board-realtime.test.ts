@@ -49,9 +49,16 @@ describe("board realtime schemas", () => {
       actorDisplayName: "owner",
       cid: randomUUID(),
       selectionObjectId: null,
+      cursor: null,
       updatedAt: "2026-12-30T00:00:00.000Z",
     };
     expect(boardRoomPresenceViewSchema.parse(presence)).toEqual(presence);
+    expect(
+      boardRoomPresenceViewSchema.parse({ ...presence, cursor: { x: 0.25, y: 1 } }).cursor,
+    ).toEqual({ x: 0.25, y: 1 });
+    expect(() =>
+      boardRoomPresenceViewSchema.parse({ ...presence, cursor: { x: 1.2, y: 0 } }),
+    ).toThrow();
     expect(
       boardRoomServerMessageSchema.parse({
         type: "presence_snapshot",
@@ -71,10 +78,23 @@ describe("board realtime schemas", () => {
       boardRoomClientMessageSchema.parse({ type: "presence", selectionObjectId: null }).type,
     ).toBe("presence");
     expect(
+      boardRoomClientMessageSchema.parse({ type: "presence", cursor: { x: 0.5, y: 0.5 } }).type,
+    ).toBe("presence");
+    expect(
+      boardRoomClientMessageSchema.parse({
+        type: "presence",
+        selectionObjectId: null,
+        cursor: null,
+      }).type,
+    ).toBe("presence");
+    expect(
       boardRoomClientMessageSchema.parse({ type: "auth", ticket: "v1.payload.sig" }).type,
     ).toBe("auth");
     expect(() =>
       boardRoomClientMessageSchema.parse({ type: "presence", selectionObjectId: "nope" }),
+    ).toThrow();
+    expect(() =>
+      boardRoomClientMessageSchema.parse({ type: "presence", cursor: { x: -0.1, y: 0 } }),
     ).toThrow();
     expect(() =>
       boardRoomClientMessageSchema.parse({ type: "presence", selectionObjectId: null, extra: 1 }),

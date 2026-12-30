@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from "react";
 import type { BoardActiveEditSummaryView } from "@/domain/schemas/board-realtime";
 import { BOARDS_CONTENT } from "../constants/boards-content";
 import { useBoardObjectEditor } from "../hooks/use-board-object-editor";
@@ -82,6 +82,32 @@ export function BoardDetailWorkspace({
   useEffect(() => {
     updatePresenceSelection(editor.selectedObjectId ?? null);
   }, [updatePresenceSelection, editor.selectedObjectId]);
+  const updatePresenceCursor = realtime.updatePresenceCursor;
+  function handleStagePointerMove(event: ReactPointerEvent<HTMLDivElement>): void {
+    const rect = stageRef.current?.getBoundingClientRect();
+    const cursor =
+      rect && rect.width > 0 && rect.height > 0
+        ? {
+            x: Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)),
+            y: Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height)),
+          }
+        : null;
+    updatePresenceCursor(cursor);
+  }
+  function handleStagePointerLeave(): void {
+    updatePresenceCursor(null);
+  }
+  const remoteCursors = realtime.presences.flatMap((presence) =>
+    presence.cid !== realtime.connectionId && presence.cursor
+      ? [
+          {
+            cid: presence.cid,
+            actorDisplayName: presence.actorDisplayName,
+            cursor: presence.cursor,
+          },
+        ]
+      : [],
+  );
   const selectedEdit = editor.selectedObjectId
     ? activeEdits.find(
         (item) => item.objectId === editor.selectedObjectId && item.actorUserId !== currentUserId,
@@ -122,7 +148,15 @@ export function BoardDetailWorkspace({
           presences={realtime.presences}
           activeEdits={activeEdits}
         />
-        <BoardDetailStage familyId={familyId} board={detail} stageRef={stageRef} editor={editor} />
+        <BoardDetailStage
+          familyId={familyId}
+          board={detail}
+          stageRef={stageRef}
+          editor={editor}
+          remoteCursors={remoteCursors}
+          onStagePointerMove={handleStagePointerMove}
+          onStagePointerLeave={handleStagePointerLeave}
+        />
         {editor.editableBoard ? <BoardHistoryControls editor={editor} /> : null}
         {editor.editableBoard ? (
           <p className="our-board-editor-hint">{BOARDS_CONTENT.editorHint}</p>

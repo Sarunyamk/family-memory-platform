@@ -6461,3 +6461,42 @@
 .our-board-realtime-sep {
   opacity: 0.6;
 }
+
+.our-board-remote-cursors {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.our-board-remote-cursor {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transform: translate(6px, 6px);
+  white-space: nowrap;
+}
+
+.our-board-remote-cursor-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 0 2px var(--surface, #fff);
+  flex: none;
+}
+
+.our-board-remote-cursor-label {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: 1px 6px;
+  font-size: 0.68rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
