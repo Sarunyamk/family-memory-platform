@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { IDEMPOTENCY_ACTIONS } from "@/domain/constants/idempotency";
-import { setBoardObjectLayerInputSchema } from "@/domain/schemas/board-object";
+import {
+  setBoardObjectLayerInputSchema,
+  type BoardObjectView,
+} from "@/domain/schemas/board-object";
 import { requireFreshUserSession } from "@/server/auth/current-session";
 import { getPrisma } from "@/server/db/prisma";
 import { apiJsonResponse } from "@/server/http/api-json-response";
@@ -11,6 +14,7 @@ import { runApiRoute } from "@/server/http/run-api-route";
 import { executeIdempotentMutation } from "@/server/idempotency/execute-idempotent-mutation";
 import { assertBoardObjectManageReplayAccess } from "@/server/boards/board-object-access";
 import { setBoardObjectLayer } from "@/server/boards/board-object-lifecycle";
+import { notifyBoardRoomEvent } from "@/server/realtime/notify-board-room-event";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +31,7 @@ export async function PUT(request: Request, context: Context): Promise<Response>
     const { familyId, boardId, objectId } = await context.params;
     const body = await readJsonBody(request);
     const input = parseRequestInput(setBoardObjectLayerInputSchema, body);
+    const layeredObjectRef: { current: BoardObjectView | null } = { current: null };
 
     const outcome = await executeIdempotentMutation({
       db,
@@ -56,6 +61,7 @@ export async function PUT(request: Request, context: Context): Promise<Response>
           input,
           requestId,
         });
+        layeredObjectRef.current = data;
         return {
           data,
           status: 200,
@@ -64,6 +70,15 @@ export async function PUT(request: Request, context: Context): Promise<Response>
         };
       },
     });
+    const layeredObject = layeredObjectRef.current;
+    if (!outcome.replayed && layeredObject) {
+      await notifyBoardRoomEvent({
+        db,
+        boardId,
+        eventType: "object_updated",
+        payload: { object: layeredObject },
+      });
+    }
     return apiJsonResponse(outcome.data, requestId, outcome.status);
   });
 }

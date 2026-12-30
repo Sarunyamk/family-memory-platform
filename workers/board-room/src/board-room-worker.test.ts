@@ -1,0 +1,152 @@
+import { randomUUID } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import {
+  BOARD_ROOM_EVENT_BUFFER_LIMIT as APP_EVENT_BUFFER_LIMIT,
+  BOARD_ROOM_EVENT_BUFFER_TTL_MS as APP_EVENT_BUFFER_TTL_MS,
+  BOARD_ROOM_EVENT_TYPES as APP_EVENT_TYPES,
+  BOARD_ROOM_MAX_EVENT_PAYLOAD_BYTES as APP_MAX_EVENT_PAYLOAD_BYTES,
+  BOARD_ROOM_PROTOCOL as APP_PROTOCOL,
+  BOARD_ROOM_TICKET_PREFIX as APP_TICKET_PREFIX,
+} from "../../../src/domain/constants/board-realtime";
+import { signBoardRoomTicket } from "../../../src/server/realtime/sign-board-room-ticket";
+import {
+  BOARD_ROOM_EVENT_BUFFER_LIMIT,
+  BOARD_ROOM_EVENT_BUFFER_TTL_MS,
+  BOARD_ROOM_EVENT_TYPES,
+  BOARD_ROOM_MAX_EVENT_PAYLOAD_BYTES,
+  BOARD_ROOM_PROTOCOL,
+  BOARD_ROOM_TICKET_PREFIX,
+  formatRoomCursor,
+  isUuidString,
+  parseRoomCursor,
+  verifyRoomTicketToken,
+} from "./board-room-worker";
+
+const SECRET = "ticket-secret-".padEnd(32, "x");
+
+function baseTicketParams(overrides: Record<string, unknown> = {}) {
+  return {
+    secret: SECRET,
+    boardId: randomUUID(),
+    familyId: randomUUID(),
+    userId: randomUUID(),
+    sessionId: randomUUID(),
+    nowSeconds: 1_800_000_000,
+    ttlSeconds: 60,
+    ...overrides,
+  };
+}
+
+describe("board room worker protocol constants", () => {
+  it("stay aligned with the app domain constants", () => {
+    expect(BOARD_ROOM_PROTOCOL).toBe(APP_PROTOCOL);
+    expect(BOARD_ROOM_TICKET_PREFIX).toBe(APP_TICKET_PREFIX);
+    expect(BOARD_ROOM_EVENT_BUFFER_LIMIT).toBe(APP_EVENT_BUFFER_LIMIT);
+    expect(BOARD_ROOM_EVENT_BUFFER_TTL_MS).toBe(APP_EVENT_BUFFER_TTL_MS);
+    expect(BOARD_ROOM_MAX_EVENT_PAYLOAD_BYTES).toBe(APP_MAX_EVENT_PAYLOAD_BYTES);
+    expect(BOARD_ROOM_EVENT_TYPES).toEqual(APP_EVENT_TYPES);
+  });
+});
+
+describe("board room cursor", () => {
+  it("round-trips epoch and sequence", () => {
+    const epoch = randomUUID();
+    const cursor = formatRoomCursor(epoch, 42);
+    expect(parseRoomCursor(cursor)).toEqual({ epoch, sequence: 42 });
+    expect(parseRoomCursor(formatRoomCursor(epoch, 0))).toEqual({ epoch, sequence: 0 });
+  });
+
+  it("rejects malformed or unsafe cursors", () => {
+    expect(parseRoomCursor("")).toBeNull();
+    expect(parseRoomCursor(`${randomUUID()}:`)).toBeNull();
+    expect(parseRoomCursor(`${randomUUID()}:-1`)).toBeNull();
+    expect(parseRoomCursor(`${randomUUID()}:1.5`)).toBeNull();
+    expect(parseRoomCursor(`not-a-uuid:1`)).toBeNull();
+    expect(parseRoomCursor("epoch:1:2")).toBeNull();
+  });
+});
+
+describe("board room ticket verification", () => {
+  it("accepts a valid Node-signed ticket for the bound board and time", async () => {
+    const params = baseTicketParams();
+    const signed = signBoardRoomTicket(params);
+    expect(signed.ticket.split(".")).toHaveLength(3);
+    expect(signed.ticket.startsWith(`${BOARD_ROOM_TICKET_PREFIX}.`)).toBe(true);
+
+    const verified = await verifyRoomTicketToken({
+      token: signed.ticket,
+      secret: SECRET,
+      nowSeconds: params.nowSeconds,
+      expectedBoardId: params.boardId,
+    });
+    expect(verified.ok).toBe(true);
+    if (verified.ok) {
+      expect(verified.payload.boardId).toBe(params.boardId);
+      expect(verified.payload.familyId).toBe(params.familyId);
+      expect(verified.payload.userId).toBe(params.userId);
+      expect(verified.payload.sessionId).toBe(params.sessionId);
+      expect(verified.payload.exp).toBe(params.nowSeconds + 60);
+    }
+  });
+
+  it("rejects expired tickets at and after expiry", async () => {
+    const params = baseTicketParams();
+    const signed = signBoardRoomTicket(params);
+    const atExpiry = await verifyRoomTicketToken({
+      token: signed.ticket,
+      secret: SECRET,
+      nowSeconds: params.nowSeconds + 60,
+      expectedBoardId: params.boardId,
+    });
+    expect(atExpiry).toEqual({ ok: false, code: "UNAUTHENTICATED" });
+  });
+
+  it("rejects wrong board, wrong secret, tampering, and malformed tokens", async () => {
+    const params = baseTicketParams();
+    const signed = signBoardRoomTicket(params);
+    const wrongBoard = await verifyRoomTicketToken({
+      token: signed.ticket,
+      secret: SECRET,
+      nowSeconds: params.nowSeconds,
+      expectedBoardId: randomUUID(),
+    });
+    expect(wrongBoard.ok).toBe(false);
+
+    const wrongSecret = await verifyRoomTicketToken({
+      token: signed.ticket,
+      secret: "another-secret-".padEnd(32, "y"),
+      nowSeconds: params.nowSeconds,
+      expectedBoardId: params.boardId,
+    });
+    expect(wrongSecret.ok).toBe(false);
+
+    const parts = signed.ticket.split(".");
+    const tamperedPayload = Buffer.from(
+      JSON.stringify({ ...signed.payload, exp: params.nowSeconds + 9999 }),
+      "utf8",
+    ).toString("base64url");
+    const tampered = await verifyRoomTicketToken({
+      token: `${parts[0]}.${tamperedPayload}.${parts[2]}`,
+      secret: SECRET,
+      nowSeconds: params.nowSeconds,
+      expectedBoardId: params.boardId,
+    });
+    expect(tampered.ok).toBe(false);
+
+    for (const token of ["", "v1.only", "v2.a.b", "v1.!!!.sig", `${signed.ticket}.extra`]) {
+      const result = await verifyRoomTicketToken({
+        token,
+        secret: SECRET,
+        nowSeconds: params.nowSeconds,
+        expectedBoardId: params.boardId,
+      });
+      expect(result.ok).toBe(false);
+    }
+  });
+
+  it("validates UUID helpers used for room bindings", () => {
+    expect(isUuidString(randomUUID())).toBe(true);
+    expect(isUuidString("board-1")).toBe(false);
+    expect(isUuidString("")).toBe(false);
+  });
+});

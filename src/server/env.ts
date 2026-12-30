@@ -26,6 +26,22 @@ const blankOptionalString = z.preprocess(
   z.string().min(1).optional(),
 );
 
+const blankOptionalHttpUrl = z.preprocess(
+  (value) => (value === "" ? undefined : value),
+  z
+    .string()
+    .url()
+    .refine((value) => value.startsWith("https://") || value.startsWith("http://"), {
+      message: "Must be an HTTP(S) URL",
+    })
+    .optional(),
+);
+
+const blankOptionalSecret = z.preprocess(
+  (value) => (value === "" ? undefined : value),
+  z.string().min(32).optional(),
+);
+
 const serverEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
@@ -39,6 +55,10 @@ const serverEnvSchema = z.object({
   R2_SECRET_ACCESS_KEY: blankOptionalString,
   R2_BACKUP_PREFIX: z.string().min(1).default("backups/"),
   BACKUP_ENCRYPTION_KEY_BASE64: blankOptionalString,
+  // Realtime board room worker (optional until IT-014 wiring is configured).
+  REALTIME_WORKER_URL: blankOptionalHttpUrl,
+  REALTIME_TICKET_SECRET: blankOptionalSecret,
+  REALTIME_INTERNAL_SECRET: blankOptionalSecret,
   FFMPEG_PATH: z.string().min(1).optional(),
   FFPROBE_PATH: z.string().min(1).optional(),
   SYSTEM_STORAGE_CAP_BYTES: systemStorageCapBytesSchema.optional(),

@@ -1,6 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { IDEMPOTENCY_ACTIONS } from "@/domain/constants/idempotency";
-import { deleteBoardInputSchema, updateBoardInputSchema } from "@/domain/schemas/board";
+import {
+  deleteBoardInputSchema,
+  updateBoardInputSchema,
+  type BoardView,
+} from "@/domain/schemas/board";
 import { requireCurrentUserSession, requireFreshUserSession } from "@/server/auth/current-session";
 import { getPrisma } from "@/server/db/prisma";
 import { apiJsonResponse } from "@/server/http/api-json-response";
@@ -14,6 +18,7 @@ import { assertBoardManageReplayAccess } from "@/server/boards/board-access";
 import { assertBoardDeleteReplayAccess, deleteBoard } from "@/server/boards/board-lifecycle";
 import { getBoard } from "@/server/boards/board-read";
 import { updateBoard } from "@/server/boards/boards";
+import { notifyBoardRoomEvent } from "@/server/realtime/notify-board-room-event";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +46,7 @@ export async function PATCH(request: Request, context: Context): Promise<Respons
     const { familyId, boardId } = await context.params;
     const body = await readJsonBody(request);
     const input = parseRequestInput(updateBoardInputSchema, body);
+    const updatedBoardRef: { current: BoardView | null } = { current: null };
 
     const outcome = await executeIdempotentMutation({
       db,
@@ -63,6 +69,7 @@ export async function PATCH(request: Request, context: Context): Promise<Respons
           input,
           requestId,
         });
+        updatedBoardRef.current = data;
         return {
           data,
           status: 200,
@@ -71,6 +78,16 @@ export async function PATCH(request: Request, context: Context): Promise<Respons
         };
       },
     });
+    const updatedBoard = updatedBoardRef.current;
+    if (!outcome.replayed && updatedBoard) {
+      await notifyBoardRoomEvent({
+        db,
+        boardId,
+        eventType: "board_updated",
+        payload: { board: updatedBoard },
+        boardRevision: updatedBoard.boardRevision,
+      });
+    }
     return apiJsonResponse(outcome.data, requestId, outcome.status);
   });
 }
@@ -86,6 +103,7 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
     const { familyId, boardId } = await context.params;
     const body = await readJsonBody(request);
     const input = parseRequestInput(deleteBoardInputSchema, body);
+    let deletedBoard = false;
 
     const outcome = await executeIdempotentMutation({
       db,
@@ -108,9 +126,19 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
           input,
           requestId,
         });
+        deletedBoard = true;
         return { status: 204, resourceId: boardId };
       },
     });
+    if (!outcome.replayed && deletedBoard) {
+      await notifyBoardRoomEvent({
+        db,
+        boardId,
+        eventType: "board_deleted",
+        payload: { boardId },
+        boardRevision: input.expectedBoardRevision,
+      });
+    }
     if (outcome.status === 204) return apiNoContentResponse();
     return apiJsonResponse(outcome.data, requestId, outcome.status);
   });

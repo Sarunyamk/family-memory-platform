@@ -1,0 +1,731 @@
+/**
+ * Our Roots board realtime room Worker + SQLite Durable Object (IT-014A
+ * foundation). Self-contained ESM module so it can be uploaded directly as a
+ * Cloudflare Worker module without additional bundling or runtime packages.
+ *
+ * Protocol source constants mirror src/domain/constants/board-realtime.ts;
+ * a Vitest contract test keeps both copies aligned.
+ */
+
+export const BOARD_ROOM_PROTOCOL = "our-roots.board-room.v1";
+export const BOARD_ROOM_TICKET_PREFIX = "v1";
+export const BOARD_ROOM_EVENT_BUFFER_LIMIT = 500;
+export const BOARD_ROOM_EVENT_BUFFER_TTL_MS = 10 * 60 * 1000;
+export const BOARD_ROOM_MAX_EVENT_PAYLOAD_BYTES = 65_536;
+export const BOARD_ROOM_EVENT_TYPES = [
+  "object_created",
+  "object_updated",
+  "object_deleted",
+  "reaction_changed",
+  "edit_session_changed",
+  "board_updated",
+  "sheet_layout_updated",
+  "board_archived",
+  "board_unarchived",
+  "board_deleted",
+  "access_changed",
+] as const;
+
+export type BoardRoomEventType = (typeof BOARD_ROOM_EVENT_TYPES)[number];
+
+const ERROR_MESSAGES = {
+  UNAUTHENTICATED: "กรุณาเข้าสู่ระบบ",
+  VALIDATION_FAILED: "ข้อมูลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง",
+  SNAPSHOT_EXPIRED: "ข้อมูลเรียลไทม์หมดอายุ กรุณาโหลดข้อมูลล่าสุดแล้วลองใหม่อีกครั้ง",
+  NOT_FOUND: "ไม่พบรายการ",
+  INPUT_TOO_LARGE: "ข้อมูลมีขนาดใหญ่เกินกำหนด",
+  SERVICE_UNAVAILABLE: "บริการยังไม่พร้อมใช้งาน กรุณาลองใหม่อีกครั้ง",
+  INTERNAL_ERROR: "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง",
+} as const;
+
+type ErrorCode = keyof typeof ERROR_MESSAGES;
+
+type RoomSocket = WebSocket & {
+  serializeAttachment(value: unknown): void;
+  deserializeAttachment(): unknown;
+};
+
+interface DurableObjectStorageLike {
+  sql: {
+    exec<T = Record<string, unknown>>(query: string, ...bindings: unknown[]): Iterable<T>;
+  };
+}
+
+interface DurableObjectStateLike {
+  storage: DurableObjectStorageLike;
+  blockConcurrencyWhile<T>(callback: () => Promise<T>): Promise<T>;
+  acceptWebSocket(socket: RoomSocket): void;
+  getWebSockets(): RoomSocket[];
+}
+
+interface DurableObjectNamespaceLike {
+  idFromName(name: string): unknown;
+  get(id: unknown): { fetch(request: Request): Promise<Response> };
+}
+
+export interface BoardRoomWorkerEnv {
+  BOARD_ROOM: DurableObjectNamespaceLike;
+  ROOM_TICKET_SECRET: string;
+  ROOM_INTERNAL_SECRET: string;
+}
+
+declare const WebSocketPair: {
+  new (): { 0: RoomSocket; 1: RoomSocket };
+};
+
+type EventRow = {
+  sequence: number;
+  board_revision: number;
+  event_type: string;
+  payload_json: string;
+  emitted_at: string;
+  emitted_at_ms: number;
+};
+
+type MetaRow = { value: string };
+
+type RoomEvent = {
+  boardId: string;
+  sequence: number;
+  boardRevision: number;
+  eventType: BoardRoomEventType;
+  emittedAt: string;
+  payload: Record<string, unknown>;
+};
+
+type RoomTicketPayload = {
+  v: 1;
+  jti: string;
+  boardId: string;
+  familyId: string;
+  userId: string;
+  sessionId: string;
+  iat: number;
+  exp: number;
+};
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_WS_MESSAGE_BYTES = 4096;
+
+export function isUuidString(value: string): boolean {
+  return UUID_PATTERN.test(value);
+}
+
+function base64UrlToBytes(value: string): Uint8Array<ArrayBuffer> | null {
+  if (!/^[A-Za-z0-9_-]*$/.test(value)) return null;
+  const padded =
+    value.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (value.length % 4)) % 4);
+  try {
+    const binary = atob(padded);
+    const bytes = new Uint8Array(new ArrayBuffer(binary.length));
+    for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+    return bytes;
+  } catch {
+    return null;
+  }
+}
+
+function encodeText(value: string): Uint8Array<ArrayBuffer> {
+  const encoded = new TextEncoder().encode(value);
+  const copy = new Uint8Array(new ArrayBuffer(encoded.byteLength));
+  copy.set(encoded);
+  return copy;
+}
+
+function decodeText(value: Uint8Array): string {
+  return new TextDecoder().decode(value);
+}
+
+export function formatRoomCursor(epoch: string, sequence: number): string {
+  return `${epoch}:${sequence}`;
+}
+
+export function parseRoomCursor(cursor: string): { epoch: string; sequence: number } | null {
+  const match = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}):(\d+)$/i.exec(
+    cursor,
+  );
+  if (!match) return null;
+  const epoch = match[1];
+  const sequenceText = match[2];
+  if (!epoch || sequenceText === undefined) return null;
+  const sequence = Number(sequenceText);
+  if (!Number.isSafeInteger(sequence) || sequence < 0) return null;
+  return { epoch, sequence };
+}
+
+function isValidTicketPayload(value: unknown): value is RoomTicketPayload {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const record = value as Record<string, unknown>;
+  return (
+    record.v === 1 &&
+    typeof record.jti === "string" &&
+    isUuidString(record.jti) &&
+    typeof record.boardId === "string" &&
+    isUuidString(record.boardId) &&
+    typeof record.familyId === "string" &&
+    isUuidString(record.familyId) &&
+    typeof record.userId === "string" &&
+    isUuidString(record.userId) &&
+    typeof record.sessionId === "string" &&
+    isUuidString(record.sessionId) &&
+    typeof record.iat === "number" &&
+    Number.isInteger(record.iat) &&
+    record.iat >= 0 &&
+    typeof record.exp === "number" &&
+    Number.isInteger(record.exp) &&
+    record.exp > record.iat
+  );
+}
+
+export type TicketVerificationResult =
+  { ok: true; payload: RoomTicketPayload } | { ok: false; code: "UNAUTHENTICATED" };
+
+/** Verifies signature, exact board binding, and expiry using WebCrypto HMAC. */
+export async function verifyRoomTicketToken(params: {
+  token: string;
+  secret: string;
+  nowSeconds: number;
+  expectedBoardId: string;
+}): Promise<TicketVerificationResult> {
+  const { token, secret, nowSeconds, expectedBoardId } = params;
+  const parts = token.split(".");
+  if (parts.length !== 3) return { ok: false, code: "UNAUTHENTICATED" };
+  const [prefix, payloadPart, signaturePart] = parts;
+  if (prefix !== BOARD_ROOM_TICKET_PREFIX || !payloadPart || !signaturePart) {
+    return { ok: false, code: "UNAUTHENTICATED" };
+  }
+  if (!secret) return { ok: false, code: "UNAUTHENTICATED" };
+  const signatureBytes = base64UrlToBytes(signaturePart);
+  const payloadBytes = base64UrlToBytes(payloadPart);
+  if (!signatureBytes || !payloadBytes) return { ok: false, code: "UNAUTHENTICATED" };
+  try {
+    const key = await crypto.subtle.importKey(
+      "raw",
+      encodeText(secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["verify"],
+    );
+    const valid = await crypto.subtle.verify(
+      "HMAC",
+      key,
+      signatureBytes,
+      encodeText(`${prefix}.${payloadPart}`),
+    );
+    if (!valid) return { ok: false, code: "UNAUTHENTICATED" };
+  } catch {
+    return { ok: false, code: "UNAUTHENTICATED" };
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(decodeText(payloadBytes));
+  } catch {
+    return { ok: false, code: "UNAUTHENTICATED" };
+  }
+  if (!isValidTicketPayload(parsed)) return { ok: false, code: "UNAUTHENTICATED" };
+  if (parsed.boardId !== expectedBoardId) return { ok: false, code: "UNAUTHENTICATED" };
+  if (parsed.exp <= nowSeconds) return { ok: false, code: "UNAUTHENTICATED" };
+  return { ok: true, payload: parsed };
+}
+
+function jsonRequestId(): string {
+  return crypto.randomUUID();
+}
+
+function jsonResponse(
+  status: number,
+  payload: Record<string, unknown>,
+  requestId: string,
+  extraHeaders?: Record<string, string>,
+): Response {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      ...(extraHeaders ?? {}),
+    },
+  });
+}
+
+function successEnvelope(data: unknown, requestId: string): Record<string, unknown> {
+  return { ok: true, data, requestId };
+}
+
+function errorEnvelope(code: ErrorCode, requestId: string): Record<string, unknown> {
+  return { ok: false, error: { code, message: ERROR_MESSAGES[code] }, requestId };
+}
+
+function errorResponse(status: number, code: ErrorCode, requestId: string): Response {
+  return jsonResponse(status, errorEnvelope(code, requestId), requestId);
+}
+
+async function secretsEqual(provided: string, expected: string): Promise<boolean> {
+  if (!provided || !expected) return false;
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest("SHA-256", encodeText(provided)),
+    crypto.subtle.digest("SHA-256", encodeText(expected)),
+  ]);
+  const left = new Uint8Array(a);
+  const right = new Uint8Array(b);
+  if (left.length !== right.length) return false;
+  let diff = 0;
+  for (let index = 0; index < left.length; index += 1) {
+    diff |= (left[index] ?? 0) ^ (right[index] ?? 0);
+  }
+  return diff === 0;
+}
+
+function isAllowedEventType(value: unknown): value is BoardRoomEventType {
+  return typeof value === "string" && (BOARD_ROOM_EVENT_TYPES as readonly string[]).includes(value);
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Durable Object: one SQLite-backed room per boardId. */
+export class BoardRoom {
+  private readonly ctx: DurableObjectStateLike;
+  private readonly env: BoardRoomWorkerEnv;
+
+  constructor(ctx: DurableObjectStateLike, env: BoardRoomWorkerEnv) {
+    this.ctx = ctx;
+    this.env = env;
+    this.ctx.blockConcurrencyWhile(async () => {
+      this.ensureSchema();
+    });
+  }
+
+  private ensureSchema(): void {
+    this.ctx.storage.sql.exec(`
+      CREATE TABLE IF NOT EXISTS meta (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      )
+    `);
+    this.ctx.storage.sql.exec(`
+      CREATE TABLE IF NOT EXISTS events (
+        sequence INTEGER PRIMARY KEY,
+        board_revision INTEGER NOT NULL,
+        event_type TEXT NOT NULL,
+        payload_json TEXT NOT NULL,
+        emitted_at TEXT NOT NULL,
+        emitted_at_ms INTEGER NOT NULL
+      )
+    `);
+    this.ctx.storage.sql.exec(
+      "INSERT OR IGNORE INTO meta (key, value) VALUES ('epoch', ?)",
+      crypto.randomUUID(),
+    );
+    this.ctx.storage.sql.exec("INSERT OR IGNORE INTO meta (key, value) VALUES ('sequence', '0')");
+  }
+
+  private readMeta(key: string): string | null {
+    const rows = Array.from(
+      this.ctx.storage.sql.exec<MetaRow>("SELECT value FROM meta WHERE key = ?", key),
+    );
+    return rows[0]?.value ?? null;
+  }
+
+  private writeMeta(key: string, value: string): void {
+    this.ctx.storage.sql.exec(
+      "INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+      key,
+      value,
+    );
+  }
+
+  private currentEpoch(): string {
+    const epoch = this.readMeta("epoch");
+    if (!epoch) throw new Error("room epoch missing");
+    return epoch;
+  }
+
+  private currentSequence(): number {
+    return Number(this.readMeta("sequence") ?? "0");
+  }
+
+  private ensureBoardId(boardId: string): void {
+    const existing = this.readMeta("board_id");
+    if (existing === null) {
+      this.writeMeta("board_id", boardId);
+      return;
+    }
+    if (existing !== boardId) throw new Error("room board mismatch");
+  }
+
+  private currentBoardId(): string {
+    const boardId = this.readMeta("board_id");
+    if (!boardId) throw new Error("room board missing");
+    return boardId;
+  }
+
+  private eventFromRow(row: EventRow): RoomEvent {
+    let payload: Record<string, unknown> = {};
+    try {
+      const parsed: unknown = JSON.parse(row.payload_json);
+      if (isPlainRecord(parsed)) payload = parsed;
+    } catch {
+      payload = {};
+    }
+    return {
+      boardId: this.currentBoardId(),
+      sequence: Number(row.sequence),
+      boardRevision: Number(row.board_revision),
+      eventType: row.event_type as BoardRoomEventType,
+      emittedAt: row.emitted_at,
+      payload,
+    };
+  }
+
+  private pruneEvents(nowMs: number): void {
+    const cutoff = nowMs - BOARD_ROOM_EVENT_BUFFER_TTL_MS;
+    this.ctx.storage.sql.exec("DELETE FROM events WHERE emitted_at_ms < ?", cutoff);
+    this.ctx.storage.sql.exec(
+      "DELETE FROM events WHERE sequence NOT IN (SELECT sequence FROM events ORDER BY sequence DESC LIMIT ?)",
+      BOARD_ROOM_EVENT_BUFFER_LIMIT,
+    );
+  }
+
+  private broadcast(message: Record<string, unknown>): void {
+    const text = JSON.stringify(message);
+    for (const socket of this.ctx.getWebSockets()) {
+      try {
+        socket.send(text);
+      } catch {
+        // Closed sockets are pruned by the runtime; keep broadcasting to others.
+      }
+    }
+  }
+
+  private appendEvent(input: {
+    eventType: BoardRoomEventType;
+    boardRevision: number;
+    payload: Record<string, unknown>;
+  }): RoomEvent {
+    const sequence = this.currentSequence() + 1;
+    const nowMs = Date.now();
+    const emittedAt = new Date(nowMs).toISOString();
+    const payloadJson = JSON.stringify(input.payload);
+    this.ctx.storage.sql.exec(
+      "INSERT INTO events (sequence, board_revision, event_type, payload_json, emitted_at, emitted_at_ms) VALUES (?, ?, ?, ?, ?, ?)",
+      sequence,
+      input.boardRevision,
+      input.eventType,
+      payloadJson,
+      emittedAt,
+      nowMs,
+    );
+    this.writeMeta("sequence", String(sequence));
+    this.pruneEvents(nowMs);
+    const event: RoomEvent = {
+      boardId: this.currentBoardId(),
+      sequence,
+      boardRevision: input.boardRevision,
+      eventType: input.eventType,
+      emittedAt,
+      payload: input.payload,
+    };
+    this.broadcast({ type: "event", event });
+    return event;
+  }
+
+  private readReplay(cursorParam: string):
+    | {
+        ok: true;
+        epoch: string;
+        sequence: number;
+        cursor: string;
+        replayed: RoomEvent[];
+      }
+    | { ok: false; code: ErrorCode } {
+    if (!cursorParam) return { ok: false, code: "VALIDATION_FAILED" };
+    const parsed = parseRoomCursor(cursorParam);
+    if (!parsed) return { ok: false, code: "SNAPSHOT_EXPIRED" };
+    const epoch = this.currentEpoch();
+    if (parsed.epoch !== epoch) return { ok: false, code: "SNAPSHOT_EXPIRED" };
+    const sequence = this.currentSequence();
+    if (parsed.sequence > sequence) return { ok: false, code: "SNAPSHOT_EXPIRED" };
+    const rows = Array.from(
+      this.ctx.storage.sql.exec<EventRow>(
+        "SELECT sequence, board_revision, event_type, payload_json, emitted_at, emitted_at_ms FROM events WHERE sequence > ? ORDER BY sequence ASC",
+        parsed.sequence,
+      ),
+    );
+    const expectedCount = sequence - parsed.sequence;
+    if (rows.length !== expectedCount) return { ok: false, code: "SNAPSHOT_EXPIRED" };
+    for (let index = 0; index < rows.length; index += 1) {
+      if (Number(rows[index]?.sequence) !== parsed.sequence + index + 1) {
+        return { ok: false, code: "SNAPSHOT_EXPIRED" };
+      }
+    }
+    return {
+      ok: true,
+      epoch,
+      sequence,
+      cursor: formatRoomCursor(epoch, sequence),
+      replayed: rows.map((row) => this.eventFromRow(row)),
+    };
+  }
+
+  async fetch(request: Request): Promise<Response> {
+    const requestId = jsonRequestId();
+    const url = new URL(request.url);
+    const boardId = request.headers.get("x-room-board-id") ?? "";
+    if (!isUuidString(boardId)) return errorResponse(400, "VALIDATION_FAILED", requestId);
+    try {
+      this.ensureBoardId(boardId);
+    } catch {
+      return errorResponse(500, "INTERNAL_ERROR", requestId);
+    }
+
+    if (url.pathname === "/cursor" && request.method === "GET") {
+      const epoch = this.currentEpoch();
+      const sequence = this.currentSequence();
+      return jsonResponse(
+        200,
+        successEnvelope(
+          { boardId, epoch, sequence, cursor: formatRoomCursor(epoch, sequence) },
+          requestId,
+        ),
+        requestId,
+      );
+    }
+
+    if (url.pathname === "/events" && request.method === "POST") {
+      const rawBody = await request.text();
+      if (encodeText(rawBody).byteLength > BOARD_ROOM_MAX_EVENT_PAYLOAD_BYTES) {
+        return errorResponse(413, "INPUT_TOO_LARGE", requestId);
+      }
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(rawBody);
+      } catch {
+        return errorResponse(400, "VALIDATION_FAILED", requestId);
+      }
+      if (!isPlainRecord(parsed)) return errorResponse(400, "VALIDATION_FAILED", requestId);
+      const { eventType, boardRevision, payload } = parsed;
+      if (
+        !isAllowedEventType(eventType) ||
+        typeof boardRevision !== "number" ||
+        !Number.isInteger(boardRevision) ||
+        boardRevision < 0 ||
+        !isPlainRecord(payload)
+      ) {
+        return errorResponse(400, "VALIDATION_FAILED", requestId);
+      }
+      const event = this.appendEvent({ eventType, boardRevision, payload });
+      return jsonResponse(200, successEnvelope(event, requestId), requestId);
+    }
+
+    if (url.pathname === "/ws" && request.method === "GET") {
+      const actorId = request.headers.get("x-room-actor-id") ?? "";
+      const sessionId = request.headers.get("x-room-session-id") ?? "";
+      const ticketId = request.headers.get("x-room-ticket-id") ?? "";
+      const authExp = Number(request.headers.get("x-room-auth-exp") ?? "0");
+      if (
+        !isUuidString(actorId) ||
+        !isUuidString(sessionId) ||
+        !isUuidString(ticketId) ||
+        !Number.isSafeInteger(authExp) ||
+        authExp <= 0
+      ) {
+        return errorResponse(401, "UNAUTHENTICATED", requestId);
+      }
+      const cursorParam = url.searchParams.get("cursor") ?? "";
+      const replay = this.readReplay(cursorParam);
+      if (!replay.ok) {
+        const status = replay.code === "SNAPSHOT_EXPIRED" ? 409 : 400;
+        return errorResponse(status, replay.code, requestId);
+      }
+      const pair = new WebSocketPair();
+      const client = pair[0];
+      const server = pair[1];
+      this.ctx.acceptWebSocket(server);
+      const cid = crypto.randomUUID();
+      server.serializeAttachment({ actorId, sessionId, ticketId, cid, connectedAt: Date.now() });
+      server.send(
+        JSON.stringify({
+          type: "ready",
+          boardId,
+          actorId,
+          cid,
+          cursor: replay.cursor,
+          epoch: replay.epoch,
+          sequence: replay.sequence,
+          replayed: replay.replayed,
+        }),
+      );
+      const init: ResponseInit & { webSocket: RoomSocket } = {
+        status: 101,
+        webSocket: client,
+        headers: {
+          "Sec-WebSocket-Protocol": BOARD_ROOM_PROTOCOL,
+          "Cache-Control": "no-store",
+        },
+      };
+      return new Response(null, init);
+    }
+
+    return errorResponse(404, "NOT_FOUND", requestId);
+  }
+
+  async webSocketMessage(socket: RoomSocket, message: string | ArrayBuffer): Promise<void> {
+    const text = typeof message === "string" ? message : decodeText(new Uint8Array(message));
+    if (encodeText(text).byteLength > MAX_WS_MESSAGE_BYTES) {
+      this.sendSocketError(socket, "INPUT_TOO_LARGE");
+      return;
+    }
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      this.sendSocketError(socket, "MALFORMED_REQUEST");
+      return;
+    }
+    if (isPlainRecord(parsed) && parsed.type === "ping") {
+      try {
+        socket.send(JSON.stringify({ type: "pong" }));
+      } catch {
+        // Ignore send failures on closing sockets.
+      }
+      return;
+    }
+    this.sendSocketError(socket, "UNKNOWN_MESSAGE_TYPE");
+  }
+
+  private sendSocketError(socket: RoomSocket, code: string): void {
+    const message =
+      code === "INPUT_TOO_LARGE"
+        ? ERROR_MESSAGES.INPUT_TOO_LARGE
+        : code === "MALFORMED_REQUEST"
+          ? "รูปแบบข้อความไม่ถูกต้อง"
+          : "ไม่รู้จักชนิดข้อความนี้";
+    try {
+      socket.send(JSON.stringify({ type: "error", code, message }));
+    } catch {
+      // Ignore send failures on closing sockets.
+    }
+  }
+
+  async webSocketClose(socket: RoomSocket, code: number, reason: string): Promise<void> {
+    try {
+      socket.close(code, reason);
+    } catch {
+      // Socket already closed.
+    }
+  }
+
+  async webSocketError(socket: RoomSocket): Promise<void> {
+    try {
+      socket.close(1011, "error");
+    } catch {
+      // Socket already closed.
+    }
+  }
+}
+
+function extractTicketFromProtocols(header: string | null): string | null {
+  if (!header) return null;
+  const protocols = header
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+  if (!protocols.includes(BOARD_ROOM_PROTOCOL)) return null;
+  return protocols.find((value) => value.startsWith(`${BOARD_ROOM_TICKET_PREFIX}.`)) ?? null;
+}
+
+const boardRoomWorker = {
+  async fetch(request: Request, env: BoardRoomWorkerEnv): Promise<Response> {
+    const requestId = jsonRequestId();
+    const url = new URL(request.url);
+
+    if (url.pathname === "/health" && request.method === "GET") {
+      return jsonResponse(
+        200,
+        successEnvelope(
+          { service: "our-roots-board-room", protocol: BOARD_ROOM_PROTOCOL, version: 1 },
+          requestId,
+        ),
+        requestId,
+      );
+    }
+
+    const internalMatch = /^\/internal\/boards\/([^/]+)\/(cursor|events)$/.exec(url.pathname);
+    if (internalMatch) {
+      const boardId = internalMatch[1] ?? "";
+      const action = internalMatch[2];
+      if (!isUuidString(boardId)) return errorResponse(400, "VALIDATION_FAILED", requestId);
+      if (!env.ROOM_INTERNAL_SECRET) {
+        return errorResponse(503, "SERVICE_UNAVAILABLE", requestId);
+      }
+      const auth = request.headers.get("authorization") ?? "";
+      const authorized = await secretsEqual(auth, `Bearer ${env.ROOM_INTERNAL_SECRET}`);
+      if (!authorized) return errorResponse(401, "UNAUTHENTICATED", requestId);
+      if (action === "cursor" && request.method !== "GET") {
+        return errorResponse(405, "VALIDATION_FAILED", requestId);
+      }
+      if (action === "events" && request.method !== "POST") {
+        return errorResponse(405, "VALIDATION_FAILED", requestId);
+      }
+      const stub = env.BOARD_ROOM.get(env.BOARD_ROOM.idFromName(boardId));
+      if (action === "cursor") {
+        return stub.fetch(
+          new Request("https://board-room.internal/cursor", {
+            method: "GET",
+            headers: { "x-room-board-id": boardId },
+          }),
+        );
+      }
+      const body = await request.text();
+      return stub.fetch(
+        new Request("https://board-room.internal/events", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-room-board-id": boardId,
+          },
+          body,
+        }),
+      );
+    }
+
+    if (url.pathname === "/ws") {
+      if (request.method !== "GET") return errorResponse(405, "VALIDATION_FAILED", requestId);
+      const upgrade = request.headers.get("upgrade")?.toLowerCase() ?? "";
+      if (upgrade !== "websocket") return errorResponse(400, "VALIDATION_FAILED", requestId);
+      const boardId = url.searchParams.get("boardId") ?? "";
+      const familyId = url.searchParams.get("familyId") ?? "";
+      if (!isUuidString(boardId) || !isUuidString(familyId)) {
+        return errorResponse(400, "VALIDATION_FAILED", requestId);
+      }
+      if (!env.ROOM_TICKET_SECRET) {
+        return errorResponse(503, "SERVICE_UNAVAILABLE", requestId);
+      }
+      const ticket = extractTicketFromProtocols(request.headers.get("sec-websocket-protocol"));
+      if (!ticket) return errorResponse(401, "UNAUTHENTICATED", requestId);
+      const verified = await verifyRoomTicketToken({
+        token: ticket,
+        secret: env.ROOM_TICKET_SECRET,
+        nowSeconds: Math.floor(Date.now() / 1000),
+        expectedBoardId: boardId,
+      });
+      if (!verified.ok || verified.payload.familyId !== familyId) {
+        return errorResponse(401, "UNAUTHENTICATED", requestId);
+      }
+      const headers = new Headers(request.headers);
+      headers.set("x-room-board-id", boardId);
+      headers.set("x-room-actor-id", verified.payload.userId);
+      headers.set("x-room-session-id", verified.payload.sessionId);
+      headers.set("x-room-ticket-id", verified.payload.jti);
+      headers.set("x-room-auth-exp", String(verified.payload.exp));
+      const stub = env.BOARD_ROOM.get(env.BOARD_ROOM.idFromName(boardId));
+      return stub.fetch(new Request(request, { headers }));
+    }
+
+    return errorResponse(404, "NOT_FOUND", requestId);
+  },
+};
+
+export default boardRoomWorker;

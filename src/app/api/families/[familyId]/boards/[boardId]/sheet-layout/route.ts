@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { IDEMPOTENCY_ACTIONS } from "@/domain/constants/idempotency";
-import { boardSheetLayoutInputSchema } from "@/domain/schemas/board";
+import { boardSheetLayoutInputSchema, type BoardView } from "@/domain/schemas/board";
 import { requireFreshUserSession } from "@/server/auth/current-session";
 import { getPrisma } from "@/server/db/prisma";
 import { apiJsonResponse } from "@/server/http/api-json-response";
@@ -11,6 +11,7 @@ import { runApiRoute } from "@/server/http/run-api-route";
 import { executeIdempotentMutation } from "@/server/idempotency/execute-idempotent-mutation";
 import { assertBoardManageReplayAccess } from "@/server/boards/board-access";
 import { updateBoardSheetLayout } from "@/server/boards/boards";
+import { notifyBoardRoomEvent } from "@/server/realtime/notify-board-room-event";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,7 @@ export async function PUT(request: Request, context: Context): Promise<Response>
     const { familyId, boardId } = await context.params;
     const body = await readJsonBody(request);
     const input = parseRequestInput(boardSheetLayoutInputSchema, body);
+    const layoutBoardRef: { current: BoardView | null } = { current: null };
 
     const outcome = await executeIdempotentMutation({
       db,
@@ -49,6 +51,7 @@ export async function PUT(request: Request, context: Context): Promise<Response>
           input,
           requestId,
         });
+        layoutBoardRef.current = data;
         return {
           data,
           status: 200,
@@ -57,6 +60,16 @@ export async function PUT(request: Request, context: Context): Promise<Response>
         };
       },
     });
+    const layoutBoard = layoutBoardRef.current;
+    if (!outcome.replayed && layoutBoard) {
+      await notifyBoardRoomEvent({
+        db,
+        boardId,
+        eventType: "sheet_layout_updated",
+        payload: { board: layoutBoard },
+        boardRevision: layoutBoard.boardRevision,
+      });
+    }
     return apiJsonResponse(outcome.data, requestId, outcome.status);
   });
 }

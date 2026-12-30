@@ -95,4 +95,39 @@ describe("parseServerEnv", () => {
       parseServerEnv({ ...validEnv, DATABASE_URL: "mysql://user:pass@example.test/app" }),
     ).toThrowError("Invalid server environment: DATABASE_URL");
   });
+
+  it("treats blank realtime placeholders as unset and validates configured values", () => {
+    const blank = parseServerEnv({
+      ...validEnv,
+      REALTIME_WORKER_URL: "",
+      REALTIME_TICKET_SECRET: "",
+      REALTIME_INTERNAL_SECRET: "",
+    });
+    expect(blank.REALTIME_WORKER_URL).toBeUndefined();
+    expect(blank.REALTIME_TICKET_SECRET).toBeUndefined();
+    expect(blank.REALTIME_INTERNAL_SECRET).toBeUndefined();
+
+    const configured = parseServerEnv({
+      ...validEnv,
+      REALTIME_WORKER_URL: "https://realtime.example.workers.dev",
+      REALTIME_TICKET_SECRET: "t".repeat(32),
+      REALTIME_INTERNAL_SECRET: "i".repeat(32),
+    });
+    expect(configured.REALTIME_WORKER_URL).toBe("https://realtime.example.workers.dev");
+    expect(configured.REALTIME_TICKET_SECRET).toBe("t".repeat(32));
+    expect(configured.REALTIME_INTERNAL_SECRET).toBe("i".repeat(32));
+
+    const leakedShortSecret = "too-short-server-secret";
+    expect(() =>
+      parseServerEnv({ ...validEnv, REALTIME_TICKET_SECRET: leakedShortSecret }),
+    ).toThrowError("Invalid server environment: REALTIME_TICKET_SECRET");
+    try {
+      parseServerEnv({ ...validEnv, REALTIME_TICKET_SECRET: leakedShortSecret });
+    } catch (error) {
+      expect(String(error)).not.toContain(leakedShortSecret);
+    }
+    expect(() =>
+      parseServerEnv({ ...validEnv, REALTIME_WORKER_URL: "ftp://realtime.example.test" }),
+    ).toThrowError("Invalid server environment: REALTIME_WORKER_URL");
+  });
 });

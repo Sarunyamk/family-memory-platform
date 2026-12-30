@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { IDEMPOTENCY_ACTIONS } from "@/domain/constants/idempotency";
-import { replaceBoardObjectMediaInputSchema } from "@/domain/schemas/board-object";
+import {
+  replaceBoardObjectMediaInputSchema,
+  type BoardObjectView,
+} from "@/domain/schemas/board-object";
 import { requireFreshUserSession } from "@/server/auth/current-session";
 import { getPrisma } from "@/server/db/prisma";
 import { apiJsonResponse } from "@/server/http/api-json-response";
@@ -11,6 +14,7 @@ import { runApiRoute } from "@/server/http/run-api-route";
 import { executeIdempotentMutation } from "@/server/idempotency/execute-idempotent-mutation";
 import { assertBoardObjectManageReplayAccess } from "@/server/boards/board-object-access";
 import { replaceBoardObjectImage } from "@/server/boards/board-objects";
+import { notifyBoardRoomEvent } from "@/server/realtime/notify-board-room-event";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +31,7 @@ export async function POST(request: Request, context: Context): Promise<Response
     const { familyId, boardId, objectId } = await context.params;
     const body = await readJsonBody(request);
     const input = parseRequestInput(replaceBoardObjectMediaInputSchema, body);
+    const replacedObjectRef: { current: BoardObjectView | null } = { current: null };
 
     const outcome = await executeIdempotentMutation({
       db,
@@ -56,6 +61,7 @@ export async function POST(request: Request, context: Context): Promise<Response
           input,
           requestId,
         });
+        replacedObjectRef.current = data;
         return {
           data,
           status: 200,
@@ -64,6 +70,15 @@ export async function POST(request: Request, context: Context): Promise<Response
         };
       },
     });
+    const replacedObject = replacedObjectRef.current;
+    if (!outcome.replayed && replacedObject) {
+      await notifyBoardRoomEvent({
+        db,
+        boardId,
+        eventType: "object_updated",
+        payload: { object: replacedObject },
+      });
+    }
     return apiJsonResponse(outcome.data, requestId, outcome.status);
   });
 }

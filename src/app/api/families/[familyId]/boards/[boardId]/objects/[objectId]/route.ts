@@ -3,6 +3,7 @@ import { IDEMPOTENCY_ACTIONS } from "@/domain/constants/idempotency";
 import {
   deleteBoardObjectInputSchema,
   updateBoardObjectInputSchema,
+  type BoardObjectView,
 } from "@/domain/schemas/board-object";
 import { requireFreshUserSession } from "@/server/auth/current-session";
 import { getPrisma } from "@/server/db/prisma";
@@ -19,6 +20,7 @@ import {
 } from "@/server/boards/board-object-access";
 import { deleteBoardObject } from "@/server/boards/board-object-lifecycle";
 import { updateBoardObject } from "@/server/boards/board-objects";
+import { notifyBoardRoomEvent } from "@/server/realtime/notify-board-room-event";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +37,7 @@ export async function PATCH(request: Request, context: Context): Promise<Respons
     const { familyId, boardId, objectId } = await context.params;
     const body = await readJsonBody(request);
     const input = parseRequestInput(updateBoardObjectInputSchema, body);
+    const updatedObjectRef: { current: BoardObjectView | null } = { current: null };
 
     const outcome = await executeIdempotentMutation({
       db,
@@ -64,6 +67,7 @@ export async function PATCH(request: Request, context: Context): Promise<Respons
           input,
           requestId,
         });
+        updatedObjectRef.current = data;
         return {
           data,
           status: 200,
@@ -72,6 +76,15 @@ export async function PATCH(request: Request, context: Context): Promise<Respons
         };
       },
     });
+    const updatedObject = updatedObjectRef.current;
+    if (!outcome.replayed && updatedObject) {
+      await notifyBoardRoomEvent({
+        db,
+        boardId,
+        eventType: "object_updated",
+        payload: { object: updatedObject },
+      });
+    }
     return apiJsonResponse(outcome.data, requestId, outcome.status);
   });
 }
@@ -87,6 +100,7 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
     const { familyId, boardId, objectId } = await context.params;
     const body = await readJsonBody(request);
     const input = parseRequestInput(deleteBoardObjectInputSchema, body);
+    let deletedObject = false;
 
     const outcome = await executeIdempotentMutation({
       db,
@@ -110,9 +124,18 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
           input,
           requestId,
         });
+        deletedObject = true;
         return { status: 204, resourceId: objectId };
       },
     });
+    if (!outcome.replayed && deletedObject) {
+      await notifyBoardRoomEvent({
+        db,
+        boardId,
+        eventType: "object_deleted",
+        payload: { objectId },
+      });
+    }
     if (outcome.status === 204) return apiNoContentResponse();
     return apiJsonResponse(outcome.data, requestId, outcome.status);
   });
