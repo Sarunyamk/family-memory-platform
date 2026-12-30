@@ -4,6 +4,11 @@ export type SecurityHeaderOptions = {
   isDev: boolean;
   isHttps: boolean;
   realtimeWorkerUrl?: string;
+  nonce?: string;
+};
+
+export type SecurityHeadersOptions = SecurityHeaderOptions & {
+  includeContentSecurityPolicy?: boolean;
 };
 
 function realtimeConnectSource(realtimeWorkerUrl: string | undefined): string | null {
@@ -19,9 +24,13 @@ function realtimeConnectSource(realtimeWorkerUrl: string | undefined): string | 
 }
 
 export function buildContentSecurityPolicy(options: SecurityHeaderOptions): string {
-  const scriptSrc = options.isDev
-    ? "'self' 'unsafe-inline' 'unsafe-eval'"
-    : "'self' 'unsafe-inline'";
+  const nonceSource = options.nonce ? `'nonce-${options.nonce}'` : null;
+  const scriptSources = options.isDev
+    ? ["'self'", "'unsafe-inline'", "'unsafe-eval'"]
+    : nonceSource
+      ? ["'self'", nonceSource, "'strict-dynamic'"]
+      : ["'self'", "'unsafe-inline'"];
+  if (options.isDev && nonceSource) scriptSources.push(nonceSource);
   const connectSources = ["'self'"];
   if (options.isDev) connectSources.push("ws:", "wss:");
   const realtimeSource = realtimeConnectSource(options.realtimeWorkerUrl);
@@ -30,7 +39,7 @@ export function buildContentSecurityPolicy(options: SecurityHeaderOptions): stri
   if (options.isDev) imageSources.push("http:");
   const directives = [
     "default-src 'self'",
-    `script-src ${scriptSrc}`,
+    `script-src ${scriptSources.join(" ")}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src ${imageSources.join(" ")}`,
     "font-src 'self' data:",
@@ -48,9 +57,11 @@ export function buildContentSecurityPolicy(options: SecurityHeaderOptions): stri
   return directives.join("; ");
 }
 
-export function buildSecurityHeaders(options: SecurityHeaderOptions): SecurityHeader[] {
+export function buildSecurityHeaders(options: SecurityHeadersOptions): SecurityHeader[] {
   const headers: SecurityHeader[] = [
-    { key: "Content-Security-Policy", value: buildContentSecurityPolicy(options) },
+    ...(options.includeContentSecurityPolicy === false
+      ? []
+      : [{ key: "Content-Security-Policy", value: buildContentSecurityPolicy(options) }]),
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     { key: "X-Frame-Options", value: "DENY" },

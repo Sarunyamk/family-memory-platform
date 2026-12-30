@@ -10,6 +10,10 @@ export const metadata: Metadata = {
   description: "พื้นที่เก็บความสัมพันธ์ ความทรงจำ และเรื่องราวของครอบครัว",
 };
 
+// The per-request CSP nonce from src/proxy.ts must reach every rendered page,
+// including the 404 not-found boundary.
+export const dynamic = "force-dynamic";
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="th">

@@ -4,6 +4,9 @@ import { RecoveryHelpCard } from "@/features/auth/components/recovery-help-card"
 import { AUTH_ROUTES } from "@/features/auth/constants/auth-routes";
 import { RECOVERY_CONTENT } from "@/features/auth/constants/recovery-content";
 
+// Inline scripts need the per-request CSP nonce applied by src/proxy.ts.
+export const dynamic = "force-dynamic";
+
 export default function RecoveryPage() {
   return (
     <AuthScreenLayout

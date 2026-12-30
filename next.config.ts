@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
           isDev: process.env.NODE_ENV === "development",
           isHttps: appUrl.startsWith("https://"),
           realtimeWorkerUrl: process.env.REALTIME_WORKER_URL,
+          includeContentSecurityPolicy: false,
         }),
       },
     ];

@@ -51,6 +51,36 @@ describe("security headers", () => {
     });
   });
 
+  it("uses nonce + strict-dynamic in production instead of unsafe-inline scripts", () => {
+    const csp = buildContentSecurityPolicy({
+      isDev: false,
+      isHttps: false,
+      nonce: "abc123",
+      realtimeWorkerUrl: "https://worker.example",
+    });
+    expect(csp).toContain("script-src 'self' 'nonce-abc123' 'strict-dynamic'");
+    expect(csp).not.toContain("'unsafe-eval'");
+    const scriptDirective =
+      csp.split(";").find((part) => part.trim().startsWith("script-src")) ?? "";
+    expect(scriptDirective).not.toContain("'unsafe-inline'");
+    const devCsp = buildContentSecurityPolicy({
+      isDev: true,
+      isHttps: false,
+      nonce: "abc123",
+    });
+    expect(devCsp).toContain("script-src 'self' 'unsafe-inline' 'unsafe-eval' 'nonce-abc123'");
+  });
+
+  it("can omit CSP when a proxy sets the per-request header", () => {
+    const headers = buildSecurityHeaders({
+      isDev: false,
+      isHttps: false,
+      includeContentSecurityPolicy: false,
+    });
+    expect(headers.some((header) => header.key === "Content-Security-Policy")).toBe(false);
+    expect(headers.some((header) => header.key === "X-Content-Type-Options")).toBe(true);
+  });
+
   it("emits baseline browser hardening headers and omits HSTS on plain local http", () => {
     const headers = buildSecurityHeaders({
       isDev: false,
