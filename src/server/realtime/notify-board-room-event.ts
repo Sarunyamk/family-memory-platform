@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { BoardRoomEventType } from "@/domain/constants/board-realtime";
+import { logServerError } from "@/server/observability/server-logger";
 import { enqueueBoardRoomOutboxEvent, flushBoardRoomOutboxForBoard } from "./board-room-outbox";
 import { getBoardRoomConfig } from "./board-room-config";
 
@@ -38,7 +39,7 @@ export async function notifyBoardRoomEvent(params: NotifyBoardRoomEventParams): 
     payload: params.payload,
   });
   if (!enqueued) {
-    console.error("[realtime] board room event enqueue failed", {
+    logServerError("realtime.room_event_enqueue_failed", {
       boardId: params.boardId,
       eventType: params.eventType,
     });
@@ -46,7 +47,7 @@ export async function notifyBoardRoomEvent(params: NotifyBoardRoomEventParams): 
   }
   const flushed = await flushBoardRoomOutboxForBoard(params.db, params.boardId);
   if (flushed.failed) {
-    console.error("[realtime] board room event publish deferred to outbox retry", {
+    logServerError("realtime.room_event_publish_deferred", {
       boardId: params.boardId,
       eventType: params.eventType,
     });

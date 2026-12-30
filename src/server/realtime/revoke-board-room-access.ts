@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import { readApiEnvelope } from "@/lib/api/read-api-envelope";
+import { logServerError } from "@/server/observability/server-logger";
 import { getBoardRoomConfig } from "./board-room-config";
 
 const REVOKE_TIMEOUT_MS = 3000;
@@ -51,7 +52,7 @@ export async function revokeBoardRoomAccess(
       releasedSessionCount?: unknown;
     }>(response);
     if (!envelope.ok) {
-      console.error("[realtime] board room revoke failed", {
+      logServerError("realtime.room_revoke_failed", {
         boardId: params.boardId,
         reason: params.reason,
       });
@@ -65,7 +66,7 @@ export async function revokeBoardRoomAccess(
           : 0,
     };
   } catch {
-    console.error("[realtime] board room revoke unavailable", {
+    logServerError("realtime.room_revoke_unavailable", {
       boardId: params.boardId,
       reason: params.reason,
     });
@@ -104,7 +105,7 @@ export async function revokeBoardRoomConnectionsForActorInFamily(params: {
       ),
     );
   } catch {
-    console.error("[realtime] family board room revoke failed", {
+    logServerError("realtime.family_room_revoke_failed", {
       familyId: params.familyId,
       reason: params.reason,
     });
@@ -134,7 +135,7 @@ export async function revokeBoardRoomConnectionsForSession(params: {
       ),
     );
   } catch {
-    console.error("[realtime] session board room revoke failed", { reason: params.reason });
+    logServerError("realtime.session_room_revoke_failed", { reason: params.reason });
   }
 }
 
@@ -160,6 +161,6 @@ export async function revokeBoardRoomConnectionsForUser(params: {
       ),
     );
   } catch {
-    console.error("[realtime] user board room revoke failed", { reason: params.reason });
+    logServerError("realtime.user_room_revoke_failed", { reason: params.reason });
   }
 }

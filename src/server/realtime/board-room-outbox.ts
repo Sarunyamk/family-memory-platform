@@ -2,6 +2,7 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import type { BoardRoomEventType } from "@/domain/constants/board-realtime";
 import { BOARD_ROOM_EVENT_TYPES } from "@/domain/constants/board-realtime";
 import type { DbClient } from "@/server/families/family-access";
+import { logServerError, logServerInfo } from "@/server/observability/server-logger";
 import { getBoardRoomConfig } from "./board-room-config";
 import { publishBoardRoomEvent } from "./publish-board-room-event";
 
@@ -74,7 +75,7 @@ export async function enqueueBoardRoomOutboxEvent(params: {
     return true;
   } catch (error) {
     if (params.failTransactionOnError) throw error;
-    console.error("[realtime] board room outbox enqueue failed", {
+    logServerError("realtime.outbox_enqueue_failed", {
       boardId: params.boardId,
       eventType: params.eventType,
     });
@@ -121,7 +122,7 @@ export async function flushBoardRoomOutboxForBoard(
       RETURNING o."id", o."boardId", o."eventType", o."boardRevision", o."payload", o."attempts", o."createdAt"
     `;
   } catch {
-    console.error("[realtime] board room outbox claim failed", { boardId });
+    logServerError("realtime.outbox_claim_failed", { boardId });
     return { published: 0, failed: true };
   }
   const rows = [...claimed].sort((a, b) => {
@@ -227,7 +228,7 @@ export async function flushAllPendingBoardOutbox(
     });
     discardedStale = deleted.count;
   } catch {
-    console.error("[realtime] board room outbox stale cleanup failed");
+    logServerError("realtime.outbox_stale_cleanup_failed");
   }
   const limit = Math.min(200, Math.max(1, options.maxBoards ?? 100));
   const pendingBoards = await db.$queryRaw<Array<{ boardId: string }>>`
@@ -243,7 +244,7 @@ export async function flushAllPendingBoardOutbox(
     if (result.failed) failedBoards += 1;
   }
   const pendingRows = await db.boardRoomOutbox.count();
-  console.info("[realtime] outbox maintenance flush", {
+  logServerInfo("realtime.outbox_maintenance_flush", {
     boardsChecked: pendingBoards.length,
     published,
     failedBoards,

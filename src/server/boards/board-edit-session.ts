@@ -4,6 +4,7 @@ import type {
   BoardEditSessionView,
 } from "@/domain/schemas/board-edit-session";
 import { validationFailedError } from "@/server/http/api-errors";
+import { logServerError } from "@/server/observability/server-logger";
 import {
   acquireRoomEditSession,
   listRoomEditSessions,
@@ -149,7 +150,7 @@ export async function completeBoardObjectEditSession(params: {
       reason: params.reason,
     });
   } catch {
-    console.error("[realtime] edit session release failed", {
+    logServerError("realtime.edit_session_release_failed", {
       boardId: params.boardId,
       objectId: params.objectId,
       reason: params.reason,
@@ -165,7 +166,7 @@ export async function cancelBoardEditSessions(params: {
   try {
     await releaseAllRoomEditSessions({ boardId: params.boardId, reason: params.reason });
   } catch {
-    console.error("[realtime] edit session cancel-all failed", {
+    logServerError("realtime.edit_session_cancel_all_failed", {
       boardId: params.boardId,
       reason: params.reason,
     });
