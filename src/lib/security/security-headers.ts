@@ -1,4 +1,9 @@
-import { CSP_REPORT_PATH } from "./csp-report";
+import {
+  buildReportingEndpointsHeader,
+  CSP_REPORT_GROUP,
+  CSP_REPORT_PATH,
+  resolveCspReportEndpointUrl,
+} from "./csp-report";
 
 export type SecurityHeader = { key: string; value: string };
 
@@ -7,6 +12,7 @@ export type SecurityHeaderOptions = {
   isHttps: boolean;
   realtimeWorkerUrl?: string;
   nonce?: string;
+  appUrl?: string;
 };
 
 export type SecurityHeadersOptions = SecurityHeaderOptions & {
@@ -55,7 +61,12 @@ export function buildContentSecurityPolicy(options: SecurityHeaderOptions): stri
     "manifest-src 'self'",
     "worker-src 'self' blob:",
   ];
-  if (!options.isDev) directives.push(`report-uri ${CSP_REPORT_PATH}`);
+  if (!options.isDev) {
+    directives.push(`report-uri ${CSP_REPORT_PATH}`);
+    if (resolveCspReportEndpointUrl(options.appUrl)) {
+      directives.push(`report-to ${CSP_REPORT_GROUP}`);
+    }
+  }
   if (options.isHttps) directives.push("upgrade-insecure-requests");
   return directives.join("; ");
 }
@@ -76,6 +87,12 @@ export function buildSecurityHeaders(options: SecurityHeadersOptions): SecurityH
     { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
     { key: "Origin-Agent-Cluster", value: "?1" },
   ];
+  if (!options.isDev) {
+    const reportingEndpoints = buildReportingEndpointsHeader(options.appUrl);
+    if (reportingEndpoints) {
+      headers.push({ key: "Reporting-Endpoints", value: reportingEndpoints });
+    }
+  }
   if (options.isHttps) {
     headers.push({
       key: "Strict-Transport-Security",

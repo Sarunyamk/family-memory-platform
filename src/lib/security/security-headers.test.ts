@@ -22,6 +22,21 @@ describe("security headers", () => {
     expect(csp).toContain("form-action 'self'");
     expect(csp).toContain("report-uri /api/security/csp-report");
     expect(csp).not.toContain("upgrade-insecure-requests");
+    const withAppUrl = buildContentSecurityPolicy({
+      isDev: false,
+      isHttps: false,
+      appUrl: "https://app.example",
+    });
+    expect(withAppUrl).toContain("report-to csp-endpoint");
+    const headersWithReporting = buildSecurityHeaders({
+      isDev: false,
+      isHttps: false,
+      appUrl: "https://app.example",
+    });
+    expect(headersWithReporting).toContainEqual({
+      key: "Reporting-Endpoints",
+      value: 'csp-endpoint="https://app.example/api/security/csp-report"',
+    });
   });
 
   it("adds dev websocket/eval relaxations and https-only hardening when configured", () => {
@@ -34,6 +49,13 @@ describe("security headers", () => {
     expect(devCsp).toContain("connect-src 'self' ws: wss:");
     expect(devCsp).toContain("img-src 'self' data: blob: https: http:");
     expect(devCsp).not.toContain("report-uri");
+    expect(devCsp).not.toContain("report-to");
+    const devHeaders = buildSecurityHeaders({
+      isDev: true,
+      isHttps: false,
+      appUrl: "http://localhost:3000",
+    });
+    expect(devHeaders.some((header) => header.key === "Reporting-Endpoints")).toBe(false);
 
     const httpsCsp = buildContentSecurityPolicy({
       isDev: false,

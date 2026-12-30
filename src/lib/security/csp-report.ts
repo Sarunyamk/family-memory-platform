@@ -1,4 +1,5 @@
 export const CSP_REPORT_PATH = "/api/security/csp-report";
+export const CSP_REPORT_GROUP = "csp-endpoint";
 export const CSP_REPORT_MAX_BYTES = 16 * 1024;
 export const CSP_REPORT_MAX_ITEMS = 10;
 
@@ -12,6 +13,22 @@ export type CspViolationSummary = {
   blockedUri: string;
   documentUri: string;
 };
+
+export function resolveCspReportEndpointUrl(appUrl: string | null | undefined): string | null {
+  if (!appUrl) return null;
+  try {
+    const url = new URL(appUrl);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    return `${url.origin}${CSP_REPORT_PATH}`;
+  } catch {
+    return null;
+  }
+}
+
+export function buildReportingEndpointsHeader(appUrl: string | null | undefined): string | null {
+  const endpoint = resolveCspReportEndpointUrl(appUrl);
+  return endpoint ? `${CSP_REPORT_GROUP}="${endpoint}"` : null;
+}
 
 export function isCspReportContentType(
   contentType: string | null | undefined,

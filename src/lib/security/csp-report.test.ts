@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildReportingEndpointsHeader,
+  CSP_REPORT_GROUP,
   CSP_REPORT_MAX_BYTES,
   CSP_REPORT_MAX_ITEMS,
   isCspReportContentType,
+  resolveCspReportEndpointUrl,
   summarizeCspReports,
 } from "./csp-report";
 
@@ -18,6 +21,22 @@ const legacyBody = JSON.stringify({
 });
 
 describe("CSP report payload parsing", () => {
+  it("resolves the absolute reporting endpoint and header for valid app URLs", () => {
+    expect(resolveCspReportEndpointUrl("https://app.example/some/path")).toBe(
+      "https://app.example/api/security/csp-report",
+    );
+    expect(resolveCspReportEndpointUrl("http://localhost:3000")).toBe(
+      "http://localhost:3000/api/security/csp-report",
+    );
+    expect(resolveCspReportEndpointUrl("javascript:alert(1)")).toBeNull();
+    expect(resolveCspReportEndpointUrl("not-a-url")).toBeNull();
+    expect(resolveCspReportEndpointUrl(undefined)).toBeNull();
+    expect(buildReportingEndpointsHeader("https://app.example")).toBe(
+      `${CSP_REPORT_GROUP}="https://app.example/api/security/csp-report"`,
+    );
+    expect(buildReportingEndpointsHeader("not-a-url")).toBeNull();
+  });
+
   it("recognizes only the two supported report content types", () => {
     expect(isCspReportContentType("application/csp-report; charset=utf-8")).toBe("legacy");
     expect(isCspReportContentType("application/reports+json")).toBe("reporting");
