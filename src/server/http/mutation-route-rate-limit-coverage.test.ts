@@ -30,6 +30,10 @@ const ALLOWED_EXEMPTIONS = new Map([
     "Public recovery redeem is guarded by guardRecoveryPublicRateLimit (per-IP 30/15m) + per-token 5 attempts",
   ],
   [
+    "auth/recovery-codes/redeem/route.ts",
+    "Public user recovery-code redeem is guarded by guardUserRecoveryCodesPublicRateLimit (per-IP 30/15m)",
+  ],
+  [
     "security/csp-report/route.ts",
     "Browser CSP reports have no user session; consumeCspReportRateLimit caps per IP",
   ],
@@ -69,7 +73,16 @@ describe("mutation route per-user rate-limit coverage", () => {
     expect(sessionSource).toMatch(
       /guardMutationUserRateLimit\s*\(\s*request\s*,\s*db\s*,\s*current\.user\.id\s*\)/,
     );
-    expect(ALLOWED_EXEMPTIONS.size).toBe(6);
+    expect(ALLOWED_EXEMPTIONS.size).toBe(7);
+  });
+
+  it("keeps the public user recovery-codes exemption wired to its dedicated rate-limit bucket", () => {
+    const routeSource = fs.readFileSync(
+      path.join(repoRoot, "src/app/api/auth/recovery-codes/redeem/route.ts"),
+      "utf8",
+    );
+    expect(routeSource).toContain("guardUserRecoveryCodesPublicRateLimit");
+    expect(routeSource).toContain("readJsonBody");
   });
 
   it("keeps the public recovery exemption wired to its dedicated rate-limit bucket", () => {

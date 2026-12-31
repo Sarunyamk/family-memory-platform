@@ -37,4 +37,5 @@ export const AUTH_RATE_LIMITS = {
   changePassword: { windowSeconds: 15 * 60, max: 5 },
   invitePublicByIp: { windowSeconds: 15 * 60, max: 30 },
   recoveryPublicByIp: { windowSeconds: 15 * 60, max: 30 },
+  recoveryCodesPublicByIp: { windowSeconds: 15 * 60, max: 30 },
 } as const;

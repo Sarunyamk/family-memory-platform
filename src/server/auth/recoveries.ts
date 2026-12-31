@@ -16,6 +16,7 @@ import {
 } from "@/server/http/api-errors";
 import { revokeBoardRoomConnectionsForUser } from "@/server/realtime/revoke-board-room-access";
 import { assertSuperAdmin } from "./authorization";
+import { revokeActiveRecoveryCodes } from "./recovery-codes";
 import {
   createRecoverySecrets,
   hashRecoveryToken,
@@ -490,6 +491,7 @@ export async function redeemRecovery(params: {
     if (updatedAccount.count < 1) throw recoveryInvalidError();
 
     const deletedSessions = await tx.session.deleteMany({ where: { userId: freshTarget.id } });
+    const revokedUserCodes = await revokeActiveRecoveryCodes(tx, freshTarget.id, now);
 
     await writeAuditEvent(tx, {
       action: "recovery_redeem",
@@ -502,6 +504,7 @@ export async function redeemRecovery(params: {
       changeSummary: {
         recoveryId: token.id,
         sessionsRevoked: deletedSessions.count,
+        revokedUserCodeCount: revokedUserCodes,
       },
     });
   }, DB_TRANSACTION_OPTIONS);

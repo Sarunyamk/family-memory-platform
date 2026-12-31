@@ -17,6 +17,7 @@ export const IDEMPOTENCY_ACTIONS = {
   issueAdminRecovery: "admin.recovery.issue",
   revokeAdminRecovery: "admin.recovery.revoke",
   reissueAdminRecovery: "admin.recovery.reissue",
+  issueOwnRecoveryCodes: "me.recoveryCodes.issue",
   issueOwnerInvitation: "families.invitations.issue",
   revokeFamilyInvitation: "families.invitations.revoke",
   reissueFamilyInvitation: "families.invitations.reissue",
