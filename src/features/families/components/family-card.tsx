@@ -12,7 +12,13 @@ import { resolveFamilyRoleLabel } from "@/lib/labels/resolve-family-role-label";
 import type { ViewerFamilyContext } from "@/server/families/viewer-context";
 import { FAMILY_CONTENT } from "../constants/family-content";
 
-export function FamilyCard({ family }: { family: ViewerFamilyContext }) {
+export function FamilyCard({
+  family,
+  canManageSettings = false,
+}: {
+  family: ViewerFamilyContext;
+  canManageSettings?: boolean;
+}) {
   const roleLabels = family.roles.map(resolveFamilyRoleLabel);
   return (
     <Card className="flex h-full flex-col">
@@ -54,6 +60,11 @@ export function FamilyCard({ family }: { family: ViewerFamilyContext }) {
         <ButtonLink href={`/families/${family.id}/media`} variant="ghost">
           {FAMILY_CONTENT.familyMediaLinkLabel}
         </ButtonLink>
+        {canManageSettings ? (
+          <ButtonLink href={`/families/${family.id}/settings`} variant="ghost">
+            {FAMILY_CONTENT.familySettingsLinkLabel}
+          </ButtonLink>
+        ) : null}
       </CardFooter>
     </Card>
   );

@@ -4,6 +4,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { ViewerContext } from "@/server/families/viewer-context";
 import { FAMILY_CONTENT } from "../constants/family-content";
+import { canManageFamilySettings } from "../utils/can-manage-family-settings";
 import { FamilyCard } from "./family-card";
 
 export type AccountPageViewProps = {
@@ -46,7 +47,13 @@ export function AccountPageView({ viewer, displayName }: AccountPageViewProps) {
           <ul className="grid gap-4 md:grid-cols-2">
             {viewer.families.map((family) => (
               <li key={family.id}>
-                <FamilyCard family={family} />
+                <FamilyCard
+                  family={family}
+                  canManageSettings={canManageFamilySettings({
+                    roles: family.roles,
+                    platformRole: viewer.user.platformRole,
+                  })}
+                />
               </li>
             ))}
           </ul>

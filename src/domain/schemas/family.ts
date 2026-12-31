@@ -1,12 +1,13 @@
 import { z } from "zod";
 import { INVITABLE_FAMILY_ROLES } from "@/domain/constants/family-roles";
+import { FAMILY_NAME_MAX_LENGTH, FAMILY_TIMEZONE_MAX_LENGTH } from "@/domain/constants/families";
 import { isValidTimeZone } from "@/lib/validation/is-valid-time-zone";
 
-export const familyNameSchema = z.string().trim().min(1).max(100);
+export const familyNameSchema = z.string().trim().min(1).max(FAMILY_NAME_MAX_LENGTH);
 export const timeZoneSchema = z
   .string()
   .min(1)
-  .max(64)
+  .max(FAMILY_TIMEZONE_MAX_LENGTH)
   .refine(isValidTimeZone, { message: "Invalid IANA timezone" });
 
 export const createFamilyInputSchema = z
