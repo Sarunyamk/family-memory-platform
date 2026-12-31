@@ -2,13 +2,19 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { EmptyState } from "@/components/ui/empty-state";
 import type { ApiEnvelope } from "@/lib/api/api-envelope";
 import { ADMIN_ACCOUNTS_CONTENT } from "../constants/admin-accounts-content";
-import type { AdminUserView, UpdatePlatformRoleResult, UpdateUserStatusResult } from "../types";
+import type {
+  AdminUserView,
+  IssuedRecoveryData,
+  UpdatePlatformRoleResult,
+  UpdateUserStatusResult,
+} from "../types";
 import { AdminUserCard } from "./admin-user-card";
 
 export function AdminUserList({
   users,
   onUpdateStatus,
   onUpdatePlatformRole,
+  onIssueRecovery,
 }: {
   users: readonly AdminUserView[];
   onUpdateStatus: (
@@ -21,6 +27,7 @@ export function AdminUserList({
     role: "platform_super_admin" | null,
     expectedRevision: number,
   ) => Promise<ApiEnvelope<UpdatePlatformRoleResult>>;
+  onIssueRecovery: (userId: string) => Promise<ApiEnvelope<IssuedRecoveryData>>;
 }) {
   return (
     <Card>
@@ -39,6 +46,7 @@ export function AdminUserList({
                 user={user}
                 onUpdateStatus={onUpdateStatus}
                 onUpdatePlatformRole={onUpdatePlatformRole}
+                onIssueRecovery={onIssueRecovery}
               />
             ))}
           </ul>

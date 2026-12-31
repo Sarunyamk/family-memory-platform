@@ -34,6 +34,7 @@ export default async function AdminAccountsPage() {
           <AdminAccountsExplorer
             initialUsers={data.users}
             initialInvitations={data.invitations}
+            initialRecoveries={data.recoveries}
             families={data.families}
           />
         ) : (

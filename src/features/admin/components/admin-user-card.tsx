@@ -6,13 +6,20 @@ import { Button } from "@/components/ui/button";
 import type { ApiEnvelope } from "@/lib/api/api-envelope";
 import { resolveFamilyRoleLabel } from "@/lib/labels/resolve-family-role-label";
 import { ADMIN_ACCOUNTS_CONTENT } from "../constants/admin-accounts-content";
+import { ADMIN_RECOVERY_CONTENT } from "../constants/recovery-content";
 import { useAdminUserActions } from "../hooks/use-admin-user-actions";
-import type { AdminUserView, UpdatePlatformRoleResult, UpdateUserStatusResult } from "../types";
+import type {
+  AdminUserView,
+  IssuedRecoveryData,
+  UpdatePlatformRoleResult,
+  UpdateUserStatusResult,
+} from "../types";
 
 export function AdminUserCard({
   user,
   onUpdateStatus,
   onUpdatePlatformRole,
+  onIssueRecovery,
 }: {
   user: AdminUserView;
   onUpdateStatus: (
@@ -25,9 +32,11 @@ export function AdminUserCard({
     role: "platform_super_admin" | null,
     expectedRevision: number,
   ) => Promise<ApiEnvelope<UpdatePlatformRoleResult>>;
+  onIssueRecovery: (userId: string) => Promise<ApiEnvelope<IssuedRecoveryData>>;
 }) {
   const statusButtonRef = useRef<HTMLButtonElement>(null);
   const roleButtonRef = useRef<HTMLButtonElement>(null);
+  const recoveryButtonRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const confirmRef = useRef<HTMLDivElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -35,6 +44,7 @@ export function AdminUserCard({
     user,
     onUpdateStatus,
     onUpdatePlatformRole,
+    onIssueRecovery,
     triggerRef,
     containerRef: confirmRef,
     cancelRef,
@@ -43,31 +53,40 @@ export function AdminUserCard({
   const isAdmin = user.platformRole === "platform_super_admin";
   const nextIsInactive = actions.nextStatus === "inactive";
   const isStatusAction = actions.confirmAction === "status";
+  const isRecoveryAction = actions.confirmAction === "recovery";
   const dialogTitleId = `admin-user-confirm-title-${user.userId}`;
-  const dialogTitle = isStatusAction
-    ? nextIsInactive
-      ? ADMIN_ACCOUNTS_CONTENT.suspendConfirmTitle
-      : ADMIN_ACCOUNTS_CONTENT.activateConfirmTitle
-    : isAdmin
-      ? ADMIN_ACCOUNTS_CONTENT.revokeRoleConfirmTitle
-      : ADMIN_ACCOUNTS_CONTENT.grantRoleConfirmTitle;
-  const dialogDescription = isStatusAction
-    ? nextIsInactive
-      ? `${ADMIN_ACCOUNTS_CONTENT.suspendConfirmDescriptionPrefix}${user.username}${ADMIN_ACCOUNTS_CONTENT.suspendConfirmDescriptionSuffix}`
-      : `${ADMIN_ACCOUNTS_CONTENT.activateConfirmDescriptionPrefix}${user.username}${ADMIN_ACCOUNTS_CONTENT.activateConfirmDescriptionSuffix}`
-    : isAdmin
-      ? `${ADMIN_ACCOUNTS_CONTENT.revokeRoleConfirmDescriptionPrefix}${user.username}${ADMIN_ACCOUNTS_CONTENT.revokeRoleConfirmDescriptionSuffix}`
-      : `${ADMIN_ACCOUNTS_CONTENT.grantRoleConfirmDescriptionPrefix}${user.username}${ADMIN_ACCOUNTS_CONTENT.grantRoleConfirmDescriptionSuffix}`;
-  const dialogWorking = isStatusAction
-    ? ADMIN_ACCOUNTS_CONTENT.statusWorkingLabel
-    : ADMIN_ACCOUNTS_CONTENT.roleWorkingLabel;
-  const dialogActionLabel = isStatusAction
-    ? nextIsInactive
-      ? ADMIN_ACCOUNTS_CONTENT.suspendConfirmActionLabel
-      : ADMIN_ACCOUNTS_CONTENT.activateConfirmActionLabel
-    : isAdmin
-      ? ADMIN_ACCOUNTS_CONTENT.revokeRoleConfirmActionLabel
-      : ADMIN_ACCOUNTS_CONTENT.grantRoleConfirmActionLabel;
+  const dialogTitle = isRecoveryAction
+    ? ADMIN_RECOVERY_CONTENT.issueConfirmTitle
+    : isStatusAction
+      ? nextIsInactive
+        ? ADMIN_ACCOUNTS_CONTENT.suspendConfirmTitle
+        : ADMIN_ACCOUNTS_CONTENT.activateConfirmTitle
+      : isAdmin
+        ? ADMIN_ACCOUNTS_CONTENT.revokeRoleConfirmTitle
+        : ADMIN_ACCOUNTS_CONTENT.grantRoleConfirmTitle;
+  const dialogDescription = isRecoveryAction
+    ? `${ADMIN_RECOVERY_CONTENT.issueConfirmDescriptionPrefix}${user.username}${ADMIN_RECOVERY_CONTENT.issueConfirmDescriptionSuffix}`
+    : isStatusAction
+      ? nextIsInactive
+        ? `${ADMIN_ACCOUNTS_CONTENT.suspendConfirmDescriptionPrefix}${user.username}${ADMIN_ACCOUNTS_CONTENT.suspendConfirmDescriptionSuffix}`
+        : `${ADMIN_ACCOUNTS_CONTENT.activateConfirmDescriptionPrefix}${user.username}${ADMIN_ACCOUNTS_CONTENT.activateConfirmDescriptionSuffix}`
+      : isAdmin
+        ? `${ADMIN_ACCOUNTS_CONTENT.revokeRoleConfirmDescriptionPrefix}${user.username}${ADMIN_ACCOUNTS_CONTENT.revokeRoleConfirmDescriptionSuffix}`
+        : `${ADMIN_ACCOUNTS_CONTENT.grantRoleConfirmDescriptionPrefix}${user.username}${ADMIN_ACCOUNTS_CONTENT.grantRoleConfirmDescriptionSuffix}`;
+  const dialogWorking = isRecoveryAction
+    ? ADMIN_RECOVERY_CONTENT.issueWorkingLabel
+    : isStatusAction
+      ? ADMIN_ACCOUNTS_CONTENT.statusWorkingLabel
+      : ADMIN_ACCOUNTS_CONTENT.roleWorkingLabel;
+  const dialogActionLabel = isRecoveryAction
+    ? ADMIN_RECOVERY_CONTENT.issueConfirmActionLabel
+    : isStatusAction
+      ? nextIsInactive
+        ? ADMIN_ACCOUNTS_CONTENT.suspendConfirmActionLabel
+        : ADMIN_ACCOUNTS_CONTENT.activateConfirmActionLabel
+      : isAdmin
+        ? ADMIN_ACCOUNTS_CONTENT.revokeRoleConfirmActionLabel
+        : ADMIN_ACCOUNTS_CONTENT.grantRoleConfirmActionLabel;
   return (
     <li>
       <article className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-soft">
@@ -167,6 +186,20 @@ export function AdminUserCard({
               ? ADMIN_ACCOUNTS_CONTENT.revokePlatformRoleLabel
               : ADMIN_ACCOUNTS_CONTENT.grantPlatformRoleLabel}
           </Button>
+          {isActive && user.hasCredential ? (
+            <Button
+              ref={recoveryButtonRef}
+              type="button"
+              variant="secondary"
+              disabled={actions.pending || actions.conflict}
+              onClick={() => {
+                triggerRef.current = recoveryButtonRef.current;
+                actions.openConfirm("recovery");
+              }}
+            >
+              {ADMIN_RECOVERY_CONTENT.issueLabel}
+            </Button>
+          ) : null}
         </div>
         {actions.confirming ? (
           <div

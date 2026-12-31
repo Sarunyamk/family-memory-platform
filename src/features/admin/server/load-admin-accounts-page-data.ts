@@ -1,7 +1,13 @@
 import type { User } from "@/generated/prisma/client";
 import { getPrisma } from "@/server/db/prisma";
 import { isPlatformSuperAdmin } from "@/server/families/family-access";
-import type { AdminFamilyOption, AdminInvitationView, AdminUserView } from "../types";
+import type {
+  AdminFamilyOption,
+  AdminInvitationView,
+  AdminRecoveryStatus,
+  AdminRecoveryView,
+  AdminUserView,
+} from "../types";
 import { resolveInvitationStatus } from "@/lib/invitations/resolve-invitation-status";
 
 export type AdminAccountsPageData =
@@ -11,19 +17,31 @@ export type AdminAccountsPageData =
       actorId: string;
       users: AdminUserView[];
       invitations: AdminInvitationView[];
+      recoveries: AdminRecoveryView[];
       families: AdminFamilyOption[];
     };
 
 const ADMIN_USERS_LIMIT = 100;
 const ADMIN_INVITATIONS_LIMIT = 100;
+const ADMIN_RECOVERIES_LIMIT = 100;
 
-/** Loads account/invitation overview metadata for platform Super Admins only. */
+function resolveRecoveryStatus(
+  row: { consumedAt: Date | null; revokedAt: Date | null; expiresAt: Date },
+  now: Date,
+): AdminRecoveryStatus {
+  if (row.consumedAt) return "used";
+  if (row.revokedAt) return "revoked";
+  if (now.getTime() >= row.expiresAt.getTime()) return "expired";
+  return "pending";
+}
+
+/** Loads account/invitation/recovery metadata for platform Super Admins only. */
 export async function loadAdminAccountsPageData(params: {
   actor: User;
 }): Promise<AdminAccountsPageData> {
   if (!isPlatformSuperAdmin(params.actor)) return { canAccess: false };
   const db = getPrisma();
-  const [userRows, invitationRows, familyRows] = await Promise.all([
+  const [userRows, invitationRows, recoveryRows, familyRows] = await Promise.all([
     db.user.findMany({
       orderBy: [{ username: "asc" }, { id: "asc" }],
       take: ADMIN_USERS_LIMIT,
@@ -60,6 +78,19 @@ export async function loadAdminAccountsPageData(params: {
         member: { select: { nickname: true } },
         roles: true,
         status: true,
+        expiresAt: true,
+        createdAt: true,
+      },
+    }),
+    db.recoveryToken.findMany({
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+      take: ADMIN_RECOVERIES_LIMIT,
+      select: {
+        id: true,
+        userId: true,
+        user: { select: { username: true } },
+        consumedAt: true,
+        revokedAt: true,
         expiresAt: true,
         createdAt: true,
       },
@@ -107,6 +138,14 @@ export async function loadAdminAccountsPageData(params: {
     expiresAt: row.expiresAt.toISOString(),
     createdAt: row.createdAt.toISOString(),
   }));
+  const recoveries: AdminRecoveryView[] = recoveryRows.map((row) => ({
+    recoveryId: row.id,
+    userId: row.userId,
+    username: row.user.username ?? row.userId,
+    status: resolveRecoveryStatus(row, now),
+    expiresAt: row.expiresAt.toISOString(),
+    createdAt: row.createdAt.toISOString(),
+  }));
   const families: AdminFamilyOption[] = familyRows.map((family) => ({
     familyId: family.id,
     name: family.name,
@@ -116,5 +155,5 @@ export async function loadAdminAccountsPageData(params: {
       ownerUserId: member.ownerUserId,
     })),
   }));
-  return { canAccess: true, actorId: params.actor.id, users, invitations, families };
+  return { canAccess: true, actorId: params.actor.id, users, invitations, recoveries, families };
 }

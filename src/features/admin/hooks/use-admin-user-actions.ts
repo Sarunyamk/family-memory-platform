@@ -6,9 +6,15 @@ import { API_ERROR_CODES } from "@/domain/constants/api-errors";
 import type { ApiEnvelope } from "@/lib/api/api-envelope";
 import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import { ADMIN_ACCOUNTS_CONTENT } from "../constants/admin-accounts-content";
-import type { AdminUserView, UpdatePlatformRoleResult, UpdateUserStatusResult } from "../types";
+import { ADMIN_RECOVERY_CONTENT } from "../constants/recovery-content";
+import type {
+  AdminUserView,
+  IssuedRecoveryData,
+  UpdatePlatformRoleResult,
+  UpdateUserStatusResult,
+} from "../types";
 
-export type AdminUserConfirmAction = "status" | "platform_role" | null;
+export type AdminUserConfirmAction = "status" | "platform_role" | "recovery" | null;
 
 export function useAdminUserActions(params: {
   user: AdminUserView;
@@ -22,12 +28,20 @@ export function useAdminUserActions(params: {
     role: "platform_super_admin" | null,
     expectedRevision: number,
   ) => Promise<ApiEnvelope<UpdatePlatformRoleResult>>;
+  onIssueRecovery: (userId: string) => Promise<ApiEnvelope<IssuedRecoveryData>>;
   triggerRef: RefObject<HTMLButtonElement | null>;
   containerRef: RefObject<HTMLDivElement | null>;
   cancelRef: RefObject<HTMLButtonElement | null>;
 }) {
-  const { user, onUpdateStatus, onUpdatePlatformRole, triggerRef, containerRef, cancelRef } =
-    params;
+  const {
+    user,
+    onUpdateStatus,
+    onUpdatePlatformRole,
+    onIssueRecovery,
+    triggerRef,
+    containerRef,
+    cancelRef,
+  } = params;
   const nextStatus: "active" | "inactive" = user.status === "active" ? "inactive" : "active";
   const nextRole: "platform_super_admin" | null =
     user.platformRole === "platform_super_admin" ? null : "platform_super_admin";
@@ -68,6 +82,24 @@ export function useAdminUserActions(params: {
     setErrorTitle(null);
     setErrorMessage(null);
     setSuccessMessage(null);
+    if (action === "recovery") {
+      const recoveryEnvelope = await onIssueRecovery(user.userId);
+      setPending(false);
+      setConfirmAction(null);
+      if (!recoveryEnvelope.ok) {
+        if (recoveryEnvelope.error.code === API_ERROR_CODES.revisionConflict) {
+          setConflict(true);
+          return;
+        }
+        setErrorTitle(ADMIN_RECOVERY_CONTENT.issueErrorTitle);
+        setErrorMessage(formatApiErrorNotice(recoveryEnvelope.error));
+        return;
+      }
+      setSuccessMessage(
+        `${ADMIN_RECOVERY_CONTENT.issueSuccessPrefix}${user.username}${ADMIN_RECOVERY_CONTENT.issueSuccessSuffix}`,
+      );
+      return;
+    }
     const envelope =
       action === "status"
         ? await onUpdateStatus(user.userId, nextStatus, user.accountRevision)

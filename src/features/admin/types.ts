@@ -20,6 +20,26 @@ export type AdminUserView = {
 
 export type AdminInvitationStatus = InvitationDisplayStatus;
 
+export type AdminRecoveryStatus = "pending" | "expired" | "used" | "revoked";
+
+export type AdminRecoveryView = {
+  recoveryId: string;
+  userId: string;
+  username: string;
+  status: AdminRecoveryStatus;
+  expiresAt: string;
+  createdAt: string;
+};
+
+export type IssuedRecoveryData = {
+  recoveryId: string;
+  userId: string;
+  username: string;
+  linkToken: string;
+  activationCode: string;
+  expiresAt: string;
+};
+
 export type AdminInvitationView = {
   invitationId: string;
   familyId: string;

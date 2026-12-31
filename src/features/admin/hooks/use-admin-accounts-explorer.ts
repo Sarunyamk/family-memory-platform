@@ -5,16 +5,21 @@ import type { ApiEnvelope } from "@/lib/api/api-envelope";
 import type {
   AdminFamilyOption,
   AdminInvitationView,
+  AdminRecoveryView,
   AdminUserView,
   CreatePendingUserResult,
   IssuedInvitationData,
+  IssuedRecoveryData,
   UpdatePlatformRoleResult,
   UpdateUserStatusResult,
 } from "../types";
 import { requestCreatePendingUser } from "../utils/request-create-pending-user";
 import { requestIssueAdminInvitation } from "../utils/request-issue-admin-invitation";
+import { requestIssueAdminRecovery } from "../utils/request-issue-admin-recovery";
 import { requestReissueAdminInvitation } from "../utils/request-reissue-admin-invitation";
+import { requestReissueAdminRecovery } from "../utils/request-reissue-admin-recovery";
 import { requestRevokeAdminInvitation } from "../utils/request-revoke-admin-invitation";
+import { requestRevokeAdminRecovery } from "../utils/request-revoke-admin-recovery";
 import { requestUpdatePlatformRole } from "../utils/request-update-platform-role";
 import { requestUpdateUserStatus } from "../utils/request-update-user-status";
 
@@ -41,16 +46,39 @@ function upsertInvitation(
   );
 }
 
+function applyIssuedRecovery(
+  current: readonly AdminRecoveryView[],
+  issued: IssuedRecoveryData,
+): AdminRecoveryView[] {
+  const revoked = current.map((item) =>
+    item.userId === issued.userId && item.status === "pending"
+      ? { ...item, status: "revoked" as const }
+      : item,
+  );
+  const next: AdminRecoveryView = {
+    recoveryId: issued.recoveryId,
+    userId: issued.userId,
+    username: issued.username,
+    status: "pending",
+    expiresAt: issued.expiresAt,
+    createdAt: new Date().toISOString(),
+  };
+  return [next, ...revoked.filter((item) => item.recoveryId !== issued.recoveryId)];
+}
+
 export function useAdminAccountsExplorer(params: {
   initialUsers: readonly AdminUserView[];
   initialInvitations: readonly AdminInvitationView[];
+  initialRecoveries: readonly AdminRecoveryView[];
   families: readonly AdminFamilyOption[];
 }) {
-  const { initialUsers, initialInvitations, families } = params;
+  const { initialUsers, initialInvitations, initialRecoveries, families } = params;
   const [users, setUsers] = useState<readonly AdminUserView[]>(initialUsers);
   const [invitations, setInvitations] =
     useState<readonly AdminInvitationView[]>(initialInvitations);
+  const [recoveries, setRecoveries] = useState<readonly AdminRecoveryView[]>(initialRecoveries);
   const [issued, setIssued] = useState<IssuedInvitationData | null>(null);
+  const [issuedRecovery, setIssuedRecovery] = useState<IssuedRecoveryData | null>(null);
 
   async function createPendingUser(
     username: string,
@@ -211,21 +239,77 @@ export function useAdminAccountsExplorer(params: {
     return envelope;
   }
 
+  async function issueRecovery(userId: string): Promise<ApiEnvelope<IssuedRecoveryData>> {
+    const envelope = await requestIssueAdminRecovery({
+      userId,
+      idempotencyKey: globalThis.crypto.randomUUID(),
+    });
+    if (envelope.ok) {
+      setIssuedRecovery(envelope.data);
+      setRecoveries((current) => applyIssuedRecovery(current, envelope.data));
+    }
+    return envelope;
+  }
+
+  async function revokeRecovery(recoveryId: string): Promise<ApiEnvelope<null>> {
+    const envelope = await requestRevokeAdminRecovery({
+      recoveryId,
+      idempotencyKey: globalThis.crypto.randomUUID(),
+    });
+    if (envelope.ok) {
+      setRecoveries((current) =>
+        current.map((recovery) =>
+          recovery.recoveryId === recoveryId ? { ...recovery, status: "revoked" } : recovery,
+        ),
+      );
+    }
+    return envelope;
+  }
+
+  async function reissueRecovery(recoveryId: string): Promise<ApiEnvelope<IssuedRecoveryData>> {
+    const envelope = await requestReissueAdminRecovery({
+      recoveryId,
+      idempotencyKey: globalThis.crypto.randomUUID(),
+    });
+    if (envelope.ok) {
+      setIssuedRecovery(envelope.data);
+      setRecoveries((current) => {
+        const marked = current.map((recovery) =>
+          recovery.recoveryId === recoveryId
+            ? { ...recovery, status: "revoked" as const }
+            : recovery,
+        );
+        return applyIssuedRecovery(marked, envelope.data);
+      });
+    }
+    return envelope;
+  }
+
   function dismissIssued(): void {
     setIssued(null);
+  }
+
+  function dismissIssuedRecovery(): void {
+    setIssuedRecovery(null);
   }
 
   return {
     users,
     invitations,
+    recoveries,
     families,
     issued,
+    issuedRecovery,
     createPendingUser,
     updateUserStatus,
     updatePlatformRole,
     issueInvitation,
     revokeInvitation,
     reissueInvitation,
+    issueRecovery,
+    revokeRecovery,
+    reissueRecovery,
     dismissIssued,
+    dismissIssuedRecovery,
   };
 }
