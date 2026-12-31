@@ -1,6 +1,7 @@
 import { AccountOverviewCard } from "@/features/auth/components/account-overview-card";
 import { ChangePasswordCard } from "@/features/auth/components/change-password-card";
 import { ButtonLink } from "@/components/ui/button-link";
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { ViewerContext } from "@/server/families/viewer-context";
 import { FAMILY_CONTENT } from "../constants/family-content";
@@ -22,6 +23,19 @@ export function AccountPageView({ viewer, displayName }: AccountPageViewProps) {
         </h1>
       </header>
       <AccountOverviewCard viewer={viewer} displayName={displayName} />
+      {viewer.user.platformRole === "platform_super_admin" ? (
+        <Card>
+          <CardHeader>
+            <CardTitle as="h2">{FAMILY_CONTENT.adminAccountsTitle}</CardTitle>
+            <CardDescription>{FAMILY_CONTENT.adminAccountsDescription}</CardDescription>
+          </CardHeader>
+          <CardFooter>
+            <ButtonLink href="/admin/accounts" variant="secondary">
+              {FAMILY_CONTENT.adminAccountsLinkLabel}
+            </ButtonLink>
+          </CardFooter>
+        </Card>
+      ) : null}
       <ChangePasswordCard />
       <section aria-labelledby="account-families-heading" className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
