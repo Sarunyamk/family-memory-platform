@@ -3,6 +3,7 @@ import { isFreshSession } from "@/domain/auth/session-policy";
 import { AUTH_POLICY } from "@/domain/constants/auth";
 import { getPrisma } from "@/server/db/prisma";
 import { reauthRequiredError, unauthenticatedError } from "@/server/http/api-errors";
+import { setAccessLogActorId } from "@/server/http/access-log-context";
 import { guardMutationUserRateLimit } from "@/server/rate-limit/mutation-rate-limit";
 import { getAuth } from "./config";
 import { enforceSessionPolicy } from "./session-policy-store";
@@ -35,6 +36,8 @@ export async function getCurrentUserSessionFromHeaders(
 
   const user = await db.user.findUnique({ where: { id: session.userId } });
   if (!user || user.status !== "active") return null;
+
+  setAccessLogActorId(user.id);
 
   return {
     user,

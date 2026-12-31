@@ -1,4 +1,5 @@
 import { logServerInfo } from "@/server/observability/server-logger";
+import { getAccessLogActorId } from "./access-log-context";
 
 export type ApiAccessOutcome = "success" | "redirect" | "client_error" | "server_error";
 
@@ -19,8 +20,9 @@ export function classifyAccessOutcome(status: number): ApiAccessOutcome {
 
 /**
  * Emits one structured access-log line per API route invocation. Only method,
- * normalized route (query stripped, UUIDs collapsed), status, outcome, requestId
- * and latency are recorded — never headers, cookies, bodies, or signed URLs.
+ * normalized route (query stripped, UUIDs collapsed), optional resolved actorId
+ * from the request context, status, outcome, requestId and latency are recorded
+ * — never headers, cookies, bodies, or signed URLs.
  */
 export function logApiAccess(params: {
   request: Request;
@@ -31,8 +33,10 @@ export function logApiAccess(params: {
 }): void {
   const url = new URL(params.request.url);
   const finishedAtMs = params.nowMs ?? Date.now();
+  const actorId = getAccessLogActorId();
   logServerInfo("api.request", {
     requestId: params.requestId,
+    ...(actorId ? { actorId } : {}),
     method: params.request.method.toUpperCase(),
     route: normalizeAccessLogRoute(url),
     status: params.status,

@@ -9,6 +9,7 @@ import {
   rateLimitedError,
   validationFailedError,
 } from "@/server/http/api-errors";
+import { setAccessLogActorId } from "@/server/http/access-log-context";
 import { apiErrorResponse } from "@/server/http/api-error-response";
 import { normalizeAuthErrorResponse } from "./auth-error-envelope";
 import { getAuth } from "./config";
@@ -140,6 +141,8 @@ export async function handleAuthRequest(
       if (sessionId) {
         // Enforce idle/absolute policy before auth handlers read the session.
         await enforceSessionPolicy(db, sessionId);
+        const sessionUserId = current?.user?.id;
+        if (sessionUserId) setAccessLogActorId(sessionUserId);
       }
     } catch {
       // Malformed/expired cookies should be handled by Better Auth itself.

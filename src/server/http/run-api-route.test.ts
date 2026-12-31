@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { setAccessLogActorId } from "./access-log-context";
 import { ApiError } from "./api-error";
 import { runApiRoute } from "./run-api-route";
 
@@ -81,5 +82,56 @@ describe("runApiRoute", () => {
       outcome: "success",
     });
     expect(typeof entry.durationMs).toBe("number");
+    expect(entry.actorId).toBeUndefined();
+  });
+
+  it("logs the actorId attached in the handler and isolates concurrent requests", async () => {
+    const infoSpy = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    let releaseFirst!: () => void;
+    let markFirstStarted!: () => void;
+    const firstStarted = new Promise<void>((resolve) => {
+      markFirstStarted = resolve;
+    });
+    const gate = new Promise<void>((resolve) => {
+      releaseFirst = resolve;
+    });
+
+    const firstRequest = runApiRoute(testRequest(), "req-actor-a", async () => {
+      setAccessLogActorId("user-a");
+      markFirstStarted();
+      await gate;
+      return Response.json({ ok: true });
+    });
+    await firstStarted;
+    const secondResponse = await runApiRoute(testRequest(), "req-actor-b", async () => {
+      setAccessLogActorId("user-b");
+      return Response.json({ ok: true });
+    });
+    expect(secondResponse.status).toBe(200);
+    releaseFirst();
+    expect((await firstRequest).status).toBe(200);
+
+    const entries = infoSpy.mock.calls.map((call) => JSON.parse(String(call[0])));
+    expect(entries.find((entry) => entry.requestId === "req-actor-a")?.actorId).toBe("user-a");
+    expect(entries.find((entry) => entry.requestId === "req-actor-b")?.actorId).toBe("user-b");
+  });
+
+  it("still logs the actorId when a known ApiError is thrown", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const response = await runApiRoute(testRequest(), "req-actor-error", async () => {
+      setAccessLogActorId("user-error");
+      throw new ApiError({ status: 409, code: "STATE_CONFLICT", message: "conflict" });
+    });
+    expect(response.status).toBe(409);
+    const entries = vi.mocked(console.info).mock.calls.map((call) => JSON.parse(String(call[0])));
+    expect(entries).toEqual([
+      expect.objectContaining({
+        event: "api.request",
+        requestId: "req-actor-error",
+        actorId: "user-error",
+      }),
+    ]);
+    expect(errorSpy).not.toHaveBeenCalled();
   });
 });

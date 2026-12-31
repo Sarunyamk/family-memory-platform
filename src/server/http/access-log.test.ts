@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { classifyAccessOutcome, logApiAccess, normalizeAccessLogRoute } from "./access-log";
+import { runWithAccessLogContext, setAccessLogActorId } from "./access-log-context";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -61,5 +62,32 @@ describe("API access log", () => {
       durationMs: 42,
     });
     expect(entry.timestamp).toEqual(expect.any(String));
+    expect(entry.actorId).toBeUndefined();
+  });
+
+  it("includes actorId only inside an access-log context", async () => {
+    const infoSpy = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    const request = new Request("http://localhost:3000/api/me", { method: "GET" });
+    logApiAccess({ request, requestId: "req-anon", status: 200, startedAtMs: 1000, nowMs: 1001 });
+    await runWithAccessLogContext(async () => {
+      setAccessLogActorId("actor-123");
+      logApiAccess({
+        request,
+        requestId: "req-actor",
+        status: 200,
+        startedAtMs: 1000,
+        nowMs: 1002,
+      });
+    });
+    expect(infoSpy).toHaveBeenCalledTimes(2);
+    const anonymous = JSON.parse(String(infoSpy.mock.calls[0]?.[0]));
+    const authenticated = JSON.parse(String(infoSpy.mock.calls[1]?.[0]));
+    expect(anonymous.actorId).toBeUndefined();
+    expect(authenticated).toMatchObject({
+      requestId: "req-actor",
+      actorId: "actor-123",
+      route: "/api/me",
+      status: 200,
+    });
   });
 });
