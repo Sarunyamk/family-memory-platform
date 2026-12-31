@@ -11,6 +11,7 @@ export type SecurityHeaderOptions = {
   isDev: boolean;
   isHttps: boolean;
   realtimeWorkerUrl?: string;
+  r2AccountId?: string;
   nonce?: string;
   appUrl?: string;
 };
@@ -31,6 +32,12 @@ function realtimeConnectSource(realtimeWorkerUrl: string | undefined): string | 
   }
 }
 
+function r2UploadConnectSource(r2AccountId: string | undefined): string | null {
+  if (!r2AccountId) return null;
+  if (!/^[a-zA-Z0-9-]+$/.test(r2AccountId)) return null;
+  return `https://${r2AccountId}.r2.cloudflarestorage.com`;
+}
+
 export function buildContentSecurityPolicy(options: SecurityHeaderOptions): string {
   const nonceSource = options.nonce ? `'nonce-${options.nonce}'` : null;
   const scriptSources = options.isDev
@@ -43,6 +50,8 @@ export function buildContentSecurityPolicy(options: SecurityHeaderOptions): stri
   if (options.isDev) connectSources.push("ws:", "wss:");
   const realtimeSource = realtimeConnectSource(options.realtimeWorkerUrl);
   if (realtimeSource) connectSources.push(realtimeSource);
+  const r2Source = r2UploadConnectSource(options.r2AccountId);
+  if (r2Source) connectSources.push(r2Source);
   const imageSources = ["'self'", "data:", "blob:", "https:"];
   if (options.isDev) imageSources.push("http:");
   const directives = [

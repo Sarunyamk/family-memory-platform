@@ -21,6 +21,7 @@ export function proxy(request: NextRequest): NextResponse {
     isDev: process.env.NODE_ENV === "development",
     isHttps,
     realtimeWorkerUrl: process.env.REALTIME_WORKER_URL,
+    r2AccountId: process.env.R2_ACCOUNT_ID,
     appUrl,
     nonce,
   });

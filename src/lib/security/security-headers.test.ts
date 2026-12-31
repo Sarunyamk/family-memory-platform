@@ -95,6 +95,38 @@ describe("security headers", () => {
     expect(devCsp).toContain("script-src 'self' 'unsafe-inline' 'unsafe-eval' 'nonce-abc123'");
   });
 
+  it("allows the configured R2 upload origin in connect-src and rejects unsafe values", () => {
+    const csp = buildContentSecurityPolicy({
+      isDev: false,
+      isHttps: true,
+      realtimeWorkerUrl: "https://worker.example",
+      r2AccountId: "abc123def456",
+    });
+    expect(csp).toContain(
+      "connect-src 'self' wss://worker.example https://abc123def456.r2.cloudflarestorage.com",
+    );
+    const devCsp = buildContentSecurityPolicy({
+      isDev: true,
+      isHttps: false,
+      r2AccountId: "abc123def456",
+    });
+    expect(devCsp).toContain(
+      "connect-src 'self' ws: wss: https://abc123def456.r2.cloudflarestorage.com",
+    );
+    const rejected = buildContentSecurityPolicy({
+      isDev: false,
+      isHttps: false,
+      r2AccountId: "bad;script-src *",
+    });
+    expect(rejected).not.toContain("r2.cloudflarestorage.com");
+    const missing = buildContentSecurityPolicy({
+      isDev: false,
+      isHttps: false,
+      r2AccountId: "",
+    });
+    expect(missing).not.toContain("r2.cloudflarestorage.com");
+  });
+
   it("can omit CSP when a proxy sets the per-request header", () => {
     const headers = buildSecurityHeaders({
       isDev: false,
