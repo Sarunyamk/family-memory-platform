@@ -36,7 +36,7 @@
 ### 3. Tests
 
 - แก้ `src/features/access/components/access-explorer.test.tsx`:
-  - single owner: มี last-owner note + ไม่มีปุ่มถอด owner + มีปุ่ม "แต่งตั้งเป็นเจ้าของครอบครัว"; 
+  - single owner: มี last-owner note + ไม่มีปุ่มถอด owner + มีปุ่ม "แต่งตั้งเป็นเจ้าของครอบครัว";
   - ใหม่ +1 test: กรณี 2 owners → ไม่มี last-owner note, ปุ่ม "ถอด role เจ้าของครอบครัว" 2 ปุ่ม, ยังมีปุ่ม promote สำหรับ non-owner
 - Unit รวม **597 passed / 50 skipped** (+1 test จาก 596)
 
