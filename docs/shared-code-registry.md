@@ -1213,3 +1213,11 @@
 - Evidence: keyboard run2 PASS (tabStops 37, focusChecks 53, allFocusVisible true, pageErrors 0, cleanup clean); 200% zoom run1 PASS (16 states, overflow 0, clipped 0, axe 16 states 0 violations, pageErrors 0, cleanup clean); cleanup checker 0 (`existingMedia` 1)
 - Observation: owner invitation form manual validation keeps focus on submit (role=alert + aria-invalid=true + focus indicator visible) vs RHF forms moving focus to first invalid field — no code fix this audit, follow-up
 - Not covered: keyboard-only audit quotas/access/owner-transfer (ADR-0179–0181), manual screen reader, Firefox/Safari/real zoom/device/perf/full suites — ดู ADR-0187
+
+
+## หมายเหตุ Quality/a11y — keyboard-only audit quotas + access/owner-transfer + quota member selector focus fix (2026-12-31, implemented + verified + committed; code `3d9bd3a`, docs commit แยก topic, ADR-0188)
+
+- Code fix: `src/features/quotas/components/quota-member-manager.tsx` remove `disabled={loading}` from `#quota-manager-member` select (focused select disabled during async load dropped focus to body; `useQuotaExplorer.selectMember` sequence guard already ignores stale responses)
+- Audit: temp script/fixture `smoke-quality-phase2-remaining-keyboard.mjs` + `quality-phase2-remaining-fixture.mjs` (not committed) covering quotas member/manager, access role edit, owner promote/demote, capability override create/delete
+- Evidence: keyboard run4 PASS (tabStops 42, focusChecks 53, allFocusVisible true, pageErrors 0, cleanup clean); checks format/lint 0 warnings/typecheck/test 617 passed/52 skipped/build; cleanup checker 0 (`existingMedia` 1)
+- Not rerun: existing quota/access/owner-transfer targeted smokes, 200% zoom, manual screen reader, Firefox/Safari/device/full suites
