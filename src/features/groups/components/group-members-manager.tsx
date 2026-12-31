@@ -9,6 +9,7 @@ import { joinClassNames } from "@/lib/styles/join-class-names";
 import { GROUP_MEMBERS_CONTENT } from "../constants/group-members-content";
 import { useGroupMembersManager } from "../hooks/use-group-members-manager";
 import type { GroupDetailView, GroupMemberCandidate, GroupMemberView } from "../types";
+import { GroupDeleteSection } from "./group-delete-section";
 import { GroupMemberItem } from "./group-member-item";
 
 export function GroupMembersManager({
@@ -225,6 +226,13 @@ export function GroupMembersManager({
           )}
         </CardContent>
       </Card>
+
+      <GroupDeleteSection
+        groupName={manager.group.name}
+        busy={busy}
+        conflict={manager.conflict}
+        onDelete={manager.deleteGroup}
+      />
     </div>
   );
 }

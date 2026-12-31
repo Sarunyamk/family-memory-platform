@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { API_ERROR_CODES } from "@/domain/constants/api-errors";
 import type { ApiErrorPayload } from "@/lib/api/api-envelope";
@@ -13,11 +14,12 @@ import type {
 } from "../types";
 import { requestAddGroupMember } from "../utils/request-add-group-member";
 import { requestAssignGroupOwner } from "../utils/request-assign-group-owner";
+import { requestDeleteGroup } from "../utils/request-delete-group";
 import { requestRemoveGroupMember } from "../utils/request-remove-group-member";
 import { requestUpdateGroupMember } from "../utils/request-update-group-member";
 
 export type GroupMembersPendingAction =
-  "add" | "owner" | `role:${string}` | `remove:${string}` | null;
+  "add" | "owner" | "delete" | `role:${string}` | `remove:${string}` | null;
 
 export type GroupMembersError = {
   title: string;
@@ -33,6 +35,7 @@ export function useGroupMembersManager(params: {
   candidates: readonly GroupMemberCandidate[];
 }) {
   const { familyId, groupId, initialGroup, candidates } = params;
+  const router = useRouter();
   const [group, setGroup] = useState<GroupDetailView>(initialGroup);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<GroupMembersError>(null);
@@ -220,6 +223,26 @@ export function useGroupMembersManager(params: {
     if (success) setOwnerUserIdSelection(effectiveOwnerUserId);
   }
 
+  async function deleteGroup(): Promise<boolean> {
+    if (pendingAction !== null || conflict) return false;
+    setPendingAction("delete");
+    setNotice(null);
+    setError(null);
+    const envelope = await requestDeleteGroup({
+      familyId,
+      groupId,
+      expectedGroupRevision: group.groupRevision,
+      idempotencyKey: globalThis.crypto.randomUUID(),
+    });
+    setPendingAction(null);
+    if (!envelope.ok) {
+      handleFailure(envelope.error, GROUP_MEMBERS_CONTENT.deleteErrorTitle);
+      return false;
+    }
+    router.push(`/families/${encodeURIComponent(familyId)}/groups`);
+    return true;
+  }
+
   function reloadLatest(): void {
     window.location.reload();
   }
@@ -241,6 +264,7 @@ export function useGroupMembersManager(params: {
     submitAssignOwner,
     updateMemberRole,
     removeMember,
+    deleteGroup,
     reloadLatest,
   };
 }

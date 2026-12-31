@@ -14,6 +14,7 @@ import { acquireTransactionAdvisoryLock } from "@/server/db/advisory-lock";
 import { DB_TRANSACTION_OPTIONS } from "@/server/db/transaction-options";
 import {
   forbiddenError,
+  groupInUseError,
   lastGroupOwnerError,
   notFoundOrNoAccessError,
   revisionConflictError,
@@ -50,6 +51,15 @@ type GroupMembershipView = {
   groupRevision: number;
   authorizationRevision: number;
 };
+
+function isForeignKeyConstraintError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: unknown }).code === "P2003"
+  );
+}
 
 function canonicalGroupRoles(roles: readonly string[]): GroupRole[] {
   const set = new Set(roles);
@@ -314,7 +324,12 @@ export async function deleteGroup(params: {
     const group = await loadGroupInFamily(tx, familyId, groupId);
     if (group.revision !== input.expectedGroupRevision) throw revisionConflictError();
 
-    await tx.group.delete({ where: { id: group.id } });
+    try {
+      await tx.group.delete({ where: { id: group.id } });
+    } catch (error) {
+      if (isForeignKeyConstraintError(error)) throw groupInUseError();
+      throw error;
+    }
     const family = await tx.family.update({
       where: { id: familyId },
       data: { authorizationRevision: { increment: 1 } },
