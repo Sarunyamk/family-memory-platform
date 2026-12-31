@@ -1204,3 +1204,12 @@
 - Reuse: shared `getJsonEnvelope`, `withCsrfHeader`/`readApiEnvelope`, `formatApiErrorNotice`, `useInlineConfirmDialog` (focus cancel/Tab trap/Escape/restore trigger), `formatBangkokDateTime`, `Card`/`Badge`/`Button`/`EmptyState`, `API_ERROR_CODES` — ไม่มี shared code ใหม่ และไม่แตะ backend/API
 - Behavior: `GET /api/me/sessions` บน mount/retry; loading/load-error+retry/empty/notice/revoke-error; current session แสดง badge อุปกรณ์นี้ + note ใช้ปุ่มออกจากระบบ (ไม่มีปุ่ม revoke); other session แสดง badge จำ/ไม่จำอุปกรณ์ + เวลา Bangkok + ปุ่มออกจากเซสชันนี้ + inline alertdialog → DELETE 204 ตัดรายการ + notice, 404 ตัดรายการ + not-found notice, 401 expired message, error อื่น alert; ยังไม่มี device labels/revoke current/pagination/focus หลังลบแถว
 - Tests/evidence: unit **617 passed/52 skipped** (+3 SSR), format/lint (0 warnings)/typecheck/test/build + globals test ผ่าน; targeted UI smoke `smoke-account-sessions-ui.mjs` PASS run4 (9 full-page axe states 0 violations incl dialog/after revoke/not-found/load-error/mobile 390/200% zoom, keyboard alertdialog focus/Tab/Escape restore, revoke 204 + DB session/policy ลบ + context B redirect /login, 404 fallback, 500 error+retry, overflow 0, page errors 0; cleanup leftover 0/0/0/0 + checker 0, existingMedia 1; audit rows append-only remain) — ดู ADR-0186
+
+
+## หมายเหตุ Quality/a11y — keyboard-only + 200% zoom audit หน้า Phase 2 หลัง ADR-0178 (2026-12-31, implemented + verified + committed; docs-only no code change, ADR-0187)
+
+- Docs/evidence-only: no code/API/schema/dependency/Worker change; audit scripts/fixture อยู่ temp ไม่ commit (`smoke-quality-phase2-late-keyboard.mjs`, `smoke-quality-phase2-late-zoom.mjs`, `quality-phase2-late-fixture.mjs`)
+- Scope: family invitations (ADR-0183), admin accounts (ADR-0182), family switcher (ADR-0184), account session management (ADR-0186)
+- Evidence: keyboard run2 PASS (tabStops 37, focusChecks 53, allFocusVisible true, pageErrors 0, cleanup clean); 200% zoom run1 PASS (16 states, overflow 0, clipped 0, axe 16 states 0 violations, pageErrors 0, cleanup clean); cleanup checker 0 (`existingMedia` 1)
+- Observation: owner invitation form manual validation keeps focus on submit (role=alert + aria-invalid=true + focus indicator visible) vs RHF forms moving focus to first invalid field — no code fix this audit, follow-up
+- Not covered: keyboard-only audit quotas/access/owner-transfer (ADR-0179–0181), manual screen reader, Firefox/Safari/real zoom/device/perf/full suites — ดู ADR-0187
