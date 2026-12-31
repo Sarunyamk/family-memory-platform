@@ -1,6 +1,6 @@
 # Recovery link + code redeem flow — draft scope & API contract
 
-สถานะ: confirmed 2026-12-31 (D1–D8 ใช้ค่าเริ่มต้นที่แนะนำ) — increment 1 backend implemented + verified + committed 2026-12-31 (code `d306964`; docs commit แยก topic) (ADR-0189)
+สถานะ: confirmed 2026-12-31 (D1–D8 ใช้ค่าเริ่มต้นที่แนะนำ) — increment 1 committed `d306964` (ADR-0189), increment 2 committed `5c6d8ff` (ADR-0190), increment 3 public `/recovery` UI implemented + verified + committed 2026-12-31 (code `99be580`; docs commit แยก topic) (ADR-0191)
 วันที่: 2026-12-31
 อ้างอิง: [authentication.md](../../docs/authentication.md) §ลืมรหัสและการช่วยเหลือ, [account-lifecycle.md](../../docs/account-lifecycle.md), [api-action-contract.md](../../docs/api-action-contract.md) §3 (Recovery), [api-cross-cutting-contract.md](../../docs/api-cross-cutting-contract.md) §1.2/§2 (K3, rate limits, secrets/logs), [api-audit-events-draft.md](../../docs/api-audit-events-draft.md), [api-parameter-register.md](../../docs/api-parameter-register.md) (PARAM-02), ADR-0009, ADR-0182 (admin accounts UI), ADR-0185 (own session API patterns)
 
@@ -174,4 +174,4 @@ Prisma model ใหม่ `RecoveryToken` → table `auth_recovery_token` (ต�
 | D7 | **Token/code delivery** | ไม่มี email/SMS/LINE — SA คัดลอกลิงก์ `/recovery?token=...` และรหัส 6 หลักแยกช่องทาง; แสดงครั้งเดียวใน UI (memory state) | ตรง ADR-0009 |
 | D8 | **Recovery request จาก Owner** | ไม่ทำ inbox ในรอบนี้ — ใช้การติดต่อนอกระบบ (help card บอกให้ติดต่อเจ้าของครอบครัว/ผู้ดูแล) | ถ้าต้องการ inbox ต้องมี model/route ใหม่ + UI ทั้ง owner/SA |
 
-> ยืนยัน 2026-12-31: ผู้ใช้ตอบ `ok` ยอมรับค่าเริ่มต้น D1–D8 (D1 พัก recovery codes 10 รหัสไว้ก่อน) — increment 1 (backend/schema/API) implemented + verified + committed 2026-12-31 (code `d306964`; docs commit แยก topic); increment 2 (admin UI) และ 3 (public `/recovery`) ยังไม่เริ่ม
+> ยืนยัน 2026-12-31: ผู้ใช้ตอบ `ok` ยอมรับค่าเริ่มต้น D1–D8 (D1 พัก recovery codes 10 รหัสไว้ก่อน) — increment 1 (backend/schema/API) committed `d306964` (ADR-0189); increment 2 (admin UI) committed `5c6d8ff` (ADR-0190); increment 3 (public `/recovery` UI) implemented + verified + committed 2026-12-31 (code `99be580`; docs commit แยก topic) (ADR-0191)
