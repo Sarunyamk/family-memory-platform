@@ -31,3 +31,41 @@ export type GroupUpdatedData = {
   groupRevision: number;
   authorizationRevision: number;
 };
+
+export type GroupRoleValue = "group_owner" | "group_editor" | "group_viewer";
+
+export type GroupMemberView = {
+  userId: string;
+  username: string;
+  roles: GroupRoleValue[];
+};
+
+export type GroupMemberCandidate = {
+  userId: string;
+  username: string;
+};
+
+export type GroupDetailView = {
+  groupId: string;
+  familyId: string;
+  name: string;
+  description: string | null;
+  groupRevision: number;
+  ownerUserId: string | null;
+  members: GroupMemberView[];
+};
+
+export type GroupMembershipMutationData = {
+  groupId: string;
+  userId: string;
+  roles: GroupRoleValue[];
+  groupRevision: number;
+  authorizationRevision: number;
+};
+
+export type GroupOwnerMutationData = {
+  groupId: string;
+  ownerUserId: string;
+  groupRevision: number;
+  authorizationRevision: number;
+};

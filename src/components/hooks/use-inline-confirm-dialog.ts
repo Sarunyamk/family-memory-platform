@@ -12,10 +12,11 @@ const FOCUSABLE_SELECTOR = [
 ].join(", ");
 
 /**
- * Focus + keyboard management for inline delete confirmations inside the
- * board overlay: focus the safe cancel button on open, restore the trigger on
- * cancel, trap Tab inside the alertdialog, and let Escape cancel the confirm
- * before the inner dialog's Escape handler can close the whole overlay.
+ * Shared focus + keyboard management for inline confirmation alertdialogs
+ * (board delete confirmations, group member removal, etc.): focus the safe
+ * cancel button on open, restore the trigger on cancel, trap Tab inside the
+ * alertdialog, and let Escape cancel the confirm without closing any surrounding
+ * overlay.
  */
 export function useInlineConfirmDialog(params: {
   open: boolean;

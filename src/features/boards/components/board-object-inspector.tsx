@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { BOARD_OBJECT_TYPE_LABELS, BOARDS_CONTENT } from "../constants/boards-content";
 import type { BoardObjectEditor } from "../hooks/use-board-object-editor";
-import { useInlineConfirmDialog } from "../hooks/use-inline-confirm-dialog";
+import { useInlineConfirmDialog } from "@/components/hooks/use-inline-confirm-dialog";
 import type { BoardImageObjectView, BoardMemberOption, BoardObjectView } from "../types";
 import { BoardConflictNotice } from "./board-conflict-notice";
 import { BoardObjectPayloadEditor } from "./board-object-payload-forms";

@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { BOARDS_CONTENT } from "../constants/boards-content";
 import { useBoardLifecycle } from "../hooks/use-board-lifecycle";
-import { useInlineConfirmDialog } from "../hooks/use-inline-confirm-dialog";
+import { useInlineConfirmDialog } from "@/components/hooks/use-inline-confirm-dialog";
 import type { BoardDetailView, BoardView } from "../types";
 import { BoardConflictNotice } from "./board-conflict-notice";
 

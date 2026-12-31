@@ -27,6 +27,7 @@ export const GROUPS_CONTENT = {
   ownerLabel: "เจ้าของกลุ่ม",
   ownerUnset: "ยังไม่ได้กำหนดเจ้าของกลุ่ม",
   memberCountSuffix: "สมาชิก",
+  manageMembersLabel: "จัดการสมาชิก",
   editTriggerLabel: "แก้ไขชื่อ/คำอธิบาย",
   editFormTitle: "แก้ไขกลุ่ม",
   saveLabel: "บันทึกการแก้ไข",

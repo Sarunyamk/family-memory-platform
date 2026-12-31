@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button-link";
 import { GROUPS_CONTENT } from "../constants/groups-content";
 import type { GroupSummaryView, GroupUpdatedData } from "../types";
 import { GroupEditForm } from "./group-edit-form";
@@ -63,6 +64,9 @@ export function GroupItem({
       ) : null}
       {group.canManage && !editing ? (
         <div className="mt-auto flex flex-wrap gap-2">
+          <ButtonLink href={`/families/${familyId}/groups/${group.groupId}`} variant="primary">
+            {GROUPS_CONTENT.manageMembersLabel}
+          </ButtonLink>
           <Button
             type="button"
             variant="secondary"
