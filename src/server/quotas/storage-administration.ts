@@ -1,10 +1,11 @@
 import type { PrismaClient, User } from "@/generated/prisma/client";
+import type { QuotaRequestStatus } from "@/domain/constants/quotas";
 import type { SetStorageCapInput } from "@/domain/schemas/quota";
 import { isUuid } from "@/lib/validation/is-uuid";
 import { writeAuditEvent } from "@/server/audit/write-audit-event";
 import { DB_TRANSACTION_OPTIONS } from "@/server/db/transaction-options";
-import { isPlatformSuperAdmin, type DbClient } from "@/server/families/family-access";
-import { forbiddenError, notFoundOrNoAccessError } from "@/server/http/api-errors";
+import { notFoundOrNoAccessError } from "@/server/http/api-errors";
+import { requireFreshPlatformSuperAdmin } from "./storage-access";
 import {
   bytesToSafeNumber,
   getSystemStorageCapBytes,
@@ -13,12 +14,19 @@ import {
   updateStoragePoolCeiling,
   type StoragePoolView,
 } from "./storage-accounting";
+import { toStorageRequestView, type StorageRequestView } from "./storage-requests";
 
 export type StorageCapResult = {
   familyId: string;
   storageCapBytes: number;
   revision: number;
   systemCapBytes: number | null;
+};
+
+export type AdminStorageRequestView = StorageRequestView & {
+  familyName: string;
+  requesterUsername: string;
+  decidedByUsername: string | null;
 };
 
 export type AdminStorageOverview = {
@@ -36,17 +44,8 @@ export type AdminStorageOverview = {
       familyName: string;
     }
   >;
+  storageRequests: AdminStorageRequestView[];
 };
-
-async function requireFreshSuperAdmin(db: DbClient, actor: User): Promise<void> {
-  const fresh = await db.user.findUnique({
-    where: { id: actor.id },
-    select: { status: true, platformRole: true },
-  });
-  if (!fresh || !isPlatformSuperAdmin({ status: fresh.status, platformRole: fresh.platformRole })) {
-    throw forbiddenError();
-  }
-}
 
 export async function setFamilyStorageCap(params: {
   db: PrismaClient;
@@ -58,7 +57,7 @@ export async function setFamilyStorageCap(params: {
   const { db, actor, familyId, input, requestId } = params;
   if (!isUuid(familyId)) throw notFoundOrNoAccessError();
   return db.$transaction(async (tx) => {
-    await requireFreshSuperAdmin(tx, actor);
+    await requireFreshPlatformSuperAdmin(tx, actor);
     const family = await tx.family.findUnique({ where: { id: familyId } });
     if (!family) throw notFoundOrNoAccessError();
     const { pool, previousCeilingBytes } = await updateStoragePoolCeiling({
@@ -67,6 +66,30 @@ export async function setFamilyStorageCap(params: {
       expectedRevision: input.expectedRevision,
       ceilingBytes: BigInt(input.storageCapBytes),
     });
+    const now = new Date();
+    const pending = await tx.storageRequest.findUnique({ where: { openKey: familyId } });
+    let closedRequestId: string | null = null;
+    let closedRequestStatus: QuotaRequestStatus | null = null;
+    if (
+      pending &&
+      pending.status === "pending" &&
+      pending.requestedBytes <= BigInt(input.storageCapBytes)
+    ) {
+      const closed = await tx.storageRequest.update({
+        where: { id: pending.id },
+        data: {
+          status: "received",
+          grantedBytes: BigInt(input.storageCapBytes),
+          decidedByUserId: actor.id,
+          decidedAt: now,
+          closedAt: now,
+          openKey: null,
+          revision: { increment: 1 },
+        },
+      });
+      closedRequestId = closed.id;
+      closedRequestStatus = closed.status as QuotaRequestStatus;
+    }
     const systemCap = getSystemStorageCapBytes();
     await writeAuditEvent(tx, {
       action: "storage_cap_change",
@@ -78,12 +101,13 @@ export async function setFamilyStorageCap(params: {
       outcome: "success",
       requestId,
       changeSummary: {
-        previousCeilingBytes:
-          previousCeilingBytes === null ? null : bytesToSafeNumber(previousCeilingBytes),
+        previousCeilingBytes: bytesToSafeNumber(previousCeilingBytes),
         newCeilingBytes: input.storageCapBytes,
         storageRevisionBefore: input.expectedRevision,
         storageRevisionAfter: pool.revision,
         systemCapBytes: systemCap === null ? null : bytesToSafeNumber(systemCap),
+        closedRequestId,
+        closedRequestStatus,
       },
     });
     return {
@@ -100,17 +124,40 @@ export async function getAdminStorageOverview(params: {
   actor: User;
 }): Promise<AdminStorageOverview> {
   const { db, actor } = params;
-  await requireFreshSuperAdmin(db, actor);
-  const [usage, systemCap, pools] = await Promise.all([
+  await requireFreshPlatformSuperAdmin(db, actor);
+  const [usage, systemCap, families, requestRows] = await Promise.all([
     getSystemStorageUsage(db),
     Promise.resolve(getSystemStorageCapBytes()),
-    db.storagePool.findMany({
-      include: { family: { select: { id: true, name: true } } },
-      orderBy: [{ familyId: "asc" }],
+    db.family.findMany({
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: { id: true, name: true, storagePool: true },
+    }),
+    db.storageRequest.findMany({
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: 100,
+      select: {
+        id: true,
+        familyId: true,
+        requesterUserId: true,
+        requestedBytes: true,
+        reason: true,
+        status: true,
+        grantedBytes: true,
+        decidedByUserId: true,
+        decidedAt: true,
+        decisionReason: true,
+        closedAt: true,
+        revision: true,
+        createdAt: true,
+        updatedAt: true,
+        requester: { select: { username: true } },
+        decidedBy: { select: { username: true } },
+      },
     }),
   ]);
   const remaining =
     systemCap === null ? null : systemCap > usage.totalBytes ? systemCap - usage.totalBytes : 0n;
+  const familyNames = new Map(families.map((family) => [family.id, family.name]));
   return {
     system: {
       usedBytes: bytesToSafeNumber(usage.usedBytes),
@@ -120,10 +167,16 @@ export async function getAdminStorageOverview(params: {
       capBytes: systemCap === null ? null : bytesToSafeNumber(systemCap),
       remainingBytes: remaining === null ? null : bytesToSafeNumber(remaining),
     },
-    families: pools.map((pool) => ({
-      familyId: pool.familyId,
-      familyName: pool.family.name,
-      ...toStoragePoolView(pool),
+    families: families.map((family) => ({
+      familyId: family.id,
+      familyName: family.name,
+      ...toStoragePoolView(family.storagePool),
+    })),
+    storageRequests: requestRows.map((row) => ({
+      ...toStorageRequestView(row),
+      familyName: familyNames.get(row.familyId) ?? row.familyId,
+      requesterUsername: row.requester.username ?? row.requesterUserId,
+      decidedByUsername: row.decidedBy?.username ?? null,
     })),
   };
 }

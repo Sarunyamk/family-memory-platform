@@ -18,6 +18,8 @@ export const DEFAULT_QUOTA_CEILINGS = {
 
 export const MAX_QUOTA_CEILING = 2_147_483_647;
 
+export const DEFAULT_FAMILY_STORAGE_CAP_BYTES = 500_000_000;
+
 export const QUOTA_MEDIA_CAPS = {
   maxImages: 20,
   maxVideos: 2,
@@ -36,4 +38,7 @@ export const QUOTA_AUDIT_ACTIONS = {
   decision: "quota_decision",
   quotaChange: "quota_change",
   storageCapChange: "storage_cap_change",
+  storageRequest: "storage_request",
+  storageRequestCancel: "storage_request_cancel",
+  storageDecision: "storage_decision",
 } as const;

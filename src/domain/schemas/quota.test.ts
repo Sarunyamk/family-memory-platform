@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
   approveQuotaRequestInputSchema,
+  approveStorageRequestInputSchema,
   cancelQuotaRequestInputSchema,
+  cancelStorageRequestInputSchema,
   createQuotaRequestInputSchema,
+  createStorageRequestInputSchema,
   directAdjustQuotaInputSchema,
   getFamilyQuotasQuerySchema,
   listQuotaRequestsQuerySchema,
+  listStorageRequestsQuerySchema,
   rejectQuotaRequestInputSchema,
+  rejectStorageRequestInputSchema,
   setStorageCapInputSchema,
 } from "./quota";
 
@@ -111,5 +116,76 @@ describe("quota domain schemas", () => {
         expectedRevision: 1,
       }).success,
     ).toBe(false);
+  });
+
+  it("validates storage request create, cancel, decide, and list inputs", () => {
+    expect(
+      createStorageRequestInputSchema.safeParse({
+        requestedBytes: 1_500_000_000,
+        reason: "  ต้องการพื้นที่เพิ่ม ",
+      }).success,
+    ).toBe(true);
+    expect(createStorageRequestInputSchema.safeParse({ requestedBytes: 500_000_000 }).success).toBe(
+      true,
+    );
+    for (const invalid of [
+      { requestedBytes: -1 },
+      { requestedBytes: 1.5 },
+      { requestedBytes: Number.MAX_SAFE_INTEGER + 1 },
+      { requestedBytes: 1_000_000, extra: true },
+      { requestedBytes: 1_000_000, reason: "x".repeat(501) },
+    ]) {
+      expect(createStorageRequestInputSchema.safeParse(invalid).success).toBe(false);
+    }
+    expect(cancelStorageRequestInputSchema.safeParse({}).success).toBe(true);
+    expect(cancelStorageRequestInputSchema.safeParse({ expectedRequestRevision: 2 }).success).toBe(
+      true,
+    );
+    expect(cancelStorageRequestInputSchema.safeParse({ expectedRequestRevision: 0 }).success).toBe(
+      false,
+    );
+
+    expect(
+      approveStorageRequestInputSchema.safeParse({
+        grantedBytes: 900_000_000,
+        expectedRequestRevision: 1,
+      }).success,
+    ).toBe(true);
+    expect(approveStorageRequestInputSchema.safeParse({ grantedBytes: 900_000_000 }).success).toBe(
+      false,
+    );
+    expect(
+      approveStorageRequestInputSchema.safeParse({
+        grantedBytes: -1,
+        expectedRequestRevision: 1,
+      }).success,
+    ).toBe(false);
+    expect(
+      approveStorageRequestInputSchema.safeParse({
+        grantedBytes: 900_000_000,
+        expectedRequestRevision: 1,
+        extra: true,
+      }).success,
+    ).toBe(false);
+    expect(
+      rejectStorageRequestInputSchema.safeParse({
+        expectedRequestRevision: 1,
+        reason: "งบพื้นที่ไม่พอ",
+      }).success,
+    ).toBe(true);
+    expect(rejectStorageRequestInputSchema.safeParse({}).success).toBe(false);
+    expect(
+      rejectStorageRequestInputSchema.safeParse({
+        expectedRequestRevision: 1,
+        reason: "x".repeat(501),
+      }).success,
+    ).toBe(false);
+
+    expect(
+      listStorageRequestsQuerySchema.safeParse({ status: "pending", limit: "20" }).success,
+    ).toBe(true);
+    expect(listStorageRequestsQuerySchema.safeParse({ status: "open" }).success).toBe(false);
+    expect(listStorageRequestsQuerySchema.safeParse({ unknown: "1" }).success).toBe(false);
+    expect(listStorageRequestsQuerySchema.safeParse({ limit: "101" }).success).toBe(false);
   });
 });

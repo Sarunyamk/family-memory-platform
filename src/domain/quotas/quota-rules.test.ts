@@ -25,7 +25,6 @@ describe("quota and storage rules", () => {
   });
 
   it("computes storage remaining bytes including reservations and pending cleanup", () => {
-    expect(computeStorageRemainingBytes(null, 100n, 20n, 5n)).toBeNull();
     expect(computeStorageRemainingBytes(500n, 100n, 20n, 5n)).toBe(375n);
     expect(computeStorageRemainingBytes(100n, 100n, 20n, 5n)).toBe(0n);
     expect(computeStorageRemainingBytes(0n, 0n, 0n, 0n)).toBe(0n);

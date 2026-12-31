@@ -141,6 +141,8 @@ model User {
   quotas                     Quota[]
   quotaRequests              QuotaRequest[]       @relation("QuotaRequestRequester")
   quotaDecisions             QuotaRequest[]       @relation("QuotaRequestDecider")
+  storageRequests            StorageRequest[]     @relation("StorageRequestRequester")
+  storageRequestDecisions    StorageRequest[]     @relation("StorageRequestDecider")
   ownedMembers               Member[]             @relation("MemberOwner")
   custodianMembers           Member[]             @relation("MemberCustodian")
   createdMembers             Member[]             @relation("MemberCreatedBy")
@@ -311,6 +313,7 @@ model Family {
   quotaRequests       QuotaRequest[]
   storagePool         StoragePool?
   storageReservations StorageReservation[]
+  storageRequests     StorageRequest[]
   members             Member[]
   relationships       Relationship[]
   siblingOrders       SiblingOrder[]
@@ -754,7 +757,7 @@ model QuotaRequest {
 model StoragePool {
   familyId            String   @id @db.Uuid
   family              Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
-  ceilingBytes        BigInt?
+  ceilingBytes        BigInt   @default(500000000)
   usedBytes           BigInt   @default(0)
   reservedBytes       BigInt   @default(0)
   pendingCleanupBytes BigInt   @default(0)
@@ -781,6 +784,33 @@ model StorageReservation {
   @@index([familyId, state])
   @@index([expiresAt])
   @@map("storage_reservation")
+}
+
+/// Family storage-pool increase request. Family Owner submits; platform Super
+/// Admin approves/rejects; direct storage-cap changes close pending as received.
+model StorageRequest {
+  id              String             @id @default(uuid()) @db.Uuid
+  familyId        String             @db.Uuid
+  family          Family             @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  requesterUserId String             @db.Uuid
+  requester       User               @relation("StorageRequestRequester", fields: [requesterUserId], references: [id], onDelete: Cascade)
+  requestedBytes  BigInt
+  reason          String?
+  status          QuotaRequestStatus @default(pending)
+  grantedBytes    BigInt?
+  decidedByUserId String?            @db.Uuid
+  decidedBy       User?              @relation("StorageRequestDecider", fields: [decidedByUserId], references: [id], onDelete: SetNull)
+  decidedAt       DateTime?          @db.Timestamptz(3)
+  decisionReason  String?
+  closedAt        DateTime?          @db.Timestamptz(3)
+  openKey         String?            @unique
+  revision        Int                @default(1)
+  createdAt       DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime           @updatedAt @db.Timestamptz(3)
+
+  @@index([familyId, status])
+  @@index([familyId, createdAt])
+  @@map("storage_request")
 }
 
 // ---------- Members, profile custody, relationships, sibling order, tree roots (IT-008) ----------

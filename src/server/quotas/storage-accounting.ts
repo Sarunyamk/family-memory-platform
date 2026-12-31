@@ -4,6 +4,7 @@ import type {
   StoragePool,
   StorageReservation,
 } from "@/generated/prisma/client";
+import { DEFAULT_FAMILY_STORAGE_CAP_BYTES } from "@/domain/constants/quotas";
 import { computeStorageRemainingBytes } from "@/domain/quotas/quota-rules";
 import { acquireTransactionAdvisoryLock } from "@/server/db/advisory-lock";
 import { getStorageEnv } from "@/server/env";
@@ -19,8 +20,8 @@ export type StoragePoolView = {
   usedBytes: number;
   reservedBytes: number;
   pendingCleanupBytes: number;
-  ceilingBytes: number | null;
-  remainingBytes: number | null;
+  ceilingBytes: number;
+  remainingBytes: number;
   revision: number;
 };
 
@@ -47,20 +48,29 @@ export function getSystemStorageCapBytes(): bigint | null {
   return raw ? BigInt(raw) : null;
 }
 
-async function lockStorageScope(tx: Prisma.TransactionClient, familyId: string): Promise<void> {
+export async function lockStorageScope(
+  tx: Prisma.TransactionClient,
+  familyId: string,
+): Promise<void> {
   // Always acquire system then family lock to keep concurrent capacity checks
   // across Families serialized without deadlocks.
   await acquireTransactionAdvisoryLock(tx, "storage:system");
   await acquireTransactionAdvisoryLock(tx, `storage:family:${familyId}`);
 }
 
-async function ensureStoragePool(
+export function getEffectiveStorageCeilingBytes(
+  pool: Pick<StoragePool, "ceilingBytes"> | null,
+): bigint {
+  return pool?.ceilingBytes ?? BigInt(DEFAULT_FAMILY_STORAGE_CAP_BYTES);
+}
+
+export async function ensureStoragePool(
   tx: Prisma.TransactionClient,
   familyId: string,
 ): Promise<StoragePool> {
   return tx.storagePool.upsert({
     where: { familyId },
-    create: { familyId },
+    create: { familyId, ceilingBytes: BigInt(DEFAULT_FAMILY_STORAGE_CAP_BYTES) },
     update: {},
   });
 }
@@ -88,7 +98,7 @@ async function assertStorageCapacityWithinLimits(
   if (addBytes === 0n) return;
   const pool = await ensureStoragePool(tx, familyId);
   const familyTracked = pool.usedBytes + pool.reservedBytes + pool.pendingCleanupBytes;
-  if (pool.ceilingBytes !== null && familyTracked + addBytes > pool.ceilingBytes) {
+  if (familyTracked + addBytes > getEffectiveStorageCeilingBytes(pool)) {
     throw storageFullError();
   }
   const systemCap = getSystemStorageCapBytes();
@@ -102,7 +112,7 @@ export function toStoragePoolView(pool: StoragePool | null): StoragePoolView {
   const usedBytes = pool?.usedBytes ?? 0n;
   const reservedBytes = pool?.reservedBytes ?? 0n;
   const pendingCleanupBytes = pool?.pendingCleanupBytes ?? 0n;
-  const ceilingBytes = pool?.ceilingBytes ?? null;
+  const ceilingBytes = getEffectiveStorageCeilingBytes(pool);
   const remaining = computeStorageRemainingBytes(
     ceilingBytes,
     usedBytes,
@@ -113,8 +123,8 @@ export function toStoragePoolView(pool: StoragePool | null): StoragePoolView {
     usedBytes: bytesToSafeNumber(usedBytes),
     reservedBytes: bytesToSafeNumber(reservedBytes),
     pendingCleanupBytes: bytesToSafeNumber(pendingCleanupBytes),
-    ceilingBytes: ceilingBytes === null ? null : bytesToSafeNumber(ceilingBytes),
-    remainingBytes: remaining === null ? null : bytesToSafeNumber(remaining),
+    ceilingBytes: bytesToSafeNumber(ceilingBytes),
+    remainingBytes: bytesToSafeNumber(remaining),
     revision: pool?.revision ?? 1,
   };
 }
@@ -355,8 +365,8 @@ export async function renewMediaUploadStorageReservation(params: {
 
   let fits = true;
   if (
-    pool.ceilingBytes !== null &&
-    pool.usedBytes + baseReserved + basePending + newBytes > pool.ceilingBytes
+    pool.usedBytes + baseReserved + basePending + newBytes >
+    getEffectiveStorageCeilingBytes(pool)
   ) {
     fits = false;
   }
@@ -422,21 +432,24 @@ export async function renewMediaUploadStorageReservation(params: {
 export async function updateStoragePoolCeiling(params: {
   tx: Prisma.TransactionClient;
   familyId: string;
-  expectedRevision: number;
+  expectedRevision?: number;
   ceilingBytes: bigint;
-}): Promise<{ pool: StoragePool; previousCeilingBytes: bigint | null }> {
+}): Promise<{ pool: StoragePool; previousCeilingBytes: bigint }> {
   const { tx, familyId, expectedRevision, ceilingBytes } = params;
   if (ceilingBytes < 0n) throw new Error("Storage ceiling must be non-negative");
   await lockStorageScope(tx, familyId);
   const pool = await ensureStoragePool(tx, familyId);
-  if (pool.revision !== expectedRevision) throw revisionConflictError();
+  if (expectedRevision !== undefined && pool.revision !== expectedRevision) {
+    throw revisionConflictError();
+  }
+  const previousCeilingBytes = getEffectiveStorageCeilingBytes(pool);
   const systemCap = getSystemStorageCapBytes();
   if (systemCap !== null && ceilingBytes > systemCap) throw storageCapExceededError();
   const updated = await tx.storagePool.update({
     where: { familyId },
     data: { ceilingBytes, revision: { increment: 1 } },
   });
-  return { pool: updated, previousCeilingBytes: pool.ceilingBytes };
+  return { pool: updated, previousCeilingBytes };
 }
 
 /**

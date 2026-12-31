@@ -15,12 +15,11 @@ export function doesCeilingSatisfyRequest(requestedCeiling: number, newCeiling: 
 }
 
 export function computeStorageRemainingBytes(
-  ceilingBytes: bigint | null,
+  ceilingBytes: bigint,
   usedBytes: bigint,
   reservedBytes: bigint,
   pendingCleanupBytes: bigint,
-): bigint | null {
-  if (ceilingBytes === null) return null;
+): bigint {
   const tracked = usedBytes + reservedBytes + pendingCleanupBytes;
   return ceilingBytes > tracked ? ceilingBytes - tracked : 0n;
 }

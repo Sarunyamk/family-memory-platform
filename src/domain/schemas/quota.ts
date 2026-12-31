@@ -69,6 +69,43 @@ export const setStorageCapInputSchema = z
   })
   .strict();
 
+const storageBytesSchema = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
+
+export const createStorageRequestInputSchema = z
+  .object({
+    requestedBytes: storageBytesSchema,
+    reason: optionalReasonSchema,
+  })
+  .strict();
+
+export const cancelStorageRequestInputSchema = z
+  .object({
+    expectedRequestRevision: z.number().int().positive().optional(),
+  })
+  .strict();
+
+export const approveStorageRequestInputSchema = z
+  .object({
+    grantedBytes: storageBytesSchema,
+    expectedRequestRevision: z.number().int().positive(),
+  })
+  .strict();
+
+export const rejectStorageRequestInputSchema = z
+  .object({
+    expectedRequestRevision: z.number().int().positive(),
+    reason: optionalReasonSchema,
+  })
+  .strict();
+
+export const listStorageRequestsQuerySchema = z
+  .object({
+    status: quotaRequestStatusSchema.optional(),
+    cursor: z.string().min(1).max(512).optional(),
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+  })
+  .strict();
+
 export type CreateQuotaRequestInput = z.infer<typeof createQuotaRequestInputSchema>;
 export type CancelQuotaRequestInput = z.infer<typeof cancelQuotaRequestInputSchema>;
 export type ApproveQuotaRequestInput = z.infer<typeof approveQuotaRequestInputSchema>;
@@ -77,3 +114,8 @@ export type ListQuotaRequestsQuery = z.infer<typeof listQuotaRequestsQuerySchema
 export type DirectAdjustQuotaInput = z.infer<typeof directAdjustQuotaInputSchema>;
 export type GetFamilyQuotasQuery = z.infer<typeof getFamilyQuotasQuerySchema>;
 export type SetStorageCapInput = z.infer<typeof setStorageCapInputSchema>;
+export type CreateStorageRequestInput = z.infer<typeof createStorageRequestInputSchema>;
+export type CancelStorageRequestInput = z.infer<typeof cancelStorageRequestInputSchema>;
+export type ApproveStorageRequestInput = z.infer<typeof approveStorageRequestInputSchema>;
+export type RejectStorageRequestInput = z.infer<typeof rejectStorageRequestInputSchema>;
+export type ListStorageRequestsQuery = z.infer<typeof listStorageRequestsQuerySchema>;
