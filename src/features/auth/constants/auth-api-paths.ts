@@ -5,4 +5,5 @@ export const AUTH_API_PATHS = {
   invitationInspect: "/api/auth/invitations/inspect",
   invitationRedeem: "/api/auth/invitations/redeem",
   recoveryRedeem: "/api/auth/recovery/redeem",
+  recoveryCodeRedeem: "/api/auth/recovery-codes/redeem",
 } as const;

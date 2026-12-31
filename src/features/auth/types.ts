@@ -24,6 +24,18 @@ export type RecoveryRedeemInput = {
   newPassphrase: string;
 };
 
+export type RecoveryCodeRedeemInput = {
+  username: string;
+  code: string;
+  newPassphrase: string;
+};
+
+export type RecoveryCodeRedeemData = {
+  recovered: true;
+  recoveryCodes: string[];
+  count: number;
+};
+
 export type InvitationInspectionData = {
   invitationId: string;
   familyName: string;

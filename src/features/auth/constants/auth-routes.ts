@@ -3,6 +3,7 @@ export const AUTH_ROUTES = {
   login: "/login",
   invite: "/invite",
   recovery: "/recovery",
+  recoveryCodes: "/recovery/codes",
 } as const;
 
 export const AUTH_NEXT_QUERY_PARAM = "next";

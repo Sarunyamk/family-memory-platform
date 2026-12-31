@@ -27,6 +27,17 @@ export function RecoveryHelpCard() {
           <p className="text-label font-semibold text-foreground">{RECOVERY_CONTENT.noticeTitle}</p>
           <p className="mt-1 text-meta text-ink-2">{RECOVERY_CONTENT.noticeBody}</p>
         </div>
+        <div className="flex flex-col gap-2 rounded-md border border-border bg-background/60 p-4">
+          <p className="text-label font-semibold text-foreground">
+            {RECOVERY_CONTENT.recoveryCodesHeading}
+          </p>
+          <p className="text-meta text-ink-2">{RECOVERY_CONTENT.recoveryCodesNote}</p>
+          <div className="mt-1">
+            <ButtonLink href={AUTH_ROUTES.recoveryCodes} variant="secondary">
+              {RECOVERY_CONTENT.recoveryCodesLinkLabel}
+            </ButtonLink>
+          </div>
+        </div>
       </CardContent>
       <CardFooter className="justify-between">
         <ButtonLink href={AUTH_ROUTES.login}>{RECOVERY_CONTENT.loginLinkLabel}</ButtonLink>

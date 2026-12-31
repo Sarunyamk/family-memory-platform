@@ -36,4 +36,11 @@ describe("RecoveryHelpCard", () => {
     expect(html).toContain("ต้องมีลิงก์และรหัสกู้คืนจากผู้ดูแลระบบ");
     expect(html).not.toContain("ยังไม่เปิด");
   });
+
+  it("links to the self-service recovery codes redemption page", () => {
+    const html = renderToStaticMarkup(<RecoveryHelpCard />);
+    expect(html).toContain("มีรหัสกู้คืน 10 หลักอยู่แล้ว?");
+    expect(html).toContain('href="/recovery/codes"');
+    expect(html).toContain("ใช้รหัสกู้คืน 10 หลัก");
+  });
 });
