@@ -1,0 +1,67 @@
+import { ButtonLink } from "@/components/ui/button-link";
+import { EmptyState } from "@/components/ui/empty-state";
+import { FamilyAppShell } from "@/features/families/components/family-app-shell";
+import { loadFamilyPageContext } from "@/features/families/server/load-family-page";
+import { FamilyInvitationsExplorer } from "@/features/invitations/components/family-invitations-explorer";
+import { FAMILY_INVITATIONS_CONTENT } from "@/features/invitations/constants/family-invitations-content";
+import { loadFamilyInvitationsPageData } from "@/features/invitations/server/load-family-invitations-page-data";
+
+export const dynamic = "force-dynamic";
+
+type FamilyInvitationsPageProps = {
+  params: Promise<{ familyId: string }>;
+};
+
+export default async function FamilyInvitationsPage({ params }: FamilyInvitationsPageProps) {
+  const { familyId } = await params;
+  const context = await loadFamilyPageContext({
+    familyId,
+    nextPath: `/families/${familyId}/invitations`,
+  });
+  const data = await loadFamilyInvitationsPageData({
+    actor: context.session.user,
+    familyId,
+  });
+
+  return (
+    <FamilyAppShell activeNav={null} viewer={context.viewer} family={context.shellFamily}>
+      <div className="flex flex-col gap-6 sm:gap-8">
+        <div className="flex flex-col gap-3">
+          <div>
+            <ButtonLink href="/account" variant="ghost">
+              {FAMILY_INVITATIONS_CONTENT.backToAccountLabel}
+            </ButtonLink>
+          </div>
+          <header className="flex flex-col gap-2">
+            <p className="text-meta font-medium text-primary">
+              {FAMILY_INVITATIONS_CONTENT.eyebrow}
+            </p>
+            <h1 className="font-serif text-h1 font-semibold text-foreground sm:text-display">
+              {FAMILY_INVITATIONS_CONTENT.title}
+            </h1>
+            <p className="max-w-3xl text-body-large text-ink-2">
+              {`${FAMILY_INVITATIONS_CONTENT.description} · ${context.family.name}`}
+            </p>
+          </header>
+        </div>
+        {data.canAccess ? (
+          <FamilyInvitationsExplorer
+            familyId={familyId}
+            initialInvitations={data.invitations}
+            members={data.members}
+          />
+        ) : (
+          <EmptyState
+            title={FAMILY_INVITATIONS_CONTENT.noAccessTitle}
+            description={FAMILY_INVITATIONS_CONTENT.noAccessDescription}
+            action={
+              <ButtonLink href="/account" variant="secondary">
+                {FAMILY_INVITATIONS_CONTENT.backToAccountLabel}
+              </ButtonLink>
+            }
+          />
+        )}
+      </div>
+    </FamilyAppShell>
+  );
+}

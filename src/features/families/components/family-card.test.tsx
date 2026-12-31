@@ -18,6 +18,7 @@ describe("FamilyCard", () => {
     expect(html).toContain("โควตาและพื้นที่จัดเก็บ");
     expect(html).not.toContain("/settings");
     expect(html).not.toContain("/access");
+    expect(html).not.toContain("/invitations");
     expect(html).not.toContain("/audit");
   });
 
@@ -27,6 +28,8 @@ describe("FamilyCard", () => {
     expect(html).toContain('href="/families/11111111-1111-4111-8111-111111111111/settings"');
     expect(html).toContain('href="/families/11111111-1111-4111-8111-111111111111/access"');
     expect(html).toContain("สิทธิ์และบทบาท");
+    expect(html).toContain('href="/families/11111111-1111-4111-8111-111111111111/invitations"');
+    expect(html).toContain("คำเชิญในครอบครัว");
     expect(html).toContain('href="/families/11111111-1111-4111-8111-111111111111/audit"');
   });
 });

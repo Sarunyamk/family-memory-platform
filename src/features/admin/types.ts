@@ -1,3 +1,7 @@
+import type { InvitationDisplayStatus } from "@/lib/constants/invitations";
+
+export type { IssuedInvitationData } from "@/lib/invitations/issued-invitation-data";
+
 export type AdminMembershipSummary = {
   familyId: string;
   familyName: string;
@@ -14,7 +18,7 @@ export type AdminUserView = {
   memberships: AdminMembershipSummary[];
 };
 
-export type AdminInvitationStatus = "pending" | "expired" | "accepted" | "declined" | "revoked";
+export type AdminInvitationStatus = InvitationDisplayStatus;
 
 export type AdminInvitationView = {
   invitationId: string;
@@ -40,13 +44,6 @@ export type AdminFamilyOption = {
   familyId: string;
   name: string;
   members: AdminFamilyMemberOption[];
-};
-
-export type IssuedInvitationData = {
-  invitationId: string;
-  expiresAt: string;
-  linkToken: string;
-  activationCode: string;
 };
 
 export type CreatePendingUserResult = {

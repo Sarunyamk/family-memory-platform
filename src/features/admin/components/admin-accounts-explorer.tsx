@@ -6,7 +6,7 @@ import { AdminCreateUserForm } from "./admin-create-user-form";
 import { AdminInvitationForm } from "./admin-invitation-form";
 import { AdminInvitationList } from "./admin-invitation-list";
 import { AdminUserList } from "./admin-user-list";
-import { IssuedInvitationNotice } from "./issued-invitation-notice";
+import { IssuedInvitationNotice } from "@/components/invitations/issued-invitation-notice";
 
 export function AdminAccountsExplorer({
   initialUsers,

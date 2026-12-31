@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { AdminFamilyOption, AdminInvitationView, AdminUserView } from "../types";
 import { AdminAccountsExplorer } from "./admin-accounts-explorer";
-import { IssuedInvitationNotice } from "./issued-invitation-notice";
+import { IssuedInvitationNotice } from "@/components/invitations/issued-invitation-notice";
 
 const familyId = "11111111-1111-4111-8111-111111111111";
 const userId = "22222222-2222-4222-8222-222222222222";

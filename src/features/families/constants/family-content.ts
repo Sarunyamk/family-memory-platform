@@ -24,6 +24,7 @@ export const FAMILY_CONTENT = {
   familyQuotasLinkLabel: "โควตาและพื้นที่จัดเก็บ",
   familySettingsLinkLabel: "ตั้งค่าครอบครัว",
   familyAccessLinkLabel: "สิทธิ์และบทบาท",
+  familyInvitationsLinkLabel: "คำเชิญในครอบครัว",
   familyAuditLinkLabel: "ประวัติการใช้งาน",
   familyNoRoleLabel: "ผู้ดูแลระบบแพลตฟอร์ม",
   adminAccountsTitle: "ผู้ดูแลระบบแพลตฟอร์ม",

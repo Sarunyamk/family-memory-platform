@@ -1,17 +1,3 @@
-import type { BadgeTone } from "@/lib/constants/ui/badge";
-import type { AdminInvitationStatus } from "../types";
-
-export const ADMIN_INVITATION_STATUS_META: Record<
-  AdminInvitationStatus,
-  { label: string; tone: BadgeTone }
-> = {
-  pending: { label: "รอตอบรับ", tone: "warning" },
-  expired: { label: "หมดอายุ", tone: "neutral" },
-  accepted: { label: "ตอบรับแล้ว", tone: "success" },
-  declined: { label: "ปฏิเสธแล้ว", tone: "danger" },
-  revoked: { label: "ถูกเพิกถอน", tone: "neutral" },
-};
-
 export const ADMIN_ACCOUNTS_CONTENT = {
   eyebrow: "ผู้ดูแลระบบแพลตฟอร์ม",
   title: "จัดการบัญชีและคำเชิญ",
@@ -102,12 +88,6 @@ export const ADMIN_ACCOUNTS_CONTENT = {
     familyRequired: "กรุณาเลือกครอบครัว",
     rolesRequired: "กรุณาเลือก role อย่างน้อยหนึ่งรายการ",
   },
-  issuedTitle: "คำเชิญถูกออกแล้ว",
-  issuedOnceNote: "ลิงก์และรหัสเปิดใช้งานจะแสดงเพียงครั้งเดียวในหน้านี้ ไม่สามารถดูซ้ำได้",
-  issuedLinkLabel: "ลิงก์คำเชิญ",
-  issuedCodeLabel: "รหัสเปิดใช้งาน",
-  issuedExpiresLabel: "หมดอายุ",
-  issuedDismissLabel: "ซ่อนข้อมูลคำเชิญ",
   invitationsTitle: "คำเชิญ",
   invitationsDescription: "คำเชิญล่าสุดของทุกครอบครัว (ไม่แสดง token หรือรหัสที่เก็บแบบ hash)",
   invitationsEmpty: "ยังไม่มีคำเชิญ",

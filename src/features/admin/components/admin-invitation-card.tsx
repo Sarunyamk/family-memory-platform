@@ -5,13 +5,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ApiEnvelope } from "@/lib/api/api-envelope";
 import { resolveFamilyRoleLabel } from "@/lib/labels/resolve-family-role-label";
-import {
-  ADMIN_ACCOUNTS_CONTENT,
-  ADMIN_INVITATION_STATUS_META,
-} from "../constants/admin-accounts-content";
+import { INVITATION_STATUS_META, ISSUED_INVITATION_CONTENT } from "@/lib/constants/invitations";
+import { formatBangkokDateTime } from "@/lib/format/format-bangkok-date-time";
+import { ADMIN_ACCOUNTS_CONTENT } from "../constants/admin-accounts-content";
 import { useAdminInvitationActions } from "../hooks/use-admin-invitation-actions";
 import type { AdminInvitationView, IssuedInvitationData } from "../types";
-import { formatAdminDateTime } from "../utils/format-admin-date-time";
 
 export function AdminInvitationCard({
   invitation,
@@ -35,7 +33,7 @@ export function AdminInvitationCard({
     containerRef: confirmRef,
     cancelRef,
   });
-  const meta = ADMIN_INVITATION_STATUS_META[invitation.status];
+  const meta = INVITATION_STATUS_META[invitation.status];
   const canRevoke = invitation.status === "pending";
   const canReissue =
     invitation.status === "pending" ||
@@ -62,8 +60,8 @@ export function AdminInvitationCard({
         <dd className="break-words text-ink-2">
           {invitation.memberNickname ?? ADMIN_ACCOUNTS_CONTENT.invitationUnlinkedMember}
         </dd>
-        <dt className="font-medium text-muted">{ADMIN_ACCOUNTS_CONTENT.issuedExpiresLabel}</dt>
-        <dd className="text-ink-2">{formatAdminDateTime(invitation.expiresAt)}</dd>
+        <dt className="font-medium text-muted">{ISSUED_INVITATION_CONTENT.expiresLabel}</dt>
+        <dd className="text-ink-2">{formatBangkokDateTime(invitation.expiresAt)}</dd>
       </dl>
       {actions.successMessage ? (
         <p

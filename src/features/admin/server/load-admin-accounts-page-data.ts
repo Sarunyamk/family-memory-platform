@@ -2,7 +2,7 @@ import type { User } from "@/generated/prisma/client";
 import { getPrisma } from "@/server/db/prisma";
 import { isPlatformSuperAdmin } from "@/server/families/family-access";
 import type { AdminFamilyOption, AdminInvitationView, AdminUserView } from "../types";
-import { resolveAdminInvitationStatus } from "../utils/resolve-invitation-status";
+import { resolveInvitationStatus } from "@/lib/invitations/resolve-invitation-status";
 
 export type AdminAccountsPageData =
   | { canAccess: false }
@@ -100,7 +100,7 @@ export async function loadAdminAccountsPageData(params: {
     memberId: row.memberId,
     memberNickname: row.member?.nickname ?? null,
     roles: row.roles as string[],
-    status: resolveAdminInvitationStatus(
+    status: resolveInvitationStatus(
       { status: row.status, expiresAt: row.expiresAt.toISOString() },
       now,
     ),
