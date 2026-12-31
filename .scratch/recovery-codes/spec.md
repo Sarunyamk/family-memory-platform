@@ -1,6 +1,6 @@
 # User-held recovery codes (10 รหัส) — decision brief & scope draft
 
-สถานะ: confirmed 2027-01-01 (D1.1–D1.11 ใช้ค่าเริ่มต้นที่แนะนำ) — increment 1 backend implemented + verified + committed 2027-01-01 (code `cd540f3`; docs commit แยก topic) (ADR-0193); UI increments 3/4 ยังไม่เริ่ม
+สถานะ: confirmed 2027-01-01 (D1.1–D1.11 ใช้ค่าเริ่มต้นที่แนะนำ) — increment 1 backend implemented + verified + committed 2027-01-01 (code `cd540f3`; docs commit แยก topic) (ADR-0193); increment 3 account UI (`/account/recovery-codes`) implemented + verified + committed 2027-01-01 (code `70830dd`; docs commit แยก topic) (ADR-0194); increment 4 public `/recovery/codes` ยังไม่เริ่ม
 วันที่: 2027-01-01
 อ้างอิง: [authentication.md](../../docs/authentication.md) §ลืมรหัสและการช่วยเหลือ/§Super Admin คนเดียว, [ADR-0009](../../docs/adr/0009-local-invite-login-and-device-sessions.md), [ADR-0058](../../docs/adr/0058-english-only-passphrase-minimum-8.md), [ADR-0189](../../docs/adr/0189-recovery-link-and-redeem-backend.md), [ADR-0190](../../docs/adr/0190-admin-recovery-link-management-ui.md), [ADR-0191](../../docs/adr/0191-public-recovery-redeem-ui.md), `src/server/auth/recovery-codes.ts`, `prisma/schema.prisma` (RecoveryCode), [proof-evidence-log](../../docs/proof-evidence-log.md) EV-015 (Recovery codes), [api-audit-events-draft.md](../../docs/api-audit-events-draft.md)
 
@@ -96,7 +96,7 @@
 
 > หมายเหตุ: D1.4/D1.5/D1.6 เป็นข้อเทคนิคที่ผมแนะนำตาม spec เดิม; ถ้าไม่ระบุเป็นอย่างอื่น ผมจะยึดข้อเสนอแนะนำในตารางหลังได้รับ `ok` แล้วเริ่ม increment 1 (backend/API + tests) ก่อน UI แยก increment ตามกฎ
 
-> ยืนยัน 2027-01-01: ผู้ใช้ตอบ `ok` ยอมรับค่าเริ่มต้น D1.1–D1.11 — increment 1 (backend/schema เดิม/API) implemented + verified + committed 2027-01-01 (code `cd540f3`; docs commit แยก topic) (ADR-0193); increment 3 (/account/recovery-codes) และ 4 (/recovery/codes) ยังไม่เริ่ม
+> ยืนยัน 2027-01-01: ผู้ใช้ตอบ `ok` ยอมรับค่าเริ่มต้น D1.1–D1.11 — increment 1 (backend/schema เดิม/API) implemented + verified + committed 2027-01-01 (code `cd540f3`; docs commit แยก topic) (ADR-0193); increment 3 (`/account/recovery-codes`) implemented + verified + committed 2027-01-01 (code `70830dd`; docs commit แยก topic) (ADR-0194); increment 4 (`/recovery/codes`) ยังไม่เริ่ม
 
 ## 5. Acceptance / tests (ร่าง)
 
