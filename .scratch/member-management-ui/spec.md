@@ -3,7 +3,7 @@
 Type: implementation task (UI increments on IT-008 backend / IT-009 3B UI)
 Phase: Phase 3 / P2
 Status: **Slice 1–3B-D committed; เหลือ polish/verification/proofs**
-Updated: 2026-12-28
+Updated: 2027-01-01
 Dependencies: IT-008 backend routes/schemas, ADR-0050, ADR-0057, ADR-0066–0073
 
 > สถานะงาน/ลำดับปัจจุบันดู [docs/STATUS.md](../../docs/STATUS.md) · [docs/PROGRESS.md](../../docs/PROGRESS.md) · [docs/work-plan.md](../../docs/work-plan.md); ไฟล์นี้สรุปขอบเขตและหลักฐาน.
@@ -35,7 +35,7 @@ Dependencies: IT-008 backend routes/schemas, ADR-0050, ADR-0057, ADR-0066–0073
 - **ADR-0130 (2026-12-28, implemented + committed 1C.0 `d813b47`/`09e9c05`):** Member profile form ต้องเพิ่ม birth month (บังคับเมื่อ known year) + birth day (ไม่บังคับ) และ validation/error ตาม ADR-0130
 - **ADR-0132 (2026-12-28, implemented + committed 1C.1 `98971ab`/`e087461`):** Member profile form (create/edit) เพิ่มส่วน “สีหนังสือ Life Book” — native color picker + hex `#RRGGBB` + preview + ปุ่มใช้สีอัตโนมัติ, validation/error, payload `lifeBookColor` (null=auto), conflict summary; shelf/overlay แสดงสีพร้อม auto text tone (ADR-0131)
 
-- **Image upload on create** (currently only library reuse; upload from profile page after create works) และ **unsaved-changes warning/draft autosave** ยังไม่ทำ
+- **Image upload on create:** implemented + verified + committed 2027-01-01 (code `c04a2c9`; docs commit แยก topic; ADR-0202; UI-only ใช้ member-scoped upload APIs หลังสร้างสมาชิก; consent/AI, duplicate choice, retry/skip; CSP `connect-src` R2 upload origin แก้ใน ADR-0201) และ **unsaved-changes warning/draft autosave** ยังไม่ทำ
 - Automated authenticated e2e ครอบ flow create/edit/relationships ยังไม่ทำ; full axe/manual a11y/device/Firefox/Safari/200% zoom/LCP ยังไม่รัน
 - Create + initial relationships ไม่ atomic (partial state UX รองรับ retry); mandatory relation เป็น UI-level; first member exemption
 - Relationship candidate select โหลด active members ทั้งหมด (ไม่มี async search/paging); edit participants ไม่ได้ (ต้อง delete+add); deleted list แสดงเฉพาะ relations ที่ endpoints ยัง active ภายใน 30 วัน; conflicts ต้องกด refresh เอง ไม่มี realtime sync
