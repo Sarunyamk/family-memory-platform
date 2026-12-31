@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { Controller } from "react-hook-form";
 import { AtteeMascot } from "@/components/mascot/attee-mascot";
 import { Button } from "@/components/ui/button";
@@ -18,18 +19,22 @@ import { joinClassNames } from "@/lib/styles/join-class-names";
 import { MEMBER_MANAGEMENT_CONTENT } from "../constants/member-management-content";
 import { MEMBER_RELATIONSHIP_CONTENT } from "../constants/member-relationship-content";
 import { useMemberProfileForm } from "../hooks/use-member-profile-form";
+import { useUnsavedChangesGuard } from "../hooks/use-unsaved-changes-guard";
 import type { MemberRelationshipCandidate, MemberRelationshipCouple } from "../types";
+import { formatMemberProfileDraftSavedAt } from "../utils/member-profile-draft";
 import { parseYearDigits, type MemberProfileFormValues } from "../utils/member-profile-form";
 import { BuddhistYearPicker } from "./buddhist-year-picker";
 import { InitialRelationshipsSection } from "./initial-relationships-section";
 import { MemberCreateImageFields } from "./member-create-image-fields";
 import { MemberCreateImageUploadStatus } from "./member-create-image-upload-status";
 import { MemberLifeBookColorField } from "./member-life-book-color-field";
+import { MemberUnsavedChangesDialog } from "./member-unsaved-changes-dialog";
 
 export type MemberProfileFormProps = {
   mode: "create" | "edit";
   familyId: string;
   memberId?: string;
+  viewerUserId: string;
   initialValues: MemberProfileFormValues;
   profileRevision?: number;
   backHref: string;
@@ -47,6 +52,7 @@ export function MemberProfileForm({
   mode,
   familyId,
   memberId,
+  viewerUserId,
   initialValues,
   profileRevision,
   backHref,
@@ -58,10 +64,18 @@ export function MemberProfileForm({
     mode,
     familyId,
     memberId,
+    viewerUserId,
     initialValues,
     profileRevision,
     relationshipCandidates,
     relationshipCouples,
+  });
+  const guardContainerRef = useRef<HTMLDivElement>(null);
+  const guardCancelRef = useRef<HTMLButtonElement>(null);
+  const unsavedGuard = useUnsavedChangesGuard({
+    active: form.hasUnsavedChanges,
+    containerRef: guardContainerRef,
+    cancelRef: guardCancelRef,
   });
   const content = MEMBER_MANAGEMENT_CONTENT;
   const relationshipContent = MEMBER_RELATIONSHIP_CONTENT;
@@ -112,6 +126,34 @@ export function MemberProfileForm({
           <p className="rounded-xl border border-gold-soft/70 bg-gold-pale/40 px-3 py-2 text-meta text-ink-2">
             {content.privacyNote}
           </p>
+          {form.draft.restoredAt ? (
+            <div
+              id="member-profile-draft-restored"
+              className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-gold-soft/70 bg-gold-pale/40 px-3 py-2.5 text-meta text-ink-2"
+            >
+              <div role="status" className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <p className="font-semibold text-foreground">{content.draft.restoredTitle}</p>
+                <p>
+                  {`${content.draft.restoredDescriptionPrefix}${formatMemberProfileDraftSavedAt(form.draft.restoredAt)}${content.draft.restoredDescriptionSuffix}`}
+                </p>
+                <p className="text-muted">
+                  {mode === "create" ? content.draft.restoredNote : content.draft.restoredNoteEdit}
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={form.isSubmitting}
+                onClick={form.draft.discard}
+              >
+                {content.draft.discardAction}
+              </Button>
+            </div>
+          ) : form.draft.hasDraft ? (
+            <p role="status" className="text-meta text-muted">
+              {content.draft.autosavedNote}
+            </p>
+          ) : null}
           {form.submitError ? (
             <div
               role="alert"
@@ -575,9 +617,11 @@ export function MemberProfileForm({
                   {form.isSubmitting ? content.submitting : relationshipContent.initial.retrySubmit}
                 </Button>
               )}
-              <ButtonLink href={profileHref} variant="secondary">
-                {relationshipContent.initial.goToProfile}
-              </ButtonLink>
+              <span className="contents" data-unsaved-ignore="true">
+                <ButtonLink href={profileHref} variant="secondary">
+                  {relationshipContent.initial.goToProfile}
+                </ButtonLink>
+              </span>
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-3 border-t border-gold-soft/60 pt-4">
@@ -590,6 +634,15 @@ export function MemberProfileForm({
             </div>
           )}
         </form>
+        <MemberUnsavedChangesDialog
+          open={unsavedGuard.pendingPath !== null}
+          partialCreate={form.createdMember !== null}
+          containerRef={guardContainerRef}
+          cancelRef={guardCancelRef}
+          onStay={unsavedGuard.stay}
+          onLeave={unsavedGuard.leave}
+          onKeyDown={unsavedGuard.onKeyDown}
+        />
       </CardContent>
     </Card>
   );

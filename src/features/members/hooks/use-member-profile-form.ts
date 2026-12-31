@@ -12,6 +12,7 @@ import { MEMBER_IMAGE_CONTENT } from "../constants/member-image-content";
 import { MEMBER_LIFE_STATUS_PRESENTATION } from "../constants/member-display";
 import { MEMBER_MANAGEMENT_CONTENT } from "../constants/member-management-content";
 import { useMemberCreateImageUploads } from "./use-member-create-image-uploads";
+import { useMemberProfileDraft } from "./use-member-profile-draft";
 import { MEMBER_RELATIONSHIP_CONTENT } from "../constants/member-relationship-content";
 import { memberProfileFormSchema } from "../schemas/member-profile-form-schema";
 import type {
@@ -51,6 +52,11 @@ import {
   type MemberProfileFormValues,
   type MemberProfileSummaryItem,
 } from "../utils/member-profile-form";
+import {
+  buildMemberProfileDraftStorageKey,
+  hasRelationshipRowsContent,
+  nextInitialRowNumberAfter,
+} from "../utils/member-profile-draft";
 import { readConflictLatestMember } from "../utils/read-conflict-latest-member";
 import { requestCreateMember } from "../utils/request-create-member";
 import { recordTreeEdgeArrival } from "@/features/tree/utils/tree-edge-arrival";
@@ -69,6 +75,7 @@ export type UseMemberProfileFormParams = {
   mode: "create" | "edit";
   familyId: string;
   memberId?: string;
+  viewerUserId: string;
   initialValues: MemberProfileFormValues;
   profileRevision?: number;
   relationshipCandidates?: readonly MemberRelationshipCandidate[];
@@ -121,6 +128,7 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
     mode,
     familyId,
     memberId,
+    viewerUserId,
     initialValues,
     profileRevision = 1,
     relationshipCandidates = [],
@@ -163,8 +171,35 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
     reset,
     setError,
     clearErrors,
+    watch,
+    getValues,
     formState: { errors, isSubmitting, isDirty },
   } = form;
+
+  const profileDraft = useMemberProfileDraft({
+    storageKey: buildMemberProfileDraftStorageKey({
+      familyId,
+      mode,
+      memberId,
+      userId: viewerUserId,
+    }),
+    mode,
+    form: { watch, getValues, reset },
+    isDirty,
+    enabled: mode === "create" ? createdMember === null : phase !== "success",
+    mediaIds: mode === "create" ? createImages.libraryMediaIds : null,
+    relationshipRows: mode === "create" ? initialRows : [],
+    onRestoreMediaIds: (mediaIds) => createImages.restoreLibraryMediaIds(mediaIds),
+    onRestoreRelationshipRows: (rows) => {
+      setInitialRows(rows);
+      setInitialErrors({});
+      setInitialFormError(null);
+      setSavedRelationships([]);
+      setInitialWarning(null);
+      setSubmitError(null);
+      nextRowNumberRef.current = nextInitialRowNumberAfter(rows);
+    },
+  });
 
   const birthMode = useWatch({
     control,
@@ -462,6 +497,7 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
           treeRevision: result.data.treeRevision,
         };
         setCreatedMember(created);
+        profileDraft.clearStoredDraft();
         const pendingUploadsStarted = createImages.startAfterCreate({
           memberId: created.memberId,
           initialProfileRevision: result.data.profileRevision,
@@ -493,6 +529,7 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
     });
     if (result.ok) {
       setPhase("success");
+      profileDraft.clearStoredDraft();
       router.push(
         `/families/${encodeURIComponent(familyId)}/members/${encodeURIComponent(memberId)}?profileSaved=1`,
       );
@@ -613,9 +650,34 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
     setSubmitError(null);
   }
 
+  function discardRestoredDraft(): void {
+    profileDraft.clearStoredDraft();
+    reset(initialValues);
+    clearErrors();
+    setSubmitError(null);
+    setDuplicateWarning(false);
+    setConflictLatest(null);
+    setPhase("idle");
+    createImages.clearSelections();
+    setInitialRows(relationshipCandidates.length > 0 ? [createInitialRelationshipRow("1")] : []);
+    setInitialErrors({});
+    setInitialFormError(null);
+    setSavedRelationships([]);
+    setInitialWarning(null);
+    nextRowNumberRef.current = 2;
+  }
+
   const conflictSummary: MemberProfileSummaryItem[] = conflictLatest
     ? buildLatestMemberSummary(conflictLatest)
     : [];
+
+  const relationshipRowsPending = mode === "create" && hasRelationshipRowsContent(initialRows);
+  const hasUnsavedChanges =
+    phase !== "success" &&
+    (isDirty ||
+      profileDraft.restoredAt !== null ||
+      (mode === "create" &&
+        (createImages.hasAnySelection || relationshipRowsPending || createdMember !== null)));
 
   const busy = isSubmitting || relationshipBusy || createImages.blocksRelationships;
   const mascotState: AtteeMascotState =
@@ -668,5 +730,11 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
     confirmInitialWarning,
     cancelInitialWarning,
     createImages,
+    draft: {
+      restoredAt: profileDraft.restoredAt,
+      hasDraft: profileDraft.hasDraft,
+      discard: discardRestoredDraft,
+    },
+    hasUnsavedChanges,
   };
 }

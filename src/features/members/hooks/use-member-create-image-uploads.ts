@@ -135,6 +135,28 @@ export function useMemberCreateImageUploads(params: UseMemberCreateImageUploadsP
     onSelectionChange?.();
   }
 
+  function resetSelections(mediaIds: Record<MemberImageKind, string | null>): void {
+    for (const kind of CREATE_IMAGE_KINDS) {
+      filesRef.current = { ...filesRef.current, [kind]: null };
+      replacePreview(kind, null);
+    }
+    setLibraryMediaIds({
+      portrait: mediaIds.portrait,
+      cardImage: mediaIds.cardImage,
+    });
+    setSelectionErrors(EMPTY_ERRORS);
+    setConsentError(null);
+    onSelectionChange?.();
+  }
+
+  function restoreLibraryMediaIds(mediaIds: Record<MemberImageKind, string | null>): void {
+    resetSelections(mediaIds);
+  }
+
+  function clearSelections(): void {
+    resetSelections({ portrait: null, cardImage: null });
+  }
+
   function setConsentAttestation(value: boolean): void {
     consentedRef.current = value;
     setConsentAttestationState(value);
@@ -350,6 +372,9 @@ export function useMemberCreateImageUploads(params: UseMemberCreateImageUploadsP
   const requiresAttention = uploadPhase === "duplicate" || uploadPhase === "error";
   const busy = uploadPhase === "uploading" || duplicateBusy;
   const hasPendingUploads = Boolean(previewUrls.portrait || previewUrls.cardImage);
+  const hasAnySelection = Boolean(
+    hasPendingUploads || libraryMediaIds.portrait || libraryMediaIds.cardImage,
+  );
 
   return {
     libraryMediaIds,
@@ -368,9 +393,12 @@ export function useMemberCreateImageUploads(params: UseMemberCreateImageUploadsP
     requiresAttention,
     busy,
     hasPendingUploads,
+    hasAnySelection,
     selectLibraryMedia,
     selectFile,
     clearKind,
+    restoreLibraryMediaIds,
+    clearSelections,
     setConsentAttestation,
     setAiGenerated,
     flagConsentRequired,

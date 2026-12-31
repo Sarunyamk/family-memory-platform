@@ -50,6 +50,7 @@ export default async function FamilyMemberEditPage({ params }: FamilyMemberEditP
           mode="edit"
           familyId={familyId}
           memberId={memberId}
+          viewerUserId={context.session.user.id}
           initialValues={memberProfileToFormValues(data.member)}
           profileRevision={data.member.profileRevision}
           backHref={`/families/${familyId}/members/${memberId}`}
