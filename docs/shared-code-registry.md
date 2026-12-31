@@ -1247,3 +1247,11 @@
 - Reuse: shared `postJsonEnvelope` (CSRF) / `formatApiErrorNotice` / `AuthErrorSummary` / `PassphraseField` / `TextField` / `ButtonLink` / `Card` / `PASSPHRASE_HINT` / `PASSPHRASE_ERROR_MESSAGES` / `validatePassphrase`; ไม่มี shared code ใหม่, ไม่แตะ backend/API/schema/Worker
 - Behavior: `/recovery` ไม่มี token → help card (copy ใหม่ "ต้องมีลิงก์และรหัสกู้คืนจากผู้ดูแลระบบ"); มี token → form (code 6 หลัก + รหัสผ่านใหม่/ยืนยัน + note ออกจากระบบทุกอุปกรณ์) โดยไม่ส่ง token เป็น prop (อ่านจาก URL ตอน submit); client validation ก่อนยิง API; server error `RECOVERY_INVALID`/422/429 แสดง role=alert; สำเร็จ → success card + replaceState ลบ ?token + ปุ่มไป /login (ไม่ auto-login)
 - Tests/evidence: unit **630 passed/57 skipped** (+6: schema 3 + SSR 3), format/lint (0 warnings)/typecheck/test/build + globals ผ่าน; targeted UI smoke `smoke-recovery-ui.mjs` PASS run4 (**9 full-page axe states 0 violations** incl help/form/validation/invalid error/success, mobile 390 form+validation, 200% zoom form+help; no token help only; visible/input ไม่มี token; validation focus code + attempts 0; wrong code generic error + attempts 1; success clears URL + sessions 0 + audit sessionsRevoked 2 + old login 401/new 200 + token reuse generic error; overflow 0; pageErrors 0; server log no secret; cleanup 0/0/0 + cleanup checker 0, existingMedia 1; audit rows append-only remain) — ดู ADR-0191
+
+
+## หมายเหตุ Quality/a11y — keyboard-only + 200% zoom audit recovery UIs (2026-12-31, implemented + verified + committed; docs-only no code change, ADR-0192)
+
+- Docs/evidence-only: no code/API/schema/dependency/Worker change; audit scripts อยู่ temp ไม่ commit (`smoke-quality-recovery-keyboard.mjs`, `smoke-quality-recovery-zoom.mjs`)
+- Scope: admin recovery UI (`/admin/accounts`, ADR-0190) + public recovery form (`/recovery?token=`, ADR-0191)
+- Evidence: keyboard run1 PASS (tabStops 20, focusChecks 30, allFocusVisible true, pageErrors 0, cleanup clean); 200% zoom run1 PASS (8 states, overflow 0, clipped 0, axe 8 states 0 violations, pageErrors 0, cleanup clean); cleanup checker 0 (`existingMedia` 1)
+- Not covered: manual screen reader, Firefox/Safari/real zoom/device/perf/full suites — ดู ADR-0192
