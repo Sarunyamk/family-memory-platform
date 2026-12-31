@@ -23,6 +23,7 @@ import { parseYearDigits, type MemberProfileFormValues } from "../utils/member-p
 import { BuddhistYearPicker } from "./buddhist-year-picker";
 import { InitialRelationshipsSection } from "./initial-relationships-section";
 import { MemberCreateImageFields } from "./member-create-image-fields";
+import { MemberCreateImageUploadStatus } from "./member-create-image-upload-status";
 import { MemberLifeBookColorField } from "./member-life-book-color-field";
 
 export type MemberProfileFormProps = {
@@ -34,6 +35,7 @@ export type MemberProfileFormProps = {
   backHref: string;
   relationshipCandidates?: readonly MemberRelationshipCandidate[];
   relationshipCouples?: readonly MemberRelationshipCouple[];
+  canUploadProfileImages?: boolean;
 };
 
 /**
@@ -50,6 +52,7 @@ export function MemberProfileForm({
   backHref,
   relationshipCandidates = [],
   relationshipCouples = [],
+  canUploadProfileImages = false,
 }: MemberProfileFormProps) {
   const form = useMemberProfileForm({
     mode,
@@ -450,10 +453,9 @@ export function MemberProfileForm({
               {mode === "create" ? (
                 <MemberCreateImageFields
                   familyId={familyId}
-                  portraitMediaId={form.createMediaIds.portrait}
-                  cardImageMediaId={form.createMediaIds.cardImage}
+                  images={form.createImages}
+                  canUploadNewImages={canUploadProfileImages}
                   disabled={form.isSubmitting}
-                  onMediaChange={form.setCreateMediaId}
                 />
               ) : null}
 
@@ -525,6 +527,19 @@ export function MemberProfileForm({
             </>
           )}
 
+          {memberCreated && form.createImages.uploadPhase === "uploading" ? (
+            <p
+              role="status"
+              className="rounded-xl border border-gold-soft/70 bg-gold-pale/40 px-3 py-2 text-meta text-ink-2"
+            >
+              {content.createImages.uploadingProgress}
+            </p>
+          ) : null}
+
+          {memberCreated && form.createImages.requiresAttention ? (
+            <MemberCreateImageUploadStatus familyId={familyId} images={form.createImages} />
+          ) : null}
+
           {mode === "create" ? (
             <InitialRelationshipsSection
               candidates={relationshipCandidates}
@@ -549,7 +564,7 @@ export function MemberProfileForm({
 
           {memberCreated ? (
             <div className="flex flex-wrap items-center gap-3 border-t border-gold-soft/60 pt-4">
-              {form.initialWarning ? null : (
+              {form.initialWarning || form.createImages.blocksRelationships ? null : (
                 <Button
                   type="button"
                   disabled={form.isSubmitting}

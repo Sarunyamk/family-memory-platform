@@ -2,18 +2,19 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { AtteeMascotState } from "@/components/mascot/mascot-state";
 import { MEMBER_LIFE_STATUSES, type MemberLifeStatus } from "@/domain/constants/members";
 import type { ApiErrorPayload } from "@/lib/api/api-envelope";
 import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
+import { MEMBER_IMAGE_CONTENT } from "../constants/member-image-content";
 import { MEMBER_LIFE_STATUS_PRESENTATION } from "../constants/member-display";
 import { MEMBER_MANAGEMENT_CONTENT } from "../constants/member-management-content";
+import { useMemberCreateImageUploads } from "./use-member-create-image-uploads";
 import { MEMBER_RELATIONSHIP_CONTENT } from "../constants/member-relationship-content";
 import { memberProfileFormSchema } from "../schemas/member-profile-form-schema";
 import type {
-  MemberImageKind,
   MemberProfileApiView,
   MemberRelationshipCandidate,
   MemberRelationshipCouple,
@@ -130,6 +131,10 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
   const [duplicateWarning, setDuplicateWarning] = useState(false);
   const [conflictLatest, setConflictLatest] = useState<MemberProfileApiView | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const createImages = useMemberCreateImageUploads({
+    familyId,
+    onSelectionChange: () => setSubmitError(null),
+  });
   const [phase, setPhase] = useState<"idle" | "success">("idle");
   const [createdMember, setCreatedMember] = useState<CreatedMemberState | null>(null);
   const [initialRows, setInitialRows] = useState<InitialRelationshipRow[]>(() =>
@@ -140,11 +145,12 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
   const [savedRelationships, setSavedRelationships] = useState<InitialRelationshipSaved[]>([]);
   const [initialWarning, setInitialWarning] = useState<InitialWarningState | null>(null);
   const [relationshipBusy, setRelationshipBusy] = useState(false);
-  const [createMediaIds, setCreateMediaIds] = useState<Record<MemberImageKind, string | null>>({
-    portrait: null,
-    cardImage: null,
-  });
   const nextRowNumberRef = useRef(2);
+  const initialRowsRef = useRef(initialRows);
+
+  useEffect(() => {
+    initialRowsRef.current = initialRows;
+  }, [initialRows]);
 
   const form = useForm<MemberProfileFormValues>({
     resolver: zodResolver(memberProfileFormSchema),
@@ -233,9 +239,16 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
     return candidate ? formatRelationshipCandidateLabel(candidate) : memberIdValue;
   }
 
-  function setCreateMediaId(kind: MemberImageKind, mediaId: string | null): void {
-    setCreateMediaIds((current) => ({ ...current, [kind]: mediaId }));
-    setSubmitError(null);
+  async function continueAfterCreateImages(created: CreatedMemberState): Promise<void> {
+    setRelationshipBusy(true);
+    try {
+      await runInitialRelationshipSequence({
+        created,
+        startingRows: relationshipCandidates.length > 0 ? initialRowsRef.current : [],
+      });
+    } finally {
+      setRelationshipBusy(false);
+    }
   }
 
   async function runInitialRelationshipSequence(params: {
@@ -411,6 +424,7 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
 
     if (mode === "create") {
       if (createdMember) {
+        if (createImages.blocksRelationships) return;
         const validation = validateCurrentInitialRelationships();
         if (!validation.ok) return;
         setRelationshipBusy(true);
@@ -427,13 +441,18 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
 
       const validation = validateCurrentInitialRelationships();
       if (!validation.ok) return;
+      if (createImages.hasPendingUploads && !createImages.consentAttestation) {
+        createImages.flagConsentRequired();
+        setSubmitError(MEMBER_IMAGE_CONTENT.consentRequired);
+        return;
+      }
 
       setDuplicateWarning(false);
       const result = await requestCreateMember({
         familyId,
         input: buildCreateMemberPayload(values, confirmDuplicateNickname, {
-          portraitMediaId: createMediaIds.portrait,
-          cardImageMediaId: createMediaIds.cardImage,
+          portraitMediaId: createImages.libraryMediaIds.portrait,
+          cardImageMediaId: createImages.libraryMediaIds.cardImage,
         }),
       });
       if (result.ok) {
@@ -443,10 +462,16 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
           treeRevision: result.data.treeRevision,
         };
         setCreatedMember(created);
-        await runInitialRelationshipSequence({
-          created,
-          startingRows: relationshipCandidates.length > 0 ? initialRows : [],
+        const pendingUploadsStarted = createImages.startAfterCreate({
+          memberId: created.memberId,
+          initialProfileRevision: result.data.profileRevision,
+          onCompleted: () => {
+            void continueAfterCreateImages(created);
+          },
         });
+        if (!pendingUploadsStarted) {
+          await continueAfterCreateImages(created);
+        }
         return;
       }
       if (result.error.code === "DUPLICATE_NICKNAME_CONFIRM_REQUIRED") {
@@ -492,6 +517,7 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
   function submit(event?: FormEvent<HTMLFormElement>): void {
     if (createdMember) {
       event?.preventDefault();
+      if (createImages.blocksRelationships) return;
       void retryInitialRelationships();
       return;
     }
@@ -499,7 +525,7 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
   }
 
   async function retryInitialRelationships(): Promise<void> {
-    if (!createdMember) return;
+    if (!createdMember || createImages.blocksRelationships) return;
     setSubmitError(null);
     const validation = validateCurrentInitialRelationships();
     if (!validation.ok) return;
@@ -515,7 +541,7 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
   }
 
   async function confirmInitialWarning(): Promise<void> {
-    if (!createdMember || !initialWarning) return;
+    if (!createdMember || !initialWarning || createImages.blocksRelationships) return;
     const warningRowId = initialWarning.rowId;
     setRelationshipBusy(true);
     setSubmitError(null);
@@ -591,16 +617,21 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
     ? buildLatestMemberSummary(conflictLatest)
     : [];
 
-  const busy = isSubmitting || relationshipBusy;
-  const mascotState: AtteeMascotState = busy
-    ? "saving"
-    : phase === "success"
-      ? "success"
-      : conflictLatest || submitError
-        ? "error"
-        : initialWarning || duplicateWarning
-          ? "searching"
-          : "idle";
+  const busy = isSubmitting || relationshipBusy || createImages.blocksRelationships;
+  const mascotState: AtteeMascotState =
+    createImages.uploadPhase === "error"
+      ? "error"
+      : createImages.uploadPhase === "duplicate"
+        ? "searching"
+        : busy
+          ? "saving"
+          : phase === "success"
+            ? "success"
+            : conflictLatest || submitError
+              ? "error"
+              : initialWarning || duplicateWarning
+                ? "searching"
+                : "idle";
 
   return {
     control,
@@ -636,7 +667,6 @@ export function useMemberProfileForm(params: UseMemberProfileFormParams) {
     retryInitialRelationships,
     confirmInitialWarning,
     cancelInitialWarning,
-    createMediaIds,
-    setCreateMediaId,
+    createImages,
   };
 }

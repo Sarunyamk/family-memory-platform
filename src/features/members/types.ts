@@ -342,6 +342,7 @@ export type MemberRelationshipRowView = {
 export type MemberCreatePageData = {
   relationshipCandidates: MemberRelationshipCandidate[];
   couples: MemberRelationshipCouple[];
+  canUploadProfileImages: boolean;
 };
 
 export type MemberSiblingOrderMember = {

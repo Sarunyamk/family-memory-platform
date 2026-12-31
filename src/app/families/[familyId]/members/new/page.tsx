@@ -51,6 +51,7 @@ export default async function FamilyMemberCreatePage({ params }: FamilyMemberCre
           backHref={`/families/${familyId}/members`}
           relationshipCandidates={data.relationshipCandidates}
           relationshipCouples={data.couples}
+          canUploadProfileImages={data.canUploadProfileImages}
         />
       </div>
     </FamilyAppShell>

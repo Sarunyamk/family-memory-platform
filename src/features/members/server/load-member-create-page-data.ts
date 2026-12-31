@@ -17,7 +17,7 @@ export async function loadMemberCreatePageData(params: {
 }): Promise<MemberCreatePageData> {
   const db = getPrisma();
   try {
-    await requireGraphManagerAccess(db, params.actor, params.familyId);
+    const access = await requireGraphManagerAccess(db, params.actor, params.familyId);
     const [members, couples] = await Promise.all([
       db.member.findMany({
         where: { familyId: params.familyId, deletedAt: null },
@@ -35,6 +35,9 @@ export async function loadMemberCreatePageData(params: {
     return {
       relationshipCandidates,
       couples,
+      // The creator becomes the new member's custodian only with an active
+      // Family membership, which is required by the member-scoped upload APIs.
+      canUploadProfileImages: access.membership !== null,
     };
   } catch (error) {
     if (error instanceof ApiError) notFound();
