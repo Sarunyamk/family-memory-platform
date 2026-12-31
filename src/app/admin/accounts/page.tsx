@@ -15,9 +15,12 @@ export default async function AdminAccountsPage() {
     <FamilyAppShell activeNav={null} viewer={viewer} family={viewer.families[0]}>
       <div className="flex flex-col gap-6 sm:gap-8">
         <div className="flex flex-col gap-3">
-          <div>
+          <div className="flex flex-wrap items-center gap-2">
             <ButtonLink href="/account" variant="ghost">
               {ADMIN_ACCOUNTS_CONTENT.backToAccountLabel}
+            </ButtonLink>
+            <ButtonLink href="/admin/storage" variant="secondary">
+              {ADMIN_ACCOUNTS_CONTENT.storageLinkLabel}
             </ButtonLink>
           </div>
           <header className="flex flex-col gap-2">

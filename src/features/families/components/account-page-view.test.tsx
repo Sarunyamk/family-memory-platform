@@ -16,4 +16,20 @@ describe("AccountPageView", () => {
     expect(html).toContain("จัดการรหัสกู้คืนบัญชี");
     expect(html).not.toContain("ชุดรหัสกู้คืนถูกสร้างแล้ว");
   });
+
+  it("links Super Admin viewers to account and storage administration pages", () => {
+    const html = renderToStaticMarkup(
+      <AccountPageView
+        viewer={{
+          ...viewer,
+          user: { ...viewer.user, platformRole: "platform_super_admin" },
+        }}
+        displayName="ผู้ดูแล"
+      />,
+    );
+    expect(html).toContain("พื้นที่จัดเก็บแพลตฟอร์ม");
+    expect(html).toContain('href="/admin/storage"');
+    expect(html).toContain("จัดการพื้นที่จัดเก็บ");
+    expect(html).toContain('href="/admin/accounts"');
+  });
 });

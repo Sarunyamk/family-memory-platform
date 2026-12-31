@@ -1,3 +1,4 @@
+import type { QuotaRequestStatus } from "@/domain/constants/quotas";
 import type { InvitationDisplayStatus } from "@/lib/constants/invitations";
 
 export type { IssuedInvitationData } from "@/lib/invitations/issued-invitation-data";
@@ -83,4 +84,90 @@ export type UpdatePlatformRoleResult = {
   userId: string;
   platformRole: "platform_super_admin" | null;
   accountRevision: number;
+};
+
+export type AdminStoragePoolView = {
+  familyId: string;
+  familyName: string;
+  usedBytes: number;
+  reservedBytes: number;
+  pendingCleanupBytes: number;
+  ceilingBytes: number;
+  remainingBytes: number;
+  revision: number;
+};
+
+export type AdminStorageRequestStatus = QuotaRequestStatus;
+
+export type AdminStorageRequestView = {
+  requestId: string;
+  familyId: string;
+  familyName: string;
+  requesterUserId: string;
+  requesterUsername: string;
+  requestedBytes: number;
+  reason: string | null;
+  status: AdminStorageRequestStatus;
+  grantedBytes: number | null;
+  decidedByUserId: string | null;
+  decidedByUsername: string | null;
+  decidedAt: string | null;
+  decisionReason: string | null;
+  closedAt: string | null;
+  revision: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AdminStorageSystemView = {
+  usedBytes: number;
+  reservedBytes: number;
+  pendingCleanupBytes: number;
+  totalTrackedBytes: number;
+  capBytes: number | null;
+  remainingBytes: number | null;
+};
+
+export type AdminStorageOverview = {
+  system: AdminStorageSystemView;
+  families: AdminStoragePoolView[];
+  storageRequests: AdminStorageRequestView[];
+};
+
+export type AdminStorageRequestRecord = {
+  requestId: string;
+  familyId: string;
+  requesterUserId: string;
+  requestedBytes: number;
+  reason: string | null;
+  status: AdminStorageRequestStatus;
+  grantedBytes: number | null;
+  decidedByUserId: string | null;
+  decidedAt: string | null;
+  decisionReason: string | null;
+  closedAt: string | null;
+  revision: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AdminStoragePoolRecord = {
+  usedBytes: number;
+  reservedBytes: number;
+  pendingCleanupBytes: number;
+  ceilingBytes: number;
+  remainingBytes: number;
+  revision: number;
+};
+
+export type UpdateStorageCapResult = {
+  familyId: string;
+  storageCapBytes: number;
+  revision: number;
+  systemCapBytes: number | null;
+};
+
+export type ApproveStorageRequestResult = {
+  request: AdminStorageRequestRecord;
+  storage: AdminStoragePoolRecord;
 };

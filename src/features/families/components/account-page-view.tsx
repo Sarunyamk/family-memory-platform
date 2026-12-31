@@ -25,17 +25,30 @@ export function AccountPageView({ viewer, displayName }: AccountPageViewProps) {
       </header>
       <AccountOverviewCard viewer={viewer} displayName={displayName} />
       {viewer.user.platformRole === "platform_super_admin" ? (
-        <Card>
-          <CardHeader>
-            <CardTitle as="h2">{FAMILY_CONTENT.adminAccountsTitle}</CardTitle>
-            <CardDescription>{FAMILY_CONTENT.adminAccountsDescription}</CardDescription>
-          </CardHeader>
-          <CardFooter>
-            <ButtonLink href="/admin/accounts" variant="secondary">
-              {FAMILY_CONTENT.adminAccountsLinkLabel}
-            </ButtonLink>
-          </CardFooter>
-        </Card>
+        <>
+          <Card>
+            <CardHeader>
+              <CardTitle as="h2">{FAMILY_CONTENT.adminAccountsTitle}</CardTitle>
+              <CardDescription>{FAMILY_CONTENT.adminAccountsDescription}</CardDescription>
+            </CardHeader>
+            <CardFooter>
+              <ButtonLink href="/admin/accounts" variant="secondary">
+                {FAMILY_CONTENT.adminAccountsLinkLabel}
+              </ButtonLink>
+            </CardFooter>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle as="h2">{FAMILY_CONTENT.adminStorageTitle}</CardTitle>
+              <CardDescription>{FAMILY_CONTENT.adminStorageDescription}</CardDescription>
+            </CardHeader>
+            <CardFooter>
+              <ButtonLink href="/admin/storage" variant="secondary">
+                {FAMILY_CONTENT.adminStorageLinkLabel}
+              </ButtonLink>
+            </CardFooter>
+          </Card>
+        </>
       ) : null}
       <ChangePasswordCard />
       <AccountSessionsCard />
