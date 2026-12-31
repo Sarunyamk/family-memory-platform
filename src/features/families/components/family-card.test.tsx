@@ -12,18 +12,21 @@ const family: ViewerFamilyContext = {
 };
 
 describe("FamilyCard", () => {
-  it("shows the quota/storage link to every family member", () => {
+  it("shows the quota/storage link to every family member and hides manager links", () => {
     const html = renderToStaticMarkup(<FamilyCard family={family} canManage={false} />);
     expect(html).toContain('href="/families/11111111-1111-4111-8111-111111111111/quotas"');
     expect(html).toContain("โควตาและพื้นที่จัดเก็บ");
     expect(html).not.toContain("/settings");
+    expect(html).not.toContain("/access");
     expect(html).not.toContain("/audit");
   });
 
-  it("keeps settings and audit links manager-only", () => {
+  it("shows settings, access, and audit links to managers", () => {
     const html = renderToStaticMarkup(<FamilyCard family={family} canManage />);
     expect(html).toContain('href="/families/11111111-1111-4111-8111-111111111111/quotas"');
     expect(html).toContain('href="/families/11111111-1111-4111-8111-111111111111/settings"');
+    expect(html).toContain('href="/families/11111111-1111-4111-8111-111111111111/access"');
+    expect(html).toContain("สิทธิ์และบทบาท");
     expect(html).toContain('href="/families/11111111-1111-4111-8111-111111111111/audit"');
   });
 });

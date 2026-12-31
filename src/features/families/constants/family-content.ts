@@ -23,6 +23,7 @@ export const FAMILY_CONTENT = {
   familyGroupsLinkLabel: "กลุ่มครอบครัว",
   familyQuotasLinkLabel: "โควตาและพื้นที่จัดเก็บ",
   familySettingsLinkLabel: "ตั้งค่าครอบครัว",
+  familyAccessLinkLabel: "สิทธิ์และบทบาท",
   familyAuditLinkLabel: "ประวัติการใช้งาน",
   familyNoRoleLabel: "ผู้ดูแลระบบแพลตฟอร์ม",
   accountTitle: "บัญชีของฉัน",
