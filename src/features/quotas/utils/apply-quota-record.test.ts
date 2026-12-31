@@ -15,8 +15,8 @@ const view: FamilyQuotasView = {
     usedBytes: 0,
     reservedBytes: 0,
     pendingCleanupBytes: 0,
-    ceilingBytes: null,
-    remainingBytes: null,
+    ceilingBytes: 500_000_000,
+    remainingBytes: 500_000_000,
     revision: 1,
   },
 };

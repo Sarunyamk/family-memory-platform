@@ -18,9 +18,36 @@ export type StoragePoolView = {
   usedBytes: number;
   reservedBytes: number;
   pendingCleanupBytes: number;
-  ceilingBytes: number | null;
-  remainingBytes: number | null;
+  ceilingBytes: number;
+  remainingBytes: number;
   revision: number;
+};
+
+export type StorageRequestView = {
+  requestId: string;
+  familyId: string;
+  requesterUserId: string;
+  requestedBytes: number;
+  reason: string | null;
+  status: QuotaRequestStatus;
+  grantedBytes: number | null;
+  decidedByUserId: string | null;
+  decidedAt: string | null;
+  decisionReason: string | null;
+  closedAt: string | null;
+  revision: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type StorageRequestListData = {
+  requests: StorageRequestView[];
+  pageInfo: QuotaRequestPageInfo;
+};
+
+export type StorageRequestCreateInput = {
+  requestedBytes: number;
+  reason?: string;
 };
 
 export type FamilyQuotasView = {

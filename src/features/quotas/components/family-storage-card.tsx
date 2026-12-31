@@ -1,7 +1,8 @@
+import { ButtonLink } from "@/components/ui/button-link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatStorageBytes } from "@/lib/format/format-storage-bytes";
 import { QUOTA_CONTENT } from "../constants/quotas-content";
 import type { StoragePoolView } from "../types";
-import { formatQuotaBytes } from "../utils/format-quota-bytes";
 
 function storageMetric(label: string, value: string) {
   return (
@@ -12,15 +13,13 @@ function storageMetric(label: string, value: string) {
   );
 }
 
-export function FamilyStorageCard({ storage }: { storage: StoragePoolView }) {
-  const ceilingLabel =
-    storage.ceilingBytes === null
-      ? QUOTA_CONTENT.storageUnset
-      : formatQuotaBytes(storage.ceilingBytes);
-  const remainingLabel =
-    storage.remainingBytes === null
-      ? QUOTA_CONTENT.storageNoneValue
-      : formatQuotaBytes(storage.remainingBytes);
+export function FamilyStorageCard({
+  storage,
+  isSuperAdmin,
+}: {
+  storage: StoragePoolView;
+  isSuperAdmin: boolean;
+}) {
   return (
     <Card>
       <CardHeader>
@@ -29,19 +28,36 @@ export function FamilyStorageCard({ storage }: { storage: StoragePoolView }) {
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {storageMetric(QUOTA_CONTENT.storageUsedLabel, formatQuotaBytes(storage.usedBytes))}
+          {storageMetric(QUOTA_CONTENT.storageUsedLabel, formatStorageBytes(storage.usedBytes))}
           {storageMetric(
             QUOTA_CONTENT.storageReservedLabel,
-            formatQuotaBytes(storage.reservedBytes),
+            formatStorageBytes(storage.reservedBytes),
           )}
           {storageMetric(
             QUOTA_CONTENT.storagePendingCleanupLabel,
-            formatQuotaBytes(storage.pendingCleanupBytes),
+            formatStorageBytes(storage.pendingCleanupBytes),
           )}
-          {storageMetric(QUOTA_CONTENT.storageCeilingLabel, ceilingLabel)}
-          {storageMetric(QUOTA_CONTENT.storageRemainingLabel, remainingLabel)}
+          {storageMetric(
+            QUOTA_CONTENT.storageCeilingLabel,
+            formatStorageBytes(storage.ceilingBytes),
+          )}
+          {storageMetric(
+            QUOTA_CONTENT.storageRemainingLabel,
+            formatStorageBytes(storage.remainingBytes),
+          )}
         </dl>
-        <p className="text-meta text-muted">{QUOTA_CONTENT.storageSuperAdminNote}</p>
+        {isSuperAdmin ? (
+          <div className="flex flex-col gap-2 rounded-lg border border-border bg-background/40 p-3">
+            <p className="text-meta text-ink-2">{QUOTA_CONTENT.storageAdminNote}</p>
+            <div>
+              <ButtonLink href="/admin/storage" variant="secondary">
+                {QUOTA_CONTENT.storageAdminLinkLabel}
+              </ButtonLink>
+            </div>
+          </div>
+        ) : (
+          <p className="text-meta text-muted">{QUOTA_CONTENT.storageSuperAdminNote}</p>
+        )}
       </CardContent>
     </Card>
   );

@@ -26,6 +26,7 @@ export const QUOTA_REQUEST_STATUS_META: Record<
 const MAX_CEILING_TEXT = MAX_QUOTA_CEILING.toLocaleString("en-US");
 
 export const QUOTA_REQUEST_PAGE_SIZE = 20;
+export const STORAGE_REQUEST_PAGE_SIZE = 20;
 
 export const QUOTA_CONTENT = {
   eyebrow: "โควตาและพื้นที่จัดเก็บ",
@@ -52,6 +53,45 @@ export const QUOTA_CONTENT = {
   storageUnset: "ยังไม่ได้กำหนดเพดานพื้นที่",
   storageNoneValue: "—",
   storageSuperAdminNote: "เฉพาะผู้ดูแลระบบแพลตฟอร์มจึงปรับเพดานพื้นที่ได้",
+  storageAdminNote: "คุณเป็นผู้ดูแลระบบแพลตฟอร์ม จัดการเพดานพื้นที่และคำขอเพิ่มพื้นที่ได้ที่หน้าจัดการพื้นที่จัดเก็บ",
+  storageAdminLinkLabel: "จัดการพื้นที่จัดเก็บ",
+  storageRequestFormTitle: "ขอเพิ่มพื้นที่จัดเก็บ",
+  storageRequestFormDescription:
+    "ระบุเพดานพื้นที่รวมใหม่ที่ต้องการ (เช่น 800 MB หรือ 1.5 GB) ผู้ดูแลระบบแพลตฟอร์มจะพิจารณา",
+  storageRequestBodyLabel: "เพดานพื้นที่ใหม่ที่ต้องการ",
+  storageRequestUnitLabel: "หน่วย",
+  storageRequestBodyHint: "ทศนิยมไม่เกิน 2 ตำแหน่ง (1 MB = 1,000,000 ไบต์, 1 GB = 1,000,000,000 ไบต์)",
+  storageRequestCeilingHintPrefix: "เพดานปัจจุบัน: ",
+  storageRequestReasonLabel: "เหตุผล (ไม่บังคับ)",
+  storageRequestReasonPlaceholder: "อธิบายเหตุผลที่ขอเพิ่มพื้นที่",
+  storageRequestReasonHint: "ไม่บังคับ สูงสุด 500 ตัวอักษร",
+  storageRequestSubmitLabel: "ส่งคำขอเพิ่มพื้นที่",
+  storageRequestSubmittingLabel: "กำลังส่งคำขอ...",
+  storageRequestSuccessMessage: "ส่งคำขอเพิ่มพื้นที่แล้ว",
+  storageRequestErrorTitle: "ส่งคำขอเพิ่มพื้นที่ไม่สำเร็จ",
+  storageRequestPendingMessage: "มีคำขอเพิ่มพื้นที่รอการพิจารณาอยู่แล้ว",
+  storageRequestPendingDuplicateMessage: "มีคำขอเพิ่มพื้นที่รอพิจารณาอยู่แล้ว",
+  storageRequestValidation: {
+    required: "กรุณากรอกเพดานพื้นที่ใหม่",
+    invalid: "กรุณากรอกตัวเลขทศนิยมไม่เกิน 2 ตำแหน่ง (ไม่ติดลบ)",
+    tooLarge: "เพดานพื้นที่เกินขีดจำกัดที่รองรับ",
+    notHigher: "เพดานที่ขอต้องมากกว่าเพดานปัจจุบันของครอบครัว",
+  },
+  storageRequestCardTitle: "คำขอเพิ่มพื้นที่",
+  storageRequestsTitle: "คำขอเพิ่มพื้นที่ของครอบครัว",
+  storageRequestsDescription: "ติดตามสถานะคำขอเพิ่มพื้นที่และยกเลิกคำขอที่ยังรอพิจารณาได้",
+  storageRequestsEmptyTitle: "ยังไม่มีคำขอเพิ่มพื้นที่",
+  storageRequestsEmptyDescription: "ส่งคำขอเมื่อพื้นที่จัดเก็บของครอบครัวไม่พอ",
+  storageRequestedBytesLabel: "เพดานที่ขอ",
+  storageGrantedBytesLabel: "เพดานที่อนุมัติ",
+  storageRequestedAtLabel: "ขอเมื่อ",
+  storagePendingNote: "รอการพิจารณาจากผู้ดูแลระบบแพลตฟอร์ม",
+  storageCancelRequestLabel: "ยกเลิกคำขอเพิ่มพื้นที่",
+  storageCancelConfirmTitle: "ยืนยันยกเลิกคำขอเพิ่มพื้นที่",
+  storageCancelConfirmDescription: "ยกเลิกคำขอเพิ่มพื้นที่นี้ใช่หรือไม่? คุณสามารถยื่นคำขอใหม่ได้ภายหลัง",
+  storageCancelConfirmActionLabel: "ยืนยันยกเลิกคำขอเพิ่มพื้นที่",
+  storageCancelSuccessMessage: "ยกเลิกคำขอเพิ่มพื้นที่แล้ว",
+  storageCancelErrorTitle: "ยกเลิกคำขอเพิ่มพื้นที่ไม่สำเร็จ",
   requestFormTitle: "ขอเพิ่มโควตา",
   requestFormDescription:
     "ระบุฟีเจอร์และเพดานรวมใหม่ที่ต้องการ (เช่น จาก 5 เป็น 10) เจ้าของครอบครัวหรือผู้มีสิทธิ์จัดการโควตาจะพิจารณา",

@@ -9,11 +9,9 @@ import { STORAGE_UNITS, type StorageUnit } from "@/lib/constants/storage-units";
 import { TEXT_FIELD_INPUT_CLASSES } from "@/lib/constants/ui/text-field";
 import { formatBangkokDateTime } from "@/lib/format/format-bangkok-date-time";
 import { formatStorageBytes } from "@/lib/format/format-storage-bytes";
+import { STORAGE_REQUEST_STATUS_META } from "@/lib/constants/storage-request-status";
 import { joinClassNames } from "@/lib/styles/join-class-names";
-import {
-  ADMIN_STORAGE_CONTENT,
-  ADMIN_STORAGE_REQUEST_STATUS_META,
-} from "../constants/admin-storage-content";
+import { ADMIN_STORAGE_CONTENT } from "../constants/admin-storage-content";
 import { useAdminStorageRequestDecision } from "../hooks/use-admin-storage-request-decision";
 import type {
   AdminStorageRequestRecord,
@@ -37,7 +35,7 @@ export function AdminStorageRequestCard({
   ) => Promise<ApiEnvelope<AdminStorageRequestRecord>>;
 }) {
   const form = useAdminStorageRequestDecision({ request, onApprove, onReject });
-  const meta = ADMIN_STORAGE_REQUEST_STATUS_META[request.status];
+  const meta = STORAGE_REQUEST_STATUS_META[request.status];
   const busy = form.pendingAction !== null;
   const approveInputId = `admin-storage-approve-${request.requestId}`;
   const approveUnitId = `admin-storage-approve-unit-${request.requestId}`;

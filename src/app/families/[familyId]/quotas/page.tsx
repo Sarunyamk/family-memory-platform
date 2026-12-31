@@ -44,11 +44,14 @@ export default async function FamilyQuotasPage({ params }: FamilyQuotasPageProps
         <QuotaExplorer
           familyId={familyId}
           actorId={context.session.user.id}
+          isSuperAdmin={data.isSuperAdmin}
+          canRequestStorage={data.canRequestStorage}
           canManage={data.canManage}
           initialOwnQuotas={data.ownQuotas}
           initialOwnRequests={data.ownRequests}
           initialManagerRequests={data.managerRequests}
           storage={data.storage}
+          storageRequests={data.storageRequests}
           members={data.members}
         />
       </div>

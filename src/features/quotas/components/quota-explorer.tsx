@@ -8,8 +8,10 @@ import type {
   QuotaMemberOption,
   QuotaRequestListData,
   StoragePoolView,
+  StorageRequestListData,
 } from "../types";
 import { FamilyStorageCard } from "./family-storage-card";
+import { FamilyStorageRequestSection } from "./family-storage-request-section";
 import { OwnQuotaRequests } from "./own-quota-requests";
 import { QuotaFeatureList } from "./quota-feature-list";
 import { QuotaManagerSection } from "./quota-manager-section";
@@ -18,20 +20,26 @@ import { QuotaRequestForm } from "./quota-request-form";
 export function QuotaExplorer({
   familyId,
   actorId,
+  isSuperAdmin,
+  canRequestStorage,
   canManage,
   initialOwnQuotas,
   initialOwnRequests,
   initialManagerRequests,
   storage,
+  storageRequests,
   members,
 }: {
   familyId: string;
   actorId: string;
+  isSuperAdmin: boolean;
+  canRequestStorage: boolean;
   canManage: boolean;
   initialOwnQuotas: FamilyQuotasView | null;
   initialOwnRequests: QuotaRequestListData;
   initialManagerRequests: QuotaRequestListData;
   storage: StoragePoolView;
+  storageRequests: StorageRequestListData;
   members: readonly QuotaMemberOption[];
 }) {
   const explorer = useQuotaExplorer({
@@ -74,7 +82,15 @@ export function QuotaExplorer({
           />
         </>
       ) : null}
-      <FamilyStorageCard storage={storage} />
+      <FamilyStorageCard storage={storage} isSuperAdmin={isSuperAdmin} />
+      {canRequestStorage ? (
+        <FamilyStorageRequestSection
+          familyId={familyId}
+          currentCeilingBytes={storage.ceilingBytes}
+          initialRequests={storageRequests.requests}
+          initialPageInfo={storageRequests.pageInfo}
+        />
+      ) : null}
       {canManage ? (
         <QuotaManagerSection
           members={members}
