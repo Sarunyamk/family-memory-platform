@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ApiEnvelope } from "@/lib/api/api-envelope";
@@ -24,6 +24,7 @@ export function FamilyStorageRequestCard({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const confirmRef = useRef<HTMLDivElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const successRef = useRef<HTMLParagraphElement>(null);
   const cancel = useFamilyStorageRequestCancel({
     request,
     onCancel,
@@ -31,6 +32,11 @@ export function FamilyStorageRequestCard({
     containerRef: confirmRef,
     cancelRef,
   });
+
+  useEffect(() => {
+    successRef.current?.focus();
+  }, [cancel.successMessage]);
+
   const status = STORAGE_REQUEST_STATUS_META[request.status];
   return (
     <article className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-soft">
@@ -69,8 +75,11 @@ export function FamilyStorageRequestCard({
       ) : null}
       {cancel.successMessage ? (
         <p
+          ref={successRef}
+          id={`storage-request-cancel-success-${request.requestId}`}
           role="status"
-          className="our-notice-reveal rounded-lg border border-success/40 bg-success-soft/60 px-3 py-2 text-meta font-medium text-success"
+          tabIndex={-1}
+          className="our-notice-reveal rounded-lg border border-success/40 bg-success-soft/60 px-3 py-2 text-meta font-medium text-success focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           {cancel.successMessage}
         </p>

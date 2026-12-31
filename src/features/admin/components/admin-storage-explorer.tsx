@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -16,12 +17,21 @@ export function AdminStorageExplorer({
   initialOverview: AdminStorageOverview;
 }) {
   const explorer = useAdminStorageExplorer(initialOverview);
+  const successRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    successRef.current?.focus();
+  }, [explorer.successMessage]);
+
   return (
     <div className="flex flex-col gap-5">
       {explorer.successMessage ? (
         <p
+          ref={successRef}
+          id="admin-storage-success"
           role="status"
-          className="our-notice-reveal rounded-lg border border-success/40 bg-success-soft/60 px-3 py-2.5 text-meta font-medium text-success"
+          tabIndex={-1}
+          className="our-notice-reveal rounded-lg border border-success/40 bg-success-soft/60 px-3 py-2.5 text-meta font-medium text-success focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           {explorer.successMessage}
         </p>

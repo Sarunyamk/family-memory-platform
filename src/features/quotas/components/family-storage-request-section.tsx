@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -28,13 +28,23 @@ export function FamilyStorageRequestSection({
     initialPageInfo,
   });
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const pendingNoticeRef = useRef<HTMLDivElement>(null);
+  const focusPendingAfterCreateRef = useRef(false);
   const hasPending = storageRequests.requests.some((request) => request.status === "pending");
+
+  useEffect(() => {
+    const target =
+      focusPendingAfterCreateRef.current && hasPending ? pendingNoticeRef.current : null;
+    focusPendingAfterCreateRef.current = false;
+    target?.focus();
+  }, [hasPending]);
 
   async function createRequest(
     input: StorageRequestCreateInput,
   ): Promise<ApiEnvelope<StorageRequestView>> {
     setSuccessMessage(null);
     const envelope = await storageRequests.createRequest(input);
+    focusPendingAfterCreateRef.current = envelope.ok;
     setSuccessMessage(envelope.ok ? QUOTA_CONTENT.storageRequestSuccessMessage : null);
     return envelope;
   }
@@ -50,7 +60,12 @@ export function FamilyStorageRequestSection({
         </p>
       ) : null}
       {hasPending ? (
-        <div className="rounded-lg border border-border bg-background/60 p-4 text-meta text-ink-2">
+        <div
+          ref={pendingNoticeRef}
+          id="storage-request-pending-notice"
+          tabIndex={-1}
+          className="rounded-lg border border-border bg-background/60 p-4 text-meta text-ink-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
           {QUOTA_CONTENT.storageRequestPendingMessage}
         </div>
       ) : (
