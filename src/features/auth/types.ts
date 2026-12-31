@@ -14,6 +14,16 @@ export type ChangePasswordInput = {
   revokeOtherSessions: boolean;
 };
 
+export type RecoveryRedeemData = {
+  recovered: true;
+};
+
+export type RecoveryRedeemInput = {
+  token: string;
+  code: string;
+  newPassphrase: string;
+};
+
 export type InvitationInspectionData = {
   invitationId: string;
   familyName: string;
