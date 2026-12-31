@@ -45,6 +45,7 @@ export function useAccountRecoveryCodes(params: {
 
   function dismissIssued(): void {
     setIssued(null);
+    triggerRef.current?.focus();
   }
 
   async function confirmIssue(): Promise<void> {
