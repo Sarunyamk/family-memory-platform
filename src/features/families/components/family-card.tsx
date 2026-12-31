@@ -14,10 +14,10 @@ import { FAMILY_CONTENT } from "../constants/family-content";
 
 export function FamilyCard({
   family,
-  canManageSettings = false,
+  canManage = false,
 }: {
   family: ViewerFamilyContext;
-  canManageSettings?: boolean;
+  canManage?: boolean;
 }) {
   const roleLabels = family.roles.map(resolveFamilyRoleLabel);
   return (
@@ -60,10 +60,15 @@ export function FamilyCard({
         <ButtonLink href={`/families/${family.id}/media`} variant="ghost">
           {FAMILY_CONTENT.familyMediaLinkLabel}
         </ButtonLink>
-        {canManageSettings ? (
-          <ButtonLink href={`/families/${family.id}/settings`} variant="ghost">
-            {FAMILY_CONTENT.familySettingsLinkLabel}
-          </ButtonLink>
+        {canManage ? (
+          <>
+            <ButtonLink href={`/families/${family.id}/settings`} variant="ghost">
+              {FAMILY_CONTENT.familySettingsLinkLabel}
+            </ButtonLink>
+            <ButtonLink href={`/families/${family.id}/audit`} variant="ghost">
+              {FAMILY_CONTENT.familyAuditLinkLabel}
+            </ButtonLink>
+          </>
         ) : null}
       </CardFooter>
     </Card>

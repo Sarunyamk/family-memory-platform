@@ -49,7 +49,7 @@ export function AccountPageView({ viewer, displayName }: AccountPageViewProps) {
               <li key={family.id}>
                 <FamilyCard
                   family={family}
-                  canManageSettings={canManageFamilySettings({
+                  canManage={canManageFamilySettings({
                     roles: family.roles,
                     platformRole: viewer.user.platformRole,
                   })}
