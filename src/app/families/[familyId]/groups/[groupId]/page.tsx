@@ -2,7 +2,9 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FamilyAppShell } from "@/features/families/components/family-app-shell";
 import { loadFamilyPageContext } from "@/features/families/server/load-family-page";
+import { GroupLeaveControl } from "@/features/groups/components/group-leave-control";
 import { GroupMembersManager } from "@/features/groups/components/group-members-manager";
+import { GroupReadOnlyDetails } from "@/features/groups/components/group-readonly-details";
 import { GroupTreeRootSection } from "@/features/groups/components/group-tree-root-section";
 import { GROUP_MEMBERS_CONTENT } from "@/features/groups/constants/group-members-content";
 import { GROUPS_CONTENT } from "@/features/groups/constants/groups-content";
@@ -49,20 +51,39 @@ export default async function GroupDetailPage({ params }: GroupDetailPageProps) 
         </div>
         {data.canAccess ? (
           <div className="flex flex-col gap-5">
-            <GroupMembersManager
-              familyId={familyId}
-              groupId={groupId}
-              initialGroup={data.group}
-              candidates={data.candidates}
-            />
-            <GroupTreeRootSection
-              familyId={familyId}
-              groupId={groupId}
-              initialTreeRevision={data.treeRoot.treeRevision}
-              initialRootMemberIds={data.treeRoot.rootMemberIds}
-              memberOptions={data.treeRoot.memberOptions}
-              canManage={data.treeRoot.canManage}
-            />
+            {data.canManage ? (
+              <>
+                <GroupMembersManager
+                  familyId={familyId}
+                  groupId={groupId}
+                  initialGroup={data.group}
+                  candidates={data.candidates}
+                />
+                <GroupTreeRootSection
+                  familyId={familyId}
+                  groupId={groupId}
+                  initialTreeRevision={data.treeRoot.treeRevision}
+                  initialRootMemberIds={data.treeRoot.rootMemberIds}
+                  memberOptions={data.treeRoot.memberOptions}
+                  canManage={data.treeRoot.canManage}
+                />
+              </>
+            ) : (
+              <GroupReadOnlyDetails
+                members={data.group.members}
+                ownerUserId={data.group.ownerUserId}
+                memberOptions={data.treeRoot.memberOptions}
+                rootMemberIds={data.treeRoot.rootMemberIds}
+              />
+            )}
+            {data.isMember ? (
+              <GroupLeaveControl
+                familyId={familyId}
+                groupId={groupId}
+                groupRevision={data.group.groupRevision}
+                isOwner={data.isOwner}
+              />
+            ) : null}
           </div>
         ) : (
           <EmptyState

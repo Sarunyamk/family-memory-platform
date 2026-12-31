@@ -12,16 +12,17 @@ import type {
   GroupRoleValue,
   GroupTreeRootMemberOption,
   GroupTreeRootState,
+  GroupViewerAccess,
 } from "../types";
 
 export type GroupDetailPageData =
   | { canAccess: false }
-  | {
+  | ({
       canAccess: true;
       group: GroupDetailView;
       candidates: GroupMemberCandidate[];
       treeRoot: GroupTreeRootState;
-    };
+    } & GroupViewerAccess);
 
 /** Loads group members/candidates/tree root for a group-scope manager. */
 export async function loadGroupDetailPageData(params: {
@@ -61,7 +62,10 @@ export async function loadGroupDetailPageData(params: {
     },
   });
   if (!group) notFound();
-  if (!canManage) return { canAccess: false };
+  const viewerMembership = group.memberships.find((item) => item.userId === actor.id) ?? null;
+  const viewerIsMember = viewerMembership !== null;
+  const viewerIsOwner = Boolean(viewerMembership?.roles.includes("group_owner"));
+  if (!canManage && !viewerIsMember) return { canAccess: false };
 
   const members: GroupMemberView[] = group.memberships
     .map((membership) => ({
@@ -122,6 +126,9 @@ export async function loadGroupDetailPageData(params: {
 
   return {
     canAccess: true,
+    canManage,
+    isMember: viewerIsMember,
+    isOwner: viewerIsOwner,
     group: {
       groupId: group.id,
       familyId: group.familyId,

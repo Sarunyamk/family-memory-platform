@@ -1,0 +1,16 @@
+export const GROUP_LEAVE_CONTENT = {
+  sectionTitle: "ออกจากกลุ่ม",
+  sectionDescription: "ออกจากกลุ่มนี้โดยไม่ลบสมาชิกครอบครัว เนื้อหา หรือสิทธิ์อื่นของคุณ",
+  triggerLabel: "ออกจากกลุ่ม",
+  confirmTitle: "ยืนยันออกจากกลุ่ม",
+  confirmDescriptionPrefix: "ออกจากกลุ่ม ",
+  confirmDescriptionSuffix: " ใช่หรือไม่? คุณจะไม่เห็นเนื้อหาที่เฉพาะสมาชิกกลุ่มนี้อีกจนกว่าจะถูกเพิ่มกลับ",
+  confirmActionLabel: "ยืนยันออกจากกลุ่ม",
+  cancelLabel: "ยกเลิก",
+  workingLabel: "กำลังออกจากกลุ่ม...",
+  errorTitle: "ออกจากกลุ่มไม่สำเร็จ",
+  ownerCannotLeaveNote: "เจ้าของกลุ่มต้องมอบหมายเจ้าของคนใหม่ก่อนจึงจะออกจากกลุ่มได้",
+  conflictTitle: "ข้อมูลกลุ่มถูกแก้ไขจากที่อื่น",
+  conflictDescription: "กรุณาโหลดข้อมูลล่าสุดก่อนออกจากกลุ่มอีกครั้ง",
+  conflictReloadLabel: "โหลดข้อมูลล่าสุด",
+} as const;

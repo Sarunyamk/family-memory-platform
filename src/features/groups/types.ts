@@ -90,3 +90,9 @@ export type GroupTreeRootMutationData = {
   memberIds: string[];
   treeRevision: number;
 };
+
+export type GroupViewerAccess = {
+  canManage: boolean;
+  isMember: boolean;
+  isOwner: boolean;
+};
