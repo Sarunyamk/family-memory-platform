@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { AppNavItem, MainNavId } from "@/lib/constants/navigation";
 import { BottomNav } from "./bottom-nav";
 import { DesktopRail } from "./desktop-rail";
+import type { FamilySwitcherOption } from "./family-switcher";
 import { Header } from "./header";
 import { SkipLink } from "./skip-link";
 
@@ -11,6 +12,8 @@ export type AppShellProps = {
   children: ReactNode;
   familyName?: string;
   familyRoleLabel?: string;
+  familyOptions?: readonly FamilySwitcherOption[];
+  currentFamilyId?: string;
   accountLabel?: string;
   accountHref?: string;
 };
@@ -26,6 +29,8 @@ export function AppShell({
   children,
   familyName,
   familyRoleLabel,
+  familyOptions = [],
+  currentFamilyId,
   accountLabel = "บัญชีของฉัน",
   accountHref = "/account",
 }: AppShellProps) {
@@ -35,6 +40,8 @@ export function AppShell({
       <Header
         familyName={familyName}
         familyRoleLabel={familyRoleLabel}
+        familyOptions={familyOptions}
+        currentFamilyId={currentFamilyId}
         accountLabel={accountLabel}
         accountHref={accountHref}
       />
@@ -43,6 +50,8 @@ export function AppShell({
         navItems={navItems}
         familyName={familyName}
         familyRoleLabel={familyRoleLabel}
+        familyOptions={familyOptions}
+        currentFamilyId={currentFamilyId}
         accountLabel={accountLabel}
         accountHref={accountHref}
       />

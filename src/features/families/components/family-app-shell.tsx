@@ -19,6 +19,11 @@ export function FamilyAppShell({ activeNav, viewer, family, children }: FamilyAp
       ? family.roles.map(resolveFamilyRoleLabel).join(" · ")
       : undefined;
   const accountLabel = viewer.user.username ?? "บัญชีของฉัน";
+  const baseFamilyOptions = viewer.families.map((item) => ({ id: item.id, name: item.name }));
+  const familyOptions =
+    family && !baseFamilyOptions.some((item) => item.id === family.id)
+      ? [{ id: family.id, name: family.name }, ...baseFamilyOptions]
+      : baseFamilyOptions;
 
   return (
     <AppShell
@@ -26,6 +31,8 @@ export function FamilyAppShell({ activeNav, viewer, family, children }: FamilyAp
       navItems={navItems}
       familyName={family?.name}
       familyRoleLabel={roleLabel}
+      familyOptions={familyOptions}
+      currentFamilyId={family?.id}
       accountLabel={accountLabel}
       accountHref="/account"
     >
