@@ -3,6 +3,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { FamilyAppShell } from "@/features/families/components/family-app-shell";
 import { loadFamilyPageContext } from "@/features/families/server/load-family-page";
 import { GroupMembersManager } from "@/features/groups/components/group-members-manager";
+import { GroupTreeRootSection } from "@/features/groups/components/group-tree-root-section";
 import { GROUP_MEMBERS_CONTENT } from "@/features/groups/constants/group-members-content";
 import { GROUPS_CONTENT } from "@/features/groups/constants/groups-content";
 import { loadGroupDetailPageData } from "@/features/groups/server/load-group-detail-page-data";
@@ -47,12 +48,22 @@ export default async function GroupDetailPage({ params }: GroupDetailPageProps) 
           </header>
         </div>
         {data.canAccess ? (
-          <GroupMembersManager
-            familyId={familyId}
-            groupId={groupId}
-            initialGroup={data.group}
-            candidates={data.candidates}
-          />
+          <div className="flex flex-col gap-5">
+            <GroupMembersManager
+              familyId={familyId}
+              groupId={groupId}
+              initialGroup={data.group}
+              candidates={data.candidates}
+            />
+            <GroupTreeRootSection
+              familyId={familyId}
+              groupId={groupId}
+              initialTreeRevision={data.treeRoot.treeRevision}
+              initialRootMemberIds={data.treeRoot.rootMemberIds}
+              memberOptions={data.treeRoot.memberOptions}
+              canManage={data.treeRoot.canManage}
+            />
+          </div>
         ) : (
           <EmptyState
             title={GROUP_MEMBERS_CONTENT.noAccessTitle}

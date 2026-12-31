@@ -1,6 +1,7 @@
 import { isUuid } from "@/lib/validation/is-uuid";
 import { notFound } from "next/navigation";
 import type { User } from "@/generated/prisma/client";
+import { treeRootScopeKeyForGroup } from "@/domain/constants/tree";
 import { getPrisma } from "@/server/db/prisma";
 import { isPlatformSuperAdmin } from "@/server/families/family-access";
 import { evaluateMemberCapabilitiesInFamily } from "@/server/families/evaluate-member-capabilities";
@@ -9,6 +10,8 @@ import type {
   GroupMemberCandidate,
   GroupMemberView,
   GroupRoleValue,
+  GroupTreeRootMemberOption,
+  GroupTreeRootState,
 } from "../types";
 
 export type GroupDetailPageData =
@@ -17,9 +20,10 @@ export type GroupDetailPageData =
       canAccess: true;
       group: GroupDetailView;
       candidates: GroupMemberCandidate[];
+      treeRoot: GroupTreeRootState;
     };
 
-/** Loads group members/candidates only for a group-scope manager. */
+/** Loads group members/candidates/tree root for a group-scope manager. */
 export async function loadGroupDetailPageData(params: {
   actor: User;
   familyId: string;
@@ -68,15 +72,53 @@ export async function loadGroupDetailPageData(params: {
     .sort((first, second) => first.username.localeCompare(second.username, "th"));
 
   const owner = members.find((member) => member.roles.includes("group_owner")) ?? null;
-  const membershipRows = await db.membership.findMany({
-    where: { familyId, user: { status: "active" } },
-    select: { userId: true, user: { select: { username: true } } },
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  const actorMembership = await db.membership.findUnique({
+    where: { familyId_userId: { familyId, userId: actor.id } },
+    select: { id: true },
   });
+  const treeCapabilities = actorMembership
+    ? (
+        await evaluateMemberCapabilitiesInFamily({
+          db,
+          familyId,
+          userId: actor.id,
+          groupId,
+        })
+      ).capabilities
+    : null;
+  const canManageTreeRoot = Boolean(treeCapabilities?.["tree.root.manage"]);
+  const [membershipRows, familyRow, treeRootRow, familyMembers] = await Promise.all([
+    db.membership.findMany({
+      where: { familyId, user: { status: "active" } },
+      select: { userId: true, user: { select: { username: true } } },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    }),
+    db.family.findUnique({
+      where: { id: familyId },
+      select: { treeRevision: true },
+    }),
+    db.treeRoot.findUnique({
+      where: {
+        familyId_scopeKey: { familyId, scopeKey: treeRootScopeKeyForGroup(groupId) },
+      },
+      select: { rootMemberIds: true },
+    }),
+    db.member.findMany({
+      where: { familyId, deletedAt: null },
+      select: { id: true, nickname: true, alias: true },
+      orderBy: [{ nickname: "asc" }, { id: "asc" }],
+    }),
+  ]);
   const candidates: GroupMemberCandidate[] = membershipRows.map((row) => ({
     userId: row.userId,
     username: row.user.username ?? row.userId,
   }));
+  const memberOptions: GroupTreeRootMemberOption[] = familyMembers.map((member) => ({
+    memberId: member.id,
+    nickname: member.nickname,
+    alias: member.alias,
+  }));
+  const validMemberIds = new Set(memberOptions.map((member) => member.memberId));
 
   return {
     canAccess: true,
@@ -90,5 +132,11 @@ export async function loadGroupDetailPageData(params: {
       members,
     },
     candidates,
+    treeRoot: {
+      canManage: canManageTreeRoot,
+      treeRevision: familyRow?.treeRevision ?? 1,
+      rootMemberIds: (treeRootRow?.rootMemberIds ?? []).filter((id) => validMemberIds.has(id)),
+      memberOptions,
+    },
   };
 }

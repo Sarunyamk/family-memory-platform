@@ -69,3 +69,24 @@ export type GroupOwnerMutationData = {
   groupRevision: number;
   authorizationRevision: number;
 };
+
+export type GroupTreeRootMemberOption = {
+  memberId: string;
+  nickname: string;
+  alias: string | null;
+};
+
+export type GroupTreeRootState = {
+  canManage: boolean;
+  treeRevision: number;
+  rootMemberIds: string[];
+  memberOptions: GroupTreeRootMemberOption[];
+};
+
+export type GroupTreeRootMutationData = {
+  scope: "group";
+  familyId: string;
+  groupId: string;
+  memberIds: string[];
+  treeRevision: number;
+};
