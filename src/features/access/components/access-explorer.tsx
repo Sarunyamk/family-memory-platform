@@ -56,6 +56,10 @@ export function AccessExplorer({
         ): Promise<ApiEnvelope<UpdateMemberRolesResult>> =>
           explorer.updateMemberRole(userId, roles, expectedRevision)
         }
+        onAddOwner={(userId, expectedRevision) => explorer.addFamilyOwner(userId, expectedRevision)}
+        onRemoveOwner={(userId, expectedRevision) =>
+          explorer.removeFamilyOwner(userId, expectedRevision)
+        }
       />
       <CapabilityOverrideFormSection
         isSuperAdmin={isSuperAdmin}

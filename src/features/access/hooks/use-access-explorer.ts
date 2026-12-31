@@ -15,7 +15,9 @@ import type {
 } from "../types";
 import type { EditableFamilyRole } from "../utils/resolve-primary-family-role";
 import { requestDeleteCapabilityOverride } from "../utils/request-delete-capability-override";
+import { requestAddFamilyOwner } from "../utils/request-add-family-owner";
 import { requestListCapabilityOverrides } from "../utils/request-list-capability-overrides";
+import { requestRemoveFamilyOwner } from "../utils/request-remove-family-owner";
 import { requestSetCapabilityOverride } from "../utils/request-set-capability-override";
 import { requestUpdateMemberRoles } from "../utils/request-update-member-roles";
 
@@ -72,6 +74,53 @@ export function useAccessExplorer(params: {
         ),
       );
       setAuthorizationRevision(envelope.data.authorizationRevision);
+    }
+    return envelope;
+  }
+
+  async function addFamilyOwner(
+    userId: string,
+    expectedRevision: number,
+  ): Promise<ApiEnvelope<UpdateMemberRolesResult>> {
+    const envelope = await requestAddFamilyOwner({
+      familyId,
+      userId,
+      expectedAuthorizationRevision: expectedRevision,
+      idempotencyKey: globalThis.crypto.randomUUID(),
+    });
+    if (envelope.ok) {
+      setMembers((current) =>
+        current.map((member) =>
+          member.userId === userId ? { ...member, roles: envelope.data.roles } : member,
+        ),
+      );
+      setAuthorizationRevision(envelope.data.authorizationRevision);
+    }
+    return envelope;
+  }
+
+  async function removeFamilyOwner(
+    userId: string,
+    expectedRevision: number,
+  ): Promise<ApiEnvelope<null>> {
+    const envelope = await requestRemoveFamilyOwner({
+      familyId,
+      userId,
+      expectedAuthorizationRevision: expectedRevision,
+      idempotencyKey: globalThis.crypto.randomUUID(),
+    });
+    if (envelope.ok) {
+      setMembers((current) =>
+        current.map((member) => {
+          if (member.userId !== userId) return member;
+          const remaining = member.roles.filter((role) => role !== "family_owner");
+          return {
+            ...member,
+            roles: remaining.length > 0 ? remaining : ["family_viewer"],
+          };
+        }),
+      );
+      setAuthorizationRevision((current) => current + 1);
     }
     return envelope;
   }
@@ -140,6 +189,8 @@ export function useAccessExplorer(params: {
     loadingMore,
     loadMoreError,
     updateMemberRole,
+    addFamilyOwner,
+    removeFamilyOwner,
     setOverride,
     deleteOverride,
     loadMoreOverrides,

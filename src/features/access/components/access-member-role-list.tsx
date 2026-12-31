@@ -9,6 +9,8 @@ export function AccessMemberRoleList({
   members,
   authorizationRevision,
   onUpdate,
+  onAddOwner,
+  onRemoveOwner,
 }: {
   members: readonly AccessMember[];
   authorizationRevision: number;
@@ -17,7 +19,13 @@ export function AccessMemberRoleList({
     roles: readonly EditableFamilyRole[],
     expectedRevision: number,
   ) => Promise<ApiEnvelope<UpdateMemberRolesResult>>;
+  onAddOwner: (
+    userId: string,
+    expectedRevision: number,
+  ) => Promise<ApiEnvelope<UpdateMemberRolesResult>>;
+  onRemoveOwner: (userId: string, expectedRevision: number) => Promise<ApiEnvelope<null>>;
 }) {
+  const ownerCount = members.filter((member) => member.roles.includes("family_owner")).length;
   return (
     <Card>
       <CardHeader>
@@ -31,7 +39,10 @@ export function AccessMemberRoleList({
               key={member.userId}
               member={member}
               authorizationRevision={authorizationRevision}
+              canRemoveOwner={ownerCount > 1}
               onUpdate={onUpdate}
+              onAddOwner={onAddOwner}
+              onRemoveOwner={onRemoveOwner}
             />
           ))}
         </ul>

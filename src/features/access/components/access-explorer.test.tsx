@@ -56,12 +56,12 @@ const groups: AccessGroupOption[] = [
   },
 ];
 
-function render(isSuperAdmin: boolean) {
+function render(isSuperAdmin: boolean, initialMembers: readonly AccessMember[] = members) {
   return renderToStaticMarkup(
     <AccessExplorer
       familyId={familyId}
       isSuperAdmin={isSuperAdmin}
-      initialMembers={members}
+      initialMembers={initialMembers}
       initialOverrides={overrides}
       initialPageInfo={{ nextCursor: null, hasMore: false }}
       initialAuthorizationRevision={4}
@@ -76,6 +76,9 @@ describe("AccessExplorer", () => {
     expect(html).toContain("role ในครอบครัว");
     expect(html).toContain("owner1");
     expect(html).toContain("เจ้าของครอบครัวมีสิทธิ์เต็มและไม่สามารถเปลี่ยน role ผ่านฟอร์มนี้ได้");
+    expect(html).toContain("ต้องมีเจ้าของครอบครัวอย่างน้อยหนึ่งคน จึงถอดเจ้าของครอบครัวคนสุดท้ายไม่ได้");
+    expect(html).toContain("แต่งตั้งเป็นเจ้าของครอบครัว");
+    expect(html).not.toContain("ถอด role เจ้าของครอบครัว");
     expect(html).toContain('id="access-role-33333333-3333-4333-8333-333333333333"');
     expect(html).toContain("สร้างหรือแก้ไข capability override");
     expect(html).toContain('id="access-override-target"');
@@ -93,5 +96,15 @@ describe("AccessExplorer", () => {
     const superAdminView = render(true);
     expect(superAdminView).toContain(`option value="${ownerId}"`);
     expect(superAdminView).not.toContain("ไม่แสดงเจ้าของครอบครัวในรายการเป้าหมาย");
+  });
+
+  it("shows owner demotion controls only when more than one owner exists", () => {
+    const twoOwners = members.map((member) =>
+      member.userId === editorId ? { ...member, roles: ["family_owner", "family_editor"] } : member,
+    );
+    const html = render(false, twoOwners);
+    expect(html).not.toContain("ต้องมีเจ้าของครอบครัวอย่างน้อยหนึ่งคน จึงถอดเจ้าของครอบครัวคนสุดท้ายไม่ได้");
+    expect(html.match(/ถอด role เจ้าของครอบครัว/g)?.length).toBe(2);
+    expect(html).toContain("แต่งตั้งเป็นเจ้าของครอบครัว");
   });
 });
