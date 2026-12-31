@@ -1,7 +1,7 @@
 # ADR-0179 — Quota/storage request & approval UI (`/families/[familyId]/quotas`)
 
 วันที่: 2026-12-31
-สถานะ: implemented + verified 2026-12-31 (awaiting user review/commit; ยังไม่ commit/push)
+สถานะ: implemented + verified + committed 2026-12-31 (code `64007b6`; docs commit แยก topic)
 เกี่ยวข้อง: [ADR-0170](0170-account-change-password-ui.md), [ADR-0171](0171-account-family-settings-ui.md), [ADR-0172](0172-family-audit-viewer-ui.md), [ADR-0173](0173-group-management-ui-increment-1.md), [ADR-0177](0177-group-management-ui-increment-2c-2.md), [ADR-0178](0178-quality-new-forms-keyboard-and-zoom-audit.md), [quotas.md](../quotas.md), [api-action-contract.md](../api-action-contract.md) กลุ่ม G, [work-plan.md](../work-plan.md) Phase 2
 
 ## บริบท / ขอบเขต
