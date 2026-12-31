@@ -1,4 +1,5 @@
 import { AccountOverviewCard } from "@/features/auth/components/account-overview-card";
+import { ChangePasswordCard } from "@/features/auth/components/change-password-card";
 import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { ViewerContext } from "@/server/families/viewer-context";
@@ -20,6 +21,7 @@ export function AccountPageView({ viewer, displayName }: AccountPageViewProps) {
         </h1>
       </header>
       <AccountOverviewCard viewer={viewer} displayName={displayName} />
+      <ChangePasswordCard />
       <section aria-labelledby="account-families-heading" className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <h2

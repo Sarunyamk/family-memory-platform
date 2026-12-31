@@ -8,6 +8,12 @@ export type SignInInput = {
   rememberMe: boolean;
 };
 
+export type ChangePasswordInput = {
+  currentPassword: string;
+  newPassword: string;
+  revokeOtherSessions: boolean;
+};
+
 export type InvitationInspectionData = {
   invitationId: string;
   familyName: string;

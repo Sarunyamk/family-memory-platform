@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { changePasswordSchema } from "./change-password-schema";
 import { inviteInspectFormSchema } from "./invite-inspect-form-schema";
 import { inviteNewAccountSchema } from "./invite-new-account-schema";
 import { loginFormSchema } from "./login-form-schema";
@@ -133,6 +134,65 @@ describe("auth form schemas", () => {
     });
     expect(mismatch.success).toBe(false);
     if (!mismatch.success) {
+      expect(mismatch.error.issues[0]?.message).toBe("รหัสผ่านยืนยันไม่ตรงกับรหัสผ่านใหม่");
+    }
+  });
+
+  it("validates change-password fields without trimming and enforces new passphrase policy", () => {
+    const valid = changePasswordSchema.safeParse({
+      currentPassphrase: "OldRoots2025!",
+      newPassphrase: VALID_PASSPHRASE,
+      confirmPassphrase: VALID_PASSPHRASE,
+    });
+    expect(valid.success).toBe(true);
+
+    const empty = changePasswordSchema.safeParse({
+      currentPassphrase: "",
+      newPassphrase: "",
+      confirmPassphrase: "",
+    });
+    expect(empty.success).toBe(false);
+    if (!empty.success) {
+      expect(empty.error.issues.map((issue) => issue.path.join("."))).toEqual([
+        "currentPassphrase",
+        "newPassphrase",
+        "confirmPassphrase",
+      ]);
+      expect(empty.error.issues[0]?.message).toBe("กรุณากรอกรหัสผ่านปัจจุบัน");
+      expect(empty.error.issues[1]?.message).toBe("กรุณาตั้งรหัสผ่านใหม่");
+      expect(empty.error.issues[2]?.message).toBe("กรุณายืนยันรหัสผ่านใหม่");
+    }
+
+    const thaiCurrent = changePasswordSchema.safeParse({
+      currentPassphrase: "รหัสผ่านภาษาไทย",
+      newPassphrase: VALID_PASSPHRASE,
+      confirmPassphrase: VALID_PASSPHRASE,
+    });
+    expect(thaiCurrent.success).toBe(false);
+    if (!thaiCurrent.success) {
+      expect(thaiCurrent.error.issues[0]?.path).toEqual(["currentPassphrase"]);
+      expect(thaiCurrent.error.issues[0]?.message).toContain("ภาษาอังกฤษเท่านั้น");
+    }
+
+    const commonNew = changePasswordSchema.safeParse({
+      currentPassphrase: "OldRoots2025!",
+      newPassphrase: "password",
+      confirmPassphrase: "password",
+    });
+    expect(commonNew.success).toBe(false);
+    if (!commonNew.success) {
+      expect(commonNew.error.issues[0]?.path).toEqual(["newPassphrase"]);
+      expect(commonNew.error.issues[0]?.message).toContain("ง่ายหรือถูกใช้บ่อย");
+    }
+
+    const mismatch = changePasswordSchema.safeParse({
+      currentPassphrase: "OldRoots2025!",
+      newPassphrase: VALID_PASSPHRASE,
+      confirmPassphrase: "OurRootsTest2027!",
+    });
+    expect(mismatch.success).toBe(false);
+    if (!mismatch.success) {
+      expect(mismatch.error.issues[0]?.path).toEqual(["confirmPassphrase"]);
       expect(mismatch.error.issues[0]?.message).toBe("รหัสผ่านยืนยันไม่ตรงกับรหัสผ่านใหม่");
     }
   });
