@@ -21,6 +21,7 @@ export const FAMILY_CONTENT = {
   familyBoardsLinkLabel: "บอร์ดความทรงจำ",
   familyMediaLinkLabel: "คลังสื่อ",
   familyGroupsLinkLabel: "กลุ่มครอบครัว",
+  familyQuotasLinkLabel: "โควตาและพื้นที่จัดเก็บ",
   familySettingsLinkLabel: "ตั้งค่าครอบครัว",
   familyAuditLinkLabel: "ประวัติการใช้งาน",
   familyNoRoleLabel: "ผู้ดูแลระบบแพลตฟอร์ม",

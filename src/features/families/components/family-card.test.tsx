@@ -1,0 +1,29 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import type { ViewerFamilyContext } from "@/server/families/viewer-context";
+import { FamilyCard } from "./family-card";
+
+const family: ViewerFamilyContext = {
+  id: "11111111-1111-4111-8111-111111111111",
+  name: "ครอบครัวทดสอบ",
+  timezone: "Asia/Bangkok",
+  roles: ["family_viewer"],
+  capabilities: [],
+};
+
+describe("FamilyCard", () => {
+  it("shows the quota/storage link to every family member", () => {
+    const html = renderToStaticMarkup(<FamilyCard family={family} canManage={false} />);
+    expect(html).toContain('href="/families/11111111-1111-4111-8111-111111111111/quotas"');
+    expect(html).toContain("โควตาและพื้นที่จัดเก็บ");
+    expect(html).not.toContain("/settings");
+    expect(html).not.toContain("/audit");
+  });
+
+  it("keeps settings and audit links manager-only", () => {
+    const html = renderToStaticMarkup(<FamilyCard family={family} canManage />);
+    expect(html).toContain('href="/families/11111111-1111-4111-8111-111111111111/quotas"');
+    expect(html).toContain('href="/families/11111111-1111-4111-8111-111111111111/settings"');
+    expect(html).toContain('href="/families/11111111-1111-4111-8111-111111111111/audit"');
+  });
+});
