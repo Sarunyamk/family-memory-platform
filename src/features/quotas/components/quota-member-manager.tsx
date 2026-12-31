@@ -63,7 +63,6 @@ export function QuotaMemberManager({
             id="quota-manager-member"
             className={joinClassNames(TEXT_FIELD_INPUT_CLASSES, "border-input-border")}
             value={selectedMemberId}
-            disabled={loading}
             onChange={(event) => {
               setAdjustNotice(null);
               onSelectMember(event.target.value);
