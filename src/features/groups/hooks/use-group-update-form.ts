@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { API_ERROR_CODES } from "@/domain/constants/api-errors";
 import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
@@ -21,6 +21,11 @@ export function useGroupUpdateForm(params: {
     resolver: zodResolver(groupFormSchema),
     defaultValues: { name: group.name, description: group.description ?? "" },
   });
+  const { setFocus } = form;
+
+  useEffect(() => {
+    setFocus("name");
+  }, [setFocus]);
 
   const submit = form.handleSubmit(async (values) => {
     setSubmitError(null);
