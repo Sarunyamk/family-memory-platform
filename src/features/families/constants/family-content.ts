@@ -20,6 +20,7 @@ export const FAMILY_CONTENT = {
   familyLifeBooksLinkLabel: "ชั้นหนังสือ Life Book",
   familyBoardsLinkLabel: "บอร์ดความทรงจำ",
   familyMediaLinkLabel: "คลังสื่อ",
+  familyGroupsLinkLabel: "กลุ่มครอบครัว",
   familySettingsLinkLabel: "ตั้งค่าครอบครัว",
   familyAuditLinkLabel: "ประวัติการใช้งาน",
   familyNoRoleLabel: "ผู้ดูแลระบบแพลตฟอร์ม",

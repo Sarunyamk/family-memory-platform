@@ -60,6 +60,9 @@ export function FamilyCard({
         <ButtonLink href={`/families/${family.id}/media`} variant="ghost">
           {FAMILY_CONTENT.familyMediaLinkLabel}
         </ButtonLink>
+        <ButtonLink href={`/families/${family.id}/groups`} variant="ghost">
+          {FAMILY_CONTENT.familyGroupsLinkLabel}
+        </ButtonLink>
         {canManage ? (
           <>
             <ButtonLink href={`/families/${family.id}/settings`} variant="ghost">

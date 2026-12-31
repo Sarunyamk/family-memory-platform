@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { ASSIGNABLE_GROUP_ROLES } from "@/domain/constants/family-roles";
+import { GROUP_DESCRIPTION_MAX_LENGTH, GROUP_NAME_MAX_LENGTH } from "@/domain/constants/groups";
 
-export const groupNameSchema = z.string().trim().min(1).max(100);
-export const groupDescriptionSchema = z.string().trim().max(500);
+export const groupNameSchema = z.string().trim().min(1).max(GROUP_NAME_MAX_LENGTH);
+export const groupDescriptionSchema = z.string().trim().max(GROUP_DESCRIPTION_MAX_LENGTH);
 const assignableGroupRoleSchema = z.enum(ASSIGNABLE_GROUP_ROLES);
 
 export const createGroupInputSchema = z
