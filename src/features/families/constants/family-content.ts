@@ -31,6 +31,9 @@ export const FAMILY_CONTENT = {
   adminAccountsDescription: "จัดการบัญชีผู้ใช้ คำเชิญ สถานะบัญชี และ platform role สำหรับผู้ดูแลระบบแพลตฟอร์ม",
   adminAccountsLinkLabel: "จัดการบัญชีและคำเชิญ",
   accountTitle: "บัญชีของฉัน",
+  recoveryCodesTitle: "รหัสกู้คืนบัญชี",
+  recoveryCodesDescription: "สร้างและจัดการชุดรหัสกู้คืน 10 รหัสสำหรับกู้คืนบัญชีด้วยตนเอง",
+  recoveryCodesLinkLabel: "จัดการรหัสกู้คืนบัญชี",
   accountFamiliesTitle: "ครอบครัวของคุณ",
   accountFamiliesDescription: "เลือกครอบครัวเพื่อดูรายชื่อสมาชิกและโปรไฟล์",
 } as const;

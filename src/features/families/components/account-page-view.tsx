@@ -39,6 +39,17 @@ export function AccountPageView({ viewer, displayName }: AccountPageViewProps) {
       ) : null}
       <ChangePasswordCard />
       <AccountSessionsCard />
+      <Card>
+        <CardHeader>
+          <CardTitle as="h2">{FAMILY_CONTENT.recoveryCodesTitle}</CardTitle>
+          <CardDescription>{FAMILY_CONTENT.recoveryCodesDescription}</CardDescription>
+        </CardHeader>
+        <CardFooter>
+          <ButtonLink href="/account/recovery-codes" variant="secondary">
+            {FAMILY_CONTENT.recoveryCodesLinkLabel}
+          </ButtonLink>
+        </CardFooter>
+      </Card>
       <section aria-labelledby="account-families-heading" className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <h2
