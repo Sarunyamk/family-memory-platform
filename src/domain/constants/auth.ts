@@ -36,4 +36,5 @@ export const AUTH_RATE_LIMITS = {
   cspReportByIp: { windowSeconds: 60, max: 120 },
   changePassword: { windowSeconds: 15 * 60, max: 5 },
   invitePublicByIp: { windowSeconds: 15 * 60, max: 30 },
+  recoveryPublicByIp: { windowSeconds: 15 * 60, max: 30 },
 } as const;

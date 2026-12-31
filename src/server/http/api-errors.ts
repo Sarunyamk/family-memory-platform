@@ -67,6 +67,14 @@ export function invitationInvalidError(): ApiError {
   });
 }
 
+export function recoveryInvalidError(): ApiError {
+  return new ApiError({
+    status: 400,
+    code: API_ERROR_CODES.recoveryInvalid,
+    message: API_ERROR_MESSAGES.recoveryInvalid,
+  });
+}
+
 export function validationFailedError(
   fieldErrors: ApiFieldError[],
   message: string = API_ERROR_MESSAGES.validationFailed,

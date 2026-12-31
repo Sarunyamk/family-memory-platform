@@ -126,6 +126,8 @@ model User {
   sessions                   Session[]
   accounts                   Account[]
   recoveryCodes              RecoveryCode[]
+  recoveryTokens             RecoveryToken[]      @relation("RecoveryTokenTarget")
+  createdRecoveryTokens      RecoveryToken[]      @relation("RecoveryTokenCreatedBy")
   memberships                Membership[]
   groupMemberships           GroupMembership[]
   invitationsCreated         Invitation[]         @relation("InvitationCreatedBy")
@@ -234,6 +236,29 @@ model RecoveryCode {
 
   @@index([userId, batchId])
   @@map("auth_recovery_code")
+}
+
+/// Admin-issued recovery link + 6-digit code. Only hashes are stored; plaintext
+/// secrets are returned once on issue/reissue. Status is derived from
+/// consumedAt/revokedAt/expiresAt (no enum).
+model RecoveryToken {
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String    @db.Uuid
+  user            User      @relation("RecoveryTokenTarget", fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash       String    @unique
+  codeHash        String
+  attempts        Int       @default(0)
+  expiresAt       DateTime  @db.Timestamptz(3)
+  consumedAt      DateTime? @db.Timestamptz(3)
+  revokedAt       DateTime? @db.Timestamptz(3)
+  createdByUserId String    @db.Uuid
+  createdBy       User      @relation("RecoveryTokenCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@index([userId, createdAt])
+  @@index([createdByUserId])
+  @@map("auth_recovery_token")
 }
 
 // ---------- Invitation (our table, not Better Auth core) ----------
