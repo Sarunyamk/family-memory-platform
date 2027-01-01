@@ -24,6 +24,13 @@ describe("AccountPageView", () => {
     expect(html).toContain("จัดการคำขอความเป็นส่วนตัว");
   });
 
+  it("links to the own data export page for every active user", () => {
+    const html = renderToStaticMarkup(<AccountPageView viewer={viewer} displayName="สมชาย" />);
+    expect(html).toContain("ส่งออกข้อมูลของฉัน");
+    expect(html).toContain('href="/account/exports"');
+    expect(html).toContain("จัดการการส่งออกข้อมูล");
+  });
+
   it("links Super Admin viewers to account and storage administration pages", () => {
     const html = renderToStaticMarkup(
       <AccountPageView

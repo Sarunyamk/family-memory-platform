@@ -85,6 +85,17 @@ export function AccountPageView({ viewer, displayName }: AccountPageViewProps) {
           </ButtonLink>
         </CardFooter>
       </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle as="h2">{FAMILY_CONTENT.exportsTitle}</CardTitle>
+          <CardDescription>{FAMILY_CONTENT.exportsDescription}</CardDescription>
+        </CardHeader>
+        <CardFooter>
+          <ButtonLink href="/account/exports" variant="secondary">
+            {FAMILY_CONTENT.exportsLinkLabel}
+          </ButtonLink>
+        </CardFooter>
+      </Card>
       <section aria-labelledby="account-families-heading" className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <h2

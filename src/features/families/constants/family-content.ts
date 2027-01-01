@@ -45,6 +45,9 @@ export const FAMILY_CONTENT = {
   privacyRequestsTitle: "คำขอความเป็นส่วนตัว",
   privacyRequestsDescription: "ยื่นคำขอเกี่ยวกับข้อมูลส่วนตัว ตรวจสอบสถานะ และยกเลิกคำขอที่ยังเปิดอยู่",
   privacyRequestsLinkLabel: "จัดการคำขอความเป็นส่วนตัว",
+  exportsTitle: "ส่งออกข้อมูลของฉัน",
+  exportsDescription: "สร้างไฟล์ ZIP ของข้อมูลบัญชี เนื้อหา และสื่อที่คุณเป็นเจ้าของ พร้อมดาวน์โหลดภายใน 7 วัน",
+  exportsLinkLabel: "จัดการการส่งออกข้อมูล",
   accountFamiliesTitle: "ครอบครัวของคุณ",
   accountFamiliesDescription: "เลือกครอบครัวเพื่อดูรายชื่อสมาชิกและโปรไฟล์",
 } as const;
