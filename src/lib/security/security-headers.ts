@@ -12,6 +12,7 @@ export type SecurityHeaderOptions = {
   isHttps: boolean;
   realtimeWorkerUrl?: string;
   r2AccountId?: string;
+  imageHosts?: readonly string[];
   nonce?: string;
   appUrl?: string;
 };
@@ -38,6 +39,37 @@ function r2UploadConnectSource(r2AccountId: string | undefined): string | null {
   return `https://${r2AccountId}.r2.cloudflarestorage.com`;
 }
 
+/**
+ * Normalizes optional external image host origins for the CSP allowlist.
+ * Only bare https origins are accepted (no credentials, paths, queries, or
+ * wildcards) so a misconfigured value can never loosen the policy.
+ */
+export function normalizeCspImageHosts(hosts: readonly string[] | undefined): string[] {
+  if (!hosts) return [];
+  const origins = new Set<string>();
+  for (const raw of hosts) {
+    const value = raw.trim();
+    if (!value) continue;
+    try {
+      const url = new URL(value);
+      if (url.protocol !== "https:") continue;
+      if (url.username || url.password) continue;
+      if (url.hostname.includes("*")) continue;
+      if (url.pathname !== "/" || url.search || url.hash) continue;
+      if (/[\s'";]/.test(value)) continue;
+      origins.add(url.origin);
+    } catch {
+      continue;
+    }
+  }
+  return [...origins];
+}
+
+export function parseCspImageHostsEnv(raw: string | undefined): string[] {
+  if (!raw) return [];
+  return normalizeCspImageHosts(raw.split(","));
+}
+
 export function buildContentSecurityPolicy(options: SecurityHeaderOptions): string {
   const nonceSource = options.nonce ? `'nonce-${options.nonce}'` : null;
   const scriptSources = options.isDev
@@ -52,15 +84,18 @@ export function buildContentSecurityPolicy(options: SecurityHeaderOptions): stri
   if (realtimeSource) connectSources.push(realtimeSource);
   const r2Source = r2UploadConnectSource(options.r2AccountId);
   if (r2Source) connectSources.push(r2Source);
-  const imageSources = ["'self'", "data:", "blob:", "https:"];
-  if (options.isDev) imageSources.push("http:");
+  const imageSources = ["'self'", "data:", "blob:"];
+  if (r2Source) imageSources.push(r2Source);
+  for (const host of normalizeCspImageHosts(options.imageHosts)) imageSources.push(host);
+  const mediaSources = ["'self'", "blob:"];
+  if (r2Source) mediaSources.push(r2Source);
   const directives = [
     "default-src 'self'",
     `script-src ${scriptSources.join(" ")}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src ${imageSources.join(" ")}`,
     "font-src 'self' data:",
-    "media-src 'self' blob: https:",
+    `media-src ${mediaSources.join(" ")}`,
     `connect-src ${connectSources.join(" ")}`,
     "object-src 'none'",
     "frame-src 'none'",

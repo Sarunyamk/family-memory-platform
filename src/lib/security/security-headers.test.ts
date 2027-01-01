@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildContentSecurityPolicy, buildSecurityHeaders } from "./security-headers";
+import {
+  buildContentSecurityPolicy,
+  buildSecurityHeaders,
+  normalizeCspImageHosts,
+  parseCspImageHostsEnv,
+} from "./security-headers";
 
 describe("security headers", () => {
   it("builds production CSP with the realtime websocket origin and image allowlist", () => {
@@ -12,7 +17,10 @@ describe("security headers", () => {
     expect(csp).toContain("script-src 'self' 'unsafe-inline'");
     expect(csp).not.toContain("'unsafe-eval'");
     expect(csp).toContain("style-src 'self' 'unsafe-inline'");
-    expect(csp).toContain("img-src 'self' data: blob: https:");
+    expect(csp).toContain("img-src 'self' data: blob:");
+    expect(csp).not.toContain("img-src 'self' data: blob: https:");
+    expect(csp).toContain("media-src 'self' blob:");
+    expect(csp).not.toContain("media-src 'self' blob: https:");
     expect(csp).toContain(
       "connect-src 'self' wss://family-memory-realtime-dev.example.workers.dev",
     );
@@ -47,7 +55,8 @@ describe("security headers", () => {
     });
     expect(devCsp).toContain("script-src 'self' 'unsafe-inline' 'unsafe-eval'");
     expect(devCsp).toContain("connect-src 'self' ws: wss:");
-    expect(devCsp).toContain("img-src 'self' data: blob: https: http:");
+    expect(devCsp).toContain("img-src 'self' data: blob:");
+    expect(devCsp).not.toContain("http:");
     expect(devCsp).not.toContain("report-uri");
     expect(devCsp).not.toContain("report-to");
     const devHeaders = buildSecurityHeaders({
@@ -105,6 +114,10 @@ describe("security headers", () => {
     expect(csp).toContain(
       "connect-src 'self' wss://worker.example https://abc123def456.r2.cloudflarestorage.com",
     );
+    expect(csp).toContain(
+      "img-src 'self' data: blob: https://abc123def456.r2.cloudflarestorage.com",
+    );
+    expect(csp).toContain("media-src 'self' blob: https://abc123def456.r2.cloudflarestorage.com");
     const devCsp = buildContentSecurityPolicy({
       isDev: true,
       isHttps: false,
@@ -112,6 +125,9 @@ describe("security headers", () => {
     });
     expect(devCsp).toContain(
       "connect-src 'self' ws: wss: https://abc123def456.r2.cloudflarestorage.com",
+    );
+    expect(devCsp).toContain(
+      "img-src 'self' data: blob: https://abc123def456.r2.cloudflarestorage.com",
     );
     const rejected = buildContentSecurityPolicy({
       isDev: false,
@@ -125,6 +141,53 @@ describe("security headers", () => {
       r2AccountId: "",
     });
     expect(missing).not.toContain("r2.cloudflarestorage.com");
+  });
+
+  it("allows only explicit https image hosts in img-src and rejects unsafe values", () => {
+    const csp = buildContentSecurityPolicy({
+      isDev: false,
+      isHttps: true,
+      r2AccountId: "abc123def456",
+      imageHosts: [
+        "https://images.example.com",
+        "https://images.example.com/",
+        "https://CDN.Example.org:8443",
+      ],
+    });
+    expect(csp).toContain(
+      "img-src 'self' data: blob: https://abc123def456.r2.cloudflarestorage.com https://images.example.com https://cdn.example.org:8443",
+    );
+    const imgDirective =
+      csp
+        .split(";")
+        .map((part) => part.trim())
+        .find((part) => part.startsWith("img-src ")) ?? "";
+    expect(imgDirective.split(" ")).not.toContain("https:");
+    const rejected = buildContentSecurityPolicy({
+      isDev: false,
+      isHttps: false,
+      imageHosts: [
+        "http://insecure.example",
+        "https://images.example.com/path",
+        "https://user:pass@images.example.com",
+        "https://images.example.com?x=1",
+        "https://images.example.com; script-src *",
+        "https://*.example.com",
+        "",
+        "not-a-url",
+      ],
+    });
+    expect(rejected).toContain("img-src 'self' data: blob:;");
+  });
+
+  it("parses CSP_IMAGE_HOSTS as a comma-separated https origin list", () => {
+    expect(normalizeCspImageHosts([" https://a.example ", "https://a.example", "bad"])).toEqual([
+      "https://a.example",
+    ]);
+    expect(
+      parseCspImageHostsEnv("https://a.example, https://b.example/, http://bad.example"),
+    ).toEqual(["https://a.example", "https://b.example"]);
+    expect(parseCspImageHostsEnv(undefined)).toEqual([]);
   });
 
   it("can omit CSP when a proxy sets the per-request header", () => {

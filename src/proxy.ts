@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { CSRF_COOKIE_NAME } from "./lib/constants/auth";
 import { buildCsrfCookieOptions, resolveCsrfTokenForCookie } from "./lib/security/csrf";
-import { buildContentSecurityPolicy } from "./lib/security/security-headers";
+import { buildContentSecurityPolicy, parseCspImageHostsEnv } from "./lib/security/security-headers";
 
 function createNonce(): string {
   return globalThis.crypto.randomUUID().replace(/-/g, "");
@@ -22,6 +22,7 @@ export function proxy(request: NextRequest): NextResponse {
     isHttps,
     realtimeWorkerUrl: process.env.REALTIME_WORKER_URL,
     r2AccountId: process.env.R2_ACCOUNT_ID,
+    imageHosts: parseCspImageHostsEnv(process.env.CSP_IMAGE_HOSTS),
     appUrl,
     nonce,
   });
