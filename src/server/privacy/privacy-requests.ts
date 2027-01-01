@@ -87,12 +87,24 @@ function canonicalTargetRefs(refs: readonly PrivacyRequestTargetRef[]): string {
 }
 
 /** Open-request uniqueness key for (subject, type, targetRefs). */
+export function buildPrivacyRequestSubjectOpenKey(params: {
+  subjectKey: string;
+  type: PrivacyRequestType;
+  targetRefs: readonly PrivacyRequestTargetRef[];
+}): string {
+  return `${params.subjectKey}:${params.type}:${canonicalTargetRefs(params.targetRefs)}`;
+}
+
 export function buildPrivacyRequestOpenKey(params: {
   requesterUserId: string;
   type: PrivacyRequestType;
   targetRefs: readonly PrivacyRequestTargetRef[];
 }): string {
-  return `user:${params.requesterUserId}:${params.type}:${canonicalTargetRefs(params.targetRefs)}`;
+  return buildPrivacyRequestSubjectOpenKey({
+    subjectKey: `user:${params.requesterUserId}`,
+    type: params.type,
+    targetRefs: params.targetRefs,
+  });
 }
 
 export function toPrivacyRequestView(row: PrivacyRequest): PrivacyRequestView {
@@ -119,7 +131,7 @@ export function toPrivacyRequestView(row: PrivacyRequest): PrivacyRequestView {
   };
 }
 
-function privacyActorRoleSummary(actor: Pick<User, "status" | "platformRole">): string {
+export function privacyActorRoleSummary(actor: Pick<User, "status" | "platformRole">): string {
   return isPlatformSuperAdmin(actor) ? "platform_super_admin" : "user";
 }
 

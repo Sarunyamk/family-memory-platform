@@ -19,6 +19,10 @@ export const PRIVACY_REQUEST_CHANNELS = [
 ] as const;
 export type PrivacyRequestChannel = (typeof PRIVACY_REQUEST_CHANNELS)[number];
 
+/** Admin/Ops intake channels for requests received outside the app (ADR-0037). */
+export const PRIVACY_REQUEST_INTAKE_CHANNELS = ["email", "contact"] as const;
+export type PrivacyRequestIntakeChannel = (typeof PRIVACY_REQUEST_INTAKE_CHANNELS)[number];
+
 export const PRIVACY_REQUEST_STATES = [
   "received",
   "triage",
@@ -44,9 +48,17 @@ export type PrivacyRequestClosedState = (typeof PRIVACY_REQUEST_CLOSED_STATES)[n
 /** 7 calendar days (168 hours) from received per ADR-0037 / ADR-0041. */
 export const PRIVACY_REQUEST_SLA_HOURS = 168;
 export const PRIVACY_REQUEST_SUMMARY_MAX_LENGTH = 1000;
+export const PRIVACY_REQUEST_REASON_MAX_LENGTH = 500;
+export const PRIVACY_REQUEST_OUTCOME_CODE_MAX_LENGTH = 64;
+export const PRIVACY_REQUEST_OUTCOME_SUMMARY_MAX_LENGTH = 1000;
 export const PRIVACY_REQUEST_TARGET_REFS_MAX = 20;
 export const PRIVACY_REQUEST_TARGET_RESOURCE_TYPE_MAX_LENGTH = 64;
 export const PRIVACY_REQUEST_TARGET_RESOURCE_ID_MAX_LENGTH = 128;
+export const PRIVACY_REQUEST_LIST_DEFAULT_LIMIT = 20;
+export const PRIVACY_REQUEST_LIST_MAX_LIMIT = 100;
+
+/** Staff assignment recorded when a Super Admin picks up a received request. */
+export const PRIVACY_REQUEST_DEFAULT_ASSIGNED_ROLE = "platform_super_admin";
 
 export const PRIVACY_REQUEST_AUDIT_ACTIONS = {
   created: "privacy_request_created",

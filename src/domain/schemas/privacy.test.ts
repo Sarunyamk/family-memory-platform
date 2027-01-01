@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { createMyPrivacyRequestInputSchema, withdrawMyPrivacyRequestInputSchema } from "./privacy";
+import {
+  awaitRequesterPrivacyRequestInputSchema,
+  createAdminPrivacyRequestInputSchema,
+  createMyPrivacyRequestInputSchema,
+  listAdminPrivacyRequestsQuerySchema,
+  rejectPrivacyRequestInputSchema,
+  resolvePrivacyRequestInputSchema,
+  triagePrivacyRequestInputSchema,
+  withdrawMyPrivacyRequestInputSchema,
+} from "./privacy";
 
 describe("privacy request schemas", () => {
   it("accepts valid create inputs and normalizes trims", () => {
@@ -67,5 +76,122 @@ describe("privacy request schemas", () => {
       withdrawMyPrivacyRequestInputSchema.parse({ expectedRequestRevision: 1, extra: true }),
     ).toThrow();
     expect(() => withdrawMyPrivacyRequestInputSchema.parse({})).toThrow();
+  });
+
+  it("validates admin intake inputs restricted to email/contact channels", () => {
+    expect(
+      createAdminPrivacyRequestInputSchema.parse({
+        type: "correction",
+        channel: "email",
+        subjectMemberId: "11111111-1111-4111-8111-111111111111",
+        targetRefs: [{ resourceType: "member", resourceId: "m-1" }],
+        summary: "  ขอแก้ไขชื่อ  ",
+      }),
+    ).toEqual({
+      type: "correction",
+      channel: "email",
+      subjectMemberId: "11111111-1111-4111-8111-111111111111",
+      targetRefs: [{ resourceType: "member", resourceId: "m-1" }],
+      summary: "ขอแก้ไขชื่อ",
+    });
+    expect(
+      createAdminPrivacyRequestInputSchema.parse({ type: "other", channel: "contact" }),
+    ).toEqual({ type: "other", channel: "contact" });
+    expect(() =>
+      createAdminPrivacyRequestInputSchema.parse({ type: "other", channel: "in_app_user" }),
+    ).toThrow();
+    expect(() =>
+      createAdminPrivacyRequestInputSchema.parse({
+        type: "other",
+        channel: "email",
+        subjectMemberId: "not-a-uuid",
+      }),
+    ).toThrow();
+    expect(() =>
+      createAdminPrivacyRequestInputSchema.parse({
+        type: "other",
+        channel: "email",
+        requesterUserId: "11111111-1111-4111-8111-111111111111",
+      }),
+    ).toThrow();
+  });
+
+  it("validates admin transition inputs and outcome requirements", () => {
+    expect(triagePrivacyRequestInputSchema.parse({ expectedRequestRevision: 1 })).toEqual({
+      expectedRequestRevision: 1,
+    });
+    expect(
+      awaitRequesterPrivacyRequestInputSchema.parse({
+        expectedRequestRevision: 2,
+        reason: "  รอผู้ขอยืนยันตัวตน  ",
+      }),
+    ).toEqual({ expectedRequestRevision: 2, reason: "รอผู้ขอยืนยันตัวตน" });
+    expect(() =>
+      awaitRequesterPrivacyRequestInputSchema.parse({ expectedRequestRevision: 2, reason: "  " }),
+    ).toThrow();
+    expect(
+      resolvePrivacyRequestInputSchema.parse({
+        expectedRequestRevision: 4,
+        outcomeCode: "export_ready",
+        outcomeSummary: "  พร้อมดาวน์โหลด  ",
+      }),
+    ).toEqual({
+      expectedRequestRevision: 4,
+      outcomeCode: "export_ready",
+      outcomeSummary: "พร้อมดาวน์โหลด",
+    });
+    expect(() => resolvePrivacyRequestInputSchema.parse({ expectedRequestRevision: 4 })).toThrow();
+    expect(() =>
+      resolvePrivacyRequestInputSchema.parse({
+        expectedRequestRevision: 4,
+        outcomeCode: "x".repeat(65),
+      }),
+    ).toThrow();
+    expect(
+      rejectPrivacyRequestInputSchema.parse({
+        expectedRequestRevision: 3,
+        outcomeSummary: "นอกขอบเขตที่ให้บริการ",
+        reason: "duplicate_out_of_scope",
+      }),
+    ).toEqual({
+      expectedRequestRevision: 3,
+      outcomeSummary: "นอกขอบเขตที่ให้บริการ",
+      reason: "duplicate_out_of_scope",
+    });
+    expect(
+      rejectPrivacyRequestInputSchema.parse({
+        expectedRequestRevision: 3,
+        outcomeCode: "not_eligible",
+      }),
+    ).toEqual({ expectedRequestRevision: 3, outcomeCode: "not_eligible" });
+    expect(() => rejectPrivacyRequestInputSchema.parse({ expectedRequestRevision: 3 })).toThrow();
+    expect(() =>
+      rejectPrivacyRequestInputSchema.parse({
+        expectedRequestRevision: 3,
+        outcomeCode: "not_eligible",
+        extra: true,
+      }),
+    ).toThrow();
+  });
+
+  it("validates admin list filters, pagination bounds, and rejects unknown query keys", () => {
+    expect(
+      listAdminPrivacyRequestsQuerySchema.parse({
+        state: "received",
+        type: "deletion",
+        requesterKind: "contact",
+        limit: "20",
+      }),
+    ).toEqual({
+      state: "received",
+      type: "deletion",
+      requesterKind: "contact",
+      limit: 20,
+    });
+    expect(() => listAdminPrivacyRequestsQuerySchema.parse({ state: "closed" })).toThrow();
+    expect(() => listAdminPrivacyRequestsQuerySchema.parse({ limit: "101" })).toThrow();
+    expect(() => listAdminPrivacyRequestsQuerySchema.parse({ limit: "0" })).toThrow();
+    expect(() => listAdminPrivacyRequestsQuerySchema.parse({ unknown: "1" })).toThrow();
+    expect(() => listAdminPrivacyRequestsQuerySchema.parse({ familyId: "not-a-uuid" })).toThrow();
   });
 });

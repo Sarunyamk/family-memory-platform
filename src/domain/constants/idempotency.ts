@@ -106,4 +106,11 @@ export const IDEMPOTENCY_ACTIONS = {
   groupTreeRootSet: "families.groups.tree.root.set",
   createPrivacyRequest: "me.privacyRequests.create",
   withdrawPrivacyRequest: "me.privacyRequests.withdraw",
+  createAdminPrivacyRequest: "admin.privacyRequests.create",
+  triagePrivacyRequest: "admin.privacyRequests.triage",
+  awaitRequesterPrivacyRequest: "admin.privacyRequests.awaitRequester",
+  startPrivacyRequest: "admin.privacyRequests.start",
+  resolvePrivacyRequest: "admin.privacyRequests.resolve",
+  rejectPrivacyRequest: "admin.privacyRequests.reject",
+  withdrawAdminPrivacyRequest: "admin.privacyRequests.withdraw",
 } as const;
