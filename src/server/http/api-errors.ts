@@ -112,6 +112,14 @@ export function usernameTakenError(): ApiError {
   });
 }
 
+export function privacyRequestOpenError(): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.privacyRequestOpen,
+    message: API_ERROR_MESSAGES.privacyRequestOpen,
+  });
+}
+
 function conflictError(code: string, message: string): ApiError {
   return new ApiError({ status: 409, code, message });
 }

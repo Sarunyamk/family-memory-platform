@@ -104,4 +104,6 @@ export const IDEMPOTENCY_ACTIONS = {
   boardMediaUploadInitiate: "families.boards.mediaUploads.initiate",
   treeRootSet: "families.tree.root.set",
   groupTreeRootSet: "families.groups.tree.root.set",
+  createPrivacyRequest: "me.privacyRequests.create",
+  withdrawPrivacyRequest: "me.privacyRequests.withdraw",
 } as const;

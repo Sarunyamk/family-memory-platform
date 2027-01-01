@@ -1,0 +1,62 @@
+import { randomUUID } from "node:crypto";
+import { IDEMPOTENCY_ACTIONS } from "@/domain/constants/idempotency";
+import { withdrawMyPrivacyRequestInputSchema } from "@/domain/schemas/privacy";
+import { requireCurrentUserSession } from "@/server/auth/current-session";
+import { getPrisma } from "@/server/db/prisma";
+import { apiJsonResponse } from "@/server/http/api-json-response";
+import { guardMutationOrigin } from "@/server/http/guard-mutation-origin";
+import { parseRequestInput } from "@/server/http/parse-request-input";
+import { readJsonBody } from "@/server/http/read-json-body";
+import { runApiRoute } from "@/server/http/run-api-route";
+import { executeIdempotentMutation } from "@/server/idempotency/execute-idempotent-mutation";
+import {
+  assertOwnPrivacyRequestAccess,
+  withdrawOwnPrivacyRequest,
+} from "@/server/privacy/privacy-requests";
+
+export const dynamic = "force-dynamic";
+
+type Context = { params: Promise<{ requestId: string }> };
+
+export async function POST(request: Request, context: Context): Promise<Response> {
+  const requestId = randomUUID();
+  return runApiRoute(request, requestId, async () => {
+    const originError = guardMutationOrigin(request, requestId);
+    if (originError) return originError;
+
+    const db = getPrisma();
+    const { user: actor } = await requireCurrentUserSession(request, db);
+    const { requestId: privacyRequestId } = await context.params;
+    const body = await readJsonBody(request);
+    const input = parseRequestInput(withdrawMyPrivacyRequestInputSchema, body);
+    const outcome = await executeIdempotentMutation({
+      db,
+      request,
+      actorId: actor.id,
+      action: IDEMPOTENCY_ACTIONS.withdrawPrivacyRequest,
+      idempotencyClass: "K2",
+      required: true,
+      payload: { privacyRequestId, ...input },
+      targetContext: privacyRequestId,
+      authorizeReplay: async () => {
+        await assertOwnPrivacyRequestAccess({ db, actor, requestId: privacyRequestId });
+      },
+      execute: async () => {
+        const data = await withdrawOwnPrivacyRequest({
+          db,
+          actor,
+          requestId: privacyRequestId,
+          input,
+          auditRequestId: requestId,
+        });
+        return {
+          data,
+          status: 200,
+          resourceId: data.requestId,
+          revision: data.requestRevision,
+        };
+      },
+    });
+    return apiJsonResponse(outcome.data, requestId, outcome.status);
+  });
+}

@@ -143,6 +143,8 @@ model User {
   quotaDecisions             QuotaRequest[]       @relation("QuotaRequestDecider")
   storageRequests            StorageRequest[]     @relation("StorageRequestRequester")
   storageRequestDecisions    StorageRequest[]     @relation("StorageRequestDecider")
+  privacyRequestsRequester   PrivacyRequest[]     @relation("PrivacyRequestRequester")
+  privacyRequestsSubmitted   PrivacyRequest[]     @relation("PrivacyRequestSubmittedBy")
   ownedMembers               Member[]             @relation("MemberOwner")
   custodianMembers           Member[]             @relation("MemberCustodian")
   createdMembers             Member[]             @relation("MemberCreatedBy")
@@ -314,6 +316,7 @@ model Family {
   storagePool         StoragePool?
   storageReservations StorageReservation[]
   storageRequests     StorageRequest[]
+  privacyRequests     PrivacyRequest[] @relation("PrivacyRequestFamily")
   members             Member[]
   relationships       Relationship[]
   siblingOrders       SiblingOrder[]
@@ -813,6 +816,84 @@ model StorageRequest {
   @@map("storage_request")
 }
 
+// ---------- Privacy requests (IT-018) ----------
+
+enum PrivacyRequestType {
+  access_export
+  correction
+  deletion
+  hide
+  consent_withdraw
+  other
+
+  @@map("privacy_request_type")
+}
+
+enum PrivacyRequestRequesterKind {
+  user
+  member_without_user
+  contact
+
+  @@map("privacy_request_requester_kind")
+}
+
+enum PrivacyRequestChannel {
+  in_app_user
+  in_app_family
+  email
+  contact
+
+  @@map("privacy_request_channel")
+}
+
+enum PrivacyRequestState {
+  received
+  triage
+  awaiting_requester
+  in_progress
+  resolved
+  rejected
+  withdrawn
+
+  @@map("privacy_request_state")
+}
+
+model PrivacyRequest {
+  id                String                      @id @default(uuid()) @db.Uuid
+  type              PrivacyRequestType
+  requesterKind     PrivacyRequestRequesterKind
+  requesterUserId   String?                     @db.Uuid
+  requester         User?                       @relation("PrivacyRequestRequester", fields: [requesterUserId], references: [id], onDelete: SetNull)
+  subjectMemberId   String?                     @db.Uuid
+  subjectMember     Member?                     @relation("PrivacyRequestSubjectMember", fields: [subjectMemberId], references: [id], onDelete: SetNull)
+  familyId          String?                     @db.Uuid
+  family            Family?                     @relation("PrivacyRequestFamily", fields: [familyId], references: [id], onDelete: SetNull)
+  submittedByUserId String?                     @db.Uuid
+  submittedBy       User?                       @relation("PrivacyRequestSubmittedBy", fields: [submittedByUserId], references: [id], onDelete: SetNull)
+  channel           PrivacyRequestChannel
+  targetRefs        Json
+  summary           String?
+  state             PrivacyRequestState         @default(received)
+  assignedRole      String?
+  slaTargetAt       DateTime?                   @db.Timestamptz(3)
+  slaPausedAt       DateTime?                   @db.Timestamptz(3)
+  slaPauseUsed      Boolean                     @default(false)
+  firstResponseAt   DateTime?                   @db.Timestamptz(3)
+  resolvedAt        DateTime?                   @db.Timestamptz(3)
+  outcomeCode       String?
+  outcomeSummary    String?
+  openKey           String?                     @unique
+  requestRevision   Int                         @default(1)
+  createdAt         DateTime                    @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime                    @updatedAt @db.Timestamptz(3)
+
+  @@index([requesterUserId, createdAt])
+  @@index([familyId, state])
+  @@index([subjectMemberId])
+  @@index([state, slaTargetAt])
+  @@map("privacy_request")
+}
+
 // ---------- Members, profile custody, relationships, sibling order, tree roots (IT-008) ----------
 
 enum MemberLifeStatus {
@@ -893,6 +974,7 @@ model Member {
   memoryTags        MemoryTag[]
   memoryTagGuards   MemoryTagGuard[]
   boardTaggedObjects BoardObject[]  @relation("BoardObjectMemberTag")
+  privacyRequestsSubject PrivacyRequest[] @relation("PrivacyRequestSubjectMember")
 
   @@unique([familyId, ownerUserId])
   @@index([familyId, deletedAt])
