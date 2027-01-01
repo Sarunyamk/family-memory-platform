@@ -20,6 +20,23 @@ describe("FamilyCard", () => {
     expect(html).not.toContain("/access");
     expect(html).not.toContain("/invitations");
     expect(html).not.toContain("/audit");
+    expect(html).not.toContain("/privacy-requests");
+  });
+
+  it("shows the family privacy request link to Family Owners/Editors only", () => {
+    const editorHtml = renderToStaticMarkup(
+      <FamilyCard family={{ ...family, roles: ["family_editor"] }} canManage={false} />,
+    );
+    expect(editorHtml).toContain(
+      'href="/families/11111111-1111-4111-8111-111111111111/privacy-requests"',
+    );
+    expect(editorHtml).toContain("คำขอความเป็นส่วนตัว");
+    expect(editorHtml).not.toContain("/settings");
+    const ownerHtml = renderToStaticMarkup(
+      <FamilyCard family={{ ...family, roles: ["family_owner"] }} canManage />,
+    );
+    expect(ownerHtml).toContain("/privacy-requests");
+    expect(ownerHtml).toContain("/settings");
   });
 
   it("shows settings, access, and audit links to managers", () => {

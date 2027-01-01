@@ -11,6 +11,7 @@ import {
 import { resolveFamilyRoleLabel } from "@/lib/labels/resolve-family-role-label";
 import type { ViewerFamilyContext } from "@/server/families/viewer-context";
 import { FAMILY_CONTENT } from "../constants/family-content";
+import { canHelpFamilyPrivacyRequests } from "../utils/can-help-family-privacy-requests";
 
 export function FamilyCard({
   family,
@@ -66,6 +67,11 @@ export function FamilyCard({
         <ButtonLink href={`/families/${family.id}/quotas`} variant="ghost">
           {FAMILY_CONTENT.familyQuotasLinkLabel}
         </ButtonLink>
+        {canHelpFamilyPrivacyRequests(family.roles) ? (
+          <ButtonLink href={`/families/${family.id}/privacy-requests`} variant="ghost">
+            {FAMILY_CONTENT.familyPrivacyRequestsLinkLabel}
+          </ButtonLink>
+        ) : null}
         {canManage ? (
           <>
             <ButtonLink href={`/families/${family.id}/settings`} variant="ghost">
