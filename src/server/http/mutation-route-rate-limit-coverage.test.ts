@@ -14,6 +14,10 @@ const ALLOWED_EXEMPTIONS = new Map([
     "Bearer-authenticated internal maintenance endpoint; no user session",
   ],
   [
+    "internal/exports/cleanup/route.ts",
+    "Bearer-authenticated internal export cleanup endpoint; no user session",
+  ],
+  [
     "auth/[...all]/route.ts",
     "Better Auth auth endpoints enforce their own DB rate limits in handleAuthRequest",
   ],
@@ -73,7 +77,7 @@ describe("mutation route per-user rate-limit coverage", () => {
     expect(sessionSource).toMatch(
       /guardMutationUserRateLimit\s*\(\s*request\s*,\s*db\s*,\s*current\.user\.id\s*\)/,
     );
-    expect(ALLOWED_EXEMPTIONS.size).toBe(7);
+    expect(ALLOWED_EXEMPTIONS.size).toBe(8);
   });
 
   it("keeps the public user recovery-codes exemption wired to its dedicated rate-limit bucket", () => {

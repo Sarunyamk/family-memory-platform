@@ -12,6 +12,7 @@ import { acquireTransactionAdvisoryLock } from "@/server/db/advisory-lock";
 import { DB_TRANSACTION_OPTIONS } from "@/server/db/transaction-options";
 import type { DbClient } from "@/server/families/family-access";
 import { exportAlreadyActiveError } from "@/server/http/api-errors";
+import type { MediaObjectStorage } from "@/server/media/media-object-storage";
 
 export function bytesToSafeNumberOrNull(value: bigint | null): number | null {
   if (value === null) return null;
@@ -27,7 +28,12 @@ export function exportActorRoleSummary(actor: Pick<User, "platformRole">): strin
 
 export async function expireOverdueExportsForActor(
   db: DbClient,
-  params: { actorUserId: string; requestId: string; now: Date },
+  params: {
+    actorUserId: string;
+    requestId: string;
+    now: Date;
+    storage?: MediaObjectStorage;
+  },
 ): Promise<void> {
   const overdue = await db.exportJob.findMany({
     where: {
@@ -35,7 +41,14 @@ export async function expireOverdueExportsForActor(
       status: { in: [...EXPORT_ACTIVE_STATUSES] },
       expiresAt: { lte: params.now },
     },
-    select: { id: true, kind: true, format: true, status: true, familyId: true },
+    select: {
+      id: true,
+      kind: true,
+      format: true,
+      status: true,
+      familyId: true,
+      artifactKey: true,
+    },
   });
   for (const row of overdue) {
     const updated = await db.exportJob.updateMany({
@@ -48,6 +61,19 @@ export async function expireOverdueExportsForActor(
       data: { status: "expired", updatedAt: params.now },
     });
     if (updated.count !== 1) continue;
+    let artifactDeleted = false;
+    if (row.artifactKey && params.storage) {
+      try {
+        await params.storage.deleteObject({ key: row.artifactKey });
+        await db.exportJob.updateMany({
+          where: { id: row.id, artifactKey: row.artifactKey },
+          data: { artifactKey: null, artifactBytes: null, updatedAt: params.now },
+        });
+        artifactDeleted = true;
+      } catch {
+        artifactDeleted = false;
+      }
+    }
     await writeAuditEvent(db, {
       action: EXPORT_AUDIT_ACTIONS.expire,
       actorUserId: null,
@@ -62,6 +88,7 @@ export async function expireOverdueExportsForActor(
         format: row.format,
         previousStatus: row.status,
         expiredAt: params.now.toISOString(),
+        artifactDeleted,
       },
     });
   }

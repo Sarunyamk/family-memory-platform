@@ -59,6 +59,8 @@ const serverEnvSchema = z.object({
   REALTIME_WORKER_URL: blankOptionalHttpUrl,
   REALTIME_TICKET_SECRET: blankOptionalSecret,
   REALTIME_INTERNAL_SECRET: blankOptionalSecret,
+  // Optional Bearer secret for the internal export artifact cleanup hook.
+  EXPORT_CLEANUP_SECRET: blankOptionalSecret,
   FFMPEG_PATH: z.string().min(1).optional(),
   FFPROBE_PATH: z.string().min(1).optional(),
   SYSTEM_STORAGE_CAP_BYTES: systemStorageCapBytesSchema.optional(),

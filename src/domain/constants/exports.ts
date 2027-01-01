@@ -20,6 +20,8 @@ export const EXPORT_MAX_MEDIA_FILES = 200;
 
 export const EXPORT_LIST_DEFAULT_LIMIT = 20;
 export const EXPORT_LIST_MAX_LIMIT = 100;
+export const EXPORT_CLEANUP_DEFAULT_BATCH = 50;
+export const EXPORT_CLEANUP_MAX_BATCH = 200;
 
 export const EXPORT_ZIP_MIME_TYPE = "application/zip";
 
@@ -30,6 +32,7 @@ export const EXPORT_AUDIT_ACTIONS = {
   expire: "export_expire",
   invalidate: "export_invalidate",
   failed: "export_failed",
+  cleanup: "export_cleanup",
 } as const;
 
 export const EXPORT_FAILURE_CODES = {

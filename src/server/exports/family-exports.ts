@@ -264,7 +264,7 @@ export async function downloadFamilyExport(params: {
     }
     throw error;
   }
-  await expireOverdueExportsForActor(db, { actorUserId: actor.id, requestId, now });
+  await expireOverdueExportsForActor(db, { actorUserId: actor.id, requestId, now, storage });
   const row = await db.exportJob.findFirst({
     where: { id: exportId, actorUserId: actor.id, familyId, kind: "family" },
   });
@@ -339,7 +339,16 @@ export async function downloadFamilyExport(params: {
       return true;
     }, DB_TRANSACTION_OPTIONS);
     if (invalidated && row.artifactKey) {
-      await storage.deleteObject({ key: row.artifactKey }).catch(() => undefined);
+      const artifactKey = row.artifactKey;
+      await storage
+        .deleteObject({ key: artifactKey })
+        .then(async () => {
+          await db.exportJob.updateMany({
+            where: { id: row.id, artifactKey },
+            data: { artifactKey: null, artifactBytes: null, updatedAt: now },
+          });
+        })
+        .catch(() => undefined);
     }
     if (!invalidated) await auditDeny("source_changed");
     throw exportInvalidatedError();

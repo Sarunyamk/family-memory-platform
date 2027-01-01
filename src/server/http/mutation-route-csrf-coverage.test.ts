@@ -14,6 +14,10 @@ const ALLOWED_EXEMPTIONS = new Map([
     "Bearer-authenticated internal maintenance endpoint; no cookie/session auth",
   ],
   [
+    "internal/exports/cleanup/route.ts",
+    "Bearer-authenticated internal export cleanup endpoint; no cookie/session auth",
+  ],
+  [
     "auth/[...all]/route.ts",
     "handleAuthRequest enforces origin + CSRF before delegating to Better Auth",
   ],
