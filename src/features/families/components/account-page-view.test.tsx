@@ -17,6 +17,13 @@ describe("AccountPageView", () => {
     expect(html).not.toContain("ชุดรหัสกู้คืนถูกสร้างแล้ว");
   });
 
+  it("links to the own privacy requests page for every active user", () => {
+    const html = renderToStaticMarkup(<AccountPageView viewer={viewer} displayName="สมชาย" />);
+    expect(html).toContain("คำขอความเป็นส่วนตัว");
+    expect(html).toContain('href="/account/privacy-requests"');
+    expect(html).toContain("จัดการคำขอความเป็นส่วนตัว");
+  });
+
   it("links Super Admin viewers to account and storage administration pages", () => {
     const html = renderToStaticMarkup(
       <AccountPageView

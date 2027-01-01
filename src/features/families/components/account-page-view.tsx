@@ -63,6 +63,17 @@ export function AccountPageView({ viewer, displayName }: AccountPageViewProps) {
           </ButtonLink>
         </CardFooter>
       </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle as="h2">{FAMILY_CONTENT.privacyRequestsTitle}</CardTitle>
+          <CardDescription>{FAMILY_CONTENT.privacyRequestsDescription}</CardDescription>
+        </CardHeader>
+        <CardFooter>
+          <ButtonLink href="/account/privacy-requests" variant="secondary">
+            {FAMILY_CONTENT.privacyRequestsLinkLabel}
+          </ButtonLink>
+        </CardFooter>
+      </Card>
       <section aria-labelledby="account-families-heading" className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <h2

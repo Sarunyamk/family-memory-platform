@@ -37,6 +37,9 @@ export const FAMILY_CONTENT = {
   recoveryCodesTitle: "รหัสกู้คืนบัญชี",
   recoveryCodesDescription: "สร้างและจัดการชุดรหัสกู้คืน 10 รหัสสำหรับกู้คืนบัญชีด้วยตนเอง",
   recoveryCodesLinkLabel: "จัดการรหัสกู้คืนบัญชี",
+  privacyRequestsTitle: "คำขอความเป็นส่วนตัว",
+  privacyRequestsDescription: "ยื่นคำขอเกี่ยวกับข้อมูลส่วนตัว ตรวจสอบสถานะ และยกเลิกคำขอที่ยังเปิดอยู่",
+  privacyRequestsLinkLabel: "จัดการคำขอความเป็นส่วนตัว",
   accountFamiliesTitle: "ครอบครัวของคุณ",
   accountFamiliesDescription: "เลือกครอบครัวเพื่อดูรายชื่อสมาชิกและโปรไฟล์",
 } as const;
