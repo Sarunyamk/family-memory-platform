@@ -4,6 +4,7 @@ import { loadFamilyPageContext } from "@/features/families/server/load-family-pa
 import { QuotaExplorer } from "@/features/quotas/components/quota-explorer";
 import { QUOTA_CONTENT } from "@/features/quotas/constants/quotas-content";
 import { loadFamilyQuotasPageData } from "@/features/quotas/server/load-family-quotas-page-data";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ type FamilyQuotasPageProps = {
   params: Promise<{ familyId: string }>;
 };
 
-export default async function FamilyQuotasPage({ params }: FamilyQuotasPageProps) {
+async function FamilyQuotasPage({ params }: FamilyQuotasPageProps) {
   const { familyId } = await params;
   const context = await loadFamilyPageContext({
     familyId,
@@ -58,3 +59,5 @@ export default async function FamilyQuotasPage({ params }: FamilyQuotasPageProps
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/families/[familyId]/quotas", FamilyQuotasPage);

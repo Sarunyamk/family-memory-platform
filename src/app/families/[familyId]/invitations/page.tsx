@@ -5,6 +5,7 @@ import { loadFamilyPageContext } from "@/features/families/server/load-family-pa
 import { FamilyInvitationsExplorer } from "@/features/invitations/components/family-invitations-explorer";
 import { FAMILY_INVITATIONS_CONTENT } from "@/features/invitations/constants/family-invitations-content";
 import { loadFamilyInvitationsPageData } from "@/features/invitations/server/load-family-invitations-page-data";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,7 @@ type FamilyInvitationsPageProps = {
   params: Promise<{ familyId: string }>;
 };
 
-export default async function FamilyInvitationsPage({ params }: FamilyInvitationsPageProps) {
+async function FamilyInvitationsPage({ params }: FamilyInvitationsPageProps) {
   const { familyId } = await params;
   const context = await loadFamilyPageContext({
     familyId,
@@ -65,3 +66,5 @@ export default async function FamilyInvitationsPage({ params }: FamilyInvitation
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/families/[familyId]/invitations", FamilyInvitationsPage);

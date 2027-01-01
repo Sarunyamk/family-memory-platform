@@ -6,6 +6,7 @@ import { MemberProfileForm } from "@/features/members/components/member-profile-
 import { MEMBER_MANAGEMENT_CONTENT } from "@/features/members/constants/member-management-content";
 import { loadMemberEditPageData } from "@/features/members/server/load-member-edit-page-data";
 import { memberProfileToFormValues } from "@/features/members/utils/member-profile-form";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,7 @@ type FamilyMemberEditPageProps = {
   params: Promise<{ familyId: string; memberId: string }>;
 };
 
-export default async function FamilyMemberEditPage({ params }: FamilyMemberEditPageProps) {
+async function FamilyMemberEditPage({ params }: FamilyMemberEditPageProps) {
   const { familyId, memberId } = await params;
   const context = await loadFamilyPageContext({
     familyId,
@@ -61,3 +62,8 @@ export default async function FamilyMemberEditPage({ params }: FamilyMemberEditP
     notFound()
   );
 }
+
+export default withPageAccessLog(
+  "/families/[familyId]/members/[memberId]/edit",
+  FamilyMemberEditPage,
+);

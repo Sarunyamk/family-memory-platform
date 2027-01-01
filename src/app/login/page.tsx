@@ -7,6 +7,7 @@ import { LOGIN_CONTENT } from "@/features/auth/constants/login-content";
 import { redirectIfSignedIn } from "@/features/auth/server/redirect-if-signed-in";
 import { resolveSafeNextPath } from "@/features/auth/utils/resolve-safe-next-path";
 import { getViewerSession } from "@/server/auth/viewer-session";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ type LoginPageProps = {
   searchParams: Promise<{ next?: string | string[] }>;
 };
 
-export default async function LoginPage({ searchParams }: LoginPageProps) {
+async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
   const rawNext = Array.isArray(params.next) ? params.next[0] : params.next;
   const nextPath = resolveSafeNextPath(rawNext);
@@ -36,3 +37,5 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     </AuthScreenLayout>
   );
 }
+
+export default withPageAccessLog("/login", LoginPage);

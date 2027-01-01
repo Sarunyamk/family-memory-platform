@@ -9,10 +9,11 @@ import { HomeStory } from "@/features/home/components/home-story";
 import { getViewerSession } from "@/server/auth/viewer-session";
 import { getPrisma } from "@/server/db/prisma";
 import { getViewerContext } from "@/server/families/viewer-context";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
+async function HomePage() {
   const session = await getViewerSession();
   const viewer = session ? await getViewerContext({ db: getPrisma(), actor: session.user }) : null;
 
@@ -42,3 +43,5 @@ export default async function HomePage() {
     </main>
   );
 }
+
+export default withPageAccessLog("/", HomePage);

@@ -8,6 +8,7 @@ import { MEMBER_LIFE_STATUS_FILTER_OPTIONS } from "@/features/members/constants/
 import { MEMBER_MANAGEMENT_CONTENT } from "@/features/members/constants/member-management-content";
 import { loadMemberListPageData } from "@/features/members/server/load-member-list-page-data";
 import { buildGenerationFilterOptions } from "@/features/members/utils/build-generation-filter-options";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ type FamilyMembersPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default async function FamilyMembersPage({ params, searchParams }: FamilyMembersPageProps) {
+async function FamilyMembersPage({ params, searchParams }: FamilyMembersPageProps) {
   const { familyId } = await params;
   const resolvedSearchParams = await searchParams;
   const deletedNotice = resolvedSearchParams.memberDeleted === "1";
@@ -75,3 +76,5 @@ export default async function FamilyMembersPage({ params, searchParams }: Family
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/families/[familyId]/members", FamilyMembersPage);

@@ -5,6 +5,7 @@ import { FamilySettingsForm } from "@/features/families/components/family-settin
 import { FAMILY_SETTINGS_CONTENT } from "@/features/families/constants/family-settings-content";
 import { loadFamilyPageContext } from "@/features/families/server/load-family-page";
 import { canManageFamilySettings } from "@/features/families/utils/can-manage-family-settings";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,7 @@ type FamilySettingsPageProps = {
   params: Promise<{ familyId: string }>;
 };
 
-export default async function FamilySettingsPage({ params }: FamilySettingsPageProps) {
+async function FamilySettingsPage({ params }: FamilySettingsPageProps) {
   const { familyId } = await params;
   const context = await loadFamilyPageContext({
     familyId,
@@ -64,3 +65,5 @@ export default async function FamilySettingsPage({ params }: FamilySettingsPageP
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/families/[familyId]/settings", FamilySettingsPage);

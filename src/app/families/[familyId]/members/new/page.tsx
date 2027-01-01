@@ -5,6 +5,7 @@ import { MemberProfileForm } from "@/features/members/components/member-profile-
 import { MEMBER_MANAGEMENT_CONTENT } from "@/features/members/constants/member-management-content";
 import { loadMemberCreatePageData } from "@/features/members/server/load-member-create-page-data";
 import { EMPTY_MEMBER_PROFILE_FORM_VALUES } from "@/features/members/utils/member-profile-form";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,7 @@ type FamilyMemberCreatePageProps = {
   params: Promise<{ familyId: string }>;
 };
 
-export default async function FamilyMemberCreatePage({ params }: FamilyMemberCreatePageProps) {
+async function FamilyMemberCreatePage({ params }: FamilyMemberCreatePageProps) {
   const { familyId } = await params;
   const context = await loadFamilyPageContext({
     familyId,
@@ -58,3 +59,5 @@ export default async function FamilyMemberCreatePage({ params }: FamilyMemberCre
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/families/[familyId]/members/new", FamilyMemberCreatePage);

@@ -1,7 +1,7 @@
 import { logServerInfo } from "@/server/observability/server-logger";
 import { getAccessLogActorId } from "./access-log-context";
 
-export type ApiAccessOutcome = "success" | "redirect" | "client_error" | "server_error";
+export type AccessLogOutcome = "success" | "redirect" | "client_error" | "server_error";
 
 const UUID_PATTERN = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 const RESET_PASSWORD_TOKEN_PATTERN = /^(\/api\/auth\/reset-password)\/[^/]+/i;
@@ -11,7 +11,7 @@ export function normalizeAccessLogRoute(url: URL): string {
   return redactedAuthPath.replace(UUID_PATTERN, ":id");
 }
 
-export function classifyAccessOutcome(status: number): ApiAccessOutcome {
+export function classifyAccessOutcome(status: number): AccessLogOutcome {
   if (status >= 500) return "server_error";
   if (status >= 400) return "client_error";
   if (status >= 300) return "redirect";

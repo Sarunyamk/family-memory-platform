@@ -4,6 +4,7 @@ import { loadFamilyPageContext } from "@/features/families/server/load-family-pa
 import { MediaLibraryExplorer } from "@/features/media/components/media-library-explorer";
 import { MEDIA_LIBRARY_CONTENT } from "@/features/media/constants/media-library-content";
 import { loadMediaLibraryPageData } from "@/features/media/server/load-media-library-page-data";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ type FamilyMediaPageProps = {
   params: Promise<{ familyId: string }>;
 };
 
-export default async function FamilyMediaPage({ params }: FamilyMediaPageProps) {
+async function FamilyMediaPage({ params }: FamilyMediaPageProps) {
   const { familyId } = await params;
   const context = await loadFamilyPageContext({
     familyId,
@@ -49,3 +50,5 @@ export default async function FamilyMediaPage({ params }: FamilyMediaPageProps) 
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/families/[familyId]/media", FamilyMediaPage);

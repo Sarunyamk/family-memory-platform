@@ -5,10 +5,11 @@ import { MyPrivacyRequestsExplorer } from "@/features/privacy-requests/component
 import { PRIVACY_REQUESTS_CONTENT } from "@/features/privacy-requests/constants/privacy-requests-content";
 import { getPrisma } from "@/server/db/prisma";
 import { listOwnPrivacyRequests } from "@/server/privacy/privacy-requests";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
-export default async function AccountPrivacyRequestsPage() {
+async function AccountPrivacyRequestsPage() {
   const { session, viewer } = await loadViewerPageContext("/account/privacy-requests");
   const initialRequests = await listOwnPrivacyRequests({ db: getPrisma(), actor: session.user });
   return (
@@ -37,3 +38,5 @@ export default async function AccountPrivacyRequestsPage() {
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/account/privacy-requests", AccountPrivacyRequestsPage);

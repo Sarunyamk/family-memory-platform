@@ -5,10 +5,11 @@ import { ADMIN_PRIVACY_REQUESTS_CONTENT } from "@/features/admin/constants/admin
 import { loadAdminPrivacyRequestsPageData } from "@/features/admin/server/load-admin-privacy-requests-page-data";
 import { FamilyAppShell } from "@/features/families/components/family-app-shell";
 import { loadViewerPageContext } from "@/features/families/server/load-viewer-page";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminPrivacyRequestsPage() {
+async function AdminPrivacyRequestsPage() {
   const { session, viewer } = await loadViewerPageContext("/admin/privacy-requests");
   const data = await loadAdminPrivacyRequestsPageData({ actor: session.user });
   return (
@@ -58,3 +59,5 @@ export default async function AdminPrivacyRequestsPage() {
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/admin/privacy-requests", AdminPrivacyRequestsPage);

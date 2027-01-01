@@ -4,6 +4,7 @@ import { FamilyTreeExperience } from "@/features/tree/components/family-tree-exp
 import { TreeBranchSwitcher } from "@/features/tree/components/tree-branch-switcher";
 import { TREE_CONTENT } from "@/features/tree/constants/tree-content";
 import { loadTreePageData } from "@/features/tree/server/load-tree-page-data";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,7 @@ type FamilyTreePageProps = {
   searchParams: Promise<{ group?: string | string[] }>;
 };
 
-export default async function FamilyTreePage({ params, searchParams }: FamilyTreePageProps) {
+async function FamilyTreePage({ params, searchParams }: FamilyTreePageProps) {
   const { familyId } = await params;
   const query = await searchParams;
   const requestedGroup =
@@ -76,3 +77,5 @@ export default async function FamilyTreePage({ params, searchParams }: FamilyTre
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/families/[familyId]/tree", FamilyTreePage);

@@ -4,6 +4,7 @@ import { loadFamilyPageContext } from "@/features/families/server/load-family-pa
 import { GroupsExplorer } from "@/features/groups/components/groups-explorer";
 import { GROUPS_CONTENT } from "@/features/groups/constants/groups-content";
 import { loadFamilyGroupsPageData } from "@/features/groups/server/load-family-groups-page-data";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ type FamilyGroupsPageProps = {
   params: Promise<{ familyId: string }>;
 };
 
-export default async function FamilyGroupsPage({ params }: FamilyGroupsPageProps) {
+async function FamilyGroupsPage({ params }: FamilyGroupsPageProps) {
   const { familyId } = await params;
   const context = await loadFamilyPageContext({
     familyId,
@@ -50,3 +51,5 @@ export default async function FamilyGroupsPage({ params }: FamilyGroupsPageProps
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/families/[familyId]/groups", FamilyGroupsPage);

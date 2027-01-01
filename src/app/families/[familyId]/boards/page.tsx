@@ -3,6 +3,7 @@ import { loadFamilyPageContext } from "@/features/families/server/load-family-pa
 import { BoardsExplorer } from "@/features/boards/components/boards-explorer";
 import { BOARDS_CONTENT } from "@/features/boards/constants/boards-content";
 import { loadBoardsPageData } from "@/features/boards/server/load-boards-page-data";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,7 @@ type FamilyBoardsPageProps = {
   params: Promise<{ familyId: string }>;
 };
 
-export default async function FamilyBoardsPage({ params }: FamilyBoardsPageProps) {
+async function FamilyBoardsPage({ params }: FamilyBoardsPageProps) {
   const { familyId } = await params;
   const context = await loadFamilyPageContext({
     familyId,
@@ -47,3 +48,5 @@ export default async function FamilyBoardsPage({ params }: FamilyBoardsPageProps
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/families/[familyId]/boards", FamilyBoardsPage);

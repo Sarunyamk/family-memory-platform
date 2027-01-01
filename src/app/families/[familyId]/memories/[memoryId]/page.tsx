@@ -27,6 +27,7 @@ import {
   isOldMemoryPhoto,
   resolveMemoryAnniversaryYears,
 } from "@/features/memories/utils/memory-milestones";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +46,7 @@ function SceneMediaFallback() {
   );
 }
 
-export default async function MemoryDetailPage({ params }: MemoryDetailPageProps) {
+async function MemoryDetailPage({ params }: MemoryDetailPageProps) {
   const { familyId, memoryId } = await params;
   const context = await loadFamilyPageContext({
     familyId,
@@ -327,3 +328,5 @@ export default async function MemoryDetailPage({ params }: MemoryDetailPageProps
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/families/[familyId]/memories/[memoryId]", MemoryDetailPage);

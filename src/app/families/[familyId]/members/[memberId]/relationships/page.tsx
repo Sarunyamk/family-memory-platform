@@ -5,6 +5,7 @@ import { MemberRelationshipsManager } from "@/features/members/components/member
 import { MemberSiblingOrderManager } from "@/features/members/components/member-sibling-order-manager";
 import { MEMBER_RELATIONSHIP_CONTENT } from "@/features/members/constants/member-relationship-content";
 import { loadMemberRelationshipsPageData } from "@/features/members/server/load-member-relationships-page-data";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,7 @@ type MemberRelationshipsPageProps = {
   params: Promise<{ familyId: string; memberId: string }>;
 };
 
-export default async function MemberRelationshipsPage({ params }: MemberRelationshipsPageProps) {
+async function MemberRelationshipsPage({ params }: MemberRelationshipsPageProps) {
   const { familyId, memberId } = await params;
   const context = await loadFamilyPageContext({
     familyId,
@@ -66,3 +67,8 @@ export default async function MemberRelationshipsPage({ params }: MemberRelation
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog(
+  "/families/[familyId]/members/[memberId]/relationships",
+  MemberRelationshipsPage,
+);

@@ -5,6 +5,7 @@ import { ACCESS_CONTENT } from "@/features/access/constants/access-content";
 import { loadFamilyAccessPageData } from "@/features/access/server/load-family-access-page-data";
 import { FamilyAppShell } from "@/features/families/components/family-app-shell";
 import { loadFamilyPageContext } from "@/features/families/server/load-family-page";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,7 @@ type FamilyAccessPageProps = {
   params: Promise<{ familyId: string }>;
 };
 
-export default async function FamilyAccessPage({ params }: FamilyAccessPageProps) {
+async function FamilyAccessPage({ params }: FamilyAccessPageProps) {
   const { familyId } = await params;
   const context = await loadFamilyPageContext({
     familyId,
@@ -67,3 +68,5 @@ export default async function FamilyAccessPage({ params }: FamilyAccessPageProps
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/families/[familyId]/access", FamilyAccessPage);

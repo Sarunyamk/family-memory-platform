@@ -4,6 +4,7 @@ import { loadFamilyPageContext } from "@/features/families/server/load-family-pa
 import { MemoryCreateForm } from "@/features/memories/components/memory-create-form";
 import { MEMORIES_CONTENT } from "@/features/memories/constants/memories-content";
 import { getPrisma } from "@/server/db/prisma";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ type FamilyMemoryCreatePageProps = {
   params: Promise<{ familyId: string }>;
 };
 
-export default async function FamilyMemoryCreatePage({ params }: FamilyMemoryCreatePageProps) {
+async function FamilyMemoryCreatePage({ params }: FamilyMemoryCreatePageProps) {
   const { familyId } = await params;
   const context = await loadFamilyPageContext({
     familyId,
@@ -48,3 +49,5 @@ export default async function FamilyMemoryCreatePage({ params }: FamilyMemoryCre
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/families/[familyId]/memories/new", FamilyMemoryCreatePage);

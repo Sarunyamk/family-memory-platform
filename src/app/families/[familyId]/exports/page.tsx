@@ -5,6 +5,7 @@ import { loadFamilyPageContext } from "@/features/families/server/load-family-pa
 import { FamilyExportsExplorer } from "@/features/family-exports/components/family-exports-explorer";
 import { FAMILY_EXPORTS_CONTENT } from "@/features/family-exports/constants/family-exports-content";
 import { loadFamilyExportsPageData } from "@/features/family-exports/server/load-family-exports-page-data";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,7 @@ type FamilyExportsPageProps = {
   params: Promise<{ familyId: string }>;
 };
 
-export default async function FamilyExportsPage({ params }: FamilyExportsPageProps) {
+async function FamilyExportsPage({ params }: FamilyExportsPageProps) {
   const { familyId } = await params;
   const context = await loadFamilyPageContext({
     familyId,
@@ -61,3 +62,5 @@ export default async function FamilyExportsPage({ params }: FamilyExportsPagePro
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/families/[familyId]/exports", FamilyExportsPage);

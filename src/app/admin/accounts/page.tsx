@@ -5,10 +5,11 @@ import { ADMIN_ACCOUNTS_CONTENT } from "@/features/admin/constants/admin-account
 import { loadAdminAccountsPageData } from "@/features/admin/server/load-admin-accounts-page-data";
 import { FamilyAppShell } from "@/features/families/components/family-app-shell";
 import { loadViewerPageContext } from "@/features/families/server/load-viewer-page";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminAccountsPage() {
+async function AdminAccountsPage() {
   const { session, viewer } = await loadViewerPageContext("/admin/accounts");
   const data = await loadAdminAccountsPageData({ actor: session.user });
   return (
@@ -58,3 +59,5 @@ export default async function AdminAccountsPage() {
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/admin/accounts", AdminAccountsPage);

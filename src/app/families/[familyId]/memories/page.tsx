@@ -4,6 +4,7 @@ import { loadFamilyPageContext } from "@/features/families/server/load-family-pa
 import { MemoriesExplorer } from "@/features/memories/components/memories-explorer";
 import { MEMORIES_CONTENT } from "@/features/memories/constants/memories-content";
 import { loadMemoriesPageData } from "@/features/memories/server/load-memories-page-data";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
@@ -12,10 +13,7 @@ type FamilyMemoriesPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default async function FamilyMemoriesPage({
-  params,
-  searchParams,
-}: FamilyMemoriesPageProps) {
+async function FamilyMemoriesPage({ params, searchParams }: FamilyMemoriesPageProps) {
   const { familyId } = await params;
   const resolvedSearchParams = await searchParams;
   const deletedNotice = resolvedSearchParams.memoryDeleted === "1";
@@ -62,3 +60,5 @@ export default async function FamilyMemoriesPage({
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/families/[familyId]/memories", FamilyMemoriesPage);

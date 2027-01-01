@@ -9,6 +9,7 @@ import { GroupTreeRootSection } from "@/features/groups/components/group-tree-ro
 import { GROUP_MEMBERS_CONTENT } from "@/features/groups/constants/group-members-content";
 import { GROUPS_CONTENT } from "@/features/groups/constants/groups-content";
 import { loadGroupDetailPageData } from "@/features/groups/server/load-group-detail-page-data";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ type GroupDetailPageProps = {
   params: Promise<{ familyId: string; groupId: string }>;
 };
 
-export default async function GroupDetailPage({ params }: GroupDetailPageProps) {
+async function GroupDetailPage({ params }: GroupDetailPageProps) {
   const { familyId, groupId } = await params;
   const context = await loadFamilyPageContext({
     familyId,
@@ -100,3 +101,5 @@ export default async function GroupDetailPage({ params }: GroupDetailPageProps) 
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/families/[familyId]/groups/[groupId]", GroupDetailPage);

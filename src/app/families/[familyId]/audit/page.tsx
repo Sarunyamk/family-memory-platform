@@ -5,6 +5,7 @@ import { loadFamilyPageContext } from "@/features/families/server/load-family-pa
 import { FamilyAuditExplorer } from "@/features/audit/components/family-audit-explorer";
 import { FAMILY_AUDIT_CONTENT } from "@/features/audit/constants/audit-content";
 import { loadFamilyAuditPageData } from "@/features/audit/server/load-family-audit-page-data";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,7 @@ type FamilyAuditPageProps = {
   params: Promise<{ familyId: string }>;
 };
 
-export default async function FamilyAuditPage({ params }: FamilyAuditPageProps) {
+async function FamilyAuditPage({ params }: FamilyAuditPageProps) {
   const { familyId } = await params;
   const context = await loadFamilyPageContext({
     familyId,
@@ -69,3 +70,5 @@ export default async function FamilyAuditPage({ params }: FamilyAuditPageProps) 
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/families/[familyId]/audit", FamilyAuditPage);

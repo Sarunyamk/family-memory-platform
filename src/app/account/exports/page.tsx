@@ -6,10 +6,11 @@ import { FamilyAppShell } from "@/features/families/components/family-app-shell"
 import { loadViewerPageContext } from "@/features/families/server/load-viewer-page";
 import { getPrisma } from "@/server/db/prisma";
 import { listUserExports } from "@/server/exports/me-exports";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
-export default async function AccountExportsPage() {
+async function AccountExportsPage() {
   const { session, viewer } = await loadViewerPageContext("/account/exports");
   const data = await listUserExports({
     db: getPrisma(),
@@ -41,3 +42,5 @@ export default async function AccountExportsPage() {
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/account/exports", AccountExportsPage);

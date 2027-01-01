@@ -18,6 +18,7 @@ import { loadMemberProfilePageData } from "@/features/members/server/load-member
 import { buildLifeBookMemoryView } from "@/features/members/utils/build-life-book-memory-view";
 import { buildMemberProfileDetailView } from "@/features/members/utils/build-member-profile-detail-view";
 import { buildMemberRelativeGroupViews } from "@/features/members/utils/build-member-relative-group-views";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,7 @@ type MemberProfilePageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default async function MemberProfilePage({ params, searchParams }: MemberProfilePageProps) {
+async function MemberProfilePage({ params, searchParams }: MemberProfilePageProps) {
   const { familyId, memberId } = await params;
   const resolvedSearchParams = await searchParams;
   const profileNoticeMessage =
@@ -136,3 +137,5 @@ export default async function MemberProfilePage({ params, searchParams }: Member
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/families/[familyId]/members/[memberId]", MemberProfilePage);

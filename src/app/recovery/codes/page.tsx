@@ -3,10 +3,11 @@ import { AuthScreenLayout } from "@/features/auth/components/auth-screen-layout"
 import { RecoveryCodeRedeemFlow } from "@/features/auth/components/recovery-code-redeem-flow";
 import { AUTH_ROUTES } from "@/features/auth/constants/auth-routes";
 import { RECOVERY_CODE_REDEEM_CONTENT } from "@/features/auth/constants/recovery-code-redeem-content";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
-export default function RecoveryCodesPage() {
+function RecoveryCodesPage() {
   return (
     <AuthScreenLayout
       title={RECOVERY_CODE_REDEEM_CONTENT.pageTitle}
@@ -21,3 +22,5 @@ export default function RecoveryCodesPage() {
     </AuthScreenLayout>
   );
 }
+
+export default withPageAccessLog("/recovery/codes", RecoveryCodesPage);

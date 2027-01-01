@@ -5,10 +5,11 @@ import { ADMIN_STORAGE_CONTENT } from "@/features/admin/constants/admin-storage-
 import { loadAdminStoragePageData } from "@/features/admin/server/load-admin-storage-page-data";
 import { FamilyAppShell } from "@/features/families/components/family-app-shell";
 import { loadViewerPageContext } from "@/features/families/server/load-viewer-page";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminStoragePage() {
+async function AdminStoragePage() {
   const { session, viewer } = await loadViewerPageContext("/admin/storage");
   const data = await loadAdminStoragePageData({ actor: session.user });
   return (
@@ -53,3 +54,5 @@ export default async function AdminStoragePage() {
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/admin/storage", AdminStoragePage);

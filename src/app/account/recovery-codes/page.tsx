@@ -4,10 +4,11 @@ import { loadViewerPageContext } from "@/features/families/server/load-viewer-pa
 import { AccountRecoveryCodesExplorer } from "@/features/recovery-codes/components/account-recovery-codes-explorer";
 import { RECOVERY_CODES_CONTENT } from "@/features/recovery-codes/constants/recovery-codes-content";
 import { loadAccountRecoveryCodesPageData } from "@/features/recovery-codes/server/load-account-recovery-codes-page-data";
+import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
-export default async function AccountRecoveryCodesPage() {
+async function AccountRecoveryCodesPage() {
   const { session, viewer } = await loadViewerPageContext("/account/recovery-codes");
   const initialStatus = await loadAccountRecoveryCodesPageData({ actor: session.user });
   return (
@@ -36,3 +37,5 @@ export default async function AccountRecoveryCodesPage() {
     </FamilyAppShell>
   );
 }
+
+export default withPageAccessLog("/account/recovery-codes", AccountRecoveryCodesPage);
