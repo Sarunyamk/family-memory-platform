@@ -104,6 +104,18 @@ describe("mutation route per-user rate-limit coverage", () => {
     expect(routeSource).toContain("CSP_REPORT_MAX_BYTES");
   });
 
+  it("wires the dedicated upload retry bucket into the media upload retry route", () => {
+    const retryPath = path.join(
+      repoRoot,
+      "src/app/api/families/[familyId]/media-uploads/[uploadId]/retry/route.ts",
+    );
+    const retrySource = fs.readFileSync(retryPath, "utf8");
+    expect(retrySource).toContain("guardMediaUploadRetryUserRateLimit");
+    expect(retrySource).toMatch(
+      /guardMediaUploadRetryUserRateLimit\s*\(\s*db\s*,\s*actor\.id\s*\)/,
+    );
+  });
+
   it("substitutes the dedicated read-like media access bucket for the media access route", () => {
     const mediaAccessPath = path.join(
       repoRoot,

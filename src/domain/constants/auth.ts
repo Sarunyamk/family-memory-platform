@@ -38,4 +38,7 @@ export const AUTH_RATE_LIMITS = {
   invitePublicByIp: { windowSeconds: 15 * 60, max: 30 },
   recoveryPublicByIp: { windowSeconds: 15 * 60, max: 30 },
   recoveryCodesPublicByIp: { windowSeconds: 15 * 60, max: 30 },
+  // Provisional retry-specific bucket (ADR-0158 left retries outside the
+  // 20/hour initiate quota; this caps retry loops separately).
+  mediaUploadRetryByUser: { windowSeconds: 60 * 60, max: 20 },
 } as const;

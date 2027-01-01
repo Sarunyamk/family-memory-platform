@@ -13,6 +13,7 @@ import { redactMediaUploadResultForReplay } from "@/server/media/media-upload-id
 import { getMediaObjectStorage } from "@/server/media/media-object-storage-provider";
 import { retryMediaUpload } from "@/server/media/media-uploads";
 import { authorizeMediaUploadContext } from "@/server/media/media-upload-context";
+import { guardMediaUploadRetryUserRateLimit } from "@/server/rate-limit/upload-retry-rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,7 @@ export async function POST(request: Request, context: Context): Promise<Response
     const { user: actor } = await requireFreshUserSession(request, db);
     const { familyId, uploadId } = await context.params;
     if (!isUuid(familyId) || !isUuid(uploadId)) throw notFoundOrNoAccessError();
+    await guardMediaUploadRetryUserRateLimit(db, actor.id);
 
     const outcome = await executeIdempotentMutation({
       db,
