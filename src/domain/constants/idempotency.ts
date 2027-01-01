@@ -106,6 +106,7 @@ export const IDEMPOTENCY_ACTIONS = {
   groupTreeRootSet: "families.groups.tree.root.set",
   createPrivacyRequest: "me.privacyRequests.create",
   withdrawPrivacyRequest: "me.privacyRequests.withdraw",
+  createUserExport: "me.exports.create",
   createFamilyPrivacyRequest: "families.privacyRequests.create",
   triageFamilyPrivacyRequest: "families.privacyRequests.triage",
   withdrawFamilyPrivacyRequest: "families.privacyRequests.withdraw",

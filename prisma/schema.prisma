@@ -156,6 +156,7 @@ model User {
   createdBoards              Board[]              @relation("BoardCreator")
   createdBoardObjects        BoardObject[]        @relation("BoardObjectCreator")
   boardObjectReactions       BoardObjectReaction[] @relation("BoardObjectReactionUser")
+  exportJobs                 ExportJob[]           @relation("ExportJobActor")
 
   @@map("auth_user")
 }
@@ -317,6 +318,7 @@ model Family {
   storageReservations StorageReservation[]
   storageRequests     StorageRequest[]
   privacyRequests     PrivacyRequest[] @relation("PrivacyRequestFamily")
+  exportJobs          ExportJob[]       @relation("ExportJobFamily")
   members             Member[]
   relationships       Relationship[]
   siblingOrders       SiblingOrder[]
@@ -892,6 +894,59 @@ model PrivacyRequest {
   @@index([subjectMemberId])
   @@index([state, slaTargetAt])
   @@map("privacy_request")
+}
+
+// ---------- Export jobs (IT-017) ----------
+
+enum ExportKind {
+  user
+  family
+  tree_pdf
+
+  @@map("export_kind")
+}
+
+enum ExportFormat {
+  zip
+  pdf
+
+  @@map("export_format")
+}
+
+enum ExportStatus {
+  pending
+  processing
+  ready
+  failed
+  expired
+
+  @@map("export_status")
+}
+
+model ExportJob {
+  id                 String       @id @default(uuid()) @db.Uuid
+  actorUserId        String       @db.Uuid
+  actor              User         @relation("ExportJobActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+  familyId           String?      @db.Uuid
+  family             Family?      @relation("ExportJobFamily", fields: [familyId], references: [id], onDelete: SetNull)
+  kind               ExportKind
+  format             ExportFormat
+  options            Json?
+  status             ExportStatus @default(pending)
+  artifactKey        String?      @unique
+  artifactBytes      BigInt?
+  artifactSha256     String?      @db.VarChar(64)
+  sourceDigest       String?      @db.VarChar(64)
+  expiresAt          DateTime     @db.Timestamptz(3)
+  invalidatedAt      DateTime?    @db.Timestamptz(3)
+  invalidationReason String?
+  errorCode          String?
+  createdAt          DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime     @updatedAt @db.Timestamptz(3)
+
+  @@index([actorUserId, createdAt])
+  @@index([status, expiresAt])
+  @@map("export_job")
 }
 
 // ---------- Members, profile custody, relationships, sibling order, tree roots (IT-008) ----------

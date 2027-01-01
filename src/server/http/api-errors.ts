@@ -367,3 +367,35 @@ export function editSessionExpiredError(): ApiError {
     message: API_ERROR_MESSAGES.editSessionExpired,
   });
 }
+
+export function exportAlreadyActiveError(): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.exportAlreadyActive,
+    message: API_ERROR_MESSAGES.exportAlreadyActive,
+  });
+}
+
+export function exportNotReadyError(): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.exportNotReady,
+    message: API_ERROR_MESSAGES.exportNotReady,
+  });
+}
+
+export function exportExpiredError(): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.exportExpired,
+    message: API_ERROR_MESSAGES.exportExpired,
+  });
+}
+
+export function exportInvalidatedError(): ApiError {
+  return new ApiError({
+    status: 409,
+    code: API_ERROR_CODES.exportInvalidated,
+    message: API_ERROR_MESSAGES.exportInvalidated,
+  });
+}

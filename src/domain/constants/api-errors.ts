@@ -51,6 +51,10 @@ export const API_ERROR_CODES = {
   reactionNotAllowed: "REACTION_NOT_ALLOWED",
   activeEditBusy: "ACTIVE_EDIT_BUSY",
   editSessionExpired: "EDIT_SESSION_EXPIRED",
+  exportAlreadyActive: "EXPORT_ALREADY_ACTIVE",
+  exportNotReady: "EXPORT_NOT_READY",
+  exportExpired: "EXPORT_EXPIRED",
+  exportInvalidated: "EXPORT_INVALIDATED",
 } as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[keyof typeof API_ERROR_CODES];
@@ -108,4 +112,8 @@ export const API_ERROR_MESSAGES = {
   reactionNotAllowed: "วัตถุชนิดนี้ไม่รองรับการตอบสนอง",
   activeEditBusy: "วัตถุนี้กำลังถูกแก้ไขอยู่ กรุณารอให้บันทึกหรือยกเลิกก่อน",
   editSessionExpired: "สิทธิ์แก้ไขวัตถุนี้หมดอายุหรือถูกยกเลิกแล้ว กรุณาเริ่มแก้ไขใหม่",
+  exportAlreadyActive: "มีงานส่งออกที่ยังใช้งานอยู่แล้ว กรุณารอให้เสร็จหรือหมดอายุก่อน",
+  exportNotReady: "ไฟล์ส่งออกยังไม่พร้อมสำหรับการดาวน์โหลด",
+  exportExpired: "ไฟล์ส่งออกหมดอายุแล้ว กรุณาสร้างคำขอส่งออกใหม่",
+  exportInvalidated: "ไฟล์ส่งออกถูกยกเลิกเพราะข้อมูลต้นทางเปลี่ยนไป กรุณาสร้างคำขอใหม่",
 } as const;
