@@ -2,6 +2,7 @@ import { z } from "zod";
 import { EXPORT_LIST_MAX_LIMIT } from "../constants/exports";
 
 export const createMyExportInputSchema = z.object({}).strict();
+export const createFamilyExportInputSchema = z.object({}).strict();
 
 export const listMyExportsQuerySchema = z
   .object({
@@ -11,4 +12,5 @@ export const listMyExportsQuerySchema = z
   .strict();
 
 export type CreateMyExportInput = z.infer<typeof createMyExportInputSchema>;
+export type CreateFamilyExportInput = z.infer<typeof createFamilyExportInputSchema>;
 export type ListMyExportsQuery = z.infer<typeof listMyExportsQuerySchema>;

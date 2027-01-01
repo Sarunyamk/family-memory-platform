@@ -107,6 +107,7 @@ export const IDEMPOTENCY_ACTIONS = {
   createPrivacyRequest: "me.privacyRequests.create",
   withdrawPrivacyRequest: "me.privacyRequests.withdraw",
   createUserExport: "me.exports.create",
+  createFamilyExport: "families.exports.create",
   createFamilyPrivacyRequest: "families.privacyRequests.create",
   triageFamilyPrivacyRequest: "families.privacyRequests.triage",
   withdrawFamilyPrivacyRequest: "families.privacyRequests.withdraw",

@@ -1,8 +1,6 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import type { ExportJob, PrismaClient, User } from "@/generated/prisma/client";
 import {
-  EXPORT_ACTIVE_STATUSES,
-  EXPORT_ARTIFACT_TTL_MS,
   EXPORT_AUDIT_ACTIONS,
   EXPORT_FAILURE_CODES,
   EXPORT_LIST_DEFAULT_LIMIT,
@@ -16,11 +14,8 @@ import {
 import type { ListMyExportsQuery } from "@/domain/schemas/exports";
 import { isUuid } from "@/lib/validation/is-uuid";
 import { writeAuditEvent } from "@/server/audit/write-audit-event";
-import { acquireTransactionAdvisoryLock } from "@/server/db/advisory-lock";
 import { DB_TRANSACTION_OPTIONS } from "@/server/db/transaction-options";
-import type { DbClient } from "@/server/families/family-access";
 import {
-  exportAlreadyActiveError,
   exportExpiredError,
   exportInvalidatedError,
   exportNotReadyError,
@@ -35,6 +30,12 @@ import {
   type MediaObjectStorage,
   type StoredObject,
 } from "@/server/media/media-object-storage";
+import {
+  bytesToSafeNumberOrNull,
+  createQueuedExportJob,
+  exportActorRoleSummary,
+  expireOverdueExportsForActor,
+} from "./export-job-helpers";
 import { createUserExportArtifactKey } from "./export-storage-keys";
 import { buildStoredZip, type ZipEntry } from "./export-zip";
 import { buildUserExportManifest, resolveMediaFileExtension } from "./me-export-manifest";
@@ -74,18 +75,6 @@ class ExportArtifactTooLargeError extends Error {
   }
 }
 
-function bytesToSafeNumberOrNull(value: bigint | null): number | null {
-  if (value === null) return null;
-  if (value < 0n || value > BigInt(Number.MAX_SAFE_INTEGER)) {
-    throw new Error("Export artifact byte value out of safe range");
-  }
-  return Number(value);
-}
-
-function exportActorRoleSummary(actor: Pick<User, "platformRole">): string {
-  return actor.platformRole === "platform_super_admin" ? "platform_super_admin" : "user";
-}
-
 export function toExportJobView(row: ExportJob): ExportJobView {
   return {
     exportId: row.id,
@@ -103,48 +92,6 @@ export function toExportJobView(row: ExportJob): ExportJobView {
   };
 }
 
-async function expireOverdueExportsForActor(
-  db: DbClient,
-  params: { actorUserId: string; requestId: string; now: Date },
-): Promise<void> {
-  const overdue = await db.exportJob.findMany({
-    where: {
-      actorUserId: params.actorUserId,
-      status: { in: [...EXPORT_ACTIVE_STATUSES] },
-      expiresAt: { lte: params.now },
-    },
-    select: { id: true, kind: true, format: true, status: true, familyId: true },
-  });
-  for (const row of overdue) {
-    const updated = await db.exportJob.updateMany({
-      where: {
-        id: row.id,
-        actorUserId: params.actorUserId,
-        status: row.status,
-        expiresAt: { lte: params.now },
-      },
-      data: { status: "expired", updatedAt: params.now },
-    });
-    if (updated.count !== 1) continue;
-    await writeAuditEvent(db, {
-      action: EXPORT_AUDIT_ACTIONS.expire,
-      actorUserId: null,
-      actorRoleSummary: "system",
-      familyId: row.familyId,
-      targetType: "export_job",
-      targetId: row.id,
-      outcome: "success",
-      requestId: params.requestId,
-      changeSummary: {
-        kind: row.kind,
-        format: row.format,
-        previousStatus: row.status,
-        expiredAt: params.now.toISOString(),
-      },
-    });
-  }
-}
-
 export async function createUserExportJob(params: {
   db: PrismaClient;
   storage: MediaObjectStorage;
@@ -154,46 +101,15 @@ export async function createUserExportJob(params: {
 }): Promise<ExportJobView> {
   const { db, storage, actor, requestId } = params;
   const now = params.now ?? new Date();
-  const expiresAt = new Date(now.getTime() + EXPORT_ARTIFACT_TTL_MS);
-  const jobId = randomUUID();
-  const job = await db.$transaction(async (tx) => {
-    await acquireTransactionAdvisoryLock(tx, `exports:actor:${actor.id}`);
-    await expireOverdueExportsForActor(tx, { actorUserId: actor.id, requestId, now });
-    const active = await tx.exportJob.findFirst({
-      where: { actorUserId: actor.id, status: { in: [...EXPORT_ACTIVE_STATUSES] } },
-      select: { id: true },
-    });
-    if (active) throw exportAlreadyActiveError();
-    const created = await tx.exportJob.create({
-      data: {
-        id: jobId,
-        actorUserId: actor.id,
-        kind: "user",
-        format: "zip",
-        status: "pending",
-        expiresAt,
-        createdAt: now,
-        updatedAt: now,
-      },
-    });
-    await writeAuditEvent(tx, {
-      action: EXPORT_AUDIT_ACTIONS.create,
-      actorUserId: actor.id,
-      actorRoleSummary: exportActorRoleSummary(actor),
-      familyId: null,
-      targetType: "export_job",
-      targetId: created.id,
-      outcome: "success",
-      requestId,
-      changeSummary: {
-        kind: "user",
-        format: "zip",
-        status: "pending",
-        expiresAt: expiresAt.toISOString(),
-      },
-    });
-    return created;
-  }, DB_TRANSACTION_OPTIONS);
+  const job = await createQueuedExportJob({
+    db,
+    actor,
+    kind: "user",
+    format: "zip",
+    familyId: null,
+    requestId,
+    now,
+  });
   return generateUserExportArtifact({ db, storage, actor, job, requestId, now });
 }
 
