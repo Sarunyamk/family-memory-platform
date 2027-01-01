@@ -33,6 +33,10 @@ export const FAMILY_CONTENT = {
   adminStorageTitle: "พื้นที่จัดเก็บแพลตฟอร์ม",
   adminStorageDescription: "ดูพื้นที่ใช้จริงและเพดานรวมระบบ จัดการเพดานพื้นที่รายครอบครัว และพิจารณาคำขอเพิ่มพื้นที่",
   adminStorageLinkLabel: "จัดการพื้นที่จัดเก็บ",
+  adminPrivacyRequestsTitle: "คำขอความเป็นส่วนตัว (ผู้ดูแลระบบ)",
+  adminPrivacyRequestsDescription:
+    "ตรวจสอบ จัดการสถานะ และปิดคำขอความเป็นส่วนตัวจากผู้ใช้ ครอบครัว และช่องทางติดต่อ",
+  adminPrivacyRequestsLinkLabel: "จัดการคำขอในฐานะผู้ดูแลระบบ",
   accountTitle: "บัญชีของฉัน",
   recoveryCodesTitle: "รหัสกู้คืนบัญชี",
   recoveryCodesDescription: "สร้างและจัดการชุดรหัสกู้คืน 10 รหัสสำหรับกู้คืนบัญชีด้วยตนเอง",

@@ -4,6 +4,7 @@ export const ADMIN_STORAGE_CONTENT = {
   description: "ดูพื้นที่ใช้จริงและเพดานรวมระบบ จัดการเพดานพื้นที่รายครอบครัว และพิจารณาคำขอเพิ่มพื้นที่จากครอบครัว",
   backToAccountLabel: "กลับไปหน้าบัญชี",
   accountsLinkLabel: "จัดการบัญชีและคำเชิญ",
+  privacyRequestsLinkLabel: "จัดการคำขอความเป็นส่วนตัว",
   noAccessTitle: "ไม่มีสิทธิ์เข้าถึงหน้าจัดการพื้นที่จัดเก็บ",
   noAccessDescription: "เฉพาะผู้ดูแลระบบแพลตฟอร์มเท่านั้นจึงจะจัดการพื้นที่จัดเก็บได้",
   systemTitle: "ภาพรวมพื้นที่ทั้งระบบ",

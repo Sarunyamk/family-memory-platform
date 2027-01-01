@@ -48,6 +48,17 @@ export function AccountPageView({ viewer, displayName }: AccountPageViewProps) {
               </ButtonLink>
             </CardFooter>
           </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle as="h2">{FAMILY_CONTENT.adminPrivacyRequestsTitle}</CardTitle>
+              <CardDescription>{FAMILY_CONTENT.adminPrivacyRequestsDescription}</CardDescription>
+            </CardHeader>
+            <CardFooter>
+              <ButtonLink href="/admin/privacy-requests" variant="secondary">
+                {FAMILY_CONTENT.adminPrivacyRequestsLinkLabel}
+              </ButtonLink>
+            </CardFooter>
+          </Card>
         </>
       ) : null}
       <ChangePasswordCard />

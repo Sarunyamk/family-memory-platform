@@ -6,13 +6,13 @@ import { Button } from "@/components/ui/button";
 import type { ApiEnvelope } from "@/lib/api/api-envelope";
 import { formatBangkokDateTime } from "@/lib/format/format-bangkok-date-time";
 import {
-  PRIVACY_REQUESTS_CONTENT,
   PRIVACY_REQUEST_STATE_META,
   PRIVACY_REQUEST_TYPE_LABELS,
-} from "../constants/privacy-requests-content";
+} from "@/lib/constants/privacy-request-status";
+import { isPrivacyRequestOpenState } from "@/lib/privacy/is-privacy-request-open-state";
+import { PRIVACY_REQUESTS_CONTENT } from "../constants/privacy-requests-content";
 import { usePrivacyRequestWithdraw } from "../hooks/use-privacy-request-withdraw";
 import type { MyPrivacyRequestView } from "../types";
-import { isPrivacyRequestOpenState } from "../utils/is-privacy-request-open-state";
 
 export function PrivacyRequestCard({
   request,

@@ -38,5 +38,8 @@ describe("AccountPageView", () => {
     expect(html).toContain('href="/admin/storage"');
     expect(html).toContain("จัดการพื้นที่จัดเก็บ");
     expect(html).toContain('href="/admin/accounts"');
+    expect(html).toContain("คำขอความเป็นส่วนตัว (ผู้ดูแลระบบ)");
+    expect(html).toContain('href="/admin/privacy-requests"');
+    expect(html).toContain("จัดการคำขอในฐานะผู้ดูแลระบบ");
   });
 });

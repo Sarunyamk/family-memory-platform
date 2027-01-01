@@ -1,3 +1,9 @@
+import type {
+  PrivacyRequestChannel,
+  PrivacyRequestRequesterKind,
+  PrivacyRequestState,
+  PrivacyRequestType,
+} from "@/domain/constants/privacy";
 import type { QuotaRequestStatus } from "@/domain/constants/quotas";
 import type { InvitationDisplayStatus } from "@/lib/constants/invitations";
 
@@ -170,4 +176,48 @@ export type UpdateStorageCapResult = {
 export type ApproveStorageRequestResult = {
   request: AdminStorageRequestRecord;
   storage: AdminStoragePoolRecord;
+};
+
+export type AdminPrivacyRequestTargetRef = {
+  resourceType: string;
+  resourceId: string;
+};
+
+export type AdminPrivacyRequestView = {
+  requestId: string;
+  type: PrivacyRequestType;
+  requesterKind: PrivacyRequestRequesterKind;
+  requesterUserId: string | null;
+  subjectMemberId: string | null;
+  familyId: string | null;
+  submittedByUserId: string | null;
+  channel: PrivacyRequestChannel;
+  targetRefs: AdminPrivacyRequestTargetRef[];
+  summary: string | null;
+  state: PrivacyRequestState;
+  assignedRole: string | null;
+  createdAt: string;
+  updatedAt: string;
+  slaTargetAt: string | null;
+  firstResponseAt: string | null;
+  resolvedAt: string | null;
+  outcomeCode: string | null;
+  outcomeSummary: string | null;
+  requestRevision: number;
+};
+
+export type AdminPrivacyRequestPageInfo = {
+  nextCursor: string | null;
+  hasMore: boolean;
+};
+
+export type AdminPrivacyRequestListData = {
+  requests: AdminPrivacyRequestView[];
+  pageInfo: AdminPrivacyRequestPageInfo;
+};
+
+export type AdminPrivacyRequestFilters = {
+  state?: PrivacyRequestState;
+  type?: PrivacyRequestType;
+  requesterKind?: PrivacyRequestRequesterKind;
 };

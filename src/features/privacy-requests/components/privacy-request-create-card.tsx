@@ -12,10 +12,8 @@ import {
 import type { ApiEnvelope } from "@/lib/api/api-envelope";
 import { TEXT_FIELD_INPUT_CLASSES } from "@/lib/constants/ui/text-field";
 import { joinClassNames } from "@/lib/styles/join-class-names";
-import {
-  PRIVACY_REQUESTS_CONTENT,
-  PRIVACY_REQUEST_TYPE_LABELS,
-} from "../constants/privacy-requests-content";
+import { PRIVACY_REQUEST_TYPE_LABELS } from "@/lib/constants/privacy-request-status";
+import { PRIVACY_REQUESTS_CONTENT } from "../constants/privacy-requests-content";
 import { usePrivacyRequestCreateForm } from "../hooks/use-privacy-request-create-form";
 import type { CreateMyPrivacyRequestFormInput, MyPrivacyRequestView } from "../types";
 

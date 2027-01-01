@@ -4,6 +4,7 @@ export const ADMIN_ACCOUNTS_CONTENT = {
   description: "สร้างบัญชี ระงับ/เปิดใช้งาน กำหนด platform role และจัดการคำเชิญของครอบครัว",
   backToAccountLabel: "กลับไปหน้าบัญชี",
   storageLinkLabel: "จัดการพื้นที่จัดเก็บ",
+  privacyRequestsLinkLabel: "จัดการคำขอความเป็นส่วนตัว",
   noAccessTitle: "ไม่มีสิทธิ์เข้าถึงหน้าผู้ดูแลระบบแพลตฟอร์ม",
   noAccessDescription: "เฉพาะผู้ดูแลระบบแพลตฟอร์มเท่านั้นจึงจะจัดการบัญชีและคำเชิญได้",
   createUserTitle: "สร้างบัญชีใหม่",

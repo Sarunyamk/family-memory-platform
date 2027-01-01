@@ -22,6 +22,9 @@ export default async function AdminStoragePage() {
             <ButtonLink href="/admin/accounts" variant="secondary">
               {ADMIN_STORAGE_CONTENT.accountsLinkLabel}
             </ButtonLink>
+            <ButtonLink href="/admin/privacy-requests" variant="secondary">
+              {ADMIN_STORAGE_CONTENT.privacyRequestsLinkLabel}
+            </ButtonLink>
           </div>
           <header className="flex flex-col gap-2">
             <p className="text-meta font-medium text-primary">{ADMIN_STORAGE_CONTENT.eyebrow}</p>
