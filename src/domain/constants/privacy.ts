@@ -60,6 +60,10 @@ export const PRIVACY_REQUEST_LIST_MAX_LIMIT = 100;
 /** Staff assignment recorded when a Super Admin picks up a received request. */
 export const PRIVACY_REQUEST_DEFAULT_ASSIGNED_ROLE = "platform_super_admin";
 
+/** Family roles allowed to submit/help Member-without-User requests (ADR-0037). */
+export const PRIVACY_REQUEST_FAMILY_HELPER_ROLES = ["family_owner", "family_editor"] as const;
+export type PrivacyRequestFamilyHelperRole = (typeof PRIVACY_REQUEST_FAMILY_HELPER_ROLES)[number];
+
 export const PRIVACY_REQUEST_AUDIT_ACTIONS = {
   created: "privacy_request_created",
   transition: "privacy_request_transition",

@@ -33,6 +33,7 @@ import { decodeTimeIdCursor, encodeTimeIdCursor } from "@/server/http/time-id-cu
 import {
   buildPrivacyRequestSubjectOpenKey,
   calculatePrivacyRequestSlaTarget,
+  normalizeOptionalPrivacyText,
   privacyActorRoleSummary,
   toPrivacyRequestView,
   type PrivacyRequestView,
@@ -85,11 +86,6 @@ export function calculateResumedSlaTarget(
   return new Date(slaTargetAt.getTime() + pauseMs);
 }
 
-function normalizeOptionalText(value: string | undefined): string | null {
-  const trimmed = value?.trim() ?? "";
-  return trimmed.length > 0 ? trimmed : null;
-}
-
 function isP2002(error: unknown): boolean {
   return (
     typeof error === "object" &&
@@ -120,7 +116,7 @@ export async function createAdminPrivacyRequest(params: {
   const { db, actor, input, requestId } = params;
   const now = params.now ?? new Date();
   const targetRefs = input.targetRefs ?? [];
-  const summary = normalizeOptionalText(input.summary);
+  const summary = normalizeOptionalPrivacyText(input.summary);
   try {
     return await db.$transaction(async (tx) => {
       await requireFreshPrivacySuperAdmin(tx, actor);
@@ -397,7 +393,7 @@ export async function resolveAdminPrivacyRequest(
   if (outcomeCode.length === 0) {
     throw validationFailedError([{ field: "outcomeCode", code: "REQUIRED" }]);
   }
-  const outcomeSummary = normalizeOptionalText(params.input.outcomeSummary);
+  const outcomeSummary = normalizeOptionalPrivacyText(params.input.outcomeSummary);
   return applyAdminPrivacyTransition(params, {
     expectedRequestRevision: params.input.expectedRequestRevision,
     allowedFrom: ["in_progress"],
@@ -417,8 +413,8 @@ export async function resolveAdminPrivacyRequest(
 export async function rejectAdminPrivacyRequest(
   params: AdminTransitionContext & { input: RejectPrivacyRequestInput },
 ): Promise<PrivacyRequestStaffView> {
-  const outcomeCode = normalizeOptionalText(params.input.outcomeCode);
-  const outcomeSummary = normalizeOptionalText(params.input.outcomeSummary);
+  const outcomeCode = normalizeOptionalPrivacyText(params.input.outcomeCode);
+  const outcomeSummary = normalizeOptionalPrivacyText(params.input.outcomeSummary);
   if (!outcomeCode && !outcomeSummary) {
     throw validationFailedError([{ field: "outcomeCode", code: "REQUIRED" }]);
   }
@@ -432,7 +428,7 @@ export async function rejectAdminPrivacyRequest(
         outcomeCode,
         outcomeSummary,
       },
-      reason: normalizeOptionalText(params.input.reason),
+      reason: normalizeOptionalPrivacyText(params.input.reason),
       summaryExtra: { outcomeCode },
     }),
   });

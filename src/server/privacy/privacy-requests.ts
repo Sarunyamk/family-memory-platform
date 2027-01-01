@@ -65,6 +65,12 @@ function toIso(value: Date | null): string | null {
   return value ? value.toISOString() : null;
 }
 
+/** Trims optional plain-text fields and stores empty input as null. */
+export function normalizeOptionalPrivacyText(value: string | undefined): string | null {
+  const trimmed = value?.trim() ?? "";
+  return trimmed.length > 0 ? trimmed : null;
+}
+
 function normalizeStoredTargetRefs(value: Prisma.JsonValue): PrivacyRequestTargetRef[] {
   if (!Array.isArray(value)) return [];
   const refs: PrivacyRequestTargetRef[] = [];

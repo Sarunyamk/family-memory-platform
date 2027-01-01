@@ -83,6 +83,15 @@ export const createAdminPrivacyRequestInputSchema = z
   })
   .strict();
 
+export const createFamilyPrivacyRequestInputSchema = z
+  .object({
+    memberId: z.string().uuid(),
+    type: z.enum(PRIVACY_REQUEST_TYPES),
+    targetRefs: privacyRequestTargetRefsSchema,
+    summary: privacyRequestSummarySchema,
+  })
+  .strict();
+
 export const triagePrivacyRequestInputSchema = z
   .object({
     expectedRequestRevision: privacyRequestRevisionSchema,
@@ -138,6 +147,7 @@ export const listAdminPrivacyRequestsQuerySchema = z
 export type CreateMyPrivacyRequestInput = z.infer<typeof createMyPrivacyRequestInputSchema>;
 export type WithdrawMyPrivacyRequestInput = z.infer<typeof withdrawMyPrivacyRequestInputSchema>;
 export type CreateAdminPrivacyRequestInput = z.infer<typeof createAdminPrivacyRequestInputSchema>;
+export type CreateFamilyPrivacyRequestInput = z.infer<typeof createFamilyPrivacyRequestInputSchema>;
 export type TriagePrivacyRequestInput = z.infer<typeof triagePrivacyRequestInputSchema>;
 export type AwaitRequesterPrivacyRequestInput = z.infer<
   typeof awaitRequesterPrivacyRequestInputSchema

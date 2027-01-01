@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   awaitRequesterPrivacyRequestInputSchema,
   createAdminPrivacyRequestInputSchema,
+  createFamilyPrivacyRequestInputSchema,
   createMyPrivacyRequestInputSchema,
   listAdminPrivacyRequestsQuerySchema,
   rejectPrivacyRequestInputSchema,
@@ -112,6 +113,43 @@ describe("privacy request schemas", () => {
         type: "other",
         channel: "email",
         requesterUserId: "11111111-1111-4111-8111-111111111111",
+      }),
+    ).toThrow();
+  });
+
+  it("validates family intake inputs requiring a member id without channel spoofing", () => {
+    expect(
+      createFamilyPrivacyRequestInputSchema.parse({
+        memberId: "11111111-1111-4111-8111-111111111111",
+        type: "hide",
+        targetRefs: [{ resourceType: "media", resourceId: "media-1" }],
+        summary: "  ขอซ่อนรูป  ",
+      }),
+    ).toEqual({
+      memberId: "11111111-1111-4111-8111-111111111111",
+      type: "hide",
+      targetRefs: [{ resourceType: "media", resourceId: "media-1" }],
+      summary: "ขอซ่อนรูป",
+    });
+    expect(() => createFamilyPrivacyRequestInputSchema.parse({ type: "other" })).toThrow();
+    expect(() =>
+      createFamilyPrivacyRequestInputSchema.parse({
+        memberId: "not-a-uuid",
+        type: "other",
+      }),
+    ).toThrow();
+    expect(() =>
+      createFamilyPrivacyRequestInputSchema.parse({
+        memberId: "11111111-1111-4111-8111-111111111111",
+        type: "other",
+        channel: "in_app_family",
+      }),
+    ).toThrow();
+    expect(() =>
+      createFamilyPrivacyRequestInputSchema.parse({
+        memberId: "11111111-1111-4111-8111-111111111111",
+        type: "other",
+        requesterKind: "member_without_user",
       }),
     ).toThrow();
   });
