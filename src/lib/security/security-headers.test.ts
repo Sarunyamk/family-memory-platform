@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildContentSecurityPolicy,
+  buildReportOnlyContentSecurityPolicy,
   buildSecurityHeaders,
   normalizeCspImageHosts,
   parseCspImageHostsEnv,
@@ -188,6 +189,43 @@ describe("security headers", () => {
       parseCspImageHostsEnv("https://a.example, https://b.example/, http://bad.example"),
     ).toEqual(["https://a.example", "https://b.example"]);
     expect(parseCspImageHostsEnv(undefined)).toEqual([]);
+  });
+
+  it("builds a report-only companion policy without inline styles and with reporting", () => {
+    const options = {
+      isDev: false,
+      isHttps: true,
+      realtimeWorkerUrl: "https://worker.example",
+      r2AccountId: "abc123def456",
+      imageHosts: ["https://images.example.com"],
+      appUrl: "https://app.example",
+      nonce: "nonce-1",
+    };
+    const enforced = buildContentSecurityPolicy(options);
+    const reportOnly = buildReportOnlyContentSecurityPolicy(options);
+    expect(enforced).toContain("style-src 'self' 'unsafe-inline'");
+    expect(reportOnly).toContain("style-src 'self';");
+    expect(reportOnly).not.toContain("style-src 'self' 'unsafe-inline'");
+    expect(reportOnly).toContain("script-src 'self' 'nonce-nonce-1' 'strict-dynamic'");
+    expect(reportOnly).toContain(
+      "img-src 'self' data: blob: https://abc123def456.r2.cloudflarestorage.com https://images.example.com",
+    );
+    expect(reportOnly).toContain(
+      "media-src 'self' blob: https://abc123def456.r2.cloudflarestorage.com",
+    );
+    expect(reportOnly).toContain(
+      "connect-src 'self' wss://worker.example https://abc123def456.r2.cloudflarestorage.com",
+    );
+    expect(reportOnly).toContain("report-uri /api/security/csp-report");
+    expect(reportOnly).toContain("report-to csp-endpoint");
+    expect(reportOnly).toContain("upgrade-insecure-requests");
+    const devReportOnly = buildReportOnlyContentSecurityPolicy({
+      isDev: true,
+      isHttps: false,
+    });
+    expect(devReportOnly).toContain("style-src 'self';");
+    expect(devReportOnly).toContain("script-src 'self' 'unsafe-inline' 'unsafe-eval'");
+    expect(devReportOnly).not.toContain("report-uri");
   });
 
   it("can omit CSP when a proxy sets the per-request header", () => {

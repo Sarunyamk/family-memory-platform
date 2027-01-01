@@ -1,7 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { CSRF_COOKIE_NAME } from "./lib/constants/auth";
 import { buildCsrfCookieOptions, resolveCsrfTokenForCookie } from "./lib/security/csrf";
-import { buildContentSecurityPolicy, parseCspImageHostsEnv } from "./lib/security/security-headers";
+import {
+  buildContentSecurityPolicy,
+  buildReportOnlyContentSecurityPolicy,
+  parseCspImageHostsEnv,
+} from "./lib/security/security-headers";
 
 function createNonce(): string {
   return globalThis.crypto.randomUUID().replace(/-/g, "");
@@ -17,7 +21,7 @@ export function proxy(request: NextRequest): NextResponse {
   const nonce = createNonce();
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
   const isHttps = appUrl.startsWith("https://");
-  const csp = buildContentSecurityPolicy({
+  const cspOptions = {
     isDev: process.env.NODE_ENV === "development",
     isHttps,
     realtimeWorkerUrl: process.env.REALTIME_WORKER_URL,
@@ -25,12 +29,19 @@ export function proxy(request: NextRequest): NextResponse {
     imageHosts: parseCspImageHostsEnv(process.env.CSP_IMAGE_HOSTS),
     appUrl,
     nonce,
-  });
+  };
+  const csp = buildContentSecurityPolicy(cspOptions);
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
+  if (process.env.CSP_REPORT_ONLY === "1") {
+    response.headers.set(
+      "Content-Security-Policy-Report-Only",
+      buildReportOnlyContentSecurityPolicy(cspOptions),
+    );
+  }
 
   const existingCsrfToken = request.cookies.get(CSRF_COOKIE_NAME)?.value;
   const csrfToken = resolveCsrfTokenForCookie(existingCsrfToken);

@@ -70,7 +70,10 @@ export function parseCspImageHostsEnv(raw: string | undefined): string[] {
   return normalizeCspImageHosts(raw.split(","));
 }
 
-export function buildContentSecurityPolicy(options: SecurityHeaderOptions): string {
+function buildCspDirectives(
+  options: SecurityHeaderOptions,
+  styleSources: readonly string[],
+): string {
   const nonceSource = options.nonce ? `'nonce-${options.nonce}'` : null;
   const scriptSources = options.isDev
     ? ["'self'", "'unsafe-inline'", "'unsafe-eval'"]
@@ -92,7 +95,7 @@ export function buildContentSecurityPolicy(options: SecurityHeaderOptions): stri
   const directives = [
     "default-src 'self'",
     `script-src ${scriptSources.join(" ")}`,
-    "style-src 'self' 'unsafe-inline'",
+    `style-src ${styleSources.join(" ")}`,
     `img-src ${imageSources.join(" ")}`,
     "font-src 'self' data:",
     `media-src ${mediaSources.join(" ")}`,
@@ -113,6 +116,18 @@ export function buildContentSecurityPolicy(options: SecurityHeaderOptions): stri
   }
   if (options.isHttps) directives.push("upgrade-insecure-requests");
   return directives.join("; ");
+}
+
+export function buildContentSecurityPolicy(options: SecurityHeaderOptions): string {
+  return buildCspDirectives(options, ["'self'", "'unsafe-inline'"]);
+}
+
+/**
+ * Report-only companion policy for evaluating removal of inline styles before
+ * enforcement. Never blocks; enable with CSP_REPORT_ONLY=1 during monitoring.
+ */
+export function buildReportOnlyContentSecurityPolicy(options: SecurityHeaderOptions): string {
+  return buildCspDirectives(options, ["'self'"]);
 }
 
 export function buildSecurityHeaders(options: SecurityHeadersOptions): SecurityHeader[] {
