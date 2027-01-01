@@ -27,6 +27,7 @@ export const FAMILY_CONTENT = {
   familyInvitationsLinkLabel: "คำเชิญในครอบครัว",
   familyAuditLinkLabel: "ประวัติการใช้งาน",
   familyPrivacyRequestsLinkLabel: "คำขอความเป็นส่วนตัว",
+  familyExportsLinkLabel: "ส่งออกข้อมูลครอบครัว",
   familyNoRoleLabel: "ผู้ดูแลระบบแพลตฟอร์ม",
   adminAccountsTitle: "ผู้ดูแลระบบแพลตฟอร์ม",
   adminAccountsDescription: "จัดการบัญชีผู้ใช้ คำเชิญ สถานะบัญชี และ platform role สำหรับผู้ดูแลระบบแพลตฟอร์ม",

@@ -39,6 +39,33 @@ describe("FamilyCard", () => {
     expect(ownerHtml).toContain("/settings");
   });
 
+  it("shows the family export link only to owners with the export.family capability", () => {
+    const ownerWithCapability = renderToStaticMarkup(
+      <FamilyCard
+        family={{
+          ...family,
+          roles: ["family_owner"],
+          capabilities: ["export.family"],
+        }}
+        canManage={false}
+      />,
+    );
+    expect(ownerWithCapability).toContain(
+      'href="/families/11111111-1111-4111-8111-111111111111/exports"',
+    );
+    expect(ownerWithCapability).toContain("ส่งออกข้อมูลครอบครัว");
+    const ownerDenied = renderToStaticMarkup(
+      <FamilyCard family={{ ...family, roles: ["family_owner"], capabilities: [] }} />,
+    );
+    expect(ownerDenied).not.toContain("/exports");
+    const viewerWithCapability = renderToStaticMarkup(
+      <FamilyCard
+        family={{ ...family, roles: ["family_viewer"], capabilities: ["export.family"] }}
+      />,
+    );
+    expect(viewerWithCapability).not.toContain("/exports");
+  });
+
   it("shows settings, access, and audit links to managers", () => {
     const html = renderToStaticMarkup(<FamilyCard family={family} canManage />);
     expect(html).toContain('href="/families/11111111-1111-4111-8111-111111111111/quotas"');

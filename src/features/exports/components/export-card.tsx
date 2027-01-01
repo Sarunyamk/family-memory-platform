@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/button";
 import { formatBangkokDateTime } from "@/lib/format/format-bangkok-date-time";
 import { formatStorageBytes } from "@/lib/format/format-storage-bytes";
 import {
-  EXPORTS_CONTENT,
   EXPORT_FORMAT_LABELS,
   EXPORT_KIND_LABELS,
   EXPORT_STATUS_META,
-} from "../constants/exports-content";
+} from "@/lib/constants/export-status";
+import { EXPORTS_CONTENT } from "../constants/exports-content";
 import { useExportDownload } from "../hooks/use-export-download";
 import type { DownloadMyExportResult, MyExportView } from "../types";
 
