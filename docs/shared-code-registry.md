@@ -1480,3 +1480,11 @@
 - Routes: `src/app/api/me/exports/route.ts` POST + `src/app/api/families/[familyId]/exports/route.ts` POST เรียก guard หลัง origin/CSRF + `requireFreshUserSession` และก่อน `readOptionalJsonBody`/`parseRequestInput`/`executeIdempotentMutation`
 - Tests: `export-create-rate-limit.test.ts` 3 (constants/key, cap 10 allowed, exceeded 429 retryAfter 3000) + `src/server/http/mutation-route-rate-limit-coverage.test.ts` wiring 2 routes
 - Evidence: format/lint (0 warnings)/typecheck/build ผ่าน; unit **755 passed/75 skipped** (+4); API smoke `smoke-export-create-rate-limit.mjs` **PASS run2** (me 429 bucket 11, family 429 shared bucket 12, cleared → invalid body 422 bucket 1 both routes, export_job 0, cleanup clean)
+
+## หมายเหตุ IT-016 increment 18 — Realtime commands rate-limit bucket (2027-01-02, implemented + verified + committed 2027-01-02 (code `443b9fa`; docs commit แยก topic), ADR-0221)
+
+- Constants mirror: `workers/board-room/src/board-room-worker.ts` + `src/domain/constants/board-realtime.ts` — `BOARD_ROOM_COMMAND_RATE_LIMIT_PER_SECOND = 30`, `BOARD_ROOM_COMMAND_RATE_LIMIT_BURST = 60` (provisional D5e; contract test keeps both aligned)
+- Worker helper: `resolveCommandRateBucket(attachment, nowMs)` (legacy fallback full burst/now) + `consumeCommandRateToken(bucket, nowMs)` (refill 30/sec cap 60; reject leaves bucket untouched; allowed consumes 1 + updates timestamp)
+- `BoardRoom.webSocketMessage`: reads socket attachment first (missing → `UNAUTHENTICATED`), consumes token before size/JSON parse (exceeded → `RATE_LIMITED` error + drop, no close), persists `commandTokens`/`commandTokensUpdatedAt` in attachment immediately after allowed consume, then runs existing size/JSON/ping/presence/auth flow; presence 10/sec sub-limit unchanged; upgrade initializes burst 60 at connectedAt
+- Tests: `workers/board-room/src/board-room-worker.test.ts` +2 (constants alignment + bucket math/legacy + fake DO burst 60/refill 30 per sec with `RATE_LIMITED` on 61st and 31st after 1s) → worker file 10 passed
+- Evidence: format/lint (0 warnings)/typecheck/build ผ่าน; unit **757 passed/75 skipped** (+2); ไม่ได้ deploy Worker dev/production และไม่รัน realtime browser/capacity smoke
