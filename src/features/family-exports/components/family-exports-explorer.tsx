@@ -1,10 +1,11 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FAMILY_EXPORTS_CONTENT } from "../constants/family-exports-content";
 import { useFamilyExports } from "../hooks/use-family-exports";
-import type { DownloadFamilyExportResult, FamilyExportView } from "../types";
+import type { DownloadFamilyExportResult, FamilyExportPageInfo, FamilyExportView } from "../types";
 import { requestDownloadFamilyExport } from "../utils/request-download-family-export";
 import { FamilyExportCard } from "./family-export-card";
 import { FamilyExportCreateCard } from "./family-export-create-card";
@@ -12,11 +13,13 @@ import { FamilyExportCreateCard } from "./family-export-create-card";
 export function FamilyExportsExplorer({
   familyId,
   initialExports,
+  initialPageInfo,
 }: {
   familyId: string;
   initialExports: readonly FamilyExportView[];
+  initialPageInfo: FamilyExportPageInfo;
 }) {
-  const exportsState = useFamilyExports({ familyId, initialExports });
+  const exportsState = useFamilyExports({ familyId, initialExports, initialPageInfo });
 
   async function downloadExport(exportId: string): Promise<DownloadFamilyExportResult> {
     return requestDownloadFamilyExport({ familyId, exportId });
@@ -48,6 +51,40 @@ export function FamilyExportsExplorer({
               ))}
             </ul>
           )}
+          {exportsState.loadMoreError ? (
+            <div
+              role="alert"
+              className="our-notice-reveal flex flex-wrap items-center justify-between gap-2 rounded-lg border border-danger/40 bg-danger-soft/40 px-3 py-2 text-meta font-medium text-danger"
+            >
+              <span>{`${FAMILY_EXPORTS_CONTENT.loadMoreErrorPrefix}${exportsState.loadMoreError}`}</span>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={exportsState.loadingMore}
+                onClick={() => {
+                  void exportsState.loadMore();
+                }}
+              >
+                {FAMILY_EXPORTS_CONTENT.retryLabel}
+              </Button>
+            </div>
+          ) : null}
+          {exportsState.pageInfo.hasMore ? (
+            <div className="flex justify-center">
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={exportsState.loadingMore}
+                onClick={() => {
+                  void exportsState.loadMore();
+                }}
+              >
+                {exportsState.loadingMore
+                  ? FAMILY_EXPORTS_CONTENT.loadMorePendingLabel
+                  : FAMILY_EXPORTS_CONTENT.loadMoreLabel}
+              </Button>
+            </div>
+          ) : null}
         </CardContent>
       </Card>
     </div>

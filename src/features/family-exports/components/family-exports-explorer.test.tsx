@@ -4,6 +4,7 @@ import type { FamilyExportView } from "../types";
 import { FamilyExportsExplorer } from "./family-exports-explorer";
 
 const FAMILY_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const CLOSED_PAGE_INFO = { nextCursor: null, hasMore: false };
 const BASE_EXPORT: FamilyExportView = {
   exportId: "11111111-1111-4111-8111-111111111111",
   kind: "family",
@@ -22,18 +23,27 @@ const BASE_EXPORT: FamilyExportView = {
 describe("FamilyExportsExplorer", () => {
   it("renders the create action, reminder, and empty list", () => {
     const html = renderToStaticMarkup(
-      <FamilyExportsExplorer familyId={FAMILY_ID} initialExports={[]} />,
+      <FamilyExportsExplorer
+        familyId={FAMILY_ID}
+        initialExports={[]}
+        initialPageInfo={CLOSED_PAGE_INFO}
+      />,
     );
     expect(html).toContain("สร้างไฟล์ส่งออกข้อมูลครอบครัว");
     expect(html).toContain("ภายใน 10 นาที");
     expect(html).toContain("ไม่สามารถเรียกคืนหรือลบออกจากอุปกรณ์ของคุณได้");
     expect(html).toContain("ยังไม่มีไฟล์ส่งออกของครอบครัว");
+    expect(html).not.toContain("โหลดเพิ่มเติม");
     expect(html).not.toContain("ดาวน์โหลดไฟล์ ZIP");
   });
 
   it("renders an active ready family export with download controls and hides create", () => {
     const html = renderToStaticMarkup(
-      <FamilyExportsExplorer familyId={FAMILY_ID} initialExports={[BASE_EXPORT]} />,
+      <FamilyExportsExplorer
+        familyId={FAMILY_ID}
+        initialExports={[BASE_EXPORT]}
+        initialPageInfo={CLOSED_PAGE_INFO}
+      />,
     );
     expect(html).toContain("ข้อมูลครอบครัว · ZIP");
     expect(html).toContain("พร้อมดาวน์โหลด");
@@ -60,7 +70,11 @@ describe("FamilyExportsExplorer", () => {
       invalidationReason: "source_changed",
     };
     const html = renderToStaticMarkup(
-      <FamilyExportsExplorer familyId={FAMILY_ID} initialExports={[failed, expired]} />,
+      <FamilyExportsExplorer
+        familyId={FAMILY_ID}
+        initialExports={[failed, expired]}
+        initialPageInfo={CLOSED_PAGE_INFO}
+      />,
     );
     expect(html).toContain("ล้มเหลว");
     expect(html).toContain("สร้างไฟล์ไม่สำเร็จ");
@@ -79,16 +93,36 @@ describe("FamilyExportsExplorer", () => {
       status: "processing",
     };
     const pendingHtml = renderToStaticMarkup(
-      <FamilyExportsExplorer familyId={FAMILY_ID} initialExports={[pending]} />,
+      <FamilyExportsExplorer
+        familyId={FAMILY_ID}
+        initialExports={[pending]}
+        initialPageInfo={CLOSED_PAGE_INFO}
+      />,
     );
     expect(pendingHtml).toContain("รอดำเนินการ");
     expect(pendingHtml).not.toContain(">สร้างไฟล์ส่งออกข้อมูลครอบครัว</button>");
     expect(pendingHtml).not.toContain("ดาวน์โหลดไฟล์ ZIP");
     const processingHtml = renderToStaticMarkup(
-      <FamilyExportsExplorer familyId={FAMILY_ID} initialExports={[processing]} />,
+      <FamilyExportsExplorer
+        familyId={FAMILY_ID}
+        initialExports={[processing]}
+        initialPageInfo={CLOSED_PAGE_INFO}
+      />,
     );
     expect(processingHtml).toContain("กำลังสร้างไฟล์");
     expect(processingHtml).not.toContain(">สร้างไฟล์ส่งออกข้อมูลครอบครัว</button>");
     expect(processingHtml).not.toContain("ดาวน์โหลดไฟล์ ZIP");
+  });
+
+  it("shows the load more control when more family exports are available", () => {
+    const html = renderToStaticMarkup(
+      <FamilyExportsExplorer
+        familyId={FAMILY_ID}
+        initialExports={[BASE_EXPORT]}
+        initialPageInfo={{ nextCursor: "cursor-token", hasMore: true }}
+      />,
+    );
+    expect(html).toContain("โหลดเพิ่มเติม");
+    expect(html).not.toContain('role="alert"');
   });
 });

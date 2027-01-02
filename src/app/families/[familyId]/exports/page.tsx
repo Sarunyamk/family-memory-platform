@@ -46,7 +46,11 @@ async function FamilyExportsPage({ params }: FamilyExportsPageProps) {
           </header>
         </div>
         {data.canAccess ? (
-          <FamilyExportsExplorer familyId={familyId} initialExports={data.exports} />
+          <FamilyExportsExplorer
+            familyId={familyId}
+            initialExports={data.exports}
+            initialPageInfo={data.pageInfo}
+          />
         ) : (
           <EmptyState
             title={FAMILY_EXPORTS_CONTENT.noAccessTitle}

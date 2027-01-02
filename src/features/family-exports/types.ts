@@ -17,4 +17,14 @@ export type FamilyExportView = {
   errorCode: string | null;
 };
 
+export type FamilyExportPageInfo = {
+  nextCursor: string | null;
+  hasMore: boolean;
+};
+
+export type FamilyExportListData = {
+  exports: FamilyExportView[];
+  pageInfo: FamilyExportPageInfo;
+};
+
 export type DownloadFamilyExportResult = { ok: true } | { ok: false; error: ApiErrorPayload };
