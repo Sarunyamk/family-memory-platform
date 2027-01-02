@@ -1488,3 +1488,12 @@
 - `BoardRoom.webSocketMessage`: reads socket attachment first (missing → `UNAUTHENTICATED`), consumes token before size/JSON parse (exceeded → `RATE_LIMITED` error + drop, no close), persists `commandTokens`/`commandTokensUpdatedAt` in attachment immediately after allowed consume, then runs existing size/JSON/ping/presence/auth flow; presence 10/sec sub-limit unchanged; upgrade initializes burst 60 at connectedAt
 - Tests: `workers/board-room/src/board-room-worker.test.ts` +2 (constants alignment + bucket math/legacy + fake DO burst 60/refill 30 per sec with `RATE_LIMITED` on 61st and 31st after 1s) → worker file 10 passed
 - Evidence: format/lint (0 warnings)/typecheck/build ผ่าน; unit **757 passed/75 skipped** (+2); ไม่ได้ deploy Worker dev/production และไม่รัน realtime browser/capacity smoke
+
+## หมายเหตุ IT-017 increment 6 — Worker cron scheduled export cleanup (2027-01-02, implemented + verified + committed 2027-01-02 (code `34d7660`; docs commit แยก topic), ADR-0222)
+
+- Worker env: `workers/board-room/src/board-room-worker.ts` `BoardRoomWorkerEnv.EXPORT_CLEANUP_SECRET?` (optional; `ROOM_APP_URL` + `ROOM_INTERNAL_SECRET` เดิม)
+- Worker helper: shared `callScheduledInternalEndpoint(env, path, bearerSecret, fetchFn)` (trim url/secret, no-op missing, POST + accept JSON + Bearer, catch → attempted true ok false status 0); `runScheduledOutboxFlush` (path `/api/internal/realtime/outbox/flush`, `ROOM_INTERNAL_SECRET`) refactor คงพฤติกรรม; ใหม่ `runScheduledExportCleanup(env, fetchFn?)` (path `/api/internal/exports/cleanup`, `EXPORT_CLEANUP_SECRET`)
+- `boardRoomWorker.scheduled`: `ctx.waitUntil(Promise.all([outbox, export cleanup]))` log เฉพาะ attempted result (`[board-room] scheduled ...`) ไม่มี secret/body
+- Env doc: `.env.example` `EXPORT_CLEANUP_SECRET` comment ระบุว่าใช้ทั้ง Next internal hook และ Worker cron secret
+- Tests: `workers/board-room/src/board-room-worker.test.ts` +2 (export cleanup helper URL/method/Bearer/missing config/network failure + scheduled handler ยิงทั้งสอง endpoint ด้วย secrets แยกกัน) → worker file 12 passed; full unit **759 passed/75 skipped**
+- Evidence: format/lint (0 warnings)/typecheck/build ผ่าน; e2e smoke `smoke-export-cleanup-scheduler.mjs` **PASS run1** (transpile Worker TS + real local Next app + dev DB + real R2: expired export cleaned by `runScheduledExportCleanup` → 200 artifact cleared + audit `export_cleanup` 1; rerun idempotent; wrong secret 401; missing config no fetch; log statuses 200/200/401, no secrets; cleanup 0); ยังไม่ได้ deploy Worker dev/production
