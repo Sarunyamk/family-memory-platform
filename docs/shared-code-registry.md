@@ -1556,3 +1556,10 @@
 - Tests: `src/server/exports/tree-pdf.test.ts` 5 passed (+1 `clipSegmentToRect` 3 directions)
 - Visual QA: Chrome PDF viewer headed fixtures small 4 members / large 18 members (5 pages) / empty; verified cross-page connectors `หน้า ๒/๓/๔`, Thai shaping sample, JPEG/PNG contain, monogram placeholders, overview map, A4 landscape, empty state
 - Evidence: full unit **770 passed/79 skipped**; format/lint (0 warnings)/typecheck/build ผ่าน; no schema/migration/dependency/API/Worker/UI change; limitations physical print/other viewers/automated pixel diff not done
+
+## หมายเหตุ Foundation management UI — Family creation on `/account` (2027-01-02, implemented + verified + committed 2027-01-02 (code `7a3366b`; docs commit แยก topic), ADR-0231)
+
+- Server/account integration: `src/app/account/page.tsx` เรียก `listOwnCreationGrants` นับ grant `unused` → `AccountPageView` prop `availableCreationGrants`; แสดง `FamilyCreationCard` เมื่อ `viewer.families.length === 0 || availableCreationGrants > 0`
+- New feature files: `src/features/families/components/family-creation-card.tsx` (+test), `hooks/use-family-creation-form.ts`, `schemas/family-creation-schema.ts` (+test), `utils/request-create-family.ts`, `constants/family-creation-content.ts`; `types.ts` `CreatedFamilyResult`
+- Reuse: `sendJsonEnvelope`, `formatApiErrorNotice`, `API_ERROR_CODES.familyCreationNotAllowed`, `DEFAULT_FAMILY_TIMEZONE`, `TextField`, `Card`, `Button`; `POST /api/families` K2 + `Idempotency-Key` UUID/CSRF; success `router.push('/families/<id>/members/new')`
+- Tests/evidence: unit +5 (schema 2, card 2, account view 1) → **775 passed/79 skipped**; targeted 9 passed; browser smoke **PASS run4** (desktop 2 grants + validation + create Asia/Tokyo 201 + redirect members/new; DB owner membership/1 consumed + 1 active/audit 2; mobile 390 grant 1; axe 3 states 0, overflow 2 checks 0, pageErrors 0, cleanup temp 0; audit append-only remain); format/lint (0 warnings)/typecheck/build ผ่าน; no schema/migration/dependency/API/Worker/backend change; ยังไม่ทำ grant management UI/first-family onboarding แยก/full e2e
