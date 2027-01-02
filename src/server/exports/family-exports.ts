@@ -3,10 +3,12 @@ import type { ExportJob, PrismaClient, User } from "@/generated/prisma/client";
 import {
   EXPORT_AUDIT_ACTIONS,
   EXPORT_FAILURE_CODES,
+  EXPORT_LIST_DEFAULT_LIMIT,
   EXPORT_MAX_ARTIFACT_BYTES,
   EXPORT_MAX_MEDIA_FILES,
   EXPORT_ZIP_MIME_TYPE,
 } from "@/domain/constants/exports";
+import type { ListFamilyExportsQuery } from "@/domain/schemas/exports";
 import { isUuid } from "@/lib/validation/is-uuid";
 import { writeAuditEvent } from "@/server/audit/write-audit-event";
 import { DB_TRANSACTION_OPTIONS } from "@/server/db/transaction-options";
@@ -22,6 +24,7 @@ import {
   serviceUnavailableError,
   stateConflictError,
 } from "@/server/http/api-errors";
+import { decodeTimeIdCursor, encodeTimeIdCursor } from "@/server/http/time-id-cursor";
 import {
   MediaStorageObjectNotFoundError,
   MediaStorageObjectTooLargeError,
@@ -38,7 +41,12 @@ import {
 } from "./export-job-helpers";
 import { createFamilyExportArtifactKey } from "./export-storage-keys";
 import { buildStoredZip, type ZipEntry } from "./export-zip";
-import { toExportJobView, type ExportDownloadResult, type ExportJobView } from "./me-exports";
+import {
+  toExportJobView,
+  type ExportDownloadResult,
+  type ExportJobView,
+  type ExportListData,
+} from "./me-exports";
 
 class FamilyExportArtifactTooLargeError extends Error {
   constructor() {
@@ -205,6 +213,53 @@ async function generateFamilyExportArtifact(params: {
       },
     );
   }
+}
+
+export async function listFamilyExports(params: {
+  db: PrismaClient;
+  actor: User;
+  familyId: string;
+  query: ListFamilyExportsQuery;
+  requestId: string;
+  now?: Date;
+}): Promise<ExportListData> {
+  const { db, actor, query, requestId } = params;
+  const now = params.now ?? new Date();
+  const access = await requireFamilyExportAccess(db, actor, params.familyId);
+  await expireOverdueExportsForActor(db, { actorUserId: actor.id, requestId, now });
+  const limit = query.limit ?? EXPORT_LIST_DEFAULT_LIMIT;
+  const cursorScope = `family-exports:${actor.id}:${access.familyId}`;
+  const cursor = query.cursor ? decodeTimeIdCursor(cursorScope, query.cursor) : null;
+  const rows = await db.exportJob.findMany({
+    where: {
+      actorUserId: actor.id,
+      familyId: access.familyId,
+      kind: "family",
+      ...(cursor
+        ? {
+            OR: [
+              { createdAt: { lt: cursor.createdAt } },
+              { createdAt: cursor.createdAt, id: { lt: cursor.id } },
+            ],
+          }
+        : {}),
+    },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: limit + 1,
+  });
+  const hasMore = rows.length > limit;
+  const page = hasMore ? rows.slice(0, limit) : rows;
+  const last = page[page.length - 1];
+  return {
+    exports: page.map(toExportJobView),
+    pageInfo: {
+      nextCursor:
+        hasMore && last
+          ? encodeTimeIdCursor(cursorScope, { createdAt: last.createdAt, id: last.id })
+          : null,
+      hasMore,
+    },
+  };
 }
 
 export async function getFamilyExport(params: {

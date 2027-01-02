@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { IDEMPOTENCY_ACTIONS } from "@/domain/constants/idempotency";
-import { createFamilyExportInputSchema } from "@/domain/schemas/exports";
-import { requireFreshUserSession } from "@/server/auth/current-session";
+import {
+  createFamilyExportInputSchema,
+  listFamilyExportsQuerySchema,
+} from "@/domain/schemas/exports";
+import { requireCurrentUserSession, requireFreshUserSession } from "@/server/auth/current-session";
 import { getPrisma } from "@/server/db/prisma";
 import { apiJsonResponse } from "@/server/http/api-json-response";
 import { guardMutationOrigin } from "@/server/http/guard-mutation-origin";
@@ -11,11 +14,27 @@ import { runApiRoute } from "@/server/http/run-api-route";
 import { executeIdempotentMutation } from "@/server/idempotency/execute-idempotent-mutation";
 import { getMediaObjectStorage } from "@/server/media/media-object-storage-provider";
 import { guardExportCreateUserRateLimit } from "@/server/rate-limit/export-create-rate-limit";
-import { createFamilyExportJob } from "@/server/exports/family-exports";
+import { createFamilyExportJob, listFamilyExports } from "@/server/exports/family-exports";
 
 export const dynamic = "force-dynamic";
 
 type Context = { params: Promise<{ familyId: string }> };
+
+export async function GET(request: Request, context: Context): Promise<Response> {
+  const requestId = randomUUID();
+  return runApiRoute(request, requestId, async () => {
+    const db = getPrisma();
+    const { user: actor } = await requireCurrentUserSession(request, db);
+    const { familyId } = await context.params;
+    const url = new URL(request.url);
+    const query = parseRequestInput(
+      listFamilyExportsQuerySchema,
+      Object.fromEntries(url.searchParams.entries()),
+    );
+    const data = await listFamilyExports({ db, actor, familyId, query, requestId });
+    return apiJsonResponse(data, requestId);
+  });
+}
 
 export async function POST(request: Request, context: Context): Promise<Response> {
   const requestId = randomUUID();
