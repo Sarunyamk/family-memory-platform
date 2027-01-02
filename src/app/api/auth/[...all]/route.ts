@@ -24,14 +24,36 @@ export async function POST(request: Request) {
   return runApiRoute(request, requestId, async () => {
     const pathname = new URL(request.url).pathname;
     const isSignOut = pathname === `${AUTH_BASE_PATH}/sign-out`;
+    const isSingleSessionRevoke = pathname === `${AUTH_BASE_PATH}/revoke-session`;
     const isSessionRevoke =
-      pathname === `${AUTH_BASE_PATH}/revoke-session` ||
-      pathname === `${AUTH_BASE_PATH}/revoke-sessions`;
+      isSingleSessionRevoke || pathname === `${AUTH_BASE_PATH}/revoke-sessions`;
     const isPasswordChange = pathname === `${AUTH_BASE_PATH}/change-password`;
     const needsPreSession = isSignOut || isSessionRevoke || isPasswordChange;
     const preSession = needsPreSession
       ? await getCurrentUserSessionFromHeaders(request.headers).catch(() => null)
       : null;
+    let singleSessionRevokeTargetId: string | null = null;
+    if (preSession && isSingleSessionRevoke) {
+      try {
+        const body: unknown = await request.clone().json();
+        const token =
+          typeof body === "object" &&
+          body !== null &&
+          "token" in body &&
+          typeof body.token === "string"
+            ? body.token
+            : null;
+        if (token) {
+          const target = await getPrisma().session.findFirst({
+            where: { token, userId: preSession.user.id },
+            select: { id: true },
+          });
+          singleSessionRevokeTargetId = target?.id ?? null;
+        }
+      } catch {
+        singleSessionRevokeTargetId = null;
+      }
+    }
     const response = await handleAuthRequest(request, requestId);
     if (preSession && response.ok) {
       const auditEvent = resolveAuthActionAuditEvent({
@@ -40,6 +62,7 @@ export async function POST(request: Request) {
         actorRoleSummary: preSession.user.platformRole ?? "user",
         sessionId: preSession.session.id,
         requestId,
+        targetSessionId: singleSessionRevokeTargetId,
       });
       try {
         if (auditEvent) {

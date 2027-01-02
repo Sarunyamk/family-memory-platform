@@ -61,19 +61,42 @@ describe("resolveAuthActionAuditEvent", () => {
     });
   });
 
+  it("maps revoke-session only when the target session was resolved for the actor", () => {
+    const targetSessionId = "33333333-3333-4333-8333-333333333333";
+    expect(
+      resolveAuthActionAuditEvent({
+        pathname: "/api/auth/revoke-session",
+        actorUserId: ACTOR_ID,
+        actorRoleSummary: "user",
+        sessionId: SESSION_ID,
+        requestId: "request-revoke-one",
+        targetSessionId,
+      }),
+    ).toEqual({
+      action: "account_session_revoke",
+      actorUserId: ACTOR_ID,
+      actorRoleSummary: "user",
+      targetType: "session",
+      targetId: targetSessionId,
+      outcome: "success",
+      requestId: "request-revoke-one",
+      changeSummary: { source: "self_service", scope: "single_token" },
+    });
+    expect(
+      resolveAuthActionAuditEvent({
+        pathname: "/api/auth/revoke-session",
+        actorUserId: ACTOR_ID,
+        actorRoleSummary: "user",
+        sessionId: SESSION_ID,
+        requestId: "request-revoke-missing",
+      }),
+    ).toBeNull();
+  });
+
   it("returns null for paths without a dedicated route audit mapping", () => {
     expect(
       resolveAuthActionAuditEvent({
         pathname: "/api/auth/sign-in/username",
-        actorUserId: ACTOR_ID,
-        actorRoleSummary: "user",
-        sessionId: SESSION_ID,
-        requestId: REQUEST_ID,
-      }),
-    ).toBeNull();
-    expect(
-      resolveAuthActionAuditEvent({
-        pathname: "/api/auth/revoke-session",
         actorUserId: ACTOR_ID,
         actorRoleSummary: "user",
         sessionId: SESSION_ID,

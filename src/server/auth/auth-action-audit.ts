@@ -13,9 +13,23 @@ export function resolveAuthActionAuditEvent(params: {
   actorRoleSummary: string | null;
   sessionId: string;
   requestId: string;
+  targetSessionId?: string | null;
 }): AuditEventInput | null {
-  const { pathname, actorUserId, actorRoleSummary, sessionId, requestId } = params;
+  const { pathname, actorUserId, actorRoleSummary, sessionId, requestId, targetSessionId } = params;
   const roleSummary = actorRoleSummary ?? "user";
+  if (pathname === `${AUTH_BASE_PATH}/revoke-session`) {
+    if (!targetSessionId) return null;
+    return {
+      action: AUTH_AUDIT_ACTIONS.accountSessionRevoke,
+      actorUserId,
+      actorRoleSummary: roleSummary,
+      targetType: "session",
+      targetId: targetSessionId,
+      outcome: "success",
+      requestId,
+      changeSummary: { source: "self_service", scope: "single_token" },
+    };
+  }
   if (pathname === `${AUTH_BASE_PATH}/sign-out`) {
     return {
       action: AUTH_AUDIT_ACTIONS.accountSignOut,
