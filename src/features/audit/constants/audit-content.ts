@@ -72,4 +72,7 @@ export const ADMIN_AUDIT_CONTENT = {
   noAccessTitle: "ไม่มีสิทธิ์ดูประวัติการใช้งานแพลตฟอร์ม",
   noAccessDescription: "เฉพาะผู้ดูแลระบบแพลตฟอร์มจึงจะดูประวัติการใช้งานทั้งหมดได้",
   emptyAllDescription: "ยังไม่มีเหตุการณ์ที่ถูกบันทึกไว้ในระบบแพลตฟอร์ม",
+  loadErrorTitle: "โหลดประวัติการใช้งานแพลตฟอร์มไม่สำเร็จ",
+  loadErrorDescription: "ไม่สามารถโหลดข้อมูลได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง",
+  loadErrorRetryLabel: "ลองใหม่อีกครั้ง",
 } as const;
