@@ -6,13 +6,14 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { TextField } from "@/components/ui/text-field";
 import { FAMILY_AUDIT_CONTENT } from "../constants/audit-content";
 import { useAuditExplorer, type AuditPageRequester } from "../hooks/use-audit-explorer";
-import type { AuditEventView, AuditPageInfo } from "../types";
+import type { AuditEventView, AuditFilterValues, AuditPageInfo } from "../types";
 import { AuditEventCard } from "./audit-event-card";
 
 export function AuditExplorer({
   timeZone,
   initialEvents,
   initialPageInfo,
+  initialFilters,
   requestEvents,
   filterIdPrefix,
   emptyAllDescription,
@@ -21,14 +22,17 @@ export function AuditExplorer({
   timeZone: string;
   initialEvents: readonly AuditEventView[];
   initialPageInfo: AuditPageInfo;
+  initialFilters?: AuditFilterValues;
   requestEvents: AuditPageRequester;
   filterIdPrefix: string;
   emptyAllDescription: string;
   showFamilyFilter?: boolean;
 }) {
   const audit = useAuditExplorer({
+    timeZone,
     initialEvents,
     initialPageInfo,
+    initialFilters,
     requestEvents,
   });
   const showLoading = audit.phase === "loading";
@@ -97,7 +101,7 @@ export function AuditExplorer({
                 id={fromFilterId}
                 type="datetime-local"
                 label={FAMILY_AUDIT_CONTENT.fromFilterLabel}
-                hint={FAMILY_AUDIT_CONTENT.fromFilterHint}
+                hint={`${FAMILY_AUDIT_CONTENT.fromFilterHintPrefix}${timeZone}${FAMILY_AUDIT_CONTENT.fromFilterHintSuffix}`}
                 error={audit.fromError ?? undefined}
                 disabled={showLoading}
                 value={audit.fromInput}
@@ -107,7 +111,7 @@ export function AuditExplorer({
                 id={toFilterId}
                 type="datetime-local"
                 label={FAMILY_AUDIT_CONTENT.toFilterLabel}
-                hint={FAMILY_AUDIT_CONTENT.toFilterHint}
+                hint={`${FAMILY_AUDIT_CONTENT.toFilterHintPrefix}${timeZone}${FAMILY_AUDIT_CONTENT.toFilterHintSuffix}`}
                 error={audit.toError ?? undefined}
                 disabled={showLoading}
                 value={audit.toInput}

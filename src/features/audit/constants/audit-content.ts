@@ -1,4 +1,5 @@
 export const AUDIT_PAGE_SIZE = 20;
+export const ADMIN_AUDIT_TIME_ZONE = "Asia/Bangkok";
 
 export const AUDIT_OUTCOME_META = {
   success: { label: "สำเร็จ", tone: "success" },
@@ -22,9 +23,11 @@ export const FAMILY_AUDIT_CONTENT = {
   familyFilterPlaceholder: "เช่น 11111111-1111-4111-8111-111111111111",
   familyFilterHint: "กรองเฉพาะเหตุการณ์ของครอบครัวนี้ (เว้นว่างเพื่อดูทุกครอบครัว)",
   fromFilterLabel: "ตั้งแต่วันที่และเวลา (from)",
-  fromFilterHint: "เริ่มกรองจากเวลานี้ตามอุปกรณ์ของคุณ (เว้นว่างเพื่อไม่จำกัด)",
+  fromFilterHintPrefix: "เริ่มกรองจากเวลานี้ตามเขตเวลา ",
+  fromFilterHintSuffix: " (เว้นว่างเพื่อไม่จำกัด)",
   toFilterLabel: "ถึงวันที่และเวลา (to)",
-  toFilterHint: "สิ้นสุดที่เวลานี้ตามอุปกรณ์ของคุณ (รวมเวลานี้ด้วย)",
+  toFilterHintPrefix: "สิ้นสุดที่เวลานี้ตามเขตเวลา ",
+  toFilterHintSuffix: " (รวมเวลานี้ด้วย)",
   familyFilterError: "familyId ต้องเป็น UUID 36 ตัวอักษร",
   dateFilterFormatError: "รูปแบบวันที่และเวลาไม่ถูกต้อง",
   dateRangeOrderError: "เวลาสิ้นสุดต้องไม่ก่อนเวลาเริ่มต้น",

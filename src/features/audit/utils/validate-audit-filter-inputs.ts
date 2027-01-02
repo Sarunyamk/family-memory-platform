@@ -3,6 +3,8 @@ import { FAMILY_AUDIT_CONTENT } from "../constants/audit-content";
 import type { AuditFilterValues } from "../types";
 import { toAuditDateTimeIso } from "./to-audit-date-time-iso";
 
+const NORMALIZED_ISO_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+
 export type AuditFilterErrors = {
   familyId: string | null;
   from: string | null;
@@ -15,20 +17,25 @@ export type AuditFilterValidationResult = {
   valid: boolean;
 };
 
-export function validateAuditFilterInputs(input: AuditFilterValues): AuditFilterValidationResult {
+export function validateAuditFilterInputs(
+  input: AuditFilterValues,
+  timeZone: string,
+): AuditFilterValidationResult {
   const action = input.action.trim();
   const familyId = input.familyId.trim();
-  const from = toAuditDateTimeIso(input.from);
-  const to = toAuditDateTimeIso(input.to);
+  const from = toAuditDateTimeIso(input.from, timeZone);
+  const to = toAuditDateTimeIso(input.to, timeZone);
   const familyIdError =
     familyId.length > 0 && !isUuid(familyId) ? FAMILY_AUDIT_CONTENT.familyFilterError : null;
-  const fromTimestamp = from.length > 0 ? Date.parse(from) : Number.NaN;
-  const toTimestamp = to.length > 0 ? Date.parse(to) : Number.NaN;
-  const fromInvalid = from.length > 0 && Number.isNaN(fromTimestamp);
-  const toInvalid = to.length > 0 && Number.isNaN(toTimestamp);
+  const fromInvalid = from.length > 0 && !NORMALIZED_ISO_PATTERN.test(from);
+  const toInvalid = to.length > 0 && !NORMALIZED_ISO_PATTERN.test(to);
   const fromError = fromInvalid ? FAMILY_AUDIT_CONTENT.dateFilterFormatError : null;
   const rangeInvalid =
-    !fromInvalid && !toInvalid && from.length > 0 && to.length > 0 && fromTimestamp > toTimestamp;
+    !fromInvalid &&
+    !toInvalid &&
+    from.length > 0 &&
+    to.length > 0 &&
+    Date.parse(from) > Date.parse(to);
   const toError = toInvalid
     ? FAMILY_AUDIT_CONTENT.dateFilterFormatError
     : rangeInvalid

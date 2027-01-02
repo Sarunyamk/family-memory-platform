@@ -5,23 +5,31 @@ import { loadFamilyPageContext } from "@/features/families/server/load-family-pa
 import { FamilyAuditExplorer } from "@/features/audit/components/family-audit-explorer";
 import { FAMILY_AUDIT_CONTENT } from "@/features/audit/constants/audit-content";
 import { loadFamilyAuditPageData } from "@/features/audit/server/load-family-audit-page-data";
+import { readAuditFiltersFromSearchParams } from "@/features/audit/utils/read-audit-filters-from-search-params";
 import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
 type FamilyAuditPageProps = {
   params: Promise<{ familyId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-async function FamilyAuditPage({ params }: FamilyAuditPageProps) {
+async function FamilyAuditPage({ params, searchParams }: FamilyAuditPageProps) {
   const { familyId } = await params;
+  const resolvedSearchParams = await searchParams;
   const context = await loadFamilyPageContext({
     familyId,
     nextPath: `/families/${familyId}/audit`,
   });
+  const initialFilters = readAuditFiltersFromSearchParams(resolvedSearchParams, {
+    allowFamilyId: false,
+    timeZone: context.family.timezone,
+  });
   const data = await loadFamilyAuditPageData({
     actor: context.session.user,
     familyId,
+    filters: initialFilters,
   });
 
   return (
@@ -54,6 +62,7 @@ async function FamilyAuditPage({ params }: FamilyAuditPageProps) {
             timeZone={context.family.timezone}
             initialEvents={data.events}
             initialPageInfo={data.pageInfo}
+            initialFilters={initialFilters}
           />
         ) : (
           <EmptyState

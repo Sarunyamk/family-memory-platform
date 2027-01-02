@@ -11,6 +11,8 @@ import type {
   AuditQueryParams,
   FamilyAuditData,
 } from "../types";
+import { buildAuditFilterUrl } from "../utils/build-audit-filter-url";
+import { toAuditDateTimeInputValue } from "../utils/to-audit-date-time-input-value";
 import {
   validateAuditFilterInputs,
   type AuditFilterErrors,
@@ -21,28 +23,43 @@ type AuditLoadPhase = "idle" | "loading" | "error";
 const EMPTY_FILTERS: AuditFilterValues = { action: "", familyId: "", from: "", to: "" };
 const EMPTY_FILTER_ERRORS: AuditFilterErrors = { familyId: null, from: null, to: null };
 
+function syncAuditFilterUrl(filters: AuditFilterValues): void {
+  if (typeof window === "undefined") return;
+  const nextUrl = `${buildAuditFilterUrl(window.location.pathname, filters)}${window.location.hash}`;
+  window.history.replaceState(window.history.state, "", nextUrl);
+}
+
 export type AuditPageRequester = (query: AuditQueryParams) => Promise<ApiEnvelope<FamilyAuditData>>;
 
 export function useAuditExplorer(params: {
+  timeZone: string;
   initialEvents: readonly AuditEventView[];
   initialPageInfo: AuditPageInfo;
+  initialFilters?: AuditFilterValues;
   requestEvents: AuditPageRequester;
 }) {
-  const { initialEvents, initialPageInfo, requestEvents } = params;
+  const { timeZone, initialEvents, initialPageInfo, requestEvents } = params;
+  const initialFilters = params.initialFilters ?? EMPTY_FILTERS;
+  const initialAction = initialFilters.action;
+  const initialFamilyId = initialFilters.familyId;
+  const initialFrom = initialFilters.from;
+  const initialTo = initialFilters.to;
   const [events, setEvents] = useState<readonly AuditEventView[]>(initialEvents);
   const [pageInfo, setPageInfo] = useState<AuditPageInfo>(initialPageInfo);
-  const [actionInput, setActionInput] = useState("");
-  const [familyIdInput, setFamilyIdInputState] = useState("");
-  const [fromInput, setFromInputState] = useState("");
-  const [toInput, setToInputState] = useState("");
-  const [appliedFilters, setAppliedFilters] = useState<AuditFilterValues>(EMPTY_FILTERS);
+  const [actionInput, setActionInput] = useState(initialAction);
+  const [familyIdInput, setFamilyIdInputState] = useState(initialFamilyId);
+  const [fromInput, setFromInputState] = useState(() =>
+    toAuditDateTimeInputValue(initialFrom, timeZone),
+  );
+  const [toInput, setToInputState] = useState(() => toAuditDateTimeInputValue(initialTo, timeZone));
+  const [appliedFilters, setAppliedFilters] = useState<AuditFilterValues>(initialFilters);
   const [filterErrors, setFilterErrors] = useState<AuditFilterErrors>(EMPTY_FILTER_ERRORS);
   const [phase, setPhase] = useState<AuditLoadPhase>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
   const requestSequence = useRef(0);
-  const latestFiltersRef = useRef<AuditFilterValues>(EMPTY_FILTERS);
+  const latestFiltersRef = useRef<AuditFilterValues>(initialFilters);
 
   function setFamilyIdInput(value: string): void {
     setFamilyIdInputState(value);
@@ -90,15 +107,19 @@ export function useAuditExplorer(params: {
     setPageInfo(envelope.data.pageInfo);
     setAppliedFilters(filters);
     setPhase("idle");
+    syncAuditFilterUrl(filters);
   }
 
   function applyFilter(): void {
-    const result = validateAuditFilterInputs({
-      action: actionInput,
-      familyId: familyIdInput,
-      from: fromInput,
-      to: toInput,
-    });
+    const result = validateAuditFilterInputs(
+      {
+        action: actionInput,
+        familyId: familyIdInput,
+        from: fromInput,
+        to: toInput,
+      },
+      timeZone,
+    );
     if (!result.valid) {
       setFilterErrors(result.errors);
       return;

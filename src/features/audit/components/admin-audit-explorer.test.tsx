@@ -36,6 +36,25 @@ describe("AdminAuditExplorer", () => {
     expect(html).toContain("ผู้ดูแลระบบแพลตฟอร์ม");
   });
 
+  it("renders initial URL filters in the action and familyId inputs", () => {
+    const html = renderToStaticMarkup(
+      <AdminAuditExplorer
+        initialEvents={[]}
+        initialPageInfo={{ nextCursor: null, hasMore: false }}
+        initialFilters={{
+          action: "family_settings_change",
+          familyId: "33333333-3333-4333-8333-333333333333",
+          from: "2027-01-01T00:00:00.000Z",
+          to: "2027-01-02T00:00:00.000Z",
+        }}
+      />,
+    );
+    expect(html).toContain('value="family_settings_change"');
+    expect(html).toContain('value="33333333-3333-4333-8333-333333333333"');
+    expect(html).toContain('id="admin-audit-from-filter"');
+    expect(html).toContain('id="admin-audit-to-filter"');
+  });
+
   it("shows the admin empty description when no events are loaded", () => {
     const html = renderToStaticMarkup(
       <AdminAuditExplorer

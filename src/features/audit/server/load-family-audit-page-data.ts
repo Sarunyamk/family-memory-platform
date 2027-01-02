@@ -5,7 +5,7 @@ import { getPrisma } from "@/server/db/prisma";
 import { requireFamilyManager } from "@/server/families/family-access";
 import { ApiError } from "@/server/http/api-error";
 import { AUDIT_PAGE_SIZE } from "../constants/audit-content";
-import type { AuditEventView, AuditPageInfo } from "../types";
+import type { AuditEventView, AuditFilterValues, AuditPageInfo } from "../types";
 
 export type FamilyAuditPageData = {
   canView: boolean;
@@ -18,6 +18,7 @@ export async function loadFamilyAuditPageData(params: {
   actor: User;
   familyId: string;
   limit?: number;
+  filters?: AuditFilterValues;
 }): Promise<FamilyAuditPageData> {
   const db = getPrisma();
   try {
@@ -32,10 +33,16 @@ export async function loadFamilyAuditPageData(params: {
     }
     throw error;
   }
+  const filters = params.filters;
   const data = await readAuditEvents({
     db,
     scope: { kind: "family", familyId: params.familyId },
-    query: { limit: params.limit ?? AUDIT_PAGE_SIZE },
+    query: {
+      ...(filters?.action ? { action: filters.action } : {}),
+      ...(filters?.from ? { from: filters.from } : {}),
+      ...(filters?.to ? { to: filters.to } : {}),
+      limit: params.limit ?? AUDIT_PAGE_SIZE,
+    },
   });
   return {
     canView: true,

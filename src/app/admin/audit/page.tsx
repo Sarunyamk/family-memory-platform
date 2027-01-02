@@ -1,17 +1,30 @@
 import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AdminAuditExplorer } from "@/features/audit/components/admin-audit-explorer";
-import { ADMIN_AUDIT_CONTENT } from "@/features/audit/constants/audit-content";
+import {
+  ADMIN_AUDIT_CONTENT,
+  ADMIN_AUDIT_TIME_ZONE,
+} from "@/features/audit/constants/audit-content";
 import { loadAdminAuditPageData } from "@/features/audit/server/load-admin-audit-page-data";
+import { readAuditFiltersFromSearchParams } from "@/features/audit/utils/read-audit-filters-from-search-params";
 import { FamilyAppShell } from "@/features/families/components/family-app-shell";
 import { loadViewerPageContext } from "@/features/families/server/load-viewer-page";
 import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
 
-async function AdminAuditPage() {
+type AdminAuditPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+async function AdminAuditPage({ searchParams }: AdminAuditPageProps) {
+  const resolvedSearchParams = await searchParams;
   const { session, viewer } = await loadViewerPageContext("/admin/audit");
-  const data = await loadAdminAuditPageData({ actor: session.user });
+  const initialFilters = readAuditFiltersFromSearchParams(resolvedSearchParams, {
+    allowFamilyId: true,
+    timeZone: ADMIN_AUDIT_TIME_ZONE,
+  });
+  const data = await loadAdminAuditPageData({ actor: session.user, filters: initialFilters });
   return (
     <FamilyAppShell activeNav={null} viewer={viewer} family={viewer.families[0]}>
       <div className="flex flex-col gap-6 sm:gap-8">
@@ -41,7 +54,11 @@ async function AdminAuditPage() {
           </header>
         </div>
         {data.canView ? (
-          <AdminAuditExplorer initialEvents={data.events} initialPageInfo={data.pageInfo} />
+          <AdminAuditExplorer
+            initialEvents={data.events}
+            initialPageInfo={data.pageInfo}
+            initialFilters={initialFilters}
+          />
         ) : (
           <EmptyState
             title={ADMIN_AUDIT_CONTENT.noAccessTitle}

@@ -39,4 +39,23 @@ describe("FamilyAuditExplorer", () => {
     expect(html).toContain("nameAfter");
     expect(html).toContain("req-audit-1");
   });
+
+  it("renders the initial URL action filter", () => {
+    const html = renderToStaticMarkup(
+      <FamilyAuditExplorer
+        familyId="33333333-3333-4333-8333-333333333333"
+        timeZone="Asia/Bangkok"
+        initialEvents={[]}
+        initialPageInfo={{ nextCursor: null, hasMore: false }}
+        initialFilters={{
+          action: "family_settings_change",
+          familyId: "",
+          from: "",
+          to: "",
+        }}
+      />,
+    );
+    expect(html).toContain('value="family_settings_change"');
+    expect(html).not.toContain('id="family-audit-family-filter"');
+  });
 });
