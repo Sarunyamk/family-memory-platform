@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ApiEnvelope } from "@/lib/api/api-envelope";
 import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
-import { AUDIT_PAGE_SIZE } from "../constants/audit-content";
+import { AUDIT_AUTO_REFRESH_INTERVAL_MS, AUDIT_PAGE_SIZE } from "../constants/audit-content";
 import type {
   AuditEventView,
   AuditFilterValues,
@@ -61,8 +61,10 @@ export function useAuditExplorer(params: {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
+  const [autoRefresh, setAutoRefresh] = useState(false);
   const requestSequence = useRef(0);
   const latestFiltersRef = useRef<AuditFilterValues>(initialFilters);
+  const refreshRef = useRef<() => void>(() => {});
   const validationResult = validateAuditFilterInputs(
     { action: actionInput, familyId: familyIdInput, from: fromInput, to: toInput },
     timeZone,
@@ -146,9 +148,21 @@ export function useAuditExplorer(params: {
   }
 
   function refresh(): void {
-    if (phase === "loading") return;
+    if (phase === "loading" || phase === "error") return;
     void loadFirstPage(appliedFilters);
   }
+
+  useEffect(() => {
+    refreshRef.current = refresh;
+  });
+
+  useEffect(() => {
+    if (!autoRefresh) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") refreshRef.current();
+    }, AUDIT_AUTO_REFRESH_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [autoRefresh]);
 
   async function loadMore(): Promise<void> {
     if (!pageInfo.nextCursor || loadingMore || phase === "loading") return;
@@ -195,6 +209,8 @@ export function useAuditExplorer(params: {
     errorMessage,
     loadingMore,
     loadMoreError,
+    autoRefresh,
+    setAutoRefresh,
     setActionInput,
     setFamilyIdInput,
     setFromInput,

@@ -1,4 +1,5 @@
 export const AUDIT_PAGE_SIZE = 20;
+export const AUDIT_AUTO_REFRESH_INTERVAL_MS = 30_000;
 export const ADMIN_AUDIT_TIME_ZONE = "Asia/Bangkok";
 
 export const AUDIT_OUTCOME_META = {
@@ -37,6 +38,8 @@ export const FAMILY_AUDIT_CONTENT = {
   resultCountSuffix: "รายการ",
   refreshLabel: "รีเฟรชรายการ",
   refreshingLabel: "กำลังรีเฟรช...",
+  autoRefreshLabelPrefix: "อัปเดตอัตโนมัติทุก ",
+  autoRefreshLabelSuffix: " วินาที",
   loading: "กำลังโหลดประวัติการใช้งาน...",
   errorTitle: "โหลดประวัติการใช้งานไม่สำเร็จ",
   retryLabel: "ลองใหม่อีกครั้ง",

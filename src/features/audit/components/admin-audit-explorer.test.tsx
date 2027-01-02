@@ -31,6 +31,8 @@ describe("AdminAuditExplorer", () => {
     expect(html).toContain('id="admin-audit-family-filter"');
     expect(html).toContain('id="admin-audit-from-filter"');
     expect(html).toContain('id="admin-audit-to-filter"');
+    expect(html).toContain('id="admin-audit-auto-refresh"');
+    expect(html).toContain("อัปเดตอัตโนมัติทุก 30 วินาที");
     expect(html).toContain("รีเฟรชรายการ");
     expect(html).toContain("account_password_change");
     expect(html).toContain("req-admin-audit-1");

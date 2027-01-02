@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TextField } from "@/components/ui/text-field";
-import { FAMILY_AUDIT_CONTENT } from "../constants/audit-content";
+import { AUDIT_AUTO_REFRESH_INTERVAL_MS, FAMILY_AUDIT_CONTENT } from "../constants/audit-content";
 import { useAuditExplorer, type AuditPageRequester } from "../hooks/use-audit-explorer";
 import type { AuditEventView, AuditFilterValues, AuditPageInfo } from "../types";
 import { focusAuditFilterField } from "../utils/focus-audit-filter-field";
@@ -182,9 +182,33 @@ export function AuditExplorer({
               {FAMILY_AUDIT_CONTENT.loading}
             </p>
           )}
-          <Button ref={refreshButtonRef} type="button" variant="secondary" onClick={audit.refresh}>
-            {showLoading ? FAMILY_AUDIT_CONTENT.refreshingLabel : FAMILY_AUDIT_CONTENT.refreshLabel}
-          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <label
+              htmlFor={`${filterIdPrefix}-auto-refresh`}
+              className="flex min-h-12 cursor-pointer items-center gap-2 text-meta text-muted"
+            >
+              <input
+                id={`${filterIdPrefix}-auto-refresh`}
+                type="checkbox"
+                className="size-5 shrink-0 rounded border-input-border accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                checked={audit.autoRefresh}
+                onChange={(event) => audit.setAutoRefresh(event.target.checked)}
+              />
+              <span>
+                {`${FAMILY_AUDIT_CONTENT.autoRefreshLabelPrefix}${AUDIT_AUTO_REFRESH_INTERVAL_MS / 1000}${FAMILY_AUDIT_CONTENT.autoRefreshLabelSuffix}`}
+              </span>
+            </label>
+            <Button
+              ref={refreshButtonRef}
+              type="button"
+              variant="secondary"
+              onClick={audit.refresh}
+            >
+              {showLoading
+                ? FAMILY_AUDIT_CONTENT.refreshingLabel
+                : FAMILY_AUDIT_CONTENT.refreshLabel}
+            </Button>
+          </div>
         </div>
       )}
       {showError ? (
