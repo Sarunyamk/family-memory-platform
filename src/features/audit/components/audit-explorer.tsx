@@ -62,11 +62,26 @@ export function AuditExplorer({
     to: toFilterId,
   } as const;
   const focusAfterClearRef = useRef(false);
+  const focusAfterRetryRef = useRef(false);
+  const retryButtonRef = useRef<HTMLButtonElement>(null);
+  const refreshButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const shouldFocus = focusAfterClearRef.current && audit.phase === "idle";
     focusAfterClearRef.current = shouldFocus ? false : focusAfterClearRef.current;
     focusAuditFilterField(shouldFocus ? filterId : "");
   }, [audit.phase, filterId]);
+  useEffect(() => {
+    const shouldFocusRetry = audit.phase === "error" && retryButtonRef.current !== null;
+    const shouldFocusRefresh =
+      audit.phase === "idle" && focusAfterRetryRef.current && refreshButtonRef.current !== null;
+    focusAfterRetryRef.current = audit.phase === "idle" ? false : focusAfterRetryRef.current;
+    (shouldFocusRetry
+      ? retryButtonRef.current
+      : shouldFocusRefresh
+        ? refreshButtonRef.current
+        : null
+    )?.focus();
+  }, [audit.phase]);
   return (
     <div className="flex flex-col gap-5">
       <Card>
@@ -167,7 +182,7 @@ export function AuditExplorer({
               {FAMILY_AUDIT_CONTENT.loading}
             </p>
           )}
-          <Button type="button" variant="secondary" onClick={audit.refresh}>
+          <Button ref={refreshButtonRef} type="button" variant="secondary" onClick={audit.refresh}>
             {showLoading ? FAMILY_AUDIT_CONTENT.refreshingLabel : FAMILY_AUDIT_CONTENT.refreshLabel}
           </Button>
         </div>
@@ -181,7 +196,15 @@ export function AuditExplorer({
             {FAMILY_AUDIT_CONTENT.errorTitle}
           </p>
           <p className="text-meta font-medium text-danger">{audit.errorMessage}</p>
-          <Button type="button" variant="secondary" onClick={audit.retry}>
+          <Button
+            ref={retryButtonRef}
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              focusAfterRetryRef.current = true;
+              audit.retry();
+            }}
+          >
             {FAMILY_AUDIT_CONTENT.retryLabel}
           </Button>
         </div>
