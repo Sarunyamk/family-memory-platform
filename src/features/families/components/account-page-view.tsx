@@ -8,13 +8,22 @@ import type { ViewerContext } from "@/server/families/viewer-context";
 import { FAMILY_CONTENT } from "../constants/family-content";
 import { canManageFamilySettings } from "../utils/can-manage-family-settings";
 import { FamilyCard } from "./family-card";
+import { FamilyCreationCard } from "./family-creation-card";
 
 export type AccountPageViewProps = {
   viewer: ViewerContext;
   displayName: string;
+  availableCreationGrants?: number;
 };
 
-export function AccountPageView({ viewer, displayName }: AccountPageViewProps) {
+export function AccountPageView({
+  viewer,
+  displayName,
+  availableCreationGrants = 0,
+}: AccountPageViewProps) {
+  const isFirstFamily = viewer.families.length === 0;
+  const canCreateFamily = isFirstFamily || availableCreationGrants > 0;
+
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
       <header className="flex flex-col gap-2">
@@ -96,6 +105,12 @@ export function AccountPageView({ viewer, displayName }: AccountPageViewProps) {
           </ButtonLink>
         </CardFooter>
       </Card>
+      {canCreateFamily ? (
+        <FamilyCreationCard
+          isFirstFamily={isFirstFamily}
+          availableGrantCount={availableCreationGrants}
+        />
+      ) : null}
       <section aria-labelledby="account-families-heading" className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <h2

@@ -1,7 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { ViewerContext } from "@/server/families/viewer-context";
 import { AccountPageView } from "./account-page-view";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 const viewer: ViewerContext = {
   user: { id: "11111111-1111-4111-8111-111111111111", username: "somchai", platformRole: null },
@@ -29,6 +31,30 @@ describe("AccountPageView", () => {
     expect(html).toContain("ส่งออกข้อมูลของฉัน");
     expect(html).toContain('href="/account/exports"');
     expect(html).toContain("จัดการการส่งออกข้อมูล");
+  });
+
+  it("shows the family creation form when an active creation grant is available", () => {
+    const withFamily: ViewerContext = {
+      ...viewer,
+      families: [
+        {
+          id: "22222222-2222-4222-8222-222222222222",
+          name: "ครอบครัวทดสอบ",
+          timezone: "Asia/Bangkok",
+          roles: ["family_viewer"],
+          capabilities: [],
+        },
+      ],
+    };
+    const withoutGrant = renderToStaticMarkup(
+      <AccountPageView viewer={withFamily} displayName="สมชาย" />,
+    );
+    expect(withoutGrant).not.toContain("สร้างครอบครัวใหม่");
+    const withGrant = renderToStaticMarkup(
+      <AccountPageView viewer={withFamily} displayName="สมชาย" availableCreationGrants={1} />,
+    );
+    expect(withGrant).toContain("สร้างครอบครัวใหม่");
+    expect(withGrant).toContain("คุณมีสิทธิ์สร้างครอบครัวเพิ่มได้อีก 1 ครั้ง");
   });
 
   it("links Super Admin viewers to account and storage administration pages", () => {

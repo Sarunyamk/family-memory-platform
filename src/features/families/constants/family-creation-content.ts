@@ -1,0 +1,35 @@
+import { FAMILY_NAME_MAX_LENGTH, FAMILY_TIMEZONE_MAX_LENGTH } from "@/domain/constants/families";
+
+export const FAMILY_CREATION_CONTENT = {
+  title: "สร้างครอบครัวใหม่",
+  descriptionFirstFamily: "สร้างครอบครัวแรกของคุณเพื่อเริ่มเพิ่มสมาชิกและเรื่องราวของครอบครัว",
+  descriptionWithGrantPrefix: "คุณมีสิทธิ์สร้างครอบครัวเพิ่มได้อีก ",
+  descriptionWithGrantSuffix: " ครั้ง สร้างได้เมื่อยังไม่ถูกใช้หรือถูกเพิกถอน",
+  nameLabel: "ชื่อครอบครัว",
+  namePlaceholder: "เช่น ครอบครัวบ้านสวน",
+  nameHint: `สูงสุด ${FAMILY_NAME_MAX_LENGTH} ตัวอักษร`,
+  timezoneLabel: "เขตเวลา (IANA)",
+  timezonePlaceholder: "เช่น Asia/Bangkok",
+  timezoneHint: "ใช้รหัสเขตเวลามาตรฐาน เช่น Asia/Bangkok, Asia/Tokyo, UTC",
+  timezoneSuggestions: [
+    "Asia/Bangkok",
+    "Asia/Tokyo",
+    "Asia/Singapore",
+    "Asia/Ho_Chi_Minh",
+    "Europe/London",
+    "America/New_York",
+    "Australia/Sydney",
+    "UTC",
+  ],
+  submitLabel: "สร้างครอบครัว",
+  submitPendingLabel: "กำลังสร้างครอบครัว...",
+  errorTitle: "สร้างครอบครัวไม่สำเร็จ",
+  forbiddenMessage: "ไม่มีสิทธิ์สร้างครอบครัวเพิ่มในขณะนี้ สิทธิ์อาจถูกใช้หรือเพิกถอนแล้ว",
+  validation: {
+    nameRequired: "กรุณากรอกชื่อครอบครัว",
+    nameTooLong: `ชื่อครอบครัวต้องไม่เกิน ${FAMILY_NAME_MAX_LENGTH} ตัวอักษร`,
+    timezoneRequired: "กรุณากรอกเขตเวลา",
+    timezoneTooLong: `เขตเวลาต้องไม่เกิน ${FAMILY_TIMEZONE_MAX_LENGTH} ตัวอักษร`,
+    timezoneInvalid: "เขตเวลาไม่ถูกต้อง กรุณาใช้รหัส IANA เช่น Asia/Bangkok",
+  },
+} as const;

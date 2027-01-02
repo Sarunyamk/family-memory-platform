@@ -5,3 +5,12 @@ export type FamilySettingsUpdateResult = {
   settingsRevision: number;
   authorizationRevision: number;
 };
+
+export type CreatedFamilyResult = {
+  familyId: string;
+  name: string;
+  timezone: string;
+  roles: ["family_owner"];
+  settingsRevision: number;
+  authorizationRevision: number;
+};
