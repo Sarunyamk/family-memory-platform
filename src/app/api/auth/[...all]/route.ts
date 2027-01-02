@@ -1,9 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { AUTH_BASE_PATH } from "@/lib/constants/auth";
+import { writeAuditEvent } from "@/server/audit/write-audit-event";
+import { resolveAuthActionAuditEvent } from "@/server/auth/auth-action-audit";
 import { getCurrentUserSessionFromHeaders } from "@/server/auth/current-session";
 import { handleAuthRequest } from "@/server/auth/handler";
 import { getPrisma } from "@/server/db/prisma";
 import { runApiRoute } from "@/server/http/run-api-route";
+import { logServerError } from "@/server/observability/server-logger";
 import {
   revokeBoardRoomConnectionsForSession,
   revokeBoardRoomConnectionsForUser,
@@ -31,6 +34,24 @@ export async function POST(request: Request) {
       : null;
     const response = await handleAuthRequest(request, requestId);
     if (preSession && response.ok) {
+      const auditEvent = resolveAuthActionAuditEvent({
+        pathname,
+        actorUserId: preSession.user.id,
+        actorRoleSummary: preSession.user.platformRole ?? "user",
+        sessionId: preSession.session.id,
+        requestId,
+      });
+      try {
+        if (auditEvent) {
+          await writeAuditEvent(getPrisma(), auditEvent);
+        }
+      } catch {
+        logServerError("auth.action_audit_write_failed", {
+          requestId,
+          pathname,
+          action: auditEvent?.action ?? null,
+        });
+      }
       if (isSignOut) {
         await revokeBoardRoomConnectionsForSession({
           db: getPrisma(),

@@ -1,5 +1,8 @@
 export const AUTH_AUDIT_ACTIONS = {
   accountSessionRevoke: "account_session_revoke",
+  accountSessionsRevokeAll: "account_sessions_revoke_all",
+  accountSignOut: "account_sign_out",
+  accountPasswordChange: "account_password_change",
 } as const;
 
 export const AUTH_POLICY = {
