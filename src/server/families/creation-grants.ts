@@ -24,10 +24,59 @@ export type CreationGrantView = {
   revokedAt: string | null;
 };
 
+export type FamilyIssuedCreationGrantView = {
+  grantId: string;
+  issuedToUserId: string;
+  issuedToUsername: string | null;
+  status: CreationGrantStatusWire;
+  createdAt: string;
+  consumedAt: string | null;
+  revokedAt: string | null;
+};
+
 function toWireStatus(status: "active" | "consumed" | "revoked"): CreationGrantStatusWire {
   if (status === "active") return "unused";
   if (status === "consumed") return "used";
   return "revoked";
+}
+
+/**
+ * Lists creation grants issued from one Family for its managers (owner/SA).
+ * Read-only metadata only: no secrets; projection includes recipient username.
+ */
+export async function listFamilyCreationGrants(params: {
+  actor: User;
+  db: DbClient;
+  familyId: string;
+}): Promise<{ grants: FamilyIssuedCreationGrantView[] }> {
+  const { actor, db, familyId } = params;
+  if (!isUuid(familyId)) throw notFoundOrNoAccessError();
+  await requireFamilyManager(db, actor, familyId);
+  const grants = await db.creationGrant.findMany({
+    where: { familyId },
+    select: {
+      id: true,
+      issuedToUserId: true,
+      issuedTo: { select: { username: true } },
+      status: true,
+      createdAt: true,
+      consumedAt: true,
+      revokedAt: true,
+    },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: 100,
+  });
+  return {
+    grants: grants.map((grant) => ({
+      grantId: grant.id,
+      issuedToUserId: grant.issuedToUserId ?? "",
+      issuedToUsername: grant.issuedTo?.username ?? null,
+      status: toWireStatus(grant.status),
+      createdAt: grant.createdAt.toISOString(),
+      consumedAt: grant.consumedAt?.toISOString() ?? null,
+      revokedAt: grant.revokedAt?.toISOString() ?? null,
+    })),
+  };
 }
 
 export async function listOwnCreationGrants(params: {

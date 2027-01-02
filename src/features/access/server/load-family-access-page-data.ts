@@ -2,11 +2,13 @@ import type { User } from "@/generated/prisma/client";
 import { API_ERROR_CODES } from "@/domain/constants/api-errors";
 import { getPrisma } from "@/server/db/prisma";
 import { listCapabilityOverrides } from "@/server/families/capability-overrides";
+import { listFamilyCreationGrants } from "@/server/families/creation-grants";
 import { isPlatformSuperAdmin } from "@/server/families/family-access";
 import { listFamilyMemberships } from "@/server/families/memberships";
 import { ApiError } from "@/server/http/api-error";
 import { ACCESS_OVERRIDE_PAGE_SIZE } from "../constants/access-content";
 import type {
+  AccessCreationGrant,
   AccessGroupOption,
   AccessMember,
   CapabilityOverridePageInfo,
@@ -23,9 +25,10 @@ export type FamilyAccessPageData =
       pageInfo: CapabilityOverridePageInfo;
       authorizationRevision: number;
       groups: AccessGroupOption[];
+      creationGrants: AccessCreationGrant[];
     };
 
-/** Loads family memberships, capability overrides, and group membership options for managers. */
+/** Loads family memberships, capability overrides, grants, and group options for managers. */
 export async function loadFamilyAccessPageData(params: {
   actor: User;
   familyId: string;
@@ -33,7 +36,7 @@ export async function loadFamilyAccessPageData(params: {
   const { actor, familyId } = params;
   const db = getPrisma();
   try {
-    const [membershipData, overrideData, groupRows] = await Promise.all([
+    const [membershipData, overrideData, groupRows, creationGrantData] = await Promise.all([
       listFamilyMemberships({ actor, familyId, db }),
       listCapabilityOverrides({
         actor,
@@ -50,6 +53,7 @@ export async function loadFamilyAccessPageData(params: {
         },
         orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       }),
+      listFamilyCreationGrants({ actor, familyId, db }),
     ]);
     const members: AccessMember[] = membershipData.members.map((member) => ({
       userId: member.userId,
@@ -71,6 +75,7 @@ export async function loadFamilyAccessPageData(params: {
       pageInfo: overrideData.pageInfo,
       authorizationRevision: overrideData.authorizationRevision,
       groups,
+      creationGrants: creationGrantData.grants,
     };
   } catch (error) {
     if (

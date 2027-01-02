@@ -52,6 +52,7 @@ async function FamilyAccessPage({ params }: FamilyAccessPageProps) {
             initialPageInfo={data.pageInfo}
             initialAuthorizationRevision={data.authorizationRevision}
             groups={data.groups}
+            initialCreationGrants={data.creationGrants}
           />
         ) : (
           <EmptyState

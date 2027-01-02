@@ -4,6 +4,7 @@ import type { ApiEnvelope } from "@/lib/api/api-envelope";
 import type { EditableFamilyRole } from "../utils/resolve-primary-family-role";
 import { useAccessExplorer } from "../hooks/use-access-explorer";
 import type {
+  AccessCreationGrant,
   AccessGroupOption,
   AccessMember,
   CapabilityOverrideInput,
@@ -16,6 +17,7 @@ import type {
 import { AccessMemberRoleList } from "./access-member-role-list";
 import { CapabilityOverrideFormSection } from "./capability-override-form-section";
 import { CapabilityOverrideList } from "./capability-override-list";
+import { CreationGrantSection } from "./creation-grant-section";
 
 export function AccessExplorer({
   familyId,
@@ -25,6 +27,7 @@ export function AccessExplorer({
   initialPageInfo,
   initialAuthorizationRevision,
   groups,
+  initialCreationGrants,
 }: {
   familyId: string;
   isSuperAdmin: boolean;
@@ -33,6 +36,7 @@ export function AccessExplorer({
   initialPageInfo: CapabilityOverridePageInfo;
   initialAuthorizationRevision: number;
   groups: readonly AccessGroupOption[];
+  initialCreationGrants: readonly AccessCreationGrant[];
 }) {
   const explorer = useAccessExplorer({
     familyId,
@@ -92,6 +96,7 @@ export function AccessExplorer({
           void explorer.loadMoreOverrides();
         }}
       />
+      <CreationGrantSection familyId={familyId} initialGrants={initialCreationGrants} />
     </div>
   );
 }

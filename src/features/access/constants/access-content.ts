@@ -1,3 +1,4 @@
+import { AUTH_POLICY } from "@/domain/constants/auth";
 import type {
   CapabilityName,
   CapabilityScopeName,
@@ -44,6 +45,15 @@ export const OVERRIDE_EFFECT_SHORT_LABELS: Record<
 > = {
   allow: { label: "อนุญาต", tone: "success" },
   deny: { label: "ปฏิเสธ", tone: "danger" },
+};
+
+export const CREATION_GRANT_STATUS_META: Record<
+  "unused" | "used" | "revoked",
+  { label: string; tone: BadgeTone }
+> = {
+  unused: { label: "ยังไม่ใช้", tone: "primary" },
+  used: { label: "ใช้แล้ว", tone: "success" },
+  revoked: { label: "เพิกถอนแล้ว", tone: "neutral" },
 };
 
 export const ACCESS_CONTENT = {
@@ -144,4 +154,35 @@ export const ACCESS_CONTENT = {
   loadingMoreLabel: "กำลังโหลดเพิ่มเติม...",
   loadMoreErrorPrefix: "โหลดเพิ่มเติมไม่สำเร็จ: ",
   retryLoadMoreLabel: "ลองโหลดเพิ่มเติมอีกครั้ง",
+  creationGrantSectionTitle: "สิทธิ์สร้างครอบครัวเพิ่ม",
+  creationGrantSectionDescription:
+    "ออกสิทธิ์ให้ผู้ใช้ที่มีบัญชีอยู่แล้วเพื่อสร้างครอบครัวเพิ่มได้หนึ่งครั้ง สิทธิ์ไม่หมดอายุเองจนกว่าจะถูกใช้หรือเพิกถอน",
+  creationGrantUsernameLabel: "ชื่อผู้ใช้ (username)",
+  creationGrantUsernamePlaceholder: "กรอก username ของผู้ใช้",
+  creationGrantUsernameHint: "ต้องเป็นผู้ใช้ที่มีบัญชีอยู่แล้วและตรงตัวอักษร",
+  creationGrantIssueLabel: "ออกสิทธิ์สร้างครอบครัว",
+  creationGrantIssuePendingLabel: "กำลังออกสิทธิ์...",
+  creationGrantIssueSuccessPrefix: "ออกสิทธิ์ให้ ",
+  creationGrantIssueSuccessSuffix: " แล้ว",
+  creationGrantIssueErrorTitle: "ออกสิทธิ์สร้างครอบครัวไม่สำเร็จ",
+  creationGrantValidation: {
+    usernameRequired: "กรุณากรอกชื่อผู้ใช้",
+    usernameInvalid: `ชื่อผู้ใช้ต้องเป็น ${AUTH_POLICY.usernameMinLength}–${AUTH_POLICY.usernameMaxLength} ตัวอักษร ใช้ a-z A-Z 0-9 _ .`,
+  },
+  creationGrantListTitle: "สิทธิ์ที่ออกจากครอบครัวนี้",
+  creationGrantListDescription: "รายการสิทธิ์สร้างครอบครัวเพิ่มที่ออกโดยครอบครัวนี้",
+  creationGrantListEmptyTitle: "ยังไม่มีสิทธิ์สร้างครอบครัว",
+  creationGrantListEmptyDescription: "ออกสิทธิ์ด้านบนเพื่อให้ผู้ใช้สร้างครอบครัวเพิ่มได้หนึ่งครั้ง",
+  creationGrantRecipientPrefix: "ผู้รับ: ",
+  creationGrantCreatedPrefix: "ออกเมื่อ: ",
+  creationGrantRevokeLabel: "เพิกถอนสิทธิ์",
+  creationGrantRevokeConfirmTitle: "ยืนยันเพิกถอนสิทธิ์สร้างครอบครัว",
+  creationGrantRevokeConfirmDescriptionPrefix: "เพิกถอนสิทธิ์สร้างครอบครัวของ ",
+  creationGrantRevokeConfirmDescriptionSuffix: " ใช่หรือไม่? ผู้ใช้จะไม่สามารถใช้สิทธิ์นี้สร้างครอบครัวเพิ่มได้",
+  creationGrantRevokeConfirmActionLabel: "ยืนยันเพิกถอนสิทธิ์",
+  creationGrantRevokeDismissLabel: "ไม่เพิกถอน",
+  creationGrantRevokeWorkingLabel: "กำลังเพิกถอนสิทธิ์...",
+  creationGrantRevokeSuccessPrefix: "เพิกถอนสิทธิ์ของ ",
+  creationGrantRevokeSuccessSuffix: " แล้ว",
+  creationGrantRevokeErrorTitle: "เพิกถอนสิทธิ์ไม่สำเร็จ",
 } as const;

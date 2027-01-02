@@ -66,6 +66,7 @@ function render(isSuperAdmin: boolean, initialMembers: readonly AccessMember[] =
       initialPageInfo={{ nextCursor: null, hasMore: false }}
       initialAuthorizationRevision={4}
       groups={groups}
+      initialCreationGrants={[]}
     />,
   );
 }
@@ -87,6 +88,7 @@ describe("AccessExplorer", () => {
     expect(html).toContain("อนุญาต");
     expect(html).toContain("ช่วยดูแลกลุ่ม");
     expect(html).toContain("ลบ override");
+    expect(html).toContain("สิทธิ์สร้างครอบครัวเพิ่ม");
   });
 
   it("excludes family owners from override targets for family owners but includes them for super admins", () => {

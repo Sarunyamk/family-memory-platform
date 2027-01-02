@@ -18,6 +18,24 @@ export type AccessGroupOption = {
   memberUserIds: string[];
 };
 
+export type AccessCreationGrant = {
+  grantId: string;
+  issuedToUserId: string;
+  issuedToUsername: string | null;
+  status: "unused" | "used" | "revoked";
+  createdAt: string;
+  consumedAt: string | null;
+  revokedAt: string | null;
+};
+
+export type IssuedCreationGrantResult = {
+  grantId: string;
+  issuedByUserId: string;
+  issuedToUserId: string;
+  status: "unused";
+  createdAt: string;
+};
+
 export type CapabilityOverrideView = {
   overrideId: string;
   familyId: string;
