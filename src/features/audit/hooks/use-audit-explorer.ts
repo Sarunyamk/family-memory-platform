@@ -48,40 +48,26 @@ export function useAuditExplorer(params: {
   const [events, setEvents] = useState<readonly AuditEventView[]>(initialEvents);
   const [pageInfo, setPageInfo] = useState<AuditPageInfo>(initialPageInfo);
   const [actionInput, setActionInput] = useState(initialAction);
-  const [familyIdInput, setFamilyIdInputState] = useState(initialFamilyId);
-  const [fromInput, setFromInputState] = useState(() =>
+  const [familyIdInput, setFamilyIdInput] = useState(initialFamilyId);
+  const [fromInput, setFromInput] = useState(() =>
     toAuditDateTimeInputValue(initialFrom, timeZone),
   );
-  const [toInput, setToInputState] = useState(() => toAuditDateTimeInputValue(initialTo, timeZone));
+  const [toInput, setToInput] = useState(() => toAuditDateTimeInputValue(initialTo, timeZone));
   const [appliedFilters, setAppliedFilters] = useState<AuditFilterValues>(initialFilters);
-  const [filterErrors, setFilterErrors] = useState<AuditFilterErrors>(EMPTY_FILTER_ERRORS);
+  const [validationActive, setValidationActive] = useState(false);
   const [phase, setPhase] = useState<AuditLoadPhase>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
   const requestSequence = useRef(0);
   const latestFiltersRef = useRef<AuditFilterValues>(initialFilters);
-
-  function setFamilyIdInput(value: string): void {
-    setFamilyIdInputState(value);
-    setFilterErrors((current) =>
-      current.familyId === null ? current : { ...current, familyId: null },
-    );
-  }
-
-  function setFromInput(value: string): void {
-    setFromInputState(value);
-    setFilterErrors((current) =>
-      current.from === null && current.to === null ? current : { ...current, from: null, to: null },
-    );
-  }
-
-  function setToInput(value: string): void {
-    setToInputState(value);
-    setFilterErrors((current) =>
-      current.from === null && current.to === null ? current : { ...current, from: null, to: null },
-    );
-  }
+  const validationResult = validationActive
+    ? validateAuditFilterInputs(
+        { action: actionInput, familyId: familyIdInput, from: fromInput, to: toInput },
+        timeZone,
+      )
+    : null;
+  const filterErrors: AuditFilterErrors = validationResult?.errors ?? EMPTY_FILTER_ERRORS;
 
   async function loadFirstPage(filters: AuditFilterValues): Promise<void> {
     const sequence = requestSequence.current + 1;
@@ -122,23 +108,23 @@ export function useAuditExplorer(params: {
       timeZone,
     );
     if (!result.valid) {
-      setFilterErrors(result.errors);
+      setValidationActive(true);
       if (result.errors.familyId) return "familyId";
       if (result.errors.from) return "from";
       if (result.errors.to) return "to";
       return null;
     }
-    setFilterErrors(EMPTY_FILTER_ERRORS);
+    setValidationActive(false);
     void loadFirstPage(result.filters);
     return null;
   }
 
   function clearFilter(): void {
     setActionInput("");
-    setFamilyIdInputState("");
-    setFromInputState("");
-    setToInputState("");
-    setFilterErrors(EMPTY_FILTER_ERRORS);
+    setFamilyIdInput("");
+    setFromInput("");
+    setToInput("");
+    setValidationActive(false);
     void loadFirstPage(EMPTY_FILTERS);
   }
 
