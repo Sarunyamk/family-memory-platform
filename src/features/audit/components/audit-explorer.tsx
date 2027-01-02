@@ -36,9 +36,20 @@ export function AuditExplorer({
   const showIdle = audit.phase === "idle";
   const showEmpty = showIdle && audit.events.length === 0;
   const showList = showIdle && audit.events.length > 0;
-  const hasActiveFilter = audit.appliedAction.length > 0 || audit.appliedFamilyId.length > 0;
+  const hasActiveFilter =
+    audit.appliedAction.length > 0 ||
+    audit.appliedFamilyId.length > 0 ||
+    audit.appliedFrom.length > 0 ||
+    audit.appliedTo.length > 0;
+  const hasDraftFilter =
+    audit.actionInput.length > 0 ||
+    audit.familyIdInput.length > 0 ||
+    audit.fromInput.length > 0 ||
+    audit.toInput.length > 0;
   const filterId = `${filterIdPrefix}-action-filter`;
   const familyFilterId = `${filterIdPrefix}-family-filter`;
+  const fromFilterId = `${filterIdPrefix}-from-filter`;
+  const toFilterId = `${filterIdPrefix}-to-filter`;
   return (
     <div className="flex flex-col gap-5">
       <Card>
@@ -48,45 +59,63 @@ export function AuditExplorer({
         </CardHeader>
         <CardContent>
           <form
-            className="flex flex-col gap-3 sm:flex-row sm:items-end"
+            className="flex flex-col gap-3"
             onSubmit={(event) => {
               event.preventDefault();
               audit.applyFilter();
             }}
           >
-            <TextField
-              containerClassName="flex-1"
-              id={filterId}
-              label={FAMILY_AUDIT_CONTENT.filterLabel}
-              placeholder={FAMILY_AUDIT_CONTENT.filterPlaceholder}
-              hint={FAMILY_AUDIT_CONTENT.filterHint}
-              maxLength={100}
-              autoComplete="off"
-              spellCheck={false}
-              disabled={showLoading}
-              value={audit.actionInput}
-              onChange={(event) => audit.setActionInput(event.target.value)}
-            />
-            {showFamilyFilter ? (
+            <div className="grid gap-3 sm:grid-cols-2">
               <TextField
-                containerClassName="flex-1"
-                id={familyFilterId}
-                label={FAMILY_AUDIT_CONTENT.familyFilterLabel}
-                placeholder={FAMILY_AUDIT_CONTENT.familyFilterPlaceholder}
-                hint={FAMILY_AUDIT_CONTENT.familyFilterHint}
-                maxLength={36}
+                id={filterId}
+                label={FAMILY_AUDIT_CONTENT.filterLabel}
+                placeholder={FAMILY_AUDIT_CONTENT.filterPlaceholder}
+                hint={FAMILY_AUDIT_CONTENT.filterHint}
+                maxLength={100}
                 autoComplete="off"
                 spellCheck={false}
                 disabled={showLoading}
-                value={audit.familyIdInput}
-                onChange={(event) => audit.setFamilyIdInput(event.target.value)}
+                value={audit.actionInput}
+                onChange={(event) => audit.setActionInput(event.target.value)}
               />
-            ) : null}
-            <div className="flex flex-wrap gap-2 pb-0.5">
+              {showFamilyFilter ? (
+                <TextField
+                  id={familyFilterId}
+                  label={FAMILY_AUDIT_CONTENT.familyFilterLabel}
+                  placeholder={FAMILY_AUDIT_CONTENT.familyFilterPlaceholder}
+                  hint={FAMILY_AUDIT_CONTENT.familyFilterHint}
+                  maxLength={36}
+                  autoComplete="off"
+                  spellCheck={false}
+                  disabled={showLoading}
+                  value={audit.familyIdInput}
+                  onChange={(event) => audit.setFamilyIdInput(event.target.value)}
+                />
+              ) : null}
+              <TextField
+                id={fromFilterId}
+                type="datetime-local"
+                label={FAMILY_AUDIT_CONTENT.fromFilterLabel}
+                hint={FAMILY_AUDIT_CONTENT.fromFilterHint}
+                disabled={showLoading}
+                value={audit.fromInput}
+                onChange={(event) => audit.setFromInput(event.target.value)}
+              />
+              <TextField
+                id={toFilterId}
+                type="datetime-local"
+                label={FAMILY_AUDIT_CONTENT.toFilterLabel}
+                hint={FAMILY_AUDIT_CONTENT.toFilterHint}
+                disabled={showLoading}
+                value={audit.toInput}
+                onChange={(event) => audit.setToInput(event.target.value)}
+              />
+            </div>
+            <div className="flex flex-wrap gap-2">
               <Button type="submit" disabled={showLoading}>
                 {FAMILY_AUDIT_CONTENT.applyLabel}
               </Button>
-              {audit.actionInput.length > 0 || hasActiveFilter ? (
+              {hasDraftFilter || hasActiveFilter ? (
                 <Button
                   type="button"
                   variant="secondary"

@@ -30,6 +30,8 @@ describe("FamilyAuditExplorer", () => {
       />,
     );
     expect(html).toContain('id="family-audit-action-filter"');
+    expect(html).toContain('id="family-audit-from-filter"');
+    expect(html).toContain('id="family-audit-to-filter"');
     expect(html).toContain("กรองประวัติการใช้งาน");
     expect(html).toContain("family_settings_change");
     expect(html).toContain("สำเร็จ");

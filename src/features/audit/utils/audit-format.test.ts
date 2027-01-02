@@ -13,6 +13,18 @@ describe("family audit formatting helpers", () => {
     expect(
       buildAuditQueryString({ familyId: "11111111-1111-4111-8111-111111111111", limit: 20 }),
     ).toBe("?familyId=11111111-1111-4111-8111-111111111111&limit=20");
+    expect(
+      buildAuditQueryString({
+        action: "family_settings_change",
+        familyId: "11111111-1111-4111-8111-111111111111",
+        from: "2027-01-01T00:00:00.000Z",
+        to: "2027-01-02T00:00:00.000Z",
+        cursor: "abc",
+        limit: 20,
+      }),
+    ).toBe(
+      "?action=family_settings_change&familyId=11111111-1111-4111-8111-111111111111&from=2027-01-01T00%3A00%3A00.000Z&to=2027-01-02T00%3A00%3A00.000Z&cursor=abc&limit=20",
+    );
   });
 
   it("formats audit timestamps in the family timezone with a safe fallback", () => {

@@ -5,8 +5,18 @@ import type { ApiEnvelope } from "@/lib/api/api-envelope";
 import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import { AUDIT_PAGE_SIZE } from "../constants/audit-content";
 import type { AuditEventView, AuditPageInfo, AuditQueryParams, FamilyAuditData } from "../types";
+import { toAuditDateTimeIso } from "../utils/to-audit-date-time-iso";
 
 type AuditLoadPhase = "idle" | "loading" | "error";
+
+type AuditAppliedFilters = {
+  action: string;
+  familyId: string;
+  from: string;
+  to: string;
+};
+
+const EMPTY_FILTERS: AuditAppliedFilters = { action: "", familyId: "", from: "", to: "" };
 
 export type AuditPageRequester = (query: AuditQueryParams) => Promise<ApiEnvelope<FamilyAuditData>>;
 
@@ -19,29 +29,30 @@ export function useAuditExplorer(params: {
   const [events, setEvents] = useState<readonly AuditEventView[]>(initialEvents);
   const [pageInfo, setPageInfo] = useState<AuditPageInfo>(initialPageInfo);
   const [actionInput, setActionInput] = useState("");
-  const [appliedAction, setAppliedAction] = useState("");
   const [familyIdInput, setFamilyIdInput] = useState("");
-  const [appliedFamilyId, setAppliedFamilyId] = useState("");
+  const [fromInput, setFromInput] = useState("");
+  const [toInput, setToInput] = useState("");
+  const [appliedFilters, setAppliedFilters] = useState<AuditAppliedFilters>(EMPTY_FILTERS);
   const [phase, setPhase] = useState<AuditLoadPhase>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
   const requestSequence = useRef(0);
-  const latestActionRef = useRef("");
-  const latestFamilyIdRef = useRef("");
+  const latestFiltersRef = useRef<AuditAppliedFilters>(EMPTY_FILTERS);
 
-  async function loadFirstPage(action: string, familyId: string): Promise<void> {
+  async function loadFirstPage(filters: AuditAppliedFilters): Promise<void> {
     const sequence = requestSequence.current + 1;
     requestSequence.current = sequence;
-    latestActionRef.current = action;
-    latestFamilyIdRef.current = familyId;
+    latestFiltersRef.current = filters;
     setPhase("loading");
     setErrorMessage(null);
     setLoadingMore(false);
     setLoadMoreError(null);
     const envelope = await requestEvents({
-      action: action.length > 0 ? action : undefined,
-      familyId: familyId.length > 0 ? familyId : undefined,
+      action: filters.action.length > 0 ? filters.action : undefined,
+      familyId: filters.familyId.length > 0 ? filters.familyId : undefined,
+      from: filters.from.length > 0 ? filters.from : undefined,
+      to: filters.to.length > 0 ? filters.to : undefined,
       limit: AUDIT_PAGE_SIZE,
     });
     if (requestSequence.current !== sequence) return;
@@ -52,23 +63,29 @@ export function useAuditExplorer(params: {
     }
     setEvents(envelope.data.events);
     setPageInfo(envelope.data.pageInfo);
-    setAppliedAction(action);
-    setAppliedFamilyId(familyId);
+    setAppliedFilters(filters);
     setPhase("idle");
   }
 
   function applyFilter(): void {
-    void loadFirstPage(actionInput.trim(), familyIdInput.trim());
+    void loadFirstPage({
+      action: actionInput.trim(),
+      familyId: familyIdInput.trim(),
+      from: toAuditDateTimeIso(fromInput),
+      to: toAuditDateTimeIso(toInput),
+    });
   }
 
   function clearFilter(): void {
     setActionInput("");
     setFamilyIdInput("");
-    void loadFirstPage("", "");
+    setFromInput("");
+    setToInput("");
+    void loadFirstPage(EMPTY_FILTERS);
   }
 
   function retry(): void {
-    void loadFirstPage(latestActionRef.current, latestFamilyIdRef.current);
+    void loadFirstPage(latestFiltersRef.current);
   }
 
   async function loadMore(): Promise<void> {
@@ -77,8 +94,10 @@ export function useAuditExplorer(params: {
     setLoadingMore(true);
     setLoadMoreError(null);
     const envelope = await requestEvents({
-      action: appliedAction.length > 0 ? appliedAction : undefined,
-      familyId: appliedFamilyId.length > 0 ? appliedFamilyId : undefined,
+      action: appliedFilters.action.length > 0 ? appliedFilters.action : undefined,
+      familyId: appliedFilters.familyId.length > 0 ? appliedFilters.familyId : undefined,
+      from: appliedFilters.from.length > 0 ? appliedFilters.from : undefined,
+      to: appliedFilters.to.length > 0 ? appliedFilters.to : undefined,
       cursor: pageInfo.nextCursor,
       limit: AUDIT_PAGE_SIZE,
     });
@@ -100,15 +119,21 @@ export function useAuditExplorer(params: {
     events,
     pageInfo,
     actionInput,
-    appliedAction,
+    appliedAction: appliedFilters.action,
     familyIdInput,
-    appliedFamilyId,
+    appliedFamilyId: appliedFilters.familyId,
+    fromInput,
+    appliedFrom: appliedFilters.from,
+    toInput,
+    appliedTo: appliedFilters.to,
     phase,
     errorMessage,
     loadingMore,
     loadMoreError,
     setActionInput,
     setFamilyIdInput,
+    setFromInput,
+    setToInput,
     applyFilter,
     clearFilter,
     retry,
