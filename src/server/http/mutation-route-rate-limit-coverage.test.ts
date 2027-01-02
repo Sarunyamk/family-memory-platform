@@ -108,6 +108,18 @@ describe("mutation route per-user rate-limit coverage", () => {
     expect(routeSource).toContain("CSP_REPORT_MAX_BYTES");
   });
 
+  it("wires the dedicated export-create bucket into user and family export create routes", () => {
+    const meRoute = fs.readFileSync(path.join(repoRoot, "src/app/api/me/exports/route.ts"), "utf8");
+    const familyRoute = fs.readFileSync(
+      path.join(repoRoot, "src/app/api/families/[familyId]/exports/route.ts"),
+      "utf8",
+    );
+    for (const source of [meRoute, familyRoute]) {
+      expect(source).toContain("guardExportCreateUserRateLimit");
+      expect(source).toMatch(/guardExportCreateUserRateLimit\s*\(\s*db\s*,\s*actor\.id\s*\)/);
+    }
+  });
+
   it("wires the dedicated upload retry bucket into the media upload retry route", () => {
     const retryPath = path.join(
       repoRoot,

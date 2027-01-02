@@ -41,4 +41,7 @@ export const AUTH_RATE_LIMITS = {
   // Provisional retry-specific bucket (ADR-0158 left retries outside the
   // 20/hour initiate quota; this caps retry loops separately).
   mediaUploadRetryByUser: { windowSeconds: 60 * 60, max: 20 },
+  // Provisional export-create bucket (ADR-0156 proposal: 10/hour/user, shared
+  // by user + family export creation; the one-active-job slot lives in the service).
+  exportCreateByUser: { windowSeconds: 60 * 60, max: 10 },
 } as const;

@@ -10,6 +10,7 @@ import { readOptionalJsonBody } from "@/server/http/read-optional-json-body";
 import { runApiRoute } from "@/server/http/run-api-route";
 import { executeIdempotentMutation } from "@/server/idempotency/execute-idempotent-mutation";
 import { getMediaObjectStorage } from "@/server/media/media-object-storage-provider";
+import { guardExportCreateUserRateLimit } from "@/server/rate-limit/export-create-rate-limit";
 import { createFamilyExportJob } from "@/server/exports/family-exports";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +26,7 @@ export async function POST(request: Request, context: Context): Promise<Response
     const db = getPrisma();
     const { user: actor } = await requireFreshUserSession(request, db);
     const { familyId } = await context.params;
+    await guardExportCreateUserRateLimit(db, actor.id);
     const rawBody = await readOptionalJsonBody(request);
     const input = parseRequestInput(createFamilyExportInputSchema, rawBody ?? {});
     const outcome = await executeIdempotentMutation({
