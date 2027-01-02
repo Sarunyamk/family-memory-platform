@@ -1472,3 +1472,11 @@
 - Page wiring: `src/app/**/page.tsx` 33 ไฟล์ — named page function + `export default withPageAccessLog("<route template>", Page)`; imports helper
 - Tests: `page-access-log.test.ts` 7 (normalize/classify/log/actorId/typed props/redirect+404/unknown error); `page-access-log-coverage.test.ts` 2 (ทุก page.tsx ต้อง wrap ตรง route; helper ใช้ structured logger ไม่มี console)
 - Evidence: format/lint (0 warnings)/typecheck/build ผ่าน; unit **751 passed/75 skipped** (+9); smoke `smoke-it016-inc16-page-access-log.mjs` **PASS run2** (7 `page.request` entries anon/auth/dynamic `:id`/404/307; control flow no `page.unhandled_error`; unknown path no log; no secrets; cleanup clean)
+
+## หมายเหตุ IT-016 increment 17 — Export create rate-limit bucket (2027-01-02, implemented + verified + committed 2027-01-02 (code `e0af0fe`; docs commit แยก topic), ADR-0220)
+
+- Constants: `src/domain/constants/auth.ts` `AUTH_RATE_LIMITS.exportCreateByUser = { windowSeconds: 3600, max: 10 }` (provisional, shared user + family)
+- Helper: `src/server/rate-limit/export-create-rate-limit.ts` — `EXPORT_CREATE_USER_RATE_LIMIT_KEY_PREFIX` (`export-create-user:`), `buildExportCreateUserRateLimitKey(userId)`, `guardExportCreateUserRateLimit(db, userId, now?)` ใช้ `consumeFixedWindowRateLimit` → 429 `RATE_LIMITED` + `retryAfterSeconds`/`Retry-After`
+- Routes: `src/app/api/me/exports/route.ts` POST + `src/app/api/families/[familyId]/exports/route.ts` POST เรียก guard หลัง origin/CSRF + `requireFreshUserSession` และก่อน `readOptionalJsonBody`/`parseRequestInput`/`executeIdempotentMutation`
+- Tests: `export-create-rate-limit.test.ts` 3 (constants/key, cap 10 allowed, exceeded 429 retryAfter 3000) + `src/server/http/mutation-route-rate-limit-coverage.test.ts` wiring 2 routes
+- Evidence: format/lint (0 warnings)/typecheck/build ผ่าน; unit **755 passed/75 skipped** (+4); API smoke `smoke-export-create-rate-limit.mjs` **PASS run2** (me 429 bucket 11, family 429 shared bucket 12, cleared → invalid body 422 bucket 1 both routes, export_job 0, cleanup clean)
