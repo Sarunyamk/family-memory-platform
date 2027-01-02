@@ -109,6 +109,7 @@ export function AuditExplorer({
                   disabled={showLoading}
                   value={audit.familyIdInput}
                   onChange={(event) => audit.setFamilyIdInput(event.target.value)}
+                  onBlur={() => audit.markFieldTouched("familyId")}
                 />
               ) : null}
               <TextField
@@ -120,6 +121,7 @@ export function AuditExplorer({
                 disabled={showLoading}
                 value={audit.fromInput}
                 onChange={(event) => audit.setFromInput(event.target.value)}
+                onBlur={() => audit.markFieldTouched("from")}
               />
               <TextField
                 id={toFilterId}
@@ -130,6 +132,7 @@ export function AuditExplorer({
                 disabled={showLoading}
                 value={audit.toInput}
                 onChange={(event) => audit.setToInput(event.target.value)}
+                onBlur={() => audit.markFieldTouched("to")}
               />
             </div>
             <div className="flex flex-wrap gap-2">

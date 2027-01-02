@@ -22,7 +22,8 @@ type AuditLoadPhase = "idle" | "loading" | "error";
 export type AuditFilterField = "familyId" | "from" | "to";
 
 const EMPTY_FILTERS: AuditFilterValues = { action: "", familyId: "", from: "", to: "" };
-const EMPTY_FILTER_ERRORS: AuditFilterErrors = { familyId: null, from: null, to: null };
+type AuditTouchedFields = { familyId: boolean; from: boolean; to: boolean };
+const EMPTY_TOUCHED_FIELDS: AuditTouchedFields = { familyId: false, from: false, to: false };
 
 function syncAuditFilterUrl(filters: AuditFilterValues): void {
   if (typeof window === "undefined") return;
@@ -55,19 +56,29 @@ export function useAuditExplorer(params: {
   const [toInput, setToInput] = useState(() => toAuditDateTimeInputValue(initialTo, timeZone));
   const [appliedFilters, setAppliedFilters] = useState<AuditFilterValues>(initialFilters);
   const [validationActive, setValidationActive] = useState(false);
+  const [touchedFields, setTouchedFields] = useState<AuditTouchedFields>(EMPTY_TOUCHED_FIELDS);
   const [phase, setPhase] = useState<AuditLoadPhase>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
   const requestSequence = useRef(0);
   const latestFiltersRef = useRef<AuditFilterValues>(initialFilters);
-  const validationResult = validationActive
-    ? validateAuditFilterInputs(
-        { action: actionInput, familyId: familyIdInput, from: fromInput, to: toInput },
-        timeZone,
-      )
-    : null;
-  const filterErrors: AuditFilterErrors = validationResult?.errors ?? EMPTY_FILTER_ERRORS;
+  const validationResult = validateAuditFilterInputs(
+    { action: actionInput, familyId: familyIdInput, from: fromInput, to: toInput },
+    timeZone,
+  );
+  const filterErrors: AuditFilterErrors = {
+    familyId: validationActive || touchedFields.familyId ? validationResult.errors.familyId : null,
+    from: validationActive || touchedFields.from ? validationResult.errors.from : null,
+    to:
+      validationActive || touchedFields.from || touchedFields.to
+        ? validationResult.errors.to
+        : null,
+  };
+
+  function markFieldTouched(field: keyof AuditTouchedFields): void {
+    setTouchedFields((current) => (current[field] ? current : { ...current, [field]: true }));
+  }
 
   async function loadFirstPage(filters: AuditFilterValues): Promise<void> {
     const sequence = requestSequence.current + 1;
@@ -115,6 +126,7 @@ export function useAuditExplorer(params: {
       return null;
     }
     setValidationActive(false);
+    setTouchedFields(EMPTY_TOUCHED_FIELDS);
     void loadFirstPage(result.filters);
     return null;
   }
@@ -125,6 +137,7 @@ export function useAuditExplorer(params: {
     setFromInput("");
     setToInput("");
     setValidationActive(false);
+    setTouchedFields(EMPTY_TOUCHED_FIELDS);
     void loadFirstPage(EMPTY_FILTERS);
   }
 
@@ -186,6 +199,7 @@ export function useAuditExplorer(params: {
     setFamilyIdInput,
     setFromInput,
     setToInput,
+    markFieldTouched,
     applyFilter,
     clearFilter,
     retry,
