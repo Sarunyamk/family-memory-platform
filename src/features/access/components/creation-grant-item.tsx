@@ -54,7 +54,8 @@ export function CreationGrantItem({
     setPending(false);
     setErrorMessage(envelope.ok ? null : formatApiErrorNotice(envelope.error));
     setConfirming(envelope.ok ? false : confirming);
-    envelope.ok ? onRevoked(grant.grantId, recipientLabel) : undefined;
+    const notifyRevoked = envelope.ok ? onRevoked : () => undefined;
+    notifyRevoked(grant.grantId, recipientLabel);
   }
 
   async function confirmRevoke(): Promise<void> {
