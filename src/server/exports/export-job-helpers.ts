@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { ExportJob, PrismaClient, User } from "@/generated/prisma/client";
+import type { ExportJob, Prisma, PrismaClient, User } from "@/generated/prisma/client";
 import {
   EXPORT_ACTIVE_STATUSES,
   EXPORT_ARTIFACT_TTL_MS,
@@ -103,6 +103,7 @@ export async function createQueuedExportJob(params: {
   familyId: string | null;
   requestId: string;
   now: Date;
+  options?: Prisma.InputJsonValue;
 }): Promise<ExportJob> {
   const { db, actor, kind, format, familyId, requestId, now } = params;
   const expiresAt = new Date(now.getTime() + EXPORT_ARTIFACT_TTL_MS);
@@ -126,6 +127,7 @@ export async function createQueuedExportJob(params: {
         expiresAt,
         createdAt: now,
         updatedAt: now,
+        ...(params.options !== undefined ? { options: params.options } : {}),
       },
     });
     await writeAuditEvent(tx, {

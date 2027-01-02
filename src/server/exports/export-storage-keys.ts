@@ -11,3 +11,10 @@ export function createFamilyExportArtifactKey(params: {
 }): string {
   return `exports/family/${params.familyId}/${params.exportId}/export.zip`;
 }
+
+export function createTreeExportArtifactKey(params: {
+  familyId: string;
+  exportId: string;
+}): string {
+  return `exports/family/${params.familyId}/${params.exportId}/tree.pdf`;
+}
