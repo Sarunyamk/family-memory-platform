@@ -24,6 +24,7 @@ export const EXPORT_CLEANUP_DEFAULT_BATCH = 50;
 export const EXPORT_CLEANUP_MAX_BATCH = 200;
 
 export const EXPORT_ZIP_MIME_TYPE = "application/zip";
+export const EXPORT_PDF_MIME_TYPE = "application/pdf";
 
 export const EXPORT_AUDIT_ACTIONS = {
   create: "export_create",
