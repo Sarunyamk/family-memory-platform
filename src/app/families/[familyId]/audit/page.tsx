@@ -5,7 +5,8 @@ import { loadFamilyPageContext } from "@/features/families/server/load-family-pa
 import { FamilyAuditExplorer } from "@/features/audit/components/family-audit-explorer";
 import { FAMILY_AUDIT_CONTENT } from "@/features/audit/constants/audit-content";
 import { loadFamilyAuditPageData } from "@/features/audit/server/load-family-audit-page-data";
-import { readAuditFiltersFromSearchParams } from "@/features/audit/utils/read-audit-filters-from-search-params";
+import { redirectIfInvalidAuditFilters } from "@/features/audit/server/redirect-if-invalid-audit-filters";
+import { parseAuditFilterSearchParams } from "@/features/audit/utils/parse-audit-filter-search-params";
 import { withPageAccessLog } from "@/server/observability/page-access-log";
 
 export const dynamic = "force-dynamic";
@@ -17,15 +18,15 @@ type FamilyAuditPageProps = {
 
 async function FamilyAuditPage({ params, searchParams }: FamilyAuditPageProps) {
   const { familyId } = await params;
+  const auditPath = `/families/${familyId}/audit`;
   const resolvedSearchParams = await searchParams;
-  const context = await loadFamilyPageContext({
-    familyId,
-    nextPath: `/families/${familyId}/audit`,
-  });
-  const initialFilters = readAuditFiltersFromSearchParams(resolvedSearchParams, {
+  const context = await loadFamilyPageContext({ familyId, nextPath: auditPath });
+  const parsedFilters = parseAuditFilterSearchParams(resolvedSearchParams, {
     allowFamilyId: false,
     timeZone: context.family.timezone,
   });
+  redirectIfInvalidAuditFilters(parsedFilters.invalid, auditPath);
+  const initialFilters = parsedFilters.filters;
   const data = await loadFamilyAuditPageData({
     actor: context.session.user,
     familyId,

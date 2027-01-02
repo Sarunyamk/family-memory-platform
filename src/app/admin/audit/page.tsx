@@ -6,7 +6,8 @@ import {
   ADMIN_AUDIT_TIME_ZONE,
 } from "@/features/audit/constants/audit-content";
 import { loadAdminAuditPageData } from "@/features/audit/server/load-admin-audit-page-data";
-import { readAuditFiltersFromSearchParams } from "@/features/audit/utils/read-audit-filters-from-search-params";
+import { redirectIfInvalidAuditFilters } from "@/features/audit/server/redirect-if-invalid-audit-filters";
+import { parseAuditFilterSearchParams } from "@/features/audit/utils/parse-audit-filter-search-params";
 import { FamilyAppShell } from "@/features/families/components/family-app-shell";
 import { loadViewerPageContext } from "@/features/families/server/load-viewer-page";
 import { withPageAccessLog } from "@/server/observability/page-access-log";
@@ -18,12 +19,15 @@ type AdminAuditPageProps = {
 };
 
 async function AdminAuditPage({ searchParams }: AdminAuditPageProps) {
+  const auditPath = "/admin/audit";
   const resolvedSearchParams = await searchParams;
-  const { session, viewer } = await loadViewerPageContext("/admin/audit");
-  const initialFilters = readAuditFiltersFromSearchParams(resolvedSearchParams, {
+  const { session, viewer } = await loadViewerPageContext(auditPath);
+  const parsedFilters = parseAuditFilterSearchParams(resolvedSearchParams, {
     allowFamilyId: true,
     timeZone: ADMIN_AUDIT_TIME_ZONE,
   });
+  redirectIfInvalidAuditFilters(parsedFilters.invalid, auditPath);
+  const initialFilters = parsedFilters.filters;
   const data = await loadAdminAuditPageData({ actor: session.user, filters: initialFilters });
   return (
     <FamilyAppShell activeNav={null} viewer={viewer} family={viewer.families[0]}>
