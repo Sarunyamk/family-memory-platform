@@ -158,10 +158,25 @@ export function useAuditExplorer(params: {
 
   useEffect(() => {
     if (!autoRefresh) return;
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") refreshRef.current();
-    }, AUDIT_AUTO_REFRESH_INTERVAL_MS);
-    return () => window.clearInterval(timer);
+    let timerId = 0;
+    const scheduleNext = (): void => {
+      timerId = window.setTimeout(() => {
+        if (document.visibilityState === "visible") refreshRef.current();
+        scheduleNext();
+      }, AUDIT_AUTO_REFRESH_INTERVAL_MS);
+    };
+    const handleVisibilityChange = (): void => {
+      if (document.visibilityState !== "visible") return;
+      window.clearTimeout(timerId);
+      scheduleNext();
+      refreshRef.current();
+    };
+    scheduleNext();
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      window.clearTimeout(timerId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, [autoRefresh]);
 
   async function loadMore(): Promise<void> {
