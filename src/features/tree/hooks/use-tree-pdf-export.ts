@@ -6,7 +6,23 @@ import { TREE_PDF_CONTENT } from "../constants/tree-pdf-content";
 import type { TreePdfExportRequestInput, TreePdfExportScope } from "../types";
 import { requestCreateTreePdfExport } from "../utils/request-create-tree-pdf-export";
 import { requestFetchTreePdfExport } from "../utils/request-fetch-tree-pdf-export";
+import { requestGetTreePdfExport } from "../utils/request-get-tree-pdf-export";
 import { resolveTreePdfErrorMessage } from "../utils/resolve-tree-pdf-error-message";
+import {
+  clearStoredTreePdfExportId,
+  readStoredTreePdfExportId,
+  storeTreePdfExportId,
+} from "../utils/tree-pdf-preview-storage";
+
+function isTerminalTreePdfDownloadError(code: string): boolean {
+  return (
+    code === "NOT_FOUND_OR_NO_ACCESS" ||
+    code === "ACTION_FORBIDDEN" ||
+    code === "EXPORT_INVALIDATED" ||
+    code === "EXPORT_EXPIRED" ||
+    code === "EXPORT_NOT_READY"
+  );
+}
 
 export type TreePdfPreviewState = {
   exportId: string;
@@ -32,6 +48,7 @@ export function useTreePdfExport(params: {
   const [pending, setPending] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [preview, setPreview] = useState<TreePdfPreviewState | null>(null);
+  const [resumableExportId, setResumableExportId] = useState<string | null>(null);
   const [createdExportId, setCreatedExportId] = useState<string | null>(null);
   const blobUrlRef = useRef<string | null>(null);
 
@@ -43,6 +60,33 @@ export function useTreePdfExport(params: {
       }
     };
   }, []);
+
+  useEffect(() => {
+    const storedExportId = readStoredTreePdfExportId(familyId);
+    if (!storedExportId) return;
+    let cancelled = false;
+    void (async () => {
+      const envelope = await requestGetTreePdfExport({ familyId, exportId: storedExportId });
+      if (cancelled) return;
+      if (!envelope.ok) {
+        if (
+          envelope.error.code === "NOT_FOUND_OR_NO_ACCESS" ||
+          envelope.error.code === "ACTION_FORBIDDEN"
+        ) {
+          clearStoredTreePdfExportId(familyId);
+        }
+        return;
+      }
+      if (envelope.data.status !== "ready" || envelope.data.invalidatedAt) {
+        clearStoredTreePdfExportId(familyId);
+        return;
+      }
+      setResumableExportId(storedExportId);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [familyId]);
 
   function buildInput(): TreePdfExportRequestInput | null {
     if (scope === "whole") return { scope };
@@ -58,24 +102,32 @@ export function useTreePdfExport(params: {
     return { scope, generationFrom, generationTo };
   }
 
-  async function loadPreview(exportId: string): Promise<void> {
+  async function loadPreview(exportId: string): Promise<boolean> {
     const result = await requestFetchTreePdfExport({ familyId, exportId });
     if (!result.ok) {
-      setCreatedExportId(exportId);
+      if (isTerminalTreePdfDownloadError(result.error.code)) {
+        clearStoredTreePdfExportId(familyId);
+        setResumableExportId(null);
+        setCreatedExportId(null);
+      } else {
+        setCreatedExportId(exportId);
+      }
       setErrorMessage(resolveTreePdfErrorMessage(result.error));
-      return;
+      return false;
     }
     if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current);
     const blobUrl = URL.createObjectURL(result.blob);
     blobUrlRef.current = blobUrl;
     setCreatedExportId(null);
     setErrorMessage(null);
+    setResumableExportId(null);
     setPreview({
       exportId,
       blobUrl,
       filename: result.filename,
       fileSizeLabel: formatStorageBytes(result.blob.size),
     });
+    return true;
   }
 
   async function createPreview(): Promise<void> {
@@ -94,6 +146,8 @@ export function useTreePdfExport(params: {
       setErrorMessage(resolveTreePdfErrorMessage(envelope.error));
       return;
     }
+    storeTreePdfExportId({ familyId, exportId: envelope.data.exportId });
+    setResumableExportId(null);
     await loadPreview(envelope.data.exportId);
     setPending(false);
   }
@@ -103,6 +157,14 @@ export function useTreePdfExport(params: {
     setPending(true);
     setErrorMessage(null);
     await loadPreview(createdExportId);
+    setPending(false);
+  }
+
+  async function resumeSavedPreview(): Promise<void> {
+    if (!resumableExportId || pending) return;
+    setPending(true);
+    setErrorMessage(null);
+    await loadPreview(resumableExportId);
     setPending(false);
   }
 
@@ -118,8 +180,10 @@ export function useTreePdfExport(params: {
     pending,
     errorMessage,
     preview,
+    resumableExportId,
     createdExportId,
     createPreview,
     retryPreviewDownload,
+    resumeSavedPreview,
   };
 }

@@ -40,6 +40,31 @@ export function TreePdfExportPanel(props: TreePdfExportPanelProps) {
   const branchHint = props.activeGroupId
     ? `${TREE_PDF_CONTENT.exportPanelBranchHintGroup}${props.activeGroupName ?? ""}`
     : TREE_PDF_CONTENT.exportPanelBranchHintFamily;
+  const errorNotice = state.errorMessage ? (
+    <div
+      role="alert"
+      className="our-notice-reveal flex flex-col gap-2 rounded-lg border border-danger/40 bg-danger-soft/50 px-3 py-2.5 text-meta font-medium text-danger"
+    >
+      <div className="flex flex-col gap-1">
+        <p className="font-semibold">{TREE_PDF_CONTENT.exportPanelErrorTitle}</p>
+        <p>{state.errorMessage}</p>
+      </div>
+      {state.createdExportId ? (
+        <div>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={state.pending}
+            onClick={() => {
+              void state.retryPreviewDownload();
+            }}
+          >
+            {TREE_PDF_CONTENT.exportPanelRetryDownloadLabel}
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  ) : null;
 
   return (
     <Card>
@@ -70,6 +95,32 @@ export function TreePdfExportPanel(props: TreePdfExportPanelProps) {
               className="h-[360px] w-full rounded-lg border border-border bg-surface sm:h-[480px]"
             />
             <p className="text-meta text-muted">{TREE_PDF_CONTENT.exportPanelActiveSlotNote}</p>
+          </div>
+        ) : state.resumableExportId ? (
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
+              <h3 className="font-serif text-h3 font-semibold text-foreground">
+                {TREE_PDF_CONTENT.exportPanelResumeTitle}
+              </h3>
+              <p className="text-meta text-ink-2">
+                {TREE_PDF_CONTENT.exportPanelResumeDescription}
+              </p>
+            </div>
+            {errorNotice}
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+              <Button
+                type="button"
+                disabled={state.pending}
+                onClick={() => {
+                  void state.resumeSavedPreview();
+                }}
+              >
+                {state.pending
+                  ? TREE_PDF_CONTENT.exportPanelResumePendingLabel
+                  : TREE_PDF_CONTENT.exportPanelResumeLabel}
+              </Button>
+              <p className="text-meta text-muted">{TREE_PDF_CONTENT.exportPanelActiveSlotNote}</p>
+            </div>
           </div>
         ) : (
           <>
@@ -139,31 +190,7 @@ export function TreePdfExportPanel(props: TreePdfExportPanelProps) {
               </div>
             ) : null}
             <p className="text-meta text-ink-2">{scopeNote}</p>
-            {state.errorMessage ? (
-              <div
-                role="alert"
-                className="our-notice-reveal flex flex-col gap-2 rounded-lg border border-danger/40 bg-danger-soft/50 px-3 py-2.5 text-meta font-medium text-danger"
-              >
-                <div className="flex flex-col gap-1">
-                  <p className="font-semibold">{TREE_PDF_CONTENT.exportPanelErrorTitle}</p>
-                  <p>{state.errorMessage}</p>
-                </div>
-                {state.createdExportId ? (
-                  <div>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      disabled={state.pending}
-                      onClick={() => {
-                        void state.retryPreviewDownload();
-                      }}
-                    >
-                      {TREE_PDF_CONTENT.exportPanelRetryDownloadLabel}
-                    </Button>
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
+            {errorNotice}
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
               <Button
                 type="button"

@@ -46,6 +46,11 @@ export const TREE_PDF_CONTENT = {
   exportPanelCreatePendingLabel: "กำลังสร้าง PDF...",
   exportPanelRetryDownloadLabel: "ลองโหลดตัวอย่างอีกครั้ง",
   exportPanelPreviewTitle: "ตัวอย่างไฟล์ PDF",
+  exportPanelResumeTitle: "มีไฟล์ PDF ที่สร้างไว้ก่อนหน้านี้",
+  exportPanelResumeDescription:
+    "คุณสร้างตัวอย่าง PDF ไว้ในแท็บนี้แล้ว เปิดตัวอย่างเดิมเพื่อตรวจสอบและบันทึกไฟล์ได้เลย",
+  exportPanelResumeLabel: "เปิดตัวอย่างที่สร้างไว้",
+  exportPanelResumePendingLabel: "กำลังโหลดตัวอย่างเดิม...",
   exportPanelPreviewDescription:
     "ตรวจสอบตัวอย่างก่อนบันทึกไฟล์ ระบบบันทึกการโหลดตัวอย่างเป็น audit การดาวน์โหลด และไฟล์ที่บันทึกออกนอกระบบแล้วเรียกคืนไม่ได้",
   exportPanelPreviewIframeTitle: "ตัวอย่างไฟล์ PDF ผังครอบครัว",
