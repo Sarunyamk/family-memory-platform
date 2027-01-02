@@ -153,16 +153,22 @@ export function AuditExplorer({
           </form>
         </CardContent>
       </Card>
-      {showIdle ? (
-        <p className="text-meta text-muted">
-          {`${FAMILY_AUDIT_CONTENT.resultCountPrefix} ${audit.events.length} ${FAMILY_AUDIT_CONTENT.resultCountSuffix}`}
-        </p>
-      ) : null}
-      {showLoading ? (
-        <p role="status" className="text-meta text-muted">
-          {FAMILY_AUDIT_CONTENT.loading}
-        </p>
-      ) : null}
+      {showError ? null : (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {showIdle ? (
+            <p className="text-meta text-muted">
+              {`${FAMILY_AUDIT_CONTENT.resultCountPrefix} ${audit.events.length} ${FAMILY_AUDIT_CONTENT.resultCountSuffix}`}
+            </p>
+          ) : (
+            <p role="status" className="text-meta text-muted">
+              {FAMILY_AUDIT_CONTENT.loading}
+            </p>
+          )}
+          <Button type="button" variant="secondary" onClick={audit.refresh}>
+            {showLoading ? FAMILY_AUDIT_CONTENT.refreshingLabel : FAMILY_AUDIT_CONTENT.refreshLabel}
+          </Button>
+        </div>
+      )}
       {showError ? (
         <div
           role="alert"

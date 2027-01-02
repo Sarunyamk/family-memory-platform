@@ -146,6 +146,11 @@ export function useAuditExplorer(params: {
     void loadFirstPage(latestFiltersRef.current);
   }
 
+  function refresh(): void {
+    if (phase === "loading") return;
+    void loadFirstPage(appliedFilters);
+  }
+
   async function loadMore(): Promise<void> {
     if (!pageInfo.nextCursor || loadingMore || phase === "loading") return;
     const sequence = requestSequence.current;
@@ -198,6 +203,7 @@ export function useAuditExplorer(params: {
     applyFilter,
     clearFilter,
     retry,
+    refresh,
     loadMore,
   };
 }

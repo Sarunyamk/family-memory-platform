@@ -35,6 +35,8 @@ export const FAMILY_AUDIT_CONTENT = {
   clearLabel: "ล้างตัวกรอง",
   resultCountPrefix: "แสดง",
   resultCountSuffix: "รายการ",
+  refreshLabel: "รีเฟรชรายการ",
+  refreshingLabel: "กำลังรีเฟรช...",
   loading: "กำลังโหลดประวัติการใช้งาน...",
   errorTitle: "โหลดประวัติการใช้งานไม่สำเร็จ",
   retryLabel: "ลองใหม่อีกครั้ง",
