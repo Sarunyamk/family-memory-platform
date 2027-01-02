@@ -121,18 +121,51 @@ describe.runIf(runDbTests)("account sessions (integration)", () => {
 
   it("revokes only the caller's session and returns 404 for foreign or missing rows", async () => {
     await expect(
-      revokeOwnAccountSession({ db: prisma, userId, sessionId: otherSessionId }),
+      revokeOwnAccountSession({
+        db: prisma,
+        userId,
+        sessionId: otherSessionId,
+        requestId: "revoke-foreign",
+      }),
     ).rejects.toMatchObject({ status: 404, code: "NOT_FOUND_OR_NO_ACCESS" });
     expect(await prisma.session.count({ where: { id: otherSessionId } })).toBe(1);
+    expect(
+      await prisma.auditEvent.count({
+        where: { action: "account_session_revoke", targetId: otherSessionId },
+      }),
+    ).toBe(0);
 
     await expect(
-      revokeOwnAccountSession({ db: prisma, userId, sessionId: ownOtherId }),
+      revokeOwnAccountSession({
+        db: prisma,
+        userId,
+        sessionId: ownOtherId,
+        actorRoleSummary: "user",
+        requestId: "revoke-own-other",
+      }),
     ).resolves.toEqual({ sessionId: ownOtherId });
     expect(await prisma.session.count({ where: { id: ownOtherId } })).toBe(0);
     expect(await prisma.sessionPolicy.count({ where: { sessionId: ownOtherId } })).toBe(0);
+    const auditRows = await prisma.auditEvent.findMany({
+      where: { action: "account_session_revoke", targetId: ownOtherId },
+    });
+    expect(auditRows).toHaveLength(1);
+    expect(auditRows[0]).toMatchObject({
+      actorUserId: userId,
+      actorRoleSummary: "user",
+      targetType: "session",
+      targetId: ownOtherId,
+      outcome: "success",
+      requestId: "revoke-own-other",
+    });
 
     await expect(
-      revokeOwnAccountSession({ db: prisma, userId, sessionId: ownOtherId }),
+      revokeOwnAccountSession({
+        db: prisma,
+        userId,
+        sessionId: ownOtherId,
+        requestId: "revoke-own-other-repeat",
+      }),
     ).rejects.toMatchObject({ status: 404, code: "NOT_FOUND_OR_NO_ACCESS" });
 
     const remaining = await listOwnAccountSessions({

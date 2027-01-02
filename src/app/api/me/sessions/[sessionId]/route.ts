@@ -20,7 +20,13 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
     const db = getPrisma();
     const { user: actor } = await requireCurrentUserSession(request, db);
     const { sessionId } = await context.params;
-    await revokeOwnAccountSession({ db, userId: actor.id, sessionId });
+    await revokeOwnAccountSession({
+      db,
+      userId: actor.id,
+      sessionId,
+      actorRoleSummary: actor.platformRole ?? "user",
+      requestId,
+    });
     await revokeBoardRoomConnectionsForSession({
       db,
       userId: actor.id,

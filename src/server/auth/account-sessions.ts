@@ -1,6 +1,9 @@
 import type { PrismaClient } from "@/generated/prisma/client";
+import { AUTH_AUDIT_ACTIONS } from "@/domain/constants/auth";
 import { evaluateSessionPolicy } from "@/domain/auth/session-policy";
 import { isUuid } from "@/lib/validation/is-uuid";
+import { writeAuditEvent } from "@/server/audit/write-audit-event";
+import { DB_TRANSACTION_OPTIONS } from "@/server/db/transaction-options";
 import { notFoundOrNoAccessError } from "@/server/http/api-errors";
 
 export type AccountSessionView = {
@@ -71,10 +74,24 @@ export async function revokeOwnAccountSession(params: {
   db: PrismaClient;
   userId: string;
   sessionId: string;
+  actorRoleSummary?: string | null;
+  requestId: string;
 }): Promise<{ sessionId: string }> {
-  const { db, userId, sessionId } = params;
+  const { db, userId, sessionId, actorRoleSummary, requestId } = params;
   if (!isUuid(sessionId)) throw notFoundOrNoAccessError();
-  const deleted = await db.session.deleteMany({ where: { id: sessionId, userId } });
-  if (deleted.count === 0) throw notFoundOrNoAccessError();
-  return { sessionId };
+  return db.$transaction(async (tx) => {
+    const deleted = await tx.session.deleteMany({ where: { id: sessionId, userId } });
+    if (deleted.count === 0) throw notFoundOrNoAccessError();
+    await writeAuditEvent(tx, {
+      action: AUTH_AUDIT_ACTIONS.accountSessionRevoke,
+      actorUserId: userId,
+      actorRoleSummary: actorRoleSummary ?? "user",
+      targetType: "session",
+      targetId: sessionId,
+      outcome: "success",
+      requestId,
+      changeSummary: { source: "self_service" },
+    });
+    return { sessionId };
+  }, DB_TRANSACTION_OPTIONS);
 }

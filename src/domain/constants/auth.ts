@@ -1,3 +1,7 @@
+export const AUTH_AUDIT_ACTIONS = {
+  accountSessionRevoke: "account_session_revoke",
+} as const;
+
 export const AUTH_POLICY = {
   passphraseMinLength: 8,
   passphraseMaxLength: 128,

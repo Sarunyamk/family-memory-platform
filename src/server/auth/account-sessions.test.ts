@@ -130,39 +130,75 @@ describe("listOwnAccountSessions", () => {
   });
 });
 
+function createMockDb(params: { deleteCount: number }) {
+  const deleteMany = vi.fn().mockResolvedValue({ count: params.deleteCount });
+  const auditCreate = vi.fn().mockResolvedValue({});
+  const tx = {
+    session: { deleteMany },
+    auditEvent: { create: auditCreate },
+  };
+  const transaction = vi.fn(async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx));
+  const db = { $transaction: transaction } as unknown as PrismaClient;
+  return { db, deleteMany, auditCreate, transaction };
+}
+
 describe("revokeOwnAccountSession", () => {
   it("rejects non-UUID ids with the generic 404 before touching the database", async () => {
-    const deleteMany = vi.fn();
-    const db = { session: { deleteMany } } as unknown as PrismaClient;
+    const { db, transaction, deleteMany } = createMockDb({ deleteCount: 1 });
     await expect(
-      revokeOwnAccountSession({ db, userId: USER_ID, sessionId: "not-a-uuid" }),
+      revokeOwnAccountSession({
+        db,
+        userId: USER_ID,
+        sessionId: "not-a-uuid",
+        requestId: "revoke-invalid",
+      }),
     ).rejects.toMatchObject({ status: 404, code: "NOT_FOUND_OR_NO_ACCESS" });
+    expect(transaction).not.toHaveBeenCalled();
     expect(deleteMany).not.toHaveBeenCalled();
   });
 
-  it("returns 404 when the session is missing or belongs to another user", async () => {
-    const deleteMany = vi.fn().mockResolvedValue({ count: 0 });
-    const db = { session: { deleteMany } } as unknown as PrismaClient;
+  it("returns 404 when the session is missing or belongs to another user and writes no audit", async () => {
+    const { db, deleteMany, auditCreate } = createMockDb({ deleteCount: 0 });
     const error = await revokeOwnAccountSession({
       db,
       userId: USER_ID,
       sessionId: SESSION_A,
+      requestId: "revoke-missing",
     }).catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ status: 404, code: "NOT_FOUND_OR_NO_ACCESS" });
     expect(deleteMany).toHaveBeenCalledWith({
       where: { id: SESSION_A, userId: USER_ID },
     });
+    expect(auditCreate).not.toHaveBeenCalled();
   });
 
-  it("deletes only the caller's matching session", async () => {
-    const deleteMany = vi.fn().mockResolvedValue({ count: 1 });
-    const db = { session: { deleteMany } } as unknown as PrismaClient;
+  it("deletes only the caller's matching session and writes the audit event in the same transaction", async () => {
+    const { db, deleteMany, auditCreate, transaction } = createMockDb({ deleteCount: 1 });
     await expect(
-      revokeOwnAccountSession({ db, userId: USER_ID, sessionId: SESSION_A }),
+      revokeOwnAccountSession({
+        db,
+        userId: USER_ID,
+        sessionId: SESSION_A,
+        actorRoleSummary: "platform_super_admin",
+        requestId: "revoke-success",
+      }),
     ).resolves.toEqual({ sessionId: SESSION_A });
+    expect(transaction).toHaveBeenCalledTimes(1);
     expect(deleteMany).toHaveBeenCalledWith({
       where: { id: SESSION_A, userId: USER_ID },
+    });
+    expect(auditCreate).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        action: "account_session_revoke",
+        actorUserId: USER_ID,
+        actorRoleSummary: "platform_super_admin",
+        targetType: "session",
+        targetId: SESSION_A,
+        outcome: "success",
+        requestId: "revoke-success",
+        changeSummary: { source: "self_service" },
+      }),
     });
   });
 });
