@@ -1,0 +1,162 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { TextField } from "@/components/ui/text-field";
+import { FAMILY_AUDIT_CONTENT } from "../constants/audit-content";
+import { useAuditExplorer, type AuditPageRequester } from "../hooks/use-audit-explorer";
+import type { AuditEventView, AuditPageInfo } from "../types";
+import { AuditEventCard } from "./audit-event-card";
+
+export function AuditExplorer({
+  timeZone,
+  initialEvents,
+  initialPageInfo,
+  requestEvents,
+  filterIdPrefix,
+  emptyAllDescription,
+}: {
+  timeZone: string;
+  initialEvents: readonly AuditEventView[];
+  initialPageInfo: AuditPageInfo;
+  requestEvents: AuditPageRequester;
+  filterIdPrefix: string;
+  emptyAllDescription: string;
+}) {
+  const audit = useAuditExplorer({
+    initialEvents,
+    initialPageInfo,
+    requestEvents,
+  });
+  const showLoading = audit.phase === "loading";
+  const showError = audit.phase === "error";
+  const showIdle = audit.phase === "idle";
+  const showEmpty = showIdle && audit.events.length === 0;
+  const showList = showIdle && audit.events.length > 0;
+  const hasActiveFilter = audit.appliedAction.length > 0;
+  const filterId = `${filterIdPrefix}-action-filter`;
+  return (
+    <div className="flex flex-col gap-5">
+      <Card>
+        <CardHeader>
+          <CardTitle as="h2">{FAMILY_AUDIT_CONTENT.filterTitle}</CardTitle>
+          <CardDescription>{FAMILY_AUDIT_CONTENT.filterDescription}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form
+            className="flex flex-col gap-3 sm:flex-row sm:items-end"
+            onSubmit={(event) => {
+              event.preventDefault();
+              audit.applyFilter();
+            }}
+          >
+            <TextField
+              containerClassName="flex-1"
+              id={filterId}
+              label={FAMILY_AUDIT_CONTENT.filterLabel}
+              placeholder={FAMILY_AUDIT_CONTENT.filterPlaceholder}
+              hint={FAMILY_AUDIT_CONTENT.filterHint}
+              maxLength={100}
+              autoComplete="off"
+              spellCheck={false}
+              disabled={showLoading}
+              value={audit.actionInput}
+              onChange={(event) => audit.setActionInput(event.target.value)}
+            />
+            <div className="flex flex-wrap gap-2 pb-0.5">
+              <Button type="submit" disabled={showLoading}>
+                {FAMILY_AUDIT_CONTENT.applyLabel}
+              </Button>
+              {audit.actionInput.length > 0 || hasActiveFilter ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={showLoading}
+                  onClick={audit.clearFilter}
+                >
+                  {FAMILY_AUDIT_CONTENT.clearLabel}
+                </Button>
+              ) : null}
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+      {showIdle ? (
+        <p className="text-meta text-muted">
+          {`${FAMILY_AUDIT_CONTENT.resultCountPrefix} ${audit.events.length} ${FAMILY_AUDIT_CONTENT.resultCountSuffix}`}
+        </p>
+      ) : null}
+      {showLoading ? (
+        <p role="status" className="text-meta text-muted">
+          {FAMILY_AUDIT_CONTENT.loading}
+        </p>
+      ) : null}
+      {showError ? (
+        <div
+          role="alert"
+          className="our-notice-reveal flex flex-col items-start gap-3 rounded-lg border border-danger/40 bg-danger-soft/40 p-4"
+        >
+          <p className="font-serif text-h3 font-semibold text-foreground">
+            {FAMILY_AUDIT_CONTENT.errorTitle}
+          </p>
+          <p className="text-meta font-medium text-danger">{audit.errorMessage}</p>
+          <Button type="button" variant="secondary" onClick={audit.retry}>
+            {FAMILY_AUDIT_CONTENT.retryLabel}
+          </Button>
+        </div>
+      ) : null}
+      {showEmpty ? (
+        <EmptyState
+          title={FAMILY_AUDIT_CONTENT.emptyTitle}
+          description={
+            hasActiveFilter ? FAMILY_AUDIT_CONTENT.emptyFilteredDescription : emptyAllDescription
+          }
+        />
+      ) : null}
+      {showList ? (
+        <>
+          <ol className="flex flex-col gap-3">
+            {audit.events.map((event) => (
+              <AuditEventCard key={event.auditEventId} event={event} timeZone={timeZone} />
+            ))}
+          </ol>
+          {audit.loadMoreError ? (
+            <div
+              role="alert"
+              className="our-notice-reveal flex flex-wrap items-center justify-between gap-2 rounded-lg border border-danger/40 bg-danger-soft/40 px-3 py-2 text-meta font-medium text-danger"
+            >
+              <span>{`${FAMILY_AUDIT_CONTENT.loadMoreErrorPrefix}${audit.loadMoreError}`}</span>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={audit.loadingMore}
+                onClick={() => {
+                  void audit.loadMore();
+                }}
+              >
+                {FAMILY_AUDIT_CONTENT.retryLoadMoreLabel}
+              </Button>
+            </div>
+          ) : null}
+          {audit.pageInfo.hasMore ? (
+            <div className="flex justify-center">
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={audit.loadingMore}
+                onClick={() => {
+                  void audit.loadMore();
+                }}
+              >
+                {audit.loadingMore
+                  ? FAMILY_AUDIT_CONTENT.loadingMoreLabel
+                  : FAMILY_AUDIT_CONTENT.loadMoreLabel}
+              </Button>
+            </div>
+          ) : null}
+        </>
+      ) : null}
+    </div>
+  );
+}

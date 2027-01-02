@@ -1,19 +1,21 @@
 "use client";
 
 import { useRef, useState } from "react";
+import type { ApiEnvelope } from "@/lib/api/api-envelope";
 import { formatApiErrorNotice } from "@/lib/api/format-api-error-notice";
 import { AUDIT_PAGE_SIZE } from "../constants/audit-content";
-import type { AuditEventView, AuditPageInfo } from "../types";
-import { requestListFamilyAudit } from "../utils/request-list-family-audit";
+import type { AuditEventView, AuditPageInfo, AuditQueryParams, FamilyAuditData } from "../types";
 
 type AuditLoadPhase = "idle" | "loading" | "error";
 
-export function useFamilyAuditExplorer(params: {
-  familyId: string;
+export type AuditPageRequester = (query: AuditQueryParams) => Promise<ApiEnvelope<FamilyAuditData>>;
+
+export function useAuditExplorer(params: {
   initialEvents: readonly AuditEventView[];
   initialPageInfo: AuditPageInfo;
+  requestEvents: AuditPageRequester;
 }) {
-  const { familyId, initialEvents, initialPageInfo } = params;
+  const { initialEvents, initialPageInfo, requestEvents } = params;
   const [events, setEvents] = useState<readonly AuditEventView[]>(initialEvents);
   const [pageInfo, setPageInfo] = useState<AuditPageInfo>(initialPageInfo);
   const [actionInput, setActionInput] = useState("");
@@ -33,9 +35,9 @@ export function useFamilyAuditExplorer(params: {
     setErrorMessage(null);
     setLoadingMore(false);
     setLoadMoreError(null);
-    const envelope = await requestListFamilyAudit({
-      familyId,
-      query: { action: action.length > 0 ? action : undefined, limit: AUDIT_PAGE_SIZE },
+    const envelope = await requestEvents({
+      action: action.length > 0 ? action : undefined,
+      limit: AUDIT_PAGE_SIZE,
     });
     if (requestSequence.current !== sequence) return;
     if (!envelope.ok) {
@@ -67,13 +69,10 @@ export function useFamilyAuditExplorer(params: {
     const sequence = requestSequence.current;
     setLoadingMore(true);
     setLoadMoreError(null);
-    const envelope = await requestListFamilyAudit({
-      familyId,
-      query: {
-        action: appliedAction.length > 0 ? appliedAction : undefined,
-        cursor: pageInfo.nextCursor,
-        limit: AUDIT_PAGE_SIZE,
-      },
+    const envelope = await requestEvents({
+      action: appliedAction.length > 0 ? appliedAction : undefined,
+      cursor: pageInfo.nextCursor,
+      limit: AUDIT_PAGE_SIZE,
     });
     if (requestSequence.current !== sequence) return;
     if (!envelope.ok) {
