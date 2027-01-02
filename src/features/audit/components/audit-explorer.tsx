@@ -84,6 +84,7 @@ export function AuditExplorer({
                   label={FAMILY_AUDIT_CONTENT.familyFilterLabel}
                   placeholder={FAMILY_AUDIT_CONTENT.familyFilterPlaceholder}
                   hint={FAMILY_AUDIT_CONTENT.familyFilterHint}
+                  error={audit.familyIdError ?? undefined}
                   maxLength={36}
                   autoComplete="off"
                   spellCheck={false}
@@ -97,6 +98,7 @@ export function AuditExplorer({
                 type="datetime-local"
                 label={FAMILY_AUDIT_CONTENT.fromFilterLabel}
                 hint={FAMILY_AUDIT_CONTENT.fromFilterHint}
+                error={audit.fromError ?? undefined}
                 disabled={showLoading}
                 value={audit.fromInput}
                 onChange={(event) => audit.setFromInput(event.target.value)}
@@ -106,6 +108,7 @@ export function AuditExplorer({
                 type="datetime-local"
                 label={FAMILY_AUDIT_CONTENT.toFilterLabel}
                 hint={FAMILY_AUDIT_CONTENT.toFilterHint}
+                error={audit.toError ?? undefined}
                 disabled={showLoading}
                 value={audit.toInput}
                 onChange={(event) => audit.setToInput(event.target.value)}

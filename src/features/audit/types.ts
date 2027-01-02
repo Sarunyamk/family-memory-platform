@@ -34,3 +34,10 @@ export type AuditQueryParams = {
   cursor?: string;
   limit?: number;
 };
+
+export type AuditFilterValues = {
+  action: string;
+  familyId: string;
+  from: string;
+  to: string;
+};
