@@ -19,6 +19,7 @@ import {
 } from "../utils/validate-audit-filter-inputs";
 
 type AuditLoadPhase = "idle" | "loading" | "error";
+export type AuditFilterField = "familyId" | "from" | "to";
 
 const EMPTY_FILTERS: AuditFilterValues = { action: "", familyId: "", from: "", to: "" };
 const EMPTY_FILTER_ERRORS: AuditFilterErrors = { familyId: null, from: null, to: null };
@@ -110,7 +111,7 @@ export function useAuditExplorer(params: {
     syncAuditFilterUrl(filters);
   }
 
-  function applyFilter(): void {
+  function applyFilter(): AuditFilterField | null {
     const result = validateAuditFilterInputs(
       {
         action: actionInput,
@@ -122,10 +123,14 @@ export function useAuditExplorer(params: {
     );
     if (!result.valid) {
       setFilterErrors(result.errors);
-      return;
+      if (result.errors.familyId) return "familyId";
+      if (result.errors.from) return "from";
+      if (result.errors.to) return "to";
+      return null;
     }
     setFilterErrors(EMPTY_FILTER_ERRORS);
     void loadFirstPage(result.filters);
+    return null;
   }
 
   function clearFilter(): void {

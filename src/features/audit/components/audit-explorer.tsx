@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -7,6 +8,7 @@ import { TextField } from "@/components/ui/text-field";
 import { FAMILY_AUDIT_CONTENT } from "../constants/audit-content";
 import { useAuditExplorer, type AuditPageRequester } from "../hooks/use-audit-explorer";
 import type { AuditEventView, AuditFilterValues, AuditPageInfo } from "../types";
+import { focusAuditFilterField } from "../utils/focus-audit-filter-field";
 import { AuditEventCard } from "./audit-event-card";
 
 export function AuditExplorer({
@@ -54,6 +56,17 @@ export function AuditExplorer({
   const familyFilterId = `${filterIdPrefix}-family-filter`;
   const fromFilterId = `${filterIdPrefix}-from-filter`;
   const toFilterId = `${filterIdPrefix}-to-filter`;
+  const filterFieldIds = {
+    familyId: familyFilterId,
+    from: fromFilterId,
+    to: toFilterId,
+  } as const;
+  const focusAfterClearRef = useRef(false);
+  useEffect(() => {
+    const shouldFocus = focusAfterClearRef.current && audit.phase === "idle";
+    focusAfterClearRef.current = shouldFocus ? false : focusAfterClearRef.current;
+    focusAuditFilterField(shouldFocus ? filterId : "");
+  }, [audit.phase, filterId]);
   return (
     <div className="flex flex-col gap-5">
       <Card>
@@ -66,7 +79,8 @@ export function AuditExplorer({
             className="flex flex-col gap-3"
             onSubmit={(event) => {
               event.preventDefault();
-              audit.applyFilter();
+              const invalidField = audit.applyFilter();
+              focusAuditFilterField(invalidField ? filterFieldIds[invalidField] : "");
             }}
           >
             <div className="grid gap-3 sm:grid-cols-2">
@@ -127,7 +141,10 @@ export function AuditExplorer({
                   type="button"
                   variant="secondary"
                   disabled={showLoading}
-                  onClick={audit.clearFilter}
+                  onClick={() => {
+                    focusAfterClearRef.current = true;
+                    audit.clearFilter();
+                  }}
                 >
                   {FAMILY_AUDIT_CONTENT.clearLabel}
                 </Button>
