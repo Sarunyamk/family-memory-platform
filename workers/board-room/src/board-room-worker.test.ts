@@ -16,7 +16,7 @@ import {
   BOARD_ROOM_TICKET_PREFIX as APP_TICKET_PREFIX,
 } from "../../../src/domain/constants/board-realtime";
 import { signBoardRoomTicket } from "../../../src/server/realtime/sign-board-room-ticket";
-import {
+import boardRoomWorker, {
   BOARD_EDIT_SESSION_RENEW_INTERVAL_MS,
   BOARD_EDIT_SESSION_TTL_MS,
   BOARD_ROOM_AUTH_RECHECK_INTERVAL_MS,
@@ -36,6 +36,7 @@ import {
   isUuidString,
   parseRoomCursor,
   resolveCommandRateBucket,
+  runScheduledExportCleanup,
   runScheduledOutboxFlush,
   verifyRoomTicketToken,
 } from "./board-room-worker";
@@ -342,5 +343,90 @@ describe("board room ticket verification", () => {
     }) as typeof fetch;
     const failed = await runScheduledOutboxFlush(env, failedFetch);
     expect(failed).toEqual({ attempted: true, ok: false, status: 0 });
+  });
+
+  it("runs the scheduled export cleanup only when ROOM_APP_URL and EXPORT_CLEANUP_SECRET are configured", async () => {
+    const cleanupSecret = "cleanup-secret-".padEnd(32, "c");
+    const env = {
+      BOARD_ROOM: { idFromName: () => null, get: () => ({ fetch: async () => new Response() }) },
+      ROOM_TICKET_SECRET: SECRET,
+      ROOM_INTERNAL_SECRET: "internal-secret-".padEnd(32, "z"),
+      ROOM_APP_URL: "https://app.example/",
+      EXPORT_CLEANUP_SECRET: cleanupSecret,
+    };
+    const captured: { url: string; init: RequestInit | undefined } = {
+      url: "",
+      init: undefined,
+    };
+    const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      captured.url = String(input);
+      captured.init = init;
+      return new Response("{}", { status: 200 });
+    }) as typeof fetch;
+    const result = await runScheduledExportCleanup(env, fakeFetch);
+    expect(result).toEqual({ attempted: true, ok: true, status: 200 });
+    expect(captured.url).toBe("https://app.example/api/internal/exports/cleanup");
+    expect(captured.init?.method).toBe("POST");
+    expect((captured.init?.headers as Record<string, string>).authorization).toBe(
+      `Bearer ${cleanupSecret}`,
+    );
+
+    const skippedNoSecret = await runScheduledExportCleanup(
+      { ...env, EXPORT_CLEANUP_SECRET: undefined },
+      fakeFetch,
+    );
+    expect(skippedNoSecret).toEqual({ attempted: false, ok: false, status: 0 });
+    const skippedNoUrl = await runScheduledExportCleanup(
+      { ...env, ROOM_APP_URL: undefined },
+      fakeFetch,
+    );
+    expect(skippedNoUrl).toEqual({ attempted: false, ok: false, status: 0 });
+
+    const failedFetch = (async () => {
+      throw new Error("network");
+    }) as typeof fetch;
+    const failed = await runScheduledExportCleanup(env, failedFetch);
+    expect(failed).toEqual({ attempted: true, ok: false, status: 0 });
+  });
+
+  it("scheduled handler triggers outbox flush and export cleanup with their own secrets", async () => {
+    const cleanupSecret = "cleanup-secret-".padEnd(32, "c");
+    const env = {
+      BOARD_ROOM: { idFromName: () => null, get: () => ({ fetch: async () => new Response() }) },
+      ROOM_TICKET_SECRET: SECRET,
+      ROOM_INTERNAL_SECRET: "internal-secret-".padEnd(32, "z"),
+      ROOM_APP_URL: "https://app.example/",
+      EXPORT_CLEANUP_SECRET: cleanupSecret,
+    };
+    const calls: Array<{ url: string; auth: string }> = [];
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const headers = (init?.headers ?? {}) as Record<string, string>;
+      calls.push({ url: String(input), auth: headers.authorization ?? "" });
+      return new Response("{}", { status: 200 });
+    });
+    const infoSpy = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    try {
+      const pending: Promise<unknown>[] = [];
+      await boardRoomWorker.scheduled({}, env, {
+        waitUntil(promise) {
+          pending.push(promise);
+        },
+      });
+      await Promise.all(pending);
+      expect(calls.sort((a, b) => a.url.localeCompare(b.url))).toEqual([
+        {
+          url: "https://app.example/api/internal/exports/cleanup",
+          auth: `Bearer ${cleanupSecret}`,
+        },
+        {
+          url: "https://app.example/api/internal/realtime/outbox/flush",
+          auth: `Bearer ${env.ROOM_INTERNAL_SECRET}`,
+        },
+      ]);
+      expect(infoSpy).toHaveBeenCalledTimes(2);
+    } finally {
+      fetchSpy.mockRestore();
+      infoSpy.mockRestore();
+    }
   });
 });

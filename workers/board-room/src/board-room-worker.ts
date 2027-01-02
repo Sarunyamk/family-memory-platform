@@ -81,6 +81,8 @@ export interface BoardRoomWorkerEnv {
   ROOM_INTERNAL_SECRET: string;
   /** Optional Next app origin for the scheduled outbox maintenance call. */
   ROOM_APP_URL?: string;
+  /** Optional Bearer secret for the scheduled export artifact cleanup hook. */
+  EXPORT_CLEANUP_SECRET?: string;
 }
 
 export type ScheduledOutboxFlushResult = {
@@ -89,34 +91,64 @@ export type ScheduledOutboxFlushResult = {
   status: number;
 };
 
+async function callScheduledInternalEndpoint(
+  env: BoardRoomWorkerEnv,
+  path: string,
+  bearerSecret: string | undefined,
+  fetchFn: typeof fetch,
+): Promise<ScheduledOutboxFlushResult> {
+  const appUrl = env.ROOM_APP_URL?.trim();
+  const secret = bearerSecret?.trim();
+  if (!appUrl || !secret) {
+    return { attempted: false, ok: false, status: 0 };
+  }
+  try {
+    const response = await fetchFn(`${appUrl.replace(/\/+$/, "")}${path}`, {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        authorization: `Bearer ${secret}`,
+      },
+    });
+    return { attempted: true, ok: response.ok, status: response.status };
+  } catch {
+    return { attempted: true, ok: false, status: 0 };
+  }
+}
+
 /**
- * Cron entrypoint helper: calls the Next internal maintenance endpoint with
- * the existing internal secret. No-op until ROOM_APP_URL is configured (dev
- * worker leaves it unset; production supplies the deployed app origin).
+ * Cron entrypoint helper: calls the Next internal outbox flush endpoint with
+ * the existing internal secret. No-op until ROOM_APP_URL + internal secret are
+ * configured (dev worker leaves ROOM_APP_URL unset; production supplies the
+ * deployed app origin).
  */
 export async function runScheduledOutboxFlush(
   env: BoardRoomWorkerEnv,
   fetchFn: typeof fetch = fetch,
 ): Promise<ScheduledOutboxFlushResult> {
-  const appUrl = env.ROOM_APP_URL?.trim();
-  if (!appUrl || !env.ROOM_INTERNAL_SECRET) {
-    return { attempted: false, ok: false, status: 0 };
-  }
-  try {
-    const response = await fetchFn(
-      `${appUrl.replace(/\/+$/, "")}/api/internal/realtime/outbox/flush`,
-      {
-        method: "POST",
-        headers: {
-          accept: "application/json",
-          authorization: `Bearer ${env.ROOM_INTERNAL_SECRET}`,
-        },
-      },
-    );
-    return { attempted: true, ok: response.ok, status: response.status };
-  } catch {
-    return { attempted: true, ok: false, status: 0 };
-  }
+  return callScheduledInternalEndpoint(
+    env,
+    "/api/internal/realtime/outbox/flush",
+    env.ROOM_INTERNAL_SECRET,
+    fetchFn,
+  );
+}
+
+/**
+ * Cron entrypoint helper: calls the Next internal export cleanup hook with its
+ * dedicated Bearer secret. No-op until ROOM_APP_URL + EXPORT_CLEANUP_SECRET
+ * are configured on the Worker.
+ */
+export async function runScheduledExportCleanup(
+  env: BoardRoomWorkerEnv,
+  fetchFn: typeof fetch = fetch,
+): Promise<ScheduledOutboxFlushResult> {
+  return callScheduledInternalEndpoint(
+    env,
+    "/api/internal/exports/cleanup",
+    env.EXPORT_CLEANUP_SECRET,
+    fetchFn,
+  );
 }
 
 declare const WebSocketPair: {
@@ -1627,9 +1659,14 @@ const boardRoomWorker = {
     ctx: { waitUntil(promise: Promise<unknown>): void },
   ): Promise<void> {
     ctx.waitUntil(
-      runScheduledOutboxFlush(env).then((result) => {
-        if (result.attempted) console.info("[board-room] scheduled outbox flush", result);
-      }),
+      Promise.all([
+        runScheduledOutboxFlush(env).then((result) => {
+          if (result.attempted) console.info("[board-room] scheduled outbox flush", result);
+        }),
+        runScheduledExportCleanup(env).then((result) => {
+          if (result.attempted) console.info("[board-room] scheduled export cleanup", result);
+        }),
+      ]),
     );
   },
 };
