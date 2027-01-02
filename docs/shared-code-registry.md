@@ -1512,3 +1512,11 @@
 - Loader: `src/features/family-exports/server/load-family-exports-page-data.ts` เรียก service `listFamilyExports` (limit 20) คืน `pageInfo`; จับ ApiError 403/404 → no access เหมือนเดิม
 - Hook/UI: `use-family-exports.ts` รับ `initialPageInfo` + `pageInfo/loadingMore/loadMoreError`/`loadMore()` (`appendUnique` ตาม exportId, error formatApiErrorNotice); `family-exports-explorer.tsx` alert+retry + load more button (`page.tsx` ส่ง `initialPageInfo`); `family-exports-content.ts` labels; no "if ("/"switch (" ใน `.tsx`
 - Tests/evidence: `family-exports-explorer.test.tsx` +1 (load more control, empty no control) → unit **760 passed/77 skipped**; format/lint (0 warnings)/typecheck/build ผ่าน; browser smoke `smoke-family-exports-loadmore-ui.mjs` **PASS run1** (initial 20 → load more 25 cards newest-first + button hidden; reload 20 → load more 25 unique; mobile 390 overflow 0; axe 3 states 0; pageErrors 0; cleanup 0)
+
+## หมายเหตุ IT-017 increment 9 — Tree PDF renderer core (2027-01-02, implemented + verified + committed 2027-01-02 (code `1e8ca02`; docs commit แยก topic), ADR-0225)
+
+- Deps: `pdf-lib` `1.17.1` + `@pdf-lib/fontkit` `1.1.1` (MIT, pure JS; อนุมัติแนวทางโดยผู้ใช้ 2027-01-02); ใช้ `src/assets/fonts/noto-sans-thai-variable.ttf` (OFL) embed subset
+- Server helper: `src/server/exports/tree-pdf.ts` `renderTreePdf(model)` (A4 landscape 841.89×595.28, 4×2 tiles, overview map เมื่อ >1 detail page, detail cards/edges/cross-page connector `หน้า N`/legend/footer/page numbers/empty state/metadata); `tree-pdf-types.ts` `TreePdfModel`/`TreePdfMemberView`/`TreePdfRelationshipView`; `tree-pdf-font.ts` `loadTreePdfFontBytes()` (cwd-relative, cached)
+- Content/constants: `src/features/tree/constants/tree-pdf-content.ts` Thai labels; `src/domain/constants/exports.ts` `EXPORT_PDF_MIME_TYPE = "application/pdf"`
+- Tests: `src/server/exports/tree-pdf.test.ts` 3 (small 1-page valid/reload/size/metadata; large 6×3=18 → 5 pages; empty 1 page)
+- Evidence: format/lint (0 warnings)/typecheck/build ผ่าน; unit **763 passed/77 skipped** (+3); ยังไม่มี route/loader/scope/ExportJob/UI/portraits/visual Thai shaping QA/font packaging production proof
