@@ -1505,3 +1505,10 @@
 - Route: `src/app/api/families/[familyId]/exports/route.ts` GET added (current session, `parseRequestInput(listFamilyExportsQuerySchema, searchParams)`, `apiJsonResponse`); POST unchanged
 - Tests: `src/server/exports/family-export-list.integration.test.ts` 2 (pagination/isolation/lazy expire audit/access/cross-scope cursors) — targeted integration 2 passed; API smoke `smoke-family-export-list-api.mjs` PASS run1
 - Evidence: format/lint (0 warnings)/typecheck/build ผ่าน; unit **759 passed/77 skipped** (+2 skipped integration); targeted integration **2 passed** (26.72s); smoke: unauth 401, outsider 404, editor 403, pages newest first, lazy expired + audit 1 artifactKey kept, validation 422/400, cleanup 0
+
+## หมายเหตุ IT-017 increment 8 — Family export UI load more (2027-01-02, implemented + verified + committed 2027-01-02 (code `a2c4cc8`; docs commit แยก topic), ADR-0224)
+
+- Feature types/util: `src/features/family-exports/types.ts` `FamilyExportPageInfo`/`FamilyExportListData`; ใหม่ `utils/request-list-family-exports.ts` (`getJsonEnvelope` GET `/api/families/{familyId}/exports?cursor&limit`)
+- Loader: `src/features/family-exports/server/load-family-exports-page-data.ts` เรียก service `listFamilyExports` (limit 20) คืน `pageInfo`; จับ ApiError 403/404 → no access เหมือนเดิม
+- Hook/UI: `use-family-exports.ts` รับ `initialPageInfo` + `pageInfo/loadingMore/loadMoreError`/`loadMore()` (`appendUnique` ตาม exportId, error formatApiErrorNotice); `family-exports-explorer.tsx` alert+retry + load more button (`page.tsx` ส่ง `initialPageInfo`); `family-exports-content.ts` labels; no "if ("/"switch (" ใน `.tsx`
+- Tests/evidence: `family-exports-explorer.test.tsx` +1 (load more control, empty no control) → unit **760 passed/77 skipped**; format/lint (0 warnings)/typecheck/build ผ่าน; browser smoke `smoke-family-exports-loadmore-ui.mjs` **PASS run1** (initial 20 → load more 25 cards newest-first + button hidden; reload 20 → load more 25 unique; mobile 390 overflow 0; axe 3 states 0; pageErrors 0; cleanup 0)
