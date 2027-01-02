@@ -1497,3 +1497,11 @@
 - Env doc: `.env.example` `EXPORT_CLEANUP_SECRET` comment ระบุว่าใช้ทั้ง Next internal hook และ Worker cron secret
 - Tests: `workers/board-room/src/board-room-worker.test.ts` +2 (export cleanup helper URL/method/Bearer/missing config/network failure + scheduled handler ยิงทั้งสอง endpoint ด้วย secrets แยกกัน) → worker file 12 passed; full unit **759 passed/75 skipped**
 - Evidence: format/lint (0 warnings)/typecheck/build ผ่าน; e2e smoke `smoke-export-cleanup-scheduler.mjs` **PASS run1** (transpile Worker TS + real local Next app + dev DB + real R2: expired export cleaned by `runScheduledExportCleanup` → 200 artifact cleared + audit `export_cleanup` 1; rerun idempotent; wrong secret 401; missing config no fetch; log statuses 200/200/401, no secrets; cleanup 0); ยังไม่ได้ deploy Worker dev/production
+
+## หมายเหตุ IT-017 increment 7 — Family export list API (2027-01-02, implemented + verified + committed 2027-01-02 (code `02877a7`; docs commit แยก topic), ADR-0223)
+
+- Shared schema: `src/domain/schemas/exports.ts` `listExportsQuerySchema` + aliases `listMyExportsQuerySchema`/`listFamilyExportsQuerySchema` (cursor ≤512, limit 1..100 optional, strict) + types `ListExportsQuery`/`ListMyExportsQuery`/`ListFamilyExportsQuery`
+- Service: `src/server/exports/family-exports.ts` `listFamilyExports({ db, actor, familyId, query, requestId, now? })` — `requireFamilyExportAccess` → `expireOverdueExportsForActor` → query `actorUserId`, `familyId`, `kind: "family"`, cursor scope `family-exports:${actorId}:${familyId}` (HMAC), `take limit+1`, returns `ExportListData` (`ExportJobView[]` + `pageInfo`)
+- Route: `src/app/api/families/[familyId]/exports/route.ts` GET added (current session, `parseRequestInput(listFamilyExportsQuerySchema, searchParams)`, `apiJsonResponse`); POST unchanged
+- Tests: `src/server/exports/family-export-list.integration.test.ts` 2 (pagination/isolation/lazy expire audit/access/cross-scope cursors) — targeted integration 2 passed; API smoke `smoke-family-export-list-api.mjs` PASS run1
+- Evidence: format/lint (0 warnings)/typecheck/build ผ่าน; unit **759 passed/77 skipped** (+2 skipped integration); targeted integration **2 passed** (26.72s); smoke: unauth 401, outsider 404, editor 403, pages newest first, lazy expired + audit 1 artifactKey kept, validation 422/400, cleanup 0
