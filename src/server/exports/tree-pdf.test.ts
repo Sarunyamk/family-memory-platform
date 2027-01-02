@@ -1,7 +1,12 @@
 import { PDFDocument, PDFName, PDFRawStream } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import type { TreeLayoutMetrics } from "@/domain/tree/tree-layout";
-import { renderTreePdf, TREE_PDF_PAGE_HEIGHT, TREE_PDF_PAGE_WIDTH } from "./tree-pdf";
+import {
+  clipSegmentToRect,
+  renderTreePdf,
+  TREE_PDF_PAGE_HEIGHT,
+  TREE_PDF_PAGE_WIDTH,
+} from "./tree-pdf";
 import type {
   TreePdfImageAsset,
   TreePdfMemberView,
@@ -114,6 +119,24 @@ function baseModel(overrides: Partial<TreePdfModel> = {}): TreePdfModel {
     ...overrides,
   };
 }
+
+describe("clipSegmentToRect", () => {
+  it("returns the exit boundary for cross-page connectors from inside the content rect", () => {
+    const rect = { left: 0, right: 100, bottom: 0, top: 100 };
+    expect(clipSegmentToRect({ start: { x: 50, y: 50 }, end: { x: 250, y: 50 }, rect })).toEqual({
+      x: 100,
+      y: 50,
+    });
+    expect(clipSegmentToRect({ start: { x: 50, y: 50 }, end: { x: 50, y: 250 }, rect })).toEqual({
+      x: 50,
+      y: 100,
+    });
+    expect(clipSegmentToRect({ start: { x: 50, y: 50 }, end: { x: -150, y: 50 }, rect })).toEqual({
+      x: 0,
+      y: 50,
+    });
+  });
+});
 
 describe("renderTreePdf", () => {
   it("renders a small tree as a single valid A4-landscape Thai PDF", async () => {

@@ -234,7 +234,7 @@ function drawRelationship(
   });
 }
 
-function clipSegmentToRect(params: {
+export function clipSegmentToRect(params: {
   start: { x: number; y: number };
   end: { x: number; y: number };
   rect: { left: number; right: number; bottom: number; top: number };
@@ -263,9 +263,10 @@ function clipSegmentToRect(params: {
       if (r < tMax) tMax = r;
     }
   }
+  // Callers start inside the content rect and need the exit boundary toward end.
   return {
-    x: params.start.x + tMin * dx,
-    y: params.start.y + tMin * dy,
+    x: params.start.x + tMax * dx,
+    y: params.start.y + tMax * dy,
   };
 }
 
@@ -868,7 +869,12 @@ export async function renderTreePdf(
 
   if (model.members.length === 0) {
     const page = pdf.addPage([TREE_PDF_PAGE_WIDTH, TREE_PDF_PAGE_HEIGHT]);
-    drawHeader(page, font, headerTitle, `${TREE_PDF_CONTENT.pageLabelPrefix} 1 / 1`);
+    drawHeader(
+      page,
+      font,
+      headerTitle,
+      `${TREE_PDF_CONTENT.pageLabelPrefix} ${formatThaiDigits(1)}${TREE_PDF_CONTENT.pageLabelSeparator}${formatThaiDigits(1)}`,
+    );
     const title = TREE_PDF_CONTENT.detailEmptyTitle;
     const description = TREE_PDF_CONTENT.detailEmptyDescription;
     const titleWidth = font.widthOfTextAtSize(title, 14);
