@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { PDFDocument, PDFName, PDFRawStream } from "pdf-lib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { Family, Group, Member, PrismaClient, User } from "@/generated/prisma/client";
+import type { Family, Group, Media, Member, PrismaClient, User } from "@/generated/prisma/client";
 import { EXPORT_AUDIT_ACTIONS } from "@/domain/constants/exports";
 import { TREE_ROOT_SCOPE_KEY_FAMILY, treeRootScopeKeyForGroup } from "@/domain/constants/tree";
 import { getPrisma } from "@/server/db/prisma";
@@ -17,6 +18,23 @@ const runDbTests = process.env.RUN_DB_TESTS === "1" && Boolean(process.env.DATAB
 const PREFIX = `ittpdf_${Date.now().toString(36).slice(-6)}`;
 const NOW = new Date("2027-01-02T00:00:00.000Z");
 const HOUR = 60 * 60 * 1000;
+const TINY_JPEG_BASE64 =
+  "/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAKAAgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAT/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAABv/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/ALwBkxf/2Q==";
+const TINY_PNG_BASE64 =
+  "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAICAYAAADA+m62AAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAFklEQVQYlWPQqNjynxjMMKpQA0/wAAC3yrnxEC+yYAAAAABJRU5ErkJggg==";
+
+function countPdfImages(bytes: Uint8Array): Promise<number> {
+  return PDFDocument.load(bytes).then(
+    (loaded) =>
+      loaded.context
+        .enumerateIndirectObjects()
+        .filter(
+          ([, object]) =>
+            object instanceof PDFRawStream &&
+            object.dict.get(PDFName.of("Subtype")) === PDFName.of("Image"),
+        ).length,
+  );
+}
 
 describe.runIf(runDbTests)("tree PDF export service (integration)", () => {
   let prisma: PrismaClient;
@@ -31,6 +49,9 @@ describe.runIf(runDbTests)("tree PDF export service (integration)", () => {
   let member3: Member;
   let member4: Member;
   let member5: Member;
+  let member1CardMedia: Media;
+  let member2PortraitMedia: Media;
+  let member2PreviewStorageKey: string;
 
   async function cleanup(): Promise<void> {
     const users = await prisma.user.findMany({
@@ -55,6 +76,13 @@ describe.runIf(runDbTests)("tree PDF export service (integration)", () => {
     await prisma.group.deleteMany({ where: { familyId: { in: familyIds } } });
     await prisma.relationship.deleteMany({ where: { familyId: { in: familyIds } } });
     await prisma.member.deleteMany({ where: { familyId: { in: familyIds } } });
+    await prisma.mediaReference.deleteMany({
+      where: { media: { familyId: { in: familyIds } } },
+    });
+    await prisma.mediaVariant.deleteMany({
+      where: { media: { familyId: { in: familyIds } } },
+    });
+    await prisma.media.deleteMany({ where: { familyId: { in: familyIds } } });
     await prisma.family.deleteMany({ where: { id: { in: familyIds } } });
     await prisma.user.deleteMany({ where: { id: { in: userIds } } });
   }
@@ -172,11 +200,148 @@ describe.runIf(runDbTests)("tree PDF export service (integration)", () => {
         rootMemberIds: [member3.id],
       },
     });
+
+    const jpegBytes = Buffer.from(TINY_JPEG_BASE64, "base64");
+    const pngBytes = Buffer.from(TINY_PNG_BASE64, "base64");
+    async function createProfileMedia(input: {
+      purpose: "profile_card_image" | "profile_portrait";
+      visibility?: "visible" | "hidden";
+      consentHold?: boolean;
+      mimeType: "image/jpeg" | "image/png";
+      byteLength: number;
+    }): Promise<Media> {
+      return prisma.media.create({
+        data: {
+          id: randomUUID(),
+          familyId: family.id,
+          uploaderId: owner.id,
+          type: "image",
+          purpose: input.purpose,
+          status: "ready",
+          visibility: input.visibility ?? "visible",
+          consentHold: input.consentHold ?? false,
+          primaryStorageKey: `media/${PREFIX}/${randomUUID()}/primary`,
+          primaryBytes: input.byteLength,
+          mimeType: input.mimeType,
+          width: 8,
+          height: 10,
+        },
+      });
+    }
+    async function createMediaVariant(input: {
+      mediaId: string;
+      kind: "thumbnail" | "preview";
+      mimeType: "image/jpeg" | "image/png";
+      bytes: Buffer | null;
+    }): Promise<string> {
+      const storageKey = `media/${PREFIX}/${randomUUID()}/${input.kind}`;
+      await prisma.mediaVariant.create({
+        data: {
+          mediaId: input.mediaId,
+          kind: input.kind,
+          storageKey,
+          mimeType: input.mimeType,
+          bytes: input.bytes?.byteLength ?? 10,
+          width: 8,
+          height: 10,
+        },
+      });
+      if (input.bytes) {
+        await storage.putObject({
+          key: storageKey,
+          body: input.bytes,
+          contentType: input.mimeType,
+        });
+      }
+      return storageKey;
+    }
+
+    member1CardMedia = await createProfileMedia({
+      purpose: "profile_card_image",
+      mimeType: "image/jpeg",
+      byteLength: jpegBytes.byteLength,
+    });
+    await createMediaVariant({
+      mediaId: member1CardMedia.id,
+      kind: "thumbnail",
+      mimeType: "image/jpeg",
+      bytes: jpegBytes,
+    });
+    await prisma.member.update({
+      where: { id: member1.id },
+      data: { cardImageMediaId: member1CardMedia.id },
+    });
+
+    member2PortraitMedia = await createProfileMedia({
+      purpose: "profile_portrait",
+      mimeType: "image/png",
+      byteLength: pngBytes.byteLength,
+    });
+    member2PreviewStorageKey = await createMediaVariant({
+      mediaId: member2PortraitMedia.id,
+      kind: "preview",
+      mimeType: "image/png",
+      bytes: pngBytes,
+    });
+    await prisma.member.update({
+      where: { id: member2.id },
+      data: { portraitMediaId: member2PortraitMedia.id },
+    });
+
+    const hiddenMedia = await createProfileMedia({
+      purpose: "profile_portrait",
+      visibility: "hidden",
+      mimeType: "image/jpeg",
+      byteLength: jpegBytes.byteLength,
+    });
+    await createMediaVariant({
+      mediaId: hiddenMedia.id,
+      kind: "thumbnail",
+      mimeType: "image/jpeg",
+      bytes: jpegBytes,
+    });
+    await prisma.member.update({
+      where: { id: member3.id },
+      data: { portraitMediaId: hiddenMedia.id },
+    });
+
+    const missingObjectMedia = await createProfileMedia({
+      purpose: "profile_card_image",
+      mimeType: "image/jpeg",
+      byteLength: jpegBytes.byteLength,
+    });
+    await createMediaVariant({
+      mediaId: missingObjectMedia.id,
+      kind: "thumbnail",
+      mimeType: "image/jpeg",
+      bytes: null,
+    });
+    await prisma.member.update({
+      where: { id: member4.id },
+      data: { cardImageMediaId: missingObjectMedia.id },
+    });
+
+    const consentHoldMedia = await createProfileMedia({
+      purpose: "profile_portrait",
+      consentHold: true,
+      mimeType: "image/jpeg",
+      byteLength: jpegBytes.byteLength,
+    });
+    await createMediaVariant({
+      mediaId: consentHoldMedia.id,
+      kind: "thumbnail",
+      mimeType: "image/jpeg",
+      bytes: jpegBytes,
+    });
+    await prisma.member.update({
+      where: { id: member5.id },
+      data: { portraitMediaId: consentHoldMedia.id },
+    });
   });
 
   afterAll(async () => {
     await cleanup();
-  });
+  }, 120_000);
 
   it("builds whole, branch, and generation-range models with scoped membership", async () => {
     const whole = await loadTreePdfModelForScope({
@@ -190,6 +355,23 @@ describe.runIf(runDbTests)("tree PDF export service (integration)", () => {
     expect(whole.model.members).toHaveLength(5);
     expect(whole.model.relationships).toHaveLength(5);
     expect(whole.digest).toMatch(/^[0-9a-f]{64}$/);
+    const wholeMembersById = new Map(
+      whole.model.members.map((member) => [member.memberId, member]),
+    );
+    expect(wholeMembersById.get(member1.id)?.displayImage).toMatchObject({
+      mediaId: member1CardMedia.id,
+      mediaRevision: 1,
+      mimeType: "image/jpeg",
+    });
+    expect(wholeMembersById.get(member2.id)?.displayImage).toEqual({
+      mediaId: member2PortraitMedia.id,
+      mediaRevision: 1,
+      storageKey: member2PreviewStorageKey,
+      mimeType: "image/png",
+    });
+    expect(wholeMembersById.get(member3.id)?.displayImage).toBeNull();
+    expect(wholeMembersById.get(member4.id)?.displayImage).not.toBeNull();
+    expect(wholeMembersById.get(member5.id)?.displayImage).toBeNull();
 
     const branch = await loadTreePdfModelForScope({
       db: prisma,
@@ -244,7 +426,7 @@ describe.runIf(runDbTests)("tree PDF export service (integration)", () => {
         now: NOW,
       }),
     ).rejects.toMatchObject({ status: 404 });
-  });
+  }, 120_000);
 
   it("creates, lists, downloads, invalidates, and revokes viewer tree PDF exports", async () => {
     const first = await createTreePdfExportJob({
@@ -271,6 +453,7 @@ describe.runIf(runDbTests)("tree PDF export service (integration)", () => {
       maxBytes: 50 * 1024 * 1024,
     });
     expect(new TextDecoder().decode(stored.body.slice(0, 5))).toBe("%PDF-");
+    expect(await countPdfImages(stored.body)).toBe(2);
     expect(
       await prisma.auditEvent.count({
         where: { action: EXPORT_AUDIT_ACTIONS.create, targetId: first.exportId },
@@ -388,6 +571,30 @@ describe.runIf(runDbTests)("tree PDF export service (integration)", () => {
     });
     expect(secondDownload.contentType).toBe("application/pdf");
     expect(new TextDecoder().decode(secondDownload.bytes.slice(0, 5))).toBe("%PDF-");
+    expect(await countPdfImages(secondDownload.bytes)).toBe(2);
+
+    // Changing the selected profile image invalidates an existing export.
+    await prisma.member.update({
+      where: { id: member1.id },
+      data: { cardImageMediaId: null },
+    });
+    await expect(
+      downloadTreePdfExport({
+        db: prisma,
+        storage,
+        actor: viewer,
+        familyId: family.id,
+        exportId: second.exportId,
+        requestId: "tree-pdf-download-image-stale",
+        now: new Date(NOW.getTime() + 3 * HOUR),
+      }),
+    ).rejects.toMatchObject({ status: 409, code: "EXPORT_INVALIDATED" });
+    const secondInvalidated = await prisma.exportJob.findUniqueOrThrow({
+      where: { id: second.exportId },
+    });
+    expect(secondInvalidated.status).toBe("expired");
+    expect(secondInvalidated.invalidationReason).toBe("source_changed");
+
     await prisma.membership.deleteMany({ where: { userId: viewer.id, familyId: family.id } });
     await expect(
       downloadTreePdfExport({
@@ -409,5 +616,5 @@ describe.runIf(runDbTests)("tree PDF export service (integration)", () => {
         },
       }),
     ).toBe(1);
-  });
+  }, 120_000);
 });

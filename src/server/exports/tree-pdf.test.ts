@@ -1,8 +1,18 @@
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, PDFName, PDFRawStream } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import type { TreeLayoutMetrics } from "@/domain/tree/tree-layout";
 import { renderTreePdf, TREE_PDF_PAGE_HEIGHT, TREE_PDF_PAGE_WIDTH } from "./tree-pdf";
-import type { TreePdfMemberView, TreePdfModel, TreePdfRelationshipView } from "./tree-pdf-types";
+import type {
+  TreePdfImageAsset,
+  TreePdfMemberView,
+  TreePdfModel,
+  TreePdfRelationshipView,
+} from "./tree-pdf-types";
+
+const TINY_JPEG_BASE64 =
+  "/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAKAAgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAT/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAABv/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/ALwBkxf/2Q==";
+const TINY_PNG_BASE64 =
+  "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAICAYAAADA+m62AAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAFklEQVQYlWPQqNjynxjMMKpQA0/wAAC3yrnxEC+yYAAAAABJRU5ErkJggg==";
 
 const GENERATED_AT = "2027-01-02T00:00:00.000Z";
 const EXPIRES_AT = "2027-01-09T00:00:00.000Z";
@@ -47,6 +57,7 @@ function memberAt(
       x: PADDING + column * COLUMN_STRIDE,
       y: PADDING + row * ROW_STRIDE,
     },
+    displayImage: null,
     ...overrides,
   };
 }
@@ -118,6 +129,75 @@ describe("renderTreePdf", () => {
     expect(loaded.getTitle()).toContain("ครอบครัวทดสอบ");
     expect(loaded.getTitle()).toContain("ทั้งผัง");
     expect(loaded.getAuthor()).toBe("Our Roots");
+  });
+
+  it("embeds member photos and falls back safely to placeholders for missing or invalid images", async () => {
+    const base = baseModel();
+    const members = base.members.map((member, index) => {
+      if (index === 0) {
+        return {
+          ...member,
+          displayImage: {
+            mediaId: "media-jpeg",
+            mediaRevision: 1,
+            storageKey: "media/jpeg-thumb",
+            mimeType: "image/jpeg" as const,
+          },
+        };
+      }
+      if (index === 1) {
+        return {
+          ...member,
+          displayImage: {
+            mediaId: "media-png",
+            mediaRevision: 1,
+            storageKey: "media/png-thumb",
+            mimeType: "image/png" as const,
+          },
+        };
+      }
+      if (index === 2) {
+        return {
+          ...member,
+          displayImage: {
+            mediaId: "media-corrupt",
+            mediaRevision: 1,
+            storageKey: "media/corrupt-thumb",
+            mimeType: "image/jpeg" as const,
+          },
+        };
+      }
+      return member;
+    });
+    const imagesByMemberId = new Map<string, TreePdfImageAsset>([
+      [
+        "member-1",
+        {
+          bytes: new Uint8Array(Buffer.from(TINY_JPEG_BASE64, "base64")),
+          mimeType: "image/jpeg",
+        },
+      ],
+      [
+        "member-2",
+        {
+          bytes: new Uint8Array(Buffer.from(TINY_PNG_BASE64, "base64")),
+          mimeType: "image/png",
+        },
+      ],
+      ["member-3", { bytes: new Uint8Array([1, 2, 3]), mimeType: "image/jpeg" }],
+    ]);
+    const bytes = await renderTreePdf(baseModel({ members }), { imagesByMemberId });
+    const loaded = await PDFDocument.load(bytes);
+    const embeddedImageCount = loaded.context
+      .enumerateIndirectObjects()
+      .filter(
+        ([, object]) =>
+          object instanceof PDFRawStream &&
+          object.dict.get(PDFName.of("Subtype")) === PDFName.of("Image"),
+      ).length;
+    expect(embeddedImageCount).toBe(2);
+    expect(loaded.getPageCount()).toBe(1);
+    expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe("%PDF-");
   });
 
   it("splits large trees into tiled pages with an overview page and cross-page connectors", async () => {

@@ -2,6 +2,20 @@ import type { MemberLifeStatus } from "@/domain/constants/members";
 import type { RelationshipKind, RelationshipSubtype } from "@/domain/constants/relationships";
 import type { TreeLayoutMetrics } from "@/domain/tree/tree-layout";
 
+export type TreePdfImageMimeType = "image/jpeg" | "image/png";
+
+export type TreePdfMemberImageView = {
+  mediaId: string;
+  mediaRevision: number;
+  storageKey: string;
+  mimeType: TreePdfImageMimeType;
+};
+
+export type TreePdfImageAsset = {
+  bytes: Uint8Array;
+  mimeType: TreePdfImageMimeType;
+};
+
 export type TreePdfMemberView = {
   memberId: string;
   nickname: string;
@@ -12,6 +26,7 @@ export type TreePdfMemberView = {
   lifeStatus: MemberLifeStatus;
   effectiveGeneration: number;
   position: { x: number; y: number };
+  displayImage: TreePdfMemberImageView | null;
 };
 
 export type TreePdfRelationshipView = {

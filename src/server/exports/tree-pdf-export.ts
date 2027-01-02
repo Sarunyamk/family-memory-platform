@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Prisma, PrismaClient, User } from "@/generated/prisma/client";
+import { MEDIA_LIMITS } from "@/domain/constants/media";
 import { EXPORT_ARTIFACT_TTL_MS, EXPORT_AUDIT_ACTIONS } from "@/domain/constants/exports";
 import {
   EXPORT_FAILURE_CODES,
@@ -30,6 +31,7 @@ import {
   type StoredObject,
 } from "@/server/media/media-object-storage";
 import { loadActiveFamilyGraph, generationForMember } from "@/server/members/member-graph";
+import { projectMemberImage, resolveMemberDisplayImage } from "@/server/members/member-projection";
 import { requireFamilyReadAccess } from "@/server/members/member-access";
 import { computeTreeLayout, type TreeLayoutMetrics } from "@/domain/tree/tree-layout";
 import {
@@ -41,13 +43,105 @@ import {
 import { createTreeExportArtifactKey } from "./export-storage-keys";
 import { toExportJobView, type ExportDownloadResult, type ExportJobView } from "./me-exports";
 import { renderTreePdf } from "./tree-pdf";
-import type { TreePdfMemberView, TreePdfModel, TreePdfRelationshipView } from "./tree-pdf-types";
+import type {
+  TreePdfImageAsset,
+  TreePdfImageMimeType,
+  TreePdfMemberImageView,
+  TreePdfMemberView,
+  TreePdfModel,
+  TreePdfRelationshipView,
+} from "./tree-pdf-types";
 
 class TreePdfExportTooLargeError extends Error {
   constructor() {
     super("Tree PDF export artifact exceeds configured limit");
     this.name = "TreePdfExportTooLargeError";
   }
+}
+
+const TREE_PDF_IMAGE_VARIANT_PRIORITY = ["thumbnail", "preview", "primary"] as const;
+
+function isTreePdfImageMimeType(value: string): value is TreePdfImageMimeType {
+  return value === "image/jpeg" || value === "image/png";
+}
+
+function resolveTreePdfMemberImage(
+  mediaId: string,
+  mediaRowsById: ReadonlyMap<
+    string,
+    {
+      id: string;
+      revision: number;
+      variants: ReadonlyArray<{
+        kind: string;
+        storageKey: string;
+        mimeType: string;
+        bytes: number;
+      }>;
+    }
+  >,
+): TreePdfMemberImageView | null {
+  const media = mediaRowsById.get(mediaId);
+  if (!media) return null;
+  for (const kind of TREE_PDF_IMAGE_VARIANT_PRIORITY) {
+    for (const variant of media.variants) {
+      if (variant.kind !== kind) continue;
+      if (!isTreePdfImageMimeType(variant.mimeType)) continue;
+      if (variant.bytes > MEDIA_LIMITS.maxDerivativeBytes) continue;
+      return {
+        mediaId: media.id,
+        mediaRevision: media.revision,
+        storageKey: variant.storageKey,
+        mimeType: variant.mimeType,
+      };
+    }
+  }
+  return null;
+}
+
+async function loadTreePdfImageAssets(params: {
+  storage: MediaObjectStorage;
+  model: TreePdfModel;
+}): Promise<Map<string, TreePdfImageAsset>> {
+  const pendingByStorageKey = new Map<
+    string,
+    { mimeType: TreePdfImageMimeType; memberIds: string[] }
+  >();
+  for (const member of params.model.members) {
+    const image = member.displayImage;
+    if (!image) continue;
+    const existing = pendingByStorageKey.get(image.storageKey);
+    if (existing) {
+      existing.memberIds.push(member.memberId);
+    } else {
+      pendingByStorageKey.set(image.storageKey, {
+        mimeType: image.mimeType,
+        memberIds: [member.memberId],
+      });
+    }
+  }
+  const assetsByMemberId = new Map<string, TreePdfImageAsset>();
+  await Promise.all(
+    [...pendingByStorageKey.entries()].map(async ([storageKey, pending]) => {
+      try {
+        const object = await params.storage.getObject({
+          key: storageKey,
+          maxBytes: MEDIA_LIMITS.maxDerivativeBytes,
+        });
+        if (object.body.byteLength === 0) return;
+        const asset: TreePdfImageAsset = {
+          bytes: object.body,
+          mimeType: pending.mimeType,
+        };
+        for (const memberId of pending.memberIds) {
+          assetsByMemberId.set(memberId, asset);
+        }
+      } catch {
+        // Missing or unavailable profile images fall back to the placeholder card.
+      }
+    }),
+  );
+  return assetsByMemberId;
 }
 
 function buildTreePdfSourceDigest(input: {
@@ -81,6 +175,14 @@ function buildTreePdfSourceDigest(input: {
           effectiveGeneration: member.effectiveGeneration,
           x: member.position.x,
           y: member.position.y,
+          displayImage: member.displayImage
+            ? {
+                mediaId: member.displayImage.mediaId,
+                mediaRevision: member.displayImage.mediaRevision,
+                storageKey: member.displayImage.storageKey,
+                mimeType: member.displayImage.mimeType,
+              }
+            : null,
         })),
         relationships: input.relationships.map((relationship) => ({
           relationshipId: relationship.relationshipId,
@@ -251,9 +353,54 @@ export async function loadTreePdfModelForScope(params: {
     relationships = keptRelationships;
   }
 
+  const visibleMembers = nodes.flatMap((node) => {
+    const member = graph.membersById.get(node.memberId);
+    return member ? [member] : [];
+  });
+  const visibleMediaIds = [
+    ...new Set(
+      visibleMembers.flatMap((member) => [member.portraitMediaId, member.cardImageMediaId]),
+    ),
+  ].filter((mediaId): mediaId is string => Boolean(mediaId));
+  const mediaRows =
+    visibleMediaIds.length === 0
+      ? []
+      : await db.media.findMany({
+          where: { id: { in: visibleMediaIds }, familyId },
+          select: {
+            id: true,
+            status: true,
+            visibility: true,
+            consentHold: true,
+            revision: true,
+            variants: {
+              where: { kind: { in: [...TREE_PDF_IMAGE_VARIANT_PRIORITY] } },
+              select: { kind: true, storageKey: true, mimeType: true, bytes: true },
+            },
+          },
+        });
+  const mediaRowsById = new Map(mediaRows.map((row) => [row.id, row]));
+  const mediaStateMap = new Map(
+    mediaRows.map((row) => [
+      row.id,
+      {
+        id: row.id,
+        status: row.status,
+        visibility: row.visibility,
+        consentHold: row.consentHold,
+      },
+    ]),
+  );
   const members: TreePdfMemberView[] = nodes.flatMap((node) => {
     const member = graph.membersById.get(node.memberId);
     if (!member) return [];
+    const portrait = projectMemberImage(member.portraitMediaId, mediaStateMap);
+    const cardImage = projectMemberImage(member.cardImageMediaId, mediaStateMap);
+    const display = resolveMemberDisplayImage(portrait, cardImage);
+    const displayImage =
+      display.source === "placeholder" || !display.mediaId
+        ? null
+        : resolveTreePdfMemberImage(display.mediaId, mediaRowsById);
     return [
       {
         memberId: member.id,
@@ -265,6 +412,7 @@ export async function loadTreePdfModelForScope(params: {
         lifeStatus: member.lifeStatus as MemberLifeStatus,
         effectiveGeneration: generationForMember(graph, member.id).effectiveGeneration,
         position: { x: node.x, y: node.y },
+        displayImage,
       },
     ];
   });
@@ -325,7 +473,8 @@ export async function createTreePdfExportJob(params: {
     options: input as Prisma.InputJsonValue,
   });
   try {
-    const pdfBytes = await renderTreePdf(model);
+    const imagesByMemberId = await loadTreePdfImageAssets({ storage, model });
+    const pdfBytes = await renderTreePdf(model, { imagesByMemberId });
     if (pdfBytes.byteLength > EXPORT_MAX_ARTIFACT_BYTES) {
       throw new TreePdfExportTooLargeError();
     }

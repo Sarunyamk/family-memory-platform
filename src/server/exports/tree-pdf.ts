@@ -1,11 +1,16 @@
 import fontkit from "@pdf-lib/fontkit";
-import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import type { RelationshipSubtype } from "@/domain/constants/relationships";
 import { TREE_PDF_CONTENT } from "@/features/tree/constants/tree-pdf-content";
 import { formatThaiDigits } from "@/features/tree/utils/format-thai-digits";
 import { formatTreeLifeYears } from "@/features/tree/utils/format-tree-life-years";
 import { loadTreePdfFontBytes } from "./tree-pdf-font";
-import type { TreePdfMemberView, TreePdfModel, TreePdfRelationshipView } from "./tree-pdf-types";
+import type {
+  TreePdfImageAsset,
+  TreePdfMemberView,
+  TreePdfModel,
+  TreePdfRelationshipView,
+} from "./tree-pdf-types";
 
 export const TREE_PDF_PAGE_WIDTH = 841.89;
 export const TREE_PDF_PAGE_HEIGHT = 595.28;
@@ -38,6 +43,7 @@ const COLORS = {
   connector: rgb(0.72, 0.31, 0.16),
   overviewCard: rgb(0.94, 0.97, 0.98),
   overviewTile: rgb(0.83, 0.87, 0.9),
+  photoBackdrop: rgb(0.96, 0.97, 0.98),
 } as const;
 
 type TileBounds = {
@@ -81,6 +87,13 @@ function truncateText(text: string, font: PDFFont, size: number, maxWidth: numbe
     result += part.segment;
   }
   return result ? `${result}${ellipsis}` : ellipsis;
+}
+
+function firstGrapheme(text: string): string {
+  const clean = sanitizeLine(text);
+  if (!clean) return "?";
+  for (const part of graphemeSegmenter.segment(clean)) return part.segment;
+  return "?";
 }
 
 function memberGridPosition(
@@ -307,7 +320,73 @@ function cardAnchors(rect: Rect) {
   };
 }
 
-function drawMemberCard(page: PDFPage, font: PDFFont, member: TreePdfMemberView, rect: Rect): void {
+function drawMemberImageFrame(params: {
+  page: PDFPage;
+  font: PDFFont;
+  member: TreePdfMemberView;
+  image: PDFImage | undefined;
+  rect: Rect;
+  pad: number;
+  maxWidth: number;
+  frameTop: number;
+  frameHeight: number;
+}): void {
+  const { page, font, member, image, rect, pad, maxWidth, frameTop, frameHeight } = params;
+  const frameBottom = frameTop - frameHeight;
+  page.drawRectangle({
+    x: rect.x + pad,
+    y: frameBottom,
+    width: maxWidth,
+    height: frameHeight,
+    color: COLORS.photoBackdrop,
+    borderColor: COLORS.border,
+    borderWidth: 0.6,
+  });
+  if (image) {
+    const imagePad = 2;
+    const availableWidth = maxWidth - imagePad * 2;
+    const availableHeight = frameHeight - imagePad * 2;
+    const ratio = Math.min(availableWidth / image.width, availableHeight / image.height);
+    const width = image.width * ratio;
+    const height = image.height * ratio;
+    page.drawImage(image, {
+      x: rect.x + pad + imagePad + (availableWidth - width) / 2,
+      y: frameBottom + imagePad + (availableHeight - height) / 2,
+      width,
+      height,
+    });
+    return;
+  }
+  const radius = Math.min(frameHeight * 0.28, 18);
+  const centerX = rect.x + pad + maxWidth / 2;
+  const centerY = frameBottom + frameHeight / 2;
+  page.drawCircle({
+    x: centerX,
+    y: centerY,
+    size: radius,
+    color: COLORS.card,
+    borderColor: COLORS.border,
+    borderWidth: 0.6,
+  });
+  const initial = firstGrapheme(member.nickname);
+  const initialSize = Math.min(16, radius * 1.05);
+  const initialWidth = font.widthOfTextAtSize(initial, initialSize);
+  page.drawText(initial, {
+    x: centerX - initialWidth / 2,
+    y: centerY - initialSize * 0.35,
+    size: initialSize,
+    font,
+    color: COLORS.muted,
+  });
+}
+
+function drawMemberCard(
+  page: PDFPage,
+  font: PDFFont,
+  member: TreePdfMemberView,
+  rect: Rect,
+  image: PDFImage | undefined,
+): void {
   page.drawRectangle({
     x: rect.x,
     y: rect.bottom,
@@ -326,7 +405,20 @@ function drawMemberCard(page: PDFPage, font: PDFFont, member: TreePdfMemberView,
   });
   const pad = 7;
   const maxWidth = rect.width - pad * 2;
-  let cursor = rect.y - 17;
+  const frameTop = rect.y - 10;
+  const frameHeight = Math.min(72, rect.height * 0.38);
+  drawMemberImageFrame({
+    page,
+    font,
+    member,
+    image,
+    rect,
+    pad,
+    maxWidth,
+    frameTop,
+    frameHeight,
+  });
+  let cursor = frameTop - frameHeight - 11;
   const nickname = truncateText(member.nickname, font, 11.5, maxWidth);
   page.drawText(nickname, {
     x: rect.x + pad,
@@ -396,6 +488,7 @@ function drawDetailPage(params: {
   visibleMembers: readonly TreePdfMemberView[];
   allMembersById: ReadonlyMap<string, TreePdfMemberView>;
   gridByMemberId: ReadonlyMap<string, MemberGridPosition>;
+  embeddedImagesByMemberId: ReadonlyMap<string, PDFImage>;
   startColumn: number;
   endColumn: number;
   startRow: number;
@@ -411,6 +504,7 @@ function drawDetailPage(params: {
     visibleMembers,
     allMembersById,
     gridByMemberId,
+    embeddedImagesByMemberId,
     startColumn,
     endColumn,
     startRow,
@@ -523,7 +617,7 @@ function drawDetailPage(params: {
   for (const member of visibleMembers) {
     const rect = rectByMemberId.get(member.memberId);
     if (!rect) continue;
-    drawMemberCard(page, font, member, rect);
+    drawMemberCard(page, font, member, rect, embeddedImagesByMemberId.get(member.memberId));
   }
   if (startColumn > endColumn || startRow > endRow || visibleMembers.length === 0) {
     // Keep empty tiles legible instead of rendering a blank page.
@@ -688,12 +782,48 @@ function drawOverviewPage(params: {
   }
 }
 
+async function embedTreePdfMemberImages(params: {
+  pdf: PDFDocument;
+  model: TreePdfModel;
+  imagesByMemberId: ReadonlyMap<string, TreePdfImageAsset> | undefined;
+}): Promise<Map<string, PDFImage>> {
+  const embeddedByStorageKey = new Map<string, PDFImage | null>();
+  const embeddedByMemberId = new Map<string, PDFImage>();
+  for (const member of params.model.members) {
+    const image = member.displayImage;
+    if (!image) continue;
+    const asset = params.imagesByMemberId?.get(member.memberId);
+    if (!asset || asset.mimeType !== image.mimeType) continue;
+    let embedded = embeddedByStorageKey.get(image.storageKey);
+    if (embedded === undefined) {
+      try {
+        const bytes =
+          asset.bytes.byteOffset === 0 && asset.bytes.byteLength === asset.bytes.buffer.byteLength
+            ? asset.bytes
+            : asset.bytes.slice();
+        embedded =
+          asset.mimeType === "image/png"
+            ? await params.pdf.embedPng(bytes)
+            : await params.pdf.embedJpg(bytes);
+      } catch {
+        embedded = null;
+      }
+      embeddedByStorageKey.set(image.storageKey, embedded);
+    }
+    if (embedded) embeddedByMemberId.set(member.memberId, embedded);
+  }
+  return embeddedByMemberId;
+}
+
 /**
  * Generates a print-oriented PDF snapshot of a family tree layout using the
  * self-hosted Noto Sans Thai font (embedded subset). Large trees are tiled
  * into readable pages with an overview page map and cross-page connectors.
  */
-export async function renderTreePdf(model: TreePdfModel): Promise<Uint8Array> {
+export async function renderTreePdf(
+  model: TreePdfModel,
+  options: { imagesByMemberId?: ReadonlyMap<string, TreePdfImageAsset> } = {},
+): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
   const font = await pdf.embedFont(loadTreePdfFontBytes(), { subset: true });
@@ -702,6 +832,11 @@ export async function renderTreePdf(model: TreePdfModel): Promise<Uint8Array> {
     pdf.setCreationDate(generatedDate);
     pdf.setModificationDate(generatedDate);
   }
+  const embeddedImagesByMemberId = await embedTreePdfMemberImages({
+    pdf,
+    model,
+    imagesByMemberId: options.imagesByMemberId,
+  });
   pdf.setTitle(`${TREE_PDF_CONTENT.documentTitlePrefix} ${model.familyName} · ${model.scopeLabel}`);
   pdf.setAuthor("Our Roots");
   pdf.setCreator("Our Roots");
@@ -819,6 +954,7 @@ export async function renderTreePdf(model: TreePdfModel): Promise<Uint8Array> {
       visibleMembers,
       allMembersById,
       gridByMemberId,
+      embeddedImagesByMemberId,
       startColumn,
       endColumn,
       startRow,
