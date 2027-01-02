@@ -28,6 +28,7 @@ describe("AdminAuditExplorer", () => {
       />,
     );
     expect(html).toContain('id="admin-audit-action-filter"');
+    expect(html).toContain('id="admin-audit-family-filter"');
     expect(html).toContain("account_password_change");
     expect(html).toContain("req-admin-audit-1");
     expect(html).toContain("ผู้ดูแลระบบแพลตฟอร์ม");

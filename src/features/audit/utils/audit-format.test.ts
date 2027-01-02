@@ -10,6 +10,9 @@ describe("family audit formatting helpers", () => {
     expect(
       buildAuditQueryString({ action: "family_settings_change", cursor: "abc", limit: 20 }),
     ).toBe("?action=family_settings_change&cursor=abc&limit=20");
+    expect(
+      buildAuditQueryString({ familyId: "11111111-1111-4111-8111-111111111111", limit: 20 }),
+    ).toBe("?familyId=11111111-1111-4111-8111-111111111111&limit=20");
   });
 
   it("formats audit timestamps in the family timezone with a safe fallback", () => {

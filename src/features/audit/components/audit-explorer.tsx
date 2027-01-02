@@ -16,6 +16,7 @@ export function AuditExplorer({
   requestEvents,
   filterIdPrefix,
   emptyAllDescription,
+  showFamilyFilter = false,
 }: {
   timeZone: string;
   initialEvents: readonly AuditEventView[];
@@ -23,6 +24,7 @@ export function AuditExplorer({
   requestEvents: AuditPageRequester;
   filterIdPrefix: string;
   emptyAllDescription: string;
+  showFamilyFilter?: boolean;
 }) {
   const audit = useAuditExplorer({
     initialEvents,
@@ -34,8 +36,9 @@ export function AuditExplorer({
   const showIdle = audit.phase === "idle";
   const showEmpty = showIdle && audit.events.length === 0;
   const showList = showIdle && audit.events.length > 0;
-  const hasActiveFilter = audit.appliedAction.length > 0;
+  const hasActiveFilter = audit.appliedAction.length > 0 || audit.appliedFamilyId.length > 0;
   const filterId = `${filterIdPrefix}-action-filter`;
+  const familyFilterId = `${filterIdPrefix}-family-filter`;
   return (
     <div className="flex flex-col gap-5">
       <Card>
@@ -64,6 +67,21 @@ export function AuditExplorer({
               value={audit.actionInput}
               onChange={(event) => audit.setActionInput(event.target.value)}
             />
+            {showFamilyFilter ? (
+              <TextField
+                containerClassName="flex-1"
+                id={familyFilterId}
+                label={FAMILY_AUDIT_CONTENT.familyFilterLabel}
+                placeholder={FAMILY_AUDIT_CONTENT.familyFilterPlaceholder}
+                hint={FAMILY_AUDIT_CONTENT.familyFilterHint}
+                maxLength={36}
+                autoComplete="off"
+                spellCheck={false}
+                disabled={showLoading}
+                value={audit.familyIdInput}
+                onChange={(event) => audit.setFamilyIdInput(event.target.value)}
+              />
+            ) : null}
             <div className="flex flex-wrap gap-2 pb-0.5">
               <Button type="submit" disabled={showLoading}>
                 {FAMILY_AUDIT_CONTENT.applyLabel}

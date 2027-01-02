@@ -20,23 +20,28 @@ export function useAuditExplorer(params: {
   const [pageInfo, setPageInfo] = useState<AuditPageInfo>(initialPageInfo);
   const [actionInput, setActionInput] = useState("");
   const [appliedAction, setAppliedAction] = useState("");
+  const [familyIdInput, setFamilyIdInput] = useState("");
+  const [appliedFamilyId, setAppliedFamilyId] = useState("");
   const [phase, setPhase] = useState<AuditLoadPhase>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
   const requestSequence = useRef(0);
   const latestActionRef = useRef("");
+  const latestFamilyIdRef = useRef("");
 
-  async function loadFirstPage(action: string): Promise<void> {
+  async function loadFirstPage(action: string, familyId: string): Promise<void> {
     const sequence = requestSequence.current + 1;
     requestSequence.current = sequence;
     latestActionRef.current = action;
+    latestFamilyIdRef.current = familyId;
     setPhase("loading");
     setErrorMessage(null);
     setLoadingMore(false);
     setLoadMoreError(null);
     const envelope = await requestEvents({
       action: action.length > 0 ? action : undefined,
+      familyId: familyId.length > 0 ? familyId : undefined,
       limit: AUDIT_PAGE_SIZE,
     });
     if (requestSequence.current !== sequence) return;
@@ -48,20 +53,22 @@ export function useAuditExplorer(params: {
     setEvents(envelope.data.events);
     setPageInfo(envelope.data.pageInfo);
     setAppliedAction(action);
+    setAppliedFamilyId(familyId);
     setPhase("idle");
   }
 
   function applyFilter(): void {
-    void loadFirstPage(actionInput.trim());
+    void loadFirstPage(actionInput.trim(), familyIdInput.trim());
   }
 
   function clearFilter(): void {
     setActionInput("");
-    void loadFirstPage("");
+    setFamilyIdInput("");
+    void loadFirstPage("", "");
   }
 
   function retry(): void {
-    void loadFirstPage(latestActionRef.current);
+    void loadFirstPage(latestActionRef.current, latestFamilyIdRef.current);
   }
 
   async function loadMore(): Promise<void> {
@@ -71,6 +78,7 @@ export function useAuditExplorer(params: {
     setLoadMoreError(null);
     const envelope = await requestEvents({
       action: appliedAction.length > 0 ? appliedAction : undefined,
+      familyId: appliedFamilyId.length > 0 ? appliedFamilyId : undefined,
       cursor: pageInfo.nextCursor,
       limit: AUDIT_PAGE_SIZE,
     });
@@ -93,11 +101,14 @@ export function useAuditExplorer(params: {
     pageInfo,
     actionInput,
     appliedAction,
+    familyIdInput,
+    appliedFamilyId,
     phase,
     errorMessage,
     loadingMore,
     loadMoreError,
     setActionInput,
+    setFamilyIdInput,
     applyFilter,
     clearFilter,
     retry,

@@ -20,6 +20,7 @@ export function AdminAuditExplorer({
       requestEvents={(query) => requestListAdminAudit({ query })}
       filterIdPrefix="admin-audit"
       emptyAllDescription={ADMIN_AUDIT_CONTENT.emptyAllDescription}
+      showFamilyFilter={true}
     />
   );
 }

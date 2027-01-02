@@ -28,6 +28,7 @@ export type FamilyAuditData = {
 
 export type AuditQueryParams = {
   action?: string;
+  familyId?: string;
   cursor?: string;
   limit?: number;
 };
