@@ -42,3 +42,16 @@ export const FAMILY_AUDIT_CONTENT = {
   noAccessTitle: "ไม่มีสิทธิ์ดูประวัติการใช้งานครอบครัว",
   noAccessDescription: "เฉพาะเจ้าของครอบครัวหรือผู้ดูแลระบบแพลตฟอร์มจึงจะดูประวัติการใช้งานได้",
 } as const;
+
+export const ADMIN_AUDIT_CONTENT = {
+  eyebrow: "ประวัติการใช้งานแพลตฟอร์ม",
+  title: "ประวัติการใช้งานทั้งหมด",
+  description: "ตรวจสอบเหตุการณ์สำคัญทั้งแพลตฟอร์ม รวมเหตุการณ์ระดับบัญชีและครอบครัว (redacted)",
+  backToAccountLabel: "กลับไปหน้าบัญชี",
+  accountsLinkLabel: "จัดการบัญชีและคำเชิญ",
+  storageLinkLabel: "จัดการพื้นที่จัดเก็บ",
+  privacyRequestsLinkLabel: "จัดการคำขอความเป็นส่วนตัว",
+  noAccessTitle: "ไม่มีสิทธิ์ดูประวัติการใช้งานแพลตฟอร์ม",
+  noAccessDescription: "เฉพาะผู้ดูแลระบบแพลตฟอร์มจึงจะดูประวัติการใช้งานทั้งหมดได้",
+  emptyAllDescription: "ยังไม่มีเหตุการณ์ที่ถูกบันทึกไว้ในระบบแพลตฟอร์ม",
+} as const;

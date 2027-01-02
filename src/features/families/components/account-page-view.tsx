@@ -68,6 +68,17 @@ export function AccountPageView({
               </ButtonLink>
             </CardFooter>
           </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle as="h2">{FAMILY_CONTENT.adminAuditTitle}</CardTitle>
+              <CardDescription>{FAMILY_CONTENT.adminAuditDescription}</CardDescription>
+            </CardHeader>
+            <CardFooter>
+              <ButtonLink href="/admin/audit" variant="secondary">
+                {FAMILY_CONTENT.adminAuditLinkLabel}
+              </ButtonLink>
+            </CardFooter>
+          </Card>
         </>
       ) : null}
       <ChangePasswordCard />

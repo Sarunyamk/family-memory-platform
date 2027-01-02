@@ -39,6 +39,9 @@ export const FAMILY_CONTENT = {
   adminPrivacyRequestsDescription:
     "ตรวจสอบ จัดการสถานะ และปิดคำขอความเป็นส่วนตัวจากผู้ใช้ ครอบครัว และช่องทางติดต่อ",
   adminPrivacyRequestsLinkLabel: "จัดการคำขอในฐานะผู้ดูแลระบบ",
+  adminAuditTitle: "ประวัติการใช้งานแพลตฟอร์ม",
+  adminAuditDescription: "ตรวจสอบเหตุการณ์สำคัญทั้งแพลตฟอร์ม รวมเหตุการณ์ระดับบัญชีและครอบครัว",
+  adminAuditLinkLabel: "ดูประวัติการใช้งานทั้งหมด",
   accountTitle: "บัญชีของฉัน",
   recoveryCodesTitle: "รหัสกู้คืนบัญชี",
   recoveryCodesDescription: "สร้างและจัดการชุดรหัสกู้คืน 10 รหัสสำหรับกู้คืนบัญชีด้วยตนเอง",

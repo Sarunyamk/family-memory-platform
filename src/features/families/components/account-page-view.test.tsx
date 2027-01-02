@@ -74,5 +74,8 @@ describe("AccountPageView", () => {
     expect(html).toContain("คำขอความเป็นส่วนตัว (ผู้ดูแลระบบ)");
     expect(html).toContain('href="/admin/privacy-requests"');
     expect(html).toContain("จัดการคำขอในฐานะผู้ดูแลระบบ");
+    expect(html).toContain("ประวัติการใช้งานแพลตฟอร์ม");
+    expect(html).toContain('href="/admin/audit"');
+    expect(html).toContain("ดูประวัติการใช้งานทั้งหมด");
   });
 });
