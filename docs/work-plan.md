@@ -182,7 +182,8 @@
 
 - **IT-022 On This Day เว็บ:** OTD-01–13 (round/day-month/timezone/dismiss/empty/error/cache) + UI/tests/ADR
 - **IT-023 Time Capsule:** CAP-01–34 (draft/seal/recipient/openAt/cancel/delete, preview/content/opened, notifications, Family-deleted preserved capsule/RF-11, caps/audience) + Ops jobs/audit + Motion ที่เกี่ยวข้อง (`timeCapsule` trigger, **M6.5 Envelope Unfold/Film Unroll/Lid Opening**, WebGL/Three.js ตาม guardrails, sound user-initiated/mute)
-- **IT-024** audit coverage สำหรับ Phase 7; LINE ไม่อยู่ใน scope (ADR-0025/0026) และไม่ block release
+- **IT-024 increment 1: Account session revoke audit event (ADR-0233 — 2027-01-02, implemented + verified + committed 2027-01-02 (code `8ff8aa6`; docs commit แยก topic)):** `AUTH_AUDIT_ACTIONS.accountSessionRevoke = "account_session_revoke"`; `revokeOwnAccountSession` รับ `requestId`/`actorRoleSummary` และ delete session + `writeAuditEvent` ใน `$transaction` เดียว (atomic; missing/foreign 404 ไม่มี audit; audit fail rollback); route `DELETE /api/me/sessions/[sessionId]` ส่ง requestId/actorRoleSummary; event targetType `session`/targetId sessionId/outcome success/changeSummary `{source:"self_service"}`; unit 4 + integration 2 passed (14.52s) + API smoke PASS run1 (`auditRevokeEvents:2`); full unit **777 passed/79 skipped**; format/lint (0 warnings)/typecheck/build ผ่าน; ร่วมกับ lint cleanup `creation-grant-item.tsx`; no schema/migration/dependency/API route/UI change; ยังไม่ทำ Better Auth revoke/sign-out/change-password audit/retention purge/UI smoke
+- **IT-024** audit coverage สำหรับ Phase 7 (increment 1 account session revoke audit implemented + verified + committed 2027-01-02 (code `8ff8aa6`; docs commit แยก topic) — ADR-0233); LINE ไม่อยู่ใน scope (ADR-0025/0026) และไม่ block release
 
 ## Decisions / Inputs ที่ต้องขอผู้ใช้หรือ env
 
