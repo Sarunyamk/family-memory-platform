@@ -63,7 +63,13 @@ function buildTreePdfSourceDigest(input: {
       JSON.stringify({
         familyId: input.familyId,
         familyName: input.familyName,
-        scope: input.scope,
+        scope: {
+          scope: input.scope.scope,
+          rootContext: input.scope.rootContext ?? null,
+          groupContext: input.scope.groupContext ?? null,
+          generationFrom: input.scope.generationFrom ?? null,
+          generationTo: input.scope.generationTo ?? null,
+        },
         members: input.members.map((member) => ({
           memberId: member.memberId,
           nickname: member.nickname,

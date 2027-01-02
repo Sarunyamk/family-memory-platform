@@ -1,4 +1,5 @@
 import type { Edge, Node } from "@xyflow/react";
+import type { ExportFormat, ExportKind, ExportStatus } from "@/domain/constants/exports";
 import type { MemberLifeStatus } from "@/domain/constants/members";
 import type { RelationshipKind, RelationshipSubtype } from "@/domain/constants/relationships";
 import type { TreeRootState } from "@/domain/constants/tree";
@@ -306,3 +307,28 @@ export type TreeBranchOption = {
 };
 
 export type TreeRootScopeKind = "family" | "group";
+
+export type TreePdfExportScope = "whole" | "branch" | "generation_range";
+
+export type TreePdfExportRequestInput = {
+  scope: TreePdfExportScope;
+  rootContext?: "family" | "group";
+  groupContext?: string;
+  generationFrom?: number;
+  generationTo?: number;
+};
+
+export type TreePdfExportJobView = {
+  exportId: string;
+  kind: ExportKind;
+  format: ExportFormat;
+  status: ExportStatus;
+  familyId: string | null;
+  createdAt: string;
+  updatedAt: string;
+  expiresAt: string;
+  fileSize: number | null;
+  invalidatedAt: string | null;
+  invalidationReason: string | null;
+  errorCode: string | null;
+};

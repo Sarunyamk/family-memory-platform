@@ -124,13 +124,15 @@ describe.runIf(runDbTests)("tree PDF export service (integration)", () => {
     member5 = await seedMember("ลูกพี่ลูกน้อง", new Date(NOW.getTime() - 1 * HOUR), {
       birthYear: 2528,
     });
+    const partnerFromId = member1.id < member2.id ? member1.id : member2.id;
+    const partnerToId = member1.id < member2.id ? member2.id : member1.id;
     await prisma.relationship.create({
       data: {
         id: randomUUID(),
         familyId: family.id,
         kind: "partner",
-        fromMemberId: member1.id,
-        toMemberId: member2.id,
+        fromMemberId: partnerFromId,
+        toMemberId: partnerToId,
         subtype: "married",
         activeKey: `it-${PREFIX}-partner`,
       },
@@ -375,6 +377,17 @@ describe.runIf(runDbTests)("tree PDF export service (integration)", () => {
       now: new Date(NOW.getTime() + 2 * HOUR),
     });
     expect(second.status).toBe("ready");
+    const secondDownload = await downloadTreePdfExport({
+      db: prisma,
+      storage,
+      actor: viewer,
+      familyId: family.id,
+      exportId: second.exportId,
+      requestId: "tree-pdf-download-second",
+      now: new Date(NOW.getTime() + 2 * HOUR),
+    });
+    expect(secondDownload.contentType).toBe("application/pdf");
+    expect(new TextDecoder().decode(secondDownload.bytes.slice(0, 5))).toBe("%PDF-");
     await prisma.membership.deleteMany({ where: { userId: viewer.id, familyId: family.id } });
     await expect(
       downloadTreePdfExport({

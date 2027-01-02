@@ -2,6 +2,7 @@ import { FamilyAppShell } from "@/features/families/components/family-app-shell"
 import { loadFamilyPageContext } from "@/features/families/server/load-family-page";
 import { FamilyTreeExperience } from "@/features/tree/components/family-tree-experience";
 import { TreeBranchSwitcher } from "@/features/tree/components/tree-branch-switcher";
+import { TreePdfExportPanel } from "@/features/tree/components/tree-pdf-export-panel";
 import { TREE_CONTENT } from "@/features/tree/constants/tree-content";
 import { loadTreePageData } from "@/features/tree/server/load-tree-page-data";
 import { withPageAccessLog } from "@/server/observability/page-access-log";
@@ -28,6 +29,11 @@ async function FamilyTreePage({ params, searchParams }: FamilyTreePageProps) {
     groupId: requestedGroup,
     canManageFamilyRoot: context.family.effectiveCapabilities.includes("tree.root.manage"),
   });
+  const generationValues = [
+    ...new Set(
+      [...data.tree.members, ...data.outsideMembers].map((member) => member.effectiveGeneration),
+    ),
+  ].sort((left, right) => left - right);
 
   return (
     <FamilyAppShell activeNav="tree" viewer={context.viewer} family={context.shellFamily}>
@@ -65,6 +71,13 @@ async function FamilyTreePage({ params, searchParams }: FamilyTreePageProps) {
           familyId={familyId}
           options={data.branchOptions}
           activeGroupId={data.activeGroupId}
+        />
+        <TreePdfExportPanel
+          familyId={familyId}
+          activeGroupId={data.activeGroupId}
+          activeGroupName={data.activeGroupName}
+          generationValues={generationValues}
+          branchRootConfigured={data.tree.context.rootState === "configured"}
         />
         <FamilyTreeExperience
           familyId={familyId}
