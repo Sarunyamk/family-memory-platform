@@ -16,6 +16,8 @@ export const BOARD_ROOM_EVENT_BUFFER_TTL_MS = 10 * 60 * 1000;
 export const BOARD_ROOM_MAX_EVENT_PAYLOAD_BYTES = 65_536;
 export const BOARD_ROOM_PRESENCE_RATE_LIMIT_PER_SECOND = 10;
 export const BOARD_ROOM_PRESENCE_RATE_WINDOW_MS = 1_000;
+export const BOARD_ROOM_COMMAND_RATE_LIMIT_PER_SECOND = 30;
+export const BOARD_ROOM_COMMAND_RATE_LIMIT_BURST = 60;
 export const BOARD_ROOM_AUTH_RECHECK_INTERVAL_MS = 30_000;
 export const BOARD_ROOM_EVENT_TYPES = [
   "object_created",
@@ -160,6 +162,8 @@ type SocketAttachment = {
   presenceUpdatedAt: string;
   presenceWindowStart: number;
   presenceWindowCount: number;
+  commandTokens?: number;
+  commandTokensUpdatedAt?: number;
 };
 
 const EDIT_SESSION_COLUMNS =
@@ -439,8 +443,55 @@ function isSocketAttachment(value: unknown): value is SocketAttachment {
     typeof value.presenceWindowStart === "number" &&
     Number.isFinite(value.presenceWindowStart) &&
     typeof value.presenceWindowCount === "number" &&
-    Number.isFinite(value.presenceWindowCount)
+    Number.isFinite(value.presenceWindowCount) &&
+    (value.commandTokens === undefined ||
+      (typeof value.commandTokens === "number" &&
+        Number.isFinite(value.commandTokens) &&
+        value.commandTokens >= 0 &&
+        value.commandTokens <= BOARD_ROOM_COMMAND_RATE_LIMIT_BURST)) &&
+    (value.commandTokensUpdatedAt === undefined ||
+      (typeof value.commandTokensUpdatedAt === "number" &&
+        Number.isFinite(value.commandTokensUpdatedAt)))
   );
+}
+
+export type CommandRateBucket = {
+  tokens: number;
+  updatedAt: number;
+};
+
+export function resolveCommandRateBucket(
+  attachment: { commandTokens?: number; commandTokensUpdatedAt?: number },
+  nowMs: number,
+): CommandRateBucket {
+  const tokens =
+    typeof attachment.commandTokens === "number" && Number.isFinite(attachment.commandTokens)
+      ? Math.min(BOARD_ROOM_COMMAND_RATE_LIMIT_BURST, Math.max(0, attachment.commandTokens))
+      : BOARD_ROOM_COMMAND_RATE_LIMIT_BURST;
+  const updatedAt =
+    typeof attachment.commandTokensUpdatedAt === "number" &&
+    Number.isFinite(attachment.commandTokensUpdatedAt)
+      ? attachment.commandTokensUpdatedAt
+      : nowMs;
+  return { tokens, updatedAt };
+}
+
+/**
+ * Per-connection token bucket (30 commands/second, burst 60). Rejected
+ * messages leave the bucket untouched so no attachment write happens while a
+ * connection is flooding; an allowed message consumes one token.
+ */
+export function consumeCommandRateToken(
+  bucket: CommandRateBucket,
+  nowMs: number,
+): { allowed: boolean; bucket: CommandRateBucket } {
+  const elapsedMs = Math.max(0, nowMs - bucket.updatedAt);
+  const refilled = Math.min(
+    BOARD_ROOM_COMMAND_RATE_LIMIT_BURST,
+    bucket.tokens + (elapsedMs * BOARD_ROOM_COMMAND_RATE_LIMIT_PER_SECOND) / 1000,
+  );
+  if (refilled < 1) return { allowed: false, bucket };
+  return { allowed: true, bucket: { tokens: refilled - 1, updatedAt: nowMs } };
 }
 
 /** Durable Object: one SQLite-backed room per boardId. */
@@ -1238,6 +1289,8 @@ export class BoardRoom {
         presenceUpdatedAt: new Date(connectedAt).toISOString(),
         presenceWindowStart: connectedAt,
         presenceWindowCount: 0,
+        commandTokens: BOARD_ROOM_COMMAND_RATE_LIMIT_BURST,
+        commandTokensUpdatedAt: connectedAt,
       };
       server.serializeAttachment(attachment);
       server.send(
@@ -1276,6 +1329,24 @@ export class BoardRoom {
   }
 
   async webSocketMessage(socket: RoomSocket, message: string | ArrayBuffer): Promise<void> {
+    const attachment = this.readSocketAttachment(socket);
+    if (!attachment) {
+      this.sendSocketError(socket, "UNAUTHENTICATED");
+      return;
+    }
+    const nowMs = Date.now();
+    const rate = consumeCommandRateToken(resolveCommandRateBucket(attachment, nowMs), nowMs);
+    if (!rate.allowed) {
+      this.sendSocketError(socket, "RATE_LIMITED");
+      return;
+    }
+    const countedAttachment: SocketAttachment = {
+      ...attachment,
+      commandTokens: rate.bucket.tokens,
+      commandTokensUpdatedAt: rate.bucket.updatedAt,
+    };
+    this.writeSocketAttachment(socket, countedAttachment);
+
     const text = typeof message === "string" ? message : decodeText(new Uint8Array(message));
     if (encodeText(text).byteLength > MAX_WS_MESSAGE_BYTES) {
       this.sendSocketError(socket, "INPUT_TOO_LARGE");
@@ -1300,11 +1371,6 @@ export class BoardRoom {
       }
       return;
     }
-    const attachment = this.readSocketAttachment(socket);
-    if (!attachment) {
-      this.sendSocketError(socket, "UNAUTHENTICATED");
-      return;
-    }
     if (parsed.type === "presence") {
       const selection = parsed.selectionObjectId;
       const cursorValue = parsed.cursor;
@@ -1324,7 +1390,7 @@ export class BoardRoom {
       }
       this.handlePresenceMessage(
         socket,
-        attachment,
+        countedAttachment,
         selection as string | null | undefined,
         cursorValue as PresenceCursor | null | undefined,
       );
@@ -1344,16 +1410,17 @@ export class BoardRoom {
       });
       if (
         !verified.ok ||
-        verified.payload.userId !== attachment.actorId ||
-        verified.payload.sessionId !== attachment.sessionId
+        verified.payload.userId !== countedAttachment.actorId ||
+        verified.payload.sessionId !== countedAttachment.sessionId
       ) {
-        this.closeRevokedSocket(socket, attachment, "auth_rejected");
+        this.closeRevokedSocket(socket, countedAttachment, "auth_rejected");
         return;
       }
       const next: SocketAttachment = {
-        ...attachment,
+        ...countedAttachment,
         authExp: verified.payload.exp,
-        displayName: verified.payload.displayName.trim().slice(0, 120) || attachment.displayName,
+        displayName:
+          verified.payload.displayName.trim().slice(0, 120) || countedAttachment.displayName,
         avatarUrl: verified.payload.avatarUrl,
       };
       this.writeSocketAttachment(socket, next);

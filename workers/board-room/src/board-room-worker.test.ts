@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   BOARD_EDIT_SESSION_RENEW_INTERVAL_MS as APP_EDIT_SESSION_RENEW_INTERVAL_MS,
   BOARD_EDIT_SESSION_TTL_MS as APP_EDIT_SESSION_TTL_MS,
   BOARD_ROOM_AUTH_RECHECK_INTERVAL_MS as APP_AUTH_RECHECK_INTERVAL_MS,
+  BOARD_ROOM_COMMAND_RATE_LIMIT_BURST as APP_COMMAND_RATE_LIMIT_BURST,
+  BOARD_ROOM_COMMAND_RATE_LIMIT_PER_SECOND as APP_COMMAND_RATE_LIMIT_PER_SECOND,
   BOARD_ROOM_EVENT_BUFFER_LIMIT as APP_EVENT_BUFFER_LIMIT,
   BOARD_ROOM_EVENT_BUFFER_TTL_MS as APP_EVENT_BUFFER_TTL_MS,
   BOARD_ROOM_EVENT_TYPES as APP_EVENT_TYPES,
@@ -18,6 +20,8 @@ import {
   BOARD_EDIT_SESSION_RENEW_INTERVAL_MS,
   BOARD_EDIT_SESSION_TTL_MS,
   BOARD_ROOM_AUTH_RECHECK_INTERVAL_MS,
+  BOARD_ROOM_COMMAND_RATE_LIMIT_BURST,
+  BOARD_ROOM_COMMAND_RATE_LIMIT_PER_SECOND,
   BOARD_ROOM_EVENT_BUFFER_LIMIT,
   BOARD_ROOM_EVENT_BUFFER_TTL_MS,
   BOARD_ROOM_EVENT_TYPES,
@@ -26,9 +30,12 @@ import {
   BOARD_ROOM_PRESENCE_RATE_WINDOW_MS,
   BOARD_ROOM_PROTOCOL,
   BOARD_ROOM_TICKET_PREFIX,
+  BoardRoom,
+  consumeCommandRateToken,
   formatRoomCursor,
   isUuidString,
   parseRoomCursor,
+  resolveCommandRateBucket,
   runScheduledOutboxFlush,
   verifyRoomTicketToken,
 } from "./board-room-worker";
@@ -60,8 +67,142 @@ describe("board room worker protocol constants", () => {
     expect(BOARD_ROOM_MAX_EVENT_PAYLOAD_BYTES).toBe(APP_MAX_EVENT_PAYLOAD_BYTES);
     expect(BOARD_ROOM_PRESENCE_RATE_LIMIT_PER_SECOND).toBe(APP_PRESENCE_RATE_LIMIT);
     expect(BOARD_ROOM_PRESENCE_RATE_WINDOW_MS).toBe(APP_PRESENCE_RATE_WINDOW_MS);
+    expect(BOARD_ROOM_COMMAND_RATE_LIMIT_PER_SECOND).toBe(APP_COMMAND_RATE_LIMIT_PER_SECOND);
+    expect(BOARD_ROOM_COMMAND_RATE_LIMIT_BURST).toBe(APP_COMMAND_RATE_LIMIT_BURST);
     expect(BOARD_ROOM_AUTH_RECHECK_INTERVAL_MS).toBe(APP_AUTH_RECHECK_INTERVAL_MS);
     expect(BOARD_ROOM_EVENT_TYPES).toEqual(APP_EVENT_TYPES);
+  });
+});
+
+describe("board room command rate limit", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  class FakeRoomSocket {
+    attachment: unknown = null;
+    sent: string[] = [];
+
+    serializeAttachment(value: unknown): void {
+      this.attachment = value;
+    }
+
+    deserializeAttachment(): unknown {
+      return this.attachment;
+    }
+
+    send(value: string): void {
+      this.sent.push(value);
+    }
+
+    close(): void {
+      // No-op for rate-limit tests.
+    }
+  }
+
+  function baseAttachment(nowMs: number) {
+    return {
+      actorId: randomUUID(),
+      sessionId: randomUUID(),
+      ticketId: randomUUID(),
+      cid: randomUUID(),
+      connectedAt: nowMs,
+      displayName: "owner",
+      avatarUrl: null,
+      authExp: Math.floor(nowMs / 1000) + 3600,
+      selectionObjectId: null,
+      cursor: null,
+      presenceUpdatedAt: new Date(nowMs).toISOString(),
+      presenceWindowStart: nowMs,
+      presenceWindowCount: 0,
+      commandTokens: BOARD_ROOM_COMMAND_RATE_LIMIT_BURST,
+      commandTokensUpdatedAt: nowMs,
+    };
+  }
+
+  function fakeRoom(sockets: FakeRoomSocket[]): BoardRoom {
+    const ctx = {
+      storage: { sql: { exec: () => [] } },
+      blockConcurrencyWhile: async (callback: () => Promise<unknown> | unknown) => {
+        await callback();
+      },
+      acceptWebSocket: () => undefined,
+      getWebSockets: () => sockets,
+    };
+    const env = {
+      BOARD_ROOM: { idFromName: () => null, get: () => ({ fetch: async () => new Response() }) },
+      ROOM_TICKET_SECRET: SECRET,
+      ROOM_INTERNAL_SECRET: "internal-secret-".padEnd(32, "z"),
+    };
+    return new BoardRoom(
+      ctx as unknown as ConstructorParameters<typeof BoardRoom>[0],
+      env as unknown as ConstructorParameters<typeof BoardRoom>[1],
+    );
+  }
+
+  it("refills 30 tokens per second up to a burst of 60 and falls back for legacy attachments", () => {
+    expect(BOARD_ROOM_COMMAND_RATE_LIMIT_PER_SECOND).toBe(30);
+    expect(BOARD_ROOM_COMMAND_RATE_LIMIT_BURST).toBe(60);
+    expect(resolveCommandRateBucket({}, 1000)).toEqual({ tokens: 60, updatedAt: 1000 });
+    expect(
+      resolveCommandRateBucket({ commandTokens: 5, commandTokensUpdatedAt: 900 }, 1000),
+    ).toEqual({
+      tokens: 5,
+      updatedAt: 900,
+    });
+    expect(consumeCommandRateToken({ tokens: 60, updatedAt: 1000 }, 1000)).toEqual({
+      allowed: true,
+      bucket: { tokens: 59, updatedAt: 1000 },
+    });
+    expect(consumeCommandRateToken({ tokens: 0, updatedAt: 1000 }, 1033)).toEqual({
+      allowed: false,
+      bucket: { tokens: 0, updatedAt: 1000 },
+    });
+    const fractional = consumeCommandRateToken({ tokens: 0, updatedAt: 1000 }, 1034);
+    expect(fractional.allowed).toBe(true);
+    expect(fractional.bucket.updatedAt).toBe(1034);
+    expect(fractional.bucket.tokens).toBeCloseTo(0.02, 6);
+    expect(consumeCommandRateToken({ tokens: 50, updatedAt: 0 }, 100000)).toEqual({
+      allowed: true,
+      bucket: { tokens: 59, updatedAt: 100000 },
+    });
+  });
+
+  it("allows a burst of 60 messages per connection, rejects the 61st, then refills 30 per second", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2027-01-02T00:00:00.000Z"));
+    const nowMs = Date.now();
+    const socket = new FakeRoomSocket();
+    socket.attachment = baseAttachment(nowMs);
+    const room = fakeRoom([socket]);
+    const roomSocket = socket as unknown as Parameters<BoardRoom["webSocketMessage"]>[0];
+    const ping = JSON.stringify({ type: "ping" });
+
+    for (let index = 0; index < 60; index += 1) {
+      await room.webSocketMessage(roomSocket, ping);
+    }
+    expect(socket.sent.filter((line) => line.includes('"pong"'))).toHaveLength(60);
+    expect(socket.sent.some((line) => line.includes("RATE_LIMITED"))).toBe(false);
+    expect((socket.attachment as { commandTokens?: number }).commandTokens).toBe(0);
+
+    await room.webSocketMessage(roomSocket, ping);
+    expect(socket.sent.filter((line) => line.includes('"pong"'))).toHaveLength(60);
+    expect(JSON.parse(socket.sent.at(-1) ?? "{}")).toMatchObject({
+      type: "error",
+      code: "RATE_LIMITED",
+    });
+
+    vi.setSystemTime(new Date(nowMs + 1000));
+    for (let index = 0; index < 30; index += 1) {
+      await room.webSocketMessage(roomSocket, ping);
+    }
+    expect(socket.sent.filter((line) => line.includes('"pong"'))).toHaveLength(90);
+    await room.webSocketMessage(roomSocket, ping);
+    expect(socket.sent.filter((line) => line.includes('"pong"'))).toHaveLength(90);
+    expect(JSON.parse(socket.sent.at(-1) ?? "{}")).toMatchObject({
+      type: "error",
+      code: "RATE_LIMITED",
+    });
   });
 });
 
